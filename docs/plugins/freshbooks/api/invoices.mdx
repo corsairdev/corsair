@@ -1,0 +1,1137 @@
+---
+title: "FreshBooks API: Invoices"
+sidebarTitle: "Invoices"
+description: "FreshBooks API reference for Invoices: 10 `freshbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreshBooks API reference](/plugins/freshbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoices.create`
+
+Create a invoice. Fields go in `invoice`.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.invoices.create({
+	invoice: {
+		customerid: 31006,
+		create_date: '2026-11-28',
+		lines: [{
+			type: 0,
+			name: 'Consulting',
+			qty: 2,
+			unit_cost: { amount: '150.00', code: 'USD' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `include` | `(audit_logs \| client_audits \| comments \| contacts \| lines \| owner \| latest_journal_entry \| allowed_gateways \| late_fee \| presentation \| project_total_amounts \| late_reminders \| system)[]` | No | Extra data to include: audit_logs (Show invoice view/send/payment history); client_audits (Show the client-visible invoice history); comments (Comments made on invoice); contacts (List of client contacts); lines (Invoice lines); owner (Owner info); latest_journal_entry (Journal entry info); allowed_gateways (List of allowed gateways); late_fee (Late fee info); presentation (Presentation type); project_total_amounts (Total amounts billed from projects); late_reminders (Late reminders); system (Invoice-owner's system) |
+| `invoice` | `object` | Yes | The invoice fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  customerid?: any,
+  create_date?: any,
+  lines?: {
+    type?: any,
+    description?: any,
+    taxName1?: any,
+    taxAmount1?: any,
+    name?: any,
+    qty?: any,
+    taxName2?: any,
+    taxAmount2?: any,
+    unit_cost?: {
+      amount?: any,
+      code?: any
+    },
+    expenseid?: any
+  }[],
+  presentation?: {
+    image_logo_src?: any,
+    theme_primary_color?: any,
+    theme_layout?: any,
+    theme_font_name?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  accountid?: any | null,
+  accounting_systemid?: any | null,
+  address?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  auto_bill?: any | null,
+  autobill_status?: any | null,
+  basecampid?: any | null,
+  city?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  created_at?: any | null,
+  currency_code?: any | null,
+  current_organization?: any | null,
+  customerid?: any | null,
+  date_paid?: any | null,
+  deposit_amount?: any | null,
+  deposit_percentage?: any | null,
+  deposit_status?: any | null,
+  description?: any | null,
+  discount_description?: any | null,
+  discount_total?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  discount_value?: any | null,
+  display_status?: any | null,
+  dispute_status?: any | null,
+  due_date?: any | null,
+  due_offset_days?: any | null,
+  estimateid?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  fulfillment_date?: any | null,
+  generation_date?: any | null,
+  gmail?: any | null,
+  id?: any | null,
+  invoice_number?: any | null,
+  invoiceid?: any | null,
+  language?: any | null,
+  last_order_status?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  organization?: any | null,
+  outstanding?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  ownerid?: any | null,
+  paid?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  parent?: any | null,
+  payment_details?: any | null,
+  payment_status?: any | null,
+  po_number?: any | null,
+  province?: any | null,
+  return_uri?: any | null,
+  sentid?: any | null,
+  show_attachments?: any | null,
+  status?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  template?: any | null,
+  terms?: any | null,
+  updated?: any | null,
+  v3_status?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Delete a invoice (sets vis_state to 1). FreshBooks keeps it: an update with vis_state 0 restores it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshbooks.api.invoices.delete({ invoiceId: '987654' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `invoiceId` | `string \| number` | Yes | The invoice id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invoice?: {
+    accountid?: any | null,
+    accounting_systemid?: any | null,
+    address?: any | null,
+    amount?: {
+      amount?: any | null,
+      code?: any | null
+    } | null,
+    auto_bill?: any | null,
+    autobill_status?: any | null,
+    basecampid?: any | null,
+    city?: any | null,
+    code?: any | null,
+    country?: any | null,
+    create_date?: any | null,
+    created_at?: any | null,
+    currency_code?: any | null,
+    current_organization?: any | null,
+    customerid?: any | null,
+    date_paid?: any | null,
+    deposit_amount?: any | null,
+    deposit_percentage?: any | null,
+    deposit_status?: any | null,
+    description?: any | null,
+    discount_description?: any | null,
+    discount_total?: {
+      amount?: any | null,
+      code?: any | null
+    } | null,
+    discount_value?: any | null,
+    display_status?: any | null,
+    dispute_status?: any | null,
+    due_date?: any | null,
+    due_offset_days?: any | null,
+    estimateid?: any | null,
+    ext_archive?: any | null,
+    fname?: any | null,
+    fulfillment_date?: any | null,
+    generation_date?: any | null,
+    gmail?: any | null,
+    id?: any | null,
+    invoice_number?: any | null,
+    invoiceid?: any | null,
+    language?: any | null,
+    last_order_status?: any | null,
+    lname?: any | null,
+    notes?: any | null,
+    organization?: any | null,
+    outstanding?: {
+      amount?: any | null,
+      code?: any | null
+    } | null,
+    ownerid?: any | null,
+    paid?: {
+      amount?: any | null,
+      code?: any | null
+    } | null,
+    parent?: any | null,
+    payment_details?: any | null,
+    payment_status?: any | null,
+    po_number?: any | null,
+    province?: any | null,
+    return_uri?: any | null,
+    sentid?: any | null,
+    show_attachments?: any | null,
+    status?: any | null,
+    street?: any | null,
+    street2?: any | null,
+    template?: any | null,
+    terms?: any | null,
+    updated?: any | null,
+    v3_status?: any | null,
+    vat_name?: any | null,
+    vat_number?: any | null,
+    vis_state?: any | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadPdf
+
+`invoices.downloadPdf`
+
+Download the invoice as a PDF. (GET /accounting/account/&#123;accountId&#125;/invoices/invoices/&#123;invoiceId&#125;/pdf)
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.invoices.downloadPdf({ invoiceId: '987654' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `invoiceId` | `string \| number` | Yes | The invoice id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Read one invoice. (GET /accounting/account/&#123;accountId&#125;/invoices/invoices/&#123;invoiceId&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.invoices.get({ invoiceId: '987654' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `invoiceId` | `string \| number` | Yes | The invoice id. |
+| `include` | `(audit_logs \| client_audits \| comments \| contacts \| lines \| owner \| latest_journal_entry \| allowed_gateways \| late_fee \| presentation \| project_total_amounts \| late_reminders \| system)[]` | No | Extra data to include: audit_logs (Show invoice view/send/payment history); client_audits (Show the client-visible invoice history); comments (Comments made on invoice); contacts (List of client contacts); lines (Invoice lines); owner (Owner info); latest_journal_entry (Journal entry info); allowed_gateways (List of allowed gateways); late_fee (Late fee info); presentation (Presentation type); project_total_amounts (Total amounts billed from projects); late_reminders (Late reminders); system (Invoice-owner's system) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  accountid?: any | null,
+  accounting_systemid?: any | null,
+  address?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  auto_bill?: any | null,
+  autobill_status?: any | null,
+  basecampid?: any | null,
+  city?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  created_at?: any | null,
+  currency_code?: any | null,
+  current_organization?: any | null,
+  customerid?: any | null,
+  date_paid?: any | null,
+  deposit_amount?: any | null,
+  deposit_percentage?: any | null,
+  deposit_status?: any | null,
+  description?: any | null,
+  discount_description?: any | null,
+  discount_total?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  discount_value?: any | null,
+  display_status?: any | null,
+  dispute_status?: any | null,
+  due_date?: any | null,
+  due_offset_days?: any | null,
+  estimateid?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  fulfillment_date?: any | null,
+  generation_date?: any | null,
+  gmail?: any | null,
+  id?: any | null,
+  invoice_number?: any | null,
+  invoiceid?: any | null,
+  language?: any | null,
+  last_order_status?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  organization?: any | null,
+  outstanding?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  ownerid?: any | null,
+  paid?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  parent?: any | null,
+  payment_details?: any | null,
+  payment_status?: any | null,
+  po_number?: any | null,
+  province?: any | null,
+  return_uri?: any | null,
+  sentid?: any | null,
+  show_attachments?: any | null,
+  status?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  template?: any | null,
+  terms?: any | null,
+  updated?: any | null,
+  v3_status?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null,
+  presentation?: {
+    date_format?: any | null,
+    description_heading?: any | null,
+    hours_heading?: any | null,
+    image_banner_position_y?: any | null,
+    image_banner_src?: any | null,
+    image_logo_src?: any | null,
+    invoiceid?: any | null,
+    item_heading?: any | null,
+    label?: any | null,
+    quantity_heading?: any | null,
+    rate_heading?: any | null,
+    task_heading?: any | null,
+    theme_font_name?: any | null,
+    theme_layout?: any | null,
+    theme_primary_color?: any | null,
+    time_entry_notes_heading?: any | null,
+    unit_cost_heading?: any | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShareLink
+
+`invoices.getShareLink`
+
+Get a client-facing link to view and pay the invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.invoices.getShareLink({ invoiceId: '987654' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `invoiceId` | `string \| number` | Yes | The invoice id. |
+| `share_method` | `string` | No | How the link is shared: share_link (the default in the docs examples). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `share_link` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="share_link full type">
+
+```text
+{
+  clientid?: any | null,
+  resource_type?: any | null,
+  resourceid?: any | null,
+  share_link?: any | null,
+  share_method?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List invoices, newest first, with search filters, includes and paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+| `search` | `object` | No | Search filters, sent as search[&lt;name&gt;]=&lt;value&gt;. |
+| `include` | `(audit_logs \| client_audits \| comments \| contacts \| lines \| owner \| latest_journal_entry \| allowed_gateways \| late_fee \| presentation \| project_total_amounts \| late_reminders \| system)[]` | No | Extra data to include: audit_logs (Show invoice view/send/payment history); client_audits (Show the client-visible invoice history); comments (Comments made on invoice); contacts (List of client contacts); lines (Invoice lines); owner (Owner info); latest_journal_entry (Journal entry info); allowed_gateways (List of allowed gateways); late_fee (Late fee info); presentation (Presentation type); project_total_amounts (Total amounts billed from projects); late_reminders (Late reminders); system (Invoice-owner's system) |
+| `sort` | `string` | No | Sort field, `<field>_asc` or `<field>_desc`. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | — |
+| `page` | `any \| null` | No | — |
+| `pages` | `any \| null` | No | — |
+| `per_page` | `any \| null` | No | — |
+| `total` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  accountid?: any | null,
+  accounting_systemid?: any | null,
+  address?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  auto_bill?: any | null,
+  autobill_status?: any | null,
+  basecampid?: any | null,
+  city?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  created_at?: any | null,
+  currency_code?: any | null,
+  current_organization?: any | null,
+  customerid?: any | null,
+  date_paid?: any | null,
+  deposit_amount?: any | null,
+  deposit_percentage?: any | null,
+  deposit_status?: any | null,
+  description?: any | null,
+  discount_description?: any | null,
+  discount_total?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  discount_value?: any | null,
+  display_status?: any | null,
+  dispute_status?: any | null,
+  due_date?: any | null,
+  due_offset_days?: any | null,
+  estimateid?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  fulfillment_date?: any | null,
+  generation_date?: any | null,
+  gmail?: any | null,
+  id?: any | null,
+  invoice_number?: any | null,
+  invoiceid?: any | null,
+  language?: any | null,
+  last_order_status?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  organization?: any | null,
+  outstanding?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  ownerid?: any | null,
+  paid?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  parent?: any | null,
+  payment_details?: any | null,
+  payment_status?: any | null,
+  po_number?: any | null,
+  province?: any | null,
+  return_uri?: any | null,
+  sentid?: any | null,
+  show_attachments?: any | null,
+  status?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  template?: any | null,
+  terms?: any | null,
+  updated?: any | null,
+  v3_status?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPresentations
+
+`invoices.listPresentations`
+
+Read the default invoice presentation styles (theme, fonts, logo, banner).
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.invoices.listPresentations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  date_format?: any | null,
+  description_heading?: any | null,
+  hours_heading?: any | null,
+  image_banner_position_y?: any | null,
+  image_banner_src?: any | null,
+  image_logo_src?: any | null,
+  invoiceid?: any | null,
+  item_heading?: any | null,
+  label?: any | null,
+  quantity_heading?: any | null,
+  rate_heading?: any | null,
+  task_heading?: any | null,
+  theme_font_name?: any | null,
+  theme_layout?: any | null,
+  theme_primary_color?: any | null,
+  time_entry_notes_heading?: any | null,
+  unit_cost_heading?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markSent
+
+`invoices.markSent`
+
+Mark a draft invoice as sent without emailing anyone.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.invoices.markSent({ invoiceId: '987654' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `invoiceId` | `string \| number` | Yes | The invoice id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  accountid?: any | null,
+  accounting_systemid?: any | null,
+  address?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  auto_bill?: any | null,
+  autobill_status?: any | null,
+  basecampid?: any | null,
+  city?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  created_at?: any | null,
+  currency_code?: any | null,
+  current_organization?: any | null,
+  customerid?: any | null,
+  date_paid?: any | null,
+  deposit_amount?: any | null,
+  deposit_percentage?: any | null,
+  deposit_status?: any | null,
+  description?: any | null,
+  discount_description?: any | null,
+  discount_total?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  discount_value?: any | null,
+  display_status?: any | null,
+  dispute_status?: any | null,
+  due_date?: any | null,
+  due_offset_days?: any | null,
+  estimateid?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  fulfillment_date?: any | null,
+  generation_date?: any | null,
+  gmail?: any | null,
+  id?: any | null,
+  invoice_number?: any | null,
+  invoiceid?: any | null,
+  language?: any | null,
+  last_order_status?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  organization?: any | null,
+  outstanding?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  ownerid?: any | null,
+  paid?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  parent?: any | null,
+  payment_details?: any | null,
+  payment_status?: any | null,
+  po_number?: any | null,
+  province?: any | null,
+  return_uri?: any | null,
+  sentid?: any | null,
+  show_attachments?: any | null,
+  status?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  template?: any | null,
+  terms?: any | null,
+  updated?: any | null,
+  v3_status?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null,
+  presentation?: {
+    date_format?: any | null,
+    description_heading?: any | null,
+    hours_heading?: any | null,
+    image_banner_position_y?: any | null,
+    image_banner_src?: any | null,
+    image_logo_src?: any | null,
+    invoiceid?: any | null,
+    item_heading?: any | null,
+    label?: any | null,
+    quantity_heading?: any | null,
+    rate_heading?: any | null,
+    task_heading?: any | null,
+    theme_font_name?: any | null,
+    theme_layout?: any | null,
+    theme_primary_color?: any | null,
+    time_entry_notes_heading?: any | null,
+    unit_cost_heading?: any | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEmail
+
+`invoices.sendEmail`
+
+Email the invoice now, to `invoice.email_recipients` (or the client) with an optional `invoice_customized_email` subject and body. Cannot be unsent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.freshbooks.api.invoices.sendEmail({
+	invoiceId: '987654',
+	invoice: {
+		email_recipients: ['billing@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `invoiceId` | `string \| number` | Yes | The invoice id. |
+| `invoice` | `object` | Yes | The invoice fields (FreshBooks wraps every body in its resource name). action_email true is added for you. |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  email_recipients?: any[],
+  invoice_customized_email?: {
+    subject?: any,
+    body?: any
+  },
+  action_email?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  accountid?: any | null,
+  accounting_systemid?: any | null,
+  address?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  auto_bill?: any | null,
+  autobill_status?: any | null,
+  basecampid?: any | null,
+  city?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  created_at?: any | null,
+  currency_code?: any | null,
+  current_organization?: any | null,
+  customerid?: any | null,
+  date_paid?: any | null,
+  deposit_amount?: any | null,
+  deposit_percentage?: any | null,
+  deposit_status?: any | null,
+  description?: any | null,
+  discount_description?: any | null,
+  discount_total?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  discount_value?: any | null,
+  display_status?: any | null,
+  dispute_status?: any | null,
+  due_date?: any | null,
+  due_offset_days?: any | null,
+  estimateid?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  fulfillment_date?: any | null,
+  generation_date?: any | null,
+  gmail?: any | null,
+  id?: any | null,
+  invoice_number?: any | null,
+  invoiceid?: any | null,
+  language?: any | null,
+  last_order_status?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  organization?: any | null,
+  outstanding?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  ownerid?: any | null,
+  paid?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  parent?: any | null,
+  payment_details?: any | null,
+  payment_status?: any | null,
+  po_number?: any | null,
+  province?: any | null,
+  return_uri?: any | null,
+  sentid?: any | null,
+  show_attachments?: any | null,
+  status?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  template?: any | null,
+  terms?: any | null,
+  updated?: any | null,
+  v3_status?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null,
+  presentation?: {
+    date_format?: any | null,
+    description_heading?: any | null,
+    hours_heading?: any | null,
+    image_banner_position_y?: any | null,
+    image_banner_src?: any | null,
+    image_logo_src?: any | null,
+    invoiceid?: any | null,
+    item_heading?: any | null,
+    label?: any | null,
+    quantity_heading?: any | null,
+    rate_heading?: any | null,
+    task_heading?: any | null,
+    theme_font_name?: any | null,
+    theme_layout?: any | null,
+    theme_primary_color?: any | null,
+    time_entry_notes_heading?: any | null,
+    unit_cost_heading?: any | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Change fields of a invoice. FreshBooks updates one phase of fields per call: send vis_state on its own.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.invoices.update({
+	invoiceId: '987654',
+	invoice: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `invoiceId` | `string \| number` | Yes | The invoice id. |
+| `include` | `(audit_logs \| client_audits \| comments \| contacts \| lines \| owner \| latest_journal_entry \| allowed_gateways \| late_fee \| presentation \| project_total_amounts \| late_reminders \| system)[]` | No | Extra data to include: audit_logs (Show invoice view/send/payment history); client_audits (Show the client-visible invoice history); comments (Comments made on invoice); contacts (List of client contacts); lines (Invoice lines); owner (Owner info); latest_journal_entry (Journal entry info); allowed_gateways (List of allowed gateways); late_fee (Late fee info); presentation (Presentation type); project_total_amounts (Total amounts billed from projects); late_reminders (Late reminders); system (Invoice-owner's system) |
+| `invoice` | `object` | Yes | The invoice fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  status?: any,
+  lines?: {
+    type?: any,
+    description?: any,
+    expenseid?: any,
+    taxName1?: any,
+    taxAmount1?: any,
+    name?: any,
+    qty?: any,
+    taxName2?: any,
+    taxAmount2?: any,
+    unit_cost?: {
+      amount?: any,
+      code?: any
+    }
+  }[],
+  allowed_gatewayids?: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  accountid?: any | null,
+  accounting_systemid?: any | null,
+  address?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  auto_bill?: any | null,
+  autobill_status?: any | null,
+  basecampid?: any | null,
+  city?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  created_at?: any | null,
+  currency_code?: any | null,
+  current_organization?: any | null,
+  customerid?: any | null,
+  date_paid?: any | null,
+  deposit_amount?: any | null,
+  deposit_percentage?: any | null,
+  deposit_status?: any | null,
+  description?: any | null,
+  discount_description?: any | null,
+  discount_total?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  discount_value?: any | null,
+  display_status?: any | null,
+  dispute_status?: any | null,
+  due_date?: any | null,
+  due_offset_days?: any | null,
+  estimateid?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  fulfillment_date?: any | null,
+  generation_date?: any | null,
+  gmail?: any | null,
+  id?: any | null,
+  invoice_number?: any | null,
+  invoiceid?: any | null,
+  language?: any | null,
+  last_order_status?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  organization?: any | null,
+  outstanding?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  ownerid?: any | null,
+  paid?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  parent?: any | null,
+  payment_details?: any | null,
+  payment_status?: any | null,
+  po_number?: any | null,
+  province?: any | null,
+  return_uri?: any | null,
+  sentid?: any | null,
+  show_attachments?: any | null,
+  status?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  template?: any | null,
+  terms?: any | null,
+  updated?: any | null,
+  v3_status?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null,
+  allowed_gateways?: {
+    allowedid?: any | null,
+    connectionid?: any | null,
+    gateway_name?: any | null,
+    gatewayid?: any | null,
+    id?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

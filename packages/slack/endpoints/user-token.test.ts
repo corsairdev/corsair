@@ -1,6 +1,6 @@
-import { makeSlackRequest } from '../client';
+import { makeSlackRequest, SlackAPIError } from '../client';
 import type { SlackContext } from '../index';
-import { getHistory, getReplies, listMine } from './channels';
+import { getHistory, getReplies, list, listMine } from './channels';
 import { search } from './messages';
 
 jest.mock('../client', () => ({
@@ -39,9 +39,34 @@ describe('slack user token', () => {
 			() => getReplies(connected('xoxp-u'), { channel: 'D1', ts: '1' }),
 		],
 		['users.conversations', () => listMine(connected('xoxp-u'), {})],
+		// The same token as history, so a DM it lists is one history can read.
+		['conversations.list', () => list(connected('xoxp-u'), { types: 'im' })],
 	])('%s uses the user token when present', async (_n, run) => {
 		await run();
 		expect(tokenUsed()).toBe('xoxp-u');
+	});
+
+	it('conversations.list keeps the bot token when the connection has no user token', async () => {
+		await list(connected(null), { types: 'im' });
+		expect(tokenUsed()).toBe('xoxb-bot');
+	});
+
+	it('conversations.list falls back to the bot when the user token lacks the scope', async () => {
+		mocked.mockRejectedValueOnce(
+			new SlackAPIError('missing_scope', 'missing_scope'),
+		);
+		await list(connected('xoxp-u'), { types: 'public_channel' });
+		expect(mocked.mock.calls.map((c) => c[1])).toEqual(['xoxp-u', 'xoxb-bot']);
+	});
+
+	it('conversations.list does not retry other errors as the bot', async () => {
+		mocked.mockRejectedValueOnce(
+			new SlackAPIError('ratelimited', 'ratelimited'),
+		);
+		await expect(list(connected('xoxp-u'), { types: 'im' })).rejects.toThrow(
+			'ratelimited',
+		);
+		expect(mocked).toHaveBeenCalledTimes(1);
 	});
 
 	it('keeps the bot token when the connection has no user token', async () => {

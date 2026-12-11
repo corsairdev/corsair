@@ -1,0 +1,168 @@
+---
+title: "beehiiv API: Automation Journeys"
+sidebarTitle: "Automation Journeys"
+description: "beehiiv API reference for Automation Journeys: 3 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enroll
+
+`automationJourneys.enroll`
+
+Add subscription to an automation &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: automations:write&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.automationJourneys.enroll({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', automationId: 'aut_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `automationId` | `string` | Yes | The prefixed ID of the automation. |
+| `email` | `string \| null` | No | The email address associated with the subscription. |
+| `subscription_id` | `string \| null` | No | The prefixed ID of the subscription. |
+| `double_opt_override` | `string \| null` | No | Override publication double-opt settings for this subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A subscribers' journey through an automation flow. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  automation_id?: string | null,
+  subscription_id?: string | null | null,
+  email?: string | null | null,
+  status?: string | null,
+  started_at?: number | null | null,
+  completed_at?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`automationJourneys.get`
+
+Get automation journey &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: automations:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.automationJourneys.get({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', automationId: 'aut_00000000-0000-0000-0000-000000000000', automationJourneyId: 'aj_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `automationId` | `string` | Yes | The prefixed ID of the automation. |
+| `automationJourneyId` | `string` | Yes | The prefixed ID of the automation journey. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A subscribers' journey through an automation flow. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  automation_id?: string | null,
+  subscription_id?: string | null | null,
+  email?: string | null | null,
+  status?: string | null,
+  started_at?: number | null | null,
+  completed_at?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`automationJourneys.list`
+
+List automation journeys &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: automations:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.automationJourneys.list({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', automationId: 'aut_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `automationId` | `string` | Yes | The prefixed ID of the automation. |
+| `status` | `in_progress \| completed \| exited_early \| all \| null` | No | — |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `cursor` | `string \| null` | No | **Cursor-based pagination (recommended)**: Use this opaque cursor token to fetch the next page of results. Obtain it from the `next_cursor` field of a previous response. |
+| `page` | `number \| null` | No | **Deprecated**: Use `cursor` instead. Pagination returns the results in pages. Limited to 100 pages maximum. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null \| null` | No | The limit placed on the results. If no limit was specified in the request, this defaults to 10. |
+| `has_more` | `boolean \| null \| null` | No | **Cursor pagination only**: Indicates whether there are more results available after the current page. |
+| `next_cursor` | `string \| null \| null` | No | **Cursor pagination only**: The cursor token to use for fetching the next page of results. This will be null if has_more is false. |
+| `page` | `number \| null \| null` | No | **Offset pagination only**: The page number the results are from. Only present when using deprecated offset-based pagination. |
+| `total_results` | `number \| null \| null` | No | The total number of results from all pages. |
+| `total_pages` | `number \| null \| null` | No | The total number of pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  automation_id?: string | null,
+  subscription_id?: string | null | null,
+  email?: string | null | null,
+  status?: string | null,
+  started_at?: number | null | null,
+  completed_at?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

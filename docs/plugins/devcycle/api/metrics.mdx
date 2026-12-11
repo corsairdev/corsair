@@ -1,0 +1,381 @@
+---
+title: "DevCycle API: Metrics"
+sidebarTitle: "Metrics"
+description: "DevCycle API reference for Metrics: 7 `devcycle.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DevCycle API reference](/plugins/devcycle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`metrics.create`
+
+Creates a metric for experiments: the tracked event it counts, how (dimension: COUNT_PER_UNIQUE_USER, COUNT_PER_VARIABLE_EVALUATION, SUM_PER_UNIQUE_USER, AVERAGE_PER_UNIQUE_USER, TOTAL_AVERAGE or TOTAL_SUM) and which direction is better (optimize: increase or decrease). Returns it.
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.metrics.create({
+	project: 'checkout-web',
+	name: 'New checkout flow',
+	key: 'new-checkout-flow',
+	event: 'Sign Ups',
+	dimension: 'COUNT_PER_UNIQUE_USER',
+	optimize: 'increase',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A Project key or ID |
+| `name` | `string` | Yes | Name of the Metric |
+| `key` | `string` | Yes | Unique key by Project, can be used in the SDK / API to reference by 'key' rather than _id. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string` | No | Metric description. |
+| `event` | `string` | Yes | Event associated with metric |
+| `dimension` | `COUNT_PER_UNIQUE_USER \| COUNT_PER_VARIABLE_EVALUATION \| SUM_PER_UNIQUE_USER \| AVERAGE_PER_UNIQUE_USER \| TOTAL_AVERAGE \| TOTAL_SUM` | Yes | Metric dimension |
+| `optimize` | `increase \| decrease` | Yes | Indicates whether the metric is optimized for increase or decreasae |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the Metric |
+| `key` | `string \| null` | No | Unique key by Project, can be used in the SDK / API to reference by 'key' rather than _id. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Metric description. |
+| `_id` | `string \| null` | No | A unique Metric ID |
+| `_project` | `string \| null` | No | The Project owning the Metric |
+| `source` | `string \| null` | No | Source that created the Metric |
+| `event` | `string \| null` | No | Event associated with metric |
+| `dimension` | `string \| null` | No | Metric dimension |
+| `optimize` | `string \| null` | No | Indicates whether the metric is optimized for increase or decreasae |
+| `createdAt` | `string \| null` | No | The date the Metric was created |
+| `updatedAt` | `string \| null` | No | The date the Metric was last updated |
+
+
+
+---
+
+## delete
+
+`metrics.delete`
+
+Deletes a metric by key or ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.devcycle.api.metrics.delete({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`metrics.get`
+
+Returns a metric by key or ID: its event, dimension and optimize direction.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.metrics.get({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the Metric |
+| `key` | `string \| null` | No | Unique key by Project, can be used in the SDK / API to reference by 'key' rather than _id. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Metric description. |
+| `_id` | `string \| null` | No | A unique Metric ID |
+| `_project` | `string \| null` | No | The Project owning the Metric |
+| `source` | `string \| null` | No | Source that created the Metric |
+| `event` | `string \| null` | No | Event associated with metric |
+| `dimension` | `string \| null` | No | Metric dimension |
+| `optimize` | `string \| null` | No | Indicates whether the metric is optimized for increase or decreasae |
+| `createdAt` | `string \| null` | No | The date the Metric was created |
+| `updatedAt` | `string \| null` | No | The date the Metric was last updated |
+
+
+
+---
+
+## getResults
+
+`metrics.getResults`
+
+Returns a metric's results for one feature's variations between startDate and endDate (both required), optionally for one environment. startDate must be after the feature was created (DevCycle answers 400 otherwise).
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.metrics.getResults({
+	feature: 'new-checkout-flow',
+	startDate: '2026-12-01T00:00:00.000Z',
+	endDate: '2026-12-08T00:00:00.000Z',
+	key: 'new-checkout-flow',
+	project: 'checkout-web',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | — |
+| `environment` | `string` | No | — |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+| `cached` | `boolean \| null` | No | Whether this result came from a cache or a live result |
+| `updatedAt` | `string \| null` | No | Date which these results are up-to-date with |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  dataSeries?: {
+    date?: string | null,
+    values?: {
+    } | null
+  }[] | null,
+  variations?: {
+    key?: string | null,
+    name?: string | null,
+    numerator?: number | null,
+    denominator?: number | null,
+    rate?: number | null,
+    avgValue?: number | null,
+    totalValue?: number | null,
+    stdev?: number | null,
+    percentDifference?: number | null | null,
+    chanceToBeatControl?: number | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`metrics.list`
+
+Lists a project's metrics, filtered by search or dimension. Paged with page (from 1) and perPage, sorted with sortBy and sortOrder.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.metrics.list({ project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sortBy` | `createdAt \| updatedAt \| name \| key \| propertyKey` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `search` | `string` | No | — |
+| `dimension` | `COUNT_PER_UNIQUE_USER \| COUNT_PER_VARIABLE_EVALUATION \| SUM_PER_UNIQUE_USER \| AVERAGE_PER_UNIQUE_USER \| TOTAL_AVERAGE \| TOTAL_SUM` | No | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  key?: string | null,
+  description?: string | null,
+  _id?: string | null,
+  _project?: string | null,
+  source?: string | null,
+  event?: string | null,
+  dimension?: string | null,
+  optimize?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## testResults
+
+`metrics.testResults`
+
+Computes results for an unsaved metric definition (event, dimension, optimize) against a feature's variations, with control as the baseline variation, between startDate and endDate. startDate must be after the feature was created (400 otherwise). Use it to check a metric before metrics.create.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.metrics.testResults({
+	project: 'checkout-web',
+	feature: 'new-checkout-flow',
+	control: 'variation-off',
+	event: 'checkout-completed',
+	dimension: 'COUNT_PER_UNIQUE_USER',
+	optimize: 'increase',
+	environment: 'production',
+	startDate: '2026-12-01T00:00:00.000Z',
+	endDate: '2026-12-08T00:00:00.000Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | — |
+| `control` | `string` | Yes | — |
+| `optimize` | `increase \| decrease` | Yes | — |
+| `environment` | `string` | No | — |
+| `event` | `string` | Yes | — |
+| `dimension` | `COUNT_PER_UNIQUE_USER \| COUNT_PER_VARIABLE_EVALUATION \| SUM_PER_UNIQUE_USER \| AVERAGE_PER_UNIQUE_USER \| TOTAL_AVERAGE \| TOTAL_SUM` | Yes | — |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+| `cached` | `boolean \| null` | No | Whether this result came from a cache or a live result |
+| `updatedAt` | `string \| null` | No | Date which these results are up-to-date with |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  dataSeries?: {
+    date?: string | null,
+    values?: {
+    } | null
+  }[] | null,
+  variations?: {
+    key?: string | null,
+    name?: string | null,
+    numerator?: number | null,
+    denominator?: number | null,
+    rate?: number | null,
+    avgValue?: number | null,
+    totalValue?: number | null,
+    stdev?: number | null,
+    percentDifference?: number | null | null,
+    chanceToBeatControl?: number | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`metrics.update`
+
+Updates a metric's name, description, event, dimension or optimize direction by key or ID (key), and renames it with newKey.
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.metrics.update({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `project` | `string` | Yes | A Project key or ID |
+| `name` | `string` | No | Name of the Metric |
+| `newKey` | `string` | No | A new key for the metric (renames it); key names the metric to update. |
+| `description` | `string` | No | Metric description. |
+| `event` | `string` | No | Event associated with metric |
+| `dimension` | `COUNT_PER_UNIQUE_USER \| COUNT_PER_VARIABLE_EVALUATION \| SUM_PER_UNIQUE_USER \| AVERAGE_PER_UNIQUE_USER \| TOTAL_AVERAGE \| TOTAL_SUM` | No | Metric dimension |
+| `optimize` | `increase \| decrease` | No | Indicates whether the metric is optimized for increase or decreasae |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the Metric |
+| `key` | `string \| null` | No | Unique key by Project, can be used in the SDK / API to reference by 'key' rather than _id. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Metric description. |
+| `_id` | `string \| null` | No | A unique Metric ID |
+| `_project` | `string \| null` | No | The Project owning the Metric |
+| `source` | `string \| null` | No | Source that created the Metric |
+| `event` | `string \| null` | No | Event associated with metric |
+| `dimension` | `string \| null` | No | Metric dimension |
+| `optimize` | `string \| null` | No | Indicates whether the metric is optimized for increase or decreasae |
+| `createdAt` | `string \| null` | No | The date the Metric was created |
+| `updatedAt` | `string \| null` | No | The date the Metric was last updated |
+
+
+
+---
+

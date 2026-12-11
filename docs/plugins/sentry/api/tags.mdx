@@ -1,0 +1,118 @@
+---
+title: "Sentry API: Tags"
+sidebarTitle: "Tags"
+description: "Sentry API reference for Tags: 2 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`tags.list`
+
+List an Organization's Tags. Return a list of tag keys for the given organization. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `dataset` | `discover \| events \| replays \| search_issues` | No | The dataset to query. Defaults to `discover`. |
+| `use_cache` | `0 \| 1` | No | Set to `"1"` to enable caching for the tag key query. |
+| `useFlagsBackend` | `0 \| 1` | No | Set to `"1"` to query feature flags instead of tags. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    uniqueValues?: number | null | null,
+    totalValues?: number | null | null,
+    topValues?: (
+      {
+        query?: string | null | null,
+        key?: string | null,
+        name?: string | null | null,
+        value?: string | null | null,
+        count?: number | null | null,
+        lastSeen?: string | null | null,
+        firstSeen?: string | null | null
+      } | null
+    )[] | null | null,
+    key?: string | null,
+    name?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listValues
+
+`tags.listValues`
+
+Return a list of values associated with this key. The `query` parameter can be used to to perform a "contains" match on values. When [paginated](/api/pagination) can return at most 1000 values. Token scopes (any one): project:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.tags.listValues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project. |
+| `key` | `string` | Yes | The tag key to look up. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    name?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

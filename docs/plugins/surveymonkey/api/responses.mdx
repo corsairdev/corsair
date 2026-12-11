@@ -1,0 +1,515 @@
+---
+title: "SurveyMonkey API: Responses"
+sidebarTitle: "Responses"
+description: "SurveyMonkey API reference for Responses: 7 `surveymonkey.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SurveyMonkey API reference](/plugins/surveymonkey/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`responses.create`
+
+Record a response through a collector, as data entry. Nothing is mailed to a respondent
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.responses.create({ collector_id: '1234', response_status: 'completed', pages: [{ id: '5678', questions: [{ id: '9012', answers: [{ choice_id: '111' }] }] }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector_id` | `string` | Yes | — |
+| `response_status` | `completed \| partial \| overquota \| disqualified` | No | — |
+| `custom_value` | `string` | No | — |
+| `custom_variables` | `Record<string, string>` | No | — |
+| `ip_address` | `string` | No | — |
+| `recipient_id` | `string` | No | — |
+| `pages` | `object[]` | No | — |
+
+Posts to `/collectors/{id}/responses`, because a collector owns the response link. `response_status` sets whether it counts as `completed`. `recipient_id` is required for an email collector. Nothing is mailed to a respondent.
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  id: string,
+  questions?: {
+    id: string,
+    variable_id?: string,
+    answers?: {
+      choice_id?: string | null,
+      row_id?: string | null,
+      col_id?: string | null,
+      other_id?: string | null,
+      text?: string | null,
+      download_url?: string | null,
+      human_download_url?: string | null,
+      content_type?: string | null,
+      tag_data?: {
+      } | null
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `href` | `string \| null` | No | — |
+| `survey_id` | `string \| null` | No | — |
+| `collector_id` | `string \| null` | No | — |
+| `recipient_id` | `string \| null` | No | — |
+| `total_time` | `number \| null` | No | — |
+| `custom_value` | `string \| null` | No | — |
+| `edit_url` | `string \| null` | No | — |
+| `analyze_url` | `string \| null` | No | — |
+| `ip_address` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `custom_variables` | `Record<string, string> \| null` | No | — |
+| `collection_mode` | `string \| null` | No | — |
+| `response_status` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  id?: string | null,
+  questions?: {
+    id?: string | null,
+    variable_id?: string | null,
+    answers?: {
+      choice_id?: string | null,
+      row_id?: string | null,
+      col_id?: string | null,
+      other_id?: string | null,
+      text?: string | null,
+      download_url?: string | null,
+      human_download_url?: string | null,
+      content_type?: string | null,
+      tag_data?: {
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`responses.delete`
+
+Delete one response and its answers. The counts on the survey change and there is no undo
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.surveymonkey.api.responses.delete({ survey_id: '1234', response_id: '5001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `response_id` | `string` | Yes | — |
+
+Answers 200 with an empty body and reports `{ survey_id, response_id, deleted: true }`. The survey's counts change.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `response_id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## deleteAll
+
+`responses.deleteAll`
+
+Delete every response a collector gathered. There is no undo, and the collector stays open
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.surveymonkey.api.responses.deleteAll({ collector_id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector_id` | `string` | Yes | — |
+
+Deletes every response the collector gathered and reports `{ collector_id, deleted: true }`. **There is no undo**, and the collector stays open so it can gather more.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector_id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`responses.get`
+
+Read one response with its answers
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.responses.get({ survey_id: '1234', response_id: '5001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `response_id` | `string` | Yes | — |
+
+Answers one response with its pages, questions and answers. Each answer carries a `choice_id`, `row_id`, `col_id` or `other_id`, which you map to text with `surveys.getDetails`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `href` | `string \| null` | No | — |
+| `survey_id` | `string \| null` | No | — |
+| `collector_id` | `string \| null` | No | — |
+| `recipient_id` | `string \| null` | No | — |
+| `total_time` | `number \| null` | No | — |
+| `custom_value` | `string \| null` | No | — |
+| `edit_url` | `string \| null` | No | — |
+| `analyze_url` | `string \| null` | No | — |
+| `ip_address` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `custom_variables` | `Record<string, string> \| null` | No | — |
+| `collection_mode` | `string \| null` | No | — |
+| `response_status` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  id?: string | null,
+  questions?: {
+    id?: string | null,
+    variable_id?: string | null,
+    answers?: {
+      choice_id?: string | null,
+      row_id?: string | null,
+      col_id?: string | null,
+      other_id?: string | null,
+      text?: string | null,
+      download_url?: string | null,
+      human_download_url?: string | null,
+      content_type?: string | null,
+      tag_data?: {
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetails
+
+`responses.getDetails`
+
+Read one response with its answers and the page and question detail
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.responses.getDetails({ survey_id: '1234', response_id: '5001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `response_id` | `string` | Yes | — |
+
+Answers one response with the same structure as `responses.get` plus the question detail. `responses.get` is enough when you already cached the survey details.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `href` | `string \| null` | No | — |
+| `survey_id` | `string \| null` | No | — |
+| `collector_id` | `string \| null` | No | — |
+| `recipient_id` | `string \| null` | No | — |
+| `total_time` | `number \| null` | No | — |
+| `custom_value` | `string \| null` | No | — |
+| `edit_url` | `string \| null` | No | — |
+| `analyze_url` | `string \| null` | No | — |
+| `ip_address` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `custom_variables` | `Record<string, string> \| null` | No | — |
+| `collection_mode` | `string \| null` | No | — |
+| `response_status` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  id?: string | null,
+  questions?: {
+    id?: string | null,
+    variable_id?: string | null,
+    answers?: {
+      choice_id?: string | null,
+      row_id?: string | null,
+      col_id?: string | null,
+      other_id?: string | null,
+      text?: string | null,
+      download_url?: string | null,
+      human_download_url?: string | null,
+      content_type?: string | null,
+      tag_data?: {
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`responses.list`
+
+List a survey response ids, filtered by date or status. Read one to see the answers
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.responses.list({ survey_id: '1234', status: 'completed', per_page: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `start_created_at` | `string` | No | — |
+| `end_created_at` | `string` | No | — |
+| `start_modified_at` | `string` | No | — |
+| `end_modified_at` | `string` | No | — |
+| `status` | `completed \| partial \| overquota \| disqualified` | No | — |
+| `sort_by` | `date_modified \| date_created` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+
+Answers `{ data }` where each entry is **only an id and a link**. Use `responses.listBulk` for the answers. `status` takes `completed`, `partial`, `overquota` or `disqualified`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  href?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBulk
+
+`responses.listBulk`
+
+List survey responses with their answers in one call, up to 100 a page
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.responses.listBulk({ survey_id: '1234', per_page: 100, simple: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `start_created_at` | `string` | No | — |
+| `end_created_at` | `string` | No | — |
+| `start_modified_at` | `string` | No | — |
+| `end_modified_at` | `string` | No | — |
+| `status` | `completed \| partial \| overquota \| disqualified` | No | — |
+| `sort_by` | `date_modified \| date_created` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `simple` | `boolean` | No | — |
+| `collector_ids` | `string` | No | — |
+| `page_ids` | `string` | No | — |
+| `question_ids` | `string` | No | — |
+
+Answers `{ data }` with each response's pages, questions and answers. `per_page` goes up to 100. `simple: true` adds the question and answer text alongside the ids. `collector_ids`, `page_ids` and `question_ids` narrow what comes back.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  href?: string | null,
+  survey_id?: string | null,
+  collector_id?: string | null,
+  recipient_id?: string | null,
+  total_time?: number | null,
+  custom_value?: string | null,
+  edit_url?: string | null,
+  analyze_url?: string | null,
+  ip_address?: string | null,
+  language?: string | null,
+  custom_variables?: Record<string, string> | null,
+  collection_mode?: string | null,
+  response_status?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  pages?: {
+    id?: string | null,
+    questions?: {
+      id?: string | null,
+      variable_id?: string | null,
+      answers?: {
+        choice_id?: string | null,
+        row_id?: string | null,
+        col_id?: string | null,
+        other_id?: string | null,
+        text?: string | null,
+        download_url?: string | null,
+        human_download_url?: string | null,
+        content_type?: string | null,
+        tag_data?: {
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

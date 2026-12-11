@@ -1,0 +1,1619 @@
+---
+title: "PingOne API: Gateways"
+sidebarTitle: "Gateways"
+description: "PingOne API reference for Gateways: 15 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`gateways.create`
+
+Adds a new LDAP gateway resource to the specified environment. Needs the PingOne permission `gateways:create:gateway`. The reference documents these request shapes: Create API gateway integration; Create LDAP gateway; Create PingAM connection; Create PingFederate connection; Create PingOne AIC connection; Create RADIUS gateway; Create authorize gateway.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.gateways.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'New Policy',
+	type: 'LDAP',
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies the resource name, which must be provided and must be unique within an environment. Valid characters are any Unicode letter, mark, numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. |
+| `description` | `string` | No | A string that specifies the description of the resource. |
+| `type` | `LDAP \| PING_FEDERATE \| PING_INTELLIGENCE \| API_GATEWAY_INTEGRATION \| RADIUS` | Yes | A string that specifies the type of gateway resource. Options are LDAP, PING_FEDERATE, API_GATEWAY_INTEGRATION, RADIUS and PING_INTELLIGENCE. This is a required property. |
+| `enabled` | `boolean` | Yes | A boolean that specifies whether the gateway is enabled. This is a required property. |
+| `bindDN` | `string` | No | A string that specifies the distinguished name information to bind to the LDAP database (for example, uid=pingone,dc=example,dc=com). |
+| `bindPassword` | `string` | No | A string that specifies the bind password for the LDAP database. This is a required property. |
+| `connectionSecurity` | `None \| TLS \| StartTLS` | No | A string that specifies the connection security type. Options are None, TLS, and StartTLS. The default value is None. |
+| `kerberos` | `object` | No | Contains the Kerberos authentication settings. Set this to null to disable Kerberos authentication. |
+| `serversHostAndPort` | `string[]` | No | An array of strings that specifies the LDAP server host name and port number (for example, [`ds1.example.com:389`, `ds2.example.com:389`]). |
+| `userTypes` | `object[]` | No | An array of the userTypes properties for the users to be provisioned in PingOne. userTypes specifies which user properties in PingOne correspond to the user properties in an external LDAP directory. You can use an LDAP browser to view the user properties in the external LDAP directory. |
+| `validateTlsCertificates` | `boolean` | No | A boolean that specifies whether or not to trust all SSL certificates (defaults to true). If this value is false, TLS certificates are not validated. When the value is set to true, only certificates that are signed by the default JVM CAs, or the CA certs that the customer has uploaded to the certificate service are trusted. |
+| `vendor` | `PingDirectory \| Microsoft Active Directory \| Oracle Directory Server Enterprise Edition \| Oracle Unified Directory \| CA Directory \| OpenDJ Directory Server \| IBM (Tivoli) Security Directory Server \| LDAPv3-compliant Directory Server` | No | A string that specifies the LDAP vendor. Options are `PingDirectory`, `Microsoft Active Directory`, `Oracle Directory Server Enterprise Edition`, `Oracle Unified Directory`, `CA Directory`, `OpenDJ Directory Server`, `IBM (Tivoli) Security Directory Server`, and `LDAPv3-compliant Directory Server`. |
+| `davinci` | `object` | No | — |
+| `defaultSharedSecret` | `string` | No | Value to use for the shared secret if the shared secret is not provided for one or more of the RADIUS clients specified. |
+| `networkPolicyServer` | `object` | No | If specified, the RADIUS gateway authenticates using the MS-CHAP v2 protocol. |
+| `radiusClients` | `object[]` | No | Collection of RADIUS clients. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="kerberos full type">
+
+```text
+{
+  serviceAccountPassword?: string,
+  serviceAccountUserPrincipalName: string,
+  minutesToRetainPreviousCredentials?: number
+}
+```
+</Accordion>
+
+<Accordion title="userTypes full type">
+
+```text
+{
+  allowPasswordChanges?: boolean,
+  updateUserOnSuccessfulAuthentication?: boolean,
+  id?: string,
+  name: string,
+  newUserLookup?: {
+    attributeMappings: {
+      name: string,
+      value: string
+    }[],
+    ldapFilterPattern: string,
+    population: {
+      id: string
+    }
+  },
+  orderedCorrelationAttributes: string[],
+  passwordAuthority: PING_ONE | LDAP,
+  searchBaseDn: string
+}[]
+```
+</Accordion>
+
+<Accordion title="davinci full type">
+
+```text
+{
+  policy: {
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="networkPolicyServer full type">
+
+```text
+{
+  ip: string,
+  port: number
+}
+```
+</Accordion>
+
+<Accordion title="radiusClients full type">
+
+```text
+{
+  blastRadiusMitigation?: {
+    requireMsgAuth?: boolean,
+    limitProxyState?: boolean
+  },
+  ip: string,
+  sharedSecret?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  credentials?: {
+    id?: string | null,
+    createdAt?: string | null,
+    lastUsedAt?: string | null,
+    credential?: string | null
+  }[] | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  supportedVersions?: {
+    version?: string | null,
+    image?: string | null,
+    recommended?: boolean | null,
+    latest?: boolean | null,
+    supportEndsOn?: string | null,
+    daysUntilSupportEnds?: number | null
+  }[] | null,
+  currentAlerts?: {
+  }[] | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  credentials?: {
+    id?: string | null,
+    createdAt?: string | null,
+    lastUsedAt?: string | null,
+    credential?: string | null
+  }[] | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  supportedVersions?: {
+    version?: string | null,
+    image?: string | null,
+    recommended?: boolean | null,
+    latest?: boolean | null,
+    supportEndsOn?: string | null,
+    daysUntilSupportEnds?: number | null
+  }[] | null,
+  currentAlerts?: {
+  }[] | null,
+  bindDN?: string | null,
+  bindPassword?: string | null,
+  connectionSecurity?: string | null,
+  kerberos?: {
+    serviceAccountPassword?: string | null,
+    serviceAccountUserPrincipalName?: string | null,
+    minutesToRetainPreviousCredentials?: number | null
+  } | null,
+  serversHostAndPort?: string[] | null,
+  userTypes?: {
+    allowPasswordChanges?: boolean | null,
+    updateUserOnSuccessfulAuthentication?: boolean | null,
+    id?: string | null,
+    name?: string | null,
+    newUserLookup?: {
+      attributeMappings?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      ldapFilterPattern?: string | null,
+      population?: {
+        id?: string | null
+      } | null
+    } | null,
+    orderedCorrelationAttributes?: string[] | null,
+    passwordAuthority?: string | null,
+    searchBaseDn?: string | null
+  }[] | null,
+  validateTlsCertificates?: boolean | null,
+  vendor?: string | null,
+  followReferrals?: boolean | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  credentials?: {
+    id?: string | null,
+    createdAt?: string | null,
+    lastUsedAt?: string | null,
+    credential?: string | null
+  }[] | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  supportedVersions?: {
+    version?: string | null,
+    image?: string | null,
+    recommended?: boolean | null,
+    latest?: boolean | null,
+    supportEndsOn?: string | null,
+    daysUntilSupportEnds?: number | null
+  }[] | null,
+  currentAlerts?: {
+  }[] | null,
+  davinci?: {
+    policy?: {
+      id?: string | null
+    } | null
+  } | null,
+  defaultSharedSecret?: string | null,
+  networkPolicyServer?: {
+    ip?: string | null,
+    port?: number | null
+  } | null,
+  radiusClients?: {
+    blastRadiusMitigation?: {
+      requireMsgAuth?: boolean | null,
+      limitProxyState?: boolean | null
+    } | null,
+    ip?: string | null,
+    sharedSecret?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentials.create
+
+`gateways.credentials.create`
+
+Adds a new gateway credential to the gateway credentials list. The gateway credentials list supports a maximum of five credentials per gateway. Needs the PingOne permission `gateways:create:gateway`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.gateways.credentials.create({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', gatewayID: '88f7736b-59dd-50a3-bf13-8b2c213fda14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `gatewayID` | `string` | Yes | The ID of the gateway. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A string that specifies the auto-generated ID for this credential. This is the JWT's jti claim. This is a required property. |
+| `createdAt` | `string \| null` | No | A date that specifies the date the credential was created in Coordinated Universal Time (UTC). This is a required property. |
+| `lastUsedAt` | `string \| null` | No | A date that specifies the date the credential was last used in UTC. This is a required property. |
+| `credential` | `string \| null` | No | A string that specifies the signed JWT for the gateway credential. This property is present only when the gateway credential is created. |
+
+
+
+---
+
+## credentials.delete
+
+`gateways.credentials.delete`
+
+Deletes the gateway credential specified by its ID in the request URL. Note: The `DELETE` operation on a gateway credential also revokes the credential. All gateway instances using that token will have their credentials revoked. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `gateways:delete:gateway`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.gateways.credentials.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', gatewayID: '88f7736b-59dd-50a3-bf13-8b2c213fda14', credentialID: '1dd862cd-e795-55b4-a701-96f37e354047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `gatewayID` | `string` | Yes | The ID of the gateway. |
+| `credentialID` | `string` | Yes | The ID of the credential. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## credentials.get
+
+`gateways.credentials.get`
+
+Returns the specified credential for a gateway. Needs the PingOne permission `gateways:read:gateway`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.gateways.credentials.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', gatewayID: '88f7736b-59dd-50a3-bf13-8b2c213fda14', credentialID: '1dd862cd-e795-55b4-a701-96f37e354047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `gatewayID` | `string` | Yes | The ID of the gateway. |
+| `credentialID` | `string` | Yes | The ID of the credential. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A string that specifies the auto-generated ID for this credential. This is the JWT's jti claim. This is a required property. |
+| `createdAt` | `string \| null` | No | A date that specifies the date the credential was created in Coordinated Universal Time (UTC). This is a required property. |
+| `lastUsedAt` | `string \| null` | No | A date that specifies the date the credential was last used in UTC. This is a required property. |
+| `credential` | `string \| null` | No | A string that specifies the signed JWT for the gateway credential. This property is present only when the gateway credential is created. |
+
+
+
+---
+
+## credentials.list
+
+`gateways.credentials.list`
+
+Returns all the gateway credentials for the specified gateway. The gateway credentials list supports a maximum of five credentials per gateway. Needs the PingOne permission `gateways:read:gateway`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.gateways.credentials.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', gatewayID: '88f7736b-59dd-50a3-bf13-8b2c213fda14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `gatewayID` | `string` | Yes | The ID of the gateway. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  credentials?: {
+    id?: string | null,
+    createdAt?: string | null,
+    lastUsedAt?: string | null,
+    credential?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`gateways.delete`
+
+Deletes the gateway resource specified by its ID in the request URL. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `gateways:delete:gateway`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.gateways.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', gatewayID: '88f7736b-59dd-50a3-bf13-8b2c213fda14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `gatewayID` | `string` | Yes | The ID of the gateway. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`gateways.get`
+
+Returns data for a single gateway resource. Needs the PingOne permission `gateways:read:gateway`. The reference documents these request shapes: Read one authorize gateway.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.gateways.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', gatewayID: '88f7736b-59dd-50a3-bf13-8b2c213fda14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `gatewayID` | `string` | Yes | The ID of the gateway. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  credentials?: {
+    id?: string | null,
+    createdAt?: string | null,
+    lastUsedAt?: string | null,
+    credential?: string | null
+  }[] | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  supportedVersions?: {
+    version?: string | null,
+    image?: string | null,
+    recommended?: boolean | null,
+    latest?: boolean | null,
+    supportEndsOn?: string | null,
+    daysUntilSupportEnds?: number | null
+  }[] | null,
+  currentAlerts?: {
+  }[] | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  credentials?: {
+    id?: string | null,
+    createdAt?: string | null,
+    lastUsedAt?: string | null,
+    credential?: string | null
+  }[] | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  supportedVersions?: {
+    version?: string | null,
+    image?: string | null,
+    recommended?: boolean | null,
+    latest?: boolean | null,
+    supportEndsOn?: string | null,
+    daysUntilSupportEnds?: number | null
+  }[] | null,
+  currentAlerts?: {
+  }[] | null,
+  bindDN?: string | null,
+  bindPassword?: string | null,
+  connectionSecurity?: string | null,
+  kerberos?: {
+    serviceAccountPassword?: string | null,
+    serviceAccountUserPrincipalName?: string | null,
+    minutesToRetainPreviousCredentials?: number | null
+  } | null,
+  serversHostAndPort?: string[] | null,
+  userTypes?: {
+    allowPasswordChanges?: boolean | null,
+    updateUserOnSuccessfulAuthentication?: boolean | null,
+    id?: string | null,
+    name?: string | null,
+    newUserLookup?: {
+      attributeMappings?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      ldapFilterPattern?: string | null,
+      population?: {
+        id?: string | null
+      } | null
+    } | null,
+    orderedCorrelationAttributes?: string[] | null,
+    passwordAuthority?: string | null,
+    searchBaseDn?: string | null
+  }[] | null,
+  validateTlsCertificates?: boolean | null,
+  vendor?: string | null,
+  followReferrals?: boolean | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  credentials?: {
+    id?: string | null,
+    createdAt?: string | null,
+    lastUsedAt?: string | null,
+    credential?: string | null
+  }[] | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  supportedVersions?: {
+    version?: string | null,
+    image?: string | null,
+    recommended?: boolean | null,
+    latest?: boolean | null,
+    supportEndsOn?: string | null,
+    daysUntilSupportEnds?: number | null
+  }[] | null,
+  currentAlerts?: {
+  }[] | null,
+  davinci?: {
+    policy?: {
+      id?: string | null
+    } | null
+  } | null,
+  defaultSharedSecret?: string | null,
+  networkPolicyServer?: {
+    ip?: string | null,
+    port?: number | null
+  } | null,
+  radiusClients?: {
+    blastRadiusMitigation?: {
+      requireMsgAuth?: boolean | null,
+      limitProxyState?: boolean | null
+    } | null,
+    ip?: string | null,
+    sharedSecret?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## instances.get
+
+`gateways.instances.get`
+
+To get data for a single gateway instance resource, this call returns data for the gateway instance resource with the specified ID. Needs the PingOne permission `gateways:read:gateway`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.gateways.instances.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', gatewayID: '88f7736b-59dd-50a3-bf13-8b2c213fda14', instanceID: '0a945b87-56d4-5e5a-8b2c-702896eedcdd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `gatewayID` | `string` | Yes | The ID of the gateway. |
+| `instanceID` | `string` | Yes | The ID of the gateway instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected` | `boolean \| null` | No | A boolean that specifies whether or not the gateway instance has one or more connections. This is a required property. |
+| `id` | `string \| null` | No | A string that specifies the instance ID of the gateway. The gateway instance ID is created by the gateway when it starts up. |
+| `environment` | `object \| null` | No | — |
+| `gateway` | `object \| null` | No | — |
+| `credential` | `object \| null` | No | — |
+| `currentErrors` | `string[] \| null` | No | An array of strings that lists the messages that are maintained by the gateway instance. |
+| `healthStatus` | `string \| null` | No | An enumeration that specifies whether or not the gateway is in a healthy state. |
+| `hostname` | `string \| null` | No | A string that specifies the hostname of the container running in the customer’s infrastructure. This is a required property. |
+| `initializedAt` | `string \| null` | No | A timestamp that specifies when gateway was initialized (when the first connect to PingOne was made). |
+| `lastReportedAt` | `string \| null` | No | A timestamp that specifies the last reported timestamp, heartbeat, or other message. |
+| `version` | `object \| null` | No | An object containing the version of the gateway running for the instance. |
+| `busyPercentage` | `number \| null` | No | An integer that specifies the gateway instance's busy percentage. When this percentage is high, then more instances should be added. |
+| `operationsPerSecond` | `number \| null` | No | A number that specifies the recent throughput of the gateway instance. |
+| `responseTimeMillis` | `number \| null` | No | A number that specifies the processing time of the gateway instance in milliseconds. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gateway full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credential full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  versionNumber?: string | null,
+  updateStatus?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.list
+
+`gateways.instances.list`
+
+Returns a list of all gateway instance resources associated with the specified environment resource. Needs the PingOne permission `gateways:read:gateway`. The reference documents these request shapes: Read all authorize gateway instances.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.gateways.instances.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', gatewayID: '88f7736b-59dd-50a3-bf13-8b2c213fda14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `gatewayID` | `string` | Yes | The ID of the gateway. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  gatewayInstances?: {
+    connected?: boolean | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    gateway?: {
+      id?: string | null
+    } | null,
+    credential?: {
+      id?: string | null
+    } | null,
+    currentErrors?: string[] | null,
+    healthStatus?: string | null,
+    hostname?: string | null,
+    initializedAt?: string | null,
+    lastReportedAt?: string | null,
+    version?: {
+      versionNumber?: string | null,
+      updateStatus?: string | null
+    } | null,
+    busyPercentage?: number | null,
+    operationsPerSecond?: number | null,
+    responseTimeMillis?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`gateways.list`
+
+Returns a list of all gateway resources associated with the specified environment resource. Needs the PingOne permission `gateways:read:gateway`. The reference documents these request shapes: Read all authorize gateways.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.gateways.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  gateways?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      credentials?: {
+        id?: string | null,
+        createdAt?: string | null,
+        lastUsedAt?: string | null,
+        credential?: string | null
+      }[] | null,
+      name?: string | null,
+      description?: string | null,
+      type?: string | null,
+      enabled?: boolean | null,
+      supportedVersions?: {
+        version?: string | null,
+        image?: string | null,
+        recommended?: boolean | null,
+        latest?: boolean | null,
+        supportEndsOn?: string | null,
+        daysUntilSupportEnds?: number | null
+      }[] | null,
+      currentAlerts?: {
+      }[] | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      credentials?: {
+        id?: string | null,
+        createdAt?: string | null,
+        lastUsedAt?: string | null,
+        credential?: string | null
+      }[] | null,
+      name?: string | null,
+      description?: string | null,
+      type?: string | null,
+      enabled?: boolean | null,
+      supportedVersions?: {
+        version?: string | null,
+        image?: string | null,
+        recommended?: boolean | null,
+        latest?: boolean | null,
+        supportEndsOn?: string | null,
+        daysUntilSupportEnds?: number | null
+      }[] | null,
+      currentAlerts?: {
+      }[] | null,
+      bindDN?: string | null,
+      bindPassword?: string | null,
+      connectionSecurity?: string | null,
+      kerberos?: {
+        serviceAccountPassword?: string | null,
+        serviceAccountUserPrincipalName?: string | null,
+        minutesToRetainPreviousCredentials?: number | null
+      } | null,
+      serversHostAndPort?: string[] | null,
+      userTypes?: {
+        allowPasswordChanges?: boolean | null,
+        updateUserOnSuccessfulAuthentication?: boolean | null,
+        id?: string | null,
+        name?: string | null,
+        newUserLookup?: {
+          attributeMappings?: {
+            name?: string | null,
+            value?: string | null
+          }[] | null,
+          ldapFilterPattern?: string | null,
+          population?: {
+            id?: string | null
+          } | null
+        } | null,
+        orderedCorrelationAttributes?: string[] | null,
+        passwordAuthority?: string | null,
+        searchBaseDn?: string | null
+      }[] | null,
+      validateTlsCertificates?: boolean | null,
+      vendor?: string | null,
+      followReferrals?: boolean | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      credentials?: {
+        id?: string | null,
+        createdAt?: string | null,
+        lastUsedAt?: string | null,
+        credential?: string | null
+      }[] | null,
+      name?: string | null,
+      description?: string | null,
+      type?: string | null,
+      enabled?: boolean | null,
+      supportedVersions?: {
+        version?: string | null,
+        image?: string | null,
+        recommended?: boolean | null,
+        latest?: boolean | null,
+        supportEndsOn?: string | null,
+        daysUntilSupportEnds?: number | null
+      }[] | null,
+      currentAlerts?: {
+      }[] | null,
+      davinci?: {
+        policy?: {
+          id?: string | null
+        } | null
+      } | null,
+      defaultSharedSecret?: string | null,
+      networkPolicyServer?: {
+        ip?: string | null,
+        port?: number | null
+      } | null,
+      radiusClients?: {
+        blastRadiusMitigation?: {
+          requireMsgAuth?: boolean | null,
+          limitProxyState?: boolean | null
+        } | null,
+        ip?: string | null,
+        sharedSecret?: string | null
+      }[] | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roleAssignments.create
+
+`gateways.roleAssignments.create`
+
+You can manage the roles assigned to gateways to provide access to resources in environments other than the gateway's environment. When you assign a role to a gateway, you provide the attribute values required to identify the role and designate the role assignment scope for this gateway. The request URL identifies the environment ID and gateway ID. The request body specifies the `role` ID and the `scope` attribute values. The `scope` attribute provides the resource ID and resource type to designate the role assignment scope associated with this application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.gateways.roleAssignments.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	gatewayID: '88f7736b-59dd-50a3-bf13-8b2c213fda14',
+	role: { id: 'e02705ff-90f8-5368-9381-dd423d754188' },
+	scope: { id: '8fdd890e-313a-5ca5-981e-30a81f324f04', type: 'ENVIRONMENT' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `gatewayID` | `string` | Yes | The ID of the gateway. |
+| `environment` | `object` | No | — |
+| `gateway` | `object` | No | — |
+| `group` | `object` | No | — |
+| `role` | `object` | Yes | — |
+| `scope` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="gateway full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="role full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  id: string,
+  type: ORGANIZATION | ENVIRONMENT | POPULATION | APPLICATION | GROUP
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `gateway` | `object \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the user role assignment ID. |
+| `readOnly` | `boolean \| null` | No | A boolean that specifies whether this role assignment can be deleted by the current actor. |
+| `role` | `object \| null` | No | — |
+| `scope` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gateway full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roleAssignments.delete
+
+`gateways.roleAssignments.delete`
+
+Deletes the role assignment associated with the gateway resource specified by its ID in the request URL. For successful delete operations, a `204 NO CONTENT` message is returned by the request. Needs the PingOne permission `permissions:delete:gatewayRoleAssignments`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.gateways.roleAssignments.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', gatewayID: '88f7736b-59dd-50a3-bf13-8b2c213fda14', gatewayRoleAssignmentID: '5d637e11-4732-50f8-812d-9f1bb8c5ef7e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `gatewayID` | `string` | Yes | The ID of the gateway. |
+| `gatewayRoleAssignmentID` | `string` | Yes | The ID of the gateway role assignment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## roleAssignments.get
+
+`gateways.roleAssignments.get`
+
+Returns data for the role assignments associated with the gateway resource specified by its ID in the request URL. Needs the PingOne permission `permissions:read:gatewayRoleAssignments`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.gateways.roleAssignments.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', gatewayID: '88f7736b-59dd-50a3-bf13-8b2c213fda14', gatewayRoleAssignmentID: '5d637e11-4732-50f8-812d-9f1bb8c5ef7e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `gatewayID` | `string` | Yes | The ID of the gateway. |
+| `gatewayRoleAssignmentID` | `string` | Yes | The ID of the gateway role assignment. |
+| `expand` | `string` | No | Supported for the `role` and `scope` embedded resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `gateway` | `object \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the user role assignment ID. |
+| `readOnly` | `boolean \| null` | No | A boolean that specifies whether this role assignment can be deleted by the current actor. |
+| `role` | `object \| null` | No | — |
+| `scope` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gateway full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roleAssignments.list
+
+`gateways.roleAssignments.list`
+
+Returns data for the role assignments associated with the gateway resource specified by its ID in the request URL. Needs the PingOne permission `permissions:read:gatewayRoleAssignments`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.gateways.roleAssignments.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', gatewayID: '88f7736b-59dd-50a3-bf13-8b2c213fda14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `gatewayID` | `string` | Yes | The ID of the gateway. |
+| `expand` | `string` | No | Supported for the `role` and `scope` embedded resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  roleAssignments?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    gateway?: {
+      id?: string | null
+    } | null,
+    group?: {
+      id?: string | null
+    } | null,
+    id?: string | null,
+    readOnly?: boolean | null,
+    role?: {
+      id?: string | null
+    } | null,
+    scope?: {
+      id?: string | null,
+      type?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`gateways.update`
+
+Updates the property values of the specified gateway (LDAP, RADIUS or PingOne Authorize). This plugin removes the LDAP `bindPassword`, the Kerberos `serviceAccountPassword` and the RADIUS `defaultSharedSecret` and `radiusClients[].sharedSecret` from gateway answers, so an update that has to send them again takes them from where they are kept, not from gateways.get. Needs the PingOne permission `gateways:update:gateway`. The reference documents these request shapes: Update LDAP gateway; Update RADIUS gateway; Update authorize gateway.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.gateways.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	gatewayID: '88f7736b-59dd-50a3-bf13-8b2c213fda14',
+	name: 'New Policy',
+	type: 'LDAP',
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `gatewayID` | `string` | Yes | The ID of the gateway. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies the resource name, which must be provided and must be unique within an environment. Valid characters are any Unicode letter, mark, numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. |
+| `description` | `string` | No | A string that specifies the description of the resource. |
+| `type` | `LDAP \| PING_FEDERATE \| PING_INTELLIGENCE \| API_GATEWAY_INTEGRATION \| RADIUS` | Yes | A string that specifies the type of gateway resource. Options are LDAP, PING_FEDERATE, API_GATEWAY_INTEGRATION, RADIUS and PING_INTELLIGENCE. This is a required property. |
+| `enabled` | `boolean` | Yes | A boolean that specifies whether the gateway is enabled. This is a required property. |
+| `bindDN` | `string` | No | A string that specifies the distinguished name information to bind to the LDAP database (for example, uid=pingone,dc=example,dc=com). |
+| `bindPassword` | `string` | No | A string that specifies the bind password for the LDAP database. This is a required property. |
+| `connectionSecurity` | `None \| TLS \| StartTLS` | No | A string that specifies the connection security type. Options are None, TLS, and StartTLS. The default value is None. |
+| `kerberos` | `object` | No | Contains the Kerberos authentication settings. Set this to null to disable Kerberos authentication. |
+| `serversHostAndPort` | `string[]` | No | An array of strings that specifies the LDAP server host name and port number (for example, [`ds1.example.com:389`, `ds2.example.com:389`]). |
+| `userTypes` | `object[]` | No | An array of the userTypes properties for the users to be provisioned in PingOne. userTypes specifies which user properties in PingOne correspond to the user properties in an external LDAP directory. You can use an LDAP browser to view the user properties in the external LDAP directory. |
+| `validateTlsCertificates` | `boolean` | No | A boolean that specifies whether or not to trust all SSL certificates (defaults to true). If this value is false, TLS certificates are not validated. When the value is set to true, only certificates that are signed by the default JVM CAs, or the CA certs that the customer has uploaded to the certificate service are trusted. |
+| `vendor` | `PingDirectory \| Microsoft Active Directory \| Oracle Directory Server Enterprise Edition \| Oracle Unified Directory \| CA Directory \| OpenDJ Directory Server \| IBM (Tivoli) Security Directory Server \| LDAPv3-compliant Directory Server` | No | A string that specifies the LDAP vendor. Options are `PingDirectory`, `Microsoft Active Directory`, `Oracle Directory Server Enterprise Edition`, `Oracle Unified Directory`, `CA Directory`, `OpenDJ Directory Server`, `IBM (Tivoli) Security Directory Server`, and `LDAPv3-compliant Directory Server`. |
+| `davinci` | `object` | No | — |
+| `defaultSharedSecret` | `string` | No | Value to use for the shared secret if the shared secret is not provided for one or more of the RADIUS clients specified. |
+| `networkPolicyServer` | `object` | No | If specified, the RADIUS gateway authenticates using the MS-CHAP v2 protocol. |
+| `radiusClients` | `object[]` | No | Collection of RADIUS clients. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="kerberos full type">
+
+```text
+{
+  serviceAccountPassword?: string,
+  serviceAccountUserPrincipalName: string,
+  minutesToRetainPreviousCredentials?: number
+}
+```
+</Accordion>
+
+<Accordion title="userTypes full type">
+
+```text
+{
+  allowPasswordChanges?: boolean,
+  updateUserOnSuccessfulAuthentication?: boolean,
+  id?: string,
+  name: string,
+  newUserLookup?: {
+    attributeMappings: {
+      name: string,
+      value: string
+    }[],
+    ldapFilterPattern: string,
+    population: {
+      id: string
+    }
+  },
+  orderedCorrelationAttributes: string[],
+  passwordAuthority: PING_ONE | LDAP,
+  searchBaseDn: string
+}[]
+```
+</Accordion>
+
+<Accordion title="davinci full type">
+
+```text
+{
+  policy: {
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="networkPolicyServer full type">
+
+```text
+{
+  ip: string,
+  port: number
+}
+```
+</Accordion>
+
+<Accordion title="radiusClients full type">
+
+```text
+{
+  blastRadiusMitigation?: {
+    requireMsgAuth?: boolean,
+    limitProxyState?: boolean
+  },
+  ip: string,
+  sharedSecret?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  credentials?: {
+    id?: string | null,
+    createdAt?: string | null,
+    lastUsedAt?: string | null,
+    credential?: string | null
+  }[] | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  supportedVersions?: {
+    version?: string | null,
+    image?: string | null,
+    recommended?: boolean | null,
+    latest?: boolean | null,
+    supportEndsOn?: string | null,
+    daysUntilSupportEnds?: number | null
+  }[] | null,
+  currentAlerts?: {
+  }[] | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  credentials?: {
+    id?: string | null,
+    createdAt?: string | null,
+    lastUsedAt?: string | null,
+    credential?: string | null
+  }[] | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  supportedVersions?: {
+    version?: string | null,
+    image?: string | null,
+    recommended?: boolean | null,
+    latest?: boolean | null,
+    supportEndsOn?: string | null,
+    daysUntilSupportEnds?: number | null
+  }[] | null,
+  currentAlerts?: {
+  }[] | null,
+  bindDN?: string | null,
+  bindPassword?: string | null,
+  connectionSecurity?: string | null,
+  kerberos?: {
+    serviceAccountPassword?: string | null,
+    serviceAccountUserPrincipalName?: string | null,
+    minutesToRetainPreviousCredentials?: number | null
+  } | null,
+  serversHostAndPort?: string[] | null,
+  userTypes?: {
+    allowPasswordChanges?: boolean | null,
+    updateUserOnSuccessfulAuthentication?: boolean | null,
+    id?: string | null,
+    name?: string | null,
+    newUserLookup?: {
+      attributeMappings?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      ldapFilterPattern?: string | null,
+      population?: {
+        id?: string | null
+      } | null
+    } | null,
+    orderedCorrelationAttributes?: string[] | null,
+    passwordAuthority?: string | null,
+    searchBaseDn?: string | null
+  }[] | null,
+  validateTlsCertificates?: boolean | null,
+  vendor?: string | null,
+  followReferrals?: boolean | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  credentials?: {
+    id?: string | null,
+    createdAt?: string | null,
+    lastUsedAt?: string | null,
+    credential?: string | null
+  }[] | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  supportedVersions?: {
+    version?: string | null,
+    image?: string | null,
+    recommended?: boolean | null,
+    latest?: boolean | null,
+    supportEndsOn?: string | null,
+    daysUntilSupportEnds?: number | null
+  }[] | null,
+  currentAlerts?: {
+  }[] | null,
+  davinci?: {
+    policy?: {
+      id?: string | null
+    } | null
+  } | null,
+  defaultSharedSecret?: string | null,
+  networkPolicyServer?: {
+    ip?: string | null,
+    port?: number | null
+  } | null,
+  radiusClients?: {
+    blastRadiusMitigation?: {
+      requireMsgAuth?: boolean | null,
+      limitProxyState?: boolean | null
+    } | null,
+    ip?: string | null,
+    sharedSecret?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

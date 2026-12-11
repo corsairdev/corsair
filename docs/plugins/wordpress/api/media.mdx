@@ -1,0 +1,505 @@
+---
+title: "WordPress API: Media"
+sidebarTitle: "Media"
+description: "WordPress API reference for Media: 9 `wordpress.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WordPress API reference](/plugins/wordpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`media.create`
+
+Upload a file to the media library (image, PDF, audio, video) with optional title, caption, alt text and the post it belongs to
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.media.create({
+	file: { url: 'https://example.com/photo.png' },
+	title: 'Team photo',
+	alt_text: 'The team at the offsite',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| null` | No | The date the post was published, in the site's timezone. |
+| `date_gmt` | `string \| null` | No | The date the post was published, as GMT. |
+| `slug` | `string` | No | An alphanumeric identifier for the post unique to its type. |
+| `status` | `publish \| future \| draft \| pending \| private` | No | A named status for the post. |
+| `title` | `string \| object` | No | The title for the post. A string, or `{ raw }`. |
+| `author` | `number` | No | The ID for the author of the post. |
+| `featured_media` | `number` | No | The ID of the featured media for the post. |
+| `comment_status` | `open \| closed` | No | Whether or not comments are open on the post. |
+| `ping_status` | `open \| closed` | No | Whether or not the post can be pinged. |
+| `meta` | `object` | No | Meta fields. |
+| `template` | `string` | No | The theme file to use to display the post. |
+| `alt_text` | `string` | No | Alternative text to display when attachment is not displayed. |
+| `caption` | `string \| object` | No | The attachment caption. A string, or `{ raw }`. |
+| `description` | `string \| object` | No | The attachment description. A string, or `{ raw }`. |
+| `post` | `number` | No | The ID for the associated post of the attachment. |
+| `generate_sub_sizes` | `boolean` | No | Whether to generate image sub sizes. |
+| `convert_format` | `boolean` | No | Whether to convert image formats. |
+| `url` | `string` | No | URL of an external image to sideload into the media library, instead of uploading a file. |
+| `file` | `string \| object \| custom` | No | The file to upload: a public URL, `{ url }`, or `{ base64, filename, contentType }`. It is sent as the request body with its file name in Content-Disposition. |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```text
+string | {
+  raw?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="caption full type">
+
+```text
+string | {
+  raw?: string
+}
+```
+</Accordion>
+
+<Accordion title="description full type">
+
+```text
+string | {
+  raw?: string
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## delete
+
+`media.delete`
+
+Delete a media item; WordPress needs force true for this type, which deletes it permanently
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wordpress.api.media.delete({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the post. |
+| `force` | `boolean` | No | Whether to bypass Trash and force deletion. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## edit
+
+`media.edit`
+
+Crop, rotate or flip an image attachment; WordPress saves the result as a new attachment
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.media.edit({ id: 12, src: 'https://example.com/wp-content/uploads/2026/11/photo.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the record. |
+| `src` | `string` | Yes | URL to the edited image file. |
+| `modifiers` | `object[]` | No | Array of image edits. |
+| `rotation` | `number` | No | The amount to rotate the image clockwise in degrees. DEPRECATED: Use `modifiers` instead. |
+| `x` | `number` | No | As a percentage of the image, the x position to start the crop from. DEPRECATED: Use `modifiers` instead. |
+| `y` | `number` | No | As a percentage of the image, the y position to start the crop from. DEPRECATED: Use `modifiers` instead. |
+| `width` | `number` | No | As a percentage of the image, the width to crop the image to. DEPRECATED: Use `modifiers` instead. |
+| `height` | `number` | No | As a percentage of the image, the height to crop the image to. DEPRECATED: Use `modifiers` instead. |
+| `caption` | `string \| object` | No | The attachment caption. A string, or `{ raw }`. |
+| `description` | `string \| object` | No | The attachment description. A string, or `{ raw }`. |
+| `title` | `string \| object` | No | The title for the post. A string, or `{ raw }`. |
+| `post` | `number` | No | The ID for the associated post of the attachment. |
+| `alt_text` | `string` | No | Alternative text to display when attachment is not displayed. |
+
+<AccordionGroup>
+<Accordion title="modifiers full type">
+
+```text
+(
+  {
+    type?: flip,
+    args?: {
+      flip: {
+        horizontal: boolean,
+        vertical: boolean
+      }
+    }
+  } | {
+    type?: rotate,
+    args?: {
+      angle: number
+    }
+  } | {
+    type?: crop,
+    args?: {
+      left: number,
+      top: number,
+      width: number,
+      height: number
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="caption full type">
+
+```text
+string | {
+  raw?: string
+}
+```
+</Accordion>
+
+<Accordion title="description full type">
+
+```text
+string | {
+  raw?: string
+}
+```
+</Accordion>
+
+<Accordion title="title full type">
+
+```text
+string | {
+  raw?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## finalize
+
+`media.finalize`
+
+Finish an attachment after its client-side image processing: WordPress writes the attachment's metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.media.finalize({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the attachment. |
+| `sub_sizes` | `object[]` | No | Array of sub-size metadata collected from sideload responses. |
+
+<AccordionGroup>
+<Accordion title="sub_sizes full type">
+
+```text
+{
+  image_size: string | string[],
+  width?: number,
+  height?: number,
+  file?: string,
+  mime_type?: string,
+  filesize?: number,
+  original_image?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## get
+
+`media.get`
+
+Get one media item
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.media.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the post. |
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## list
+
+`media.list`
+
+List media items, one page at a time, with search and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.media.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `after` | `string` | No | Limit response to posts published after a given ISO8601 compliant date. |
+| `modified_after` | `string` | No | Limit response to posts modified after a given ISO8601 compliant date. |
+| `author` | `number[]` | No | Limit result set to posts assigned to specific authors. |
+| `author_exclude` | `number[]` | No | Ensure result set excludes posts assigned to specific authors. |
+| `before` | `string` | No | Limit response to posts published before a given ISO8601 compliant date. |
+| `modified_before` | `string` | No | Limit response to posts modified before a given ISO8601 compliant date. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific IDs. |
+| `search_semantics` | `exact` | No | How to interpret the search input. |
+| `offset` | `number` | No | Offset the result set by a specific number of items. |
+| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
+| `orderby` | `author \| date \| id \| include \| modified \| parent \| relevance \| slug \| include_slugs \| title` | No | Sort collection by post attribute. |
+| `parent` | `number[]` | No | Limit result set to items with particular parent IDs. |
+| `parent_exclude` | `number[]` | No | Limit result set to all items except those of a particular parent ID. |
+| `search_columns` | `(post_title \| post_content \| post_excerpt)[]` | No | Array of column names to be searched. |
+| `slug` | `string[]` | No | Limit result set to posts with one or more specific slugs. |
+| `status` | `(inherit \| private \| trash)[]` | No | Limit result set to posts assigned one or more statuses. |
+| `media_type` | `(image \| video \| text \| application \| audio)[]` | No | Limit result set to attachments of a particular media type or media types. |
+| `mime_type` | `string[]` | No | Limit result set to attachments of a particular MIME type or MIME types. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+
+## postProcess
+
+`media.postProcess`
+
+Run server-side image processing (sub-size generation) for an uploaded attachment that is waiting for it
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.media.postProcess({ id: 12, action: 'create-image-subsizes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the attachment. |
+| `action` | `create-image-subsizes` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## sideload
+
+`media.sideload`
+
+Add a file as an extra image size of an existing attachment (the block editor's client-side image processing)
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.media.sideload({
+	id: 12,
+	image_size: 'thumbnail',
+	file: { base64: 'iVBORw0KGgo=', filename: 'photo-150x150.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the attachment. |
+| `image_size` | `string \| string[]` | Yes | Image size. Can be a single size name or an array of size names to register the same file under multiple sizes. |
+| `convert_format` | `boolean` | No | Whether to convert image formats. |
+| `file` | `string \| object \| custom` | Yes | The file to upload: a public URL, `{ url }`, or `{ base64, filename, contentType }`. It is sent as the request body with its file name in Content-Disposition. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## update
+
+`media.update`
+
+Update a media item: only the fields you pass change
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.media.update({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the post. |
+| `date` | `string \| null` | No | The date the post was published, in the site's timezone. |
+| `date_gmt` | `string \| null` | No | The date the post was published, as GMT. |
+| `slug` | `string` | No | An alphanumeric identifier for the post unique to its type. |
+| `status` | `publish \| future \| draft \| pending \| private` | No | A named status for the post. |
+| `title` | `string \| object` | No | The title for the post. A string, or `{ raw }`. |
+| `author` | `number` | No | The ID for the author of the post. |
+| `featured_media` | `number` | No | The ID of the featured media for the post. |
+| `comment_status` | `open \| closed` | No | Whether or not comments are open on the post. |
+| `ping_status` | `open \| closed` | No | Whether or not the post can be pinged. |
+| `meta` | `object` | No | Meta fields. |
+| `template` | `string` | No | The theme file to use to display the post. |
+| `alt_text` | `string` | No | Alternative text to display when attachment is not displayed. |
+| `caption` | `string \| object` | No | The attachment caption. A string, or `{ raw }`. |
+| `description` | `string \| object` | No | The attachment description. A string, or `{ raw }`. |
+| `post` | `number` | No | The ID for the associated post of the attachment. |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```text
+string | {
+  raw?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="caption full type">
+
+```text
+string | {
+  raw?: string
+}
+```
+</Accordion>
+
+<Accordion title="description full type">
+
+```text
+string | {
+  raw?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+

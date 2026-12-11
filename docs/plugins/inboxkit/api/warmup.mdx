@@ -1,0 +1,991 @@
+---
+title: "InboxKit API: Warmup"
+sidebarTitle: "Warmup"
+description: "InboxKit API reference for Warmup: 14 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`warmup.add`
+
+SPENDS MONEY. Add warmup to mailboxes, billed monthly. Mailboxes that are not ready start once they are; activate_immediately charges the first month to the wallet now.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.warmup.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `mailbox_uids` | `string[]` | Yes | Array of mailbox UIDs to add warmup to (max 100) |
+| `activate_immediately` | `boolean` | No | Whether to activate warmup immediately for active mailboxes (deducts credits). Default false. |
+
+Spends money. Billed monthly per mailbox. Mailboxes that aren't ready wait as `pending_activation` and start on their own; `activate_immediately` charges the first month now for the active ones.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | Array of created warmup subscription objects |
+| `errors` | `object[] \| null` | No | Errors for mailboxes that failed (only present if errors occurred) |
+| `skipped` | `number \| null` | No | Number of mailboxes skipped (already have warmup) |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  mailbox_email?: string | null,
+  price_per_month?: number | null,
+  started_at?: string | null,
+  next_billing_date?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  mailbox_uid?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addSmtpMailboxes
+
+`warmup.addSmtpMailboxes`
+
+SPENDS MONEY. Connect up to 10 SMTP mailboxes you own and start their warmup. The first month is charged to the wallet for each one that signs in.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.warmup.addSmtpMailboxes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `mailboxes` | `object[]` | Yes | 1 to 10 mailboxes. |
+| `update_existing` | `boolean` | No | Optional, default false. When true, a mailbox already connected in this workspace gets the new sign-in details. If its warmup is running, they are tested first and warmup restarts from day one. Never charged. |
+
+Spends money. Your wallet must cover every new mailbox in the request or the whole request is refused. A mailbox that can't sign in is listed under `errors` and isn't charged.
+
+<AccordionGroup>
+<Accordion title="mailboxes full type">
+
+```text
+{
+  email: string,
+  display_name?: string,
+  smtp_host: string,
+  smtp_port: number,
+  smtp_username?: string,
+  smtp_password: string,
+  smtp_secure?: boolean,
+  imap_host?: string,
+  imap_port?: number,
+  imap_username?: string,
+  imap_password?: string,
+  imap_secure?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | false when the request was processed. |
+| `message` | `string \| null` | No | Summary of the result. |
+| `results` | `object[] \| null` | No | One result per mailbox, in request order. |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  email?: string | null,
+  status?: string | null,
+  reason?: string | null,
+  message?: string | null,
+  external_mailbox_uid?: string | null,
+  subscription_uid?: string | null,
+  amount_charged?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  started?: number | null,
+  updated?: number | null,
+  failed?: number | null,
+  skipped?: number | null,
+  total_charged?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`warmup.cancel`
+
+Stop warmup and its billing for mailboxes. The mailboxes stay connected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.warmup.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `mailbox_uids` | `string[]` | Yes | Array of mailbox UIDs to cancel warmup for (max 100). Active warmups will be stopped before cancellation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: {
+    mailbox_uid?: string | null,
+    subscription_uid?: string | null,
+    action?: string | null
+  }[] | null,
+  failed?: {
+    mailbox_uid?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_requested?: number | null,
+  success_count?: number | null,
+  failed_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConnectLink
+
+`warmup.createConnectLink`
+
+CAN SPEND MONEY. A one-time sign-in link to connect a Google Workspace or Microsoft 365 mailbox you own. Anyone with the link can use it; with start_warmup the first month is charged when it connects.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.warmup.createConnectLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `platform` | `GOOGLE \| MICROSOFT` | Yes | GOOGLE for Google Workspace, MICROSOFT for Microsoft 365. |
+| `email` | `string` | No | Optional. When set, only this mailbox can complete the sign-in. |
+| `start_warmup` | `boolean` | No | Optional, default false. When true, warmup starts and the first month is charged as soon as the mailbox connects. |
+
+`connect_url` is returned only once, works once and lasts 72 hours. Anyone with it can use it. With `start_warmup` the first month is charged when the mailbox connects.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | false when the link was created. |
+| `message` | `string \| null` | No | Summary. |
+| `connection` | `object \| null` | No | — |
+| `setup` | `object \| null` | No | One-time admin setup for the platform. |
+
+<AccordionGroup>
+<Accordion title="connection full type">
+
+```text
+{
+  connection_id?: string | null,
+  platform?: string | null,
+  status?: string | null,
+  failure_reason?: string | null,
+  failure_message?: string | null,
+  email?: string | null,
+  start_warmup?: boolean | null,
+  external_mailbox_uid?: string | null,
+  subscription_uid?: string | null,
+  created_at?: string | null,
+  completed_at?: string | null,
+  expires_at?: string | null,
+  external_mailbox?: {
+    uid?: string | null,
+    email?: string | null,
+    display_name?: string | null,
+    platform?: string | null,
+    connection_type?: string | null,
+    status?: string | null,
+    status_reason?: string | null,
+    status_message?: string | null,
+    warmup?: {
+      subscription_uid?: string | null,
+      status?: string | null,
+      health_status?: string | null
+    } | null,
+    connected_at?: string | null,
+    disconnected_at?: string | null,
+    created_at?: string | null
+  } | null,
+  connect_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setup full type">
+
+```text
+{
+  client_id?: string | null,
+  scopes?: (string | null)[] | null,
+  admin_console_url?: string | null,
+  admin_consent_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disconnectMailbox
+
+`warmup.disconnectMailbox`
+
+Disconnect a mailbox you connected yourself and cancel its warmup. Connecting it again charges a new first month.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.warmup.disconnectMailbox({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | UID of the mailbox, starting with ext_mbx_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | false when the mailbox is disconnected. |
+| `message` | `string \| null` | No | Summary. |
+| `mailbox` | `object \| null` | No | — |
+| `warmup_cancelled` | `boolean \| null` | No | true when a running warmup was cancelled. |
+
+<AccordionGroup>
+<Accordion title="mailbox full type">
+
+```text
+{
+  uid?: string | null,
+  email?: string | null,
+  display_name?: string | null,
+  platform?: string | null,
+  connection_type?: string | null,
+  status?: string | null,
+  status_reason?: string | null,
+  status_message?: string | null,
+  warmup?: {
+    subscription_uid?: string | null,
+    status?: string | null,
+    health_status?: string | null
+  } | null,
+  connected_at?: string | null,
+  disconnected_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`warmup.get`
+
+The warmup subscription of one mailbox, with its current settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.warmup.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID to get warmup details for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | Warmup subscription details |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  mailbox_email?: string | null,
+  price_per_month?: number | null,
+  health_status?: string | null,
+  started_at?: string | null,
+  paused_at?: string | null,
+  cancelled_at?: string | null,
+  next_billing_date?: string | null,
+  cached_stats?: {
+    emails_sent?: number | null,
+    emails_received?: number | null,
+    health_score?: number | null,
+    inbox_rate?: number | null,
+    current_volume?: number | null,
+    target_volume?: number | null,
+    warmup_day?: number | null,
+    config?: {
+      starting_volume?: number | null,
+      daily_increase?: number | null,
+      target_volume?: number | null,
+      reply_rates?: {
+        inbox?: Record<string, any> | null,
+        promotions?: Record<string, any> | null,
+        spam?: number | null
+      } | null
+    } | null
+  } | null,
+  mailbox?: {
+    uid?: string | null,
+    username?: string | null,
+    domain_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    platform?: string | null,
+    status?: string | null
+  } | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectLink
+
+`warmup.getConnectLink`
+
+What happened to a link from warmup.createConnectLink.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.warmup.getConnectLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `connection_id` | `string` | Yes | The connection_id returned by Create a Connect Link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | false when the link was found. |
+| `message` | `string \| null` | No | Summary. |
+| `connection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connection full type">
+
+```text
+{
+  connection_id?: string | null,
+  platform?: string | null,
+  status?: string | null,
+  failure_reason?: string | null,
+  failure_message?: string | null,
+  email?: string | null,
+  start_warmup?: boolean | null,
+  external_mailbox_uid?: string | null,
+  subscription_uid?: string | null,
+  created_at?: string | null,
+  completed_at?: string | null,
+  expires_at?: string | null,
+  external_mailbox?: {
+    uid?: string | null,
+    email?: string | null,
+    display_name?: string | null,
+    platform?: string | null,
+    connection_type?: string | null,
+    status?: string | null,
+    status_reason?: string | null,
+    status_message?: string | null,
+    warmup?: {
+      subscription_uid?: string | null,
+      status?: string | null,
+      health_status?: string | null
+    } | null,
+    connected_at?: string | null,
+    disconnected_at?: string | null,
+    created_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPricing
+
+`warmup.getPricing`
+
+The monthly warmup price per mailbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.warmup.getPricing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `price_per_mailbox` | `number \| null` | No | Price per mailbox per month |
+| `currency` | `string \| null` | No | Currency code |
+| `billing_cycle` | `string \| null` | No | Billing cycle |
+| `active_subscriptions` | `number \| null` | No | Number of active warmup subscriptions |
+| `pending_subscriptions` | `number \| null` | No | Number of pending activation subscriptions |
+| `total_subscriptions` | `number \| null` | No | Total non-cancelled subscriptions |
+| `monthly_cost` | `number \| null` | No | Current monthly cost for active subscriptions |
+
+
+
+---
+
+## getStats
+
+`warmup.getStats`
+
+Warmup counts for the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.warmup.getStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `stats` | `object \| null` | No | Aggregated warmup statistics for the workspace |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  totalCount?: number | null,
+  monthlyTotal?: number | null,
+  activeCount?: number | null,
+  pendingCount?: number | null,
+  pausedCount?: number | null,
+  pastDueCount?: number | null,
+  excellentHealthCount?: number | null,
+  goodHealthCount?: number | null,
+  warningHealthCount?: number | null,
+  criticalHealthCount?: number | null,
+  totalEmailsSent?: number | null,
+  totalEmailsReceived?: number | null,
+  avgHealthScore?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`warmup.list`
+
+Warmup subscriptions in the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.warmup.list({ status: 'active', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Page number for pagination. Default 1. |
+| `limit` | `number` | No | Number of items per page. Default 10. |
+| `status` | `active \| paused \| pending_activation \| cancelled \| past_due` | No | Filter by warmup subscription status |
+| `include_cancelled` | `boolean` | No | Include cancelled subscriptions in results. Default false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `subscriptions` | `object[] \| null` | No | Array of warmup subscription objects |
+| `total` | `number \| null` | No | Total number of subscriptions matching the query |
+| `pages` | `number \| null` | No | Total number of pages |
+| `current_page` | `number \| null` | No | Current page number |
+| `limit` | `number \| null` | No | Items per page |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  mailbox_email?: string | null,
+  price_per_month?: number | null,
+  health_status?: string | null,
+  started_at?: string | null,
+  next_billing_date?: string | null,
+  cached_stats?: {
+    emails_sent?: number | null,
+    emails_received?: number | null,
+    health_score?: number | null,
+    inbox_rate?: number | null,
+    current_volume?: number | null,
+    target_volume?: number | null,
+    warmup_day?: number | null,
+    config?: {
+      starting_volume?: number | null,
+      daily_increase?: number | null,
+      target_volume?: number | null,
+      reply_rates?: Record<string, any> | null
+    } | null
+  } | null,
+  mailbox?: {
+    uid?: string | null,
+    username?: string | null,
+    domain_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    platform?: string | null,
+    status?: string | null
+  } | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConnectedMailboxes
+
+`warmup.listConnectedMailboxes`
+
+Mailboxes you connected yourself, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.warmup.listConnectedMailboxes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Page number, default 1. |
+| `limit` | `number` | No | Mailboxes per page, 1 to 100, default 10. |
+| `status` | `string` | No | connected (default) or disconnected. |
+| `platform` | `string` | No | GOOGLE, MICROSOFT or SMTP. Leave out for all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | false when the list was retrieved. |
+| `message` | `string \| null` | No | Summary. |
+| `mailboxes` | `object[] \| null` | No | The mailboxes on this page. |
+| `total` | `number \| null` | No | Mailboxes matching the filters. |
+| `pages` | `number \| null` | No | Number of pages. |
+| `current_page` | `number \| null` | No | This page. |
+| `limit` | `number \| null` | No | Mailboxes per page. |
+
+<AccordionGroup>
+<Accordion title="mailboxes full type">
+
+```text
+{
+  uid?: string | null,
+  email?: string | null,
+  display_name?: string | null,
+  platform?: string | null,
+  connection_type?: string | null,
+  status?: string | null,
+  status_reason?: string | null,
+  status_message?: string | null,
+  warmup?: {
+    subscription_uid?: string | null,
+    status?: string | null,
+    health_status?: string | null
+  } | null,
+  connected_at?: string | null,
+  disconnected_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`warmup.pause`
+
+Pause warmup for mailboxes.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.warmup.pause({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `mailbox_uids` | `string[]` | Yes | Array of mailbox UIDs to pause warmup for (max 100). Only active subscriptions can be paused. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: {
+    mailbox_uid?: string | null,
+    subscription_uid?: string | null,
+    action?: string | null
+  }[] | null,
+  failed?: {
+    mailbox_uid?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_requested?: number | null,
+  success_count?: number | null,
+  failed_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`warmup.resume`
+
+Resume warmup for mailboxes.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.warmup.resume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `mailbox_uids` | `string[]` | Yes | Array of mailbox UIDs to resume warmup for (max 100). Only paused subscriptions can be resumed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: {
+    mailbox_uid?: string | null,
+    subscription_uid?: string | null,
+    action?: string | null
+  }[] | null,
+  failed?: {
+    mailbox_uid?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_requested?: number | null,
+  success_count?: number | null,
+  failed_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`warmup.updateSettings`
+
+Change warmup settings for mailboxes. Only the settings you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.warmup.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `mailbox_uids` | `string[]` | Yes | UIDs of the mailboxes to update, 1 to 100 per request. A UID sent more than once is updated once. |
+| `settings` | `object` | Yes | The settings to change. Send at least one. Settings you leave out stay as they are. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  starting_volume?: number,
+  daily_increase?: number,
+  target_volume?: number,
+  reply_rates?: {
+    inbox?: {
+      min?: number,
+      max?: number
+    },
+    promotions?: {
+      min?: number,
+      max?: number
+    },
+    spam?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | false when the request was processed. |
+| `message` | `string \| null` | No | Summary of the result. |
+| `results` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: {
+    mailbox_uid?: string | null,
+    subscription_uid?: string | null,
+    settings?: Record<string, any> | null,
+    skipped_settings?: (string | null)[] | null
+  }[] | null,
+  failed?: {
+    mailbox_uid?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_requested?: number | null,
+  success_count?: number | null,
+  failed_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

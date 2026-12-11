@@ -1,0 +1,191 @@
+---
+title: "Kernel API: Organization"
+sidebarTitle: "Organization"
+description: "Kernel API reference for Organization: 3 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## entitlements.get
+
+`organization.entitlements.get`
+
+Get what the org's plan includes (features and quotas).
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.organization.entitlements.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `features` | `object \| null` | No | — |
+| `limits` | `object \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  browser_extensions?: {
+    enabled?: boolean | null,
+    max_stored_per_org?: number | null | null
+  } | null,
+  browser_pools?: {
+    enabled?: boolean | null
+  } | null,
+  browser_replays?: {
+    enabled?: boolean | null,
+    retention_days?: number | null
+  } | null,
+  credential_providers?: {
+    enabled?: boolean | null
+  } | null,
+  credentials?: {
+    enabled?: boolean | null
+  } | null,
+  custom_proxies?: {
+    enabled?: boolean | null
+  } | null,
+  file_io?: {
+    enabled?: boolean | null
+  } | null,
+  gpu?: {
+    enabled?: boolean | null
+  } | null,
+  managed_auth?: {
+    enabled?: boolean | null,
+    health_check_interval_default_seconds?: number | null,
+    health_check_interval_max_seconds?: number | null,
+    health_check_interval_min_seconds?: number | null,
+    max_connections?: number | null | null
+  } | null,
+  managed_proxies?: {
+    enabled?: boolean | null
+  } | null,
+  profiles?: {
+    enabled?: boolean | null
+  } | null,
+  proxy_bypass_hosts?: {
+    enabled?: boolean | null
+  } | null,
+  search?: {
+    enabled?: boolean | null
+  } | null,
+  vaults?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  default_max_concurrent_invocations_per_app?: number | null,
+  max_concurrent_browsers?: number | null,
+  max_concurrent_invocations?: number | null,
+  max_vaults?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  effective_id?: string | null,
+  id?: string | null,
+  is_trialing?: boolean | null,
+  status?: string | null | null,
+  trial_ends_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## limits.get
+
+`organization.limits.get`
+
+Get the org's limits and current use: concurrent browsers, managed auth connections, vaults.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.organization.limits.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_connections_used` | `number \| null` | No | The organization's current non-deleted managed auth connections, counted org-wide across every project. Compare against max_auth_connections to show remaining capacity before a create is rejected with 403 insufficient_plan. |
+| `concurrent_sessions_available` | `number \| null \| null` | No | Number of concurrent browser slots currently available to the organization. This is the effective concurrency limit minus active on-demand sessions and browser pool reservations, floored at zero. Null when usage cannot be read. |
+| `concurrent_sessions_used` | `number \| null \| null` | No | Current organization-wide concurrent browser usage, including active on-demand sessions and browser pool reservations. Null when usage cannot be read. |
+| `default_project_max_concurrent_sessions` | `number \| null \| null` | No | Default maximum concurrent browsers applied to every project that has no explicit per-project override. Null means no org-level default, so such projects are uncapped (only the org-wide limit applies). Applies to existing and newly created projects. |
+| `max_auth_connections` | `number \| null \| null` | No | Maximum managed auth connections the organization's plan allows. Null means unlimited. Counted org-wide, so it cannot be multiplied across projects. |
+| `max_concurrent_sessions` | `number \| null` | No | The organization's effective concurrency limit — the maximum browsers running at once, covering both on-demand sessions and browser pool reservations — from its plan or an override. Read-only and shared across all projects in the org; a per-project default cannot exceed it. |
+| `max_vaults` | `number \| null \| null` | No | Maximum non-deleted vaults allowed org-wide across all projects. Null means unlimited. |
+| `min_health_check_interval_seconds` | `number \| null` | No | Smallest health_check_interval the organization's plan accepts on a managed auth connection. Requests below this are rejected with 400. Existing connections stored below the floor are grandfathered until edited. |
+| `vaults_used` | `number \| null` | No | Current non-deleted vault count across all projects in the organization. |
+
+
+
+---
+
+## limits.update
+
+`organization.limits.update`
+
+Set the default concurrent-browser cap for projects without their own.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.organization.limits.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_project_max_concurrent_sessions` | `number \| null` | No | Default maximum concurrent browsers for projects without an explicit override. Set to 0 to remove the default; omit to leave unchanged. Cannot exceed the organization's concurrency limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_connections_used` | `number \| null` | No | The organization's current non-deleted managed auth connections, counted org-wide across every project. Compare against max_auth_connections to show remaining capacity before a create is rejected with 403 insufficient_plan. |
+| `concurrent_sessions_available` | `number \| null \| null` | No | Number of concurrent browser slots currently available to the organization. This is the effective concurrency limit minus active on-demand sessions and browser pool reservations, floored at zero. Null when usage cannot be read. |
+| `concurrent_sessions_used` | `number \| null \| null` | No | Current organization-wide concurrent browser usage, including active on-demand sessions and browser pool reservations. Null when usage cannot be read. |
+| `default_project_max_concurrent_sessions` | `number \| null \| null` | No | Default maximum concurrent browsers applied to every project that has no explicit per-project override. Null means no org-level default, so such projects are uncapped (only the org-wide limit applies). Applies to existing and newly created projects. |
+| `max_auth_connections` | `number \| null \| null` | No | Maximum managed auth connections the organization's plan allows. Null means unlimited. Counted org-wide, so it cannot be multiplied across projects. |
+| `max_concurrent_sessions` | `number \| null` | No | The organization's effective concurrency limit — the maximum browsers running at once, covering both on-demand sessions and browser pool reservations — from its plan or an override. Read-only and shared across all projects in the org; a per-project default cannot exceed it. |
+| `max_vaults` | `number \| null \| null` | No | Maximum non-deleted vaults allowed org-wide across all projects. Null means unlimited. |
+| `min_health_check_interval_seconds` | `number \| null` | No | Smallest health_check_interval the organization's plan accepts on a managed auth connection. Requests below this are rejected with 400. Existing connections stored below the floor are grandfathered until edited. |
+| `vaults_used` | `number \| null` | No | Current non-deleted vault count across all projects in the organization. |
+
+
+
+---
+

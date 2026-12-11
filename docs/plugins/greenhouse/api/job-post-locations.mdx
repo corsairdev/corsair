@@ -1,0 +1,167 @@
+---
+title: "Greenhouse API: Job Post Locations"
+sidebarTitle: "Job Post Locations"
+description: "Greenhouse API reference for Job Post Locations: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobPostLocations.create`
+
+Adds a location to a job post and returns the new job post location. Requires harvest:job_post_locations:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.jobPostLocations.create({ job_post_id: 1, type: 'free_text', value: 'Senior' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_post_id` | `number` | Yes | Id of the `job_post` to attach this location to, from `GET /v3/job_posts`. The post's job board must also allow the supplied `type`. A board set up for `office` or `custom_list` locations rejects `free_text` values, and vice versa. |
+| `type` | `free_text \| office \| custom_list` | Yes | How the location is sourced. Drives how `value` is interpreted: `free_text` treats `value` as a literal location string, `office` resolves it to an organization office id, and `custom_list` resolves it to a `job_board_custom_locations` id. Must match the parent job board's configured location strategy. |
+| `value` | `string` | Yes | Location value, interpreted per `type`. For `free_text`, the candidate-facing string (e.g. `Remote (US)`). For `office`, the integer office id as a string. For `custom_list`, the integer `job_board_custom_locations` id as a string — and the custom location must belong to the same job board as the post. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `plain_text_location` | `string \| null \| null` | No | Free-text location string shown on the job post (e.g. `New York, NY`, `Remote (US)`). Populated when `type` is `free_text`; `null` for `office` and `custom_list` rows, where the displayable text is resolved from the linked `office` or `job_board_custom_location` instead. |
+| `office_id` | `number \| null \| null` | No | Id of the organization office this location resolves to. Populated when `type` is `office`; `null` otherwise. Cross-reference with `/v3/offices` to fetch the office name and address. |
+| `type` | `string \| null \| null` | No | How this location is sourced. `free_text` is an admin-typed string in `plain_text_location`; `office` references an organization office via `office_id`; `custom_list` references a board-scoped custom location via `custom_location_id`. Drives which of the three id/text fields is populated and is set by the parent job board's location configuration. |
+| `job_post_id` | `number \| null \| null` | No | Id of the `job_post` this location is attached to. A single post can have multiple `job_post_locations` rows — one per location it's published in (e.g. `San Francisco`, `Remote (US)`, `New York` on one multi-location post). |
+| `custom_location_id` | `number \| null \| null` | No | Id of the `job_board_custom_locations` row this location resolves to. Populated when `type` is `custom_list`; `null` otherwise. Custom locations are board-scoped — confirm the parent post lives on the same `job_board_id` before reusing an id. |
+
+
+
+---
+
+## delete
+
+`jobPostLocations.delete`
+
+Removes a location from its job post. Pass the job post location `id` from `GET /v3/job_post_locations` filtered by `job_post_ids`, not the job post id. Requires harvest:job_post_locations:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.jobPostLocations.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`jobPostLocations.list`
+
+Lists the locations attached to job posts, one row per post and location. `GET /v3/job_posts` does not return locations, so filter this list by job post. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:job_post_locations:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.jobPostLocations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `office_ids` | `number[]` | No | Comma separated list |
+| `job_post_ids` | `number[]` | No | Comma separated list |
+| `custom_location_ids` | `number[]` | No | Return only job post locations linked to one of these job-board-scoped custom location ids. Custom locations are reusable, admin-defined location labels configured per job board (see `GET /v3/job_boards`), distinct from free-text strings and Greenhouse offices. |
+| `fields` | `(created_at \| custom_location_id \| id \| job_post_id \| office_id \| plain_text_location \| type \| updated_at)[]` | No | Comma separated list of fields to return |
+| `type` | `free_text \| office \| custom_list` | No | Filter by how the location is sourced. `free_text` returns admin-typed strings, `office` returns rows linked to an organization office, and `custom_list` returns rows linked to a board-scoped custom location. |
+| `plain_text_location` | `string` | No | Filter by exact match on the free-text location string (e.g. `New York, NY`). Only matches rows whose `type` is `free_text`; rows backed by an office or custom location are excluded. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  plain_text_location?: string | null | null,
+  office_id?: number | null | null,
+  type?: string | null | null,
+  job_post_id?: number | null | null,
+  custom_location_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

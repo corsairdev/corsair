@@ -1,0 +1,626 @@
+---
+title: "Letta API: Folders"
+sidebarTitle: "Folders"
+description: "Letta API reference for Folders: 10 `letta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Letta API reference](/plugins/letta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## agents.list
+
+`folders.agents.list`
+
+List Agents For Folder. Get all agent IDs that have the specified folder attached. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.folders.agents.list({ folder_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | The ID of the source in the format 'source-&lt;uuid4&gt;' |
+| `after` | `string` | No | Cursor for pagination (agent ID). Returns results relative to this ID in the specified sort order. Expected format: 'agent-&lt;uuid4&gt;' |
+| `before` | `string` | No | Cursor for pagination (agent ID). Returns results relative to this ID in the specified sort order. Expected format: 'agent-&lt;uuid4&gt;' |
+| `limit` | `number` | No | Maximum number of agents to return |
+| `order` | `asc \| desc` | No | Sort order for agents by creation time. 'asc' for oldest first, 'desc' for newest first |
+| `order_by` | `created_at` | No | Field to sort by |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`folders.create`
+
+Create Folder. Create a new data folder. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.folders.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the source. |
+| `description` | `string` | No | The description of the source. |
+| `embedding` | `string` | No | The handle for the embedding config used by the source. |
+| `embedding_chunk_size` | `number` | No | The chunk size of the embedding. |
+| `embedding_config` | `object` | No | Configuration for embedding model connection and processing parameters. |
+| `instructions` | `string` | No | Instructions for how to use the source. |
+| `metadata` | `object` | No | Metadata associated with the source. |
+
+<AccordionGroup>
+<Accordion title="embedding_config full type">
+
+```text
+{
+  embedding_dim: number,
+  embedding_endpoint_type: openai | anthropic | bedrock | google_ai | google_vertex | azure | groq | ollama | webui | webui-legacy | lmstudio | lmstudio-legacy | llamacpp | koboldcpp | vllm | hugging-face | mistral | together | pinecone,
+  embedding_model: string,
+  azure_deployment?: string,
+  azure_endpoint?: string,
+  azure_version?: string,
+  batch_size?: number,
+  embedding_chunk_size?: number,
+  embedding_endpoint?: string,
+  handle?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The human-friendly ID of the Source |
+| `embedding_config` | `object \| null` | No | Configuration for embedding model connection and processing parameters. |
+| `name` | `string \| null` | No | The name of the folder. |
+| `created_at` | `string \| null` | No | The timestamp when the folder was created. |
+| `created_by_id` | `string \| null` | No | The id of the user that made this Tool. |
+| `description` | `string \| null` | No | The description of the folder. |
+| `instructions` | `string \| null` | No | Instructions for how to use the folder. |
+| `last_updated_by_id` | `string \| null` | No | The id of the user that made this Tool. |
+| `metadata` | `object \| null` | No | Metadata associated with the folder. |
+| `updated_at` | `string \| null` | No | The timestamp when the folder was last updated. |
+
+<AccordionGroup>
+<Accordion title="embedding_config full type">
+
+```text
+{
+  embedding_dim?: number | null,
+  embedding_endpoint_type?: string | null,
+  embedding_model?: string | null,
+  azure_deployment?: string | null,
+  azure_endpoint?: string | null,
+  azure_version?: string | null,
+  batch_size?: number | null,
+  embedding_chunk_size?: number | null,
+  embedding_endpoint?: string | null,
+  handle?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`folders.delete`
+
+Delete Folder. Delete a data folder. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.letta.api.folders.delete({ folder_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | The ID of the source in the format 'source-&lt;uuid4&gt;' |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## files.delete
+
+`folders.files.delete`
+
+Delete File From Folder. Delete a file from a folder. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.letta.api.folders.files.delete({ folder_id: 'example', file_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | The ID of the source in the format 'source-&lt;uuid4&gt;' |
+| `file_id` | `string` | Yes | The ID of the file in the format 'file-&lt;uuid4&gt;' |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## files.get
+
+`folders.files.get`
+
+Retrieve File. Retrieve a file from a folder by ID. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.folders.files.get({ folder_id: 'example', file_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | The ID of the source in the format 'source-&lt;uuid4&gt;' |
+| `file_id` | `string` | Yes | The ID of the file in the format 'file-&lt;uuid4&gt;' |
+| `include_content` | `boolean` | No | Whether to include full file content |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The human-friendly ID of the File |
+| `source_id` | `string \| null` | No | Deprecated: Use `folder_id` field instead. The unique identifier of the source associated with the document. |
+| `chunks_embedded` | `number \| null` | No | Number of chunks that have been embedded. |
+| `content` | `string \| null` | No | Optional full-text content of the file; only populated on demand due to its size. |
+| `created_at` | `string \| null` | No | The creation date of the file. |
+| `error_message` | `string \| null` | No | Optional error message if the file failed processing. |
+| `file_creation_date` | `string \| null` | No | The creation date of the file. |
+| `file_last_modified_date` | `string \| null` | No | The last modified date of the file. |
+| `file_name` | `string \| null` | No | The name of the file. |
+| `file_path` | `string \| null` | No | The path to the file. |
+| `file_size` | `number \| null` | No | The size of the file in bytes. |
+| `file_type` | `string \| null` | No | The type of the file (MIME type). |
+| `original_file_name` | `string \| null` | No | The original name of the file as uploaded. |
+| `processing_status` | `string \| null` | No | The current processing status of the file (e.g. pending, parsing, embedding, completed, error). |
+| `total_chunks` | `number \| null` | No | Total number of chunks for the file. |
+| `updated_at` | `string \| null` | No | The update date of the file. |
+
+
+
+---
+
+## files.list
+
+`folders.files.list`
+
+List Files For Folder. List paginated files associated with a data folder. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.folders.files.list({ folder_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | The ID of the source in the format 'source-&lt;uuid4&gt;' |
+| `after` | `string` | No | Cursor for pagination (file ID). Returns results relative to this ID in the specified sort order. Expected format: 'file-&lt;uuid4&gt;' |
+| `before` | `string` | No | Cursor for pagination (file ID). Returns results relative to this ID in the specified sort order. Expected format: 'file-&lt;uuid4&gt;' |
+| `include_content` | `boolean` | No | Whether to include full file content |
+| `limit` | `number` | No | Maximum number of files to return |
+| `order` | `asc \| desc` | No | Sort order for files by creation time. 'asc' for oldest first, 'desc' for newest first |
+| `order_by` | `created_at` | No | Field to sort by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  source_id?: string | null,
+  chunks_embedded?: number | null,
+  content?: string | null,
+  created_at?: string | null,
+  error_message?: string | null,
+  file_creation_date?: string | null,
+  file_last_modified_date?: string | null,
+  file_name?: string | null,
+  file_path?: string | null,
+  file_size?: number | null,
+  file_type?: string | null,
+  original_file_name?: string | null,
+  processing_status?: string | null,
+  total_chunks?: number | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## files.upload
+
+`folders.files.upload`
+
+Upload File To Folder. Upload a file to a data folder. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.folders.files.upload({
+	folder_id: 'example',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | The ID of the source in the format 'source-&lt;uuid4&gt;' |
+| `duplicate_handling` | `skip \| error \| suffix \| replace` | No | How to handle duplicate filenames |
+| `name` | `string` | No | Optional custom name to override the uploaded file's name |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The human-friendly ID of the File |
+| `source_id` | `string \| null` | No | Deprecated: Use `folder_id` field instead. The unique identifier of the source associated with the document. |
+| `chunks_embedded` | `number \| null` | No | Number of chunks that have been embedded. |
+| `content` | `string \| null` | No | Optional full-text content of the file; only populated on demand due to its size. |
+| `created_at` | `string \| null` | No | The creation date of the file. |
+| `error_message` | `string \| null` | No | Optional error message if the file failed processing. |
+| `file_creation_date` | `string \| null` | No | The creation date of the file. |
+| `file_last_modified_date` | `string \| null` | No | The last modified date of the file. |
+| `file_name` | `string \| null` | No | The name of the file. |
+| `file_path` | `string \| null` | No | The path to the file. |
+| `file_size` | `number \| null` | No | The size of the file in bytes. |
+| `file_type` | `string \| null` | No | The type of the file (MIME type). |
+| `original_file_name` | `string \| null` | No | The original name of the file as uploaded. |
+| `processing_status` | `string \| null` | No | The current processing status of the file (e.g. pending, parsing, embedding, completed, error). |
+| `total_chunks` | `number \| null` | No | Total number of chunks for the file. |
+| `updated_at` | `string \| null` | No | The update date of the file. |
+
+
+
+---
+
+## get
+
+`folders.get`
+
+Retrieve Folder. Get a folder by ID. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.folders.get({ folder_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | The ID of the source in the format 'source-&lt;uuid4&gt;' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The human-friendly ID of the Source |
+| `embedding_config` | `object \| null` | No | Configuration for embedding model connection and processing parameters. |
+| `name` | `string \| null` | No | The name of the folder. |
+| `created_at` | `string \| null` | No | The timestamp when the folder was created. |
+| `created_by_id` | `string \| null` | No | The id of the user that made this Tool. |
+| `description` | `string \| null` | No | The description of the folder. |
+| `instructions` | `string \| null` | No | Instructions for how to use the folder. |
+| `last_updated_by_id` | `string \| null` | No | The id of the user that made this Tool. |
+| `metadata` | `object \| null` | No | Metadata associated with the folder. |
+| `updated_at` | `string \| null` | No | The timestamp when the folder was last updated. |
+
+<AccordionGroup>
+<Accordion title="embedding_config full type">
+
+```text
+{
+  embedding_dim?: number | null,
+  embedding_endpoint_type?: string | null,
+  embedding_model?: string | null,
+  azure_deployment?: string | null,
+  azure_endpoint?: string | null,
+  azure_version?: string | null,
+  batch_size?: number | null,
+  embedding_chunk_size?: number | null,
+  embedding_endpoint?: string | null,
+  handle?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`folders.list`
+
+List Folders. List all data folders created by a user. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.folders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Cursor for pagination (source ID). Returns results relative to this ID in the specified sort order. Expected format: 'source-&lt;uuid4&gt;' |
+| `before` | `string` | No | Cursor for pagination (source ID). Returns results relative to this ID in the specified sort order. Expected format: 'source-&lt;uuid4&gt;' |
+| `limit` | `number` | No | Maximum number of folders to return |
+| `name` | `string` | No | Folder name to filter by |
+| `order` | `asc \| desc` | No | Sort order for folders by creation time. 'asc' for oldest first, 'desc' for newest first |
+| `order_by` | `created_at` | No | Field to sort by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  embedding_config?: {
+    embedding_dim?: number | null,
+    embedding_endpoint_type?: string | null,
+    embedding_model?: string | null,
+    azure_deployment?: string | null,
+    azure_endpoint?: string | null,
+    azure_version?: string | null,
+    batch_size?: number | null,
+    embedding_chunk_size?: number | null,
+    embedding_endpoint?: string | null,
+    handle?: string | null
+  } | null,
+  name?: string | null,
+  created_at?: string | null,
+  created_by_id?: string | null,
+  description?: string | null,
+  instructions?: string | null,
+  last_updated_by_id?: string | null,
+  metadata?: {
+  } | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`folders.update`
+
+Update Folder. Update the name or documentation of an existing data folder. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.folders.update({ folder_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | The ID of the source in the format 'source-&lt;uuid4&gt;' |
+| `description` | `string` | No | The description of the source. |
+| `embedding_config` | `object` | No | Configuration for embedding model connection and processing parameters. |
+| `instructions` | `string` | No | Instructions for how to use the source. |
+| `metadata` | `object` | No | Metadata associated with the source. |
+| `name` | `string` | No | The name of the source. |
+
+<AccordionGroup>
+<Accordion title="embedding_config full type">
+
+```text
+{
+  embedding_dim: number,
+  embedding_endpoint_type: openai | anthropic | bedrock | google_ai | google_vertex | azure | groq | ollama | webui | webui-legacy | lmstudio | lmstudio-legacy | llamacpp | koboldcpp | vllm | hugging-face | mistral | together | pinecone,
+  embedding_model: string,
+  azure_deployment?: string,
+  azure_endpoint?: string,
+  azure_version?: string,
+  batch_size?: number,
+  embedding_chunk_size?: number,
+  embedding_endpoint?: string,
+  handle?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The human-friendly ID of the Source |
+| `embedding_config` | `object \| null` | No | Configuration for embedding model connection and processing parameters. |
+| `name` | `string \| null` | No | The name of the folder. |
+| `created_at` | `string \| null` | No | The timestamp when the folder was created. |
+| `created_by_id` | `string \| null` | No | The id of the user that made this Tool. |
+| `description` | `string \| null` | No | The description of the folder. |
+| `instructions` | `string \| null` | No | Instructions for how to use the folder. |
+| `last_updated_by_id` | `string \| null` | No | The id of the user that made this Tool. |
+| `metadata` | `object \| null` | No | Metadata associated with the folder. |
+| `updated_at` | `string \| null` | No | The timestamp when the folder was last updated. |
+
+<AccordionGroup>
+<Accordion title="embedding_config full type">
+
+```text
+{
+  embedding_dim?: number | null,
+  embedding_endpoint_type?: string | null,
+  embedding_model?: string | null,
+  azure_deployment?: string | null,
+  azure_endpoint?: string | null,
+  azure_version?: string | null,
+  batch_size?: number | null,
+  embedding_chunk_size?: number | null,
+  embedding_endpoint?: string | null,
+  handle?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

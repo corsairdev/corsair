@@ -1,0 +1,930 @@
+---
+title: "Looker API: Conversations"
+sidebarTitle: "Conversations"
+description: "Looker API reference for Conversations: 11 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`conversations.create`
+
+Create Conversation (POST /conversations).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.conversations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Requested fields |
+| `name` | `string` | No | Conversation name |
+| `category` | `string \| null` | No | The category of the conversation (e.g., dashboard, conversation) |
+| `sources` | `object[]` | No | Conversation sources |
+| `agent_id` | `string \| null` | No | Agent id |
+| `deleted` | `boolean` | No | Is conversation soft deleted |
+| `conversation_agent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  model?: string,
+  explore?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="conversation_agent full type">
+
+```text
+{
+  created_by_user_id?: string,
+  name?: string,
+  description?: string,
+  category?: string | null,
+  sources?: {
+    model?: string,
+    explore?: string
+  }[],
+  dashboard_id?: string | null,
+  project_name?: string | null,
+  golden_query_ids?: number[] | null,
+  context?: {
+    instructions?: string,
+    show_analytical_details?: boolean | null,
+    show_debug?: boolean | null
+  },
+  deleted?: boolean,
+  code_interpreter?: boolean,
+  workflow_params?: {
+    primary_agent?: string | null,
+    polling_frequency_cron?: string,
+    destination?: {
+      type?: string,
+      parameters?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Conversation unique identifier |
+| `name` | `string \| null` | No | Conversation name |
+| `category` | `string \| null \| null` | No | The category of the conversation (e.g., dashboard, conversation) |
+| `sources` | `object[] \| null` | No | Conversation sources |
+| `user_id` | `string \| null` | No | User id |
+| `agent_id` | `string \| null \| null` | No | Agent id |
+| `deleted` | `boolean \| null` | No | Is conversation soft deleted |
+| `created_at` | `string \| null` | No | Conversation created_at |
+| `updated_at` | `string \| null` | No | Conversation updated_at |
+| `messages` | `object[] \| null` | No | Conversation messages |
+| `conversation_agent` | `object \| null` | No | — |
+| `missing_agent` | `boolean \| null` | No | Agent associated with this conversation was deleted |
+| `studio_conversation_id` | `string \| null \| null` | No | Studio Conversation ID (if this conversation was migrated) |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  model?: string | null,
+  explore?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  message?: Record<string, any> | null,
+  type?: string | null,
+  order?: number | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="conversation_agent full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  created_by_user_id?: string | null,
+  created_by_name?: string | null | null,
+  created_by_first_name?: string | null | null,
+  created_by_last_name?: string | null | null,
+  created_by_avatar_url?: string | null | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null | null,
+  sources?: {
+    model?: string | null,
+    explore?: string | null
+  }[] | null,
+  dashboard_id?: string | null | null,
+  project_name?: string | null | null,
+  has_inaccessible_source?: boolean | null,
+  golden_queries?: {
+    can?: Record<string, boolean> | null,
+    id?: number | null,
+    query_id?: number | null | null,
+    questions?: string[] | null,
+    answer?: string | null,
+    is_active?: boolean | null,
+    created_by_user_id?: number | null | null,
+    last_updated_by_user_id?: number | null | null,
+    created_at?: string | null,
+    last_updated_at?: string | null | null,
+    explore?: string | null | null,
+    model?: string | null | null,
+    fields?: string[] | null | null,
+    filters?: Record<string, string> | null | null,
+    sorts?: string[] | null | null,
+    limit?: string | null | null,
+    client_id?: string | null | null,
+    pivots?: string[] | null | null,
+    dynamic_fields?: string | null | null
+  }[] | null | null,
+  golden_query_ids?: number[] | null | null,
+  context?: {
+    instructions?: string | null,
+    show_analytical_details?: boolean | null | null,
+    show_debug?: boolean | null | null
+  } | null,
+  deleted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  content_metadata_id?: string | null,
+  code_interpreter?: boolean | null,
+  studio_agent_id?: string | null | null,
+  workflow_params?: {
+    primary_agent?: string | null | null,
+    polling_frequency_cron?: string | null,
+    destination?: {
+      type?: string | null,
+      parameters?: string | null
+    } | null
+  } | null,
+  is_lookml?: boolean | null,
+  lookml_agent_id?: string | null | null,
+  lookml_edit_uri?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`conversations.delete`
+
+Delete Conversation (DELETE /conversations).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.conversations.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Conversation id. Can be a comma-separated list of ids. |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`conversations.get`
+
+Get Conversation (GET /conversations/&#123;conversation_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.conversations.get({ conversation_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | Conversation ID |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Conversation unique identifier |
+| `name` | `string \| null` | No | Conversation name |
+| `category` | `string \| null \| null` | No | The category of the conversation (e.g., dashboard, conversation) |
+| `sources` | `object[] \| null` | No | Conversation sources |
+| `user_id` | `string \| null` | No | User id |
+| `agent_id` | `string \| null \| null` | No | Agent id |
+| `deleted` | `boolean \| null` | No | Is conversation soft deleted |
+| `created_at` | `string \| null` | No | Conversation created_at |
+| `updated_at` | `string \| null` | No | Conversation updated_at |
+| `messages` | `object[] \| null` | No | Conversation messages |
+| `conversation_agent` | `object \| null` | No | — |
+| `missing_agent` | `boolean \| null` | No | Agent associated with this conversation was deleted |
+| `studio_conversation_id` | `string \| null \| null` | No | Studio Conversation ID (if this conversation was migrated) |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  model?: string | null,
+  explore?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  message?: Record<string, any> | null,
+  type?: string | null,
+  order?: number | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="conversation_agent full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  created_by_user_id?: string | null,
+  created_by_name?: string | null | null,
+  created_by_first_name?: string | null | null,
+  created_by_last_name?: string | null | null,
+  created_by_avatar_url?: string | null | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null | null,
+  sources?: {
+    model?: string | null,
+    explore?: string | null
+  }[] | null,
+  dashboard_id?: string | null | null,
+  project_name?: string | null | null,
+  has_inaccessible_source?: boolean | null,
+  golden_queries?: {
+    can?: Record<string, boolean> | null,
+    id?: number | null,
+    query_id?: number | null | null,
+    questions?: string[] | null,
+    answer?: string | null,
+    is_active?: boolean | null,
+    created_by_user_id?: number | null | null,
+    last_updated_by_user_id?: number | null | null,
+    created_at?: string | null,
+    last_updated_at?: string | null | null,
+    explore?: string | null | null,
+    model?: string | null | null,
+    fields?: string[] | null | null,
+    filters?: Record<string, string> | null | null,
+    sorts?: string[] | null | null,
+    limit?: string | null | null,
+    client_id?: string | null | null,
+    pivots?: string[] | null | null,
+    dynamic_fields?: string | null | null
+  }[] | null | null,
+  golden_query_ids?: number[] | null | null,
+  context?: {
+    instructions?: string | null,
+    show_analytical_details?: boolean | null | null,
+    show_debug?: boolean | null | null
+  } | null,
+  deleted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  content_metadata_id?: string | null,
+  code_interpreter?: boolean | null,
+  studio_agent_id?: string | null | null,
+  workflow_params?: {
+    primary_agent?: string | null | null,
+    polling_frequency_cron?: string | null,
+    destination?: {
+      type?: string | null,
+      parameters?: string | null
+    } | null
+  } | null,
+  is_lookml?: boolean | null,
+  lookml_agent_id?: string | null | null,
+  lookml_edit_uri?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.create
+
+`conversations.messages.create`
+
+Create Conversation Message.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.conversations.messages.create({ conversation_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | Conversation ID |
+| `fields` | `string` | No | Requested fields |
+| `messages` | `any[]` | No | Array of conversation messages to create |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  message?: Record<string, any> | null,
+  type?: string | null,
+  order?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## messages.delete
+
+`conversations.messages.delete`
+
+Delete Conversation Message.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.conversations.messages.delete({ conversation_id: '82d52367-770d-4101-bbb7-e168d216704e', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | Conversation ID |
+| `id` | `string` | Yes | Conversation message id. Can be a comma-separated list of ids. |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## messages.get
+
+`conversations.messages.get`
+
+Get Conversation Message.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.conversations.messages.get({ conversation_id: '82d52367-770d-4101-bbb7-e168d216704e', message_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | Conversation ID |
+| `message_id` | `string` | Yes | Conversation Message ID |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Message unique identifier |
+| `message` | `Record<string, any> \| null` | No | Message content |
+| `type` | `string \| null` | No | Message type |
+| `order` | `number \| null` | No | Message order |
+
+
+
+---
+
+## messages.list
+
+`conversations.messages.list`
+
+Get All Conversation Messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.conversations.messages.list({ conversation_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | Conversation ID |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  message?: Record<string, any> | null,
+  type?: string | null,
+  order?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## messages.update
+
+`conversations.messages.update`
+
+Update Conversation Message.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.conversations.messages.update({ conversation_id: '82d52367-770d-4101-bbb7-e168d216704e', message_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | Conversation ID |
+| `message_id` | `string` | Yes | Conversation Message ID |
+| `fields` | `string` | No | Requested fields |
+| `message` | `Record<string, any>` | No | Message content |
+| `type` | `string` | No | Message type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Message unique identifier |
+| `message` | `Record<string, any> \| null` | No | Message content |
+| `type` | `string \| null` | No | Message type |
+| `order` | `number \| null` | No | Message order |
+
+
+
+---
+
+## messagesResponses.list
+
+`conversations.messagesResponses.list`
+
+Get Agent Responses for User Message.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.conversations.messagesResponses.list({ conversation_id: '82d52367-770d-4101-bbb7-e168d216704e', user_message_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | Conversation ID |
+| `user_message_id` | `string` | Yes | User Conversation Message ID |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  message?: Record<string, any> | null,
+  type?: string | null,
+  order?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`conversations.search`
+
+Search Conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.conversations.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Match conversation id. Can be a comma-separated list of ids. |
+| `name` | `string` | No | Match conversation name. |
+| `agent_id` | `string` | No | Match conversations with a particular agent. Pass "null" to find conversations with no agent, or "not null" to find conversations with any agent. |
+| `fields` | `string` | No | Requested fields. |
+| `limit` | `number` | No | Number of results to return. (used with offset) |
+| `offset` | `number` | No | Number of results to skip before returning. (used with limit) |
+| `sorts` | `string` | No | One or more fields to sort by. Sortable fields: [:id, :name, :user_id, :agent_id, :created_at, :updated_at, :category] |
+| `filter_or` | `boolean` | No | Combine given search criteria in a boolean OR expression |
+| `category` | `string` | No | Filter on conversation category. If omitted, only Explore conversations are returned. Pass 'explore' for Explore conversations, 'dashboard' for dashboard conversations, or a comma-separated list such as 'explore,dashboard' for both. |
+| `deleted` | `boolean` | No | Filter on soft deleted conversations. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  name?: string | null,
+  category?: string | null | null,
+  sources?: {
+    model?: string | null,
+    explore?: string | null
+  }[] | null,
+  user_id?: string | null,
+  agent_id?: string | null | null,
+  deleted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  messages?: {
+    can?: Record<string, boolean> | null,
+    id?: string | null,
+    message?: Record<string, any> | null,
+    type?: string | null,
+    order?: number | null
+  }[] | null | null,
+  conversation_agent?: {
+    can?: Record<string, boolean> | null,
+    id?: string | null,
+    created_by_user_id?: string | null,
+    created_by_name?: string | null | null,
+    created_by_first_name?: string | null | null,
+    created_by_last_name?: string | null | null,
+    created_by_avatar_url?: string | null | null,
+    name?: string | null,
+    description?: string | null,
+    category?: string | null | null,
+    sources?: {
+      model?: string | null,
+      explore?: string | null
+    }[] | null,
+    dashboard_id?: string | null | null,
+    project_name?: string | null | null,
+    has_inaccessible_source?: boolean | null,
+    golden_queries?: {
+      can?: Record<string, boolean> | null,
+      id?: number | null,
+      query_id?: number | null | null,
+      questions?: string[] | null,
+      answer?: string | null,
+      is_active?: boolean | null,
+      created_by_user_id?: number | null | null,
+      last_updated_by_user_id?: number | null | null,
+      created_at?: string | null,
+      last_updated_at?: string | null | null,
+      explore?: string | null | null,
+      model?: string | null | null,
+      fields?: string[] | null | null,
+      filters?: Record<string, string> | null | null,
+      sorts?: string[] | null | null,
+      limit?: string | null | null,
+      client_id?: string | null | null,
+      pivots?: string[] | null | null,
+      dynamic_fields?: string | null | null
+    }[] | null | null,
+    golden_query_ids?: number[] | null | null,
+    context?: {
+      instructions?: string | null,
+      show_analytical_details?: boolean | null | null,
+      show_debug?: boolean | null | null
+    } | null,
+    deleted?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    content_metadata_id?: string | null,
+    code_interpreter?: boolean | null,
+    studio_agent_id?: string | null | null,
+    workflow_params?: {
+      primary_agent?: string | null | null,
+      polling_frequency_cron?: string | null,
+      destination?: {
+        type?: string | null,
+        parameters?: string | null
+      } | null
+    } | null,
+    is_lookml?: boolean | null,
+    lookml_agent_id?: string | null | null,
+    lookml_edit_uri?: string | null | null
+  } | null,
+  missing_agent?: boolean | null,
+  studio_conversation_id?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`conversations.update`
+
+Update Conversation (PATCH /conversations/&#123;conversation_id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.conversations.update({ conversation_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | Conversation ID |
+| `fields` | `string` | No | Requested fields |
+| `name` | `string` | No | Conversation name |
+| `category` | `string \| null` | No | The category of the conversation (e.g., dashboard, conversation) |
+| `sources` | `object[]` | No | Conversation sources |
+| `agent_id` | `string \| null` | No | Agent id |
+| `deleted` | `boolean` | No | Is conversation soft deleted |
+| `conversation_agent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  model?: string,
+  explore?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="conversation_agent full type">
+
+```text
+{
+  created_by_user_id?: string,
+  name?: string,
+  description?: string,
+  category?: string | null,
+  sources?: {
+    model?: string,
+    explore?: string
+  }[],
+  dashboard_id?: string | null,
+  project_name?: string | null,
+  golden_query_ids?: number[] | null,
+  context?: {
+    instructions?: string,
+    show_analytical_details?: boolean | null,
+    show_debug?: boolean | null
+  },
+  deleted?: boolean,
+  code_interpreter?: boolean,
+  workflow_params?: {
+    primary_agent?: string | null,
+    polling_frequency_cron?: string,
+    destination?: {
+      type?: string,
+      parameters?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Conversation unique identifier |
+| `name` | `string \| null` | No | Conversation name |
+| `category` | `string \| null \| null` | No | The category of the conversation (e.g., dashboard, conversation) |
+| `sources` | `object[] \| null` | No | Conversation sources |
+| `user_id` | `string \| null` | No | User id |
+| `agent_id` | `string \| null \| null` | No | Agent id |
+| `deleted` | `boolean \| null` | No | Is conversation soft deleted |
+| `created_at` | `string \| null` | No | Conversation created_at |
+| `updated_at` | `string \| null` | No | Conversation updated_at |
+| `messages` | `object[] \| null` | No | Conversation messages |
+| `conversation_agent` | `object \| null` | No | — |
+| `missing_agent` | `boolean \| null` | No | Agent associated with this conversation was deleted |
+| `studio_conversation_id` | `string \| null \| null` | No | Studio Conversation ID (if this conversation was migrated) |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  model?: string | null,
+  explore?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  message?: Record<string, any> | null,
+  type?: string | null,
+  order?: number | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="conversation_agent full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  created_by_user_id?: string | null,
+  created_by_name?: string | null | null,
+  created_by_first_name?: string | null | null,
+  created_by_last_name?: string | null | null,
+  created_by_avatar_url?: string | null | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null | null,
+  sources?: {
+    model?: string | null,
+    explore?: string | null
+  }[] | null,
+  dashboard_id?: string | null | null,
+  project_name?: string | null | null,
+  has_inaccessible_source?: boolean | null,
+  golden_queries?: {
+    can?: Record<string, boolean> | null,
+    id?: number | null,
+    query_id?: number | null | null,
+    questions?: string[] | null,
+    answer?: string | null,
+    is_active?: boolean | null,
+    created_by_user_id?: number | null | null,
+    last_updated_by_user_id?: number | null | null,
+    created_at?: string | null,
+    last_updated_at?: string | null | null,
+    explore?: string | null | null,
+    model?: string | null | null,
+    fields?: string[] | null | null,
+    filters?: Record<string, string> | null | null,
+    sorts?: string[] | null | null,
+    limit?: string | null | null,
+    client_id?: string | null | null,
+    pivots?: string[] | null | null,
+    dynamic_fields?: string | null | null
+  }[] | null | null,
+  golden_query_ids?: number[] | null | null,
+  context?: {
+    instructions?: string | null,
+    show_analytical_details?: boolean | null | null,
+    show_debug?: boolean | null | null
+  } | null,
+  deleted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  content_metadata_id?: string | null,
+  code_interpreter?: boolean | null,
+  studio_agent_id?: string | null | null,
+  workflow_params?: {
+    primary_agent?: string | null | null,
+    polling_frequency_cron?: string | null,
+    destination?: {
+      type?: string | null,
+      parameters?: string | null
+    } | null
+  } | null,
+  is_lookml?: boolean | null,
+  lookml_agent_id?: string | null | null,
+  lookml_edit_uri?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

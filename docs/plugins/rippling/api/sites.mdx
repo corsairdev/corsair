@@ -1,0 +1,495 @@
+---
+title: "Rippling API: Sites"
+sidebarTitle: "Sites"
+description: "Rippling API reference for Sites: 9 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyFileOperations
+
+`sites.applyFileOperations`
+
+Apply file and directory operations atomically against the active bundle. The site is served to the company's employees, so the call is rated destructive. Rippling scope: sites.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.sites.applyFileOperations({
+	api_name: 'employee_portal',
+	base_bundle_id: 'bundle_id',
+	entry_path: 'index.html',
+	operations: [{
+		op: 'put',
+		kind: 'file',
+		path: 'assets/logo.png',
+		file_id: 'file_id_1',
+	}, { op: 'put', kind: 'directory', path: 'assets/images' }, {
+		op: 'rename',
+		kind: 'file',
+		from_path: 'home.html',
+		to_path: 'index.html',
+	}, { op: 'delete', kind: 'file', path: 'old.js' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_name` | `string` | Yes | The unique api_name of the site. |
+| `base_bundle_id` | `string \| null` | Yes | Must match the site's current active bundle. Returns 409 when stale. |
+| `entry_path` | `string \| null` | No | Optional bundle entry path. When omitted, the current entry path is kept. |
+| `operations` | `object[] \| null` | Yes | Non-empty array of file or directory operations. |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  op: string | null,
+  kind: string | null,
+  path?: string | null,
+  file_id?: string | null,
+  from_path?: string | null,
+  to_path?: string | null,
+  recursive?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | Identifier field |
+| `name` | `string \| null \| null` | No | The display name of the custom site |
+| `description` | `string \| null \| null` | No | The optional description of the custom site |
+| `api_name` | `string \| null \| null` | No | The unique api name of the custom site |
+| `logo` | `string \| null \| null` | No | A Rippling-owned logo URL for the custom site |
+| `current_bundle_id` | `string \| null \| null` | No | The active bundle id for the custom site |
+| `admin_group_id` | `string \| null \| null` | No | The admin group id for the custom site |
+| `viewer_group_id` | `string \| null \| null` | No | The viewer group id for the custom site |
+| `created_by` | `string \| null \| null` | No | The ID of the role that created the custom site |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+
+
+
+---
+
+## create
+
+`sites.create`
+
+Create a new site from a staged upload. Requires permission to create sites. The site is served to the company's employees, so the call is rated destructive. Rippling scope: sites.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.sites.create({
+	name: 'My Portal',
+	api_name: 'my_portal',
+	entry_path: 'index.html',
+	file_id: 'file_id_1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The display name of the custom site |
+| `description` | `string` | No | The optional description of the custom site |
+| `api_name` | `string` | No | The unique api name of the custom site |
+| `logo` | `string \| null` | No | A Rippling-owned logo URL for the custom site |
+| `entry_path` | `string \| null` | No | Entry path inside the uploaded asset (for example index.html). Required with file_id when the zip has no index.html. |
+| `file_id` | `string` | No | Staged upload id from POST /sites/upload-batches/presign/ after uploading bytes to S3. Required to create a site or replace the bundle. The id can be reused for 1 hour from presign, each attach copies the bytes into that site's bundle, a repeat attach before expiry creates another bundle, and the staged object is removed after expiry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | Identifier field |
+| `name` | `string \| null \| null` | No | The display name of the custom site |
+| `description` | `string \| null \| null` | No | The optional description of the custom site |
+| `api_name` | `string \| null \| null` | No | The unique api name of the custom site |
+| `logo` | `string \| null \| null` | No | A Rippling-owned logo URL for the custom site |
+| `current_bundle_id` | `string \| null \| null` | No | The active bundle id for the custom site |
+| `admin_group_id` | `string \| null \| null` | No | The admin group id for the custom site |
+| `viewer_group_id` | `string \| null \| null` | No | The viewer group id for the custom site |
+| `created_by` | `string \| null \| null` | No | The ID of the role that created the custom site |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+
+
+
+---
+
+## delete
+
+`sites.delete`
+
+Delete a site. Rippling scope: sites.read-write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rippling.api.sites.delete({ api_name: 'employee_portal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_name` | `string` | Yes | The unique api_name of the site. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Rippling accepted the call; it answered with no body. |
+
+
+
+---
+
+## downloadFile
+
+`sites.downloadFile`
+
+Downloads one file of a site's active bundle. Rippling answers with a short-lived signed link; the plugin reads the file from it, checks it against the SHA-256 Rippling sends, and returns the file, never the link. Find the exact, case-sensitive path with sites.listFiles (`recursive: true`). Returns 404 if the site, active bundle, or requested file does not exist. Rippling answers with a short-lived signed link; the plugin downloads the file from it and returns the file itself, never the link. Rippling scope: sites.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.sites.downloadFile({ api_name: 'employee_portal', path: 'assets/app.js' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_name` | `string` | Yes | The unique api_name of the site. |
+| `path` | `string` | Yes | Exact case-sensitive bundle-relative path in the active bundle. URL-encode each segment and preserve slash separators. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`sites.get`
+
+Retrieve a specific site. Rippling scope: sites.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.sites.get({ api_name: 'employee_portal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_name` | `string` | Yes | The unique api_name of the site. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `name` | `string \| null \| null` | No | The display name of the custom site |
+| `description` | `string \| null \| null` | No | The optional description of the custom site |
+| `api_name` | `string \| null \| null` | No | The unique api name of the custom site |
+| `logo` | `string \| null \| null` | No | A Rippling-owned logo URL for the custom site |
+| `current_bundle_id` | `string \| null \| null` | No | The active bundle id for the custom site |
+| `admin_group_id` | `string \| null \| null` | No | The admin group id for the custom site |
+| `viewer_group_id` | `string \| null \| null` | No | The viewer group id for the custom site |
+| `created_by` | `string \| null \| null` | No | The ID of the role that created the custom site |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sites.list`
+
+Retrieves sites that the user has view or edit access on. Optional query param name filters by case-insensitive substring on display name. Use sites.get for an exact api_name lookup. Rippling scope: sites.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.sites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of results to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | A list of redacted fields. |
+| `results` | `object[] \| null` | No | — |
+| `next_link` | `string \| null \| null` | No | A link to the next page of responses, or null if there are no more pages. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  api_name?: string | null | null,
+  logo?: string | null | null,
+  current_bundle_id?: string | null | null,
+  admin_group_id?: string | null | null,
+  viewer_group_id?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`sites.listFiles`
+
+List files and directories from the active bundle. Requires view access to the site. Rippling scope: sites.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.sites.listFiles({ api_name: 'employee_portal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_name` | `string` | Yes | The unique api_name of the site. |
+| `parent_path` | `string` | No | Directory path to list. Defaults to the bundle root. |
+| `recursive` | `boolean` | No | Whether to list files recursively. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundle_id` | `string \| null \| null` | No | Active bundle identifier. |
+| `entry_path` | `string \| null \| null` | No | Entry path for the active bundle. |
+| `parent_path` | `string \| null \| null` | No | Directory path used for the listing. |
+| `recursive` | `boolean \| null \| null` | No | Whether the listing was recursive. |
+| `files` | `object[] \| null` | No | Files in the listing scope. |
+| `directories` | `object[] \| null` | No | Directories in the listing scope. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  path?: string | null | null,
+  name?: string | null | null,
+  parent_path?: string | null | null,
+  content_type?: string | null | null,
+  size_bytes?: number | null | null,
+  sha256?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="directories full type">
+
+```text
+{
+  path?: string | null | null,
+  name?: string | null | null,
+  parent_path?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## presignUploadBatch
+
+`sites.presignUploadBatch`
+
+Create staged upload records and return presigned S3 POST credentials. The answer holds presigned upload targets: anyone holding one can upload to the staged file, so the call is rated destructive. Rippling scope: sites.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.sites.presignUploadBatch({
+	file_intents: [{ client_ref: 'index', file_name: 'index.html' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_intents` | `object[]` | Yes | Non-empty array of file upload intents to stage with presigned S3 upload URLs. |
+
+<AccordionGroup>
+<Accordion title="file_intents full type">
+
+```text
+{
+  client_ref: string,
+  file_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_batch_id` | `string \| null \| null` | No | Identifier for the staged upload batch. |
+| `files` | `object[] \| null` | No | Staged files created by the upload batch. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  client_ref?: string | null,
+  file_id?: string | null | null,
+  file_name?: string | null,
+  status?: string | null | null,
+  upload_url?: string | null | null,
+  upload_fields?: {
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sites.update`
+
+Update a site. To replace the bundle, pass a file_id from upload-batches/presign. The site is served to the company's employees, so the call is rated destructive. Rippling scope: sites.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.sites.update({
+	api_name: 'employee_portal',
+	name: 'My Portal',
+	entry_path: 'index.html',
+	file_id: 'file_id_1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_name` | `string` | Yes | The unique api_name of the site. |
+| `name` | `string` | No | The display name of the custom site |
+| `description` | `string` | No | The optional description of the custom site |
+| `logo` | `string \| null` | No | A Rippling-owned logo URL for the custom site |
+| `entry_path` | `string \| null` | No | Entry path inside the uploaded asset (for example index.html). Required with file_id when the zip has no index.html. |
+| `file_id` | `string` | No | Staged upload id from POST /sites/upload-batches/presign/ after uploading bytes to S3. Required to create a site or replace the bundle. The id can be reused for 1 hour from presign, each attach copies the bytes into that site's bundle, a repeat attach before expiry creates another bundle, and the staged object is removed after expiry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | Identifier field |
+| `name` | `string \| null \| null` | No | The display name of the custom site |
+| `description` | `string \| null \| null` | No | The optional description of the custom site |
+| `api_name` | `string \| null \| null` | No | The unique api name of the custom site |
+| `logo` | `string \| null \| null` | No | A Rippling-owned logo URL for the custom site |
+| `current_bundle_id` | `string \| null \| null` | No | The active bundle id for the custom site |
+| `admin_group_id` | `string \| null \| null` | No | The admin group id for the custom site |
+| `viewer_group_id` | `string \| null \| null` | No | The viewer group id for the custom site |
+| `created_by` | `string \| null \| null` | No | The ID of the role that created the custom site |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+
+
+
+---
+

@@ -1,0 +1,3933 @@
+---
+title: "Smartsheet API: Sheets"
+sidebarTitle: "Sheets"
+description: "Smartsheet API reference for Sheets: 18 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`sheets.copy`
+
+Copy sheet. Creates a copy of the specified sheet. By default, the copy includes only the sheet structure.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.sheets.copy({ sheetId: 4583173393803140, destinationId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `include` | `attachments \| cellLinks \| data \| discussions \| filters \| forms \| ruleRecipients \| rules \| shares` | No | A comma-separated list of elements to copy. If you omit `"data"`, the copy contains only the sheet structure (columns). To copy rows and formatting, include `"data"`. - `"attachments"` - `"cellLinks"` - includes cross-sheet references - `"data"` - includes formatting - `"discussions"` - includes comments - `"filters"` - `"forms"` - `"ruleRecipients"` -- includes notification recipients, must also include rules when using this attribute - `"rules"` -- includes notifications and workflow rules - `"shares"` &gt;**Important:** To copy `"attachments"` or `"discussions"`, you must also include `"data"`. Without `"data"`, these elements aren't copied. &gt;**Important:** This operation doesn't copy cell history. |
+| `exclude` | `sheetHyperlinks` | No | When specified with a value of **sheetHyperlinks**, excludes this category from the response |
+| `destinationId` | `number` | Yes | The ID of the destination container. |
+| `destinationType` | `folder \| workspace \| null` | No | Type of destination container. |
+| `newName` | `string` | No | Name of the newly created object (when copying a dashboard, folder, or sheet). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  accessLevel?: string | null,
+  name?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInFolder
+
+`sheets.createInFolder`
+
+Create sheet in folder. Creates a sheet from scratch or from the specified template in the specified folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.sheets.createInFolder({ folderId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | ID of the folder being accessed. |
+| `include` | `attachments \| cellLinks \| data \| discussions \| filters \| forms \| ruleRecipients \| rules` | No | Additional parameter to create a sheet from template. A comma-separated list of elements to copy from the template. |
+| `columns` | `object[]` | No | — |
+| `name` | `string` | No | Sheet name. |
+| `fromId` | `number` | No | Template ID from which to create the sheet. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+(
+  {
+  }& (
+    {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      autoNumberFormat?: {
+        fill?: string,
+        prefix?: string,
+        startingNumber?: number,
+        suffix?: string
+      },
+      systemColumnType?: AUTO_NUMBER,
+      type?: TEXT_NUMBER,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      formula?: string & string,
+      symbol?: FLAG | STAR,
+      tags?: CARD_DONE[]& string[],
+      type?: CHECKBOX,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      contactOptions?: {
+        email?: string,
+        name?: string
+      }[],
+      formula?: string & string,
+      type?: CONTACT_LIST,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      systemColumnType?: CREATED_BY,
+      type?: CONTACT_LIST,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      systemColumnType?: CREATED_DATE,
+      type?: DATETIME,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      formula?: string & string,
+      type?: DATE,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      formula?: string & string,
+      options?: string[],
+      type?: PICKLIST,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      systemColumnType?: MODIFIED_BY,
+      type?: CONTACT_LIST,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      systemColumnType?: MODIFIED_DATE,
+      type?: DATETIME,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      contactOptions?: {
+        email?: string,
+        name?: string
+      }[],
+      type?: MULTI_CONTACT_LIST,
+      validation?: boolean & boolean,
+      version?: 1 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      formula?: string & string,
+      options?: string[],
+      type?: MULTI_PICKLIST,
+      validation?: boolean & boolean,
+      version?: 2 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      formula?: string & string,
+      options?: string[],
+      symbol?: FLAG | STAR | HARVEY_BALLS | PRIORITY | RYG | PRIORITY_HML | DECISION_SYMBOLS | DECISION_SHAPES | VCR | RYGB | RYGG | WEATHER | PROGRESS | ARROWS_3_WAY | ARROWS_4_WAY | ARROWS_5_WAY | DIRECTIONS_3_WAY | DIRECTIONS_4_WAY | SKI | SIGNAL | STAR_RATING | HEARTS | MONEY | EFFORT | PAIN,
+      type?: PICKLIST,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      formula?: string & string,
+      primary?: boolean,
+      tags?: GANTT_DISPLAY_LABEL[]& string[],
+      type?: TEXT_NUMBER,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    }
+  )
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  accessLevel?: string | null,
+  columns?: (
+    {
+    }& (
+      {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        primary?: boolean | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        autoNumberFormat?: {
+          fill?: string | null,
+          prefix?: string | null,
+          startingNumber?: number | null,
+          suffix?: string | null
+        } | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        symbol?: string | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        contactOptions?: {
+          email?: string | null,
+          name?: string | null
+        }[] | null,
+        formula?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        contactOptions?: {
+          email?: string | null,
+          name?: string | null
+        }[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        options?: string[] | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        primary?: boolean | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        symbol?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      }
+    )
+  )[] | null,
+  id?: number | null,
+  name?: string | null,
+  permalink?: string | null
+} | {
+  accessLevel?: string | null,
+  id?: number | null,
+  name?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInWorkspace
+
+`sheets.createInWorkspace`
+
+Create sheet in workspace. Creates a sheet from scratch or from the specified template at the top-level of the specified workspace. For subfolders, use Create Sheet in Folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.sheets.createInWorkspace({ workspaceId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | ID of the workspace being accessed. |
+| `accessApiLevel` | `number` | No | Allows COMMENTER access for inputs and return values. For backwards-compatibility, VIEWER is the default. For example, to see whether a user has COMMENTER access for a sheet, use accessApiLevel=1. |
+| `include` | `attachments \| cellLinks \| data \| discussions \| filters \| forms \| ruleRecipients \| rules` | No | Additional parameter to create a sheet from template. A comma-separated list of elements to copy from the template. |
+| `columns` | `object[]` | No | — |
+| `name` | `string` | No | Sheet name. |
+| `fromId` | `number` | No | Template ID from which to create the sheet. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+(
+  {
+  }& (
+    {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      autoNumberFormat?: {
+        fill?: string,
+        prefix?: string,
+        startingNumber?: number,
+        suffix?: string
+      },
+      systemColumnType?: AUTO_NUMBER,
+      type?: TEXT_NUMBER,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      formula?: string & string,
+      symbol?: FLAG | STAR,
+      tags?: CARD_DONE[]& string[],
+      type?: CHECKBOX,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      contactOptions?: {
+        email?: string,
+        name?: string
+      }[],
+      formula?: string & string,
+      type?: CONTACT_LIST,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      systemColumnType?: CREATED_BY,
+      type?: CONTACT_LIST,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      systemColumnType?: CREATED_DATE,
+      type?: DATETIME,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      formula?: string & string,
+      type?: DATE,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      formula?: string & string,
+      options?: string[],
+      type?: PICKLIST,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      systemColumnType?: MODIFIED_BY,
+      type?: CONTACT_LIST,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      systemColumnType?: MODIFIED_DATE,
+      type?: DATETIME,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      contactOptions?: {
+        email?: string,
+        name?: string
+      }[],
+      type?: MULTI_CONTACT_LIST,
+      validation?: boolean & boolean,
+      version?: 1 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      formula?: string & string,
+      options?: string[],
+      type?: MULTI_PICKLIST,
+      validation?: boolean & boolean,
+      version?: 2 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      formula?: string & string,
+      options?: string[],
+      symbol?: FLAG | STAR | HARVEY_BALLS | PRIORITY | RYG | PRIORITY_HML | DECISION_SYMBOLS | DECISION_SHAPES | VCR | RYGB | RYGG | WEATHER | PROGRESS | ARROWS_3_WAY | ARROWS_4_WAY | ARROWS_5_WAY | DIRECTIONS_3_WAY | DIRECTIONS_4_WAY | SKI | SIGNAL | STAR_RATING | HEARTS | MONEY | EFFORT | PAIN,
+      type?: PICKLIST,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    } | {
+      description?: string,
+      format?: string,
+      hidden?: boolean,
+      index?: number & number,
+      locked?: boolean & boolean,
+      lockedForUser?: boolean & boolean,
+      title?: string,
+      width?: number,
+      formula?: string & string,
+      primary?: boolean,
+      tags?: GANTT_DISPLAY_LABEL[]& string[],
+      type?: TEXT_NUMBER,
+      validation?: boolean & boolean,
+      version?: 0 & number
+    }
+  )
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  accessLevel?: string | null,
+  columns?: (
+    {
+    }& (
+      {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        primary?: boolean | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        autoNumberFormat?: {
+          fill?: string | null,
+          prefix?: string | null,
+          startingNumber?: number | null,
+          suffix?: string | null
+        } | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        symbol?: string | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        contactOptions?: {
+          email?: string | null,
+          name?: string | null
+        }[] | null,
+        formula?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        contactOptions?: {
+          email?: string | null,
+          name?: string | null
+        }[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        options?: string[] | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        primary?: boolean | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        symbol?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      }
+    )
+  )[] | null,
+  id?: number | null,
+  name?: string | null,
+  permalink?: string | null
+} | {
+  accessLevel?: string | null,
+  id?: number | null,
+  name?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sheets.delete`
+
+Delete sheet. Deletes the sheet specified in the URL.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.sheets.delete({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the request was successful. |
+| `resultCode` | `number \| null` | No | * '0' Success |
+
+
+
+---
+
+## get
+
+`sheets.get`
+
+Get sheet. Gets a sheet in the format specified, based on the sheet Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.sheets.get({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `accessApiLevel` | `number` | No | Allows COMMENTER access for inputs and return values. For backwards-compatibility, VIEWER is the default. For example, to see whether a user has COMMENTER access for a sheet, use accessApiLevel=1. |
+| `include` | `attachments \| columnType \| crossSheetReferences \| discussions \| filters \| filterDefinitions \| format \| ganttConfig \| objectValue \| ownerInfo \| proofs \| rowPermalink \| source \| writerInfo` | No | A comma-separated list of optional elements to include in the response: * **attachments** - includes the metadata for sheet-level and row-level attachments. To include discussion attachments, both attachments and discussions must be present in the include list. * **columnType** -includes columnType attribute in the row's cells indicating the type of the column the cell resides in. * **crossSheetReferences** - includes the cross-sheet references * **discussions** - includes sheet-level and row-level discussions. To include discussion attachments, both attachments and discussions must be present in the include list. * **filters** - includes filteredOut attribute indicating if the row should be displayed or hidden according to the sheet's filters. * **filterDefinitions** - includes type of filter, operators used, and criteria * **format** - includes column, row, cell, and summary fields formatting. * **ganttConfig** - includes Gantt chart details. * **objectValue** - when used in combination with a level query parameter, includes the email addresses for multi-contact data. * **ownerInfo** - includes the owner's email address and the owner's user ID. * **proofs** - includes row **proof** object containing proof information associated with the row. For more information see [Proof](/api/smartsheet/openapi/proofs/proof). * **rowPermalink** - includes permalink attribute that represents a direct link to the row in the Smartsheet application. * **source** - adds the Source object indicating which report, sheet Sight (aka dashboard), or template the sheet was created from, if any. * **writerInfo** - includes createdBy and modifiedBy attributes on the row or summary fields, indicating the row or summary field's creator, and last modifier. |
+| `exclude` | `filteredOutRows \| linkInFromCellDetails \| linksOutToCellsDetails \| nonexistentCells` | No | A comma-separated list of element types to exclude from the response: * **filteredOutRows** - excludes filtered-out rows from response payload if a sheet filter is applied; includes total number of filtered rows * **linkInFromCellDetails** - excludes the following attributes from the **cell.linkInFromCell** object: `columnId`, `rowId`, `status` * **linksOutToCellsDetails** - excludes the following attributes from the **cell.linksOutToCells** array elements: `columnId`, `rowId`, `status` * **nonexistentCells** - excludes empty cells |
+| `columnIds` | `string` | No | A comma-separated list of column ids. The response contains only the specified columns in the "columns" array, and individual rows' "cells" array only contains cells in the specified columns. |
+| `filterId` | `string` | No | Overrides the existing include=&#123;filters&#125; parameter if both are supplied. Applies the given filter (if accessible by the calling user) and marks the affected rows as "filteredOut": true. |
+| `ifVersionAfter` | `number` | No | If version specified is still the current sheet version, then returns an abbreviated Sheet object with only the sheet version property. Otherwise, if the sheet has been modified, returns the complete Sheet object. Intended to allow clients with a cached copy to make sure they have the latest version. |
+| `level` | `number` | No | Specifies whether object data types, such as multi-contact data are returned in a backwards-compatible, text format in text/number columns. - Set `level=0` (default) to use text/number columns for multi-contact data and multi-picklist data. - Set `level=1` to use multiple-entry contact list columns for multi-contact data; multi-picklist data is returned in text/number columns. - Set `level=2` to use multiple-entry contact list columns for multi-contact data and use multiple-entry picklist columns for multi-picklist data. |
+| `pageSize` | `number` | No | The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows per request. |
+| `page` | `number` | No | Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. |
+| `paperSize` | `LETTER \| LEGAL \| WIDE \| ARCHD \| A4 \| A3 \| A2 \| A1 \| A0` | No | applies to PDF format only |
+| `rowIds` | `string` | No | A comma-separated list of row Ids on which to filter the rows included in the result. |
+| `rowNumbers` | `string` | No | A comma-separated list of row numbers on which to filter the rows included in the result. Non-existent row numbers are ignored. |
+| `rowsModifiedSince` | `string \| number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  fromId?: number | null,
+  ownerId?: number | null,
+  accessLevel?: string | null,
+  attachments?: {
+    id?: number | null,
+    parentId?: number | null,
+    attachmentType?: string | null,
+    attachmentSubType?: string | null,
+    mimeType?: string | null,
+    parentType?: string | null,
+    createdAt?: string | number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null,
+    sizeInKb?: number | null,
+    url?: string | null,
+    urlExpiresInMillis?: number | null
+  }[] | null,
+  cellImageUploadEnabled?: boolean | null,
+  columns?: (
+    {
+    }& (
+      {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        primary?: boolean | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        autoNumberFormat?: {
+          fill?: string | null,
+          prefix?: string | null,
+          startingNumber?: number | null,
+          suffix?: string | null
+        } | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        symbol?: string | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        contactOptions?: {
+          email?: string | null,
+          name?: string | null
+        }[] | null,
+        formula?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        contactOptions?: {
+          email?: string | null,
+          name?: string | null
+        }[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        options?: string[] | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        primary?: boolean | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        symbol?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      }
+    )
+  )[] | null,
+  createdAt?: string | number | null,
+  crossSheetReferences?: {
+    endColumnId?: number | null,
+    endRowId?: number | null,
+    id?: number | null,
+    name?: string | null,
+    startColumnId?: number | null,
+    startRowId?: number | null,
+    status?: string | null,
+    sourceSheetId?: number | null
+  }[] | null,
+  dataClassification?: string | null,
+  dependenciesEnabled?: boolean | null,
+  discussions?: {
+    accessLevel?: string | null,
+    id?: number | null,
+    comments?: {
+      attachments?: {
+        id?: number | null,
+        parentId?: number | null,
+        attachmentType?: string | null,
+        attachmentSubType?: string | null,
+        mimeType?: string | null,
+        parentType?: string | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        name?: string | null,
+        sizeInKb?: number | null,
+        url?: string | null,
+        urlExpiresInMillis?: number | null
+      }[] | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      discussionId?: number | null,
+      id?: number | null,
+      modifiedAt?: string | number | null,
+      text?: string | null
+    }[] | null,
+    commentAttachments?: {
+      id?: number | null,
+      parentId?: number | null,
+      attachmentType?: string | null,
+      attachmentSubType?: string | null,
+      mimeType?: string | null,
+      parentType?: string | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      name?: string | null,
+      sizeInKb?: number | null,
+      url?: string | null,
+      urlExpiresInMillis?: number | null
+    }[] | null,
+    commentCount?: number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    lastCommentedAt?: string | number | null,
+    lastCommentedUser?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    parentId?: number | null,
+    parentType?: string | null,
+    readOnly?: boolean | null,
+    title?: string | null
+  }[] | null,
+  effectiveAttachmentOptions?: string[] | null,
+  favorite?: boolean | null,
+  ganttEnabled?: boolean | null,
+  hasSummaryFields?: boolean | null,
+  isMultiPicklistEnabled?: boolean | null,
+  modifiedAt?: string | number | null,
+  name?: string | null,
+  owner?: string | null,
+  permalink?: string | null,
+  projectSettings?: {
+    lengthOfDay?: number | null,
+    nonWorkingDays?: string[] | null,
+    workingDays?: string[] | null
+  } | null,
+  readOnly?: boolean | null,
+  resourceManagementEnabled?: boolean | null,
+  resourceManagementType?: string | null,
+  rows?: {
+    id?: number | null,
+    siblingId?: number | null,
+    parentId?: number | null,
+    toTop?: boolean | null,
+    toBottom?: boolean | null,
+    above?: boolean | null,
+    attachments?: {
+      id?: number | null,
+      parentId?: number | null,
+      attachmentType?: string | null,
+      attachmentSubType?: string | null,
+      mimeType?: string | null,
+      parentType?: string | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      name?: string | null,
+      sizeInKb?: number | null,
+      url?: string | null,
+      urlExpiresInMillis?: number | null
+    }[] | null,
+    cells?: {
+      columnId?: number | null,
+      columnType?: string | null,
+      conditionalFormat?: string | null,
+      displayValue?: string | null,
+      format?: string | null,
+      formula?: string | null,
+      hyperlink?: {
+        reportId?: number | null,
+        sheetId?: number | null,
+        sightId?: number | null,
+        url?: string | null
+      } | null,
+      image?: {
+        altText?: string | null,
+        height?: number | null,
+        id?: string | null,
+        width?: number | null
+      } | null,
+      linkInFromCell?: {
+        columnId?: number | null,
+        rowId?: number | null,
+        sheetId?: number | null,
+        sheetName?: string | null,
+        status?: string | null
+      } | null,
+      linksOutToCells?: {
+        columnId?: number | null,
+        rowId?: number | null,
+        sheetId?: number | null,
+        sheetName?: string | null,
+        status?: string | null
+      }[] | null,
+      objectValue?: string | number | boolean | {
+        objectType?: string | null,
+        value?: string | null
+      } | {
+        objectType?: string | null,
+        email?: string | null,
+        name?: string | null,
+        imageId?: string | null,
+        emailId?: string | null,
+        userId?: string | null,
+        lookUpName?: boolean | null
+      } | {
+        objectType?: string | null,
+        value?: string | null
+      } | {
+        objectType?: string | null,
+        value?: string | null
+      } | {
+        objectType?: string | null,
+        days?: number | null
+      } | {
+        objectType?: string | null,
+        values?: {
+          objectType?: string | null,
+          email?: string | null,
+          name?: string | null,
+          imageId?: string | null,
+          emailId?: string | null,
+          userId?: string | null,
+          lookUpName?: boolean | null
+        }[] | null
+      } | {
+        objectType?: string | null,
+        values?: string[] | null
+      } | {
+        objectType?: string | null,
+        predecessors?: {
+          rowId?: number | null,
+          type?: string | null,
+          inCriticalPath?: boolean | null,
+          invalid?: boolean | null,
+          lag?: {
+            days?: number | null,
+            elapsed?: boolean | null,
+            hours?: number | null,
+            milliseconds?: number | null,
+            minutes?: number | null,
+            negative?: boolean | null,
+            objectType?: string | null,
+            seconds?: number | null,
+            weeks?: number | null
+          } | null,
+          rowNumber?: number | null
+        }[] | null
+      } | null,
+      overrideValidation?: boolean | null,
+      strict?: boolean | null,
+      value?: string | number | boolean | null
+    }[] | null,
+    columns?: (
+      {
+      }& (
+        {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          primary?: boolean | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          autoNumberFormat?: {
+            fill?: string | null,
+            prefix?: string | null,
+            startingNumber?: number | null,
+            suffix?: string | null
+          } | null,
+          systemColumnType?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          symbol?: string | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          contactOptions?: {
+            email?: string | null,
+            name?: string | null
+          }[] | null,
+          formula?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          systemColumnType?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          systemColumnType?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          options?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          systemColumnType?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          systemColumnType?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          contactOptions?: {
+            email?: string | null,
+            name?: string | null
+          }[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          options?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          options?: string[] | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          primary?: boolean | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          options?: string[] | null,
+          symbol?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        }
+      )
+    )[] | null,
+    conditionalFormat?: string | null,
+    createdAt?: string | number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    discussions?: {
+      accessLevel?: string | null,
+      id?: number | null,
+      comments?: {
+        attachments?: {
+          id?: number | null,
+          parentId?: number | null,
+          attachmentType?: string | null,
+          attachmentSubType?: string | null,
+          mimeType?: string | null,
+          parentType?: string | null,
+          createdAt?: string | number | null,
+          createdBy?: {
+            email?: string | null,
+            name?: string | null
+          } | null,
+          name?: string | null,
+          sizeInKb?: number | null,
+          url?: string | null,
+          urlExpiresInMillis?: number | null
+        }[] | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        discussionId?: number | null,
+        id?: number | null,
+        modifiedAt?: string | number | null,
+        text?: string | null
+      }[] | null,
+      commentAttachments?: {
+        id?: number | null,
+        parentId?: number | null,
+        attachmentType?: string | null,
+        attachmentSubType?: string | null,
+        mimeType?: string | null,
+        parentType?: string | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        name?: string | null,
+        sizeInKb?: number | null,
+        url?: string | null,
+        urlExpiresInMillis?: number | null
+      }[] | null,
+      commentCount?: number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      lastCommentedAt?: string | number | null,
+      lastCommentedUser?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      parentId?: number | null,
+      parentType?: string | null,
+      readOnly?: boolean | null,
+      title?: string | null
+    }[] | null,
+    proof?: {
+      id?: number | null,
+      originalId?: number | null,
+      name?: string | null,
+      type?: string | null,
+      documentType?: string | null,
+      proofRequestUrl?: string | null,
+      version?: number | null,
+      lastUpdatedAt?: string | number | null,
+      lastUpdatedBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      isCompleted?: boolean | null,
+      attachments?: {
+        id?: number | null,
+        parentId?: number | null,
+        attachmentType?: string | null,
+        attachmentSubType?: string | null,
+        mimeType?: string | null,
+        parentType?: string | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        name?: string | null,
+        sizeInKb?: number | null,
+        url?: string | null,
+        urlExpiresInMillis?: number | null
+      }[] | null,
+      discussions?: {
+        accessLevel?: string | null,
+        id?: number | null,
+        comments?: {
+          attachments?: {
+            id?: number | null,
+… 148 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPath
+
+`sheets.getPath`
+
+Get sheet path. Gets the hierarchical path of the sheet, showing its location within folders and workspace, if workspace-level access is provided
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.sheets.getPath({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  permalink?: string | null,
+  accessLevel?: string & any | null
+}& (
+  {
+    sheets?: {
+      id?: number | null,
+      name?: string | null,
+      permalink?: string | null,
+      createdAt?: string | null,
+      modifiedAt?: string | null,
+      accessLevel?: string & any | null
+    }[] | null
+  } | {
+    folders?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        permalink?: string | null
+      }& (
+        {
+          sheets?: {
+            id?: number | null,
+            name?: string | null,
+            permalink?: string | null,
+            createdAt?: string | null,
+            modifiedAt?: string | null,
+            accessLevel?: string & any | null
+          }[] | null
+        } | {
+          folders?: (
+            {
+              id?: number | null,
+              name?: string | null,
+              permalink?: string | null
+            }& (recursive)
+          )[] | null
+        }
+      )
+    )[] | null
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPublishStatus
+
+`sheets.getPublishStatus`
+
+Get sheet publish status. Gets the sheet's 'Publish' settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.sheets.getPublishStatus({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `readOnlyFullAccessibleBy` | `string \| null` | No | Indicates who can access the 'Read-Only Full' view of the published sheet: * ALL - available to anyone who has the link. * ORG - available only to members of the sheet owner's Smartsheet organization account. * SHARED - available only to users shared to the item. Only returned in the response if `readOnlyFullEnabled = true`. |
+| `readOnlyFullDefaultView` | `string \| null` | No | Indicates which view the user has set for a read-only, default view of the published sheet. Must be one of the listed enum values. |
+| `readOnlyFullEnabled` | `boolean \| null` | No | If `true`, a rich version of the sheet is published with the ability to download row attachments and discussions. |
+| `readOnlyFullShowToolbar` | `boolean \| null` | No | Indicates whether the left nav toolbar is displayed. The default, or **true**, is to display the toolbar. If `false`, hides the toolbar. |
+| `readOnlyLiteEnabled` | `boolean \| null` | No | If `true`, a lightweight version of the sheet is published without row attachments and discussions. |
+| `readWriteAccessibleBy` | `string \| null` | No | Indicates who can access the 'Edit by Anyone' view of the published sheet: * ALL - available to anyone who has the link. * ORG - available only to members of the sheet owner's Smartsheet organization account. * SHARED - available only to users shared to the item. Only returned in the response if `readWriteEnabled = true`. |
+| `readWriteDefaultView` | `string \| null` | No | Indicates which view the user has set for a read-write, default view of the published sheet. Must be one of the listed enum values. |
+| `readWriteEnabled` | `boolean \| null` | No | If `true`,a rich version of the sheet is published with the ability to edit cells and manage attachments and discussions. |
+| `readWriteShowToolbar` | `boolean \| null` | No | Indicates whether the left nav toolbar is displayed. The default, or **true**, is to display the toolbar. If **false**, hides the toolbar. |
+| `icalUrl` | `any \| null` | No | URL for `iCal` view of the published sheet. Only returned in a response if `icalEnabled = true`. |
+| `readOnlyFullUrl` | `string \| null` | No | URL for 'Read-Only Full' view of the published sheet. Only returned in a response if `readOnlyFullEnabled = true`. |
+| `readOnlyLiteSslUrl` | `string \| null` | No | URL for 'Read-Only' view of the published sheet when SSL is enabled. |
+| `readOnlyLiteUrl` | `string \| null` | No | URL for 'Read-Only HTML' view of the published sheet. Only returned in a response if `readOnlyLiteEnabled = true`. |
+| `readWriteUrl` | `string \| null` | No | URL for 'Edit by Anyone' view of the published sheet. Only returned in a response if `readWriteEnabled = true`. |
+| `icalEnabled` | `boolean \| null` | No | If `true`, a webcal is available for the calendar in the sheet. |
+
+
+
+---
+
+## getVersion
+
+`sheets.getVersion`
+
+Get sheet version. Gets the sheet version without loading the entire sheet. The following actions increment sheet version: * add/modify cell value * add/modify discussion/comment * add/modify row * add/remove/update version attachment * cell updated via cell link * change formatting
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.sheets.getVersion({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| null` | No | A number that represents the current sheet version. |
+
+
+
+---
+
+## importIntoFolder
+
+`sheets.importIntoFolder`
+
+Import sheet into folder. Imports CSV or XLSX data into a new sheet in the specified folder. Note the following: * Both sheetName and the file name must use ASCII characters.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.sheets.importIntoFolder({
+	folderId: 7116448184199044,
+	sheetName: 'Q3 budget',
+	file: { base64: 'TmFtZSxTdGF0dXMKQnVkZ2V0LERvbmUK', filename: 'q3-budget.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | ID of the folder being accessed. |
+| `sheetName` | `string` | Yes | Desired name of the sheet. |
+| `headerRowIndex` | `number` | No | A zero-based integer indicating the row number to use for column names. Rows before this are omitted. If not specified, the default values are Column1, Column2, etc. |
+| `primaryColumnIndex` | `number` | No | A zero-based integer indicating the column to designate as primary. |
+| `file` | `string \| object \| custom` | Yes | Binary content for the CSV / XLSX file. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | Sheet imported from CSV / XLSX file. |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  accessLevel?: string | null,
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importIntoWorkspace
+
+`sheets.importIntoWorkspace`
+
+Import sheet into workspace. Imports CSV or XLSX data into a new sheet in the specified workspace. Note the following: * Both sheetName and the file name must use ASCII characters.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.sheets.importIntoWorkspace({
+	workspaceId: 7116448184199044,
+	sheetName: 'Q3 budget',
+	file: { base64: 'TmFtZSxTdGF0dXMKQnVkZ2V0LERvbmUK', filename: 'q3-budget.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | ID of the workspace being accessed. |
+| `sheetName` | `string` | Yes | Desired name of the sheet. |
+| `headerRowIndex` | `number` | No | A zero-based integer indicating the row number to use for column names. Rows before this are omitted. If not specified, the default values are Column1, Column2, etc. |
+| `primaryColumnIndex` | `number` | No | A zero-based integer indicating the column to designate as primary. |
+| `file` | `string \| object \| custom` | Yes | Binary content for the CSV / XLSX file. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | Sheet imported from CSV / XLSX file. |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  accessLevel?: string | null,
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sheets.list`
+
+List sheets. Lists sheets that the user has access to. The list contains an abbreviated Sheet object for each sheet.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.sheets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessApiLevel` | `number` | No | Allows COMMENTER access for inputs and return values. For backwards-compatibility, VIEWER is the default. For example, to see whether a user has COMMENTER access for a sheet, use accessApiLevel=1. |
+| `include` | `sheetVersion \| source` | No | A comma-separated list of optional elements to include in the response: * **sheetVersion** - current version number of each sheet, should not be combined with pagination * **source** - the Source object for any sheet that was created from another sheet, if any |
+| `includeAll` | `boolean` | No | If true, include all results, that is, do not paginate. Mutually exclusive with page and pageSize (they are ignored if includeAll=true is specified). |
+| `modifiedSince` | `string \| number` | No | — |
+| `numericDates` | `boolean` | No | Set to `true` to use Unix timestamps--milliseconds since the Epoch (January 1, 1970, UTC)--for all date/time fields. **Important:** If you're also specifying date criteria (such as a modified since date) using another input parameter, use the same date format you're specifying here. |
+| `page` | `number` | No | Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. |
+| `pageSize` | `number` | No | The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number \| null` | No | The current page in the full result set that the data array represents. NOTE when a page number greater than totalPages is requested, the last page is instead returned. |
+| `pageSize` | `number \| null \| null` | No | The number of items in a page. Omitted if there is no limit to page size (and hence, all results are included). Unless otherwise specified, this defaults to 100 for most endpoints. |
+| `totalPages` | `number \| null` | No | The total number of pages in the full result set. |
+| `totalCount` | `number \| null` | No | The total number of items in the full result set. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  accessLevel?: string | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  name?: string | null,
+  permalink?: string | null,
+  version?: number | null,
+  source?: {
+    id?: number | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrg
+
+`sheets.listOrg`
+
+List org sheets. Gets a summarized list of all sheets owned by the members of the organization account. &gt; **Who can use this operation?** &gt; &gt; **Permissions:** System Admin * **_You may use the query string parameter numericDates with a value of true to enable strict parsing of dates in numeric format.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.sheets.listOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modifiedSince` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number \| null` | No | The current page in the full result set that the data array represents. NOTE when a page number greater than totalPages is requested, the last page is instead returned. |
+| `pageSize` | `number \| null \| null` | No | The number of items in a page. Omitted if there is no limit to page size (and hence, all results are included). Unless otherwise specified, this defaults to 100 for most endpoints. |
+| `totalPages` | `number \| null` | No | If the data field value is not empty, returns a static value of -1. When you reach the first empty page after the end of the result set, then all four fields are set with a static value of “0”. |
+| `totalCount` | `number \| null` | No | If the data field value is not empty, returns a static value of -1. When you reach the first empty page after the end of the result set, then all four fields are set with a static value of “0”. |
+| `data` | `object[] \| null` | No | List of Sheets |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  owner?: string | null,
+  ownerId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`sheets.move`
+
+Move sheet. Moves the specified sheet to a new location. When a sheet that is shared to one or more users and/or groups is moved into or out of a workspace, those sheet-level shares are preserved.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.sheets.move({ sheetId: 4583173393803140, destinationId: 7116448184199044, destinationType: 'folder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `destinationId` | `number` | Yes | The ID of the destination container. |
+| `destinationType` | `folder \| workspace \| null` | Yes | Type of destination container. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  accessLevel?: string | null,
+  name?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`sheets.search`
+
+Search sheet. Gets a list of the user's search results in a sheet, based on a query. The list contains an abbreviated row object for each query-matching row in the sheet.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.sheets.search({ sheetId: 4583173393803140, query: 'budget' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `query` | `string` | Yes | Text with which to perform the search. **Tip:** To match the exact text, wrap the query in double-quotes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Array of matching items. |
+| `totalCount` | `number \| null` | No | Total number of search results in the `results` array. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    text?: string | null,
+    objectType?: string | null,
+    objectId?: number | null,
+    contextData?: string[] | null,
+    favorite?: boolean | null
+  } | {
+    text?: string | null,
+    objectType?: string | null,
+    objectId?: number | null,
+    contextData?: string[] | null,
+    parentObjectType?: string | null,
+    parentObjectId?: number | null,
+    parentObjectName?: string | null,
+    parentObjectFavorite?: boolean | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEmail
+
+`sheets.sendEmail`
+
+Send sheet via email. Sends the sheet as a PDF attachment via email to the designated recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.sheets.sendEmail({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `ccMe` | `boolean` | No | Indicates whether to send a copy of the email to the sender. |
+| `message` | `string` | No | The message of the email. |
+| `sendTo` | `object[]` | No | Array of recipients. |
+| `subject` | `string` | No | The subject of the email. |
+| `format` | `string` | No | One of the following values: **EXCEL**, **PDF**, or **PDF_GANTT**. |
+| `formatDetails` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sendTo full type">
+
+```text
+(
+  {
+    email?: string
+  } | {
+    groupId?: number
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="formatDetails full type">
+
+```text
+{
+  paperSize?: A0 | A1 | A2 | A3 | A4 | ARCHID | LEGAL | LETTER | WIDE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## setDataClassification
+
+`sheets.setDataClassification`
+
+Set sheet data classification. &gt; **Who can use this?** &gt; &gt; **Plans:** Enterprise (requires Smartsheet Safeguard), Platinum Advance &gt; **Permissions:** Sheet admin Sets or updates the data classification on a sheet. The value must match one of the classification labels a plan admin has published in Admin Center.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.sheets.setDataClassification({ sheetId: 4583173393803140, dataClassification: 'Confidential', justification: 'Contains customer PII.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `dataClassification` | `string` | Yes | The name of a data classification label published in Admin Center for the sheet's plan. Matching against published labels is case-insensitive; the label's canonical name and color (as configured in Admin Center) are what get applied to the sheet. |
+| `justification` | `string` | Yes | The justification for applying this data classification label to the sheet. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## setPublishStatus
+
+`sheets.setPublishStatus`
+
+Set sheet publish status. Sets the publish status of the sheet and returns the new status, including the URLs of any enabled publishings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.sheets.setPublishStatus({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `readOnlyFullAccessibleBy` | `ALL \| ORG \| SHARED` | No | Indicates who can access the 'Read-Only Full' view of the published sheet: * ALL - available to anyone who has the link. * ORG - available only to members of the sheet owner's Smartsheet organization account. * SHARED - available only to users shared to the item. Only returned in the response if `readOnlyFullEnabled = true`. |
+| `readOnlyFullDefaultView` | `CALENDAR \| CARD \| GRID` | No | Indicates which view the user has set for a read-only, default view of the published sheet. Must be one of the listed enum values. |
+| `readOnlyFullEnabled` | `boolean` | No | If `true`, a rich version of the sheet is published with the ability to download row attachments and discussions. |
+| `readOnlyFullShowToolbar` | `boolean` | No | Indicates whether the left nav toolbar is displayed. The default, or **true**, is to display the toolbar. If `false`, hides the toolbar. |
+| `readOnlyLiteEnabled` | `boolean` | No | If `true`, a lightweight version of the sheet is published without row attachments and discussions. |
+| `readWriteAccessibleBy` | `ALL \| ORG \| SHARED` | No | Indicates who can access the 'Edit by Anyone' view of the published sheet: * ALL - available to anyone who has the link. * ORG - available only to members of the sheet owner's Smartsheet organization account. * SHARED - available only to users shared to the item. Only returned in the response if `readWriteEnabled = true`. |
+| `readWriteDefaultView` | `CALENDAR \| CARD \| GRID` | No | Indicates which view the user has set for a read-write, default view of the published sheet. Must be one of the listed enum values. |
+| `readWriteEnabled` | `boolean` | No | If `true`,a rich version of the sheet is published with the ability to edit cells and manage attachments and discussions. |
+| `readWriteShowToolbar` | `boolean` | No | Indicates whether the left nav toolbar is displayed. The default, or **true**, is to display the toolbar. If **false**, hides the toolbar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | Describes the sheet's publish settings. |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  readOnlyFullAccessibleBy?: string | null,
+  readOnlyFullDefaultView?: string | null,
+  readOnlyFullEnabled?: boolean | null,
+  readOnlyFullShowToolbar?: boolean | null,
+  readOnlyLiteEnabled?: boolean | null,
+  readWriteAccessibleBy?: string | null,
+  readWriteDefaultView?: string | null,
+  readWriteEnabled?: boolean | null,
+  readWriteShowToolbar?: boolean | null,
+  icalUrl?: any | null,
+  readOnlyFullUrl?: string | null,
+  readOnlyLiteSslUrl?: string | null,
+  readOnlyLiteUrl?: string | null,
+  readWriteUrl?: string | null,
+  icalEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sheets.update`
+
+Update sheet. Updates the sheet specified in the URL. To modify sheet contents, see Add Rows, Update Rows, Add Columns, and Update Column.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.sheets.update({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `accessApiLevel` | `number` | No | Allows COMMENTER access for inputs and return values. For backwards-compatibility, VIEWER is the default. For example, to see whether a user has COMMENTER access for a sheet, use accessApiLevel=1. |
+| `dependenciesEnabled` | `boolean` | No | When set to `true`, enables Gantt/project dependencies on the sheet. Once enabled, the sheet supports Gantt view and its Start Date, End Date, Duration, % Complete, and Predecessor columns are linked by date arithmetic. Setting to `false` disables dependencies. |
+| `name` | `string` | No | Sheet name. |
+| `projectSettings` | `object` | No | Represents the project settings dependencies for a specific sheet. Project settings may be updated on sheets that the user has editor access. |
+| `userSettings` | `object` | No | Represents individual user settings for a specific sheet. User settings may be updated even on sheets where the current user only has read access (for example, viewer permissions or a read-only sheet). |
+
+<AccordionGroup>
+<Accordion title="projectSettings full type">
+
+```text
+{
+  lengthOfDay?: number,
+  nonWorkingDays?: string[],
+  workingDays?: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[]
+}
+```
+</Accordion>
+
+<Accordion title="userSettings full type">
+
+```text
+{
+  criticalPathEnabled?: boolean,
+  displaySummaryTasks?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  fromId?: number | null,
+  ownerId?: number | null,
+  accessLevel?: string | null,
+  attachments?: {
+    id?: number | null,
+    parentId?: number | null,
+    attachmentType?: string | null,
+    attachmentSubType?: string | null,
+    mimeType?: string | null,
+    parentType?: string | null,
+    createdAt?: string | number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null,
+    sizeInKb?: number | null,
+    url?: string | null,
+    urlExpiresInMillis?: number | null
+  }[] | null,
+  cellImageUploadEnabled?: boolean | null,
+  columns?: (
+    {
+    }& (
+      {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        primary?: boolean | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        autoNumberFormat?: {
+          fill?: string | null,
+          prefix?: string | null,
+          startingNumber?: number | null,
+          suffix?: string | null
+        } | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        symbol?: string | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        contactOptions?: {
+          email?: string | null,
+          name?: string | null
+        }[] | null,
+        formula?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        contactOptions?: {
+          email?: string | null,
+          name?: string | null
+        }[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        options?: string[] | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        primary?: boolean | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        symbol?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      }
+    )
+  )[] | null,
+  createdAt?: string | number | null,
+  crossSheetReferences?: {
+    endColumnId?: number | null,
+    endRowId?: number | null,
+    id?: number | null,
+    name?: string | null,
+    startColumnId?: number | null,
+    startRowId?: number | null,
+    status?: string | null,
+    sourceSheetId?: number | null
+  }[] | null,
+  dataClassification?: string | null,
+  dependenciesEnabled?: boolean | null,
+  discussions?: {
+    accessLevel?: string | null,
+    id?: number | null,
+    comments?: {
+      attachments?: {
+        id?: number | null,
+        parentId?: number | null,
+        attachmentType?: string | null,
+        attachmentSubType?: string | null,
+        mimeType?: string | null,
+        parentType?: string | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        name?: string | null,
+        sizeInKb?: number | null,
+        url?: string | null,
+        urlExpiresInMillis?: number | null
+      }[] | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      discussionId?: number | null,
+      id?: number | null,
+      modifiedAt?: string | number | null,
+      text?: string | null
+    }[] | null,
+    commentAttachments?: {
+      id?: number | null,
+      parentId?: number | null,
+      attachmentType?: string | null,
+      attachmentSubType?: string | null,
+      mimeType?: string | null,
+      parentType?: string | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      name?: string | null,
+      sizeInKb?: number | null,
+      url?: string | null,
+      urlExpiresInMillis?: number | null
+    }[] | null,
+    commentCount?: number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    lastCommentedAt?: string | number | null,
+    lastCommentedUser?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    parentId?: number | null,
+    parentType?: string | null,
+    readOnly?: boolean | null,
+    title?: string | null
+  }[] | null,
+  effectiveAttachmentOptions?: string[] | null,
+  favorite?: boolean | null,
+  ganttEnabled?: boolean | null,
+  hasSummaryFields?: boolean | null,
+  isMultiPicklistEnabled?: boolean | null,
+  modifiedAt?: string | number | null,
+  name?: string | null,
+  owner?: string | null,
+  permalink?: string | null,
+  projectSettings?: {
+    lengthOfDay?: number | null,
+    nonWorkingDays?: string[] | null,
+    workingDays?: string[] | null
+  } | null,
+  readOnly?: boolean | null,
+  resourceManagementEnabled?: boolean | null,
+  resourceManagementType?: string | null,
+  rows?: {
+    id?: number | null,
+    siblingId?: number | null,
+    parentId?: number | null,
+    toTop?: boolean | null,
+    toBottom?: boolean | null,
+    above?: boolean | null,
+    attachments?: {
+      id?: number | null,
+      parentId?: number | null,
+      attachmentType?: string | null,
+      attachmentSubType?: string | null,
+      mimeType?: string | null,
+      parentType?: string | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      name?: string | null,
+      sizeInKb?: number | null,
+      url?: string | null,
+      urlExpiresInMillis?: number | null
+    }[] | null,
+    cells?: {
+      columnId?: number | null,
+      columnType?: string | null,
+      conditionalFormat?: string | null,
+      displayValue?: string | null,
+      format?: string | null,
+      formula?: string | null,
+      hyperlink?: {
+        reportId?: number | null,
+        sheetId?: number | null,
+        sightId?: number | null,
+        url?: string | null
+      } | null,
+      image?: {
+        altText?: string | null,
+        height?: number | null,
+        id?: string | null,
+        width?: number | null
+      } | null,
+      linkInFromCell?: {
+        columnId?: number | null,
+        rowId?: number | null,
+        sheetId?: number | null,
+        sheetName?: string | null,
+        status?: string | null
+      } | null,
+      linksOutToCells?: {
+        columnId?: number | null,
+        rowId?: number | null,
+        sheetId?: number | null,
+        sheetName?: string | null,
+        status?: string | null
+      }[] | null,
+      objectValue?: string | number | boolean | {
+        objectType?: string | null,
+        value?: string | null
+      } | {
+        objectType?: string | null,
+        email?: string | null,
+        name?: string | null,
+        imageId?: string | null,
+        emailId?: string | null,
+        userId?: string | null,
+        lookUpName?: boolean | null
+      } | {
+        objectType?: string | null,
+        value?: string | null
+      } | {
+        objectType?: string | null,
+        value?: string | null
+      } | {
+        objectType?: string | null,
+        days?: number | null
+      } | {
+        objectType?: string | null,
+        values?: {
+          objectType?: string | null,
+          email?: string | null,
+          name?: string | null,
+          imageId?: string | null,
+          emailId?: string | null,
+          userId?: string | null,
+          lookUpName?: boolean | null
+        }[] | null
+      } | {
+        objectType?: string | null,
+        values?: string[] | null
+      } | {
+        objectType?: string | null,
+        predecessors?: {
+          rowId?: number | null,
+          type?: string | null,
+          inCriticalPath?: boolean | null,
+          invalid?: boolean | null,
+          lag?: {
+            days?: number | null,
+            elapsed?: boolean | null,
+            hours?: number | null,
+            milliseconds?: number | null,
+            minutes?: number | null,
+            negative?: boolean | null,
+            objectType?: string | null,
+            seconds?: number | null,
+            weeks?: number | null
+          } | null,
+          rowNumber?: number | null
+        }[] | null
+      } | null,
+      overrideValidation?: boolean | null,
+      strict?: boolean | null,
+      value?: string | number | boolean | null
+    }[] | null,
+    columns?: (
+      {
+      }& (
+        {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          primary?: boolean | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          autoNumberFormat?: {
+            fill?: string | null,
+            prefix?: string | null,
+            startingNumber?: number | null,
+            suffix?: string | null
+          } | null,
+          systemColumnType?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          symbol?: string | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          contactOptions?: {
+            email?: string | null,
+            name?: string | null
+          }[] | null,
+          formula?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          systemColumnType?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          systemColumnType?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          options?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          systemColumnType?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          systemColumnType?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          contactOptions?: {
+            email?: string | null,
+            name?: string | null
+          }[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          options?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          options?: string[] | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          primary?: boolean | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          tags?: string[] | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        } | {
+          description?: string | null,
+          format?: string | null,
+          hidden?: boolean | null,
+          id?: number | null,
+          index?: number | null,
+          locked?: boolean | null,
+          lockedForUser?: boolean | null,
+          title?: string | null,
+          width?: number | null,
+          formula?: string | null,
+          options?: string[] | null,
+          symbol?: string | null,
+          type?: string | null,
+          validation?: boolean | null,
+          version?: number | null
+        }
+      )
+    )[] | null,
+    conditionalFormat?: string | null,
+    createdAt?: string | number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    discussions?: {
+      accessLevel?: string | null,
+      id?: number | null,
+      comments?: {
+        attachments?: {
+          id?: number | null,
+          parentId?: number | null,
+          attachmentType?: string | null,
+          attachmentSubType?: string | null,
+          mimeType?: string | null,
+          parentType?: string | null,
+          createdAt?: string | number | null,
+          createdBy?: {
+            email?: string | null,
+            name?: string | null
+          } | null,
+          name?: string | null,
+          sizeInKb?: number | null,
+          url?: string | null,
+          urlExpiresInMillis?: number | null
+        }[] | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        discussionId?: number | null,
+        id?: number | null,
+        modifiedAt?: string | number | null,
+        text?: string | null
+      }[] | null,
+      commentAttachments?: {
+        id?: number | null,
+        parentId?: number | null,
+        attachmentType?: string | null,
+        attachmentSubType?: string | null,
+        mimeType?: string | null,
+        parentType?: string | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        name?: string | null,
+        sizeInKb?: number | null,
+        url?: string | null,
+        urlExpiresInMillis?: number | null
+      }[] | null,
+      commentCount?: number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      lastCommentedAt?: string | number | null,
+      lastCommentedUser?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      parentId?: number | null,
+      parentType?: string | null,
+      readOnly?: boolean | null,
+      title?: string | null
+    }[] | null,
+    proof?: {
+      id?: number | null,
+      originalId?: number | null,
+      name?: string | null,
+      type?: string | null,
+      documentType?: string | null,
+      proofRequestUrl?: string | null,
+      version?: number | null,
+      lastUpdatedAt?: string | number | null,
+      lastUpdatedBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      isCompleted?: boolean | null,
+      attachments?: {
+        id?: number | null,
+        parentId?: number | null,
+        attachmentType?: string | null,
+        attachmentSubType?: string | null,
+        mimeType?: string | null,
+        parentType?: string | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        name?: string | null,
+        sizeInKb?: number | null,
+        url?: string | null,
+        urlExpiresInMillis?: number | null
+      }[] | null,
+      discussions?: {
+        accessLevel?: string | null,
+        id?: number | null,
+        comments?: {
+          attachments?: {
+            id?: number | null,
+… 146 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,238 @@
+---
+title: "LiteScrape API: Zillow"
+sidebarTitle: "Zillow"
+description: "LiteScrape API reference for Zillow: 3 `litescrape.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## locations
+
+`zillow.locations`
+
+Get Zillow region and address suggestions
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.zillow.locations({ q: 'Seattle, WA', type: 'regions', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string \| null` | No | City, ZIP code, neighborhood or street address. Required on the first page; omit with page_token. |
+| `type` | `regions \| addresses \| null` | No | Find regions or addresses. Defaults to regions; omit with page_token. Region suggestions include Zillow region IDs. Address suggestions return names; this route does not return property ZPIDs or coordinates. |
+| `limit` | `number \| null` | No | Suggestions per page, from 1 to 100. Defaults to 10; omit with page_token. Follow pagination.next or send pagination.next_page_token as page_token. Each lookup supports up to 1,000 suggestions; if pagination.possibly_truncated is true, refine q. |
+| `page_token` | `string \| null` | No | Opaque next_page_token from the preceding response. Send it alone to continue the same lookup. Continue the same query, suggestion type and page size without repeating previously returned suggestions. If pagination.next is null while has_more is true, send page_token through POST JSON. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | null,
+  has_more?: boolean | null,
+  next_page_token?: string | null | null,
+  next?: string | null | null,
+  possibly_truncated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## property
+
+`zillow.property`
+
+Get a Zillow property by ID or URL
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.zillow.property({ url: 'https://www.zillow.com/homedetails/743-N-74th-St-Seattle-WA-98103/48868689_zpid/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zpid` | `number \| null` | No | Zillow property identifier. Supply zpid or url. |
+| `url` | `string \| null` | No | Zillow homedetails URL. Supply url or zpid. Supply exactly one of url or zpid. Apartment building URLs are not property-detail URLs. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `property` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="property full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`zillow.search`
+
+Search Zillow homes for sale, for rent or recently sold
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.zillow.search({ q: 'Seattle, WA', max_price: 800000, min_beds: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `min_price` | `number \| null` | No | Minimum listing price in US dollars. For rental searches, prices are monthly rent in US dollars. |
+| `max_price` | `number \| null` | No | Maximum listing price in US dollars. |
+| `min_beds` | `number \| null` | No | Minimum number of bedrooms. |
+| `max_beds` | `number \| null` | No | Maximum number of bedrooms. |
+| `min_baths` | `number \| null` | No | Minimum number of bathrooms. |
+| `min_sqft` | `number \| null` | No | Minimum interior area in square feet. |
+| `max_sqft` | `number \| null` | No | Maximum interior area in square feet. |
+| `q` | `string \| null` | No | City, ZIP code, neighborhood or address. Supply q or map_bounds. Supply exactly one of q or map_bounds. |
+| `map_bounds` | `string \| null` | No | Map rectangle as north,east,south,west. |
+| `status` | `for_sale \| for_rent \| sold` | No | Listing status. |
+| `property_type` | `house \| condo \| townhouse \| multi_family \| land \| manufactured \| apartment \| null` | No | Restrict results to one property type. |
+| `sort` | `recommended \| newest \| price_asc \| price_desc \| beds \| sqft` | No | Order of matching listings. |
+| `page` | `number` | No | Result page, starting at 1; Zillow caps searches at 20 pages. Follow pagination.next for another page. A search exposes at most 20 pages. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+| `search_information` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,570 @@
+---
+title: "Personio API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Personio API reference for Webhooks: 11 `personio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Personio API reference](/plugins/personio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a new webhook. This endpoint requires the `personio:webhooks:write` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.personio.api.webhooks.create({
+	url: 'https://example.com/article',
+	description: 'Payroll changes review',
+	enabled_events: ['person.created'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The url that should be called once a webhook event is fired. This should be an HTTPS endpoint. |
+| `description` | `string` | Yes | The description of the webhook configuration. |
+| `status` | `(ENABLED \| DISABLED) & any` | No | — |
+| `auth_type` | `NONE \| TOKEN \| CUSTOM` | No | The authentication type used for webhook delivery requests. - NONE: No authentication headers will be sent. - TOKEN: (default) A static token will be sent in the Authorization header. - CUSTOM: Up to 3 custom HTTP headers will be sent as specified in `custom_headers`. |
+| `token` | `string` | No | The token used to authenticate the request on the webhook's URL. The callback will include this exact value in the Authorization header for authentication. If a specific format is required (e.g., "Bearer" or "Basic"), please include the desired prefix (such as "Bearer " or "Basic ") at the beginning of the token when configuring it, as no prefix will be added automatically. |
+| `custom_headers` | `Record<string, string>` | No | A map of custom HTTP headers to include in webhook delivery requests. Only allowed if `auth_type` is `CUSTOM`. - Maximum of 3 headers (map entries). - Header names (keys) must not match or start with any of the following (case-insensitive): host, content-length, transfer-encoding, connection, upgrade, te, trailer, expect, content-type - Example: &#123; "X-My-Auth": "abc123", "X-Tracking": "track-me" &#125; |
+| `enabled_events` | `string[]` | Yes | Contains the list of enabled events. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `signing` | `object \| null` | No | Signing secret metadata for the webhook. Secret value is returned exactly once, at creation time. |
+
+<AccordionGroup>
+<Accordion title="signing full type">
+
+```text
+{
+  active_secret?: {
+    id?: string | null,
+    value?: string | null,
+    created_at?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. This endpoint requires the `personio:webhooks:write` scope.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.personio.api.webhooks.delete({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the webhook to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Personio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a webhook. This endpoint requires the `personio:webhooks:read` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.personio.api.webhooks.get({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the webhook to be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The identifier for the webhook. |
+| `url` | `string \| null` | No | The url that should be called once a webhook event is fired. This should be an HTTPS endpoint. |
+| `description` | `string \| null` | No | The description of the webhook configuration. |
+| `token` | `string \| null` | No | The token used to authenticate the request on the webhook's URL. The callback will include this exact value in the Authorization header for authentication. If a specific format is required (e.g., "Bearer" or "Basic"), please include the desired prefix (such as "Bearer " or "Basic ") at the beginning of the token when configuring it, as no prefix will be added automatically. |
+| `status` | `string \| null` | No | The status of the webhook configuration. |
+| `enabled_events` | `string[] \| null` | No | Contains the list of enabled events. |
+| `created_at` | `string \| null` | No | The timestamp of when the webhook was created in UTC. |
+| `updated_at` | `string \| null` | No | The timestamp of when the webhook was last updated in UTC. Carries an initial value of created_at. |
+| `auth_type` | `string \| null` | No | The authentication type used for webhook delivery requests. - NONE: No authentication headers will be sent. - TOKEN: (default) A static token will be sent in the Authorization header. - CUSTOM: Up to 3 custom HTTP headers will be sent as specified in `custom_headers`. |
+| `custom_headers` | `Record<string, string> \| null` | No | A map of custom HTTP headers to include in webhook delivery requests. Only allowed if `auth_type` is `CUSTOM`. - Maximum of 3 headers (map entries). - Header names (keys) must not match or start with any of the following (case-insensitive): host, content-length, transfer-encoding, connection, upgrade, te, trailer, expect, content-type - Example: &#123; "X-My-Auth": "abc123", "X-Tracking": "track-me" &#125; |
+| `signing` | `object \| null` | No | Signing secret metadata for the webhook. Omitted when signing is not configured; secret values are never returned here. |
+
+<AccordionGroup>
+<Accordion title="signing full type">
+
+```text
+{
+  active_secret?: {
+    id?: string | null,
+    created_at?: string | null
+  } | null,
+  retiring_secret?: {
+    id?: string | null,
+    expires_at?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Returns a list of webhooks. This endpoint requires the `personio:webhooks:read` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.personio.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled_events` | `string` | No | Enables filtering by event. Suitable to fetch a list of webhooks configured for a specific event. |
+| `status` | `ENABLED \| DISABLED` | No | The status of the webhook configuration. |
+| `limit` | `number` | No | The amount of resources to be returned per one request. It can range between 1 and 200, and the default is 100. |
+| `cursor` | `string` | No | The pagination cursor to navigate over to the next list of resources. If you pass a specific limit to your request, or you rely on the default value of the number of resources to be returned, then your subsequent call has to include the cursor in order to retrieve the next list of resources. If cursor is missing, the first page is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  description?: string | null,
+  token?: string | null,
+  status?: string | null,
+  enabled_events?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  auth_type?: string | null,
+  custom_headers?: Record<string, string> | null,
+  signing?: {
+    active_secret?: {
+      id?: string | null,
+      created_at?: string | null
+    } | null,
+    retiring_secret?: {
+      id?: string | null,
+      expires_at?: string | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivity
+
+`webhooks.listActivity`
+
+Returns delivery activity for a specific webhook. Only activities in the last 30 days will be included. This endpoint requires the `personio:webhooks:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.webhooks.listActivity({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the webhook whose delivery activity is to be retrieved. |
+| `completed_at.gte` | `string` | No | The start date for filtering activities by completion date. Only activities completed on or after this date will be included. |
+| `completed_at.lte` | `string` | No | The end date for filtering activities by completion date. Only activities completed on or before this date will be included. |
+| `event_name` | `string` | No | Enables filtering by event name. Refer to the [event catalog](https://developer.personio.de/v2.0/reference/webhooks#event-catalog) for a list of valid event names. |
+| `is_delivered` | `boolean` | No | Enables filtering by delivery status. Set to true for delivered events (received 2xx HTTP status code) and false for undelivered events (non-2xx status codes or delivery failures). |
+| `redelivery_id` | `string` | No | Filters activities by the redelivery ID. Only activities with the specified redelivery ID will be included. |
+| `limit` | `number` | No | The amount of resources to be returned per one request. It can range between 1 and 200, and the default is 100. |
+| `cursor` | `string` | No | The pagination cursor to navigate over to the next list of resources. If you pass a specific limit to your request, or you rely on the default value of the number of resources to be returned, then your subsequent call has to include the cursor in order to retrieve the next list of resources. If cursor is missing, the first page is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  completed_at?: string | null,
+  event_name?: string | null,
+  is_delivered?: boolean | null,
+  attempts?: number | null,
+  status_code?: number | null | null,
+  redelivery_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`webhooks.listEvents`
+
+Returns events for a specific webhook. Only events in the last 30 days will be included. This endpoint requires the `personio:webhooks:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.webhooks.listEvents({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the webhook whose events are to be retrieved. |
+| `occurred_at.gte` | `string` | No | The start date for filtering events by occurred date. Only events occurred on or after this date will be included. |
+| `occurred_at.lte` | `string` | No | The end date for filtering events by occurred date. Only events occurred on or before this date will be included. |
+| `event_name` | `string` | No | Enables filtering by event name. Refer to the [event catalog](https://developer.personio.de/v2.0/reference/webhooks#event-catalog) for a list of valid event names. |
+| `limit` | `number` | No | The amount of resources to be returned per one request. It can range between 1 and 200, and the default is 100. |
+| `cursor` | `string` | No | The pagination cursor to navigate over to the next list of resources. If you pass a specific limit to your request, or you rely on the default value of the number of resources to be returned, then your subsequent call has to include the cursor in order to retrieve the next list of resources. If cursor is missing, the first page is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  company_id?: string | null,
+  occurred_at?: string | null,
+  payload?: {
+  } | null,
+  meta?: {
+  } | null,
+  event_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redeliver
+
+`webhooks.redeliver`
+
+Redelivers events selected by the request parameters. Only events from the last 30 days can be redelivered. At least one of the `occurred_at.lte` or `occurred_at.gte` fields must be provided in the request body. A maximum of 100 events will be redelivered per request. Limited to 500 events every hour. This endpoint requires the `personio:webhooks:write` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.personio.api.webhooks.redeliver({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the webhook whose events are to be redelivered. |
+| `occurred_at.gte` | `string` | No | The end date for selecting events by occurred date. Only events occurred on or after this date will be included. |
+| `occurred_at.lte` | `string` | No | The start date for selecting events by occurred date. Only events occurred on or after this date will be included. |
+| `event_name` | `string` | No | Enables selecting by event name. Refer to the [event catalog](https://developer.personio.de/v2.0/reference/webhooks#event-catalog) for a list of valid event names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redelivery_id` | `string \| null` | No | The ID of the redelivery operation. |
+| `earliest_occurred_at` | `string \| null` | No | The occurred date of the earliest event to be redelivered in UTC. |
+| `latest_occurred_at` | `string \| null` | No | The occurred date of the latest event to be redelivered in UTC. |
+| `total` | `number \| null` | No | The total number of events to be redelivered. |
+
+
+
+---
+
+## rotateSigningSecret
+
+`webhooks.rotateSigningSecret`
+
+Generates a new active signing secret (or accepts a customer-supplied `value`) and moves the previous active secret into a 7-day retiring grace window. The secret `value` is returned exactly once in this response and cannot be retrieved again. Requires the `personio:webhooks:write` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.personio.api.webhooks.rotateSigningSecret({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the webhook. |
+| `value` | `string` | No | Customer-supplied secret value. When omitted, a secret is generated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_secret` | `object \| null` | No | — |
+| `retiring_secret` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="active_secret full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retiring_secret full type">
+
+```text
+{
+  id?: string | null,
+  expires_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendPing
+
+`webhooks.sendPing`
+
+Use this endpoint to trigger a test event of type `ping` for a specific webhook. This allows to verify that the webhook is configured correctly and can receive events. Requires the `personio:webhooks:write` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.personio.api.webhooks.sendPing({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the webhook to send the test event to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed_at` | `string \| null` | No | The timestamp of when the delivery attempt was completed in UTC. |
+| `event_name` | `string \| null` | No | The name of the event, which will be `ping` for this endpoint. |
+| `is_delivered` | `boolean \| null` | No | Indicates whether the delivery was successful. |
+| `attempts` | `number \| null` | No | The number of attempts made to deliver the webhook. |
+| `status_code` | `number \| null \| null` | No | The status code of the last delivery attempt, if available. |
+
+
+
+---
+
+## sendTestEvent
+
+`webhooks.sendTestEvent`
+
+Triggers a test event with a specific event type and custom payload data for a webhook. The event must be enabled for the webhook. Requires the `personio:webhooks:write` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.personio.api.webhooks.sendTestEvent({ id: 'id1234', event_name: 'person.created' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the webhook to send the test event to. |
+| `event_name` | `string` | Yes | The name of the event to send (e.g., "person.created", "person.updated"). Must be one of the events enabled for this webhook. |
+| `payload_data` | `Record<string, string>` | No | Key-value pairs using dot notation for nested fields (e.g., "person.id" becomes &#123;"person": &#123;"id": "value"&#125;&#125;). Required fields vary by event type (e.g., person events need "person.id", document events need "document.id" and "document.owner.id"). Refer to the [event catalog](https://developer.personio.de/v2.0/reference/webhooks#event-catalog) for all available events. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed_at` | `string \| null` | No | The timestamp of when the delivery attempt was completed in UTC. |
+| `event_name` | `string \| null` | No | The name of the event that was sent. |
+| `is_delivered` | `boolean \| null` | No | Indicates whether the delivery was successful. |
+| `attempts` | `number \| null` | No | The number of attempts made to deliver the webhook. |
+| `status_code` | `number \| null \| null` | No | The status code of the last delivery attempt, if available. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update a webhook. This endpoint requires the `personio:webhooks:write` scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.personio.api.webhooks.update({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the webhook to be updated. |
+| `url` | `string` | No | The url that should be called once a webhook event is fired. This should be an HTTPS endpoint. |
+| `description` | `string` | No | The description of the webhook configuration. |
+| `status` | `ENABLED \| DISABLED` | No | The status of the webhook configuration. |
+| `auth_type` | `NONE \| TOKEN \| CUSTOM` | No | The authentication type used for webhook delivery requests. - NONE: No authentication headers will be sent. - TOKEN: (default) A static token will be sent in the Authorization header. - CUSTOM: Up to 3 custom HTTP headers will be sent as specified in `custom_headers`. |
+| `token` | `string` | No | The token used to authenticate the request on the webhook's URL. The callback will include this exact value in the Authorization header for authentication. If a specific format is required (e.g., "Bearer" or "Basic"), please include the desired prefix (such as "Bearer " or "Basic ") at the beginning of the token when configuring it, as no prefix will be added automatically. |
+| `custom_headers` | `Record<string, string>` | No | A map of custom HTTP headers to include in webhook delivery requests. Only allowed if `auth_type` is `CUSTOM`. - Maximum of 3 headers (map entries). - Header names (keys) must not match or start with any of the following (case-insensitive): host, content-length, transfer-encoding, connection, upgrade, te, trailer, expect, content-type - Example: &#123; "X-My-Auth": "abc123", "X-Tracking": "track-me" &#125; |
+| `enabled_events` | `string[]` | No | Contains the list of enabled events. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the created resource. |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1675 @@
+---
+title: "Lightspeed Retail API: Sales"
+sidebarTitle: "Sales"
+description: "Lightspeed Retail API reference for Sales: 5 `lightspeedretail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lightspeed Retail API reference](/plugins/lightspeedretail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sales.create`
+
+Create a sale. Lightspeed Retail POST /api/2026-10/sales.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.sales.create({
+	source: { author_id: 'ff8286b1-f194-5716-9ad9-dd43ed366242' },
+	state: 'parked',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts_transaction_id` | `string` | No | Xero invoice reference ID. Only editable for `ONACCOUNT` sales. |
+| `attributes` | `string[]` | No | An array of attributes |
+| `customer_id` | `string` | No | The ID of the customer associated with this sale. |
+| `date` | `string` | No | The date of the sale in RFC3339 format. If not provided will be added as the time the sale reached the server. |
+| `fulfillment_details` | `object[]` | No | Fulfillment details for DISPATCH or PICKUP fulfillments. |
+| `fulfillment_outlet_id` | `string` | No | The default outlet that should fulfill this sale when a line item does not specify its own `fulfilment_outlet_id`. Mutually exclusive with pick lists created via `/sales/{sale_id}/pick_lists`. |
+| `invoice_number` | `string` | No | The invoice number for the sale. If left null it will be populated by Lightspeed with the next available invoice number. |
+| `line_items` | `object[]` | No | Line items. |
+| `note` | `string` | No | A note on the sale entered by the cashier. |
+| `payments` | `object[]` | No | Payments. |
+| `pricing` | `object` | No | — |
+| `service_fields` | `object` | No | — |
+| `sale_version` | `number \| null` | No | The version of the sale this change is based on, read from `_metadata.version` of the sale. When sent, the update is rejected with a `409` if the sale has changed since. Omit it, or send `null`, when creating a sale; a version sent for a new sale is rejected with a `400`. Optional in this API version: on an update, omitting it or sending `null` applies the update to the sale as it currently is, without a version check from you. |
+| `short_code` | `string` | No | Short, unique code to be printed on the receipt for loyalty tracking purposes. |
+| `source` | `object` | Yes | — |
+| `state` | `parked \| pending \| voided \| closed` | Yes | State of the sale. |
+| `id` | `string` | No | User-provided sale ID. If not included, one will be generated. |
+
+<AccordionGroup>
+<Accordion title="fulfillment_details full type">
+
+```text
+{
+  note?: string,
+  shipping_address_id?: string | null,
+  shipping_address_token?: string | null,
+  type?: DISPATCH | PICKUP
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  _metadata?: {
+    fulfillment_method?: DISPATCH | PICKUP,
+    is_price_override?: boolean,
+    sequence?: number
+  },
+  attributes?: {
+    name: string,
+    value: string
+  }[],
+  fulfilment_outlet_id?: string,
+  id?: string,
+  pricing: {
+    adjustments?: {
+      amount?: {
+        type: FIXED | PERCENT,
+        value: string
+      },
+      name?: string,
+      source?: {
+        id?: string
+      },
+      target: {
+        ids?: string[],
+        method: PROPORTIONED | EACH | SINGLE
+      },
+      type: NON_CASH_FEE | DISCOUNT | TIP
+    }[],
+    cost?: number,
+    discount?: number,
+    loyalty_amount?: number,
+    price: number
+  },
+  product: {
+    id: string
+  },
+  quantity: number,
+  source?: {
+    author_id?: string,
+    register_id?: string
+  },
+  status?: string,
+  tax: {
+    amount: number,
+    id: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  amount: number,
+  billing_address_id?: string | null,
+  billing_address_token?: string | null,
+  date?: string,
+  id?: string,
+  source?: {
+    register_id?: string
+  },
+  type: {
+    config_id: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  adjustments?: {
+    amount?: {
+      type: FIXED | PERCENT,
+      value: string
+    },
+    name?: string,
+    source?: {
+      id?: string
+    },
+    type: NON_CASH_FEE | DISCOUNT | TIP
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="service_fields full type">
+
+```text
+{
+  service_action?: string,
+  service_agenda?: {
+    date?: string,
+    minutes_scheduled?: number
+  } | null,
+  service_items?: {
+    item_details?: {
+      description?: string,
+      initial_condition?: string,
+      item_id?: string,
+      item_name?: string,
+      serial_number?: string
+    },
+    location?: string
+  },
+  service_line_items?: {
+    _metadata?: {
+      fulfillment_method?: DISPATCH | PICKUP,
+      is_price_override?: boolean,
+      sequence?: number
+    },
+    attributes?: {
+      name: string,
+      value: string
+    }[],
+    fulfilment_outlet_id?: string,
+    id?: string,
+    pricing: {
+      adjustments?: {
+        amount?: {
+          type: FIXED | PERCENT,
+          value: string
+        },
+        name?: string,
+        source?: {
+          id?: string
+        },
+        target: {
+          ids?: string[],
+          method: PROPORTIONED | EACH | SINGLE
+        },
+        type: NON_CASH_FEE | DISCOUNT | TIP
+      }[],
+      cost?: number,
+      discount?: number,
+      loyalty_amount?: number,
+      price: number
+    },
+    product: {
+      id: string
+    },
+    quantity: number,
+    source?: {
+      author_id?: string,
+      register_id?: string
+    },
+    status?: string,
+    tax: {
+      amount: number,
+      id: string
+    },
+    promotions?: {
+      description?: string,
+      id?: string,
+      name?: string
+    }[],
+    tax_component?: {
+      rate_id: string,
+      total_tax: number
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  author_id: string,
+  id?: string,
+  register_id?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Sale object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _metadata?: {
+    complete_open_sequence_id?: string | null | null,
+    has_unsynced_on_account_payments?: boolean | null | null,
+    market_id?: string | null | null,
+    revenue_recognised?: boolean | null,
+    revenue_recognition_feature?: boolean | null,
+    version?: number | null,
+    xero_reference?: string | null | null
+  } | {
+  } | null | null,
+  adjustments?: {
+    adjustment_type?: string | null,
+    name?: string | null,
+    tax_components?: {
+      rate_id?: string | null,
+      total_tax?: number | null
+    }[] | null,
+    total?: number | null
+  }[] | null,
+  attributes?: string[] | null,
+  created_at?: string | null,
+  customer_id?: string | null,
+  date?: string | null,
+  deleted_at?: string | null | null,
+  ecom_custom_charges?: {
+    name?: string | null,
+    source_id?: string | null,
+    tax_components?: {
+      rate_id?: string | null,
+      total_tax?: string | null
+    }[] | null,
+    total?: number | null,
+    total_incl?: number | null,
+    total_tax?: number | null
+  }[] | null,
+  external_applications?: {
+    application_id?: string | null,
+    created_at?: string | null,
+    external_id?: string | null,
+    updated_at?: string | null,
+    version?: number | null
+  }[] | null,
+  id?: string | null,
+  invoice_number?: string | null,
+  line_items?: {
+    _metadata?: {
+      is_price_override?: boolean | null,
+      is_retail_price_tax_inclusive?: boolean | null,
+      sequence?: number | null | null,
+      tax_components?: {
+        rate_id?: string | null,
+        total_tax?: number | null
+      }[] | null
+    } | {
+    } | null | null,
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    customizations?: {
+      field_type?: string | null,
+      files?: {
+        filename?: string | null,
+        id?: string | null,
+        provider?: string | null,
+        size?: number | null
+      }[] | null,
+      id?: string | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    gift_card_number?: string | null | null,
+    id?: string | null,
+    note?: string | null | null,
+    pricing?: {
+      cost?: number | null,
+      cost_total?: number | null,
+      discount?: number | null,
+      discount_total?: number | null,
+      loyalty_amount?: number | null,
+      loyalty_amount_total?: number | null,
+      price?: number | null,
+      total?: number | null
+    } | null,
+    product?: {
+      handle?: string | null,
+      id?: string | null,
+      name?: string | null,
+      sku?: string | null
+    } | null,
+    promotions?: {
+      amount?: number | null,
+      id?: string | null,
+      name?: string | null,
+      promo_code?: string | null,
+      promo_code_id?: string | null
+    }[] | null,
+    quantity?: number | null,
+    return?: {
+      is_return?: boolean | null,
+      reason?: string | null | null
+    } | {
+    } | null | null,
+    salesperson_id?: string | null,
+    source?: {
+      register_id?: string | null
+    } | null,
+    status?: string | null,
+    surcharges?: {
+      tax_components?: {
+        rate_id?: string | null,
+        total_tax?: number | null
+      }[] | null,
+      value?: number | null
+    }[] | null,
+    tax?: {
+      amount?: number | null,
+      id?: string | null,
+      name?: string | null,
+      rate?: number | null,
+      total?: number | null
+    } | null
+  }[] | null,
+  note?: string | null | null,
+  payments?: {
+    _metadata?: {
+      register_open_sequence_id?: string | null
+    } | null,
+    amount?: number | null,
+    billing_address_id?: string | null | null,
+    date?: string | null,
+    deleted_at?: string | null,
+    external_applications?: {
+      application_id?: string | null,
+      created_at?: string | null,
+      external_id?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    external_attributes?: {
+      card_last_four_digits?: string | null,
+      source?: string | null,
+      transaction_id?: string | null
+    }[] | null,
+    id?: string | null,
+    integrations?: {
+      card_last4?: string | null,
+      is_authorized?: boolean | null,
+      receipt_number?: string | null,
+      source?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      transaction_id?: string | null
+    }[] | null,
+    source?: {
+      id?: string | null,
+      outlet_id?: string | null,
+      register_id?: string | null
+    } | null,
+    surcharge?: {
+      amount?: number | null,
+      rule?: string | null
+    } | null,
+    type?: {
+      config_id?: string | null,
+      id?: string | null,
+      label?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  receipt_number?: string | null,
+  return?: {
+    is_return?: boolean | null,
+    original_sale_id?: string | null | null,
+    return_sale_ids?: string[] | null
+  } | null | {
+  } | null | null,
+  short_code?: string | null,
+  source?: {
+    author?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    id?: string | null | null,
+    outlet_id?: string | null,
+    register_id?: string | null,
+    type?: string | null
+  } | {
+  } | null | null,
+  state?: string | null,
+  taxes?: {
+    id?: string | null,
+    name?: string | null,
+    rate?: number | null,
+    tax?: number | null
+  }[] | null,
+  totals?: {
+    loyalty?: number | null,
+    price?: number | null,
+    price_incl_tax?: number | null,
+    surcharge?: number | null,
+    tax?: number | null
+  } | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sales.get`
+
+Get a single sale. Lightspeed Retail GET /api/2026-10/sales/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.sales.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A valid sale ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Sale object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _metadata?: {
+    complete_open_sequence_id?: string | null | null,
+    has_unsynced_on_account_payments?: boolean | null | null,
+    market_id?: string | null | null,
+    revenue_recognised?: boolean | null,
+    revenue_recognition_feature?: boolean | null,
+    version?: number | null,
+    xero_reference?: string | null | null
+  } | {
+  } | null | null,
+  adjustments?: {
+    adjustment_type?: string | null,
+    name?: string | null,
+    tax_components?: {
+      rate_id?: string | null,
+      total_tax?: number | null
+    }[] | null,
+    total?: number | null
+  }[] | null,
+  attributes?: string[] | null,
+  created_at?: string | null,
+  customer_id?: string | null,
+  date?: string | null,
+  deleted_at?: string | null | null,
+  ecom_custom_charges?: {
+    name?: string | null,
+    source_id?: string | null,
+    tax_components?: {
+      rate_id?: string | null,
+      total_tax?: string | null
+    }[] | null,
+    total?: number | null,
+    total_incl?: number | null,
+    total_tax?: number | null
+  }[] | null,
+  external_applications?: {
+    application_id?: string | null,
+    created_at?: string | null,
+    external_id?: string | null,
+    updated_at?: string | null,
+    version?: number | null
+  }[] | null,
+  id?: string | null,
+  invoice_number?: string | null,
+  line_items?: {
+    _metadata?: {
+      is_price_override?: boolean | null,
+      is_retail_price_tax_inclusive?: boolean | null,
+      sequence?: number | null | null,
+      tax_components?: {
+        rate_id?: string | null,
+        total_tax?: number | null
+      }[] | null
+    } | {
+    } | null | null,
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    customizations?: {
+      field_type?: string | null,
+      files?: {
+        filename?: string | null,
+        id?: string | null,
+        provider?: string | null,
+        size?: number | null
+      }[] | null,
+      id?: string | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    gift_card_number?: string | null | null,
+    id?: string | null,
+    note?: string | null | null,
+    pricing?: {
+      cost?: number | null,
+      cost_total?: number | null,
+      discount?: number | null,
+      discount_total?: number | null,
+      loyalty_amount?: number | null,
+      loyalty_amount_total?: number | null,
+      price?: number | null,
+      total?: number | null
+    } | null,
+    product?: {
+      handle?: string | null,
+      id?: string | null,
+      name?: string | null,
+      sku?: string | null
+    } | null,
+    promotions?: {
+      amount?: number | null,
+      id?: string | null,
+      name?: string | null,
+      promo_code?: string | null,
+      promo_code_id?: string | null
+    }[] | null,
+    quantity?: number | null,
+    return?: {
+      is_return?: boolean | null,
+      reason?: string | null | null
+    } | {
+    } | null | null,
+    salesperson_id?: string | null,
+    source?: {
+      register_id?: string | null
+    } | null,
+    status?: string | null,
+    surcharges?: {
+      tax_components?: {
+        rate_id?: string | null,
+        total_tax?: number | null
+      }[] | null,
+      value?: number | null
+    }[] | null,
+    tax?: {
+      amount?: number | null,
+      id?: string | null,
+      name?: string | null,
+      rate?: number | null,
+      total?: number | null
+    } | null
+  }[] | null,
+  note?: string | null | null,
+  payments?: {
+    _metadata?: {
+      register_open_sequence_id?: string | null
+    } | null,
+    amount?: number | null,
+    billing_address_id?: string | null | null,
+    date?: string | null,
+    deleted_at?: string | null,
+    external_applications?: {
+      application_id?: string | null,
+      created_at?: string | null,
+      external_id?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    external_attributes?: {
+      card_last_four_digits?: string | null,
+      source?: string | null,
+      transaction_id?: string | null
+    }[] | null,
+    id?: string | null,
+    integrations?: {
+      card_last4?: string | null,
+      is_authorized?: boolean | null,
+      receipt_number?: string | null,
+      source?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      transaction_id?: string | null
+    }[] | null,
+    source?: {
+      id?: string | null,
+      outlet_id?: string | null,
+      register_id?: string | null
+    } | null,
+    surcharge?: {
+      amount?: number | null,
+      rule?: string | null
+    } | null,
+    type?: {
+      config_id?: string | null,
+      id?: string | null,
+      label?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  receipt_number?: string | null,
+  return?: {
+    is_return?: boolean | null,
+    original_sale_id?: string | null | null,
+    return_sale_ids?: string[] | null
+  } | null | {
+  } | null | null,
+  short_code?: string | null,
+  source?: {
+    author?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    id?: string | null | null,
+    outlet_id?: string | null,
+    register_id?: string | null,
+    type?: string | null
+  } | {
+  } | null | null,
+  state?: string | null,
+  taxes?: {
+    id?: string | null,
+    name?: string | null,
+    rate?: number | null,
+    tax?: number | null
+  }[] | null,
+  totals?: {
+    loyalty?: number | null,
+    price?: number | null,
+    price_incl_tax?: number | null,
+    surcharge?: number | null,
+    tax?: number | null
+  } | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sales.list`
+
+List Sales. Lightspeed Retail GET /api/2026-10/sales.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.sales.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `number` | No | The lower limit for the version numbers to be included in the response. |
+| `before` | `number` | No | The upper limit for the version numbers to be included in the response. |
+| `page_size` | `number` | No | The maximum number of items to be returned in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of Sales wrapped in top level `data` object. |
+| `version` | `object \| null` | No | An object containing the highest and lowest version numbers for all items of the returned collection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _metadata?: {
+    complete_open_sequence_id?: string | null | null,
+    has_unsynced_on_account_payments?: boolean | null | null,
+    market_id?: string | null | null,
+    revenue_recognised?: boolean | null,
+    revenue_recognition_feature?: boolean | null,
+    version?: number | null,
+    xero_reference?: string | null | null
+  } | {
+  } | null | null,
+  adjustments?: {
+    adjustment_type?: string | null,
+    name?: string | null,
+    tax_components?: {
+      rate_id?: string | null,
+      total_tax?: number | null
+    }[] | null,
+    total?: number | null
+  }[] | null,
+  attributes?: string[] | null,
+  created_at?: string | null,
+  customer_id?: string | null,
+  date?: string | null,
+  deleted_at?: string | null | null,
+  ecom_custom_charges?: {
+    name?: string | null,
+    source_id?: string | null,
+    tax_components?: {
+      rate_id?: string | null,
+      total_tax?: string | null
+    }[] | null,
+    total?: number | null,
+    total_incl?: number | null,
+    total_tax?: number | null
+  }[] | null,
+  external_applications?: {
+    application_id?: string | null,
+    created_at?: string | null,
+    external_id?: string | null,
+    updated_at?: string | null,
+    version?: number | null
+  }[] | null,
+  id?: string | null,
+  invoice_number?: string | null,
+  line_items?: {
+    _metadata?: {
+      is_price_override?: boolean | null,
+      is_retail_price_tax_inclusive?: boolean | null,
+      sequence?: number | null | null,
+      tax_components?: {
+        rate_id?: string | null,
+        total_tax?: number | null
+      }[] | null
+    } | {
+    } | null | null,
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    customizations?: {
+      field_type?: string | null,
+      files?: {
+        filename?: string | null,
+        id?: string | null,
+        provider?: string | null,
+        size?: number | null
+      }[] | null,
+      id?: string | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    gift_card_number?: string | null | null,
+    id?: string | null,
+    note?: string | null | null,
+    pricing?: {
+      cost?: number | null,
+      cost_total?: number | null,
+      discount?: number | null,
+      discount_total?: number | null,
+      loyalty_amount?: number | null,
+      loyalty_amount_total?: number | null,
+      price?: number | null,
+      total?: number | null
+    } | null,
+    product?: {
+      handle?: string | null,
+      id?: string | null,
+      name?: string | null,
+      sku?: string | null
+    } | null,
+    promotions?: {
+      amount?: number | null,
+      id?: string | null,
+      name?: string | null,
+      promo_code?: string | null,
+      promo_code_id?: string | null
+    }[] | null,
+    quantity?: number | null,
+    return?: {
+      is_return?: boolean | null,
+      reason?: string | null | null
+    } | {
+    } | null | null,
+    salesperson_id?: string | null,
+    source?: {
+      register_id?: string | null
+    } | null,
+    status?: string | null,
+    surcharges?: {
+      tax_components?: {
+        rate_id?: string | null,
+        total_tax?: number | null
+      }[] | null,
+      value?: number | null
+    }[] | null,
+    tax?: {
+      amount?: number | null,
+      id?: string | null,
+      name?: string | null,
+      rate?: number | null,
+      total?: number | null
+    } | null
+  }[] | null,
+  note?: string | null | null,
+  payments?: {
+    _metadata?: {
+      register_open_sequence_id?: string | null
+    } | null,
+    amount?: number | null,
+    billing_address_id?: string | null | null,
+    date?: string | null,
+    deleted_at?: string | null,
+    external_applications?: {
+      application_id?: string | null,
+      created_at?: string | null,
+      external_id?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    external_attributes?: {
+      card_last_four_digits?: string | null,
+      source?: string | null,
+      transaction_id?: string | null
+    }[] | null,
+    id?: string | null,
+    integrations?: {
+      card_last4?: string | null,
+      is_authorized?: boolean | null,
+      receipt_number?: string | null,
+      source?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      transaction_id?: string | null
+    }[] | null,
+    source?: {
+      id?: string | null,
+      outlet_id?: string | null,
+      register_id?: string | null
+    } | null,
+    surcharge?: {
+      amount?: number | null,
+      rule?: string | null
+    } | null,
+    type?: {
+      config_id?: string | null,
+      id?: string | null,
+      label?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  receipt_number?: string | null,
+  return?: {
+    is_return?: boolean | null,
+    original_sale_id?: string | null | null,
+    return_sale_ids?: string[] | null
+  } | null | {
+  } | null | null,
+  short_code?: string | null,
+  source?: {
+    author?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    id?: string | null | null,
+    outlet_id?: string | null,
+    register_id?: string | null,
+    type?: string | null
+  } | {
+  } | null | null,
+  state?: string | null,
+  taxes?: {
+    id?: string | null,
+    name?: string | null,
+    rate?: number | null,
+    tax?: number | null
+  }[] | null,
+  totals?: {
+    loyalty?: number | null,
+    price?: number | null,
+    price_incl_tax?: number | null,
+    surcharge?: number | null,
+    tax?: number | null
+  } | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  max?: number | null | null,
+  min?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## return
+
+`sales.return`
+
+Return a sale. Lightspeed Retail POST /api/2026-10/sales/&#123;id&#125;/actions/return.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.sales.return({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A valid sale ID. |
+| `register_id` | `string` | No | An optional id of the register on which to create the return sale. If omitted, the register associated with the original sale is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Sale object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _metadata?: {
+    complete_open_sequence_id?: string | null | null,
+    has_unsynced_on_account_payments?: boolean | null | null,
+    market_id?: string | null | null,
+    revenue_recognised?: boolean | null,
+    revenue_recognition_feature?: boolean | null,
+    version?: number | null,
+    xero_reference?: string | null | null
+  } | {
+  } | null | null,
+  adjustments?: {
+    adjustment_type?: string | null,
+    name?: string | null,
+    tax_components?: {
+      rate_id?: string | null,
+      total_tax?: number | null
+    }[] | null,
+    total?: number | null
+  }[] | null,
+  attributes?: string[] | null,
+  created_at?: string | null,
+  customer_id?: string | null,
+  date?: string | null,
+  deleted_at?: string | null | null,
+  ecom_custom_charges?: {
+    name?: string | null,
+    source_id?: string | null,
+    tax_components?: {
+      rate_id?: string | null,
+      total_tax?: string | null
+    }[] | null,
+    total?: number | null,
+    total_incl?: number | null,
+    total_tax?: number | null
+  }[] | null,
+  external_applications?: {
+    application_id?: string | null,
+    created_at?: string | null,
+    external_id?: string | null,
+    updated_at?: string | null,
+    version?: number | null
+  }[] | null,
+  id?: string | null,
+  invoice_number?: string | null,
+  line_items?: {
+    _metadata?: {
+      is_price_override?: boolean | null,
+      is_retail_price_tax_inclusive?: boolean | null,
+      sequence?: number | null | null,
+      tax_components?: {
+        rate_id?: string | null,
+        total_tax?: number | null
+      }[] | null
+    } | {
+    } | null | null,
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    customizations?: {
+      field_type?: string | null,
+      files?: {
+        filename?: string | null,
+        id?: string | null,
+        provider?: string | null,
+        size?: number | null
+      }[] | null,
+      id?: string | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    gift_card_number?: string | null | null,
+    id?: string | null,
+    note?: string | null | null,
+    pricing?: {
+      cost?: number | null,
+      cost_total?: number | null,
+      discount?: number | null,
+      discount_total?: number | null,
+      loyalty_amount?: number | null,
+      loyalty_amount_total?: number | null,
+      price?: number | null,
+      total?: number | null
+    } | null,
+    product?: {
+      handle?: string | null,
+      id?: string | null,
+      name?: string | null,
+      sku?: string | null
+    } | null,
+    promotions?: {
+      amount?: number | null,
+      id?: string | null,
+      name?: string | null,
+      promo_code?: string | null,
+      promo_code_id?: string | null
+    }[] | null,
+    quantity?: number | null,
+    return?: {
+      is_return?: boolean | null,
+      reason?: string | null | null
+    } | {
+    } | null | null,
+    salesperson_id?: string | null,
+    source?: {
+      register_id?: string | null
+    } | null,
+    status?: string | null,
+    surcharges?: {
+      tax_components?: {
+        rate_id?: string | null,
+        total_tax?: number | null
+      }[] | null,
+      value?: number | null
+    }[] | null,
+    tax?: {
+      amount?: number | null,
+      id?: string | null,
+      name?: string | null,
+      rate?: number | null,
+      total?: number | null
+    } | null
+  }[] | null,
+  note?: string | null | null,
+  payments?: {
+    _metadata?: {
+      register_open_sequence_id?: string | null
+    } | null,
+    amount?: number | null,
+    billing_address_id?: string | null | null,
+    date?: string | null,
+    deleted_at?: string | null,
+    external_applications?: {
+      application_id?: string | null,
+      created_at?: string | null,
+      external_id?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    external_attributes?: {
+      card_last_four_digits?: string | null,
+      source?: string | null,
+      transaction_id?: string | null
+    }[] | null,
+    id?: string | null,
+    integrations?: {
+      card_last4?: string | null,
+      is_authorized?: boolean | null,
+      receipt_number?: string | null,
+      source?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      transaction_id?: string | null
+    }[] | null,
+    source?: {
+      id?: string | null,
+      outlet_id?: string | null,
+      register_id?: string | null
+    } | null,
+    surcharge?: {
+      amount?: number | null,
+      rule?: string | null
+    } | null,
+    type?: {
+      config_id?: string | null,
+      id?: string | null,
+      label?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  receipt_number?: string | null,
+  return?: {
+    is_return?: boolean | null,
+    original_sale_id?: string | null | null,
+    return_sale_ids?: string[] | null
+  } | null | {
+  } | null | null,
+  short_code?: string | null,
+  source?: {
+    author?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    id?: string | null | null,
+    outlet_id?: string | null,
+    register_id?: string | null,
+    type?: string | null
+  } | {
+  } | null | null,
+  state?: string | null,
+  taxes?: {
+    id?: string | null,
+    name?: string | null,
+    rate?: number | null,
+    tax?: number | null
+  }[] | null,
+  totals?: {
+    loyalty?: number | null,
+    price?: number | null,
+    price_incl_tax?: number | null,
+    surcharge?: number | null,
+    tax?: number | null
+  } | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sales.update`
+
+Update a sale. Lightspeed Retail PUT /api/2026-10/sales/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.sales.update({
+	id: 'doc_8f2k1x9q',
+	source: { author_id: 'ff8286b1-f194-5716-9ad9-dd43ed366242' },
+	state: 'parked',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A valid sale ID. |
+| `accounts_transaction_id` | `string` | No | Xero invoice reference ID. Only editable for `ONACCOUNT` sales. |
+| `attributes` | `string[]` | No | An array of attributes |
+| `customer_id` | `string` | No | The ID of the customer associated with this sale. |
+| `date` | `string` | No | The date of the sale in RFC3339 format. If not provided will be added as the time the sale reached the server. |
+| `fulfillment_details` | `object[]` | No | Fulfillment details for DISPATCH or PICKUP fulfillments. |
+| `fulfillment_outlet_id` | `string` | No | The default outlet that should fulfill this sale when a line item does not specify its own `fulfilment_outlet_id`. Mutually exclusive with pick lists created via `/sales/{sale_id}/pick_lists`. |
+| `invoice_number` | `string` | No | The invoice number for the sale. If left null it will be populated by Lightspeed with the next available invoice number. |
+| `line_items` | `object[]` | No | Line items. |
+| `note` | `string` | No | A note on the sale entered by the cashier. |
+| `payments` | `object[]` | No | Payments. |
+| `pricing` | `object` | No | — |
+| `service_fields` | `object` | No | — |
+| `sale_version` | `number \| null` | No | The version of the sale this change is based on, read from `_metadata.version` of the sale. When sent, the update is rejected with a `409` if the sale has changed since. Omit it, or send `null`, when creating a sale; a version sent for a new sale is rejected with a `400`. Optional in this API version: on an update, omitting it or sending `null` applies the update to the sale as it currently is, without a version check from you. |
+| `short_code` | `string` | No | Short, unique code to be printed on the receipt for loyalty tracking purposes. |
+| `source` | `object` | Yes | — |
+| `state` | `parked \| pending \| voided \| closed` | Yes | State of the sale. |
+
+<AccordionGroup>
+<Accordion title="fulfillment_details full type">
+
+```text
+{
+  note?: string,
+  shipping_address_id?: string | null,
+  shipping_address_token?: string | null,
+  type?: DISPATCH | PICKUP
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  _metadata?: {
+    fulfillment_method?: DISPATCH | PICKUP,
+    is_price_override?: boolean,
+    sequence?: number
+  },
+  attributes?: {
+    name: string,
+    value: string
+  }[],
+  fulfilment_outlet_id?: string,
+  id?: string,
+  pricing: {
+    adjustments?: {
+      amount?: {
+        type: FIXED | PERCENT,
+        value: string
+      },
+      name?: string,
+      source?: {
+        id?: string
+      },
+      target: {
+        ids?: string[],
+        method: PROPORTIONED | EACH | SINGLE
+      },
+      type: NON_CASH_FEE | DISCOUNT | TIP
+    }[],
+    cost?: number,
+    discount?: number,
+    loyalty_amount?: number,
+    price: number
+  },
+  product: {
+    id: string
+  },
+  quantity: number,
+  source?: {
+    author_id?: string,
+    register_id?: string
+  },
+  status?: string,
+  tax: {
+    amount: number,
+    id: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  amount: number,
+  billing_address_id?: string | null,
+  billing_address_token?: string | null,
+  date?: string,
+  id?: string,
+  source?: {
+    register_id?: string
+  },
+  type: {
+    config_id: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  adjustments?: {
+    amount?: {
+      type: FIXED | PERCENT,
+      value: string
+    },
+    name?: string,
+    source?: {
+      id?: string
+    },
+    type: NON_CASH_FEE | DISCOUNT | TIP
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="service_fields full type">
+
+```text
+{
+  service_action?: string,
+  service_agenda?: {
+    date?: string,
+    minutes_scheduled?: number
+  } | null,
+  service_items?: {
+    item_details?: {
+      description?: string,
+      initial_condition?: string,
+      item_id?: string,
+      item_name?: string,
+      serial_number?: string
+    },
+    location?: string
+  },
+  service_line_items?: {
+    _metadata?: {
+      fulfillment_method?: DISPATCH | PICKUP,
+      is_price_override?: boolean,
+      sequence?: number
+    },
+    attributes?: {
+      name: string,
+      value: string
+    }[],
+    fulfilment_outlet_id?: string,
+    id?: string,
+    pricing: {
+      adjustments?: {
+        amount?: {
+          type: FIXED | PERCENT,
+          value: string
+        },
+        name?: string,
+        source?: {
+          id?: string
+        },
+        target: {
+          ids?: string[],
+          method: PROPORTIONED | EACH | SINGLE
+        },
+        type: NON_CASH_FEE | DISCOUNT | TIP
+      }[],
+      cost?: number,
+      discount?: number,
+      loyalty_amount?: number,
+      price: number
+    },
+    product: {
+      id: string
+    },
+    quantity: number,
+    source?: {
+      author_id?: string,
+      register_id?: string
+    },
+    status?: string,
+    tax: {
+      amount: number,
+      id: string
+    },
+    promotions?: {
+      description?: string,
+      id?: string,
+      name?: string
+    }[],
+    tax_component?: {
+      rate_id: string,
+      total_tax: number
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  author_id: string,
+  id?: string,
+  register_id?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Sale object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _metadata?: {
+    complete_open_sequence_id?: string | null | null,
+    has_unsynced_on_account_payments?: boolean | null | null,
+    market_id?: string | null | null,
+    revenue_recognised?: boolean | null,
+    revenue_recognition_feature?: boolean | null,
+    version?: number | null,
+    xero_reference?: string | null | null
+  } | {
+  } | null | null,
+  adjustments?: {
+    adjustment_type?: string | null,
+    name?: string | null,
+    tax_components?: {
+      rate_id?: string | null,
+      total_tax?: number | null
+    }[] | null,
+    total?: number | null
+  }[] | null,
+  attributes?: string[] | null,
+  created_at?: string | null,
+  customer_id?: string | null,
+  date?: string | null,
+  deleted_at?: string | null | null,
+  ecom_custom_charges?: {
+    name?: string | null,
+    source_id?: string | null,
+    tax_components?: {
+      rate_id?: string | null,
+      total_tax?: string | null
+    }[] | null,
+    total?: number | null,
+    total_incl?: number | null,
+    total_tax?: number | null
+  }[] | null,
+  external_applications?: {
+    application_id?: string | null,
+    created_at?: string | null,
+    external_id?: string | null,
+    updated_at?: string | null,
+    version?: number | null
+  }[] | null,
+  id?: string | null,
+  invoice_number?: string | null,
+  line_items?: {
+    _metadata?: {
+      is_price_override?: boolean | null,
+      is_retail_price_tax_inclusive?: boolean | null,
+      sequence?: number | null | null,
+      tax_components?: {
+        rate_id?: string | null,
+        total_tax?: number | null
+      }[] | null
+    } | {
+    } | null | null,
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    customizations?: {
+      field_type?: string | null,
+      files?: {
+        filename?: string | null,
+        id?: string | null,
+        provider?: string | null,
+        size?: number | null
+      }[] | null,
+      id?: string | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    gift_card_number?: string | null | null,
+    id?: string | null,
+    note?: string | null | null,
+    pricing?: {
+      cost?: number | null,
+      cost_total?: number | null,
+      discount?: number | null,
+      discount_total?: number | null,
+      loyalty_amount?: number | null,
+      loyalty_amount_total?: number | null,
+      price?: number | null,
+      total?: number | null
+    } | null,
+    product?: {
+      handle?: string | null,
+      id?: string | null,
+      name?: string | null,
+      sku?: string | null
+    } | null,
+    promotions?: {
+      amount?: number | null,
+      id?: string | null,
+      name?: string | null,
+      promo_code?: string | null,
+      promo_code_id?: string | null
+    }[] | null,
+    quantity?: number | null,
+    return?: {
+      is_return?: boolean | null,
+      reason?: string | null | null
+    } | {
+    } | null | null,
+    salesperson_id?: string | null,
+    source?: {
+      register_id?: string | null
+    } | null,
+    status?: string | null,
+    surcharges?: {
+      tax_components?: {
+        rate_id?: string | null,
+        total_tax?: number | null
+      }[] | null,
+      value?: number | null
+    }[] | null,
+    tax?: {
+      amount?: number | null,
+      id?: string | null,
+      name?: string | null,
+      rate?: number | null,
+      total?: number | null
+    } | null
+  }[] | null,
+  note?: string | null | null,
+  payments?: {
+    _metadata?: {
+      register_open_sequence_id?: string | null
+    } | null,
+    amount?: number | null,
+    billing_address_id?: string | null | null,
+    date?: string | null,
+    deleted_at?: string | null,
+    external_applications?: {
+      application_id?: string | null,
+      created_at?: string | null,
+      external_id?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    external_attributes?: {
+      card_last_four_digits?: string | null,
+      source?: string | null,
+      transaction_id?: string | null
+    }[] | null,
+    id?: string | null,
+    integrations?: {
+      card_last4?: string | null,
+      is_authorized?: boolean | null,
+      receipt_number?: string | null,
+      source?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      transaction_id?: string | null
+    }[] | null,
+    source?: {
+      id?: string | null,
+      outlet_id?: string | null,
+      register_id?: string | null
+    } | null,
+    surcharge?: {
+      amount?: number | null,
+      rule?: string | null
+    } | null,
+    type?: {
+      config_id?: string | null,
+      id?: string | null,
+      label?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  receipt_number?: string | null,
+  return?: {
+    is_return?: boolean | null,
+    original_sale_id?: string | null | null,
+    return_sale_ids?: string[] | null
+  } | null | {
+  } | null | null,
+  short_code?: string | null,
+  source?: {
+    author?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    id?: string | null | null,
+    outlet_id?: string | null,
+    register_id?: string | null,
+    type?: string | null
+  } | {
+  } | null | null,
+  state?: string | null,
+  taxes?: {
+    id?: string | null,
+    name?: string | null,
+    rate?: number | null,
+    tax?: number | null
+  }[] | null,
+  totals?: {
+    loyalty?: number | null,
+    price?: number | null,
+    price_incl_tax?: number | null,
+    surcharge?: number | null,
+    tax?: number | null
+  } | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

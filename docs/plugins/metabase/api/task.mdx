@@ -1,0 +1,197 @@
+---
+title: "Metabase API: Task"
+sidebarTitle: "Task"
+description: "Metabase API reference for Task: 3 `metabase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Metabase API reference](/plugins/metabase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRuns
+
+`task.getRuns`
+
+List task runs with optional filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.task.getRuns({  });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null \| null` | No | — |
+| `offset` | `number \| null \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  run_type?: alert | sync | fingerprint | subscription | null,
+  entity_id?: number | null,
+  id?: number | null,
+  started_at?: JsonValue | null,
+  failed_count?: number | null,
+  ended_at?: JsonValue | null,
+  entity_name?: string | null | null,
+  status?: started | success | failed | abandoned | null,
+  task_count?: number | null,
+  success_count?: number | null,
+  entity_type?: dashboard | card | database | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRunsById
+
+`task.getRunsById`
+
+Get a single task run with all its child tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.task.getRunsById({ "path": { "id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_type` | `alert \| sync \| fingerprint \| subscription \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `entity_id` | `number \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `started_at` | `JsonValue \| null` | No | — |
+| `failed_count` | `number \| null` | No | — |
+| `ended_at` | `JsonValue \| null` | No | — |
+| `entity_name` | `string \| null \| null` | No | — |
+| `status` | `started \| success \| failed \| abandoned \| null` | No | — |
+| `task_count` | `number \| null` | No | — |
+| `success_count` | `number \| null` | No | — |
+| `entity_type` | `dashboard \| card \| database \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  task_details?: Record<string, JsonValue> | null | null,
+  id?: number | null,
+  started_at?: JsonValue | null,
+  ended_at?: JsonValue | null,
+  status?: started | success | failed | unknown | null,
+  logs?: JsonValue | null,
+  task?: string | null,
+  duration?: number | null | null,
+  run_id?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRunsEntities
+
+`task.getRunsEntities`
+
+Get distinct entities that have task runs for a given run type.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.task.getRunsEntities({ "query": { "run-type": "alert", "started-at": "a" } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  run-type: alert | sync | fingerprint | subscription,
+  started-at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entity_id?: number | null,
+  entity_name?: string | null | null,
+  entity_type?: dashboard | card | database | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

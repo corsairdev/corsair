@@ -1,0 +1,275 @@
+---
+title: "Amika API: Repositories"
+sidebarTitle: "Repositories"
+description: "Amika API reference for Repositories: 6 `amika.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amika API reference](/plugins/amika/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clearImage
+
+`repositories.clearImage`
+
+Clears a repository's image configuration, so new rigs use the preset image.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amika.api.repositories.clearImage({ id: 'repo_01M82E3F5H7K9M1P3R5T7V9X1Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amika accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`repositories.get`
+
+Reads one repository and its rig settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.repositories.get({ id: 'repo_01M82E3F5H7K9M1P3R5T7V9X1Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `org_id` | `string \| null` | No | — |
+| `user_id` | `string \| null \| null` | No | — |
+| `repo_url` | `string \| null` | No | — |
+| `setup_script` | `string \| null \| null` | No | — |
+| `start_script` | `string \| null \| null` | No | — |
+| `sandbox_preset` | `string \| null \| null` | No | — |
+| `sandbox_size` | `string \| null \| null` | No | — |
+| `default_snapshot` | `string \| null \| null` | No | — |
+| `created_at` | `string \| string \| null` | No | — |
+| `updated_at` | `string \| string \| null` | No | — |
+
+
+
+---
+
+## integrations.list
+
+`repositories.integrations.list`
+
+Lists the MCP integrations new rigs of a repository get.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.repositories.integrations.list({ id: 'repo_01M82E3F5H7K9M1P3R5T7V9X1Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  repository_id?: string | null,
+  org_id?: string | null,
+  name?: string | null,
+  mcp_server_type?: string | null,
+  mcp_server_url?: string | null,
+  created_at?: string | string | null,
+  updated_at?: string | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## integrations.set
+
+`repositories.integrations.set`
+
+Replaces the list of MCP integrations new rigs of a repository get.
+
+**Risk:** `write`
+
+```ts
+await corsair.amika.api.repositories.integrations.set({
+	id: 'repo_01M82E3F5H7K9M1P3R5T7V9X1Z',
+	integrations: [{ name: 'lug', mcp_server_type: 'http', mcp_server_url: 'https://mcp.example.com/mcp' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `integrations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+(
+  {
+    name: string,
+    mcp_server_type: http,
+    mcp_server_url: string
+  } | {
+    name: playwright,
+    mcp_server_type: stdio,
+    mcp_server_url?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  repository_id?: string | null,
+  org_id?: string | null,
+  name?: string | null,
+  mcp_server_type?: string | null,
+  mcp_server_url?: string | null,
+  created_at?: string | string | null,
+  updated_at?: string | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`repositories.list`
+
+Lists the organization's repositories and their rig settings (setup script, image, env).
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.repositories.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  user_id?: string | null | null,
+  repo_url?: string | null,
+  setup_script?: string | null | null,
+  start_script?: string | null | null,
+  sandbox_preset?: string | null | null,
+  sandbox_size?: string | null | null,
+  default_snapshot?: string | null | null,
+  created_at?: string | string | null,
+  updated_at?: string | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsert
+
+`repositories.upsert`
+
+Creates or updates a repository by repo_url: its setup script, image and environment for new rigs.
+
+**Risk:** `write`
+
+```ts
+await corsair.amika.api.repositories.upsert({ repo_url: 'https://github.com/acme/web-app', setup_script: 'pnpm install' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repo_url` | `string` | Yes | — |
+| `setup_script` | `string` | No | — |
+| `start_script` | `string` | No | — |
+| `sandbox_preset` | `string \| null` | No | — |
+| `sandbox_size` | `string \| null` | No | — |
+| `default_snapshot` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `org_id` | `string \| null` | No | — |
+| `user_id` | `string \| null \| null` | No | — |
+| `repo_url` | `string \| null` | No | — |
+| `setup_script` | `string \| null \| null` | No | — |
+| `start_script` | `string \| null \| null` | No | — |
+| `sandbox_preset` | `string \| null \| null` | No | — |
+| `sandbox_size` | `string \| null \| null` | No | — |
+| `default_snapshot` | `string \| null \| null` | No | — |
+| `created_at` | `string \| string \| null` | No | — |
+| `updated_at` | `string \| string \| null` | No | — |
+
+
+
+---
+

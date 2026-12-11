@@ -1,0 +1,367 @@
+---
+title: "Lodgify API: Rates"
+sidebarTitle: "Rates"
+description: "Lodgify API reference for Rates: 4 `lodgify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lodgify API reference](/plugins/lodgify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calendar
+
+`rates.calendar`
+
+Get nightly rates for a property room type and date range
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.rates.calendar({
+	houseId: 101,
+	roomTypeId: 201,
+	startDate: '2026-06-01',
+	endDate: '2026-06-10',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `houseId` | `number` | Yes | — |
+| `roomTypeId` | `number` | Yes | — |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+
+Requires house, room-type, start-date, and end-date query parameters; the end date is inclusive in Lodgify's documented contract. Price fields use the provider's Money type, which is an empty closed object in OpenAPI; the plugin validates that shape rather than inventing amount/currency fields.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_items` | `object[] \| null` | No | — |
+| `rate_settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="calendar_items full type">
+
+```text
+{
+  date?: string | null,
+  is_default?: boolean,
+  prices?: {
+    min_stay?: number,
+    max_stay?: number,
+    price_per_day?: {
+    },
+    price_per_additional_guest?: {
+    },
+    additional_guests_starts_from?: number
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rate_settings full type">
+
+```text
+{
+  bookability?: number,
+  check_in_hour?: number | null,
+  check_out_hour?: number | null,
+  booking_window_days?: number,
+  advance_notice_days?: number,
+  advance_notice_hours?: number | null,
+  preparation_time_days?: number,
+  currency_code?: string | null,
+  vat?: number,
+  is_vat_exclusive?: boolean,
+  fees?: {
+    fee_name?: string | null,
+    fee_type?: string | null,
+    applied_for_nights?: number | null,
+    charge_type?: string | null,
+    frequency?: string | null,
+    price?: {
+      is_vat_exclusive?: boolean,
+      vat_percentage?: number,
+      rate_type?: string | null,
+      amount?: {
+      },
+      percentage?: number | null
+    }
+  }[] | null,
+  taxes?: {
+    tax_name?: string | null,
+    tax_type?: string | null,
+    charge_type?: string | null,
+    frequency?: string | null,
+    price?: {
+      rate_type?: string | null,
+      amount?: {
+      },
+      percentage?: number | null
+    }
+  }[] | null,
+  promotions?: {
+    name?: string | null,
+    price?: {
+      rate_type?: string | null,
+      amount?: {
+      },
+      percentage?: number | null
+    },
+    early_booker_days?: number | null,
+    last_minute_days?: number | null,
+    minimum_stay_days?: number | null,
+    booking_dates?: {
+      lower?: string,
+      upper?: string
+    }[] | null,
+    stay_dates?: {
+      lower?: string,
+      upper?: string
+    }[] | null,
+    codes?: {
+      code?: string | null,
+      is_active?: boolean
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## calendarSimple
+
+`rates.calendarSimple`
+
+Get the simplified nightly rates calendar for a property room type
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.rates.calendarSimple({
+	houseId: 101,
+	roomTypeId: 201,
+	startDate: '2026-06-01',
+	endDate: '2026-06-10',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `houseId` | `number` | Yes | — |
+| `roomTypeId` | `number` | Yes | — |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+
+Returns the simplified v1 nightly calendar. Use `rates.calendar` for the v2 response, which also includes rate settings and additional pricing fields.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  is_default?: boolean,
+  prices?: {
+    min_stay?: number,
+    max_stay?: number,
+    price_per_day?: {
+    }
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## settings
+
+`rates.settings`
+
+Get rate settings for a Lodgify property
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.rates.settings({ houseId: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `houseId` | `number` | No | — |
+
+Returns documented booking, fee, tax, and promotion settings. The API's `houseId` query parameter is optional.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookability` | `number` | No | — |
+| `check_in_hour` | `number \| null` | No | — |
+| `check_out_hour` | `number \| null` | No | — |
+| `booking_window_days` | `number` | No | — |
+| `advance_notice_days` | `number` | No | — |
+| `advance_notice_hours` | `number \| null` | No | — |
+| `preparation_time_days` | `number` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `vat` | `number` | No | — |
+| `is_vat_exclusive` | `boolean` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `promotions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fees full type">
+
+```text
+{
+  fee_name?: string | null,
+  fee_type?: string | null,
+  applied_for_nights?: number | null,
+  charge_type?: string | null,
+  frequency?: string | null,
+  price?: {
+    is_vat_exclusive?: boolean,
+    vat_percentage?: number,
+    rate_type?: string | null,
+    amount?: {
+    },
+    percentage?: number | null
+  }
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  tax_name?: string | null,
+  tax_type?: string | null,
+  charge_type?: string | null,
+  frequency?: string | null,
+  price?: {
+    rate_type?: string | null,
+    amount?: {
+    },
+    percentage?: number | null
+  }
+}[] | null
+```
+</Accordion>
+
+<Accordion title="promotions full type">
+
+```text
+{
+  name?: string | null,
+  price?: {
+    rate_type?: string | null,
+    amount?: {
+    },
+    percentage?: number | null
+  },
+  early_booker_days?: number | null,
+  last_minute_days?: number | null,
+  minimum_stay_days?: number | null,
+  booking_dates?: {
+    lower?: string,
+    upper?: string
+  }[] | null,
+  stay_dates?: {
+    lower?: string,
+    upper?: string
+  }[] | null,
+  codes?: {
+    code?: string | null,
+    is_active?: boolean
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rates.update`
+
+Update nightly rates for a property room type
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.rates.update({
+	property_id: 101,
+	room_type_id: 201,
+	rates: [{
+		is_default: true,
+		price_per_day: 150,
+		min_stay: 2,
+		max_stay: 30,
+		price_per_additional_guest: 10,
+		additional_guests_starts_from: 3,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property_id` | `number` | Yes | — |
+| `room_type_id` | `number` | Yes | — |
+| `rates` | `object[] \| null` | No | — |
+
+Posts v1 ranged-rate data to `/rates/savewithoutavailability`; default rates cannot include date bounds and date ranges use an exclusive end date.
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+{
+  is_default?: boolean,
+  start_date?: string,
+  end_date?: string,
+  price_per_day?: number,
+  min_stay?: number,
+  max_stay?: number,
+  price_per_additional_guest?: number,
+  additional_guests_starts_from?: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+

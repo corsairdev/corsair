@@ -1,0 +1,181 @@
+---
+title: "Mailcoach API: Sends"
+sidebarTitle: "Sends"
+description: "Mailcoach API reference for Sends: 3 `mailcoach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailcoach API reference](/plugins/mailcoach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`sends.delete`
+
+Delete a send record; this cannot recall a delivered email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.sends.delete({ sendUuid: 'e2cf1b63-6505-3d7a-9c51-a9eb67d97a48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sendUuid` | `string` | Yes | — |
+
+Deletes the send record but cannot recall an email already delivered.
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`sends.get`
+
+Get a delivery attempt and its recorded engagement events.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.sends.get({ sendUuid: 'e2cf1b63-6505-3d7a-9c51-a9eb67d97a48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sendUuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  campaign_uuid?: string | null,
+  automation_mail_uuid?: string | null,
+  transactional_mail_log_item_uuid?: string | null,
+  subscriber_uuid?: string | null,
+  sent_at?: string | null,
+  failed_at?: string | null,
+  failure_reason?: string | null,
+  open_count?: number,
+  click_count?: number,
+  first_opened_at?: string | null,
+  last_opened_at?: string | null,
+  first_clicked_at?: string | null,
+  last_clicked_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sends.list`
+
+List delivery attempts with association filters and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.sends.list({
+	query: {
+		filter: { subscriber_uuid: '2051c60c-a9f3-31d0-a58c-7adcc32ea2e3' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `next` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter?: {
+    subscriber_uuid?: string,
+    campaign_uuid?: string,
+    automation_mail_uuid?: string,
+    transactional_mail_log_item_uuid?: string
+  },
+  sort?: sent_at | -sent_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  campaign_uuid?: string | null,
+  automation_mail_uuid?: string | null,
+  transactional_mail_log_item_uuid?: string | null,
+  subscriber_uuid?: string | null,
+  sent_at?: string | null,
+  failed_at?: string | null,
+  failure_reason?: string | null,
+  open_count?: number,
+  click_count?: number,
+  first_opened_at?: string | null,
+  last_opened_at?: string | null,
+  first_clicked_at?: string | null,
+  last_clicked_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

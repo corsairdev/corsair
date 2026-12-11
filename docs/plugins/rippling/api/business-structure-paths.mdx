@@ -1,0 +1,442 @@
+---
+title: "Rippling API: Business Structure Paths"
+sidebarTitle: "Business Structure Paths"
+description: "Rippling API reference for Business Structure Paths: 4 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`businessStructurePaths.create`
+
+Create a new business-structure-path. Rippling scope: business-structure-paths.read-write.
+
+**Risk:** `write`
+
+```ts
+await corsair.rippling.api.businessStructurePaths.create({ job_code_id: '091dae5295365c58ce136d78' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_code_id` | `string` | Yes | The Job Code to place at this Business Structure path. |
+| `parent_id` | `string \| null` | No | Id of the parent BusinessStructurePath. None for root path. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `name` | `string \| null \| null` | No | Name of the path (e.g. 'SF Office &gt; Coffee &gt; Barista'). |
+| `parent_id` | `string \| null \| null` | No | Id of the parent BusinessStructurePath. None for root path. |
+| `parent` | `any \| null \| null` | No | The parent path. Expandable field |
+| `job_codes_id` | `string[] \| null \| null` | No | Ordered list of Job code IDs from top to bottom. |
+| `job_codes` | `object[] \| null` | No | Ordered list of full JobCode objects for each job in the path, top to bottom. Populate via ?expand=job_codes. Requires both business-structure-paths.read and job-codes.read scopes. Expandable field |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="job_codes full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null,
+  job_dimension_id?: string | null | null,
+  job_dimension?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    external_id?: string | null | null,
+    includes_custom_location?: boolean | null | null,
+    roster_type?: string | null | null,
+    group_id?: string | null | null,
+    org_attribute_associations?: string[] | null | null
+  } | null | null,
+  external_id?: string | null | null,
+  group_id?: string | null | null,
+  custom_location?: {
+    address?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null
+  } | null | null,
+  work_location_id?: string | null | null,
+  work_location?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    address?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null
+  } | null | null,
+  department_id?: string | null | null,
+  department?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    reference_code?: string | null | null,
+    department_hierarchy_id?: string[] | null | null,
+    department_hierarchy?: any[] | null | null,
+    has_pending_change?: boolean | null | null
+  } | null | null,
+  pay_rate?: number | null | null,
+  pay_rate_exceptions_id?: string[] | null | null,
+  pay_rate_exceptions?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    job_code_id?: string | null | null,
+    job_code?: any | null | null,
+    exception_dimension_type?: string | null | null,
+    exception_dimension_id?: string | null | null,
+    pay_rate?: number | null | null
+  }[] | null | null,
+  is_archived?: boolean | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`businessStructurePaths.delete`
+
+Delete a Business Structure path and all of its descendant paths. Rippling scope: business-structure-paths.read-write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rippling.api.businessStructurePaths.delete({ id: 'db2682e1acff2c99d3516584' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Rippling accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`businessStructurePaths.get`
+
+Retrieve a specific business-structure-path. Rippling scope: business-structure-paths.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.businessStructurePaths.get({ id: 'db2682e1acff2c99d3516584' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to return |
+| `expand` | `(parent \| parent.parent \| parent.job_codes \| job_codes \| job_codes.job_dimension \| job_codes.work_location \| job_codes.department \| job_codes.pay_rate_exceptions)[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `name` | `string \| null \| null` | No | Name of the path (e.g. 'SF Office &gt; Coffee &gt; Barista'). |
+| `parent_id` | `string \| null \| null` | No | Id of the parent BusinessStructurePath. None for root path. |
+| `parent` | `any \| null \| null` | No | The parent path. Expandable field |
+| `job_codes_id` | `string[] \| null \| null` | No | Ordered list of Job code IDs from top to bottom. |
+| `job_codes` | `object[] \| null` | No | Ordered list of full JobCode objects for each job in the path, top to bottom. Populate via ?expand=job_codes. Requires both business-structure-paths.read and job-codes.read scopes. Expandable field |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="job_codes full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null,
+  job_dimension_id?: string | null | null,
+  job_dimension?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    external_id?: string | null | null,
+    includes_custom_location?: boolean | null | null,
+    roster_type?: string | null | null,
+    group_id?: string | null | null,
+    org_attribute_associations?: string[] | null | null
+  } | null | null,
+  external_id?: string | null | null,
+  group_id?: string | null | null,
+  custom_location?: {
+    address?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null
+  } | null | null,
+  work_location_id?: string | null | null,
+  work_location?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    address?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null
+  } | null | null,
+  department_id?: string | null | null,
+  department?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    reference_code?: string | null | null,
+    department_hierarchy_id?: string[] | null | null,
+    department_hierarchy?: any[] | null | null,
+    has_pending_change?: boolean | null | null
+  } | null | null,
+  pay_rate?: number | null | null,
+  pay_rate_exceptions_id?: string[] | null | null,
+  pay_rate_exceptions?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    job_code_id?: string | null | null,
+    job_code?: any | null | null,
+    exception_dimension_type?: string | null | null,
+    exception_dimension_id?: string | null | null,
+    pay_rate?: number | null | null
+  }[] | null | null,
+  is_archived?: boolean | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`businessStructurePaths.list`
+
+A list of business-structure-paths. Rippling scope: business-structure-paths.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.businessStructurePaths.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `(parent \| parent.parent \| parent.job_codes \| job_codes \| job_codes.job_dimension \| job_codes.work_location \| job_codes.department \| job_codes.pay_rate_exceptions)[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+| `order_by` | `(id \| id asc \| id desc \| created_at \| created_at asc \| created_at desc \| updated_at \| updated_at asc \| updated_at desc)[]` | No | Sorts results by the listed fields. Append `asc` or `desc` to set the direction. When omitted, the endpoint's default ordering applies. |
+| `limit` | `number` | No | The maximum number of results to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | A list of redacted fields. |
+| `results` | `object[] \| null` | No | — |
+| `next_link` | `string \| null \| null` | No | A link to the next page of responses, or null if there are no more pages. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  parent_id?: string | null | null,
+  parent?: any | null | null,
+  job_codes_id?: string[] | null | null,
+  job_codes?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null,
+    job_dimension_id?: string | null | null,
+    job_dimension?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      external_id?: string | null | null,
+      includes_custom_location?: boolean | null | null,
+      roster_type?: string | null | null,
+      group_id?: string | null | null,
+      org_attribute_associations?: string[] | null | null
+    } | null | null,
+    external_id?: string | null | null,
+    group_id?: string | null | null,
+    custom_location?: {
+      address?: {
+        type?: string | null | null,
+        formatted?: string | null | null,
+        street_address?: string | null | null,
+        locality?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      } | null | null
+    } | null | null,
+    work_location_id?: string | null | null,
+    work_location?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      address?: {
+        type?: string | null | null,
+        formatted?: string | null | null,
+        street_address?: string | null | null,
+        locality?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      } | null | null
+    } | null | null,
+    department_id?: string | null | null,
+    department?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      parent_id?: string | null | null,
+      parent?: any | null | null,
+      reference_code?: string | null | null,
+      department_hierarchy_id?: string[] | null | null,
+      department_hierarchy?: any[] | null | null,
+      has_pending_change?: boolean | null | null
+    } | null | null,
+    pay_rate?: number | null | null,
+    pay_rate_exceptions_id?: string[] | null | null,
+    pay_rate_exceptions?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      job_code_id?: string | null | null,
+      job_code?: any | null | null,
+      exception_dimension_type?: string | null | null,
+      exception_dimension_id?: string | null | null,
+      pay_rate?: number | null | null
+    }[] | null | null,
+    is_archived?: boolean | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

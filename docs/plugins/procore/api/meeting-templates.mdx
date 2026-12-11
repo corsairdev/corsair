@@ -1,0 +1,143 @@
+---
+title: "Procore API: Meeting Templates"
+sidebarTitle: "Meeting Templates"
+description: "Procore API reference for Meeting Templates: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`meetingTemplates.get`
+
+Show a Meeting Template. Returns a single Meeting Template belonging to the specified company, including its agendas and attachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.meetingTemplates.get({ company_id: 8, id: 648856 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Identifier of the Meeting Template to retrieve. |
+| `view` | `default \| extended \| compact` | No | Controls how much detail the template includes in the response. `default` returns the standard fields, `extended` adds fuller detail, and `compact` returns a reduced payload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null \| null` | No | — |
+| `overview` | `string \| number \| null \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `agendas` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agendas full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null | null,
+  category?: string | number | null | null,
+  description?: string | number | null | null,
+  attachments?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    url?: string | number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null | null,
+  url?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`meetingTemplates.list`
+
+List Meeting Templates. Returns the paginated list of Meeting Templates configured for the specified company. Use the returned `id` values to fetch a single template via `GET /rest/v1.0/companies/{company_id}/meeting_templates/{id}`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.meetingTemplates.list({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `default \| extended \| compact` | No | Controls how much detail each template includes in the response. `default` returns the standard fields, `extended` adds fuller detail, and `compact` returns a reduced payload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null | null,
+  overview?: string | number | null | null,
+  private?: boolean | null,
+  agendas?: {
+    id?: number | string | null,
+    title?: string | number | null | null,
+    category?: string | number | null | null,
+    description?: string | number | null | null,
+    attachments?: {
+      id?: string | number | null,
+      name?: string | number | null | null,
+      url?: string | number | null | null
+    }[] | null
+  }[] | null,
+  attachments?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    url?: string | number | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

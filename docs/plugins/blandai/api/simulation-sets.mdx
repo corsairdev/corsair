@@ -1,0 +1,118 @@
+---
+title: "Bland AI API: Simulation Sets"
+sidebarTitle: "Simulation Sets"
+description: "Bland AI API reference for Simulation Sets: 2 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`simulationSets.create`
+
+Create a simulation set that runs each scenario multiple times to detect flaky behavior. Returns immediately while simulations execute asynchronously.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.simulationSets.create({
+	scenario_ids: ['3b1f4c2e-8a0d-4f6b-9c5e-1d2a7e9f0b34'],
+	simulations_per_scenario: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scenario_ids` | `string[]` | Yes | Scenario IDs to include. All scenario IDs must belong to your organization. |
+| `simulations_per_scenario` | `number` | Yes | Number of times to run each scenario. Must be &gt;= 1. |
+| `pathway_id` | `string` | No | The pathway ID. |
+| `persona_id` | `string` | No | The persona ID. |
+| `version_number` | `number` | No | Pathway version to test. |
+| `agent_version_id` | `string` | No | Exact immutable agent version to test for every simulation in the set. Unnamed autosaves are rejected; save with autosave: false and use the new version ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `simulation_set_id` | `string \| null` | No | The unique identifier for the newly created simulation set. |
+| `status` | `string \| null` | No | The initial status of the simulation set. Will be `PENDING` upon creation. |
+| `simulations_per_scenario` | `number \| null` | No | The number of simulations that will be run per scenario. |
+| `total_scenarios` | `number \| null` | No | The total number of scenarios included in this set. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the simulation set was created. |
+
+
+
+---
+
+## get
+
+`simulationSets.get`
+
+Retrieve a simulation set with its statistics including pass rates, flakiness detection, and score distributions.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.simulationSets.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The simulation set ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the simulation set. |
+| `status` | `string \| null` | No | Current status of the simulation set. One of `PENDING`, `RUNNING`, `PASSED`, `FAILED`, or `ERROR`. |
+| `simulations_per_scenario` | `number \| null` | No | Number of times each scenario is run. |
+| `total_scenarios` | `number \| null` | No | Total number of scenarios in this set. |
+| `statistics` | `object \| null` | No | Aggregated statistics for the simulation set. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the simulation set was created. |
+| `completed_at` | `string \| null` | No | ISO 8601 timestamp of when the simulation set completed (null if still running). |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  per_scenario?: {
+    scenario_id?: string | null,
+    scenario_name?: string | null,
+    total_runs?: number | null,
+    passed?: number | null,
+    failed?: number | null,
+    pass_rate?: number | null,
+    is_flaky?: boolean | null,
+    scores?: {
+    } | null,
+    worst_run_id?: string | null,
+    common_failure_modes?: string[] | null,
+    confidence?: string | null
+  } | null,
+  overall?: {
+    avg_pass_rate?: number | null,
+    flaky_count?: number | null,
+    reliable_count?: number | null,
+    total_runs?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

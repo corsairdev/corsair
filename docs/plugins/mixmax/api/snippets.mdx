@@ -1,0 +1,442 @@
+---
+title: "Mixmax API: Snippets"
+sidebarTitle: "Snippets"
+description: "Mixmax API reference for Snippets: 5 `mixmax.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixmax API reference](/plugins/mixmax/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`snippets.delete`
+
+Move a Mixmax template to the trash, or archive it, removing it from its folders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mixmax.api.snippets.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `archive` | `boolean \| true \| false` | No | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`snippets.get`
+
+Retrieve one Mixmax template by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.snippets.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includeDeleted` | `boolean \| true \| false` | No | — |
+| `expand` | `string` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| object` | No | — |
+| `userId` | `string` | No | — |
+| `name` | `string` | No | — |
+| `title` | `string` | No | — |
+| `source` | `string` | No | — |
+| `cc` | `object[]` | No | — |
+| `bcc` | `object[]` | No | — |
+| `attachments` | `object[]` | No | — |
+| `shared` | `object` | No | — |
+| `isInline` | `boolean` | No | — |
+| `createdAt` | `number` | No | — |
+| `savedAt` | `number` | No | — |
+| `deletedAt` | `number` | No | — |
+| `archivedAt` | `number` | No | — |
+| `savedBy` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="_id full type">
+
+```text
+string | number | {
+  _id?: any,
+  tagId?: any
+}
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```text
+{
+  users?: {
+  }[],
+  teams?: {
+  }[],
+  orgs?: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`snippets.list`
+
+List the Mixmax templates (snippets) the user can access, including shared ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.snippets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | — |
+| `isInline` | `boolean \| true \| false` | No | — |
+| `deletedOnly` | `boolean \| true \| false` | No | — |
+| `archivedOnly` | `boolean \| true \| false` | No | — |
+| `sort` | `string` | No | — |
+| `sortAscending` | `boolean \| true \| false` | No | — |
+| `expand` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `hasNext` | `boolean` | No | — |
+| `previous` | `string` | No | — |
+| `hasPrevious` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | number | {
+    _id?: any,
+    tagId?: any
+  },
+  userId?: string,
+  name?: string,
+  title?: string,
+  source?: string,
+  cc?: {
+    email: string,
+    name?: string
+  }[],
+  bcc?: {
+    email: string,
+    name?: string
+  }[],
+  attachments?: {
+  }[],
+  shared?: {
+    users?: {
+    }[],
+    teams?: {
+    }[],
+    orgs?: {
+    }[]
+  },
+  isInline?: boolean,
+  createdAt?: number,
+  savedAt?: number,
+  deletedAt?: number,
+  archivedAt?: number,
+  savedBy?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`snippets.send`
+
+Send an email built from a Mixmax template to its recipients, immediately or at a scheduled time.
+
+**Risk:** `write`
+
+```ts
+await corsair.mixmax.api.snippets.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `to` | `object[]` | Yes | — |
+| `cc` | `object[]` | No | — |
+| `bcc` | `object[]` | No | — |
+| `subject` | `string` | No | — |
+| `variables` | `object` | No | — |
+| `scheduledAt` | `number \| string` | No | — |
+| `trackingEnabled` | `boolean \| true \| false` | No | — |
+| `linkTrackingEnabled` | `boolean \| true \| false` | No | — |
+| `fileTrackingEnabled` | `boolean \| true \| false` | No | — |
+| `notificationsEnabled` | `boolean \| true \| false` | No | — |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+{
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## update
+
+`snippets.update`
+
+Update the fields of a Mixmax template; only the fields sent change.
+
+**Risk:** `write`
+
+```ts
+await corsair.mixmax.api.snippets.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `title` | `string` | No | — |
+| `source` | `string` | No | — |
+| `cc` | `object[]` | No | — |
+| `bcc` | `object[]` | No | — |
+| `attachments` | `object[]` | No | — |
+| `options` | `object` | No | — |
+| `expand` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="cc full type">
+
+```text
+{
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  enforceNameUniqueness?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| object` | No | — |
+| `userId` | `string` | No | — |
+| `name` | `string` | No | — |
+| `title` | `string` | No | — |
+| `source` | `string` | No | — |
+| `cc` | `object[]` | No | — |
+| `bcc` | `object[]` | No | — |
+| `attachments` | `object[]` | No | — |
+| `shared` | `object` | No | — |
+| `isInline` | `boolean` | No | — |
+| `createdAt` | `number` | No | — |
+| `savedAt` | `number` | No | — |
+| `deletedAt` | `number` | No | — |
+| `archivedAt` | `number` | No | — |
+| `savedBy` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="_id full type">
+
+```text
+string | number | {
+  _id?: any,
+  tagId?: any
+}
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```text
+{
+  users?: {
+  }[],
+  teams?: {
+  }[],
+  orgs?: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

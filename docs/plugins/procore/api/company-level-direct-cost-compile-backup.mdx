@@ -1,0 +1,161 @@
+---
+title: "Procore API: Company Level Direct Cost Compile Backup"
+sidebarTitle: "Company Level Direct Cost Compile Backup"
+description: "Procore API reference for Company Level Direct Cost Compile Backup: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPdf
+
+`companyLevelDirectCostCompileBackup.createPdf`
+
+Compile Direct Cost Backup PDF. Enqueues a job to compile backup attachments for the specified direct costs into a single PDF. The request body is an array of objects, each identifying a direct cost and optionally specifying which attachments to include. Returns immediately with an enqueued status. The user needs the compile backup permission. Up to 100 Direct Costs can be compiled in one request, and draft Direct Costs are rejected.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyLevelDirectCostCompileBackup.createPdf({
+	company_id: '8',
+	items: [{ id: '123' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `items` | `object[]` | Yes | Array of direct cost entries to compile (minimum 1 item) |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  direct_cost_file?: string | null,
+  additional_attachments?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## createZip
+
+`companyLevelDirectCostCompileBackup.createZip`
+
+Compile Direct Cost Backup ZIP. Compiles backup attachments for the specified direct costs into a single ZIP file. The request body is an array of objects, each identifying a direct cost and optionally specifying which attachments to include. Returns immediately with an accepted status; the ZIP download link will be delivered asynchronously via email. The user needs the compile backup permission. Up to 100 Direct Costs can be compiled in one request, and draft Direct Costs are rejected.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyLevelDirectCostCompileBackup.createZip({
+	company_id: '8',
+	items: [{ id: '123' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `items` | `object[]` | Yes | Array of direct cost entries to compile (minimum 1 item) |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  direct_cost_file?: string | null,
+  additional_attachments?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## listAttachments
+
+`companyLevelDirectCostCompileBackup.listAttachments`
+
+List Direct Costs Attachments. Returns the attachments and files for the specified Direct Costs so they can be selected for a backup. The user needs the compile backup permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyLevelDirectCostCompileBackup.listAttachments({
+	company_id: '8',
+	direct_cost_ids: ['Company level direct cost compile backup direct cost ids[]'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `direct_cost_ids` | `string[]` | Yes | Array of Direct Cost IDs to retrieve attachments for. Send each ID as its own parameter, for example direct_cost_ids[]=1&direct_cost_ids[]=2. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  vendor?: string | number | null | null,
+  invoice_number?: string | number | null | null,
+  direct_cost_file?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    content_type?: string | number | null | null
+  } | null | null,
+  additional_attachments?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    content_type?: string | number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

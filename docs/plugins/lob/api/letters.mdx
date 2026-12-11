@@ -1,0 +1,380 @@
+---
+title: "Lob API: Letters"
+sidebarTitle: "Letters"
+description: "Lob API reference for Letters: 4 `lob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lob API reference](/plugins/lob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`letters.cancel`
+
+Cancel a letter before it goes to production. Works only within the cancellation window; a cancelled piece cannot be restored
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lob.api.letters.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The letter's ID, prefixed with ltr_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`letters.get`
+
+Read one letter by its ltr_ ID, including tracking number and events on certified or registered mail
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.letters.get({ id: 'ltr_489a2ce9d621bde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The letter's ID, prefixed with ltr_. |
+
+`tracking_number` and `tracking_events` appear on certified and registered mail.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `to` | `Record<string, any> \| null` | No | — |
+| `from` | `Record<string, any> \| null` | No | — |
+| `carrier` | `string \| null` | No | — |
+| `thumbnails` | `Record<string, any>[] \| null` | No | — |
+| `expected_delivery_date` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `template_id` | `string \| null` | No | — |
+| `template_version_id` | `string \| null` | No | — |
+| `tracking_events` | `Record<string, any>[] \| null` | No | — |
+| `tracking_number` | `string \| null` | No | Present on certified and registered mail. |
+| `extra_service` | `string \| null` | No | — |
+| `return_address` | `any` | No | — |
+| `campaign_id` | `string \| null` | No | — |
+| `use_type` | `string \| null` | No | — |
+| `fsc` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `failure_reason` | `Record<string, any> \| null` | No | — |
+| `color` | `boolean \| null` | No | — |
+| `double_sided` | `boolean \| null` | No | — |
+| `address_placement` | `string \| null` | No | — |
+| `perforated_page` | `number \| null` | No | — |
+| `return_envelope` | `any` | No | — |
+| `custom_envelope` | `any` | No | — |
+| `cards` | `any` | No | — |
+| `buckslips` | `any` | No | — |
+| `mail_type` | `string \| null` | No | — |
+| `merge_variables` | `Record<string, any> \| null` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`letters.list`
+
+Page through letters with cursors and filters (status, color, campaign, send date, metadata)
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.letters.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
+| `before` | `string` | No | Cursor from previous_url: rows before this one. |
+| `after` | `string` | No | Cursor from next_url: rows after this one. |
+| `include` | `total_count[]` | No | Pass ['total_count'] to have total_count filled in. |
+| `date_created` | `object` | No | ISO 8601 bounds on the creation time. |
+| `metadata` | `Record<string, string>` | No | Only rows whose metadata carries every given key and value. |
+| `campaign_id` | `string` | No | — |
+| `status` | `processed \| rendered \| failed` | No | Render status. |
+| `scheduled` | `boolean` | No | True for pieces with a future send_date only. |
+| `send_date` | `object` | No | ISO 8601 bounds on send_date. |
+| `mail_type` | `usps_first_class \| usps_standard` | No | — |
+| `sort_by` | `object` | No | Sort by date_created or send_date, not both. |
+| `color` | `boolean` | No | Only color or black-and-white. |
+
+<AccordionGroup>
+<Accordion title="date_created full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="send_date full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  date_created: asc | desc
+} | {
+  send_date: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `next_url` | `string \| null` | No | Pre-built URL for the next page; null on the last page. |
+| `previous_url` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total_count` | `number \| null` | No | Present when the request passed include: ['total_count']. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  to?: Record<string, any> | null,
+  from?: Record<string, any> | null,
+  carrier?: string | null,
+  thumbnails?: Record<string, any>[] | null,
+  expected_delivery_date?: string | null,
+  url?: string | null,
+  template_id?: string | null,
+  template_version_id?: string | null,
+  tracking_events?: Record<string, any>[] | null,
+  tracking_number?: string | null,
+  extra_service?: string | null,
+  return_address?: any,
+  campaign_id?: string | null,
+  use_type?: string | null,
+  fsc?: boolean | null,
+  status?: string | null,
+  failure_reason?: Record<string, any> | null,
+  color?: boolean | null,
+  double_sided?: boolean | null,
+  address_placement?: string | null,
+  perforated_page?: number | null,
+  return_envelope?: any,
+  custom_envelope?: any,
+  cards?: any,
+  buckslips?: any,
+  mail_type?: string | null,
+  merge_variables?: Record<string, any> | null,
+  send_date?: string | null,
+  metadata?: Record<string, string> | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  deleted?: boolean | null,
+  object?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`letters.send`
+
+Send a real letter that Lob prints, stuffs and mails. Each piece is billed and cannot be recalled once in production; pass an idempotency_key so a replay returns the original instead of mailing twice
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lob.api.letters.send({ to: 'adr_210a8d4b0b76d77b', from: 'adr_fa64eaa6b3f335', file: '<html>Invoice 1234 due Friday</html>', color: false, use_type: 'operational', idempotency_key: 'invoice-1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string \| object` | Yes | Recipient: an address ID (adr_...) or an inline address. |
+| `from` | `string \| object` | Yes | Return address: an address ID (adr_...) or an inline address. |
+| `file` | `string \| string \| string` | Yes | HTML string (up to 10000 characters), tmpl_... template ID, or an https URL to an html, pdf, png or jpg file. |
+| `color` | `boolean` | Yes | Print in color. Lob requires this field; it defaults to false when omitted server-side. |
+| `extra_service` | `certified \| certified_return_receipt \| registered \| null` | No | Adds USPS tracking; certified and registered add fees. |
+| `double_sided` | `boolean` | No | Print on both sides of the paper. Defaults to true. |
+| `address_placement` | `top_first_page \| insert_blank_page \| bottom_first_page_center \| bottom_first_page` | No | Where the address window sits. Defaults to 'top_first_page'. |
+| `size` | `us_letter \| us_legal` | No | Paper size. Defaults to 'us_letter'; only accepted with Lob-Version 2024-01-01 or newer. |
+| `use_type` | `marketing \| operational \| null` | Yes | The send's purpose for Lob's mail-use tracking: 'marketing' or 'operational'. null is accepted only when the Lob account has a default use_type set in its settings. |
+| `mail_type` | `usps_first_class \| usps_standard` | No | Postage class. Defaults to 'usps_first_class'. |
+| `merge_variables` | `Record<string, any> \| null` | No | Per-mailpiece template variables, keyed by merge variable name. |
+| `send_date` | `string` | No | ISO 8601 date (2026-01-01) or datetime; Lob schedules production after it, up to 180 days out. |
+| `description` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `return_envelope` | `boolean \| string` | No | Include a return envelope: true for the standard one, or a custom envelope ID. |
+| `perforated_page` | `number` | No | Page to perforate for a tear-off; needs return_envelope. |
+| `custom_envelope` | `string` | No | env_ ID of a custom envelope. |
+| `cards` | `string[]` | No | card_ IDs of cards to insert (one per letter). |
+| `billing_group_id` | `string` | No | bg_ ID of the billing group to charge. |
+| `qr_code` | `object` | No | Print a tracked QR code on the piece. |
+| `fsc` | `boolean` | No | Print on FSC-certified paper. |
+| `print_speed` | `core` | No | Production speed. Only 'core' is offered. |
+| `service_request_number` | `string \| null` | No | SR# of an approved USPS promotion to apply. Top-level only: Lob ignores it inside merge_variables. |
+| `lob_version` | `string` | No | Sent as the Lob-Version header, such as '2024-01-01'; letter size needs 2024-01-01 or newer. |
+| `idempotency_key` | `string` | No | Deduplication key, at most 256 characters. Lob replays within 24 hours return the original mailpiece instead of creating a duplicate. |
+
+Bills a physical mailpiece. `color` is required by Lob (defaults to false server-side). `extra_service` adds certified or registered tracking and its fees. With an `idempotency_key`, replays within 24 hours return the original piece.
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+string | {
+  name?: string,
+  company?: string,
+  phone?: string,
+  email?: string,
+  address_line1: string,
+  address_line2?: string,
+  address_city?: string,
+  address_state?: string,
+  address_zip?: string,
+  address_country?: string
+}
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+string | {
+  name?: string,
+  company?: string,
+  phone?: string,
+  email?: string,
+  address_line1: string,
+  address_line2?: string,
+  address_city?: string,
+  address_state?: string,
+  address_zip?: string,
+  address_country?: string
+}
+```
+</Accordion>
+
+<Accordion title="qr_code full type">
+
+```text
+{
+  position: relative,
+  redirect_url?: string,
+  width: string,
+  top?: string,
+  right?: string,
+  left?: string,
+  bottom?: string,
+  pages?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `to` | `Record<string, any> \| null` | No | — |
+| `from` | `Record<string, any> \| null` | No | — |
+| `carrier` | `string \| null` | No | — |
+| `thumbnails` | `Record<string, any>[] \| null` | No | — |
+| `expected_delivery_date` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `template_id` | `string \| null` | No | — |
+| `template_version_id` | `string \| null` | No | — |
+| `tracking_events` | `Record<string, any>[] \| null` | No | — |
+| `tracking_number` | `string \| null` | No | Present on certified and registered mail. |
+| `extra_service` | `string \| null` | No | — |
+| `return_address` | `any` | No | — |
+| `campaign_id` | `string \| null` | No | — |
+| `use_type` | `string \| null` | No | — |
+| `fsc` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `failure_reason` | `Record<string, any> \| null` | No | — |
+| `color` | `boolean \| null` | No | — |
+| `double_sided` | `boolean \| null` | No | — |
+| `address_placement` | `string \| null` | No | — |
+| `perforated_page` | `number \| null` | No | — |
+| `return_envelope` | `any` | No | — |
+| `custom_envelope` | `any` | No | — |
+| `cards` | `any` | No | — |
+| `buckslips` | `any` | No | — |
+| `mail_type` | `string \| null` | No | — |
+| `merge_variables` | `Record<string, any> \| null` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+
+
+
+---
+

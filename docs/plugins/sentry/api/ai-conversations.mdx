@@ -1,0 +1,213 @@
+---
+title: "Sentry API: Ai Conversations"
+sidebarTitle: "Ai Conversations"
+description: "Sentry API reference for Ai Conversations: 2 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`aiConversations.get`
+
+Retrieve an Organization's AI Conversation. Return spans recorded for one AI conversation in start-time order. Message, tool, and response attributes contain their recorded string values. `stats.errors` counts spans whose status is not `ok`, `cancelled`, or `unknown`. `stats.errorToolNames` lists tools used by those spans. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.aiConversations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `conversation_id` | `string` | Yes | Conversation ID recorded in `gen_ai.conversation.id`. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+| `per_page` | `number \| string` | No | Number of spans to return per page. Defaults to 100; maximum is 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| null` | No | ID of the conversation |
+| `title` | `string \| null \| null` | No | Stored title of the conversation. Null when it has none yet |
+| `projects` | `object[] \| null` | No | Projects the conversation's spans belong to |
+| `webUrl` | `string \| null` | No | URL of the conversation in Sentry |
+| `spans` | `object[] \| null` | No | Spans recorded for the conversation, in start-time order |
+| `stats` | `object \| null` | No | Aggregate stats for the conversation. Only returned on the first page |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    slug?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="spans full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+  endTimestamp?: number | null,
+  errors?: number | null,
+  generationDuration?: number | null,
+  inputTokens?: number | null,
+  llmCalls?: number | null,
+  outputTokens?: number | null,
+  startTimestamp?: number | null,
+  toolCalls?: number | null,
+  toolErrors?: number | null,
+  toolNames?: (string | null)[] | null,
+  totalCost?: number | null,
+  totalTokens?: number | null,
+  cacheReadTokens?: number | null,
+  cacheWriteTokens?: number | null,
+  errorToolNames?: (string | null)[] | null,
+  reasoningTokens?: number | null,
+  cacheReadCost?: number | null,
+  cacheWriteCost?: number | null,
+  reasoningCost?: number | null,
+  usageByModel?: (
+    {
+      model?: string | null | null,
+      llmCalls?: number | null,
+      inputTokens?: number | null,
+      outputTokens?: number | null,
+      totalTokens?: number | null,
+      cacheReadTokens?: number | null,
+      cacheWriteTokens?: number | null,
+      reasoningTokens?: number | null,
+      inputCost?: number | null,
+      outputCost?: number | null,
+      cacheReadCost?: number | null,
+      cacheWriteCost?: number | null,
+      reasoningCost?: number | null,
+      totalCost?: number | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`aiConversations.list`
+
+List an Organization's AI Conversations. Return AI conversations ordered by latest span time. `query` uses Sentry search syntax. **Span filters** - Description: `"payment failed"`; status: `span.status:[error,internal_error]`. - Operation: `gen_ai.operation.type:tool`; tool: `gen_ai.tool.name:get_weather`. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.aiConversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `query` | `string` | No | Sentry search syntax matched against spans. A conversation is returned when any span in it matches. Summary fields include all spans in selected projects and time range, not only matching spans. |
+| `sort` | `-conversation.age \| -conversation.conversationId \| -conversation.errors \| -conversation.generationDuration \| -conversation.inputTokens \| -conversation.llmCalls \| -conversation.outputTokens \| -conversation.timeSpan \| -conversation.toolCalls \| -conversation.toolErrors \| -conversation.totalCost \| -conversation.totalTokens \| conversation.age \| conversation.conversationId \| conversation.errors \| conversation.generationDuration \| conversation.inputTokens \| conversation.llmCalls \| conversation.outputTokens \| conversation.timeSpan \| conversation.toolCalls \| conversation.toolErrors \| conversation.totalCost \| conversation.totalTokens` | No | The field to sort conversations by. Prefix it with `-` to sort in descending order. Defaults to `-conversation.age`, most recent first. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+| `per_page` | `number \| string` | No | Number of conversations to return per page. Defaults to 10; maximum is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    endTimestamp?: number | null,
+    errors?: number | null,
+    generationDuration?: number | null,
+    inputTokens?: number | null,
+    llmCalls?: number | null,
+    outputTokens?: number | null,
+    startTimestamp?: number | null,
+    toolCalls?: number | null,
+    toolErrors?: number | null,
+    toolNames?: (string | null)[] | null,
+    totalCost?: number | null,
+    totalTokens?: number | null,
+    conversationId?: string | null,
+    timeSpan?: number | null,
+    title?: string | null | null,
+    projectId?: number | null | null,
+    flow?: (string | null)[] | null,
+    traceCount?: number | null,
+    traceIds?: (string | null)[] | null,
+    firstInput?: string | null | null,
+    lastOutput?: string | null | null,
+    user?: {
+      id?: string | null | null,
+      email?: string | null | null,
+      username?: string | null | null,
+      ip_address?: string | null | null
+    } | null | null,
+    projects?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        slug?: string | null
+      } | null
+    )[] | null,
+    webUrl?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

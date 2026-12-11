@@ -1,0 +1,758 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from AmazonSellingPartner's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Amazon Selling Partner
+domain: sellercentral.amazon.com
+category: commerce
+description: "Run Amazon seller and vendor accounts through the Selling Partner API: orders, listings, inventory, FBA, reports, feeds, pricing, shipping, finances and messaging (360 operations)."
+recommendedAuth: oauth_2
+overviewNote: |
+  Amazon SP-API authenticates with **Login with Amazon (LWA)**. The integration holds your SP-API app's LWA client id and secret (Solution Provider Portal > Developer Central > your app); each account holds one seller's refresh token (`Atzr|…`) and the `region` that seller authorized the app in. The plugin refreshes the hour-long access token itself and sends it in `x-amz-access-token`. It doesn't run Amazon's website authorization workflow (its consent page takes `application_id` and answers `spapi_oauth_code`, not standard OAuth parameters): store the refresh token from self-authorization in Seller Central or Vendor Central (Apps and Services > Develop Apps > Authorize), or the one your own authorization flow got. Amazon expires an app's LWA client secret on a schedule and asks you to rotate it: update the integration's `client_secret` when you do (the plugin leaves out `rotateApplicationClientSecret`, see below). Amazon answers a revoked or invalid access token with 403 `Unauthorized`, not 401: the plugin then refreshes the token once and sends the call again.
+
+  You need an SP-API developer profile with the roles your calls use (Product Listing, Pricing, Inventory and Order Tracking, Amazon Fulfillment, Finance and Accounting, Selling Partner Insights, Brand Analytics, Buyer Communication, Buyer Solicitation and the others on Amazon's roles page) and an app registered with those roles. Seller operations need a Seller Central account and the vendor groups (`vendor*`) a Vendor Central account.
+
+  **Region.** Each region has its own host: `na` (North America and Brazil), `eu` (Europe, India, the Middle East, Turkey and South Africa) and `fe` (Japan, Australia and Singapore). A seller authorizes an app per region, so each account stores its `region`; only the default tenant may fall back to the `region` plugin option, and a call without one fails rather than guess.
+
+  **Sandbox.** `environment: 'sandbox'` (or `environment` stored on the integration; the two must agree) sends every call to Amazon's static sandbox host for the region, which answers the documented example requests with canned data and changes nothing. The operations Amazon serves only in the sandbox (FBA inventory test items, Multi-Channel Fulfillment order status simulations, external fulfillment test locations and shipments, Vendor Direct Fulfillment test orders) are refused in production.
+
+  **Restricted operations.** The 14 operations Amazon lists as restricted (Merchant Fulfillment shipments, Easy Ship bulk scheduling, an order's regulated information, Brazil shipment invoicing details, Shipping v1 shipments, Vendor Direct Fulfillment orders, shipping labels, packing slips and customer invoices) answer buyer personal data, so each call first mints a Restricted Data Token for its own method and path and sends that instead; the token is never returned. The app needs the matching restricted role (such as Direct-to-Consumer Shipping or Tax Invoicing), which Amazon grants after a data protection review. Orders v2026-01-01 needs no token: the app's roles decide which `includedData` sets (`BUYER`, `RECIPIENT`) come back. Report documents of restricted report types (order reports with buyer data, such as `GET_FLAT_FILE_ACTIONABLE_ORDER_DATA_SHIPPING`) take a token too: pass `restricted: true` to `reports.getReportDocument` or `reports.downloadReportDocument` (without it Amazon answers 403 for them).
+
+  **Grantless operations.** The operations on Amazon's grantless list act for the app, not one seller: notification destinations, `notifications.getSubscriptionById`, `notifications.deleteSubscriptionById` and `notifications.sendTestNotification` (scope `sellingpartnerapi::notifications`), and `tracking.getShipmentTracking` (scope `sellingpartnerapi::shipments:track`). They take an app token (LWA client credentials) made from the integration's client id and secret, kept per integration and scope until it expires. A destination is shared by every seller that authorized the app.
+
+  **Notifications.** Amazon delivers SP-API notifications to an Amazon SQS queue or an EventBridge event bus in your AWS account, never to an HTTP URL, so this plugin has no webhooks: create the destination and subscriptions here, then read the queue or bus with AWS tools.
+
+  **Rate limits.** Every operation's description gives Amazon's default usage plan (calls a second and burst). A 429 is retried up to three times, waiting at least the route's documented interval, and the waits of one call never add up to more than 60 seconds: a route slower than one call a minute (`orders.searchOrders`, `feeds.createFeed`), a `Retry-After` past that, or a retry that would pass the 60 seconds fails at once with the 429 and how long to wait. Amazon's error code, message and details stay in the error message.
+
+  Purchases and payouts (shipping labels and shipments in Merchant Fulfillment, Shipping v1 and v2 and Easy Ship, `transfers.initiatePayout`), orders and fulfillment (Multi-Channel Fulfillment orders and returns, cancellations, shipment confirmations and status updates, inbound plan confirmations, AWD inbound, outbound and replenishment orders, vendor acknowledgements, shipments and invoices, service jobs and the technicians assigned to an appointment), listings and inventory (listings items, feeds, A+ content submissions, external fulfillment inventory, archiving, deactivating or changing a supply source), report schedules, buyer messages and review requests, app-wide notification destinations, subscriptions and test notifications, and every operation whose answer is a presigned document or upload link (report, feed and Data Kiosk documents, labels, invoices, upload destinations) need approval. Three links are left out of answers: a support case attachment's 15-minute download link (`support.listContacts`), a Multi-Channel Fulfillment package's one-hour delivery image link (`fulfillmentOutbound.getFulfillmentOrder`) and the 2026-07-04 proof-of-delivery photo link (`fulfillmentOutbound.getOrder`, `listOrders`, `createOrder`); `support.downloadAttachment`, `fulfillmentOutbound.downloadDeliveryImage` and `fulfillmentOutbound.downloadOrderDeliveryPhoto` fetch those files on the server and return their bytes. A return's one-time password (`externalFulfillmentReturns.getReturn`, `listReturns`) is left out too. Every other link in an answer loses its signing parameters (`X-Amz-*`, `Signature`, keys and tokens); only the approval operations above return signed links. Server-side reads return documents without needing approval: `reports.downloadReportDocument`, `feeds.downloadFeedDocument` and `dataKiosk.downloadDocument` (decompressed, as text when it is text), `invoices.downloadInvoicesDocument` and `invoices.downloadGovernmentInvoiceDocument` (Amazon's invoice links expire after 30 seconds, too soon for an agent to fetch them) and `productTypeDefinitions.getSchema` (the product type's JSON Schema, which the listings operations need for `attributes`). Each download fetches the presigned link without Amazon's token, at most 25 MB (core's download limit) within 60 seconds, and reports a refused, expired, missing, oversized or timed-out file as such. A feed upload is two calls and a PUT: `feeds.createFeedDocument`, an HTTP PUT of the feed to its url, then `feeds.createFeed`.
+
+  Left out (43 routes; the plugin has 351 of Amazon's routes plus 7 server-side downloads): Seller Wallet (12, partner-gated: every route needs the Account Information Service Provider role and transfers the Payment Initiation Service Provider role, roles for licensed payment providers), the Tokens API (1: the plugin mints Restricted Data Tokens itself and never returns one), Application Management (1: `rotateApplicationClientSecret` replaces the app's LWA secret that every account shares, unsafe from one tenant), Catalog Items v0 (1, removed by Amazon), Orders v0 (6) and Finances v0 (3), deprecated with Orders v2026-01-01 and Finances v2024-06-19 replacing them, a second route for `shipping.linkCarrierAccount`, and 18 routes of older API versions whose newer version is here (Catalog Items 2020-12-01, Listings Items 2020-09-01, Vendor Direct Fulfillment v1).
+examples:
+  read:
+    path: orders.searchOrders
+    title: Find recent orders
+    args: {"marketplaceIds": ["ATVPDKIKX0DER"], "createdAfter": "2026-11-01T00:00:00Z"}
+  write:
+    path: reports.createReport
+    title: Request a report
+    args: {"reportType": "GET_MERCHANT_LISTINGS_ALL_DATA", "marketplaceIds": ["ATVPDKIKX0DER"]}
+apiExamples:
+  actionItems.dismissActionItem:
+    args: {"actionItemId": "mejD2Swh3BmB2P8xdLSdqY88kszafsu2JibYR1d9x62RnwjB5", "reason": {"reasonTypes": ["NOT_INTERESTED"]}}
+  actionItems.getActionItem:
+    args: {"actionItemId": "mejD2Swh3BmB2P8xdLSdqY88kszafsu2JibYR1d9x62RnwjB5"}
+  actionItems.listActionItems:
+    args: {}
+  actionPlans.createActionPlan:
+    args: {"planTemplateId": "CROSS_STORE_EXPANSION_FBA", "actionItem": {"actionItemId": "ebf5caf1-8cfb-43bd-a13b-ef91bdb0d930", "resolution": {"definition": {"resolutionDefinitionId": "CROSS_STORE_EXPANSION_FBA"}}}, "inputs": {"sourceMarketplaceId": {"value": ["A1PA6795UKMFR9"]}, "targetMarketplaceId": {"value": ["A13V1IB3VIYZZH"]}}}
+  actionPlans.getActionPlan:
+    args: {"actionPlanId": "e5f6a7b8-89ab-cdef-0123-456789abcdef"}
+  actionPlans.listActionPlans:
+    args: {}
+  aplusContent.createContentDocument:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "contentDocument": {"contentModuleList": [{"contentModuleType": "STANDARD_COMPANY_LOGO"}], "contentType": "EBC", "locale": "en-US", "name": "Northwind Outdoor"}}
+  aplusContent.createMedia:
+    args: {"mediaType": "VIDEO", "uploadDestinationId": "aplus-media-library-service-media-upload/a1b2c3d4-e5f6-7890-abcd-ef1234567890.mp4", "descriptions": [{"locale": "en-US", "value": "A green two-person tent is pitched beside a lake and its rain fly is clipped on."}], "relatedMedia": [{"associationType": "VIDEO_PAIRING", "media": {"mediaType": "IMAGE", "mediaId": "c3d4e5f6-a7b8-9012-cdef-234567890123"}, "title": "Northwind 2-Person Tent"}]}
+  aplusContent.getContentDocument:
+    args: {"contentReferenceKey": "nw-tent-aplus-2026", "marketplaceId": "ATVPDKIKX0DER", "includedDataSet": ["CONTENTS"]}
+  aplusContent.getMedia:
+    args: {"mediaId": "b2c3d4e5-f6a7-8901-bcde-f12345678901"}
+  aplusContent.listContentDocumentAsinRelations:
+    args: {"contentReferenceKey": "nw-tent-aplus-2026", "marketplaceId": "ATVPDKIKX0DER"}
+  aplusContent.postContentDocumentApprovalSubmission:
+    args: {"contentReferenceKey": "nw-tent-aplus-2026", "marketplaceId": "ATVPDKIKX0DER"}
+  aplusContent.postContentDocumentAsinRelations:
+    args: {"contentReferenceKey": "nw-tent-aplus-2026", "marketplaceId": "ATVPDKIKX0DER", "asinSet": ["B07N4M94X4"]}
+  aplusContent.postContentDocumentSuspendSubmission:
+    args: {"contentReferenceKey": "nw-tent-aplus-2026", "marketplaceId": "ATVPDKIKX0DER"}
+  aplusContent.searchContentDocuments:
+    args: {"marketplaceId": "ATVPDKIKX0DER"}
+  aplusContent.searchContentPublishRecords:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "asin": "B07N4M94X4"}
+  aplusContent.updateContentDocument:
+    args: {"contentReferenceKey": "nw-tent-aplus-2026", "marketplaceId": "ATVPDKIKX0DER", "contentDocument": {"contentModuleList": [{"contentModuleType": "STANDARD_COMPANY_LOGO"}], "contentType": "EBC", "locale": "en-US", "name": "Northwind Outdoor"}}
+  aplusContent.updateMedia:
+    args: {"mediaId": "b2c3d4e5-f6a7-8901-bcde-f12345678901", "title": "Northwind 2-Person Tent", "descriptions": [{"locale": "en-US", "value": "2.5"}]}
+  aplusContent.validateContentDocumentAsinRelations:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "contentDocument": {"contentModuleList": [{"contentModuleType": "STANDARD_COMPANY_LOGO"}], "contentType": "EBC", "locale": "en-US", "name": "Northwind Outdoor"}}
+  appIntegrations.createNotification:
+    args: {"templateId": "PRICE_CHANGE", "marketplaceId": "ATVPDKIKX0DER", "notificationParameters": {"priceValue": "189.00"}}
+  appIntegrations.deleteNotifications:
+    args: {"templateId": "PRICE_CHANGE", "deletionReason": "INCORRECT_RECIPIENT"}
+  appIntegrations.recordActionFeedback:
+    args: {"notificationId": "0cf25616-f68c-1234-a5d3-6823b61506c0", "feedbackActionCode": "SELLER_ACTION_COMPLETED"}
+  awd.cancelInbound:
+    args: {"orderId": "902-3159896-1390916"}
+  awd.checkInboundEligibility:
+    args: {"packagesToInbound": [{"count": 1, "distributionPackage": {"contents": {"products": [{"quantity": 1, "sku": "TestDVDSku"}]}, "measurements": {"dimensions": {"height": 1, "length": 1, "unitOfMeasurement": "INCHES", "width": 1}, "volume": {"unitOfMeasurement": "CU_IN", "volume": 1}, "weight": {"unitOfMeasurement": "POUNDS", "weight": 1}}, "type": "CASE"}}, {"count": 1, "distributionPackage": {"contents": {"products": [{"quantity": 1, "sku": "testPen"}]}, "measurements": {"dimensions": {"height": 1, "length": 1, "unitOfMeasurement": "INCHES", "width": 1}, "volume": {"unitOfMeasurement": "CU_IN", "volume": 1}, "weight": {"unitOfMeasurement": "POUNDS", "weight": 1}}, "type": "CASE"}}]}
+  awd.confirmInbound:
+    args: {"orderId": "902-3159896-1390916"}
+  awd.confirmOutbound:
+    args: {"orderId": "902-3159896-1390916"}
+  awd.confirmReplenishmentOrder:
+    args: {"orderId": "902-3159896-1390916"}
+  awd.createInbound:
+    args: {"packagesToInbound": [{"count": 1, "distributionPackage": {"contents": {"products": [{"quantity": 1, "sku": "testPen", "expiration": "2025-06-07T12:12:09.061Z", "prepDetails": {"prepCategory": "PERFORATED", "prepOwner": "AMAZON", "labelOwner": "SELF"}}]}, "measurements": {"dimensions": {"height": 1, "length": 1, "unitOfMeasurement": "INCHES", "width": 1}, "volume": {"unitOfMeasurement": "CU_IN", "volume": 1}, "weight": {"unitOfMeasurement": "POUNDS", "weight": 1}}, "type": "CASE"}}], "originAddress": {"addressLine1": "2201 Westlake Ave", "countryCode": "US", "name": "Northwind Outdoor", "stateOrRegion": "WA"}}
+  awd.createOutbound:
+    args: {"productsToOutbound": [{"quantity": 20, "sku": "TEST_SKU"}]}
+  awd.createReplenishmentOrder:
+    args: {"products": [{"quantity": 20, "sku": "TEST_SKU"}], "preferences": {"confirmation": "AUTO"}}
+  awd.getInbound:
+    args: {"orderId": "902-3159896-1390916"}
+  awd.getInboundShipment:
+    args: {"shipmentId": "TestShipmentId"}
+  awd.getInboundShipmentLabels:
+    args: {"shipmentId": "TestShipmentId"}
+  awd.getLabelPageTypes:
+    args: {"shipmentId": "TestShipmentId"}
+  awd.getOutbound:
+    args: {"orderId": "902-3159896-1390916"}
+  awd.getReplenishmentOrder:
+    args: {"orderId": "902-3159896-1390916"}
+  awd.listInboundShipments:
+    args: {}
+  awd.listInventory:
+    args: {}
+  awd.listOutbounds:
+    args: {}
+  awd.listReplenishmentOrders:
+    args: {}
+  awd.updateInbound:
+    args: {"orderId": "902-3159896-1390916", "inboundOrder": {"createdAt": "2026-12-05T17:00:00Z", "destinationDetails": {"destinationAddress": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "countryCode": "US", "county": "Washington", "name": "Northwind Outdoor", "phoneNumber": "+14155552671", "postalCode": "98109", "stateOrRegion": "WA"}, "destinationRegion": "us-west", "shipmentId": "<shipmentId>"}, "externalReferenceId": "TestReferenceId", "orderId": "902-3159896-1390916", "orderStatus": "DRAFT", "originAddress": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "countryCode": "US", "county": "Washington", "name": "Northwind Outdoor", "phoneNumber": "+14155552671", "postalCode": "98109", "stateOrRegion": "WA"}, "packagesToInbound": [{"count": 1, "distributionPackage": {"contents": {"products": [{"quantity": 1, "sku": "testPen", "expiration": "2025-06-07T12:12:09.061Z", "prepDetails": {"prepCategory": "PERFORATED", "prepOwner": "AMAZON", "labelOwner": "SELF", "prepInstructions": [{"prepType": "ITEM_POLYBAGGING", "prepOwner": "AMAZON"}]}}]}, "measurements": {"dimensions": {"height": 1, "length": 1, "unitOfMeasurement": "INCHES", "width": 1}, "volume": {"unitOfMeasurement": "CU_IN", "volume": 1}, "weight": {"unitOfMeasurement": "POUNDS", "weight": 1}}, "type": "CASE"}}]}}
+  awd.updateInboundShipmentTransportDetails:
+    args: {"shipmentId": "TestShipmentId", "trackingDetails": [{"carrierCode": {"carrierCodeType": "SCAC"}, "bookingId": "TRACKING_ID"}]}
+  awd.updateOutbound:
+    args: {"orderId": "902-3159896-1390916", "outboundOrder": {"confirmedOn": "2023-01-12T10:00:00.000Z", "createdAt": "2023-01-12T10:00:00.000Z", "eligiblePackagesToOutbound": [{"count": 1, "distributionPackage": {"contents": {"products": [{"quantity": 1, "sku": "testPen", "expiration": "2025-06-07T12:12:09.061Z", "prepDetails": {"prepCategory": "PERFORATED", "prepOwner": "AMAZON", "labelOwner": "SELF", "prepInstructions": [{"prepType": "ITEM_POLYBAGGING", "prepOwner": "AMAZON"}]}}]}, "measurements": {"dimensions": {"height": 1, "length": 1, "unitOfMeasurement": "INCHES", "width": 1}, "volume": {"unitOfMeasurement": "CU_IN", "volume": 1}, "weight": {"unitOfMeasurement": "POUNDS", "weight": 1}}, "type": "CASE"}}], "eligibleProductsToOutbound": [{"attributes": [{"name": "TestAttribute", "value": "TestAttributeValue"}], "quantity": 1, "sku": "NW-TENT-2P-GRN"}], "executionErrors": [{"failureCode": "TestErrorCode", "failureReasons": ["Test failure reason"], "sku": "SampleSKU"}], "orderId": "902-3159896-1390916", "orderPreferences": [{"orderPreference": "PARTIAL_ORDER", "orderPreferenceValue": "SET"}], "orderStatus": "CONFIRMED", "outboundShipments": [{"destinationAddress": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "countryCode": "US", "county": "Washington", "name": "Northwind Outdoor", "phoneNumber": "+14155552671", "postalCode": "98109", "stateOrRegion": "WA"}, "orderId": "902-3159896-1390916", "originAddress": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "countryCode": "US", "county": "Washington", "name": "Northwind Outdoor", "phoneNumber": "+14155552671", "postalCode": "98109", "stateOrRegion": "WA"}, "shipmentPackageQuantities": [{"count": 1, "distributionPackage": {"contents": {"products": [{"quantity": 1, "sku": "testPen", "expiration": "2025-06-07T12:12:09.061Z", "prepDetails": {"prepCategory": "PERFORATED", "prepOwner": "AMAZON", "labelOwner": "SELF", "prepInstructions": [{"prepType": "ITEM_POLYBAGGING", "prepOwner": "AMAZON"}]}}]}, "measurements": {"dimensions": {"height": 1, "length": 1, "unitOfMeasurement": "INCHES", "width": 1}, "volume": {"unitOfMeasurement": "CU_IN", "volume": 1}, "weight": {"unitOfMeasurement": "POUNDS", "weight": 1}}, "type": "CASE"}}], "shipmentId": "<shipmentId>", "shipmentProductQuantities": [{"attributes": [{"name": "TestAttribute", "value": "TestAttributeValue"}], "quantity": 1, "sku": "NW-TENT-2P-GRN"}], "shipmentStatus": "CREATED"}], "packagesToOutbound": [{"count": 1, "distributionPackage": {"contents": {"products": [{"quantity": 1, "sku": "testPen", "expiration": "2025-06-07T12:12:09.061Z", "prepDetails": {"prepCategory": "PERFORATED", "prepOwner": "AMAZON", "labelOwner": "SELF", "prepInstructions": [{"prepType": "ITEM_POLYBAGGING", "prepOwner": "AMAZON"}]}}]}, "measurements": {"dimensions": {"height": 1, "length": 1, "unitOfMeasurement": "INCHES", "width": 1}, "volume": {"unitOfMeasurement": "CU_IN", "volume": 1}, "weight": {"unitOfMeasurement": "POUNDS", "weight": 1}}, "type": "CASE"}}], "productsToOutbound": [{"attributes": [{"name": "TestAttribute", "value": "TestAttributeValue"}], "quantity": 1, "sku": "NW-TENT-2P-GRN"}], "shippedOutboundPackages": [{"count": 1, "distributionPackage": {"contents": {"products": [{"quantity": 1, "sku": "testPen", "expiration": "2025-06-07T12:12:09.061Z", "prepDetails": {"prepCategory": "PERFORATED", "prepOwner": "AMAZON", "labelOwner": "SELF", "prepInstructions": [{"prepType": "ITEM_POLYBAGGING", "prepOwner": "AMAZON"}]}}]}, "measurements": {"dimensions": {"height": 1, "length": 1, "unitOfMeasurement": "INCHES", "width": 1}, "volume": {"unitOfMeasurement": "CU_IN", "volume": 1}, "weight": {"unitOfMeasurement": "POUNDS", "weight": 1}}, "type": "CASE"}}], "shippedOutboundProducts": [{"attributes": [{"name": "TestAttribute", "value": "TestAttributeValue"}], "quantity": 1, "sku": "NW-TENT-2P-GRN"}], "updatedAt": "2023-01-12T10:00:00.000Z"}}
+  catalogItems.getCatalogItem:
+    args: {"asin": "B07N4M94X4", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  catalogItems.searchCatalogItems:
+    args: {"marketplaceIds": ["ATVPDKIKX0DER"]}
+  customerFeedback.getBrowseNodeReturnTopics:
+    args: {"browseNodeId": "123456789", "marketplaceId": "ATVPDKIKX0DER"}
+  customerFeedback.getBrowseNodeReturnTrends:
+    args: {"browseNodeId": "123456789", "marketplaceId": "ATVPDKIKX0DER"}
+  customerFeedback.getBrowseNodeReviewTopics:
+    args: {"browseNodeId": "123456789", "marketplaceId": "ATVPDKIKX0DER", "sortBy": "STAR_RATING_IMPACT"}
+  customerFeedback.getBrowseNodeReviewTrends:
+    args: {"browseNodeId": "123456789", "marketplaceId": "ATVPDKIKX0DER"}
+  customerFeedback.getItemBrowseNode:
+    args: {"asin": "B07N4M94X4", "marketplaceId": "ATVPDKIKX0DER"}
+  customerFeedback.getItemReviewTopics:
+    args: {"asin": "B07N4M94X4", "marketplaceId": "ATVPDKIKX0DER", "sortBy": "MENTIONS"}
+  customerFeedback.getItemReviewTrends:
+    args: {"asin": "B07N4M94X4", "marketplaceId": "ATVPDKIKX0DER"}
+  dataKiosk.cancelQuery:
+    args: {"queryId": "QueryId1"}
+  dataKiosk.createQuery:
+    args: {"query": "query {sampleQuery(startDate:\"2023-03-01\" endDate:\"2023-03-31\" marketplaceIds:[\"ATVPDKIKX0DER\"]){sales{date averageSellingPrice{amount currencyCode}}}}"}
+  dataKiosk.downloadDocument:
+    args: {"documentId": "DocumentId1"}
+  dataKiosk.getDocument:
+    args: {"documentId": "DocumentId1"}
+  dataKiosk.getQueries:
+    args: {}
+  dataKiosk.getQuery:
+    args: {"queryId": "QueryId1"}
+  deliveryByAmazon.getInvoiceStatus:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "invoiceType": "Outbound", "programType": "EasyShip"}
+  deliveryByAmazon.submitInvoice:
+    args: {"invoiceContent": "SGF2ZSB0byBkZWFsIHdpdGggQmFzZTY0IGZvcm1hdD8=", "contentMD5Value": "9906bd8f227f6a43f1e27db4b9258ad4", "invoiceType": "Outbound", "programType": "EasyShip", "marketplaceId": "A2Q3Y263D00KWC"}
+  easyShip.createScheduledPackage:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceId": "ATVPDKIKX0DER", "packageDetails": {"packageTimeSlot": {"slotId": "sl8f2c4e1a-6b3d-4f9e-a7c2-5d1e8b0f3a69"}}}
+  easyShip.createScheduledPackageBulk:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "orderScheduleDetailsList": [{"amazonOrderId": "902-3159896-1390916"}], "labelFormat": "PDF"}
+  easyShip.getScheduledPackage:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceId": "ATVPDKIKX0DER"}
+  easyShip.listHandoverSlots:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "amazonOrderId": "902-3159896-1390916", "packageDimensions": {"length": 1, "width": 1, "height": 1, "unit": "cm", "identifier": "0887276302195"}, "packageWeight": {"value": 11.0, "unit": "grams"}}
+  easyShip.updateScheduledPackages:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "updatePackageDetailsList": [{"packageTimeSlot": {"slotId": "sl8f2c4e1a-6b3d-4f9e-a7c2-5d1e8b0f3a69"}, "scheduledPackageId": {"amazonOrderId": "902-3159896-1390916"}}]}
+  externalFulfillmentInventory.batchInventory:
+    args: {"requests": [{"method": "POST", "uri": "/inventory/update?locationId=EXSB&skuId=efptestsku1", "body": {"quantity": 15, "clientSequenceNumber": 12345678, "marketplaceAttributes": {"marketplaceId": "AXJDDKDFDKDF", "channelName": "FBA"}}}, {"method": "POST", "uri": "/inventory/fetch?locationId=EXSB&skuId=efptestsku2", "body": {"marketplaceAttributes": {"marketplaceId": "AXJDDKDFDKDF", "channelName": "FBA"}}}]}
+  externalFulfillmentLocations.createSandboxLocation:
+    args: {"merchantIds": ["MERCHANT_ID_1"], "marketplaceId": "A21TJRUUN4KGV", "channels": ["FBA", "MFN"], "locationName": "TestWarehouse1"}
+  externalFulfillmentReturns.getReturn:
+    args: {"returnId": "b8f1c4e2-5a3d-4f7e-9c1b-6d2e8a4f0b51"}
+  externalFulfillmentReturns.listReturns:
+    args: {}
+  externalFulfillmentShipments.createPackages:
+    args: {"shipmentId": "nw-ef-0042", "packages": [{"id": "nw-pkg-0042", "dimensions": {"length": {"value": 2.5, "dimensionUnit": "CM"}, "width": {"value": 2.5, "dimensionUnit": "CM"}, "height": {"value": 2.5, "dimensionUnit": "CM"}}, "weight": {"value": 2.5, "weightUnit": "G"}, "packageLineItems": [{"packageLineItemId": "1", "quantity": 1}], "status": "CREATED", "packageHandlingRequirements": "FRAGILE", "trackingDetails": {"trackingId": "TBA303940590400", "carrier": "AMZL", "shippingService": "ATS_STANDARD"}}]}
+  externalFulfillmentShipments.createSandboxShipment:
+    args: {"locationId": "LOC_001", "marketplaceId": "A21TJRUUN4KGV", "marketplaceChannel": "FBA", "shippingType": "SELF", "orderType": ["HAZMAT", "MPS"], "lineItemCount": "MULTIPLE", "quantityCount": "SINGLE"}
+  externalFulfillmentShipments.generateInvoice:
+    args: {"shipmentId": "nw-ef-0042"}
+  externalFulfillmentShipments.generateShipLabels:
+    args: {"shipmentId": "nw-ef-0042", "operation": "GENERATE", "packageIds": ["TEST_CASE_200_PACKAGE_ID"], "courierSupportedAttributes": {"carrierName": "ATS", "trackingId": "151958276037"}}
+  externalFulfillmentShipments.getShipment:
+    args: {"shipmentId": "nw-ef-0042"}
+  externalFulfillmentShipments.getShipments:
+    args: {"status": "CREATED"}
+  externalFulfillmentShipments.processShipment:
+    args: {"shipmentId": "nw-ef-0042", "operation": "CONFIRM", "referenceId": "cancellation-reference-identifier1", "lineItems": [{"lineItem": {"id": "1", "quantity": 0}, "reason": "OUT_OF_STOCK"}]}
+  externalFulfillmentShipments.retrieveInvoice:
+    args: {"shipmentId": "nw-ef-0042"}
+  externalFulfillmentShipments.retrieveShippingOptions:
+    args: {"shipmentId": "nw-ef-0042", "packageId": "nw-pkg-0042"}
+  externalFulfillmentShipments.updatePackage:
+    args: {"shipmentId": "nw-ef-0042", "packageId": "nw-pkg-0042", "id": "nw-pkg-0042", "dimensions": {"length": {"value": 2.5, "dimensionUnit": "CM"}, "width": {"value": 2.5, "dimensionUnit": "CM"}, "height": {"value": 2.5, "dimensionUnit": "CM"}}, "weight": {"value": 2.5, "weightUnit": "G"}, "packageLineItems": [{"packageLineItemId": "1", "quantity": 1}], "status": "CREATED", "packageHandlingRequirements": "FRAGILE", "trackingDetails": {"trackingId": "TBA303940590400", "carrier": "AMZL", "shippingService": "ATS_STANDARD"}}
+  externalFulfillmentShipments.updatePackageStatus:
+    args: {"shipmentId": "nw-ef-0042", "packageId": "nw-pkg-0042", "status": "SHIPPED", "subStatus": "DELIVERED", "reason": "Delivered Successfully"}
+  externalFulfillmentShipments.updateSandboxShipment:
+    args: {"shipmentId": "nw-ef-0042", "updateType": "SHIPMENT_STATUS_CHANGE", "updates": {"status": "SHIPPED"}}
+  fbaInboundEligibility.getItemEligibilityPreview:
+    args: {"asin": "B07N4M94X4", "program": "INBOUND"}
+  fbaInventory.addInventory:
+    args: {"inventoryItems": [{"sellerSku": "NW-TENT-2P-GRN", "marketplaceId": "ATVPDKIKX0DER", "quantity": 1}], "idempotencyToken": "c1f3d8a2-4b6e-4f0a-9d2c-7e5b1a3f6d84"}
+  fbaInventory.createInventoryItem:
+    args: {"sellerSku": "NW-TENT-2P-GRN", "marketplaceId": "ATVPDKIKX0DER", "productName": "Northwind 2-person tent, green"}
+  fbaInventory.deleteInventoryItem:
+    args: {"sellerSku": "NW-TENT-2P-GRN", "marketplaceId": "ATVPDKIKX0DER"}
+  fbaInventory.getInventorySummaries:
+    args: {"granularityType": "Marketplace", "granularityId": "ATVPDKIKX0DER", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  feeds.cancelFeed:
+    args: {"feedId": "ID1"}
+  feeds.createFeed:
+    args: {"feedType": "POST_PRODUCT_DATA", "marketplaceIds": ["ATVPDKIKX0DER", "A1F83G8C2ARO7P"], "inputFeedDocumentId": "3d4e42b5-1d6e-44e8-a89c-2abfca0625bb"}
+  feeds.createFeedDocument:
+    args: {"contentType": "text/tab-separated-values; charset=UTF-8"}
+  feeds.downloadFeedDocument:
+    args: {"feedDocumentId": "0356cf79-b8b0-4226-b4b9-0ee058ea5760"}
+  feeds.getFeed:
+    args: {"feedId": "feedId1"}
+  feeds.getFeedDocument:
+    args: {"feedDocumentId": "0356cf79-b8b0-4226-b4b9-0ee058ea5760"}
+  feeds.getFeeds:
+    args: {}
+  financeRemittance.getRemittance:
+    args: {"uniquePaymentId": "756473657", "marketplaceId": "ATVPDKIKX0DER"}
+  financeRemittance.getRemittanceHeaders:
+    args: {"marketplaceId": "ATVPDKIKX0DER"}
+  finances.listBalances:
+    args: {}
+  finances.listFinancialEventGroups:
+    args: {}
+  finances.listSummary:
+    args: {}
+  finances.listTransactions:
+    args: {}
+  financesInvoices.getInvoice:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "invoiceIdentifier": "INV-202505001~ABCDEF"}
+  financesInvoices.getInvoiceHeaders:
+    args: {"marketplaceId": "ATVPDKIKX0DER"}
+  fulfillmentInbound.cancelInboundPlan:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.cancelSelfShipAppointment:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "reasonComment": "OTHER"}
+  fulfillmentInbound.confirmDeliveryWindowOptions:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "deliveryWindowOptionId": "dw1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.confirmPackingOption:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "packingOptionId": "po1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.confirmPlacementOption:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "placementOptionId": "pl1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.confirmShipmentContentUpdatePreview:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "contentUpdatePreviewId": "cu1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.confirmTransportationOptions:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "transportationSelections": [{"shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "transportationOptionId": "to1234abcd-1234-abcd-5678-1234abcd5678", "contactInformation": {"name": "name", "phoneNumber": "1234567890", "email": "email@email.com"}}]}
+  fulfillmentInbound.createInboundPlan:
+    args: {"name": "FBA (03/20/2024, 12:01 PM)", "sourceAddress": {"name": "name", "companyName": "Acme", "addressLine1": "123 example street", "addressLine2": "Unit 102", "city": "Toronto", "countryCode": "CA", "stateOrProvinceCode": "ON", "postalCode": "M1M1M1", "phoneNumber": "1234567890", "email": "email@email.com"}, "destinationMarketplaces": ["A2EUQ1WTGCTBG2"], "items": [{"msku": "msku", "prepOwner": "AMAZON", "labelOwner": "AMAZON", "quantity": 2, "expiration": "2024-01-01", "manufacturingLotCode": "lotCode"}]}
+  fulfillmentInbound.createMarketplaceItemLabels:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "mskuQuantities": [{"msku": "msku1", "quantity": 1}, {"msku": "msku2", "quantity": 1}], "labelType": "STANDARD_FORMAT", "pageType": "A4_21", "localeCode": "en_US"}
+  fulfillmentInbound.generateDeliveryWindowOptions:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.generatePackingOptions:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.generatePlacementOptions:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "customPlacement": [{"warehouseId": "warehouseId", "items": [{"msku": "msku", "prepOwner": "AMAZON", "labelOwner": "AMAZON", "quantity": 2, "expiration": "2024-01-01", "manufacturingLotCode": "lotCode"}]}]}
+  fulfillmentInbound.generateSelfShipAppointmentSlots:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "desiredEndDate": "2024-01-15T00:00:00.000Z", "desiredStartDate": "2024-01-16T00:00:00.000Z"}
+  fulfillmentInbound.generateShipmentContentUpdatePreviews:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "boxes": [{"packageId": "pk1234abcd-1234-abcd-5678-1234abcd5678", "weight": {"unit": "KG", "value": 5.5}, "dimensions": {"unitOfMeasurement": "CM", "length": 3, "width": 4, "height": 5}, "quantity": 1, "items": [{"msku": "msku", "prepOwner": "AMAZON", "labelOwner": "AMAZON", "quantity": 2, "expiration": "2024-01-01", "manufacturingLotCode": "lotCode"}], "contentInformationSource": "BOX_CONTENT_PROVIDED"}], "items": [{"msku": "msku", "prepOwner": "AMAZON", "labelOwner": "AMAZON", "quantity": 2, "expiration": "2024-01-01", "manufacturingLotCode": "lotCode"}]}
+  fulfillmentInbound.generateTransportationOptions:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "placementOptionId": "pl1234abcd-1234-abcd-5678-1234abcd5678", "shipmentTransportationConfigurations": [{"shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "readyToShipWindow": {"start": "2024-01-01T00:00Z"}, "contactInformation": {"name": "name", "phoneNumber": "1234567890", "email": "email@email.com"}, "freightInformation": {"freightClass": "FC_50", "declaredValue": {"code": "USD", "amount": 500}}, "pallets": [{"stackability": "STACKABLE", "weight": {"unit": "KG", "value": 5.5}, "dimensions": {"unitOfMeasurement": "CM", "length": 3, "width": 4, "height": 5}, "quantity": 2}]}]}
+  fulfillmentInbound.getBillOfLading:
+    args: {"shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.getDeliveryChallanDocument:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.getInboundOperationStatus:
+    args: {"operationId": "1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.getInboundPlan:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.getLabels:
+    args: {"shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "PageType": "PackageLabel_Letter_2", "LabelType": "BARCODE_2D"}
+  fulfillmentInbound.getPrepInstructions:
+    args: {"ShipToCountryCode": "US"}
+  fulfillmentInbound.getSelfShipAppointmentSlots:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.getShipment:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.getShipmentContentUpdatePreview:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "contentUpdatePreviewId": "cu1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.getShipmentItems:
+    args: {"QueryType": "DATE_RANGE", "MarketplaceId": "ATVPDKIKX0DER"}
+  fulfillmentInbound.getShipmentItemsByShipmentId:
+    args: {"shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.getShipments:
+    args: {"QueryType": "SHIPMENT", "MarketplaceId": "ATVPDKIKX0DER"}
+  fulfillmentInbound.listDeliveryWindowOptions:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.listInboundPlanBoxes:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.listInboundPlanItems:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.listInboundPlanPallets:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.listInboundPlans:
+    args: {}
+  fulfillmentInbound.listItemComplianceDetails:
+    args: {"mskus": ["msku1", "msku2"], "marketplaceId": "ATVPDKIKX0DER"}
+  fulfillmentInbound.listPackingGroupBoxes:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "packingGroupId": "pg1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.listPackingGroupItems:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "packingGroupId": "pg1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.listPackingOptions:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.listPlacementOptions:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.listPrepDetails:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "mskus": ["msku1", "msku2"]}
+  fulfillmentInbound.listShipmentBoxes:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.listShipmentContentUpdatePreviews:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.listShipmentItems:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.listShipmentPallets:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.listTransportationOptions:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678"}
+  fulfillmentInbound.scheduleSelfShipAppointment:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "slotId": "sl8f2c4e1a-6b3d-4f9e-a7c2-5d1e8b0f3a69", "reasonComment": "OTHER"}
+  fulfillmentInbound.setPackingInformation:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "packageGroupings": [{"shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "packingGroupId": "pg1234abcd-1234-abcd-5678-1234abcd5678", "boxes": [{"items": [{"msku": "msku", "quantity": 5, "expiration": "2024-01-01", "prepOwner": "AMAZON", "labelOwner": "AMAZON", "manufacturingLotCode": "manufacturingLotCode"}], "contentInformationSource": "BOX_CONTENT_PROVIDED", "weight": {"unit": "KG", "value": 5.5}, "dimensions": {"unitOfMeasurement": "CM", "length": 3, "width": 4, "height": 5}, "quantity": 2}]}]}
+  fulfillmentInbound.setPrepDetails:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "mskuPrepDetails": [{"msku": "msku", "prepCategory": "TEXTILE", "prepTypes": ["ITEM_LABELING", "ITEM_POLYBAGGING"]}]}
+  fulfillmentInbound.updateInboundPlanName:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "name": "updatedInboundPlanName"}
+  fulfillmentInbound.updateItemComplianceDetails:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "msku": "msku", "taxDetails": {"hsnCode": "720299", "declaredValue": {"code": "USD", "amount": 50}, "taxRates": [{"taxType": "TOTAL_TAX", "gstRate": 1, "cessRate": 1}]}}
+  fulfillmentInbound.updateShipmentName:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "name": "updatedShipmentName"}
+  fulfillmentInbound.updateShipmentSourceAddress:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "address": {"name": "name", "companyName": "Acme", "addressLine1": "123 example street", "addressLine2": "Unit 102", "city": "Toronto", "countryCode": "CA", "stateOrProvinceCode": "ON", "postalCode": "M1M1M1", "phoneNumber": "1234567890", "email": "email@email.com"}}
+  fulfillmentInbound.updateShipmentTrackingDetails:
+    args: {"inboundPlanId": "wf1234abcd-1234-abcd-5678-1234abcd5678", "shipmentId": "sh1234abcd-1234-abcd-5678-1234abcd5678", "trackingDetails": {"ltlTrackingDetail": {"freightBillNumber": ["freightBillNumber1"], "billOfLadingNumber": "billOfLadingNumber"}, "spdTrackingDetail": {"spdTrackingItems": [{"boxId": "boxId", "trackingId": "trackingId"}]}}}
+  fulfillmentOutbound.cancelFulfillmentOrder:
+    args: {"sellerFulfillmentOrderId": "NW-MCF-20261205-0042"}
+  fulfillmentOutbound.cancelOrder:
+    args: {"orderId": "902-3159896-1390916"}
+  fulfillmentOutbound.createFulfillmentOrder:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "sellerFulfillmentOrderId": "NW-MCF-20261205-0042", "displayableOrderId": "NW-MCF-20261205-0042", "displayableOrderDate": "2026-12-05T17:00:00Z", "displayableOrderComment": "Thanks for shopping with Northwind Outdoor", "shippingSpeedCategory": "Standard", "destinationAddress": {"name": "Northwind Outdoor", "addressLine1": "2201 Westlake Ave", "city": "Seattle", "stateOrRegion": "WA", "postalCode": "98109", "countryCode": "US"}, "items": [{"sellerSku": "NW-TENT-2P-GRN", "sellerFulfillmentOrderItemId": "NW-MCF-ITEM-1", "quantity": 1}]}
+  fulfillmentOutbound.createFulfillmentReturn:
+    args: {"sellerFulfillmentOrderId": "NW-MCF-20261205-0042", "items": [{"amazonShipmentId": "DBA-8F3K2L9Q", "returnReasonCode": "NoLongerWanted", "sellerFulfillmentOrderItemId": "NW-MCF-ITEM-1", "sellerReturnItemId": "NW-RET-1"}]}
+  fulfillmentOutbound.createOrder:
+    args: {"orderId": "someorderId", "channel": "SHOPIFY", "origin": {"countryCode": "US"}, "destination": {"deliveryAddress": {"name": "Shopper Name", "addressLine1": "1000 Winthrop Ave N", "city": "Seattle", "countryCode": "US", "postalCode": "98103", "stateOrRegion": "WA", "phone": "123-456-7890", "email": "shopper@email.com"}}, "lineItems": [{"lineItemId": "someLineItemId", "product": {"productIdentifier": {"amazonSku": "BOOK-123-HC"}, "perUnitDeclaredValue": {"currencyCode": "USD", "amount": "14.99"}}, "amount": {"unit": "EACHES", "value": "1.0"}, "fulfillmentConfiguration": {"services": {"packaging": {"packingSlip": {"templateName": "templateName", "templateAttributes": {"giftMessage": "Happy Birthday!", "lineItemText": "Item 1 of 2"}}}, "delivery": {"paymentOnDelivery": {"perUnitServicePrice": {"currencyCode": "USD", "amount": "14.99"}}}}}}], "paymentInformation": {"payments": [{"paymentId": "PAY-12345", "paymentMethod": "CREDIT_CARD", "paymentTime": "2019-10-13T13:53:49Z"}]}}
+  fulfillmentOutbound.deliveryOffers:
+    args: {"product": {"productIdentifier": {"merchantSku": "NW-TENT-2P-GRN"}}, "terms": {"origin": {"countryCode": "US"}, "destination": {"deliveryAddress": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "stateOrRegion": "WA", "postalCode": "98109", "countryCode": "US"}}}}
+  fulfillmentOutbound.downloadDeliveryImage:
+    args: {"sellerFulfillmentOrderId": "NW-MCF-20261205-0042", "packageNumber": 1}
+  fulfillmentOutbound.downloadOrderDeliveryPhoto:
+    args: {"orderId": "902-3159896-1390916", "packageId": "1"}
+  fulfillmentOutbound.getFeatureInventory:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "featureName": "BLANK_BOX"}
+  fulfillmentOutbound.getFeatureSKU:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "featureName": "BLANK_BOX", "sellerSku": "NW-TENT-2P-GRN"}
+  fulfillmentOutbound.getFeatures:
+    args: {"marketplaceId": "ATVPDKIKX0DER"}
+  fulfillmentOutbound.getFulfillmentOrder:
+    args: {"sellerFulfillmentOrderId": "NW-MCF-20261205-0042"}
+  fulfillmentOutbound.getFulfillmentPreview:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "address": {"name": "Northwind Outdoor", "addressLine1": "2201 Westlake Ave", "city": "Seattle", "stateOrRegion": "WA", "postalCode": "98109", "countryCode": "US"}, "items": [{"sellerSku": "NW-TENT-2P-GRN", "quantity": 1, "sellerFulfillmentOrderItemId": "NW-MCF-ITEM-1"}]}
+  fulfillmentOutbound.getOffers:
+    args: {"fulfillmentConfiguration": {"serviceLevel": {"serviceTiers": ["STANDARD", "EXPEDITED"]}}, "origin": {"countryCode": "US"}, "destination": {"deliveryAddress": {"countryCode": "US", "postalCode": "98103"}, "ipAddress": "192.168.0.1"}, "items": [{"productIdentifier": {"amazonSku": "FRN-DSK-MCM-WAL-001"}}, {"productIdentifier": {"amazonSku": "FRN-DSK-MCM-CHR-001"}}]}
+  fulfillmentOutbound.getOrder:
+    args: {"orderId": "902-3159896-1390916"}
+  fulfillmentOutbound.getOrderPreview:
+    args: {"channel": "SHOPIFY", "origin": {"countryCode": "US"}, "destination": {"deliveryAddress": {"name": "Shopper Name", "addressLine1": "1000 Winthrop Ave N", "city": "Seattle", "countryCode": "US", "postalCode": "98103", "stateOrRegion": "WA", "phone": "123-456-7890", "email": "shopper@email.com"}}, "excludeEstimatedFees": true, "lineItems": [{"product": {"productIdentifier": {"amazonSku": "NW-TENT-2P-GRN"}}, "amount": {"value": "2.5"}}]}
+  fulfillmentOutbound.getPackageTrackingDetails:
+    args: {"packageNumber": 1}
+  fulfillmentOutbound.listAllFulfillmentOrders:
+    args: {}
+  fulfillmentOutbound.listOrders:
+    args: {}
+  fulfillmentOutbound.listReturnReasonCodes:
+    args: {"sellerSku": "NW-TENT-2P-GRN"}
+  fulfillmentOutbound.submitFulfillmentOrderStatusUpdate:
+    args: {"sellerFulfillmentOrderId": "NW-MCF-20261205-0042", "fulfillmentOrderStatus": "New"}
+  fulfillmentOutbound.updateFulfillmentOrder:
+    args: {"sellerFulfillmentOrderId": "NW-MCF-20261205-0042", "marketplaceId": "ATVPDKIKX0DER", "displayableOrderId": "NW-MCF-20261205-0042", "displayableOrderComment": "Thanks for shopping with Northwind Outdoor"}
+  fulfillmentOutbound.updateOrder:
+    args: {"orderId": "902-3159896-1390916", "fulfillmentConfiguration": {"action": "SHIP"}}
+  fulfillmentOutbound.updateOrderStatus:
+    args: {"orderId": "902-3159896-1390916", "status": "PROCESSING"}
+  fulfillmentOutbound.updatePackage:
+    args: {"orderId": "902-3159896-1390916", "packageId": "1", "status": "DELIVERED", "deliveryTime": "2025-04-21T12:34:56Z", "tracking": {"carrier": {"trackingNumber": "1Z50V7420354708051", "carrierCode": "UPS", "trackingUrl": "https://www.swiship.com/track?id=SampleTrackingNumber1"}, "amazon": {"trackingNumber": "1Z50V7420354708051", "trackingUrl": "https://www.swiship.com/track?id=SampleTrackingNumber1"}}}
+  invoices.createGovernmentInvoice:
+    args: {"contexts": [{"name": "testCarrier", "address": "An address", "contextType": "CarrierDetailsContext", "federalTaxId": "46204217000177", "regionCode": "SP", "regionTaxId": "503348865972", "vehicleLicensePlate": "AAA0A00", "vehicleRegistrationRegionCode": "SP"}], "inboundPlanId": "wf44e473-3f4d-4c6d-a80b-230e644b0c39", "invoiceType": "REMITTANCE", "marketplaceId": "A2Q3Y263D00KWC", "shipmentId": "sh109b72-7b27-4e97-9fd1-3b56915fbc95", "transactionType": "INBOUND_SHIPMENT"}
+  invoices.createInvoicesExport:
+    args: {"dateEnd": "2024-07-30T23:59:59", "dateStart": "2024-07-01T00:00:00", "externalInvoiceId": "1283743", "fileFormat": "XML", "invoiceType": "SYMBOLIC_RETURN", "marketplaceId": "A2Q3Y263D00KWC", "series": "32", "statuses": ["AUTHORIZED"], "transactionIdentifier": {"name": "BUSINESS_TRANSACTION_ID", "id": "94cd4e1a-5cc5-486d-b592-045a95a168e1"}, "transactionType": "CUSTOMER_SALES"}
+  invoices.downloadGovernmentInvoiceDocument:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "transactionType": "INBOUND_SHIPMENT", "shipmentId": "nw-inv-0042", "invoiceType": "REMITTANCE"}
+  invoices.downloadInvoicesDocument:
+    args: {"invoicesDocumentId": "18c598f5-75db-4c1a-bd3e-4c64b36781c5"}
+  invoices.getGovernmentInvoiceDocument:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "transactionType": "INBOUND_SHIPMENT", "shipmentId": "nw-inv-0042", "invoiceType": "REMITTANCE"}
+  invoices.getGovernmentInvoiceStatus:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "transactionType": "INBOUND_SHIPMENT", "shipmentId": "nw-inv-0042", "invoiceType": "REMITTANCE"}
+  invoices.getInvoice:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "invoiceId": "ad5b9dcd-6981-4dc4-a3d7-dd2568298a94"}
+  invoices.getInvoices:
+    args: {"marketplaceId": "ATVPDKIKX0DER"}
+  invoices.getInvoicesAttributes:
+    args: {"marketplaceId": "ATVPDKIKX0DER"}
+  invoices.getInvoicesDocument:
+    args: {"invoicesDocumentId": "18c598f5-75db-4c1a-bd3e-4c64b36781c5"}
+  invoices.getInvoicesExport:
+    args: {"exportId": "4bdd8293-0cd7-4208-bed5-78b2c6ecefef"}
+  invoices.getInvoicesExports:
+    args: {"marketplaceId": "ATVPDKIKX0DER"}
+  listingsItems.deleteListingsItem:
+    args: {"sellerId": "A2EUQ1WTGCTBG2", "sku": "NW-TENT-2P-GRN", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  listingsItems.getListingsItem:
+    args: {"sellerId": "A2EUQ1WTGCTBG2", "sku": "NW-TENT-2P-GRN", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  listingsItems.patchListingsItem:
+    args: {"sellerId": "A2EUQ1WTGCTBG2", "sku": "NW-TENT-2P-GRN", "marketplaceIds": ["ATVPDKIKX0DER"], "productType": "TENT", "patches": [{"op": "add", "path": "/attributes/purchasable_offer"}]}
+  listingsItems.putListingsItem:
+    args: {"sellerId": "A2EUQ1WTGCTBG2", "sku": "NW-TENT-2P-GRN", "marketplaceIds": ["ATVPDKIKX0DER"], "productType": "TENT", "attributes": {"condition_type": [{"value": "new_new", "marketplace_id": "ATVPDKIKX0DER"}], "item_name": [{"value": "Northwind 2-Person Backpacking Tent, Green", "language_tag": "en_US", "marketplace_id": "ATVPDKIKX0DER"}], "purchasable_offer": [{"currency": "USD", "marketplace_id": "ATVPDKIKX0DER", "our_price": [{"schedule": [{"value_with_tax": 189.0}]}]}]}}
+  listingsItems.searchListingsItems:
+    args: {"sellerId": "A2EUQ1WTGCTBG2", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  listingsRestrictions.getListingsRestrictions:
+    args: {"asin": "B07N4M94X4", "sellerId": "A2EUQ1WTGCTBG2", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  merchantFulfillment.cancelShipment:
+    args: {"shipmentId": "be7a0a53-00c3-4f6f-a63a-639f76ee9253"}
+  merchantFulfillment.createShipment:
+    args: {"ShipmentRequestDetails": {"AmazonOrderId": "903-5563053-5647845", "ItemList": [{"OrderItemId": "52986411826454", "Quantity": 1}], "ShipFromAddress": {"Name": "John Doe", "AddressLine1": "300 Turnbull Ave", "Email": "jdoeasdfllkj@yahoo.com", "City": "Detroit", "StateOrProvinceCode": "MI", "PostalCode": "48123", "CountryCode": "US", "Phone": "7132341234"}, "PackageDimensions": {"Length": 10.25, "Width": 10.25, "Height": 10.25, "Unit": "inches"}, "Weight": {"Value": 10.25, "Unit": "oz"}, "ShippingServiceOptions": {"DeliveryExperience": "NoTracking", "CarrierWillPickUp": false, "CarrierWillPickUpOption": "ShipperWillDropOff"}}, "ShippingServiceId": "UPS_PTP_2ND_DAY_AIR", "ShippingServiceOfferId": "WHgxtyn6qjGGaCzOCog1azF5HLHje5Pz3Lc2Fmt5eKoZAReW8oJ1SMumuBS8lA/Hjuglhyiu0+KRLvyJxFV0PB9YFMDhygs3VyTL0WGYkGxiuRkmuEvpqldUn9rrkWVodqnR4vx2VtXvtER/Ju6RqYoddJZGy6RS2KLzzhQ2NclN0NYXMZVqpOe5RsRBddXaGuJr7oza3M52+JzChocAHzcurIhCRynpbxfmNLzZMQEbgnpGLzuaoSMzfxg90/NaXFR/Ou01du/uKd5AbfMW/AxAKP9ht6Oi9lDHq6WkGqvjkVLW0/jj/fBgblIwcs+t"}
+  merchantFulfillment.getAdditionalSellerInputs:
+    args: {"ShippingServiceId": "UPS_PTP_GND", "ShipFromAddress": {"Name": "John Doe", "AddressLine1": "300 Turnbull Ave", "Email": "jdoeasdfllkj@yahoo.com", "City": "Detroit", "StateOrProvinceCode": "MI", "PostalCode": "48123", "CountryCode": "US", "Phone": "7132341234"}, "OrderId": "903-5563053-5647845"}
+  merchantFulfillment.getEligibleShipmentServices:
+    args: {"ShipmentRequestDetails": {"AmazonOrderId": "903-5563053-5647845", "ItemList": [{"OrderItemId": "52986411826454", "Quantity": 1}], "ShipFromAddress": {"Name": "John Doe", "AddressLine1": "300 Turnbull Ave", "Email": "jdoeasdfllkj@yahoo.com", "City": "Detroit", "StateOrProvinceCode": "MI", "PostalCode": "48123", "CountryCode": "US", "Phone": "7132341234"}, "PackageDimensions": {"Length": 10.25, "Width": 10.25, "Height": 10.25, "Unit": "inches"}, "Weight": {"Value": 10.25, "Unit": "oz"}, "ShippingServiceOptions": {"DeliveryExperience": "NoTracking", "CarrierWillPickUp": false, "CarrierWillPickUpOption": "ShipperWillDropOff"}}}
+  merchantFulfillment.getShipment:
+    args: {"shipmentId": "be7a0a53-00c3-4f6f-a63a-639f76ee9253"}
+  messaging.confirmCustomizationDetails:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"], "text": "My Message", "attachments": [{"uploadDestinationId": "4e936e26-7b72-4b84-af27-e6baee1d546d", "fileName": "AmazonMotors.txt"}, {"uploadDestinationId": "4e936e26-7b72-4b84-af27-e6baee1d546d", "fileName": "AmazonMotors.txt"}]}
+  messaging.createAutomationConfiguration:
+    args: {"marketplaceIds": ["ATVPDKIKX0DER"], "automationDisplayName": "Holiday Auto Response", "automationType": "AUTO_RESPONSE", "automationSubType": "AUTO_RESPONSE", "marketplaceAutomations": [{"marketplaceId": "ATVPDKIKX0DER", "automationDetails": {"autoResponseText": "Thank you for reaching out. We typically respond within 24 hours."}, "triggerConditions": {"asinList": ["B07F6271HL", "B07X3XLYS3"], "buyerContactTopics": ["SHIPPING", "WHERES_MY_STUFF"], "buyerContactType": "POST_ORDER"}}]}
+  messaging.createConfirmDeliveryDetails:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"], "text": "My Message"}
+  messaging.createConfirmOrderDetails:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"], "text": "My Message"}
+  messaging.createConfirmServiceDetails:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"], "text": "My Message"}
+  messaging.createDigitalAccessKey:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"], "text": "My Message", "attachments": [{"uploadDestinationId": "4e936e26-7b72-4b84-af27-e6baee1d546d", "fileName": "AmazonMotors.txt"}, {"uploadDestinationId": "4e936e26-7b72-4b84-af27-e6baee1d546d", "fileName": "AmazonMotors.txt"}]}
+  messaging.createLegalDisclosure:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"], "attachments": [{"uploadDestinationId": "4e936e26-7b72-4b84-af27-e6baee1d546d", "fileName": "AmazonMotors.txt"}, {"uploadDestinationId": "4e936e26-7b72-4b84-af27-e6baee1d546d", "fileName": "AmazonMotors.txt"}]}
+  messaging.createUnexpectedProblem:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"], "text": "My Message"}
+  messaging.createWarranty:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"], "attachments": [{"uploadDestinationId": "8634452c-4d4f-4703-8cea-2ecc9dcb3279", "fileName": "warranty.txt"}], "coverageStartDate": "2004-12-13T21:39:45.618-08:00", "coverageEndDate": "2005-12-13T21:39:45.618-08:00"}
+  messaging.getAttributes:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  messaging.getAutomationConfiguration:
+    args: {"automationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  messaging.getMessagingActionsForOrder:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  messaging.listAutomationConfigurations:
+    args: {"marketplaceIds": ["ATVPDKIKX0DER"]}
+  messaging.sendInvoice:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"], "attachments": [{"uploadDestinationId": "5a1f7e5c-2b8d-4c3e-9f0a-6d7b8c9e0f12", "fileName": "invoice-902-3159896-1390916.pdf"}]}
+  messaging.updateAutomationConfiguration:
+    args: {"automationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "marketplaceIds": ["ATVPDKIKX0DER"], "automationDisplayName": "Updated Holiday Auto Response", "automationStatus": "ACTIVE", "marketplaceAutomations": [{"marketplaceId": "ATVPDKIKX0DER", "automationDetails": {"autoResponseText": "Thank you for your message. Our team is currently on holiday break and will respond by January 2nd."}, "triggerConditions": {"asinList": ["B07F6271HL", "B07X3XLYS3"], "buyerContactTopics": ["SHIPPING", "WHERES_MY_STUFF", "RETURN_POLICY"], "buyerContactType": "POST_ORDER"}}]}
+  notifications.createDestination:
+    args: {"resourceSpecification": {"sqs": {"arn": "arn:aws:sqs:us-east-1:444455556666:northwind-spapi-notifications"}}, "name": "Northwind Outdoor"}
+  notifications.createSubscription:
+    args: {"notificationType": "ANY_OFFER_CHANGED", "destinationId": "3acafc7e-121b-1329-8ae8-1571be663aa2", "payloadVersion": "1.0"}
+  notifications.deleteDestination:
+    args: {"destinationId": "3acafc7e-121b-1329-8ae8-1571be663aa2"}
+  notifications.deleteSubscriptionById:
+    args: {"subscriptionId": "7fcacc7e-727b-11e9-8848-1681be663d3e", "notificationType": "ANY_OFFER_CHANGED"}
+  notifications.getDestination:
+    args: {"destinationId": "3acafc7e-121b-1329-8ae8-1571be663aa2"}
+  notifications.getDestinations:
+    args: {}
+  notifications.getSubscription:
+    args: {"notificationType": "ANY_OFFER_CHANGED"}
+  notifications.getSubscriptionById:
+    args: {"subscriptionId": "7fcacc7e-727b-11e9-8848-1681be663d3e", "notificationType": "ANY_OFFER_CHANGED"}
+  notifications.getSubscriptions:
+    args: {"notificationTypes": ["ANY_OFFER_CHANGED"]}
+  notifications.sendTestNotification:
+    args: {"notificationType": "ANY_OFFER_CHANGED", "destinationId": "3acafc7e-121b-1329-8ae8-1571be663aa2"}
+  orders.confirmShipment:
+    args: {"orderId": "902-3159896-1390916", "packageDetail": {"packageReferenceId": "1", "carrierCode": "UPS", "trackingNumber": "1Z999AA10123456784", "shipDate": "2026-12-05T17:00:00Z", "orderItems": [{"orderItemId": "68828574383266", "quantity": 1}]}, "marketplaceId": "ATVPDKIKX0DER"}
+  orders.getOrder:
+    args: {"orderId": "902-3159896-1390916"}
+  orders.getOrderRegulatedInfo:
+    args: {"orderId": "902-3159896-1390916"}
+  orders.searchOrders:
+    args: {}
+  orders.updateShipmentStatus:
+    args: {"orderId": "902-3159896-1390916", "marketplaceId": "ATVPDKIKX0DER", "shipmentStatus": "ReadyForPickup"}
+  orders.updateVerificationStatus:
+    args: {"orderId": "902-3159896-1390916", "regulatedOrderVerificationStatus": {"externalReviewerId": "nw-pharmacist-07"}}
+  productFees.getMyFeesEstimateForASIN:
+    args: {"Asin": "B07N4M94X4", "FeesEstimateRequest": {"MarketplaceId": "ATVPDKIKX0DER", "IsAmazonFulfilled": false, "PriceToEstimateFees": {"ListingPrice": {"CurrencyCode": "USD", "Amount": 10}, "Shipping": {"CurrencyCode": "USD", "Amount": 10}, "Points": {"PointsNumber": 0, "PointsMonetaryValue": {"CurrencyCode": "USD", "Amount": 0}}}, "Identifier": "UmaS1"}}
+  productFees.getMyFeesEstimateForSKU:
+    args: {"SellerSKU": "NW-TENT-2P-GRN", "FeesEstimateRequest": {"MarketplaceId": "ATVPDKIKX0DER", "IsAmazonFulfilled": false, "PriceToEstimateFees": {"ListingPrice": {"CurrencyCode": "USD", "Amount": 10}, "Shipping": {"CurrencyCode": "USD", "Amount": 10}, "Points": {"PointsNumber": 0, "PointsMonetaryValue": {"CurrencyCode": "USD", "Amount": 0}}}, "Identifier": "UmaS1"}}
+  productFees.getMyFeesEstimates:
+    args: {"requests": [{"FeesEstimateRequest": {"MarketplaceId": "ATVPDKIKX0DER", "IsAmazonFulfilled": false, "PriceToEstimateFees": {"ListingPrice": {"CurrencyCode": "USD", "Amount": 10}, "Shipping": {"CurrencyCode": "USD", "Amount": 10}, "Points": {"PointsNumber": 0, "PointsMonetaryValue": {"CurrencyCode": "USD", "Amount": 0}}}, "Identifier": "UmaS1"}, "IdType": "ASIN", "IdValue": "asin123"}, {"FeesEstimateRequest": {"MarketplaceId": "A1AM78C64UM0Y8", "IsAmazonFulfilled": true, "PriceToEstimateFees": {"ListingPrice": {"CurrencyCode": "MXN", "Amount": 10}, "Shipping": {"CurrencyCode": "MXN", "Amount": 10}, "Points": {"PointsNumber": 0, "PointsMonetaryValue": {"CurrencyCode": "MXN", "Amount": 0}}}, "Identifier": "UmaS2"}, "IdType": "SellerSKU", "IdValue": "sku123"}]}
+  productPricing.getCompetitivePricing:
+    args: {"MarketplaceId": "ATVPDKIKX0DER", "ItemType": "Asin"}
+  productPricing.getCompetitiveSummary:
+    args: {"requests": [{"uri": "/products/pricing/2022-05-01/items/competitiveSummary", "method": "GET", "asin": "B07N4M94X4", "marketplaceId": "ATVPDKIKX0DER", "includedData": ["featuredBuyingOptions", "lowestPricedOffers"], "lowestPricedOffersInputs": [{"itemCondition": "New", "offerType": "Consumer"}]}]}
+  productPricing.getFeaturedOfferExpectedPriceBatch:
+    args: {"requests": [{"uri": "/products/pricing/2022-05-01/offer/featuredOfferExpectedPrice", "method": "GET", "marketplaceId": "ATVPDKIKX0DER", "sku": "NW-TENT-2P-GRN"}]}
+  productPricing.getItemOffers:
+    args: {"MarketplaceId": "ATVPDKIKX0DER", "ItemCondition": "New", "Asin": "B07N4M94X4"}
+  productPricing.getItemOffersBatch:
+    args: {"requests": [{"method": "GET", "MarketplaceId": "ATVPDKIKX0DER", "ItemCondition": "New", "uri": "/products/pricing/v0/items/B07N4M94X4/offers"}]}
+  productPricing.getListingOffers:
+    args: {"MarketplaceId": "ATVPDKIKX0DER", "ItemCondition": "New", "SellerSKU": "NW-TENT-2P-GRN"}
+  productPricing.getListingOffersBatch:
+    args: {"requests": [{"method": "GET", "MarketplaceId": "ATVPDKIKX0DER", "ItemCondition": "New", "uri": "/products/pricing/v0/listings/NW-TENT-2P-GRN/offers"}]}
+  productPricing.getPricing:
+    args: {"MarketplaceId": "ATVPDKIKX0DER", "ItemType": "Asin"}
+  productTypeDefinitions.getDefinitionsProductType:
+    args: {"productType": "TENT", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  productTypeDefinitions.getSchema:
+    args: {"productType": "TENT", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  productTypeDefinitions.searchDefinitionsProductTypes:
+    args: {"marketplaceIds": ["ATVPDKIKX0DER"]}
+  promotions.getPromotion:
+    args: {"promotionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}
+  promotions.getSelection:
+    args: {"promotionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "selectionId": "b1b2c3d4-e5f6-7890-abcd-ef1234567890", "revisionId": 1}
+  promotions.searchPromotions:
+    args: {"marketplaceIds": ["ATVPDKIKX0DER"]}
+  replenishment.getSellingPartnerMetrics:
+    args: {"aggregationFrequency": "YEAR", "timeInterval": {"startDate": "2022-01-01T00:00:00Z", "endDate": "2022-12-31T00:00:00Z"}, "metrics": ["TOTAL_SUBSCRIPTIONS_REVENUE", "REVENUE_PENETRATION"], "timePeriodType": "PERFORMANCE", "marketplaceId": "ATVPDKIKX0DER", "programTypes": ["SUBSCRIBE_AND_SAVE"]}
+  replenishment.listOfferMetrics:
+    args: {"filters": {"aggregationFrequency": "YEAR", "timeInterval": {"startDate": "2022-01-01T00:00:00Z", "endDate": "2022-12-31T00:00:00Z"}, "marketplaceId": "ATVPDKIKX0DER", "programTypes": ["SUBSCRIBE_AND_SAVE"], "timePeriodType": "PERFORMANCE", "asins": ["B07CYBR5GZ", "B07CYJJW8H"]}, "pagination": {"limit": 2, "offset": 0}, "sort": {"order": "ASC", "key": "TOTAL_SUBSCRIPTIONS_REVENUE"}}
+  replenishment.listOffers:
+    args: {"filters": {"eligibilities": ["ELIGIBLE"], "marketplaceId": "ATVPDKIKX0DER", "programTypes": ["SUBSCRIBE_AND_SAVE"], "preferences": {"autoEnrollment": ["OPTED_IN", "OPTED_OUT"]}, "promotions": {"sellingPartnerFundedTieredDiscount": {"percentage": [0, 5, 10]}}}, "pagination": {"limit": 25, "offset": 0}, "sort": {"order": "ASC", "key": "ASIN"}}
+  reports.cancelReport:
+    args: {"reportId": "ID"}
+  reports.cancelReportSchedule:
+    args: {"reportScheduleId": "ID"}
+  reports.createReport:
+    args: {"reportType": "GET_MERCHANT_LISTINGS_ALL_DATA", "dataStartTime": "2024-03-10T20:11:24.000Z", "marketplaceIds": ["A1PA6795UKMFR9", "ATVPDKIKX0DER"]}
+  reports.createReportSchedule:
+    args: {"reportType": "FEE_DISCOUNTS_REPORT", "period": "PT5M", "nextReportCreationTime": "2024-03-10T20:11:24.000Z", "marketplaceIds": ["A1PA6795UKMFR9", "ATVPDKIKX0DER"]}
+  reports.downloadReportDocument:
+    args: {"reportDocumentId": "0356cf79-b8b0-4226-b4b9-0ee058ea5760"}
+  reports.getReport:
+    args: {"reportId": "ID323"}
+  reports.getReportDocument:
+    args: {"reportDocumentId": "0356cf79-b8b0-4226-b4b9-0ee058ea5760"}
+  reports.getReportSchedule:
+    args: {"reportScheduleId": "ID323"}
+  reports.getReportSchedules:
+    args: {"reportTypes": ["FEE_DISCOUNTS_REPORT", "GET_FBA_FULFILLMENT_CUSTOMER_TAXES_DATA"]}
+  reports.getReports:
+    args: {}
+  sales.getOrderMetrics:
+    args: {"marketplaceIds": ["ATVPDKIKX0DER"], "interval": "2026-11-01T00:00:00-08:00--2026-12-01T00:00:00-08:00", "granularity": "Total"}
+  sellers.getAccount:
+    args: {}
+  sellers.getMarketplaceParticipations:
+    args: {}
+  services.addAppointmentForServiceJobByServiceJobId:
+    args: {"serviceJobId": "sj-4f2c9e1a7b", "appointmentTime": {"startTime": "2021-01-01T10:00:00.000Z"}}
+  services.assignAppointmentResources:
+    args: {"serviceJobId": "sj-4f2c9e1a7b", "appointmentId": "validAppointmentId-1-9cb9bc29-3d7d-5e49-5709-efb693t25687_87b9d5f2-839d-y13e-sd4d-dae1c3996s3d", "resources": [{"resourceId": "validResourceId-A8B3M999LMHF2"}, {"resourceId": "validResourceId-AMIDIAX1H5V"}]}
+  services.cancelReservation:
+    args: {"reservationId": "validReservationId-9c156c44-8315-4aeb-bb36-e056fa827e36", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  services.cancelServiceJobByServiceJobId:
+    args: {"serviceJobId": "sj-4f2c9e1a7b", "cancellationReasonCode": "V1"}
+  services.completeServiceJobByServiceJobId:
+    args: {"serviceJobId": "sj-4f2c9e1a7b"}
+  services.createReservation:
+    args: {"marketplaceIds": ["ATVPDKIKX0DER"], "resourceId": "validResourceId-9c156c44-8315-4aeb-bb36-e056fa827e36", "reservation": {"availability": {"startTime": "2020-04-01T10:00:00.00-07", "endTime": "2020-04-01T11:00:00.00-07"}, "type": "BREAK"}}
+  services.createServiceDocumentUploadDestination:
+    args: {"contentType": "PNG", "contentLength": 1386437, "contentMD5": "97WrSKv9ffHkDopCdB32mw=="}
+  services.getAppointmentSlots:
+    args: {"asin": "B07N4M94X4", "storeId": "53694163-6dc8-4f80-b6b1-ec47b7b9747e", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  services.getAppointmmentSlotsByJobId:
+    args: {"serviceJobId": "sj-4f2c9e1a7b", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  services.getFixedSlotCapacity:
+    args: {"resourceId": "validResourceId-9e378g66-9537-6ggq-dd48-f167gb969f48", "marketplaceIds": ["ATVPDKIKX0DER"], "capacityTypes": ["SCHEDULED_CAPACITY", "RESERVED_CAPACITY"], "startDateTime": "2021-04-04T00:00:00Z", "endDateTime": "2021-04-04T02:00:00Z", "slotDuration": 30}
+  services.getRangeSlotCapacity:
+    args: {"resourceId": "validResourceId-9d267d55-9426-5bfp-cc47-f167gb969f48", "marketplaceIds": ["ATVPDKIKX0DER"], "capacityTypes": ["SCHEDULED_CAPACITY", "AVAILABLE_CAPACITY"], "startDateTime": "2021-04-04T00:00:00Z", "endDateTime": "2021-04-04T02:00:00Z"}
+  services.getServiceJobByServiceJobId:
+    args: {"serviceJobId": "sj-4f2c9e1a7b"}
+  services.getServiceJobs:
+    args: {"marketplaceIds": ["ATVPDKIKX0DER"]}
+  services.rescheduleAppointmentForServiceJobByServiceJobId:
+    args: {"serviceJobId": "sj-4f2c9e1a7b", "appointmentId": "validJobId-1-9cb9bc29-3d7d-5e49-5709-efb693d34468_00b9d5f2-839d-c13e-b8cd-dae1c3995b2a", "appointmentTime": {"startTime": "2021-01-01T10:00:00.000Z"}, "rescheduleReasonCode": "R1"}
+  services.setAppointmentFulfillmentData:
+    args: {"serviceJobId": "sj-4f2c9e1a7b", "appointmentId": "validAppointmentId-1-9cb9bc29-3d7d-5e49-5709-efb693t25687_87b9d5f2-839d-y13e-sd4d-dae1c3996s3d", "fulfillmentTime": {"startTime": "2020-01-02T13:18:10.668Z", "endTime": "2022-01-03T13:18:10.668Z"}, "appointmentResources": [{"resourceId": "validResourceId-20334421900"}, {"resourceId": "validResourceId-82309484378"}], "fulfillmentDocuments": [{"uploadDestinationId": "validUploadDesitnationID348293-2384982-239847982379", "contentSha256": "z06EuBzgzc7GiDNVqcxMqYEr7n0BCS9EtNN7szHe0RT="}]}
+  services.updateReservation:
+    args: {"reservationId": "456", "marketplaceIds": ["ATVPDKIKX0DER"], "resourceId": "validResourceId-9c156c44-8315-4aeb-bb36-e056fa827e36", "reservation": {"availability": {"startTime": "2020-04-01T10:00:00.00-07", "endTime": "2020-04-01T11:00:00.00-07"}, "type": "BREAK"}}
+  services.updateSchedule:
+    args: {"resourceId": "validResourceId-9c156c44-8315-4aeb-bb36-e056fa827e36", "marketplaceIds": ["ATVPDKIKX0DER"], "schedules": [{"startTime": "2020-01-01T00:00:00.00-07", "endTime": "2020-01-01T23:59:00.00-07", "recurrence": {"endTime": "2020-01-06T23:59:00.00-07", "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"]}}, {"startTime": "2020-01-11T00:00:00.00-07", "endTime": "2020-01-11T23:59:00.00-07", "recurrence": {"endTime": "2020-01-16T23:59:00.00-07", "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY"]}}]}
+  shipmentInvoicing.getInvoiceStatus:
+    args: {"shipmentId": "5a6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c"}
+  shipmentInvoicing.getShipmentDetails:
+    args: {"shipmentId": "5a6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c"}
+  shipmentInvoicing.submitInvoice:
+    args: {"shipmentId": "5a6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c", "InvoiceContent": "SGF2ZSB0byBkZWFsIHdpdGggQmFzZTY0IGZvcm1hdD8=", "ContentMD5Value": "9906bd8f227f6a43f1e27db4b9258ad4"}
+  shipping.cancelShipment:
+    args: {"shipmentId": "89108749065090"}
+  shipping.createClaim:
+    args: {"trackingId": "1Z999AA10123456784", "claimReason": "LOST_IN_TRANSIT", "settlementType": "REFUND"}
+  shipping.directPurchaseShipment:
+    args: {"channelDetails": {"channelType": "AMAZON"}}
+  shipping.generateCollectionForm:
+    args: {"carrierId": "UPS"}
+  shipping.getAccessPoints:
+    args: {"accessPointTypes": ["HELIX"], "countryCode": "US", "postalCode": "98109"}
+  shipping.getAdditionalInputs:
+    args: {"requestToken": "amzn1.rq.3c8e1f2a9b7d", "rateId": "rate-8a1f0c42"}
+  shipping.getCarrierAccountFormInputs:
+    args: {}
+  shipping.getCarrierAccounts:
+    args: {"clientReferenceDetails": [{"clientReferenceType": "IntegratorShipperId", "clientReferenceId": "NW-SHIPPER-01"}]}
+  shipping.getCollectionForm:
+    args: {"collectionFormId": "cf-20261205-01"}
+  shipping.getCollectionFormHistory:
+    args: {"carrierId": "UPS"}
+  shipping.getRates:
+    args: {"channelDetails": {"channelType": "AMAZON"}, "packages": [{"dimensions": {"height": 1, "length": 1, "unit": "INCH", "width": 1}, "insuredValue": {"unit": "inc", "value": 2.5}, "items": [{"quantity": 1}], "packageClientReferenceId": "nw-pkg-0042", "weight": {"unit": "GRAM", "value": 2.5}}], "shipFrom": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "countryCode": "US", "name": "Northwind Outdoor", "postalCode": "98109", "stateOrRegion": "WA"}}
+  shipping.getShipmentDocuments:
+    args: {"shipmentId": "89108749065090", "packageClientReferenceId": "nw-pkg-0042"}
+  shipping.getTracking:
+    args: {"trackingId": "1Z999AA10123456784", "carrierId": "UPS"}
+  shipping.getUnmanifestedShipments:
+    args: {"clientReferenceDetails": [{"clientReferenceType": "IntegratorShipperId", "clientReferenceId": "NW-SHIPPER-01"}]}
+  shipping.linkCarrierAccount:
+    args: {"carrierId": "UPS", "carrierAccountAttributes": [{"attributeName": "accountNumber", "propertyGroup": "AccountDetails", "value": "W4E7R2"}], "carrierAccountType": "SHIPPER_ACCOUNT"}
+  shipping.oneClickShipment:
+    args: {"channelDetails": {"channelType": "AMAZON"}, "packages": [{"dimensions": {"height": 1, "length": 1, "unit": "INCH", "width": 1}, "insuredValue": {"unit": "inc", "value": 2.5}, "items": [{"quantity": 1}], "packageClientReferenceId": "nw-pkg-0042", "weight": {"unit": "GRAM", "value": 2.5}}], "shipFrom": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "countryCode": "US", "name": "Northwind Outdoor", "postalCode": "98109", "stateOrRegion": "WA"}, "labelSpecifications": {"format": "PDF", "needFileJoining": true, "requestedDocumentTypes": ["PACKSLIP"], "size": {"length": 1, "unit": "INCH", "width": 1}}, "serviceSelection": {"serviceId": ["std-us-swa-mfn"]}}
+  shipping.purchaseShipment:
+    args: {"rateId": "rate-8a1f0c42", "requestedDocumentSpecification": {"format": "PDF", "needFileJoining": true, "requestedDocumentTypes": ["PACKSLIP"], "size": {"length": 1, "unit": "INCH", "width": 1}}, "requestToken": "amzn1.rq.3c8e1f2a9b7d"}
+  shipping.submitNdrFeedback:
+    args: {"trackingId": "1Z999AA10123456784", "ndrAction": "RESCHEDULE"}
+  shipping.unlinkCarrierAccount:
+    args: {"carrierId": "UPS", "clientReferenceDetails": [{"clientReferenceType": "IntegratorShipperId", "clientReferenceId": "NW-SHIPPER-01"}]}
+  shippingV1.cancelShipment:
+    args: {"shipmentId": "89108749065090"}
+  shippingV1.createShipment:
+    args: {"clientReferenceId": "TEST_CASE_200", "containers": [{"containerReferenceId": "NW-CTR-0042", "dimensions": {"height": 1, "length": 1, "unit": "IN", "width": 1}, "items": [{"quantity": 1, "title": "Northwind 2-Person Tent", "unitPrice": {"unit": "inc", "value": 2.5}, "unitWeight": {"unit": "g", "value": 2.5}}], "value": {"unit": "inc", "value": 2.5}, "weight": {"unit": "g", "value": 2.5}}], "shipFrom": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "countryCode": "US", "name": "Northwind Outdoor", "postalCode": "98109", "stateOrRegion": "WA"}, "shipTo": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "countryCode": "US", "name": "Northwind Outdoor", "postalCode": "98109", "stateOrRegion": "WA"}}
+  shippingV1.getAccount:
+    args: {}
+  shippingV1.getRates:
+    args: {"containerSpecifications": [{"dimensions": {"height": 1, "length": 1, "unit": "IN", "width": 1}, "weight": {"unit": "g", "value": 2.5}}], "serviceTypes": ["Amazon Shipping Ground"], "shipFrom": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "countryCode": "US", "name": "Northwind Outdoor", "postalCode": "98109", "stateOrRegion": "WA"}, "shipTo": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "countryCode": "US", "name": "Northwind Outdoor", "postalCode": "98109", "stateOrRegion": "WA"}}
+  shippingV1.getShipment:
+    args: {"shipmentId": "89108749065090"}
+  shippingV1.getTrackingInformation:
+    args: {"trackingId": "1Z999AA10123456784"}
+  shippingV1.purchaseLabels:
+    args: {"shipmentId": "89108749065090", "labelSpecification": {"labelFormat": "PNG", "labelStockSize": "4x6"}, "rateId": "rate-8a1f0c42"}
+  shippingV1.purchaseShipment:
+    args: {"clientReferenceId": "TEST_CASE_2000", "containers": [{"containerReferenceId": "NW-CTR-0042", "dimensions": {"height": 1, "length": 1, "unit": "IN", "width": 1}, "items": [{"quantity": 1, "title": "Northwind 2-Person Tent", "unitPrice": {"unit": "inc", "value": 2.5}, "unitWeight": {"unit": "g", "value": 2.5}}], "value": {"unit": "inc", "value": 2.5}, "weight": {"unit": "g", "value": 2.5}}], "labelSpecification": {"labelFormat": "PNG", "labelStockSize": "4x6"}, "serviceType": "Amazon Shipping Ground", "shipFrom": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "countryCode": "US", "name": "Northwind Outdoor", "postalCode": "98109", "stateOrRegion": "WA"}, "shipTo": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "countryCode": "US", "name": "Northwind Outdoor", "postalCode": "98109", "stateOrRegion": "WA"}}
+  shippingV1.retrieveShippingLabel:
+    args: {"shipmentId": "89108749065090", "trackingId": "1Z999AA10123456784", "labelSpecification": {"labelFormat": "PNG", "labelStockSize": "4x6"}}
+  solicitations.createProductReviewAndSellerFeedbackSolicitation:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  solicitations.getSolicitationActionsForOrder:
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  supplySources.archiveSupplySource:
+    args: {"supplySourceId": "f9a2b6d4-0c1e-4d3a-9b7c-2e5f8a1d6c33"}
+  supplySources.createSupplySource:
+    args: {"address": {"name": "Northwind Outdoor", "addressLine1": "2201 Westlake Ave", "countryCode": "US", "stateOrRegion": "WA"}, "supplySourceCode": "NW-SEA-1", "alias": "Seattle store"}
+  supplySources.getSupplySource:
+    args: {"supplySourceId": "f9a2b6d4-0c1e-4d3a-9b7c-2e5f8a1d6c33"}
+  supplySources.getSupplySources:
+    args: {}
+  supplySources.updateSupplySource:
+    args: {"supplySourceId": "f9a2b6d4-0c1e-4d3a-9b7c-2e5f8a1d6c33", "alias": "Seattle store"}
+  supplySources.updateSupplySourceStatus:
+    args: {"supplySourceId": "f9a2b6d4-0c1e-4d3a-9b7c-2e5f8a1d6c33", "status": "Active"}
+  support.downloadAttachment:
+    args: {"caseId": "1234567890", "attachmentName": "carton-damage.jpg"}
+  support.getCase:
+    args: {"caseId": "1234567890"}
+  support.listCases:
+    args: {"sortOrder": "ASC", "maxResults": 2, "nextToken": "SampleToken"}
+  support.listContacts:
+    args: {"caseId": "1234567890"}
+  tracking.getShipmentTracking:
+    args: {}
+  transfers.getPaymentMethods:
+    args: {"marketplaceId": "ATVPDKIKX0DER"}
+  transfers.initiatePayout:
+    args: {"marketplaceId": "A1PA6795UKMFR9", "accountType": "Standard Orders"}
+  transfers.listExpectedPayouts:
+    args: {}
+  transfers.listPayouts:
+    args: {}
+  uploads.createUploadDestinationForResource:
+    args: {"marketplaceIds": ["ATVPDKIKX0DER"], "contentMD5": "1B2M2Y8AsgTpgAmY7PhCfg==", "resource": "aplus/2020-11-01/contentDocuments"}
+  vehicles.getVehicles:
+    args: {"marketplaceId": "ATVPDKIKX0DER", "vehicleType": "MOTORBIKE"}
+  vendorDfInventory.submitInventoryUpdate:
+    args: {"warehouseId": "NWWH1", "inventory": {"sellingParty": {"partyId": "VENDORID"}, "isFullUpdate": false, "items": [{"buyerProductIdentifier": "ABCD4562", "vendorProductIdentifier": "7Q89K11", "availableQuantity": {"amount": 10, "unitOfMeasure": "Each"}, "isObsolete": false}, {"buyerProductIdentifier": "ABCD4563", "vendorProductIdentifier": "7Q89K12", "availableQuantity": {"amount": 15, "unitOfMeasure": "Each"}, "isObsolete": false}, {"buyerProductIdentifier": "ABCD4564", "vendorProductIdentifier": "7Q89K13", "availableQuantity": {"amount": 20, "unitOfMeasure": "Each"}, "isObsolete": false}]}}
+  vendorDfOrders.getOrder:
+    args: {"purchaseOrderNumber": "2JK3S9VC"}
+  vendorDfOrders.getOrders:
+    args: {"createdAfter": "2026-11-01T00:00:00Z", "createdBefore": "2026-12-01T00:00:00Z"}
+  vendorDfOrders.submitAcknowledgement:
+    args: {"orderAcknowledgements": [{"purchaseOrderNumber": "2JK3S9VC", "vendorOrderNumber": "NW-VO-0042", "acknowledgementDate": "2026-12-05T17:00:00Z", "acknowledgementStatus": {"code": "00", "description": "Shipping 100 percent of ordered product"}, "sellingParty": {"partyId": "NWVEN"}, "shipFromParty": {"partyId": "NWVEN"}, "itemAcknowledgements": [{"itemSequenceNumber": "00001", "acknowledgedQuantity": {"unitOfMeasure": "Each"}}]}]}
+  vendorDfPayments.submitInvoice:
+    args: {"invoices": [{"invoiceNumber": "0092590411", "invoiceDate": "2020-03-13T11:16:24Z", "remitToParty": {"partyId": "YourVendorCode", "address": {"name": "vendor name", "addressLine1": "vendor address 1", "addressLine2": "vendor address 2", "addressLine3": "vendor address 3", "city": "DECity", "county": "Schwabing", "district": "München", "stateOrRegion": "Bayern", "postalCode": "DEPostCode", "countryCode": "DE"}, "taxRegistrationDetails": [{"taxRegistrationType": "VAT", "taxRegistrationNumber": "DE123456789"}]}, "shipFromParty": {"partyId": "ABCD"}, "billToParty": {"partyId": "5450534005838", "address": {"name": "Amazon EU SARL", "addressLine1": "Marcel-Breuer-Str. 12", "city": "München", "county": "Schwabing", "district": "München", "stateOrRegion": "Bayern", "postalCode": "80807", "countryCode": "DE"}, "taxRegistrationDetails": [{"taxRegistrationType": "VAT", "taxRegistrationNumber": "DE814584193", "taxRegistrationAddress": {"name": "Amazon EU SARL", "addressLine1": "Marcel-Breuer-Str. 12", "city": "München", "stateOrRegion": "Bayern", "postalCode": "80807", "countryCode": "DE"}, "taxRegistrationMessage": "txmessage"}]}, "shipToCountryCode": "DE", "paymentTermsCode": "Basic", "invoiceTotal": {"currencyCode": "EUR", "amount": "1428.00"}, "taxTotals": [{"taxType": "CGST", "taxRate": "0.19", "taxAmount": {"currencyCode": "EUR", "amount": "228.00"}, "taxableAmount": {"currencyCode": "EUR", "amount": "1200.00"}}], "items": [{"itemSequenceNumber": "1", "buyerProductIdentifier": "B00IVLAABC", "invoicedQuantity": {"amount": 1, "unitOfMeasure": "Each"}, "netCost": {"currencyCode": "EUR", "amount": "1200.00"}, "purchaseOrderNumber": "D3rC3KTxG", "vendorOrderNumber": "0092590411", "hsnCode": "76.06.92.99.00", "taxDetails": [{"taxType": "CGST", "taxRate": "0.19", "taxAmount": {"currencyCode": "EUR", "amount": "228.00"}, "taxableAmount": {"currencyCode": "EUR", "amount": "1200.00"}}]}]}]}
+  vendorDfSandbox.generateOrderScenarios:
+    args: {"orders": [{"sellingParty": {"partyId": "NWVEN"}, "shipFromParty": {"partyId": "NWVEN"}}]}
+  vendorDfSandbox.getOrderScenarios:
+    args: {"transactionId": "20190904190535-eef8cad8-418e-4ed3-ac72-789e2ee6214a"}
+  vendorDfShipping.createContainerLabel:
+    args: {"sellingParty": {"partyId": "NWVEN"}, "shipFromParty": {"partyId": "NWVEN"}, "carrierId": "SWA", "vendorContainerId": "NW-PALLET-0042", "packages": [{"packageTrackingNumber": "1Z999AA10123456784"}]}
+  vendorDfShipping.createShippingLabels:
+    args: {"purchaseOrderNumber": "2JK3S9VC", "sellingParty": {"partyId": "NWVEN"}, "shipFromParty": {"partyId": "NWVEN"}}
+  vendorDfShipping.getCustomerInvoice:
+    args: {"purchaseOrderNumber": "2JK3S9VC"}
+  vendorDfShipping.getCustomerInvoices:
+    args: {"createdAfter": "2026-11-01T00:00:00Z", "createdBefore": "2026-12-01T00:00:00Z"}
+  vendorDfShipping.getPackingSlip:
+    args: {"purchaseOrderNumber": "2JK3S9VC"}
+  vendorDfShipping.getPackingSlips:
+    args: {"createdAfter": "2026-11-01T00:00:00Z", "createdBefore": "2026-12-01T00:00:00Z"}
+  vendorDfShipping.getShippingLabel:
+    args: {"purchaseOrderNumber": "2JK3S9VC"}
+  vendorDfShipping.getShippingLabels:
+    args: {"createdAfter": "2026-11-01T00:00:00Z", "createdBefore": "2026-12-01T00:00:00Z"}
+  vendorDfShipping.submitShipmentConfirmations:
+    args: {"shipmentConfirmations": [{"purchaseOrderNumber": "2JK3S9VC", "shipmentDetails": {"shippedDate": "2026-12-05T17:00:00Z", "shipmentStatus": "SHIPPED", "vendorOrderNumber": "NW-VO-0042"}, "sellingParty": {"partyId": "NWVEN"}, "shipFromParty": {"partyId": "NWVEN"}, "items": [{"itemSequenceNumber": 1, "shippedQuantity": {"amount": 1, "unitOfMeasure": "Each"}}]}]}
+  vendorDfShipping.submitShipmentStatusUpdates:
+    args: {"shipmentStatusUpdates": [{"purchaseOrderNumber": "2JK3S9VC", "sellingParty": {"partyId": "NWVEN"}, "shipFromParty": {"partyId": "NWVEN"}, "statusUpdateDetails": {"trackingNumber": "1Z999AA10123456784", "statusCode": "D1", "reasonCode": "NS", "statusDateTime": "2026-12-05T17:00:00Z", "statusLocationAddress": {"city": "Seattle", "stateOrRegion": "WA", "postalCode": "98109", "countryCode": "US", "addressLine1": "2201 Westlake Ave", "name": "Northwind Outdoor"}}}]}
+  vendorDfShipping.submitShippingLabelRequest:
+    args: {"shippingLabelRequests": [{"purchaseOrderNumber": "2JK3S9VC", "sellingParty": {"partyId": "NWVEN"}, "shipFromParty": {"partyId": "NWVEN"}}]}
+  vendorDfTransactions.getTransactionStatus:
+    args: {"transactionId": "20190904190535-eef8cad8-418e-4ed3-ac72-789e2ee6214a"}
+  vendorInvoices.submitInvoices:
+    args: {"invoices": [{"id": "TestInvoice202", "date": "2020-06-08T12:00:00.000Z", "billToParty": {"partyId": "TES1"}, "invoiceType": "Invoice", "remitToParty": {"partyId": "ABCDE"}, "invoiceTotal": {"amount": "112.05", "currencyCode": "USD"}}]}
+  vendorOrders.getPurchaseOrder:
+    args: {"purchaseOrderNumber": "2JK3S9VC"}
+  vendorOrders.getPurchaseOrders:
+    args: {}
+  vendorOrders.getPurchaseOrdersStatus:
+    args: {}
+  vendorOrders.submitAcknowledgement:
+    args: {"acknowledgements": [{"purchaseOrderNumber": "TestOrder202", "sellingParty": {"partyId": "API01"}, "acknowledgementDate": "2021-03-12T17:35:26.308Z", "items": [{"vendorProductIdentifier": "028877454078", "orderedQuantity": {"amount": 10}, "netCost": {"amount": "10.2"}, "itemAcknowledgements": [{"acknowledgementCode": "Accepted", "acknowledgedQuantity": {"amount": 10}}]}]}]}
+  vendorShipments.getShipmentDetails:
+    args: {}
+  vendorShipments.getShipmentLabels:
+    args: {}
+  vendorShipments.submitShipmentConfirmations:
+    args: {"shipmentConfirmations": [{"shipmentIdentifier": "TestShipmentConfirmation202", "shipmentConfirmationDate": "2021-03-11T12:38:23.388Z", "sellingParty": {"partyId": "ABCD1"}, "shipFromParty": {"partyId": "EFGH1"}, "shipToParty": {"partyId": "JKL1"}, "shipmentConfirmationType": "Original", "shippedItems": [{"itemSequenceNumber": "001", "shippedQuantity": {"amount": 100, "unitOfMeasure": "Eaches"}, "itemDetails": {"purchaseOrderNumber": "TestOrder202"}}, {"itemSequenceNumber": "002", "shippedQuantity": {"amount": 100, "unitOfMeasure": "Cases", "totalWeight": {"amount": "332.8", "unitOfMeasure": "POUNDS"}}, "itemDetails": {"purchaseOrderNumber": "TestOrder202"}}]}]}
+  vendorShipments.submitShipments:
+    args: {"shipments": [{"vendorShipmentIdentifier": "NW-ASN-0042", "transactionType": "New", "transactionDate": "2026-12-05T17:00:00Z", "sellingParty": {"partyId": "NWVEN"}, "shipFromParty": {"partyId": "NWVEN"}, "shipToParty": {"partyId": "NWVEN"}}]}
+  vendorTransactionStatus.getTransaction:
+    args: {"transactionId": "20190904190535-eef8cad8-418e-4ed3-ac72-789e2ee6214a"}

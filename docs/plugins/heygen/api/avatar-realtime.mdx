@@ -1,0 +1,210 @@
+---
+title: "HeyGen API: Avatar Realtime"
+sidebarTitle: "Avatar Realtime"
+description: "HeyGen API reference for Avatar Realtime: 4 `heygen.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyGen API reference](/plugins/heygen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## appendText
+
+`avatarRealtime.appendText`
+
+Append streamed text to an active text_stream avatar realtime session
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.avatarRealtime.appendText({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `string` | Yes | — |
+| `delta` | `string` | Yes | — |
+| `final` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ok?: boolean,
+  buffered_bytes: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelSession
+
+`avatarRealtime.cancelSession`
+
+Cancel an active avatar realtime streaming session
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.avatarRealtime.cancelSession({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  stream_id: string,
+  cancelled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSession
+
+`avatarRealtime.createSession`
+
+Create a low-latency HLS streaming session with an interactive avatar
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.avatarRealtime.createSession({});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  type: tts,
+  avatar_id: string,
+  text: string,
+  voice_id: string
+} | {
+  type: audio,
+  avatar_id: string,
+  audio: {
+    type: url,
+    url: string
+  } | {
+    type: asset_id,
+    asset_id: string
+  } | {
+    type: base64,
+    media_type: string,
+    data: string
+  }
+} | {
+  type: text_stream,
+  avatar_id: string,
+  voice_id: string,
+  text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  stream_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSession
+
+`avatarRealtime.getSession`
+
+Retrieve the status and playback URL of an avatar realtime session
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.avatarRealtime.getSession({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  stream_id: string,
+  status: pending | streaming | completed | error,
+  hls_url?: string | null,
+  error_message?: string | null,
+  end_reason?: final_marker | idle_timeout | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

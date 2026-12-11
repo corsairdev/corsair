@@ -1,0 +1,167 @@
+---
+title: "Elastic Email API: Verifications"
+sidebarTitle: "Verifications"
+description: "Elastic Email API reference for Verifications: 4 `elasticemail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elastic Email API reference](/plugins/elasticemail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`verifications.delete`
+
+Delete a result with given email if exists. Required Access Level: VerifyEmails.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticemail.api.verifications.delete({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address to verification |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`verifications.get`
+
+Returns a result of verified email. Required Access Level: ViewVerifyEmails.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.verifications.get({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address to view verification result of |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Account` | `string \| null` | No | Local part of an email |
+| `Domain` | `string \| null` | No | Name of selected domain. |
+| `Email` | `string \| null` | No | Full email address that was verified |
+| `SuggestedSpelling` | `string \| null` | No | Suggested spelling if a possible mistake was found |
+| `Disposable` | `boolean \| null` | No | Does the email have a temporary domain |
+| `Role` | `boolean \| null` | No | Is an email a role email (e.g. info@, noreply@ etc.) |
+| `Reason` | `string \| null` | No | All detected issues |
+| `DateAdded` | `string \| null` | No | Added date |
+| `Result` | `string \| null` | No | — |
+| `PredictedScore` | `number \| null` | No | Predicted score |
+| `PredictedStatus` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`verifications.list`
+
+Returns a results of all verified single emails. Required Access Level: ViewVerifyEmails.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.verifications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of returned items. |
+| `offset` | `number` | No | How many items should be returned ahead. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Account?: string | null,
+  Domain?: string | null,
+  Email?: string | null,
+  SuggestedSpelling?: string | null,
+  Disposable?: boolean | null,
+  Role?: boolean | null,
+  Reason?: string | null,
+  DateAdded?: string | null,
+  Result?: string | null,
+  PredictedScore?: number | null,
+  PredictedStatus?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## verify
+
+`verifications.verify`
+
+Verify single email address and returns result of verification. Required Access Level: VerifyEmails.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.verifications.verify({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address to verify |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Account` | `string \| null` | No | Local part of an email |
+| `Domain` | `string \| null` | No | Name of selected domain. |
+| `Email` | `string \| null` | No | Full email address that was verified |
+| `SuggestedSpelling` | `string \| null` | No | Suggested spelling if a possible mistake was found |
+| `Disposable` | `boolean \| null` | No | Does the email have a temporary domain |
+| `Role` | `boolean \| null` | No | Is an email a role email (e.g. info@, noreply@ etc.) |
+| `Reason` | `string \| null` | No | All detected issues |
+| `DateAdded` | `string \| null` | No | Added date |
+| `Result` | `string \| null` | No | — |
+| `PredictedScore` | `number \| null` | No | Predicted score |
+| `PredictedStatus` | `string \| null` | No | — |
+
+
+
+---
+

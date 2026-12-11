@@ -1,0 +1,294 @@
+---
+title: "Supermemory API: Resources"
+sidebarTitle: "Resources"
+description: "Supermemory API reference for Resources: 1 `supermemory.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Supermemory API reference](/plugins/supermemory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`resources.list`
+
+List resources. Browse documents, source chunks, or learned memories through one predictable paginated contract. Choose the collection in the path; the other collection arrays remain empty for a stable response shape. When listing documents, set include.content to include the last published extracted text.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.resources.list({ namespace: 'user_ada', type: 'memories', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace containing the resources to list. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope resources. |
+| `type` | `documents \| chunks \| memories` | Yes | Resource collection to list: source documents, extracted chunks, or learned memories |
+| `cursor` | `string` | No | Opaque cursor from a previous response's `pagination.nextCursor`. When present, `page` is ignored and results continue after the last item of the previous page. Filters, sort, order and limit must match the request that produced the cursor. |
+| `page` | `number` | No | One-based page number |
+| `limit` | `number` | No | Maximum resources to return per page |
+| `sort` | `createdAt \| updatedAt \| position` | No | Field used to order results. Position is available only when listing chunks. |
+| `order` | `asc \| desc` | No | Ascending or descending sort direction |
+| `filter` | `object` | No | A type-safe metadata filter predicate or nested and/or expression. The API validates up to 5 levels of nesting. |
+| `include` | `object` | No | Optional extras |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field: string,
+  operator: eq | neq,
+  value: string,
+  caseSensitive?: boolean
+} | {
+  field: string,
+  operator: eq | neq,
+  value: number | boolean
+} | {
+  field: string,
+  operator: gt | gte | lt | lte,
+  value: number
+} | {
+  field: string,
+  operator: contains | notContains,
+  value: string,
+  caseSensitive?: boolean
+} | {
+  field: string,
+  operator: arrayContains | arrayNotContains,
+  value: string
+} | {
+  operator: and,
+  operands: (
+    {
+      field: string,
+      operator: eq | neq,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: eq | neq,
+      value: number | boolean
+    } | {
+      field: string,
+      operator: gt | gte | lt | lte,
+      value: number
+    } | {
+      field: string,
+      operator: contains | notContains,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: arrayContains | arrayNotContains,
+      value: string
+    } | {
+      operator: and,
+      operands: (recursive)[]
+    } | {
+      operator: or,
+      operands: (
+        {
+          field: string,
+          operator: eq | neq,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: eq | neq,
+          value: number | boolean
+        } | {
+          field: string,
+          operator: gt | gte | lt | lte,
+          value: number
+        } | {
+          field: string,
+          operator: contains | notContains,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: arrayContains | arrayNotContains,
+          value: string
+        } | {
+          operator: and,
+          operands: (recursive)[]
+        } | {
+          operator: or,
+          operands: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+} | {
+  operator: or,
+  operands: (
+    {
+      field: string,
+      operator: eq | neq,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: eq | neq,
+      value: number | boolean
+    } | {
+      field: string,
+      operator: gt | gte | lt | lte,
+      value: number
+    } | {
+      field: string,
+      operator: contains | notContains,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: arrayContains | arrayNotContains,
+      value: string
+    } | {
+      operator: and,
+      operands: (
+        {
+          field: string,
+          operator: eq | neq,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: eq | neq,
+          value: number | boolean
+        } | {
+          field: string,
+          operator: gt | gte | lt | lte,
+          value: number
+        } | {
+          field: string,
+          operator: contains | notContains,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: arrayContains | arrayNotContains,
+          value: string
+        } | {
+          operator: and,
+          operands: (recursive)[]
+        } | {
+          operator: or,
+          operands: (recursive)[]
+        }
+      )[]
+    } | {
+      operator: or,
+      operands: (recursive)[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="include full type">
+
+```text
+{
+  content?: boolean,
+  memoryCount?: boolean,
+  forgotten?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | Documents on this page; empty when a different resource type is requested |
+| `chunks` | `object[] \| null` | No | Chunks on this page; empty when a different resource type is requested |
+| `memories` | `object[] \| null` | No | Memories on this page; empty when a different resource type is requested |
+| `pagination` | `object \| null` | No | Page metadata for the selected resource collection |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null | null,
+  type?: string | null,
+  content?: string | null | null,
+  summary?: string | null | null,
+  metadata?: Record<string, any> | null,
+  url?: string | null | null,
+  system?: {
+    status?: string | null,
+    dreamingStatus?: string | null,
+    memoryCount?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="chunks full type">
+
+```text
+{
+  id?: string | null,
+  position?: number | null,
+  content?: string | null,
+  type?: string | null,
+  metadata?: Record<string, any> | null,
+  system?: {
+    createdAt?: string | null
+  } | null,
+  documentId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="memories full type">
+
+```text
+{
+  id?: string | null,
+  memory?: string | null,
+  metadata?: Record<string, any> | null,
+  isStatic?: boolean | null,
+  isInference?: boolean | null,
+  isLatest?: boolean | null,
+  isForgotten?: boolean | null,
+  version?: number | null,
+  system?: {
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  currentPage?: number | null,
+  limit?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null,
+  hasMore?: boolean | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

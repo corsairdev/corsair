@@ -1,0 +1,366 @@
+---
+title: "Mailgun API: Domain Keys"
+sidebarTitle: "Domain Keys"
+description: "Mailgun API reference for Domain Keys: 8 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dkimAuthority.update
+
+`domainKeys.dkimAuthority.update`
+
+Update DKIM authority.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.domainKeys.dkimAuthority.update({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The domain name |
+| `self` | `boolean` | No | Change the DKIM authority for a domain. If set to true, the domain will be the DKIM authority for itself even if the root domain is registered on the same mailgun account If set to false, the domain will have the same DKIM authority as the root domain registered on the same mailgun account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `sending_dns_records` | `object[] \| null` | No | — |
+| `changed` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sending_dns_records full type">
+
+```text
+(
+  {
+    is_active?: boolean | null,
+    cached?: string[] | null,
+    name?: string | null,
+    priority?: string | null,
+    record_type?: string | null,
+    valid?: string | null,
+    value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dkimSelector.update
+
+`domainKeys.dkimSelector.update`
+
+Update a DKIM selector.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.domainKeys.dkimSelector.update({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The domain name |
+| `dkim_selector` | `string` | No | Update the DKIM selector for a domain. If omitted no change is committed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## keys.activate
+
+`domainKeys.keys.activate`
+
+Activate a domain key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.domainKeys.keys.activate({ authority_name: 'mg.northwind.test', selector: 's1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authority_name` | `string` | Yes | The domain authority name you want to activate. Must be a valid domain |
+| `selector` | `string` | Yes | The selector you want to activate for the domain key. Must be a valid dot atom |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `authority` | `string \| null` | No | — |
+| `selector` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+
+
+
+---
+
+## keys.create
+
+`domainKeys.keys.create`
+
+Create a domain key (POST /v1/dkim/keys).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.domainKeys.keys.create({ signing_domain: 'example.com', selector: 's1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_domain` | `string` | Yes | Signing domain to be used for the new domain key |
+| `selector` | `string` | Yes | Selector to be used for the new domain key |
+| `bits` | `number` | No | Key size, can be 1024 or 2048 |
+| `pem` | `string` | No | Private key PEM file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_domain` | `string \| null` | No | — |
+| `selector` | `string \| null` | No | — |
+| `dns_record` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dns_record full type">
+
+```text
+{
+  is_active?: boolean | null,
+  cached?: string[] | null,
+  name?: string | null,
+  priority?: string | null,
+  record_type?: string | null,
+  valid?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## keys.deactivate
+
+`domainKeys.keys.deactivate`
+
+Deactivate a domain key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.domainKeys.keys.deactivate({ authority_name: 'mg.northwind.test', selector: 's1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authority_name` | `string` | Yes | The domain authority name you want to deactivate. Must be a valid domain |
+| `selector` | `string` | Yes | The selector you want to deactivate for the domain key. Must be a valid dot atom |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `authority` | `string \| null` | No | — |
+| `selector` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+
+
+
+---
+
+## keys.delete
+
+`domainKeys.keys.delete`
+
+Delete a domain key (DELETE /v1/dkim/keys).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.domainKeys.keys.delete({ signing_domain: 'example.com', selector: 's1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_domain` | `string` | Yes | Signing Domain |
+| `selector` | `string` | Yes | Selector |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## list
+
+`domainKeys.list`
+
+List keys for all domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.domainKeys.list({ page: 'next', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string` | No | Encoded paging information, provided via 'next', 'previous' links |
+| `limit` | `number` | No | Limits the number of items returned in a request |
+| `signing_domain` | `string` | No | Filter by signing domain |
+| `selector` | `string` | No | Filter by selector |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    signing_domain?: string | null,
+    selector?: string | null,
+    dns_record?: {
+      is_active?: boolean | null,
+      cached?: string[] | null,
+      name?: string | null,
+      priority?: string | null,
+      record_type?: string | null,
+      valid?: string | null,
+      value?: string | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  previous?: string | null,
+  first?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByDomain
+
+`domainKeys.listByDomain`
+
+List domain keys (GET /v4/domains/&#123;authority_name&#125;/keys).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.domainKeys.listByDomain({ authority_name: 'mg.northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authority_name` | `string` | Yes | The domain authority name you want to list the domain keys for. Must be a valid domain |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    signing_domain?: string | null,
+    selector?: string | null,
+    dns_record?: {
+      is_active?: boolean | null,
+      cached?: string[] | null,
+      name?: string | null,
+      priority?: string | null,
+      record_type?: string | null,
+      valid?: string | null,
+      value?: string | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

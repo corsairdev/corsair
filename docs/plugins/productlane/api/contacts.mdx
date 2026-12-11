@@ -1,0 +1,831 @@
+---
+title: "Productlane API: Contacts"
+sidebarTitle: "Contacts"
+description: "Productlane API reference for Contacts: 13 `productlane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Productlane API reference](/plugins/productlane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAContactToACompany
+
+`contacts.addAContactToACompany`
+
+Add a company to the contact's memberships. Idempotent, and becomes the primary when the contact has none. Requires the contacts:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.contacts.addAContactToACompany({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `company_id` | `string` | No | — |
+| `company_name` | `string` | No | — |
+| `company_external_id` | `string` | No | — |
+
+Provide at most one of company_id, company_name, or company_external_id; an ambiguous company_name fails.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+| `companies` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: string,
+  email: string | null,
+  name: string | null,
+  image_url: string | null,
+  company_id: string | null,
+  is_subscribed: boolean,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+  id: string,
+  name: string,
+  logo_url: string | null,
+  domains: string[],
+  size: number | null,
+  revenue: number | null,
+  status_id: string | null,
+  status_name: string | null,
+  tier_id: string | null,
+  tier_name: string | null,
+  owner: {
+    id: string,
+    name: string | null,
+    avatar_url: string | null
+  } | null,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## blockASender
+
+`contacts.blockASender`
+
+Block an email address (`type: "EMAIL"`) or an entire domain (`type: "DOMAIN"`). Blocked senders cannot create new threads or post on existing ones. Requires the contacts:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.contacts.blockASender({ type: 'EMAIL', value: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `EMAIL \| DOMAIN` | Yes | — |
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `value` | `string` | Yes | — |
+| `type` | `EMAIL \| DOMAIN` | Yes | — |
+| `created_at` | `string` | Yes | — |
+
+
+
+---
+
+## createContact
+
+`contacts.createContact`
+
+Create a contact. Requires the contacts:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.contacts.createContact({ email: 'agent@acme.invalid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `is_subscribed` | `boolean` | No | — |
+| `external_ids` | `string[]` | No | — |
+| `company_id` | `string` | No | — |
+| `company_name` | `string` | No | — |
+| `company_external_id` | `string` | No | — |
+
+company_id, company_name, and company_external_id are mutually exclusive.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `string \| null` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `image_url` | `string \| null` | Yes | — |
+| `company_id` | `string \| null` | Yes | — |
+| `is_subscribed` | `boolean` | Yes | — |
+| `external_ids` | `string[]` | Yes | — |
+| `integration_ids` | `object` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="integration_ids full type">
+
+```text
+{
+  intercom?: string,
+  front?: string,
+  zendesk?: string,
+  hubspot?: string,
+  plain?: string,
+  productboard?: string,
+  slack_channel?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteContact
+
+`contacts.deleteContact`
+
+Soft-delete a contact. Requires the contacts:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.contacts.deleteContact({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## getContact
+
+`contacts.getContact`
+
+Fetch a contact by id. Requires the contacts:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.contacts.getContact({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `string \| null` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `image_url` | `string \| null` | Yes | — |
+| `company_id` | `string \| null` | Yes | — |
+| `is_subscribed` | `boolean` | Yes | — |
+| `external_ids` | `string[]` | Yes | — |
+| `integration_ids` | `object` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="integration_ids full type">
+
+```text
+{
+  intercom?: string,
+  front?: string,
+  zendesk?: string,
+  hubspot?: string,
+  plain?: string,
+  productboard?: string,
+  slack_channel?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBlockedSenders
+
+`contacts.listBlockedSenders`
+
+List blocked email addresses and domains in the workspace. Requires the contacts:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.contacts.listBlockedSenders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `type` | `EMAIL \| DOMAIN` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  value: string,
+  type: EMAIL | DOMAIN,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactCompanies
+
+`contacts.listContactCompanies`
+
+List every company this contact belongs to, primary first. Requires the contacts:read and companies:read scopes.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.contacts.listContactCompanies({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  logo_url: string | null,
+  domains: string[],
+  size: number | null,
+  revenue: number | null,
+  status_id: string | null,
+  status_name: string | null,
+  tier_id: string | null,
+  tier_name: string | null,
+  owner: {
+    id: string,
+    name: string | null,
+    avatar_url: string | null
+  } | null,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactIssues
+
+`contacts.listContactIssues`
+
+List issues this contact is linked to via customer needs on their threads. Cursor-paginated. Requires the contacts:read and issues:read scopes.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.contacts.listContactIssues({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  identifier: string,
+  title: string,
+  description: string | null,
+  priority: string,
+  status: string,
+  linear_team_id: string,
+  url: string,
+  project_id: string | null,
+  sort_order: number,
+  total_score: number,
+  is_visible: boolean | null,
+  portal_instance_ids: string[],
+  created_at: string,
+  updated_at: string,
+  linear_ticket_id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactProjects
+
+`contacts.listContactProjects`
+
+List projects this contact is linked to via customer needs on their threads. Cursor-paginated. Requires the contacts:read and projects:read scopes.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.contacts.listContactProjects({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description: string | null,
+  color: string | null,
+  icon: string | null,
+  state: string | null,
+  progress: number | null,
+  sort_order: number,
+  total_score: number,
+  is_visible: boolean | null,
+  portal_instance_ids: string[],
+  created_at: string,
+  updated_at: string,
+  linear_project_id: string | null,
+  linear_team_ids: string[],
+  linear_team_names: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContacts
+
+`contacts.listContacts`
+
+List contacts in the workspace. Cursor-paginated. Requires the contacts:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.contacts.listContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `email` | `string` | No | — |
+| `name_contains` | `string` | No | — |
+| `company_id` | `string` | No | — |
+| `external_id` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  email: string | null,
+  name: string | null,
+  image_url: string | null,
+  company_id: string | null,
+  is_subscribed: boolean,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAContactFromACompany
+
+`contacts.removeAContactFromACompany`
+
+Remove one of the contact's company memberships. When it was the primary, another membership takes over. Requires the contacts:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.contacts.removeAContactFromACompany({ id: 'sample-id', company_id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+| `companies` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: string,
+  email: string | null,
+  name: string | null,
+  image_url: string | null,
+  company_id: string | null,
+  is_subscribed: boolean,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+  id: string,
+  name: string,
+  logo_url: string | null,
+  domains: string[],
+  size: number | null,
+  revenue: number | null,
+  status_id: string | null,
+  status_name: string | null,
+  tier_id: string | null,
+  tier_name: string | null,
+  owner: {
+    id: string,
+    name: string | null,
+    avatar_url: string | null
+  } | null,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unblockASender
+
+`contacts.unblockASender`
+
+Remove a blocked sender entry. Requires the contacts:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.contacts.unblockASender({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## updateContact
+
+`contacts.updateContact`
+
+Update a contact. Requires the contacts:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.contacts.updateContact({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `external_ids` | `string[]` | No | — |
+| `name` | `string` | No | — |
+| `email` | `string` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `is_subscribed` | `boolean` | No | — |
+| `company_id` | `string` | No | — |
+| `company_name` | `string` | No | — |
+| `company_external_id` | `string` | No | — |
+
+company_id, company_name, and company_external_id are mutually exclusive.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `string \| null` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `image_url` | `string \| null` | Yes | — |
+| `company_id` | `string \| null` | Yes | — |
+| `is_subscribed` | `boolean` | Yes | — |
+| `external_ids` | `string[]` | Yes | — |
+| `integration_ids` | `object` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="integration_ids full type">
+
+```text
+{
+  intercom?: string,
+  front?: string,
+  zendesk?: string,
+  hubspot?: string,
+  plain?: string,
+  productboard?: string,
+  slack_channel?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

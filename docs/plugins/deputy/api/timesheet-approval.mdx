@@ -1,0 +1,3207 @@
+---
+title: "Deputy API: Timesheet Approval"
+sidebarTitle: "Timesheet Approval"
+description: "Deputy API reference for Timesheet Approval: 42 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`timesheetApproval.addComment`
+
+Create a Timesheet comment. Adds a comment for the timesheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.timesheetApproval.addComment({ parent: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `number` | Yes | — |
+| `content` | `string` | No | — |
+| `creator` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | — |
+| `creator` | `number \| null` | No | — |
+
+
+
+---
+
+## approve
+
+`timesheetApproval.approve`
+
+Approve Timesheet (Pay and Time). Approve a Timesheet. Can specify overrides for pay returns. It approves the timesheet's time and pay, which sends it to payroll.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.approve({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `setPayReturns` | `object` | No | — |
+| `setProperties` | `object` | No | — |
+| `setAnswers` | `object` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setPayReturns full type">
+
+```text
+{
+  payReturnOverrides?: {
+    payRuleId?: number,
+    value?: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setAnswers full type">
+
+```text
+{
+  answers?: {
+    name?: string,
+    employeeAnswer?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approveMany
+
+`timesheetApproval.approveMany`
+
+Batch Approve for Timesheet (time and pay). Approve time and pay for one or more timesheets matching the criteria. It approves the timesheets' pay, which sends them to payroll.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.approveMany({
+	query: {
+		dateFrom: '2026-12-08',
+		dateTo: '2026-12-14',
+		operationalUnitIds: [3],
+		approvalStatus: 'ANY',
+		employeeIds: [7],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  dateFrom?: string,
+  dateTo?: string,
+  operationalUnitIds?: number[],
+  includeAllLocations?: boolean,
+  approvalStatus?: ANY | PENDING | TIME_APPROVED | PAY_APPROVED,
+  employeeIds?: number[],
+  includeAllEmployees?: boolean,
+  timesheetIds?: number[],
+  includeAllTimesheets?: boolean,
+  issueStatus?: ISSUES_INCLUDED | ISSUES_ONLY | ISSUES_EXCLUDED,
+  rosterIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approveRoster
+
+`timesheetApproval.approveRoster`
+
+Approve Roster (Pay and Time). Approve a Roster (async). Can specify overrides for pay returns. It approves the timesheet's time and pay, which sends it to payroll.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.approveRoster({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `setPayReturns` | `object` | No | — |
+| `setProperties` | `object` | No | — |
+| `setAnswers` | `object` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setPayReturns full type">
+
+```text
+{
+  payReturnOverrides?: {
+    payRuleId?: number,
+    value?: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setAnswers full type">
+
+```text
+{
+  answers?: {
+    name?: string,
+    employeeAnswer?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approveRosterSync
+
+`timesheetApproval.approveRosterSync`
+
+Approve Roster Sync (Pay and Time). Approve a Roster (sync). Can specify overrides for pay returns. It approves the timesheet's time and pay, which sends it to payroll.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.approveRosterSync({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `setPayReturns` | `object` | No | — |
+| `setProperties` | `object` | No | — |
+| `setAnswers` | `object` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setPayReturns full type">
+
+```text
+{
+  payReturnOverrides?: {
+    payRuleId?: number,
+    value?: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setAnswers full type">
+
+```text
+{
+  answers?: {
+    name?: string,
+    employeeAnswer?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `processedTimesheet` | `object \| null` | No | — |
+| `otherAffectedTimesheets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="processedTimesheet full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  operationalUnitId?: number | null,
+  breaks?: {
+    duration?: number | null,
+    startTimeOffset?: number | null,
+    breakType?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  discarded?: boolean | null,
+  timeApproved?: boolean | null,
+  payRuleApproved?: boolean | null,
+  rosterId?: number | null,
+  issueFlags?: string[] | null,
+  progress?: string | null,
+  payReturns?: {
+    payRuleId?: number | null,
+    hours?: number | null,
+    cost?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="otherAffectedTimesheets full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  operationalUnitId?: number | null,
+  breaks?: {
+    duration?: number | null,
+    startTimeOffset?: number | null,
+    breakType?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  discarded?: boolean | null,
+  timeApproved?: boolean | null,
+  payRuleApproved?: boolean | null,
+  rosterId?: number | null,
+  issueFlags?: string[] | null,
+  progress?: string | null,
+  payReturns?: {
+    payRuleId?: number | null,
+    hours?: number | null,
+    cost?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approveSync
+
+`timesheetApproval.approveSync`
+
+Approve Timesheet Sync (Pay and Time). Approve a Timesheet. Can specify overrides for pay returns. Sync version of approveTimesheet. It approves the timesheet's time and pay, which sends it to payroll.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.approveSync({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `setPayReturns` | `object` | No | — |
+| `setProperties` | `object` | No | — |
+| `setAnswers` | `object` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setPayReturns full type">
+
+```text
+{
+  payReturnOverrides?: {
+    payRuleId?: number,
+    value?: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setAnswers full type">
+
+```text
+{
+  answers?: {
+    name?: string,
+    employeeAnswer?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `processedTimesheet` | `object \| null` | No | — |
+| `otherAffectedTimesheets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="processedTimesheet full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  operationalUnitId?: number | null,
+  breaks?: {
+    duration?: number | null,
+    startTimeOffset?: number | null,
+    breakType?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  discarded?: boolean | null,
+  timeApproved?: boolean | null,
+  payRuleApproved?: boolean | null,
+  rosterId?: number | null,
+  issueFlags?: string[] | null,
+  progress?: string | null,
+  payReturns?: {
+    payRuleId?: number | null,
+    hours?: number | null,
+    cost?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="otherAffectedTimesheets full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  operationalUnitId?: number | null,
+  breaks?: {
+    duration?: number | null,
+    startTimeOffset?: number | null,
+    breakType?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  discarded?: boolean | null,
+  timeApproved?: boolean | null,
+  payRuleApproved?: boolean | null,
+  rosterId?: number | null,
+  issueFlags?: string[] | null,
+  progress?: string | null,
+  payReturns?: {
+    payRuleId?: number | null,
+    hours?: number | null,
+    cost?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approveTime
+
+`timesheetApproval.approveTime`
+
+Approve Time for Timesheet. Time-approve a Timesheet (async). Approved time moves on to pay approval and the payroll export.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.approveTime({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `setProperties` | `object` | No | — |
+| `setAnswers` | `object` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setAnswers full type">
+
+```text
+{
+  answers?: {
+    name?: string,
+    employeeAnswer?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approveTimeMany
+
+`timesheetApproval.approveTimeMany`
+
+Batch Approve Time for Timesheet. Time-approve one or more Timesheet (async). Query works as sql AND condition for all the query options. It approves the timesheets' time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.approveTimeMany({
+	query: {
+		dateFrom: '2026-12-08',
+		dateTo: '2026-12-14',
+		operationalUnitIds: [3],
+		approvalStatus: 'ANY',
+		employeeIds: [7],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  dateFrom?: string,
+  dateTo?: string,
+  operationalUnitIds?: number[],
+  includeAllLocations?: boolean,
+  approvalStatus?: ANY | PENDING | TIME_APPROVED | PAY_APPROVED,
+  employeeIds?: number[],
+  includeAllEmployees?: boolean,
+  timesheetIds?: number[],
+  includeAllTimesheets?: boolean,
+  issueStatus?: ISSUES_INCLUDED | ISSUES_ONLY | ISSUES_EXCLUDED,
+  rosterIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approveTimeRoster
+
+`timesheetApproval.approveTimeRoster`
+
+Approve Time for Roster. Time-approve a Roster (async). Approved time moves on to pay approval and the payroll export.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.approveTimeRoster({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `setProperties` | `object` | No | — |
+| `setAnswers` | `object` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setAnswers full type">
+
+```text
+{
+  answers?: {
+    name?: string,
+    employeeAnswer?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approveTimeRosterSync
+
+`timesheetApproval.approveTimeRosterSync`
+
+Approve Time for Roster Sync. Time-approve a Roster (sync). Approved time moves on to pay approval and the payroll export.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.approveTimeRosterSync({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `setProperties` | `object` | No | — |
+| `setAnswers` | `object` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setAnswers full type">
+
+```text
+{
+  answers?: {
+    name?: string,
+    employeeAnswer?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `processedTimesheet` | `object \| null` | No | — |
+| `otherAffectedTimesheets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="processedTimesheet full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  operationalUnitId?: number | null,
+  breaks?: {
+    duration?: number | null,
+    startTimeOffset?: number | null,
+    breakType?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  discarded?: boolean | null,
+  timeApproved?: boolean | null,
+  payRuleApproved?: boolean | null,
+  rosterId?: number | null,
+  issueFlags?: string[] | null,
+  progress?: string | null,
+  payReturns?: {
+    payRuleId?: number | null,
+    hours?: number | null,
+    cost?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="otherAffectedTimesheets full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  operationalUnitId?: number | null,
+  breaks?: {
+    duration?: number | null,
+    startTimeOffset?: number | null,
+    breakType?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  discarded?: boolean | null,
+  timeApproved?: boolean | null,
+  payRuleApproved?: boolean | null,
+  rosterId?: number | null,
+  issueFlags?: string[] | null,
+  progress?: string | null,
+  payReturns?: {
+    payRuleId?: number | null,
+    hours?: number | null,
+    cost?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approveTimeSync
+
+`timesheetApproval.approveTimeSync`
+
+Approve Time for Timesheet Sync. Time-approve a Timesheet (sync). Approved time moves on to pay approval and the payroll export.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.approveTimeSync({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `setProperties` | `object` | No | — |
+| `setAnswers` | `object` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setAnswers full type">
+
+```text
+{
+  answers?: {
+    name?: string,
+    employeeAnswer?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `processedTimesheet` | `object \| null` | No | — |
+| `otherAffectedTimesheets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="processedTimesheet full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  operationalUnitId?: number | null,
+  breaks?: {
+    duration?: number | null,
+    startTimeOffset?: number | null,
+    breakType?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  discarded?: boolean | null,
+  timeApproved?: boolean | null,
+  payRuleApproved?: boolean | null,
+  rosterId?: number | null,
+  issueFlags?: string[] | null,
+  progress?: string | null,
+  payReturns?: {
+    payRuleId?: number | null,
+    hours?: number | null,
+    cost?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="otherAffectedTimesheets full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  operationalUnitId?: number | null,
+  breaks?: {
+    duration?: number | null,
+    startTimeOffset?: number | null,
+    breakType?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  discarded?: boolean | null,
+  timeApproved?: boolean | null,
+  payRuleApproved?: boolean | null,
+  rosterId?: number | null,
+  issueFlags?: string[] | null,
+  progress?: string | null,
+  payReturns?: {
+    payRuleId?: number | null,
+    hours?: number | null,
+    cost?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelDisputeAttestation
+
+`timesheetApproval.cancelDisputeAttestation`
+
+Cancel dispute particular timesheet. Cancel dispute attestation timesheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.timesheetApproval.cancelDisputeAttestation({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## confirmAttestation
+
+`timesheetApproval.confirmAttestation`
+
+confirm particular timesheet. Confirm attestation timesheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.timesheetApproval.confirmAttestation({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`timesheetApproval.create`
+
+Add Timesheet. Create a Timesheet. It can approve the timesheet's time and pay (timeApproved, payRuleApproved), which sends it to payroll.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.create({
+	rosterId: 1042,
+	setProperties: {
+		startTime: '2026-12-08T09:00:00Z',
+		endTime: '2026-12-08T17:00:00Z',
+		operationalUnitId: 3,
+		employeeId: 7,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setProperties` | `object` | No | — |
+| `setAnswers` | `object` | No | — |
+| `rosterId` | `number` | No | — |
+| `discarded` | `boolean` | No | — |
+| `payRuleApproved` | `boolean` | No | — |
+| `timeApproved` | `boolean` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+| `inProgress` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setAnswers full type">
+
+```text
+{
+  answers?: {
+    name?: string,
+    employeeAnswer?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discard
+
+`timesheetApproval.discard`
+
+Discard Timesheet. Discard a Timesheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.discard({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discardMany
+
+`timesheetApproval.discardMany`
+
+Batch Discard Timesheets. Discard timesheets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.discardMany({
+	query: {
+		dateFrom: '2026-12-08',
+		dateTo: '2026-12-14',
+		operationalUnitIds: [3],
+		approvalStatus: 'ANY',
+		employeeIds: [7],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  dateFrom?: string,
+  dateTo?: string,
+  operationalUnitIds?: number[],
+  includeAllLocations?: boolean,
+  approvalStatus?: ANY | PENDING | TIME_APPROVED | PAY_APPROVED,
+  employeeIds?: number[],
+  includeAllEmployees?: boolean,
+  timesheetIds?: number[],
+  includeAllTimesheets?: boolean,
+  issueStatus?: ISSUES_INCLUDED | ISSUES_ONLY | ISSUES_EXCLUDED,
+  rosterIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discardRoster
+
+`timesheetApproval.discardRoster`
+
+Discard Roster. Discard a Roster.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.discardRoster({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disputeAttestation
+
+`timesheetApproval.disputeAttestation`
+
+Dispute particular timesheet. Dispute attestation timesheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.timesheetApproval.disputeAttestation({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `reason` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## endShift
+
+`timesheetApproval.endShift`
+
+End shift for a timesheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.timesheetApproval.endShift({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forecastMany
+
+`timesheetApproval.forecastMany`
+
+Batch Approve Time for Timesheet. Bulk action trigger forecast.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheetApproval.forecastMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  dateFrom?: string,
+  dateTo?: string,
+  operationalUnitIds?: number[],
+  includeAllLocations?: boolean,
+  approvalStatus?: ANY | PENDING | TIME_APPROVED | PAY_APPROVED,
+  employeeIds?: number[],
+  includeAllEmployees?: boolean,
+  timesheetIds?: number[],
+  includeAllTimesheets?: boolean,
+  issueStatus?: ISSUES_INCLUDED | ISSUES_ONLY | ISSUES_EXCLUDED,
+  rosterIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getApplicableRangeSummary
+
+`timesheetApproval.getApplicableRangeSummary`
+
+Get summarise applicable range either a payCycleId or an employeeId and dateRange.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheetApproval.getApplicableRangeSummary({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timesheets` | `object[] \| null` | No | — |
+| `applicableRange` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timesheets full type">
+
+```text
+{
+  id?: number | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  timeApproved?: boolean | null,
+  payRuleApproved?: boolean | null,
+  discarded?: boolean | null,
+  employeeId?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="applicableRange full type">
+
+```text
+{
+  boundary?: string | null,
+  payCycleId?: number | null,
+  dateFrom?: string | null,
+  dateTo?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfig
+
+`timesheetApproval.getConfig`
+
+Get User Access such as Permission / Role specifically for timesheet. Get user's permissions and config related to timesheet.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheetApproval.getConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeExportableLeaveRuleIds` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  configurations?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  permissions?: {
+    procedures?: {
+      name?: string | null,
+      allow?: boolean | null
+    }[] | null
+  } | null,
+  userAllSubordinateEmployeeIds?: number[] | null,
+  userManagedLocationIds?: number[] | null,
+  userManagedAreaIds?: number[] | null,
+  exportableLeaveRuleIds?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPayReturnRates
+
+`timesheetApproval.getPayReturnRates`
+
+Get Pay Return Rates. Get the pay return rates for a specific timesheet.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheetApproval.getPayReturnRates({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `setProperties` | `object` | No | — |
+| `setPayReturns` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setPayReturns full type">
+
+```text
+{
+  payReturnOverrides?: {
+    payRuleId?: number,
+    value?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rateByPayRuleId?: Record<string, number> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaySuggestion
+
+`timesheetApproval.getPaySuggestion`
+
+Get Pay Suggestion. Get the pay suggestion for a specific timesheet.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheetApproval.getPaySuggestion({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `setProperties` | `object` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payReturns?: {
+    payRuleId?: number | null,
+    hours?: number | null,
+    cost?: number | null
+  }[] | null,
+  cost?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRoster
+
+`timesheetApproval.getRoster`
+
+Get Roster. Fetch a roster by ID with detailed information including child rosters and area details.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheetApproval.getRoster({ rosterId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rosterId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `roster` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roster full type">
+
+```text
+{
+  id?: number | null,
+  date?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  mealbreakDuration?: string | null,
+  mealbreakSlots?: string | null,
+  note?: string | null,
+  children?: {
+    id?: number | null,
+    date?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    area?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null,
+      location?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      timezone?: string | null
+    } | null
+  }[] | null,
+  area?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null,
+    location?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    timezone?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmployeesByStatus
+
+`timesheetApproval.listEmployeesByStatus`
+
+Get Employees for Status Grouping. Get paginated list of employee IDs grouped by timesheet status for the groupByStatus feature. Employees with pending timesheets are grouped first, followed by employees with no pending timesheets.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheetApproval.listEmployeesByStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateFrom` | `string` | No | start of date range, inclusive, `Y-m-d` |
+| `dateTo` | `string` | No | end of date range, inclusive, `Y-m-d` |
+| `cursor` | `string` | No | pagination cursor for getting next page of results |
+| `limit` | `number` | No | maximum number of employee IDs to return (default 50) |
+| `areaIds` | `number[]` | No | filter by operational unit area IDs |
+| `employeeNameQuery` | `string` | No | search employees by first name, last name, or display name |
+| `leaveLocationIds` | `number[]` | No | filter by employee location IDs (employee.company) |
+| `reviewState` | `string` | No | filter by timesheet review state |
+| `subordinateEmployeeIds` | `number[]` | No | restrict results to specific subordinate employee IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employeeIds?: number[] | null,
+  nextCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuestions
+
+`timesheetApproval.listQuestions`
+
+Get Timesheet Questions. List all timesheet questions which are visible for this timesheet. Optionally override the timesheet properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheetApproval.listQuestions({ timesheetId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timesheetId` | `number` | Yes | — |
+| `setProperties` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  questions?: {
+    question?: {
+      name?: string | null,
+      label?: string | null,
+      helptext?: string | null,
+      sortOrder?: number | null,
+      defaultAnswer?: string | null,
+      answerType?: number | null,
+      requireNotEmpty?: boolean | null,
+      valueList?: string[] | null
+    } | null,
+    employeeAnswer?: string | null
+  }[] | null,
+  files?: Record<string, {
+    id?: number | null,
+    linkId?: string | null,
+    name?: string | null,
+    type?: string | null,
+    preview500500Link?: string | null,
+    downloadLink?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markPaid
+
+`timesheetApproval.markPaid`
+
+Mark as paid. Mark a single timesheet as paid. Deputy then reports it as paid; markUnpaid reverses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.markPaid({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markPaidMany
+
+`timesheetApproval.markPaidMany`
+
+Batch mark as paid. Mark multiple timesheets as paid. It marks the pay cycles' timesheets paid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.markPaidMany({
+	ids: [5401],
+	startDate: '2026-12-08',
+	endDate: '2026-12-14',
+	payCycleIds: [88],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `payCycleIds` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markUnpaid
+
+`timesheetApproval.markUnpaid`
+
+Mark as unpaid. Mark a single timesheet as unpaid. Deputy then reports it as unpaid, so it can be exported to payroll again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.markUnpaid({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markUnpaidMany
+
+`timesheetApproval.markUnpaidMany`
+
+Batch mark as unpaid. Mark multiple timesheets as unpaid. It marks the pay cycles' timesheets unpaid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.markUnpaidMany({
+	ids: [5401],
+	startDate: '2026-12-08',
+	endDate: '2026-12-14',
+	payCycleIds: [88],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `payCycleIds` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reapprove
+
+`timesheetApproval.reapprove`
+
+Reapprove Timesheet. Reapprove a Timesheet. It approves the timesheet's time and pay again, which sends it to payroll.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.reapprove({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `setPayReturns` | `object` | No | — |
+| `setProperties` | `object` | No | — |
+| `setAnswers` | `object` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setPayReturns full type">
+
+```text
+{
+  payReturnOverrides?: {
+    payRuleId?: number,
+    value?: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setAnswers full type">
+
+```text
+{
+  answers?: {
+    name?: string,
+    employeeAnswer?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reinstate
+
+`timesheetApproval.reinstate`
+
+Reinstate Timesheet. Reinstate a discarded Timesheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.timesheetApproval.reinstate({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolveDisputedAttestation
+
+`timesheetApproval.resolveDisputedAttestation`
+
+Resolve disputed attestation timesheet for managers.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.timesheetApproval.resolveDisputedAttestation({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `reason` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestRounding
+
+`timesheetApproval.suggestRounding`
+
+Suggest Timesheet Rounding. Suggests a timesheet rounding based on the timesheet's start, end times and mealbreak.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheetApproval.suggestRounding({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `operationalUnitId` | `number` | No | — |
+| `startTime` | `string` | No | — |
+| `endTime` | `string` | No | — |
+| `mealbreak` | `string` | No | — |
+| `childTimesheets` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="childTimesheets full type">
+
+```text
+{
+  operationalUnitId?: number,
+  startTime?: string,
+  endTime?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `mealbreak` | `string \| null` | No | — |
+| `operationalUnitId` | `number \| null` | No | — |
+| `childTimesheets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="childTimesheets full type">
+
+```text
+{
+  operationalUnitId?: number | null,
+  startTime?: string | null,
+  endTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unapprovePay
+
+`timesheetApproval.unapprovePay`
+
+Unapprove Pay for Timesheet. Unapprove Pay for a timesheet, leaving it in Time Approved state. The timesheet leaves the payroll export until its pay is approved again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.unapprovePay({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unapprovePayMany
+
+`timesheetApproval.unapprovePayMany`
+
+Batch Unapprove Pay for Timesheets. Unapprove pay for timesheets, leaving them in Time Approved state. It withdraws the pay approval of the timesheets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.unapprovePayMany({
+	query: {
+		dateFrom: '2026-12-08',
+		dateTo: '2026-12-14',
+		operationalUnitIds: [3],
+		approvalStatus: 'ANY',
+		employeeIds: [7],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  dateFrom?: string,
+  dateTo?: string,
+  operationalUnitIds?: number[],
+  includeAllLocations?: boolean,
+  approvalStatus?: ANY | PENDING | TIME_APPROVED | PAY_APPROVED,
+  employeeIds?: number[],
+  includeAllEmployees?: boolean,
+  timesheetIds?: number[],
+  includeAllTimesheets?: boolean,
+  issueStatus?: ISSUES_INCLUDED | ISSUES_ONLY | ISSUES_EXCLUDED,
+  rosterIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unapproveTime
+
+`timesheetApproval.unapproveTime`
+
+Un-Approve Timesheet. Un-approve a Timesheet. The timesheet leaves pay approval and the payroll export until its time is approved again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.unapproveTime({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unapproveTimeMany
+
+`timesheetApproval.unapproveTimeMany`
+
+Batch Unapprove for Timesheets. Unapprove pay and time for timesheets. It withdraws the time approval of the timesheets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheetApproval.unapproveTimeMany({
+	query: {
+		dateFrom: '2026-12-08',
+		dateTo: '2026-12-14',
+		operationalUnitIds: [3],
+		approvalStatus: 'ANY',
+		employeeIds: [7],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  dateFrom?: string,
+  dateTo?: string,
+  operationalUnitIds?: number[],
+  includeAllLocations?: boolean,
+  approvalStatus?: ANY | PENDING | TIME_APPROVED | PAY_APPROVED,
+  employeeIds?: number[],
+  includeAllEmployees?: boolean,
+  timesheetIds?: number[],
+  includeAllTimesheets?: boolean,
+  issueStatus?: ISSUES_INCLUDED | ISSUES_ONLY | ISSUES_EXCLUDED,
+  rosterIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `locks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locks full type">
+
+```text
+{
+  kind?: string | null,
+  ids?: Record<string, boolean> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timesheetApproval.update`
+
+Update Timesheet. Update a Timesheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.timesheetApproval.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `setProperties` | `object` | No | — |
+| `setAnswers` | `object` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setAnswers full type">
+
+```text
+{
+  answers?: {
+    name?: string,
+    employeeAnswer?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  operationalUnitId?: number | null,
+  breaks?: {
+    duration?: number | null,
+    startTimeOffset?: number | null,
+    breakType?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  discarded?: boolean | null,
+  timeApproved?: boolean | null,
+  payRuleApproved?: boolean | null,
+  rosterId?: number | null,
+  issueFlags?: string[] | null,
+  progress?: string | null,
+  payReturns?: {
+    payRuleId?: number | null,
+    hours?: number | null,
+    cost?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateCreate
+
+`timesheetApproval.validateCreate`
+
+Validate Create Timesheet. Validate a timesheet creation request. Runs pre-execution validation and returns structured validation errors without persisting any changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheetApproval.validateCreate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setProperties` | `object` | No | — |
+| `setAnswers` | `object` | No | — |
+| `rosterId` | `number` | No | — |
+| `discarded` | `boolean` | No | — |
+| `payRuleApproved` | `boolean` | No | — |
+| `timeApproved` | `boolean` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+| `inProgress` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setAnswers full type">
+
+```text
+{
+  answers?: {
+    name?: string,
+    employeeAnswer?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateUpdate
+
+`timesheetApproval.validateUpdate`
+
+Validate Update Timesheet. Validate a timesheet update request. Runs pre-execution validation and returns structured validation errors without persisting any changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheetApproval.validateUpdate({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `setProperties` | `object` | No | — |
+| `setAnswers` | `object` | No | — |
+| `setChildTimesheets` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setProperties full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string,
+  operationalUnitId?: number,
+  setBreaks?: {
+    breaks?: {
+      duration?: number,
+      startTimeOffset?: number,
+      breakType?: NO_TYPE | MEAL_BREAK | REST_BREAK
+    }[],
+    totalDurationMealBreak?: number
+  },
+  employeeId?: number,
+  leaveRuleId?: number,
+  employeeComment?: string
+}
+```
+</Accordion>
+
+<Accordion title="setAnswers full type">
+
+```text
+{
+  answers?: {
+    name?: string,
+    employeeAnswer?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="setChildTimesheets full type">
+
+```text
+{
+  childTimesheets?: {
+    operationalUnitId?: number,
+    startTime?: string,
+    endTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

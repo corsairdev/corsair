@@ -1,0 +1,761 @@
+---
+title: "Sentry API: Events"
+sidebarTitle: "Events"
+description: "Sentry API reference for Events: 8 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`events.get`
+
+Get an event by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.events.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+| `eventId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventID` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateReceived` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `groupID` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `context` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`events.getAttachment`
+
+Retrieve an Event Attachment. Retrieve metadata for a single attachment on an event, or download its contents by passing the `download` query parameter. Requires the `event-attachments` organization feature. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.events.getAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `event_id` | `string` | Yes | The ID of the event. It is a 32-character hexadecimal string as reported by the client. |
+| `attachment_id` | `string` | Yes | The numeric ID of the attachment, as returned from the attachments list endpoint. |
+| `download` | `string` | No | If this parameter is present, the response will be a binary file download instead of JSON metadata. The value does not matter — any value (including empty) triggers the download. Depending on where the attachment is stored, the response may be a redirect to the storage service, so clients must follow redirects. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  id?: string | null,
+  event_id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  mimetype?: string | null | null,
+  dateCreated?: string | null,
+  size?: number | null,
+  headers?: {
+  } | null,
+  sha1?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSourceMapDebug
+
+`events.getSourceMapDebug`
+
+Get Debug Information Related to Source Maps for a Given Event. Return a list of source map errors for a given event. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.events.getSourceMapDebug({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `event_id` | `string` | Yes | The ID of the event. It is a 32-character hexadecimal string as reported by the client. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dist` | `string \| null \| null` | No | Distribution of the event |
+| `release` | `string \| null \| null` | No | Release of the event |
+| `exceptions` | `object[] \| null` | No | Source map debug results for each exception in the event |
+| `has_debug_ids` | `boolean \| null` | No | Whether the event has debug IDs |
+| `min_debug_id_sdk_version` | `string \| null \| null` | No | Minimum SDK version that supports debug IDs. Null when there's none |
+| `sdk_version` | `string \| null \| null` | No | Version of the SDK that sent the event |
+| `project_has_some_artifact_bundle` | `boolean \| null` | No | Whether the project has any artifact bundles |
+| `release_has_some_artifact` | `boolean \| null` | No | Whether the event's release has any uploaded artifacts |
+| `has_uploaded_some_artifact_with_a_debug_id` | `boolean \| null` | No | Whether any artifact with a debug ID was uploaded for the project |
+| `sdk_debug_id_support` | `not-supported \| unofficial-sdk \| needs-upgrade \| full \| string \| null` | No | Whether the event's SDK supports debug IDs: not-supported, unofficial-sdk, needs-upgrade or full |
+| `has_scraping_data` | `boolean \| null` | No | Whether the event has data about fetching source files from the web |
+
+<AccordionGroup>
+<Accordion title="exceptions full type">
+
+```text
+(
+  {
+    frames?: (
+      {
+        debug_id_process?: {
+          debug_id?: string | null | null,
+          uploaded_source_file_with_correct_debug_id?: boolean | null,
+          uploaded_source_map_with_correct_debug_id?: boolean | null
+        } | null,
+        release_process?: {
+          abs_path?: string | null,
+          matching_source_file_names?: (string | null)[] | null,
+          matching_source_map_name?: string | null | null,
+          source_map_reference?: string | null | null,
+          source_file_lookup_result?: found | wrong-dist | unsuccessful | string | null,
+          source_map_lookup_result?: found | wrong-dist | unsuccessful | string | null
+        } | null | null,
+        scraping_process?: {
+          source_file?: {
+            url?: string | null,
+            status?: success | string | null
+          } | {
+            url?: string | null,
+            status?: not_attempted | string | null
+          } | {
+            url?: string | null,
+            status?: failure | string | null,
+            reason?: not_found | disabled | invalid_host | permission_denied | timeout | download_error | other | string | null,
+            details?: string | null | null
+          } | null | null,
+          source_map?: {
+            url?: string | null,
+            status?: success | string | null
+          } | {
+            url?: string | null,
+            status?: not_attempted | string | null
+          } | {
+            url?: string | null,
+            status?: failure | string | null,
+            reason?: not_found | disabled | invalid_host | permission_denied | timeout | download_error | other | string | null,
+            details?: string | null | null
+          } | null | null
+        } | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+List events for a project
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  eventID: string,
+  title?: string | null,
+  message?: string | null,
+  platform?: string | null,
+  dateCreated?: string | null,
+  dateReceived?: string | null,
+  type?: string | null,
+  groupID?: string | null,
+  tags?: {
+    key: string,
+    value: string
+  }[] | null,
+  context?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAttachments
+
+`events.listAttachments`
+
+List an Event's Attachments. Retrieve a list of attachments uploaded for a given event. Requires the `event-attachments` organization feature. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.events.listAttachments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `event_id` | `string` | Yes | The ID of the event. It is a 32-character hexadecimal string as reported by the client. |
+| `query` | `string` | No | Filter the attachments by name (substring match) or by attachment kind. Use `is:screenshot` to restrict the results to screenshot attachments. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    event_id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    mimetype?: string | null | null,
+    dateCreated?: string | null,
+    size?: number | null,
+    headers?: {
+    } | null,
+    sha1?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`events.query`
+
+Query Explore Events in Table Format. Retrieves explore data for a given organization. **Note**: This endpoint is intended to get a table of results, and is not for doing a full export of data sent to Sentry. The `field` query parameter determines what fields will be selected in the `data` and `meta` keys of the endpoint response. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.events.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `field` | `string[] \| string` | Yes | The fields, functions, or equations to request for the query. At most 20 fields can be selected per request. Each field can be one of the following types: - A built-in key field. See possible fields in the [properties table](/concepts/search/searchable-properties/), under any field that matches the dataset passed to the dataset parameter - example: `field=transaction` - A tag. Tags should use... |
+| `dataset` | `errors \| logs \| profile_functions \| spans \| tracemetrics \| uptime_results` | Yes | Which dataset to query. The chosen dataset determines which fields are queryable. - `errors` - Error events. - `logs` - Structured log events. - `profile_functions` - Function-level Profiling data. - `spans` - Distributed tracing span events. - `tracemetrics` - Application Metrics. - `uptime_results` - Uptime monitoring check results. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `referrer` | `string` | No | Internal referrer identifier used for query tracing. Most clients can omit this. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `per_page` | `number \| string` | No | Limit the number of rows to return in the result. Default and maximum allowed is 100. |
+| `query` | `string` | No | Filters results by using [query syntax](/concepts/search/). Example: `query=(transaction:foo AND release:abc) OR (transaction:[bar,baz] AND release:def)` With the `logs` dataset, a string attribute can also be matched against a regular expression written as `key://pattern//`, and excluded with `!key://pattern//`. Patterns use RE2 syntax (https://github.com/google/re2/wiki/Syntax), match... |
+| `sort` | `string` | No | What to order the results of the query by. Must be something in the `field` list, excluding equations. |
+| `allowAggregateConditions` | `boolean` | No | If false, aggregate conditions in the query string are disallowed. Defaults to true. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Rows returned by the query, keyed by the requested fields |
+| `meta` | `object \| null` | No | Meta envelope emitted by `handle_results_with_meta` and the empty-projects short-circuit. Every key is optional because the path that emits it depends on flags (`standard_meta`, debug, dataset) — the no-projects path only carries `tips`, the standard path carries everything below. |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  fields?: {
+  } | null,
+  units?: {
+  } | null,
+  tips?: {
+  } | null,
+  datasetReason?: string | null,
+  isMetricsData?: boolean | null,
+  isMetricsExtractedData?: boolean | null,
+  dataset?: string | null,
+  discoverSplitDecision?: error-events | transaction-like | string | null,
+  dataScanned?: string | null,
+  bytesScanned?: number | null,
+  routingHint?: string | null,
+  debug_info?: any | null,
+  ingestion?: {
+    status?: string | null,
+    delaySeconds?: number | null,
+    completeThrough?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryTimeseries
+
+`events.queryTimeseries`
+
+Query Explore Events in Timeseries Format. Retrieves explore data for a given organization as a timeseries. This endpoint can return timeseries for either 1 or many axis, and results grouped to the top events depending on the parameters passed **Note**: For queries extending past `30d`, spanning billions of rows, or running on projects with low sample rates,... Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.events.queryTimeseries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `dataset` | `errors \| logs \| profile_functions \| spans \| tracemetrics \| uptime_results` | Yes | Which dataset to query. The chosen dataset determines which fields are queryable. - `errors` - Error events. - `logs` - Structured log events. - `profile_functions` - Function-level Profiling data. - `spans` - Distributed tracing span events. - `tracemetrics` - Application Metrics. - `uptime_results` - Uptime monitoring check results. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `topEvents` | `number \| string` | No | The number of top event results to return, must be between 1 and 10. When TopEvents is passed, both sort and groupBy are required parameters |
+| `comparisonDelta` | `number \| string` | No | The delta in seconds to return additional offset timeseries by |
+| `interval` | `number \| string` | No | The size of the bucket for the timeseries to have, must be a value smaller than the window being queried. Either a number of seconds, or a number with a unit suffix of `s`, `m`, `h`, `d`, or `w`, such as `5m` or `1h`. If the interval is invalid a default interval will be selected instead |
+| `sort` | `string` | No | What to order the results of the query by. Must be something in the `field` list, excluding equations. |
+| `groupBy` | `string[] \| string` | No | List of fields to group by, *Required* for topEvents queries as this and sort determine what the top events are |
+| `yAxis` | `string[] \| string` | No | The aggregate fields to create timeseries for, defaults to `count()` when not included. Pass the parameter more than once to get a timeseries for each aggregate, for example `?yAxis=count()&yAxis=p95(span.duration)`. - `count()` - Total count of events over the period. - `avg(field)` - Average value of the field over the period. - `pXX(field)` - Percentile value of the field over the period.... |
+| `transformations_0` | `string[] \| string` | No | Ordered transformations for a zero-based `yAxis` position. Replace `0` with the target axis index. Repeat the indexed key for each operation, for example `transformations[0]=fill(locf)&transformations[0]=smooth(sma,3)`. Each axis accepts at most one fill and one smooth operation, in execution order. Fill modes are `locf`, `zero`, and `linear`. Smoothing modes are `sma`, `ema`, and `asap`. Omit... |
+| `query` | `string` | No | Filters results by using [query syntax](/concepts/search/). Example: `query=(transaction:foo AND release:abc) OR (transaction:[bar,baz] AND release:def)` With the `logs` dataset, a string attribute can also be matched against a regular expression written as `key://pattern//`, and excluded with `!key://pattern//`. Patterns use RE2 syntax (https://github.com/google/re2/wiki/Syntax), match... |
+| `disableAggregateExtrapolation` | `0 \| 1` | No | Whether to disable the use of extrapolation and return the sampled values, due to sampling the number returned may be less than the actual values sent to Sentry |
+| `preventMetricAggregates` | `0 \| 1` | No | Whether to throw an error when aggregates are passed in the query or groupBy |
+| `excludeOther` | `0 \| 1` | No | Only applicable with TopEvents, whether to include the 'other' timeseries which represents all the events that aren't in the top groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Metadata about the query |
+| `timeSeries` | `object[] \| null` | No | Series returned by the query, one per y-axis and group |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  dataset?: string | null,
+  start?: number | null,
+  end?: number | null,
+  ingestion?: {
+    status?: string | null,
+    delaySeconds?: number | null,
+    completeThrough?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timeSeries full type">
+
+```text
+(
+  {
+    values?: (
+      {
+        timestamp?: number | null,
+        value?: number | null | null,
+        incomplete?: boolean | null,
+        comparisonValue?: number | null | null,
+        filled?: boolean | null,
+        smoothed?: boolean | null,
+        comparisonFilled?: boolean | null,
+        comparisonSmoothed?: boolean | null,
+        sampleCount?: number | null,
+        sampleRate?: number | null | null,
+        confidence?: low | high | string | null | null | null,
+        incompleteReason?: string | null
+      } | null
+    )[] | null,
+    yAxis?: string | null,
+    groupBy?: (
+      {
+        key?: string | null,
+        value?: string | number | null | null
+      } | null
+    )[] | null,
+    meta?: {
+      order?: number | null,
+      isOther?: boolean | null,
+      valueUnit?: string | null | null,
+      dataScanned?: partial | full | string | null,
+      valueType?: string | null,
+      interval?: number | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolveId
+
+`events.resolveId`
+
+Resolve an Event ID. Resolve an event ID to its project slug, issue ID, and event details. Only projects the caller can access are searched. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.events.resolveId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `event_id` | `string` | Yes | The event ID to look up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| null` | No | Slug of the organization |
+| `projectSlug` | `string \| null` | No | Slug of the event's project |
+| `groupId` | `string \| null` | No | ID of the event's issue |
+| `eventId` | `string \| null` | No | ID of the event |
+| `event` | `object \| null` | No | The event |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | null,
+  groupID?: string | null | null,
+  eventID?: string | null,
+  projectID?: string | null,
+  message?: string | null | null,
+  title?: string | null,
+  location?: string | null | null,
+  platform?: string | null | null,
+  dateReceived?: string | null | null,
+  size?: number | null | null,
+  entries?: (any | null)[] | null,
+  dist?: string | null | null,
+  packages?: {
+  } | null,
+  type?: default | error | csp | nel | hpkp | expectct | expectstaple | transaction | generic | feedback | string | null,
+  metadata?: {
+    title?: string | null,
+    value?: string | null,
+    type?: string | null,
+    synthetic?: boolean | null,
+    filename?: string | null,
+    function?: string | null,
+    message?: string | null,
+    uri?: string | null,
+    directive?: string | null,
+    origin?: string | null,
+    name?: string | null,
+    contact_email?: string | null,
+    source?: string | null,
+    in_app_frame_mix?: string | null,
+    stripped_crash?: boolean | null,
+    sdk?: {
+      name?: string | null,
+      name_normalized?: string | null
+    } | null,
+    severity?: number | null,
+    severity_reason?: string | null,
+    initial_priority?: number | null
+  } | null,
+  occurrence?: {
+    id?: string | null,
+    projectId?: number | null,
+    eventId?: string | null,
+    fingerprint?: (string | null)[] | null,
+    issueTitle?: string | null,
+    subtitle?: string | null,
+    resourceId?: string | null | null,
+    evidenceDisplay?: (
+      {
+        name?: string | null,
+        value?: string | null,
+        important?: boolean | null
+      } | null
+    )[] | null,
+    detectionTime?: number | null,
+    level?: string | null | null,
+    culprit?: string | null | null,
+    assignee?: string | null | null,
+    priority?: number | null | null,
+    type?: 8001 | null,
+    evidenceData?: {
+      detectorId?: number | null,
+      alertId?: number | null | null,
+      value?: number | {
+        value?: number | null,
+        sourceId?: string | null,
+        subscriptionId?: string | null,
+        timestamp?: string | null
+      } | null | null,
+      dataPacketSourceId?: string | null,
+      conditions?: (
+        {
+          id?: number | null,
+          type?: string | null,
+          comparison?: number | {
+            sensitivity?: low | medium | high | string | null,
+            seasonality?: auto | hourly | daily | weekly | hourly_daily | hourly_weekly | hourly_daily_weekly | daily_weekly | string | null,
+            thresholdType?: 0 | 1 | 2 | null
+          } | null,
+          conditionResult?: number | null
+        } | null
+      )[] | null,
+      config?: {
+        detectionType?: static | percent | dynamic | string | null,
+        comparisonDelta?: number | null | null
+      } | null,
+      dataSources?: (
+        {
+          id?: string | null,
+          organizationId?: string | null,
+          type?: string | null,
+          sourceId?: string | null,
+          queryObj?: {
+            id?: string | null,
+            status?: number | null,
+            subscription?: string | null | null,
+            snubaQuery?: {
+              id?: string | null,
+              dataset?: string | null,
+              query?: string | null,
+              aggregate?: string | null,
+              timeWindow?: number | null,
+              environment?: string | null | null,
+              eventTypes?: (string | null)[] | null,
+              extrapolationMode?: string | null | null
+            } | null
+          } | null
+        } | null
+      )[] | null
+    } | null
+  } | {
+    id?: string | null,
+    projectId?: number | null,
+    eventId?: string | null,
+    fingerprint?: (string | null)[] | null,
+    issueTitle?: string | null,
+    subtitle?: string | null,
+    resourceId?: string | null | null,
+    evidenceDisplay?: (
+      {
+        name?: string | null,
+        value?: string | null,
+        important?: boolean | null
+      } | null
+    )[] | null,
+    detectionTime?: number | null,
+    level?: string | null | null,
+    culprit?: string | null | null,
+    assignee?: string | null | null,
+    priority?: number | null | null,
+    type?: number | null,
+    evidenceData?: {
+    } | null
+  } | null | null,
+  _meta?: {
+  } | null,
+  user?: {
+    id?: string | null | null,
+    email?: string | null | null,
+    username?: string | null | null,
+    ip_address?: string | null | null,
+    name?: string | null | null,
+    geo?: {
+    } | null | null,
+    data?: {
+    } | null | null
+  } | null | null,
+  tags?: (
+    {
+      query?: string | null,
+      key?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  contexts?: {
+  } | null | null,
+  sdk?: {
+    name?: string | null | null,
+    version?: string | null | null
+  } | null | null,
+  context?: {
+  } | null | null,
+  errors?: (
+    {
+      type?: string | null,
+      message?: string | null,
+      data?: {
+        name?: string | null | null,
+        message?: string | null,
+        url?: string | null,
+        image_path?: string | null,
+        image_name?: string | null,
+        image_uuid?: string | null,
+        image_arch?: string | null,
+        symbolicator_type?: string | null,
+        source?: string | null,
+        sourcemap?: string | null,
+        row?: number | null,
+        column?: number | null,
+        sdk_time?: string | null,
+        server_time?: string | null
+      } | null
+    } | null
+  )[] | null,
+  crashFile?: string | null | null,
+  culprit?: string | null | null,
+  dateCreated?: string | null,
+  fingerprints?: (string | null)[] | null,
+  groupingConfig?: {
+    id?: string | null,
+    enhancements?: string | null
+  } | null,
+  startTimestamp?: number | null,
+  endTimestamp?: number | null,
+  measurements?: {
+  } | null | null,
+  breakdowns?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

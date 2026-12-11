@@ -1,0 +1,75 @@
+---
+title: "Railway API: Metrics"
+sidebarTitle: "Metrics"
+description: "Railway API reference for Metrics: 1 `railway.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`metrics.get`
+
+Get metrics for a project, environment, and service
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.metrics.get({
+	measurements: ['AGENT_CACHE_READ_TOKENS'],
+	startDate: '2026-04-09T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `averagingWindowSeconds` | `number` | No | The averaging window when computing CPU usage. By default, it is the same as the `sampleRateSeconds`. |
+| `endDate` | `string` | No | The end of the period to get metrics for. If not provided, the current datetime is used. |
+| `environmentId` | `string` | No | — |
+| `groupBy` | `(BILLABLE \| DEPLOYMENT_ID \| DEPLOYMENT_INSTANCE_ID \| ENVIRONMENT_ID \| FEATURE \| HOST_TYPE \| KEY_UNSPECIFIED \| MODEL \| PLUGIN_ID \| PROJECT_ID \| REGION \| SERVICE_ID \| UNRECOGNIZED \| VM_ID \| VOLUME_ID \| VOLUME_INSTANCE_ID \| WORKLOAD_KIND)[]` | No | What to group the aggregated usage by. By default, it is grouped over the entire project. |
+| `includeDeleted` | `boolean` | No | Whether or not to include deleted projects in the results |
+| `measurements` | `(AGENT_CACHE_READ_TOKENS \| AGENT_CACHE_WRITE_TOKENS \| AGENT_INPUT_TOKENS \| AGENT_OUTPUT_TOKENS \| AGENT_SPEND_USD \| BACKUP_USAGE_GB \| CPU_LIMIT \| CPU_USAGE \| CPU_USAGE_2 \| DISK_USAGE_GB \| EPHEMERAL_DISK_USAGE_GB \| MEASUREMENT_UNSPECIFIED \| MEMORY_LIMIT_GB \| MEMORY_USAGE_GB \| NETWORK_RX_GB \| NETWORK_TX_GB \| UNRECOGNIZED)[]` | Yes | — |
+| `projectId` | `string` | No | — |
+| `sampleRateSeconds` | `number` | No | The frequency of data points in the response. If the `sampleRateSeconds` is 60, then the response will contain one data point per minute. |
+| `serviceId` | `string` | No | — |
+| `startDate` | `string` | Yes | The start of the period to get metrics for. |
+| `volumeId` | `string` | No | — |
+| `volumeInstanceExternalId` | `string` | No | — |
+| `workspaceId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  measurement?: string | null,
+  tags?: {
+    deploymentId?: string | null,
+    deploymentInstanceId?: string | null,
+    environmentId?: string | null,
+    projectId?: string | null,
+    region?: string | null,
+    serviceId?: string | null,
+    volumeId?: string | null,
+    volumeInstanceId?: string | null
+  } | null,
+  values?: {
+    ts?: number | null,
+    value?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

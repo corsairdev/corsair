@@ -1,0 +1,400 @@
+---
+title: "Lob API: Uploads"
+sidebarTitle: "Uploads"
+description: "Lob API reference for Uploads: 9 `lob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lob API reference](/plugins/lob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`uploads.create`
+
+Create an audience upload for a campaign and map its CSV columns to address fields and merge variables
+
+**Risk:** `write`
+
+```ts
+await corsair.lob.api.uploads.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | cmp_ ID the audience is for. |
+| `requiredAddressColumnMapping` | `Record<string, string \| null>` | No | CSV column for each required address field (name, address_line1, address_city, address_state, address_zip). |
+| `optionalAddressColumnMapping` | `Record<string, string \| null>` | No | — |
+| `mergeVariableColumnMapping` | `Record<string, string \| null>` | No | CSV column for each template merge variable. |
+| `metadata` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `accountId` | `string \| null` | No | — |
+| `campaignId` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `failuresUrl` | `string \| null` | No | — |
+| `originalFilename` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `totalMailpieces` | `number \| null` | No | — |
+| `failedMailpieces` | `number \| null` | No | — |
+| `validatedMailpieces` | `number \| null` | No | — |
+| `bytesProcessed` | `number \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateModified` | `string \| null` | No | — |
+| `requiredAddressColumnMapping` | `any` | No | — |
+| `optionalAddressColumnMapping` | `any` | No | — |
+| `mergeVariableColumnMapping` | `any` | No | — |
+| `metadata` | `any` | No | — |
+
+
+
+---
+
+## createExport
+
+`uploads.createExport`
+
+Start an export of an upload's rows (all, failures or successes)
+
+**Risk:** `write`
+
+```ts
+await corsair.lob.api.uploads.createExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
+| `type` | `all \| failures \| successes` | No | Which rows to export. Defaults to all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `exportId` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`uploads.delete`
+
+Permanently delete an audience upload
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lob.api.uploads.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
+
+Lob answers 204 with no body; the plugin returns `{ id, deleted: true }`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`uploads.get`
+
+Read one upload by its upl_ ID, including processing state and row counts
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.uploads.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `accountId` | `string \| null` | No | — |
+| `campaignId` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `failuresUrl` | `string \| null` | No | — |
+| `originalFilename` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `totalMailpieces` | `number \| null` | No | — |
+| `failedMailpieces` | `number \| null` | No | — |
+| `validatedMailpieces` | `number \| null` | No | — |
+| `bytesProcessed` | `number \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateModified` | `string \| null` | No | — |
+| `requiredAddressColumnMapping` | `any` | No | — |
+| `optionalAddressColumnMapping` | `any` | No | — |
+| `mergeVariableColumnMapping` | `any` | No | — |
+| `metadata` | `any` | No | — |
+
+
+
+---
+
+## getExport
+
+`uploads.getExport`
+
+Read an upload export, including its download URL once ready
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.uploads.getExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
+| `export_id` | `string` | Yes | The export's ID, prefixed with ex_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateModified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `s3Url` | `string \| null` | No | Signed download URL once the export is done. |
+| `state` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `uploadId` | `string \| null` | No | — |
+
+
+
+---
+
+## getReport
+
+`uploads.getReport`
+
+Page through an upload's per-row validation report
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.uploads.getReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
+| `status` | `Validated \| Failed \| Processing` | No | — |
+| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
+| `offset` | `number` | No | Rows to skip. Defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `next_url` | `string \| null` | No | — |
+| `prev_url` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total_count` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`uploads.list`
+
+List audience uploads, optionally for one campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.uploads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | No | Only uploads for this cmp_ ID. |
+
+Lob answers a bare array here, not the list envelope.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  accountId?: string | null,
+  campaignId?: string | null,
+  mode?: string | null,
+  failuresUrl?: string | null,
+  originalFilename?: string | null,
+  state?: string | null,
+  totalMailpieces?: number | null,
+  failedMailpieces?: number | null,
+  validatedMailpieces?: number | null,
+  bytesProcessed?: number | null,
+  dateCreated?: string | null,
+  dateModified?: string | null,
+  requiredAddressColumnMapping?: any,
+  optionalAddressColumnMapping?: any,
+  mergeVariableColumnMapping?: any,
+  metadata?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`uploads.update`
+
+Change an upload's column mappings or metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.lob.api.uploads.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
+| `originalFilename` | `string` | No | — |
+| `requiredAddressColumnMapping` | `Record<string, string \| null>` | No | CSV column for each required address field (name, address_line1, address_city, address_state, address_zip). |
+| `optionalAddressColumnMapping` | `Record<string, string \| null>` | No | — |
+| `mergeVariableColumnMapping` | `Record<string, string \| null>` | No | CSV column for each template merge variable. |
+| `metadata` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `accountId` | `string \| null` | No | — |
+| `campaignId` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `failuresUrl` | `string \| null` | No | — |
+| `originalFilename` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `totalMailpieces` | `number \| null` | No | — |
+| `failedMailpieces` | `number \| null` | No | — |
+| `validatedMailpieces` | `number \| null` | No | — |
+| `bytesProcessed` | `number \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateModified` | `string \| null` | No | — |
+| `requiredAddressColumnMapping` | `any` | No | — |
+| `optionalAddressColumnMapping` | `any` | No | — |
+| `mergeVariableColumnMapping` | `any` | No | — |
+| `metadata` | `any` | No | — |
+
+
+
+---
+
+## uploadFile
+
+`uploads.uploadFile`
+
+Attach the audience CSV file (at most 50 MiB here) to an upload; Lob validates its rows asynchronously
+
+**Risk:** `write`
+
+```ts
+await corsair.lob.api.uploads.uploadFile({ id: 'upl_71be866e430b11e9', file: 'https://example.com/audience.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
+| `file` | `string \| object` | Yes | The audience CSV, at most 50 MiB (the plugin reads it into memory; Lob accepts up to 500 MB): a public URL, &#123;url, filename?&#125;, or &#123;base64, filename?&#125;. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+
+
+
+---
+

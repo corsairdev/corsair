@@ -1,0 +1,332 @@
+---
+title: "HiBob API: Position Openings"
+sidebarTitle: "Position Openings"
+description: "HiBob API reference for Position Openings: 5 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`positionOpenings.create`
+
+Creates a new position opening within a position &lt;br&gt;&lt;br&gt; **Limitations:** &lt;br&gt; - You can create up to 10 position openings per request. &lt;br&gt; - If the request includes more than 10 position openings, the operation will fail and return an error. &lt;br&gt;&lt;br&gt; **Notes:**&lt;br&gt; - For fields that require reference to a list in Bob, use the &lt;a href="https://apidocs.hibob.com/reference/get_company-named-lists-listname"&gt;metadata endpoint&lt;/a&gt; to fetch list values.&lt;br&gt;
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.positionOpenings.create({
+	positionId: 1,
+	items: [{
+		objectType: 'positionOpening',
+		fields: {
+			'/positionOpening/expectedStartDate': { value: 'Engineering' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positionId` | `number` | Yes | The ID of the position |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType: positionOpening,
+  fields: {
+    /positionOpening/positionOpeningName?: {
+      value?: string | null
+    },
+    /positionOpening/expectedStartDate: {
+      value: string
+    },
+    /positionOpening/recruitmentStatus?: {
+      value?: string | null
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the created position |
+| `positionOpeningId` | `number \| null` | No | The ID of the created position opening |
+
+
+
+---
+
+## delete
+
+`positionOpenings.delete`
+
+Deletes a position opening
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.positionOpenings.delete({ positionId: 1, positionOpeningId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positionId` | `number` | Yes | The ID of the position |
+| `positionOpeningId` | `number` | Yes | The ID of the position opening |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## listMetadata
+
+`positionOpenings.listMetadata`
+
+Returns a list of all fields of object type position opening.&lt;br/&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.positionOpenings.listMetadata({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the field. |
+| `name` | `string \| null` | No | Name of the field. |
+| `description` | `string \| null` | No | Description of the field. |
+| `fieldType` | `object \| null` | No | — |
+| `jsonPath` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fieldType full type">
+
+```text
+{
+  type?: string | null,
+  typeData?: {
+    listId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonPath full type">
+
+```text
+{
+  root?: string | null,
+  rawData?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`positionOpenings.search`
+
+This endpoint returns a list of company positions openings filtered by the specified attributes. Note that this endpoint requires body parameters, which is why it is implemented as a POST request. &lt;br /&gt;&lt;br /&gt; The required body parameters are: &lt;br /&gt; - **Fields**: Specify the fields you want to retrieve. A list of available fields can be found in the 200 response body detailed below.&lt;br /&gt; - **Filters**: Define the filtering conditions. You can filter by the fields defined in the filter section.&lt;br /&gt; - **Pagination**: This endpoint uses cursor-based pagination to handle large number of table entries. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target=”_blank”&gt;Pagination in Bob's API&lt;/a&gt;&lt;br /&gt; &lt;br /&gt;&lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; To access the positions, the service user making the call must have the following permissions: &lt;br /&gt; **Features &gt; Workforce planning &gt; Position management &gt; Manage positions**. &lt;br /&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.positionOpenings.search({
+	fields: ['root.firstName'],
+	filters: [{
+		fieldId: 'root.firstName',
+		operator: 'equals',
+		values: ['Engineering'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | Yes | Array of field ids to fetch for the positions openings.&lt;br /&gt; Minimum 1 up to 50 fields. Any invalid number of fields will get a response of 400 HTTP error.&lt;br /&gt; You can include only the field ids listed in the '200' response below. |
+| `filters` | `object[]` | Yes | — |
+| `includeHumanReadable` | `boolean` | No | Whether to include the additional "humanReadable" entry in the response. |
+| `pagination` | `object` | No | Optional pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: string,
+  operator: string,
+  values: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positionOpeningEntries` | `object[] \| null` | No | — |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="positionOpeningEntries full type">
+
+```text
+{
+  /positionOpening/updateEffectiveDate?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /positionOpening/status?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /positionOpening/actualStartDate?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /positionOpening/filledBy?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /positionOpening/recruitmentStatus?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /positionOpening/positionOpeningName?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /positionOpening/expectedStartDate?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /positionOpening/positionId?: {
+    humanReadable?: string | null,
+    value?: number | null
+  } | null
+}[][] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`positionOpenings.update`
+
+Updates a specific position opening within a position **Notes:**&lt;br&gt; - For fields that require reference to a list in Bob, use the &lt;a href="https://apidocs.hibob.com/reference/get_company-named-lists-listname"&gt;metadata endpoint&lt;/a&gt; to fetch list values.&lt;br&gt;
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.positionOpenings.update({
+	positionId: 1,
+	positionOpeningId: 1,
+	items: [{
+		objectType: 'positionOpening',
+		fields: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positionId` | `number` | Yes | The ID of the position |
+| `positionOpeningId` | `number` | Yes | The ID of the position opening to update |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType: positionOpening,
+  fields: {
+    /positionOpening/positionOpeningName?: {
+      value?: string | null
+    },
+    /positionOpening/expectedStartDate?: {
+      value?: string
+    },
+    /positionOpening/recruitmentStatus?: {
+      value?: string | null
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

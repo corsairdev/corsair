@@ -1,0 +1,385 @@
+---
+title: "Chargebee API: Differential Prices"
+sidebarTitle: "Differential Prices"
+description: "Chargebee API reference for Differential Prices: 4 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`differentialPrices.delete`
+
+Delete a differential price. using a differential_price_id and item_price_id .
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.differentialPrices.delete({ differentialPriceId: 'example', item_price_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `differentialPriceId` | `string` | Yes | — |
+| `item_price_id` | `string` | Yes | The id of the item price (`addon` or `charge` ) whose price should change according to the plan-item it is applied to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `differential_price` | `object \| null` | No | Differential pricing helps implement a pricing strategy for addons and charges based on the plans they're purchased with. A differential price a specific price for an addon- or charge-[item price](/docs/api/item_prices) when purchased along with a particular plan. Differential pricing for addons ------------------------------- Consider an addon called 24x7 Customer Support provided with a cloud storage service. You can configure differential prices for each of the addon-item prices based on the plan they are purchased with, as follows: \|---\|-----------------------------------------------------\|-----------------------------------------------\|-----------------------------------------------------\| \| \| **Addon item price** \| **Price when applied to *Standard*** **Plan** \| **Price when applied to** ***Enterprise*** **Plan** \| \| 1 \| 24x7 Customer Support, USD, Monthly, Flat fee, $100 \| $90 \| $150 \| \| 2 \| 24x7 Customer Support, USD, Yearly, Flat fee, $1000 \| $900 \| $1500 \| Differential pricing for charges -------------------------------- Consider a charge, called Setup fee, for installing and configuring a cloud-based project management platform. There are two modes in which you can set up differential pricing for a charge: #### Mode A: One charge differential price per plan-item This mode is used to specify one differential price for the charge-item price per [plan-item](/docs/api/items) it is applied to. \|-------------------------------\|---------------------------------------------------\|-----------------------------------------------------\| \| **Charge-item price** \| **Price when applied to** ***Standard*** **plan** \| **Price when applied to** ***Enterprise*** **plan** \| \| Setup fee, USD, Flat fee $500 \| $400 \| $700 \| #### Mode B: Multiple charge differential prices per plan item This mode is used to specify multiple differential prices for the charge per plan-item, based on the plan period. \|-------------------------------\|-------------------------------------------------------------\|-----------------------------------------------------------\| \| **Charge-item price** \| **Price when applied to** ***Standard*** **plan, 6 months** \| **Price when applied to** ***Standard*** **plan, yearly** \| \| Setup fee, USD, Flat fee $500 \| $400 \| $300 \| In the above example, even if the "6 month" or "yearly" plan-item prices do not exist, the differential prices for the charge can still be created. They take effect whenever the plan-item prices are eventually created and used in subscriptions. |
+
+<AccordionGroup>
+<Accordion title="differential_price full type">
+
+```text
+{
+  id?: string | null,
+  item_price_id?: string | null,
+  parent_item_id?: string | null,
+  price?: number | null,
+  price_in_decimal?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  currency_code?: string | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  parent_periods?: {
+    period_unit?: string | null,
+    period?: any[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`differentialPrices.get`
+
+Retrieve a differential price. using a differential_price_id and item_price_id .
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.differentialPrices.get({ item_price_id: 'example', differentialPriceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_price_id` | `string` | Yes | The id of the item price (`addon` or `charge` ) whose price should change according to the plan-item it is applied to. |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `differentialPriceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `differential_price` | `object \| null` | No | Differential pricing helps implement a pricing strategy for addons and charges based on the plans they're purchased with. A differential price a specific price for an addon- or charge-[item price](/docs/api/item_prices) when purchased along with a particular plan. Differential pricing for addons ------------------------------- Consider an addon called 24x7 Customer Support provided with a cloud storage service. You can configure differential prices for each of the addon-item prices based on the plan they are purchased with, as follows: \|---\|-----------------------------------------------------\|-----------------------------------------------\|-----------------------------------------------------\| \| \| **Addon item price** \| **Price when applied to *Standard*** **Plan** \| **Price when applied to** ***Enterprise*** **Plan** \| \| 1 \| 24x7 Customer Support, USD, Monthly, Flat fee, $100 \| $90 \| $150 \| \| 2 \| 24x7 Customer Support, USD, Yearly, Flat fee, $1000 \| $900 \| $1500 \| Differential pricing for charges -------------------------------- Consider a charge, called Setup fee, for installing and configuring a cloud-based project management platform. There are two modes in which you can set up differential pricing for a charge: #### Mode A: One charge differential price per plan-item This mode is used to specify one differential price for the charge-item price per [plan-item](/docs/api/items) it is applied to. \|-------------------------------\|---------------------------------------------------\|-----------------------------------------------------\| \| **Charge-item price** \| **Price when applied to** ***Standard*** **plan** \| **Price when applied to** ***Enterprise*** **plan** \| \| Setup fee, USD, Flat fee $500 \| $400 \| $700 \| #### Mode B: Multiple charge differential prices per plan item This mode is used to specify multiple differential prices for the charge per plan-item, based on the plan period. \|-------------------------------\|-------------------------------------------------------------\|-----------------------------------------------------------\| \| **Charge-item price** \| **Price when applied to** ***Standard*** **plan, 6 months** \| **Price when applied to** ***Standard*** **plan, yearly** \| \| Setup fee, USD, Flat fee $500 \| $400 \| $300 \| In the above example, even if the "6 month" or "yearly" plan-item prices do not exist, the differential prices for the charge can still be created. They take effect whenever the plan-item prices are eventually created and used in subscriptions. |
+
+<AccordionGroup>
+<Accordion title="differential_price full type">
+
+```text
+{
+  id?: string | null,
+  item_price_id?: string | null,
+  parent_item_id?: string | null,
+  price?: number | null,
+  price_in_decimal?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  currency_code?: string | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  parent_periods?: {
+    period_unit?: string | null,
+    period?: any[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`differentialPrices.list`
+
+List differential prices. Returns a list of differential prices satisfying all the conditions specified in the filter parameters below. The list is sorted by the date of creation in descending order (latest first).
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.differentialPrices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `item_price_id` | `object` | No | optional, string filter The id of the item price (`addon` or `charge` ) whose price should change according to the plan-item it is applied to. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_price_id\\[is\\] = "day-pass-USD"* |
+| `item_id` | `object` | No | optional, string filter Item Id of Addon / Charge item price for which differential pricing is applied to. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_id\\[is\\] = "day-pass"* |
+| `id` | `object` | No | optional, string filter A unique and immutable id for the differential price. It is auto-generated when the differential price is created. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id\\[is\\] = "defcc4f1-f21f-47f4-8019-beddb9beab5f"* |
+| `parent_item_id` | `object` | No | optional, string filter The id of the plan-item, in relation to which, the differential pricing for the addon or charge is defined. For example, this would be the id of the *Standard* or *Enterprise* plans-items mentioned in the [examples above](/docs/api/differential_prices) . **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *parent_item_id\\[is_not\\] = "basic"* |
+
+<AccordionGroup>
+<Accordion title="item_price_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="parent_item_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  differential_price?: {
+    id?: string | null,
+    item_price_id?: string | null,
+    parent_item_id?: string | null,
+    price?: number | null,
+    price_in_decimal?: string | null,
+    status?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    modified_at?: number | null,
+    currency_code?: string | null,
+    business_entity_id?: string | null,
+    deleted?: boolean | null,
+    tiers?: {
+      starting_unit?: number | null,
+      ending_unit?: number | null,
+      price?: number | null,
+      starting_unit_in_decimal?: string | null,
+      ending_unit_in_decimal?: string | null,
+      price_in_decimal?: string | null,
+      pricing_type?: string | null,
+      package_size?: number | null
+    }[] | null,
+    parent_periods?: {
+      period_unit?: string | null,
+      period?: any[] | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`differentialPrices.update`
+
+Update a differential price. using a differential_price_id and item_price_id .
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.differentialPrices.update({ differentialPriceId: 'example', item_price_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `differentialPriceId` | `string` | Yes | — |
+| `item_price_id` | `string` | Yes | The id of the item price (`addon` or `charge` ) whose price should change according to the plan-item it is applied to. |
+| `price` | `number` | No | The differential price. If the pricing model of the `item_price_id` is `tiered` , `volume` , or `stairstep` , pass `tiers` instead of this. |
+| `price_in_decimal` | `string` | No | The price of the item when the pricing_model is `flat_fee`. When the pricing model is `per_unit` , it is the price per unit quantity of the item. Not applicable for the other pricing models. The value is in decimal and in major units of the currency. Also, this is only applicable when [multi-decimal pricing](/docs/api/currencies) is enabled. |
+| `parent_periods` | `object` | No | Parameters for parent_periods |
+| `tiers` | `object` | No | Parameters for tiers |
+
+<AccordionGroup>
+<Accordion title="parent_periods full type">
+
+```text
+{
+  period_unit: (day | week | month | year)[],
+  period?: any[][]
+}
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  starting_unit?: number[],
+  ending_unit?: number[],
+  price?: number[],
+  starting_unit_in_decimal?: string[],
+  ending_unit_in_decimal?: string[],
+  price_in_decimal?: string[],
+  pricing_type?: (per_unit | flat_fee | package)[],
+  package_size?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `differential_price` | `object \| null` | No | Differential pricing helps implement a pricing strategy for addons and charges based on the plans they're purchased with. A differential price a specific price for an addon- or charge-[item price](/docs/api/item_prices) when purchased along with a particular plan. Differential pricing for addons ------------------------------- Consider an addon called 24x7 Customer Support provided with a cloud storage service. You can configure differential prices for each of the addon-item prices based on the plan they are purchased with, as follows: \|---\|-----------------------------------------------------\|-----------------------------------------------\|-----------------------------------------------------\| \| \| **Addon item price** \| **Price when applied to *Standard*** **Plan** \| **Price when applied to** ***Enterprise*** **Plan** \| \| 1 \| 24x7 Customer Support, USD, Monthly, Flat fee, $100 \| $90 \| $150 \| \| 2 \| 24x7 Customer Support, USD, Yearly, Flat fee, $1000 \| $900 \| $1500 \| Differential pricing for charges -------------------------------- Consider a charge, called Setup fee, for installing and configuring a cloud-based project management platform. There are two modes in which you can set up differential pricing for a charge: #### Mode A: One charge differential price per plan-item This mode is used to specify one differential price for the charge-item price per [plan-item](/docs/api/items) it is applied to. \|-------------------------------\|---------------------------------------------------\|-----------------------------------------------------\| \| **Charge-item price** \| **Price when applied to** ***Standard*** **plan** \| **Price when applied to** ***Enterprise*** **plan** \| \| Setup fee, USD, Flat fee $500 \| $400 \| $700 \| #### Mode B: Multiple charge differential prices per plan item This mode is used to specify multiple differential prices for the charge per plan-item, based on the plan period. \|-------------------------------\|-------------------------------------------------------------\|-----------------------------------------------------------\| \| **Charge-item price** \| **Price when applied to** ***Standard*** **plan, 6 months** \| **Price when applied to** ***Standard*** **plan, yearly** \| \| Setup fee, USD, Flat fee $500 \| $400 \| $300 \| In the above example, even if the "6 month" or "yearly" plan-item prices do not exist, the differential prices for the charge can still be created. They take effect whenever the plan-item prices are eventually created and used in subscriptions. |
+
+<AccordionGroup>
+<Accordion title="differential_price full type">
+
+```text
+{
+  id?: string | null,
+  item_price_id?: string | null,
+  parent_item_id?: string | null,
+  price?: number | null,
+  price_in_decimal?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  currency_code?: string | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  parent_periods?: {
+    period_unit?: string | null,
+    period?: any[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

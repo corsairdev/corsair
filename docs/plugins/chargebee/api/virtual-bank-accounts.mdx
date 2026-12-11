@@ -1,0 +1,706 @@
+---
+title: "Chargebee API: Virtual Bank Accounts"
+sidebarTitle: "Virtual Bank Accounts"
+description: "Chargebee API reference for Virtual Bank Accounts: 6 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`virtualBankAccounts.create`
+
+Create a virtual bank account. Creates a virtual bank account for a customer. Email address is mandatory for virtual bank account creation. All notifications related to this virtual bank account will be sent to the email address you specify. Customer's email and virtual bank accounts will always be in sync.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.virtualBankAccounts.create({ customer_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `customer_id` | `string` | Yes | Identifier of the customer. |
+| `email` | `string` | No | Email address associated with the virtual bank account. |
+| `gateway_account_id` | `string` | No | Identifier of the gateway account to use when creating the virtual bank account. **Default behavior** When not provided, Chargebee selects an applicable gateway account for the chosen `scheme`. Selection follows your site's [Smart Routing](https://www.chargebee.com/docs/payments/2.0/payment-gateways-and-configuration/gateway_settings#smart-routing) rules. |
+| `scheme` | `ach_credit \| sepa_credit \| us_automated_bank_transfer \| gb_automated_bank_transfer \| eu_automated_bank_transfer \| jp_automated_bank_transfer \| mx_automated_bank_transfer` | No | Type of the credit transfer. * mx_automated_bank_transfer - MX Automated Bank Transfer * sepa_credit - SEPA Credit Transfer This scheme is deprecated. Instead of `sepa_credit` use `eu_automated_bank_transfer` . * eu_automated_bank_transfer - EU Automated Bank Transfer * ach_credit - ACH Credit Transfer This scheme is deprecated. Instead of `ach_credit` use `us_automated_bank_transfer` . * jp_automated_bank_transfer - JP Automated Bank Transfer * us_automated_bank_transfer - US Automated Bank Transfer * gb_automated_bank_transfer - UK Automated Bank Transfer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtual_bank_account` | `object \| null` | No | A virtual bank account gives customers a dedicated account to pay into, so you don't share your organization's sensitive bank account details with them. You can create a virtual bank account for a customer and share the payment instructions. Customers pay using methods such as ACH credit or wire transfer. Chargebee automatically applies incoming funds to the customer's due invoices. |
+| `customer` | `object \| null` | No | Represents a customer, which can be an individual or organization that subscribes to your products or services. The customer resource associates with [subscriptions](/docs/api/subscriptions/subscription-object), [card information](/docs/api/cards/card-object), and billing addresses. The customer details include their ID, name, contact information, and any [custom attributes](/docs/api/advanced-features) you'd like to associate with them. **Breaking Change**: * [**Sites**](https://www.chargebee.com/docs/2.0/sites-intro.html) **created before March 1, 2014** : [updating the card](/docs/api/cards/update-card-for-a-customer) deletes the customer's `billing_address` and `vat_number` and replaces them with values from the request. * **Sites created on or after March 1, 2014** : updating the card doesn't change the `billing_address` and `vat_number`. |
+
+<AccordionGroup>
+<Accordion title="virtual_bank_account full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  email?: string | null,
+  scheme?: string | null,
+  bank_name?: string | null,
+  account_number?: string | null,
+  routing_number?: string | null,
+  swift_code?: string | null,
+  gateway?: string | null,
+  gateway_account_id?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  reference_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  vat_number?: string | null,
+  auto_collection?: string | null,
+  offline_payment_method?: string | null,
+  net_term_days?: number | null,
+  vat_number_validated_time?: number | null,
+  vat_number_status?: string | null,
+  allow_direct_debit?: boolean | null,
+  is_location_valid?: boolean | null,
+  created_at?: number | null,
+  created_from_ip?: string | null,
+  exemption_details?: any[] | null,
+  taxability?: string | null,
+  entity_code?: string | null,
+  exempt_number?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  locale?: string | null,
+  billing_date?: number | null,
+  billing_month?: number | null,
+  billing_date_mode?: string | null,
+  billing_day_of_week?: string | null,
+  billing_day_of_week_mode?: string | null,
+  pii_cleared?: string | null,
+  auto_close_invoices?: boolean | null,
+  channel?: string | null,
+  active_id?: string | null,
+  fraud_flag?: string | null,
+  primary_payment_source_id?: string | null,
+  backup_payment_source_id?: string | null,
+  invoice_notes?: string | null,
+  business_entity_id?: string | null,
+  preferred_currency_code?: string | null,
+  promotional_credits?: number | null,
+  unbilled_charges?: number | null,
+  refundable_credits?: number | null,
+  excess_payments?: number | null,
+  is_einvoice_enabled?: boolean | null,
+  einvoicing_method?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  registered_for_gst?: boolean | null,
+  consolidated_invoicing?: boolean | null,
+  customer_type?: string | null,
+  business_customer_without_vat_number?: boolean | null,
+  client_profile_id?: string | null,
+  use_default_hierarchy_settings?: boolean | null,
+  vat_number_prefix?: string | null,
+  entity_identifier_scheme?: string | null,
+  entity_identifier_standard?: string | null,
+  brand_id?: string | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_urls?: {
+    external_customer_id?: string | null,
+    referral_sharing_url?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    referral_campaign_id?: string | null,
+    referral_account_id?: string | null,
+    referral_external_campaign_id?: string | null,
+    referral_system?: string | null
+  }[] | null,
+  contacts?: {
+    id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    label?: string | null,
+    enabled?: boolean | null,
+    send_account_email?: boolean | null,
+    send_billing_email?: boolean | null
+  }[] | null,
+  payment_method?: {
+    type?: string | null,
+    gateway?: string | null,
+    gateway_account_id?: string | null,
+    status?: string | null,
+    reference_id?: string | null
+  } | null,
+  balances?: {
+    promotional_credits?: number | null,
+    excess_payments?: number | null,
+    refundable_credits?: number | null,
+    unbilled_charges?: number | null,
+    currency_code?: string | null,
+    business_entity_id?: string | null
+  }[] | null,
+  entity_identifiers?: {
+    id?: string | null,
+    value?: string | null,
+    scheme?: string | null,
+    standard?: string | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  relationship?: {
+    parent_id?: string | null,
+    payment_owner_id?: string | null,
+    invoice_owner_id?: string | null
+  } | null,
+  parent_account_access?: {
+    portal_edit_child_subscriptions?: string | null,
+    portal_download_child_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null,
+  child_account_access?: {
+    portal_edit_subscriptions?: string | null,
+    portal_download_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUsingPermanentToken
+
+`virtualBankAccounts.createUsingPermanentToken`
+
+Create a virtual bank account using permanent token. Creates a virtual bank account (VBA) for a customer using a permanent token obtained from a payment gateway. Use this operation when you have already created a payment source at the gateway and obtained a permanent token (reference ID) for it.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.virtualBankAccounts.createUsingPermanentToken({ customer_id: 'example', reference_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `customer_id` | `string` | Yes | The unique identifier of the [customer](/docs/api/customers) for whom you want to create a virtual bank account. |
+| `reference_id` | `string` | Yes | The identifier (permanent token) used to fetch the payment source details from the gateway. For example, in Stripe it may be only the Stripe Customer ID (for example, cus_63MnDn0t6kfDW7), or a combination of Stripe Customer ID and Stripe Source ID separated by a forward slash (for example, cus_63MnDn0t6kfDW7/src_6WjCF20vT9WN1G). **Constraints** * If `gateway_account_id` is provided, the `reference_id` must belong to the gateway account. * If the `gateway_account_id` is not provided, the `reference_id` must belong to the gateway account selected based on the [gateway routing rules](https://www.chargebee.com/docs/payments/2.0/payment-gateways-and-configuration/gateway_settings#smart-routing) for the payment method type and currency combination. |
+| `gateway_account_id` | `string` | No | Identifier of the payment gateway account to use when creating the virtual bank account. **Default behavior** When not provided, Chargebee selects an applicable gateway account for the chosen `scheme`. Selection follows your site's [Smart Routing](https://www.chargebee.com/docs/payments/2.0/payment-gateways-and-configuration/gateway_settings#smart-routing) rules. |
+| `scheme` | `ach_credit \| sepa_credit \| us_automated_bank_transfer \| gb_automated_bank_transfer \| eu_automated_bank_transfer \| jp_automated_bank_transfer \| mx_automated_bank_transfer` | No | The type of automated bank transfer scheme for the virtual bank account. **Prerequisites** * If billing address validation is enabled for your site, the customer must have a billing address with a country code. * mx_automated_bank_transfer - Mexico Automated Bank Transfer scheme for Mexico-based customers. **Prerequisites** * MXN currency must be [enabled](https://www.chargebee.com/docs/billing/2.0/site-configuration/multi-currency-pricing) for the site. * The customer's [`billing_address.country`](/docs/api/customers#billing_address_country) must be `MX`. * sepa_credit - **Deprecated** * This scheme is deprecated. Use `eu_automated_bank_transfer` instead. SEPA Credit Transfer scheme for customers in the European Union. * eu_automated_bank_transfer - EU Automated Bank Transfer scheme for customers in the European Union. **Prerequisites** * EUR currency must be [enabled](https://www.chargebee.com/docs/billing/2.0/site-configuration/multi-currency-pricing) for the site. * The customer's [`billing_address.country`](/docs/api/customers#billing_address_country) must be in a SEPA-supported region. * ach_credit - **Deprecated** * This scheme is deprecated. Use `us_automated_bank_transfer` instead. ACH Credit Transfer scheme for US-based customers. * jp_automated_bank_transfer - Japan Automated Bank Transfer scheme for Japan-based customers. **Prerequisites** * JPY currency must be [enabled](https://www.chargebee.com/docs/billing/2.0/site-configuration/multi-currency-pricing) for the site. * The customer's [`billing_address.country`](/docs/api/customers#billing_address_country) must be `JP`. * us_automated_bank_transfer - US Automated Bank Transfer scheme for US-based customers. **Prerequisites** * USD currency must be [enabled](https://www.chargebee.com/docs/billing/2.0/site-configuration/multi-currency-pricing) for the site. * The customer's [`billing_address.country`](/docs/api/customers#billing_address_country) must be `US`. US Automated Bank Transfer * gb_automated_bank_transfer - UK Automated Bank Transfer scheme for UK-based customers. **Prerequisites** * GBP currency must be [enabled](https://www.chargebee.com/docs/billing/2.0/site-configuration/multi-currency-pricing) for the site. * The customer's [`billing_address.country`](/docs/api/customers#billing_address_country) must be `GB`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtual_bank_account` | `object \| null` | No | A virtual bank account gives customers a dedicated account to pay into, so you don't share your organization's sensitive bank account details with them. You can create a virtual bank account for a customer and share the payment instructions. Customers pay using methods such as ACH credit or wire transfer. Chargebee automatically applies incoming funds to the customer's due invoices. |
+| `customer` | `object \| null` | No | Represents a customer, which can be an individual or organization that subscribes to your products or services. The customer resource associates with [subscriptions](/docs/api/subscriptions/subscription-object), [card information](/docs/api/cards/card-object), and billing addresses. The customer details include their ID, name, contact information, and any [custom attributes](/docs/api/advanced-features) you'd like to associate with them. **Breaking Change**: * [**Sites**](https://www.chargebee.com/docs/2.0/sites-intro.html) **created before March 1, 2014** : [updating the card](/docs/api/cards/update-card-for-a-customer) deletes the customer's `billing_address` and `vat_number` and replaces them with values from the request. * **Sites created on or after March 1, 2014** : updating the card doesn't change the `billing_address` and `vat_number`. |
+
+<AccordionGroup>
+<Accordion title="virtual_bank_account full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  email?: string | null,
+  scheme?: string | null,
+  bank_name?: string | null,
+  account_number?: string | null,
+  routing_number?: string | null,
+  swift_code?: string | null,
+  gateway?: string | null,
+  gateway_account_id?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  reference_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  vat_number?: string | null,
+  auto_collection?: string | null,
+  offline_payment_method?: string | null,
+  net_term_days?: number | null,
+  vat_number_validated_time?: number | null,
+  vat_number_status?: string | null,
+  allow_direct_debit?: boolean | null,
+  is_location_valid?: boolean | null,
+  created_at?: number | null,
+  created_from_ip?: string | null,
+  exemption_details?: any[] | null,
+  taxability?: string | null,
+  entity_code?: string | null,
+  exempt_number?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  locale?: string | null,
+  billing_date?: number | null,
+  billing_month?: number | null,
+  billing_date_mode?: string | null,
+  billing_day_of_week?: string | null,
+  billing_day_of_week_mode?: string | null,
+  pii_cleared?: string | null,
+  auto_close_invoices?: boolean | null,
+  channel?: string | null,
+  active_id?: string | null,
+  fraud_flag?: string | null,
+  primary_payment_source_id?: string | null,
+  backup_payment_source_id?: string | null,
+  invoice_notes?: string | null,
+  business_entity_id?: string | null,
+  preferred_currency_code?: string | null,
+  promotional_credits?: number | null,
+  unbilled_charges?: number | null,
+  refundable_credits?: number | null,
+  excess_payments?: number | null,
+  is_einvoice_enabled?: boolean | null,
+  einvoicing_method?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  registered_for_gst?: boolean | null,
+  consolidated_invoicing?: boolean | null,
+  customer_type?: string | null,
+  business_customer_without_vat_number?: boolean | null,
+  client_profile_id?: string | null,
+  use_default_hierarchy_settings?: boolean | null,
+  vat_number_prefix?: string | null,
+  entity_identifier_scheme?: string | null,
+  entity_identifier_standard?: string | null,
+  brand_id?: string | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_urls?: {
+    external_customer_id?: string | null,
+    referral_sharing_url?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    referral_campaign_id?: string | null,
+    referral_account_id?: string | null,
+    referral_external_campaign_id?: string | null,
+    referral_system?: string | null
+  }[] | null,
+  contacts?: {
+    id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    label?: string | null,
+    enabled?: boolean | null,
+    send_account_email?: boolean | null,
+    send_billing_email?: boolean | null
+  }[] | null,
+  payment_method?: {
+    type?: string | null,
+    gateway?: string | null,
+    gateway_account_id?: string | null,
+    status?: string | null,
+    reference_id?: string | null
+  } | null,
+  balances?: {
+    promotional_credits?: number | null,
+    excess_payments?: number | null,
+    refundable_credits?: number | null,
+    unbilled_charges?: number | null,
+    currency_code?: string | null,
+    business_entity_id?: string | null
+  }[] | null,
+  entity_identifiers?: {
+    id?: string | null,
+    value?: string | null,
+    scheme?: string | null,
+    standard?: string | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  relationship?: {
+    parent_id?: string | null,
+    payment_owner_id?: string | null,
+    invoice_owner_id?: string | null
+  } | null,
+  parent_account_access?: {
+    portal_edit_child_subscriptions?: string | null,
+    portal_download_child_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null,
+  child_account_access?: {
+    portal_edit_subscriptions?: string | null,
+    portal_download_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`virtualBankAccounts.delete`
+
+Delete a virtual bank account. Deletes a virtual bank account. If there is no virtual bank account present in the gateway for the customer, this API will return successfully without throwing an error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.virtualBankAccounts.delete({ virtualBankAccountId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `virtualBankAccountId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtual_bank_account` | `object \| null` | No | A virtual bank account gives customers a dedicated account to pay into, so you don't share your organization's sensitive bank account details with them. You can create a virtual bank account for a customer and share the payment instructions. Customers pay using methods such as ACH credit or wire transfer. Chargebee automatically applies incoming funds to the customer's due invoices. |
+
+<AccordionGroup>
+<Accordion title="virtual_bank_account full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  email?: string | null,
+  scheme?: string | null,
+  bank_name?: string | null,
+  account_number?: string | null,
+  routing_number?: string | null,
+  swift_code?: string | null,
+  gateway?: string | null,
+  gateway_account_id?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  reference_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLocal
+
+`virtualBankAccounts.deleteLocal`
+
+Local delete a virtual bank account. Deletes virtual bank accounts from Chargebee. Payment method in the payment gateway, and Auto Collection settings in Chargebee are not affected.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.virtualBankAccounts.deleteLocal({ virtualBankAccountId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `virtualBankAccountId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtual_bank_account` | `object \| null` | No | A virtual bank account gives customers a dedicated account to pay into, so you don't share your organization's sensitive bank account details with them. You can create a virtual bank account for a customer and share the payment instructions. Customers pay using methods such as ACH credit or wire transfer. Chargebee automatically applies incoming funds to the customer's due invoices. |
+
+<AccordionGroup>
+<Accordion title="virtual_bank_account full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  email?: string | null,
+  scheme?: string | null,
+  bank_name?: string | null,
+  account_number?: string | null,
+  routing_number?: string | null,
+  swift_code?: string | null,
+  gateway?: string | null,
+  gateway_account_id?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  reference_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`virtualBankAccounts.get`
+
+Retrieve a virtual bank account. Retrieves the virtual bank account identified by the unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.virtualBankAccounts.get({ virtualBankAccountId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `virtualBankAccountId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtual_bank_account` | `object \| null` | No | A virtual bank account gives customers a dedicated account to pay into, so you don't share your organization's sensitive bank account details with them. You can create a virtual bank account for a customer and share the payment instructions. Customers pay using methods such as ACH credit or wire transfer. Chargebee automatically applies incoming funds to the customer's due invoices. |
+
+<AccordionGroup>
+<Accordion title="virtual_bank_account full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  email?: string | null,
+  scheme?: string | null,
+  bank_name?: string | null,
+  account_number?: string | null,
+  routing_number?: string | null,
+  swift_code?: string | null,
+  gateway?: string | null,
+  gateway_account_id?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  reference_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`virtualBankAccounts.list`
+
+List virtual bank accounts. Lists all the virtual bank accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.virtualBankAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `customer_id` | `object` | No | optional, string filter Identifier of the customer. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *customer_id\\[is\\] = "3bdjnDnsdQn"* |
+| `updated_at` | `object` | No | optional, timestamp(UTC) in seconds filter Timestamp indicating when this virtual bank account resource was last updated. **Supported operators :** after, before, on, between **Example →** *updated_at\\[after\\] = "1435054328"* |
+| `created_at` | `object` | No | optional, timestamp(UTC) in seconds filter Timestamp indicating when this virtual bank account resource is created. **Supported operators :** after, before, on, between **Example →** *created_at\\[after\\] = "1435054328"* |
+
+<AccordionGroup>
+<Accordion title="customer_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="created_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  virtual_bank_account?: {
+    id?: string | null,
+    customer_id?: string | null,
+    email?: string | null,
+    scheme?: string | null,
+    bank_name?: string | null,
+    account_number?: string | null,
+    routing_number?: string | null,
+    swift_code?: string | null,
+    gateway?: string | null,
+    gateway_account_id?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    reference_id?: string | null,
+    deleted?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

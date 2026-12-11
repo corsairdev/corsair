@@ -1,0 +1,1085 @@
+---
+title: "Metabase API: Exploration"
+sidebarTitle: "Exploration"
+description: "Metabase API reference for Exploration: 13 `metabase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Metabase API reference](/plugins/metabase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteById
+
+`exploration.deleteById`
+
+Hard-delete an exploration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metabase.api.exploration.deleteById({ "path": { "id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## getById
+
+`exploration.getById`
+
+Fetch an exploration with its thread, selections, and generated queries.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.exploration.getById({ "path": { "id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads` | `object[] \| null` | No | — |
+| `can_delete` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `creator` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `updated_at` | `JsonValue \| null` | No | — |
+| `can_write` | `boolean \| null` | No | — |
+| `collection_id` | `number \| null \| null` | No | — |
+| `created_at` | `JsonValue \| null` | No | — |
+| `can_restore` | `boolean \| null` | No | — |
+| `creator_id` | `number \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+{
+  queries?: {
+    exploration_thread_id?: number | null,
+    segment_id?: number | null | null,
+    dimension_id?: string | null | null,
+    row_count?: number | null | null,
+    contextual_interestingness_score?: number | null | null,
+    entity_id?: string | null | null,
+    id?: number | null,
+    interestingness_score?: number | null | null,
+    started_at?: JsonValue | null,
+    card_id?: number | null,
+    position?: number | null,
+    name?: string | null | null,
+    status?: string | null,
+    error_message?: string | null | null,
+    query_type?: string | null,
+    segment_name?: string | null | null,
+    display?: string | null | null,
+    dimension_name?: string | null,
+    finished_at?: JsonValue | null
+  }[] | null | null,
+  id?: number | null,
+  started_at?: JsonValue | null,
+  blocks?: JsonValue[] | null | null,
+  position?: number | null,
+  status?: pending | running | canceled | empty | failed | completed | forbidden | null,
+  source_page_id?: number | null | null,
+  prompt?: string | null | null,
+  timelines?: {
+    position?: number | null,
+    timeline?: Record<string, JsonValue> | null | null,
+    timeline_id?: number | null
+  }[] | null | null,
+  exploration_id?: number | null,
+  completed_at?: JsonValue | null,
+  canceled_at?: JsonValue | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  is_placeholder?: boolean | null,
+  id?: number | null,
+  name?: string | null,
+  archived?: boolean | null,
+  updated_at?: string | null,
+  exploration_id?: number | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  content_type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDimensions
+
+`exploration.getDimensions`
+
+Hydrated metrics plus a deduplicated dimension list, for the Exploration data modal.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.exploration.getDimensions({  });
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimension_groups` | `object[] \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dimension_groups full type">
+
+```text
+{
+  dimension_interestingness?: number | null | null,
+  dimensions?: JsonValue[] | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  dimension_mappings?: {
+    dimension-id?: string | null,
+    table-id?: number | null | null,
+    target?: JsonValue | null,
+    type?: table | null
+  }[] | null | null,
+  collection?: {
+    id?: number | null | null,
+    name?: string | null
+  } | null | null,
+  result_column_name?: string | null | null,
+  id?: number | null,
+  name?: string | null,
+  database_id?: number | null | null,
+  dimension_ids?: JsonValue[] | null,
+  collection_id?: number | null | null,
+  in_library?: boolean | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMine
+
+`exploration.getMine`
+
+Explorations the current user created or edited, most-recently-touched first, paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.exploration.getMine({  });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null \| null` | No | — |
+| `offset` | `number \| null \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  collection?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  id?: number | null,
+  creator?: {
+    email?: string | null,
+    first_name?: string | null | null,
+    id?: number | null,
+    last_name?: string | null | null
+  } | null | null,
+  name?: string | null,
+  archived?: boolean | null,
+  updated_at?: string | null,
+  current_user_last_touched_at?: string | null,
+  collection_id?: number | null | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQueryById
+
+`exploration.getQueryById`
+
+Stream the result of a single completed exploration query.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.exploration.getQueryById({ "path": { "id": 1 }, "query": {  } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+`format=api` and `format=json` return the declared JSON response; `format=csv` and `format=xlsx` return bounded binary artifacts.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  format?: api | csv | json | xlsx
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue | {
+  kind: binary,
+  contentType: string | null,
+  base64: string,
+  size: number,
+  headers: {
+    contentDisposition?: string,
+    contentSecurityPolicy?: string,
+    cacheControl?: string,
+    etag?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## post
+
+`exploration.post`
+
+Metabase POST /api/exploration
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.exploration.post({ "body": { "name": "a" } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  blocks?: {
+    dimensions?: {
+      dimension-id: string,
+      display-name?: string | null,
+      effective-type?: string | null,
+      semantic-type?: string | null
+    }[] | null,
+    metrics?: {
+      card_id: number,
+      dimension_mappings?: {
+        dimension-id: string,
+        table-id?: number | null,
+        target: JsonValue,
+        type?: table
+      }[] | null
+    }[] | null
+  }[] | null,
+  collection_id?: number | null,
+  description?: string | null,
+  name: string,
+  prompt?: string | null,
+  timeline_ids?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads` | `object[] \| null` | No | — |
+| `can_delete` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `creator` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `updated_at` | `JsonValue \| null` | No | — |
+| `can_write` | `boolean \| null` | No | — |
+| `collection_id` | `number \| null \| null` | No | — |
+| `created_at` | `JsonValue \| null` | No | — |
+| `can_restore` | `boolean \| null` | No | — |
+| `creator_id` | `number \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+{
+  queries?: {
+    exploration_thread_id?: number | null,
+    segment_id?: number | null | null,
+    dimension_id?: string | null | null,
+    row_count?: number | null | null,
+    contextual_interestingness_score?: number | null | null,
+    entity_id?: string | null | null,
+    id?: number | null,
+    interestingness_score?: number | null | null,
+    started_at?: JsonValue | null,
+    card_id?: number | null,
+    position?: number | null,
+    name?: string | null | null,
+    status?: string | null,
+    error_message?: string | null | null,
+    query_type?: string | null,
+    segment_name?: string | null | null,
+    display?: string | null | null,
+    dimension_name?: string | null,
+    finished_at?: JsonValue | null
+  }[] | null | null,
+  id?: number | null,
+  started_at?: JsonValue | null,
+  blocks?: JsonValue[] | null | null,
+  position?: number | null,
+  status?: pending | running | canceled | empty | failed | completed | forbidden | null,
+  source_page_id?: number | null | null,
+  prompt?: string | null | null,
+  timelines?: {
+    position?: number | null,
+    timeline?: Record<string, JsonValue> | null | null,
+    timeline_id?: number | null
+  }[] | null | null,
+  exploration_id?: number | null,
+  completed_at?: JsonValue | null,
+  canceled_at?: JsonValue | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  is_placeholder?: boolean | null,
+  id?: number | null,
+  name?: string | null,
+  archived?: boolean | null,
+  updated_at?: string | null,
+  exploration_id?: number | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  content_type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postByIdExploreFurther
+
+`exploration.postByIdExploreFurther`
+
+Start a follow-up investigation scoped to a clicked chart segment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metabase.api.exploration.postByIdExploreFurther({ "path": { "id": 1 }, "body": { "page_id": 1, "explore_filters": [{ "operator": "=", "field_ref": ["expression", "a"], "value": "", "display_value": "a" }] } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  explore_filters: (
+    {
+      dimension_name?: string | null,
+      display_value: string,
+      field_ref: JsonValue[] | JsonValue[] | JsonValue[],
+      operator: =,
+      value: string | number | boolean | null
+    } | {
+      dimension_name?: string | null,
+      display_value: string,
+      field_ref: JsonValue[] | JsonValue[] | JsonValue[],
+      operator: between,
+      values: JsonValue[]
+    }
+  )[],
+  page_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads` | `object[] \| null` | No | — |
+| `can_delete` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `creator` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `updated_at` | `JsonValue \| null` | No | — |
+| `can_write` | `boolean \| null` | No | — |
+| `collection_id` | `number \| null \| null` | No | — |
+| `created_at` | `JsonValue \| null` | No | — |
+| `can_restore` | `boolean \| null` | No | — |
+| `creator_id` | `number \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+{
+  queries?: {
+    exploration_thread_id?: number | null,
+    segment_id?: number | null | null,
+    dimension_id?: string | null | null,
+    row_count?: number | null | null,
+    contextual_interestingness_score?: number | null | null,
+    entity_id?: string | null | null,
+    id?: number | null,
+    interestingness_score?: number | null | null,
+    started_at?: JsonValue | null,
+    card_id?: number | null,
+    position?: number | null,
+    name?: string | null | null,
+    status?: string | null,
+    error_message?: string | null | null,
+    query_type?: string | null,
+    segment_name?: string | null | null,
+    display?: string | null | null,
+    dimension_name?: string | null,
+    finished_at?: JsonValue | null
+  }[] | null | null,
+  id?: number | null,
+  started_at?: JsonValue | null,
+  blocks?: JsonValue[] | null | null,
+  position?: number | null,
+  status?: pending | running | canceled | empty | failed | completed | forbidden | null,
+  source_page_id?: number | null | null,
+  prompt?: string | null | null,
+  timelines?: {
+    position?: number | null,
+    timeline?: Record<string, JsonValue> | null | null,
+    timeline_id?: number | null
+  }[] | null | null,
+  exploration_id?: number | null,
+  completed_at?: JsonValue | null,
+  canceled_at?: JsonValue | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  is_placeholder?: boolean | null,
+  id?: number | null,
+  name?: string | null,
+  archived?: boolean | null,
+  updated_at?: string | null,
+  exploration_id?: number | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  content_type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postByIdSummaryAppend
+
+`exploration.postByIdSummaryAppend`
+
+Append a static `cardEmbed` representing a *composite chart* — built from one or more `ExplorationQuery` snapshots combined into a single qp-result — to the exploration's Summary document.
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.exploration.postByIdSummaryAppend({ "path": { "id": 1 }, "body": { "exploration_query_ids": [1], "display": "", "visualization_settings": {  } } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  display: string,
+  exploration_query_ids: number[],
+  visualization_settings: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_placeholder` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `exploration_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `creator_id` | `number \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+
+
+
+---
+
+## postThreadByThreadIdCancel
+
+`exploration.postThreadByThreadIdCancel`
+
+Cancel an in-flight exploration thread.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metabase.api.exploration.postThreadByThreadIdCancel({ "path": { "thread-id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  thread-id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceled_at` | `JsonValue \| null` | No | — |
+| `completed_at` | `JsonValue \| null` | No | — |
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+## postThreadByThreadIdRestart
+
+`exploration.postThreadByThreadIdRestart`
+
+Re-run one exploration thread in place, keeping its selections: drops the thread's materialized queries and clears the terminal-state gates so the background planner re-claims it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metabase.api.exploration.postThreadByThreadIdRestart({ "path": { "thread-id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  thread-id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads` | `object[] \| null` | No | — |
+| `can_delete` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `creator` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `updated_at` | `JsonValue \| null` | No | — |
+| `can_write` | `boolean \| null` | No | — |
+| `collection_id` | `number \| null \| null` | No | — |
+| `created_at` | `JsonValue \| null` | No | — |
+| `can_restore` | `boolean \| null` | No | — |
+| `creator_id` | `number \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+{
+  queries?: {
+    exploration_thread_id?: number | null,
+    segment_id?: number | null | null,
+    dimension_id?: string | null | null,
+    row_count?: number | null | null,
+    contextual_interestingness_score?: number | null | null,
+    entity_id?: string | null | null,
+    id?: number | null,
+    interestingness_score?: number | null | null,
+    started_at?: JsonValue | null,
+    card_id?: number | null,
+    position?: number | null,
+    name?: string | null | null,
+    status?: string | null,
+    error_message?: string | null | null,
+    query_type?: string | null,
+    segment_name?: string | null | null,
+    display?: string | null | null,
+    dimension_name?: string | null,
+    finished_at?: JsonValue | null
+  }[] | null | null,
+  id?: number | null,
+  started_at?: JsonValue | null,
+  blocks?: JsonValue[] | null | null,
+  position?: number | null,
+  status?: pending | running | canceled | empty | failed | completed | forbidden | null,
+  source_page_id?: number | null | null,
+  prompt?: string | null | null,
+  timelines?: {
+    position?: number | null,
+    timeline?: Record<string, JsonValue> | null | null,
+    timeline_id?: number | null
+  }[] | null | null,
+  exploration_id?: number | null,
+  completed_at?: JsonValue | null,
+  canceled_at?: JsonValue | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  is_placeholder?: boolean | null,
+  id?: number | null,
+  name?: string | null,
+  archived?: boolean | null,
+  updated_at?: string | null,
+  exploration_id?: number | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  content_type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putById
+
+`exploration.putById`
+
+Update an exploration's metadata, archive state, or move it to a different collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.exploration.putById({ "path": { "id": 1 }, "body": {  } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  archived?: boolean,
+  collection_id?: number | null,
+  collection_position?: number | null,
+  description?: string | null,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads` | `object[] \| null` | No | — |
+| `can_delete` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `creator` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `updated_at` | `JsonValue \| null` | No | — |
+| `can_write` | `boolean \| null` | No | — |
+| `collection_id` | `number \| null \| null` | No | — |
+| `created_at` | `JsonValue \| null` | No | — |
+| `can_restore` | `boolean \| null` | No | — |
+| `creator_id` | `number \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+{
+  queries?: {
+    exploration_thread_id?: number | null,
+    segment_id?: number | null | null,
+    dimension_id?: string | null | null,
+    row_count?: number | null | null,
+    contextual_interestingness_score?: number | null | null,
+    entity_id?: string | null | null,
+    id?: number | null,
+    interestingness_score?: number | null | null,
+    started_at?: JsonValue | null,
+    card_id?: number | null,
+    position?: number | null,
+    name?: string | null | null,
+    status?: string | null,
+    error_message?: string | null | null,
+    query_type?: string | null,
+    segment_name?: string | null | null,
+    display?: string | null | null,
+    dimension_name?: string | null,
+    finished_at?: JsonValue | null
+  }[] | null | null,
+  id?: number | null,
+  started_at?: JsonValue | null,
+  blocks?: JsonValue[] | null | null,
+  position?: number | null,
+  status?: pending | running | canceled | empty | failed | completed | forbidden | null,
+  source_page_id?: number | null | null,
+  prompt?: string | null | null,
+  timelines?: {
+    position?: number | null,
+    timeline?: Record<string, JsonValue> | null | null,
+    timeline_id?: number | null
+  }[] | null | null,
+  exploration_id?: number | null,
+  completed_at?: JsonValue | null,
+  canceled_at?: JsonValue | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  is_placeholder?: boolean | null,
+  id?: number | null,
+  name?: string | null,
+  archived?: boolean | null,
+  updated_at?: string | null,
+  exploration_id?: number | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  content_type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putPageByIdStarred
+
+`exploration.putPageByIdStarred`
+
+Set whether an exploration page is starred.
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.exploration.putPageByIdStarred({ "path": { "id": 1 }, "body": { "starred": false } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  starred: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## putPagesHidden
+
+`exploration.putPagesHidden`
+
+Set whether one or more exploration pages are hidden from the sidebar.
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.exploration.putPagesHidden({ "body": { "page_ids": [], "hidden": false } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hidden: boolean,
+  page_ids: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

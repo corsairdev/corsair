@@ -1,0 +1,398 @@
+---
+title: "Files.com API: Certificates"
+sidebarTitle: "Certificates"
+description: "Files.com API reference for Certificates: 8 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate.create
+
+`certificates.activate.create`
+
+Activate SSL Certificate.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.certificates.activate.create({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Certificate ID. |
+| `replace_cert` | `string` | No | Leave blank or set to `any` to replace any currently active certificate, if applicable. Set to `new_ips` to activate this certificate as an additional certificate on your Site by allocating a new set of Dedicated IPs (may require a Plan upgrade). Set to the ID of a currently active certificate to replace that certificate on its set of dedicated IPs. A certificate belonging to a Custom Domain activates only for that domain: leave blank, use `any`, or specify that domain's current certificate ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Status HTTP code |
+| `message` | `string \| null` | No | Error message |
+| `status` | `string \| null` | No | Status message |
+| `data` | `object \| null` | No | Additional data |
+| `errors` | `object[] \| null` | No | A list of api errors |
+| `clickwrap_id` | `number \| null` | No | Required Clickwrap id |
+| `clickwrap_body` | `string \| null` | No | Required Clickwrap body |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dynamic?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  fields?: string[] | null,
+  messages?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`certificates.create`
+
+Create CSR or import existing SSL Certificate.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.certificates.create({ name: 'Project Alpha' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Internal name of the SSL certificate. |
+| `certificate_domain` | `string` | No | Domain for certificate. |
+| `certificate_extra_domains` | `string[]` | No | Additional domains for the certificate CSR. |
+| `certificate_country` | `string` | No | Country. |
+| `certificate_state_or_province` | `string` | No | State or province. |
+| `certificate_city_or_locale` | `string` | No | City or locale. |
+| `certificate_company_name` | `string` | No | Company name. |
+| `csr_ou1` | `string` | No | Department name or organization unit 1 |
+| `csr_ou2` | `string` | No | Department name or organization unit 2 |
+| `csr_ou3` | `string` | No | Department name or organization unit 3 |
+| `certificate_email_address` | `string` | No | Email address for the certificate owner. |
+| `key_type` | `string` | No | Any supported key type. Defaults to `RSA-4096`. |
+| `certificate` | `string` | No | The certificate. PEM or PKCS7 formats accepted. |
+| `private_key` | `string` | No | Certificate private key. |
+| `password` | `string` | No | Certificate password. |
+| `intermediates` | `string` | No | Intermediate certificates. PEM or PKCS7 formats accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Certificate ID |
+| `name` | `string \| null` | No | Descriptive name of certificate |
+| `custom_domain_id` | `number \| null` | No | Custom Domain that owns this certificate, including while the certificate is inactive. |
+| `certificate` | `string \| null` | No | Full text of SSL certificate |
+| `created_at` | `string \| null` | No | Certificate created at |
+| `display_status` | `string \| null` | No | Certificate status. (One of `Request Generated`, `New`, `Active`, `Active/Expired`, `Expired`, or `Available`) |
+| `domains` | `string[] \| null` | No | Domains on this certificate other than files.com domains |
+| `expires_at` | `string \| null` | No | Certificate expiration date/time |
+| `brick_managed` | `boolean \| null` | No | Is this certificate automatically managed and renewed by Files.com? |
+| `intermediates` | `string \| null` | No | Intermediate certificates |
+| `ip_addresses` | `string[] \| null` | No | A list of IP addresses associated with this SSL Certificate |
+| `issuer` | `string \| null` | No | X509 issuer |
+| `key_type` | `string \| null` | No | Type of key |
+| `request` | `string \| null` | No | Certificate signing request text |
+| `status` | `string \| null` | No | Certificate status (Request Generated, New, Active, Active/Expired, Expired, or Available) |
+| `subject` | `string \| null` | No | X509 Subject name |
+
+
+
+---
+
+## deactivate.create
+
+`certificates.deactivate.create`
+
+Deactivate SSL Certificate.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.certificates.deactivate.create({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Certificate ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Status HTTP code |
+| `message` | `string \| null` | No | Error message |
+| `status` | `string \| null` | No | Status message |
+| `data` | `object \| null` | No | Additional data |
+| `errors` | `object[] \| null` | No | A list of api errors |
+| `clickwrap_id` | `number \| null` | No | Required Clickwrap id |
+| `clickwrap_body` | `string \| null` | No | Required Clickwrap body |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dynamic?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  fields?: string[] | null,
+  messages?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`certificates.delete`
+
+Delete Certificate (DELETE /api/rest/v1/certificates/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.certificates.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Certificate ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`certificates.get`
+
+Show Certificate (GET /api/rest/v1/certificates/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.certificates.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Certificate ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Certificate ID |
+| `name` | `string \| null` | No | Descriptive name of certificate |
+| `custom_domain_id` | `number \| null` | No | Custom Domain that owns this certificate, including while the certificate is inactive. |
+| `certificate` | `string \| null` | No | Full text of SSL certificate |
+| `created_at` | `string \| null` | No | Certificate created at |
+| `display_status` | `string \| null` | No | Certificate status. (One of `Request Generated`, `New`, `Active`, `Active/Expired`, `Expired`, or `Available`) |
+| `domains` | `string[] \| null` | No | Domains on this certificate other than files.com domains |
+| `expires_at` | `string \| null` | No | Certificate expiration date/time |
+| `brick_managed` | `boolean \| null` | No | Is this certificate automatically managed and renewed by Files.com? |
+| `intermediates` | `string \| null` | No | Intermediate certificates |
+| `ip_addresses` | `string[] \| null` | No | A list of IP addresses associated with this SSL Certificate |
+| `issuer` | `string \| null` | No | X509 issuer |
+| `key_type` | `string \| null` | No | Type of key |
+| `request` | `string \| null` | No | Certificate signing request text |
+| `status` | `string \| null` | No | Certificate status (Request Generated, New, Active, Active/Expired, Expired, or Available) |
+| `subject` | `string \| null` | No | X509 Subject name |
+
+
+
+---
+
+## list
+
+`certificates.list`
+
+List Certificates (GET /api/rest/v1/certificates).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.certificates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  custom_domain_id?: number | null,
+  certificate?: string | null,
+  created_at?: string | null,
+  display_status?: string | null,
+  domains?: string[] | null,
+  expires_at?: string | null,
+  brick_managed?: boolean | null,
+  intermediates?: string | null,
+  ip_addresses?: string[] | null,
+  issuer?: string | null,
+  key_type?: string | null,
+  request?: string | null,
+  status?: string | null,
+  subject?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceWithFilesCertificate.create
+
+`certificates.replaceWithFilesCertificate.create`
+
+Replace this active custom SSL Certificate for the Primary Custom Domain with a Files.com SSL Certificate. The Primary Custom Domain's CNAME record must point at the Site's subdomain. The Files.com certificate is issued and activated in the background.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.certificates.replaceWithFilesCertificate.create({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Certificate ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`certificates.update`
+
+Update Certificate (PATCH /api/rest/v1/certificates/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.certificates.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Certificate ID. |
+| `name` | `string` | No | Internal certificate name. |
+| `intermediates` | `string` | No | Any intermediate certificates. PEM or PKCS7 formats accepted. |
+| `certificate` | `string` | No | The certificate. PEM or PKCS7 formats accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Certificate ID |
+| `name` | `string \| null` | No | Descriptive name of certificate |
+| `custom_domain_id` | `number \| null` | No | Custom Domain that owns this certificate, including while the certificate is inactive. |
+| `certificate` | `string \| null` | No | Full text of SSL certificate |
+| `created_at` | `string \| null` | No | Certificate created at |
+| `display_status` | `string \| null` | No | Certificate status. (One of `Request Generated`, `New`, `Active`, `Active/Expired`, `Expired`, or `Available`) |
+| `domains` | `string[] \| null` | No | Domains on this certificate other than files.com domains |
+| `expires_at` | `string \| null` | No | Certificate expiration date/time |
+| `brick_managed` | `boolean \| null` | No | Is this certificate automatically managed and renewed by Files.com? |
+| `intermediates` | `string \| null` | No | Intermediate certificates |
+| `ip_addresses` | `string[] \| null` | No | A list of IP addresses associated with this SSL Certificate |
+| `issuer` | `string \| null` | No | X509 issuer |
+| `key_type` | `string \| null` | No | Type of key |
+| `request` | `string \| null` | No | Certificate signing request text |
+| `status` | `string \| null` | No | Certificate status (Request Generated, New, Active, Active/Expired, Expired, or Available) |
+| `subject` | `string \| null` | No | X509 Subject name |
+
+
+
+---
+

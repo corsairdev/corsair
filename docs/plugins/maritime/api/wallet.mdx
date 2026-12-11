@@ -1,0 +1,331 @@
+---
+title: "Maritime API: Wallet"
+sidebarTitle: "Wallet"
+description: "Maritime API reference for Wallet: 14 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apiUsage
+
+`wallet.apiUsage`
+
+The AI credits of the account: budget, lifetime spend, what is left, and the unexpired welcome credit (``welcomeCredit``, None once spent or lapsed)
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.wallet.apiUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## autoRecharge.get
+
+`wallet.autoRecharge.get`
+
+Get the wallet's auto-recharge setting
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.wallet.autoRecharge.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## autoRecharge.set
+
+`wallet.autoRecharge.set`
+
+Configure auto-recharge: below thresholdCents, charge the saved card for amountCents (max 3x/24h, 6h backoff after a failed charge)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.wallet.autoRecharge.set({ enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | — |
+| `thresholdCents` | `number \| null` | No | — |
+| `amountCents` | `number \| null` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## balance
+
+`wallet.balance`
+
+Get current wallet balance
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.wallet.balance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balanceCents` | `number \| null` | No | — |
+| `balanceDollars` | `number \| null` | No | — |
+
+
+
+---
+
+## browserUsage
+
+`wallet.browserUsage`
+
+Browser session usage + rate for the authenticated user
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.wallet.browserUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## checkDeployBalance
+
+`wallet.checkDeployBalance`
+
+Check if user has sufficient balance to deploy an agent
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.wallet.checkDeployBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## claimSignupBonus
+
+`wallet.claimSignupBonus`
+
+One-time $10 OpenClaw signup bonus
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.wallet.claimSignupBonus({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## paymentMethod
+
+`wallet.paymentMethod`
+
+Saved-card status for the billing page
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.wallet.paymentMethod({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## planUsage
+
+`wallet.planUsage`
+
+Current plan + this user's aggregate usage against its limits
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.wallet.planUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## purchaseApiCredits
+
+`wallet.purchaseApiCredits`
+
+Creates a Stripe Checkout session that buys AI credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.wallet.purchaseApiCredits({ amount_cents: 500 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_cents` | `number` | Yes | AI credits to buy, in cents, minimum $5 (500) |
+
+
+
+**Output:** `any`
+
+
+---
+
+## redeemPromo
+
+`wallet.redeemPromo`
+
+Redeem promo
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.wallet.redeemPromo({ code: 'ABC123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## topup
+
+`wallet.topup`
+
+Create a Stripe Checkout session for wallet top-up (one-time payment)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.wallet.topup({ amount_cents: 500 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_cents` | `number` | Yes | Amount in cents, minimum $5 (500) |
+| `return_path` | `string \| null` | No | Path to redirect to after checkout (e.g. /enterprise) |
+
+
+
+**Output:** `any`
+
+
+---
+
+## transactions
+
+`wallet.transactions`
+
+Get wallet transaction history
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.wallet.transactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `wallet` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## validatePromoCode
+
+`wallet.validatePromoCode`
+
+Validate promo code
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.wallet.validatePromoCode({ code: 'ABC123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+

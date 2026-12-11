@@ -1,0 +1,616 @@
+---
+title: "Braintree API: Bank Accounts"
+sidebarTitle: "Bank Accounts"
+description: "Braintree API reference for Bank Accounts: 5 `braintree.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braintree API reference](/plugins/braintree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## charge
+
+`bankAccounts.charge`
+
+Charge a US bank account and return a payload that includes details of the resulting transaction. See https://developers.braintreepayments.com/guides/ach/configuration for information on eligibility and setup.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braintree.api.bankAccounts.charge({
+	input: {
+		paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY',
+		transaction: { amount: '12.34' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for creating a transaction by charging a US bank account. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  apiRequestKey?: string,
+  paymentMethodId: string,
+  achType?: SAME_DAY | STANDARD,
+  options?: {
+    standardEntryClassCode?: CCD | PPD | TEL | WEB,
+    achMandate?: string,
+    achMandateAcceptedAt?: any
+  },
+  transaction: {
+    amount: string,
+    merchantAccountId?: string,
+    orderId?: string,
+    exchangeRateQuoteId?: string,
+    purchaseOrderNumber?: string,
+    riskData?: {
+      customerBrowser?: string,
+      customerIp?: string,
+      deviceData?: string
+    },
+    customFields?: {
+      name: any,
+      value?: string
+    }[],
+    descriptor?: {
+      name?: string,
+      phone?: string,
+      url?: string
+    },
+    paymentInitiator?: ESTIMATED | ESTIMATED_MOTO | INSTALLMENT | INSTALLMENT_FIRST | MOTO | RECURRING | RECURRING_FIRST | UNSCHEDULED,
+    channel?: string,
+    customerId?: string,
+    shipping?: {
+      shippingAddress?: {
+        company?: string,
+        streetAddress?: string,
+        addressLine1?: string,
+        extendedAddress?: string,
+        addressLine2?: string,
+        firstName?: string,
+        lastName?: string,
+        locality?: string,
+        adminArea2?: string,
+        region?: string,
+        adminArea1?: string,
+        postalCode?: string,
+        countryCode?: string,
+        phone?: {
+          countryPhoneCode: string,
+          phoneNumber: string,
+          extensionNumber?: string
+        }
+      },
+      shippingAmount?: string,
+      shipsFromPostalCode?: string,
+      shippingMethod?: ELECTRONIC | GROUND | NEXT_DAY | PICKUP_IN_STORE | PRIORITY | SAME_DAY | SHIP_TO_STORE,
+      shippingTaxAmount?: string
+    },
+    tax?: {
+      taxAmount?: string,
+      taxExempt?: boolean
+    },
+    discountAmount?: string,
+    surchargeAmount?: string,
+    lineItems?: {
+      name: string,
+      kind: CREDIT | DEBIT,
+      quantity: string,
+      unitAmount: string,
+      totalAmount: string,
+      unitTaxAmount?: string,
+      taxAmount?: string,
+      discountAmount?: string,
+      unitOfMeasure?: string,
+      productCode?: string,
+      commodityCode?: string,
+      description?: string,
+      url?: string,
+      itemType?: string,
+      imageUrl?: string,
+      upc?: {
+        upcCode: string,
+        upcType: UPC_2 | UPC_5 | UPC_A | UPC_B | UPC_C | UPC_D | UPC_E
+      }
+    }[],
+    vaultPaymentMethodAfterTransacting?: {
+      when: ALWAYS | ON_SUCCESSFUL_TRANSACTION
+    },
+    customerDetails?: {
+      email?: string,
+      phoneNumber?: string,
+      firstName?: string,
+      lastName?: string
+    },
+    processingOverrides?: {
+      customerEmail?: string,
+      customerFirstName?: string,
+      customerLastName?: string,
+      customerTaxIdentifier?: string
+    },
+    industry?: {
+      lodging?: {
+        folioNumber?: string,
+        checkInDate?: string,
+        checkOutDate?: string,
+        roomRate?: string,
+        roomTax?: string,
+        noShow?: boolean,
+        advancedDeposit?: boolean,
+        fireSafe?: boolean,
+        propertyPhone?: string,
+        additionalCharges?: {
+          kind: GIFT_SHOP | LAUNDRY | MINI_BAR | OTHER | RESTAURANT | TELEPHONE,
+          amount: string
+        }[]
+      },
+      cruise?: {
+        travelPackage: CAR | FLIGHT | FLIGHT_AND_CAR | OTHER,
+        lodgingCheckInDate?: string,
+        lodgingCheckOutDate?: string,
+        departureDate?: string,
+        lodgingName?: string
+      },
+      flight?: {
+        passengerFirstName?: string,
+        passengerLastName?: string,
+        passengerMiddleInitial?: string,
+        passengerTitle?: string,
+        dateOfBirth?: string,
+        countryCode?: string,
+        issuedDate?: string,
+        travelAgencyName?: string,
+        travelAgencyCode?: string,
+        ticketNumber?: string,
+        issuingCarrierCode?: string,
+        customerCode?: string,
+        fareAmount?: string,
+        feeAmount?: string,
+        taxAmount?: string,
+        restrictedTicket: boolean,
+        arrivalDate?: string,
+        ticketIssuerAddress?: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        },
+        legs?: {
+          conjunctionTicket?: string,
+          exchangeTicket?: string,
+          couponNumber?: string,
+          serviceClass?: string,
+          carrierCode?: string,
+          fareBasisCode?: string,
+          flightNumber?: string,
+          departureDate?: string,
+          departureAirportCode?: string,
+          departureTime?: string,
+          arrivalAirportCode?: string,
+          arrivalTime?: string,
+          stopoverPermitted?: boolean,
+          fareAmount?: string,
+          feeAmount?: string,
+          taxAmount?: string,
+          endorsementOrRestrictions?: string
+        }[]
+      }
+    },
+    acceptPartialAuthorization?: boolean,
+    paymentFacilitator?: {
+      id: string,
+      subMerchantDetails: {
+        id: string,
+        legalName: string,
+        taxId: string,
+        address: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        }
+      }
+    },
+    merchantCategoryCode?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `transaction` | `object \| null` | No | A charge on a payment method. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  createdAt?: any | null,
+  merchantId?: string | null,
+  merchantAccountId?: string | null,
+  merchantName?: string | null,
+  orderId?: string | null,
+  purchaseOrderNumber?: string | null,
+  status?: string | null,
+  channel?: string | null,
+  source?: string | null,
+  scaExemptionRequested?: string | null,
+  discountAmount?: string | null,
+  surchargeAmount?: string | null,
+  retried?: boolean | null,
+  upcomingRetryDate?: string | null,
+  paymentInitiatedAt?: any | null,
+  processingMode?: string | null,
+  partiallyAuthorized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`bankAccounts.refund`
+
+Create a detached refund (unassociated with any previous Braintree payment) to a US Bank Account and return a payload that includes details of the refund. We have previously referred to this as issuing a "detached credit," and it is disallowed by default. See the [documentation](https://articles.braintreepayments.com/control-panel/transactions/refunds-voids-credits#detached-credits) for more information regarding eligibility and configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braintree.api.bankAccounts.refund({
+	input: {
+		paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY',
+		refund: { amount: '12.34' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for creating a detached refund on a US Bank Account. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  apiRequestKey?: string,
+  paymentMethodId: string,
+  options?: {
+    standardEntryClassCode?: CCD | PPD | TEL | WEB,
+    achMandate?: string,
+    achMandateAcceptedAt?: any
+  },
+  refund: {
+    amount: string,
+    orderId?: string,
+    merchantAccountId?: string,
+    customFields?: {
+      name: any,
+      value?: string
+    }[],
+    descriptor?: {
+      name?: string,
+      phone?: string,
+      url?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `refund` | `object \| null` | No | A refund of a charge on a payment method, representing an attempt to send money from a previous transaction back to the customer. |
+
+<AccordionGroup>
+<Accordion title="refund full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  createdAt?: any | null,
+  orderId?: string | null,
+  status?: string | null,
+  merchantAccountId?: string | null,
+  source?: string | null,
+  surchargeAmount?: string | null,
+  paymentInitiatedAt?: any | null,
+  merchantId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tokenize
+
+`bankAccounts.tokenize`
+
+Tokenize US bank account fields and return a payload that includes a single-use payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.bankAccounts.tokenize({
+	input: {
+		usBankAccount: {
+			accountNumber: '1111222233330000',
+			routingNumber: '110000000',
+			accountType: 'CHECKING',
+			achMandate: 'I authorize this ACH debit.',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for tokenizing a US bank account. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  usBankAccount: {
+    accountNumber: any,
+    routingNumber: any,
+    accountType: CHECKING | SAVINGS,
+    businessOwner?: {
+      businessName: string
+    },
+    individualOwner?: {
+      firstName: string,
+      lastName: string
+    },
+    billingAddress?: {
+      streetAddress: string,
+      extendedAddress?: string,
+      city: string,
+      state: AK | AL | AR | AS | AZ | CA | CO | CT | DC | DE | FL | GA | GU | HI | IA | ID | IL | IN | KS | KY | LA | MA | MD | ME | MI | MN | MO | MP | MS | MT | NC | ND | NE | NH | NJ | NM | NV | NY | OH | OK | OR | PA | PR | RI | SC | SD | TN | TX | UM | UT | VA | VI | VT | WA | WI | WV | WY,
+      zipCode: any
+    },
+    achMandate: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `paymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+
+<AccordionGroup>
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## vault
+
+`bankAccounts.vault`
+
+Vault payment information from a single-use US bank account payment method and return a payload that includes a new multi-use payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.bankAccounts.vault({
+	input: { paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY', verificationMethod: 'INDEPENDENT_CHECK' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input field for vaulting a bank account so it can be used multiple times. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  paymentMethodId: string,
+  verificationMerchantAccountId?: string,
+  customerId?: string,
+  verificationMethod: INDEPENDENT_CHECK | INSTANT_VERIFICATION_ACCOUNT_VALIDATION | MICRO_TRANSFERS | NETWORK_CHECK | TOKENIZED_CHECK,
+  verificationAddOns?: CUSTOMER_VERIFICATION[],
+  makeDefault?: boolean,
+  achMandate?: string,
+  achMandateAcceptedAt?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `paymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+| `verification` | `object \| null` | No | A verification reporting whether the payment method has passed your fraud rules and the issuer has ensured it is associated with a valid account. |
+
+<AccordionGroup>
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  merchantAccountId?: string | null,
+  status?: string | null,
+  createdAt?: any | null,
+  gatewayRejectionReason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`bankAccounts.verify`
+
+Run a verification on a multi-use US bank account payment method. When using an OAuth Access Token to call this mutation, it must include the MULTI_USE_PAYMENT_METHOD_UPDATE scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.bankAccounts.verify({
+	input: { paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY', verificationMethod: 'INDEPENDENT_CHECK' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input field for retrying a verification on a bank account. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  paymentMethodId: string,
+  merchantAccountId?: string,
+  verificationMethod: INDEPENDENT_CHECK | INSTANT_VERIFICATION_ACCOUNT_VALIDATION | MICRO_TRANSFERS | NETWORK_CHECK | TOKENIZED_CHECK,
+  verificationAddOns?: CUSTOMER_VERIFICATION[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `verification` | `object \| null` | No | A verification reporting whether the payment method has passed your fraud rules and the issuer has ensured it is associated with a valid account. |
+
+<AccordionGroup>
+<Accordion title="verification full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  merchantAccountId?: string | null,
+  status?: string | null,
+  createdAt?: any | null,
+  gatewayRejectionReason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

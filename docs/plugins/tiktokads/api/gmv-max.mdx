@@ -1,0 +1,790 @@
+---
+title: "TikTok Ads API: Gmv Max"
+sidebarTitle: "Gmv Max"
+description: "TikTok Ads API reference for Gmv Max: 11 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createExclusiveAuthorization
+
+`gmvMax.createExclusiveAuthorization`
+
+Use this endpoint to authorize an ad account to create GMV Max Campaigns for a specific TikTok Shop. For each TikTok Shop, only one ad account can be authorized to create GMV Max Campaigns using the TikTok Shop for optimized revenue and sales campaigns. Permission scope: Ads Management &gt; GMV MAX &gt; Exclusive Authorization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.gmvMax.createExclusiveAuthorization({ store_id: '7067890123456789012', store_authorized_bc_id: '7023456789012345678', advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | The ID of the TikTok Shop. To obtain a TikTok Shop that is available for GMV Max Campaigns, use /gmv_max/store/list/ and confirm that the returned `is_gmv_max_available` is `true`. |
+| `store_authorized_bc_id` | `string` | Yes | ID of the Business Center that owns the TikTok Shop (`store_id`). To confirm that a Business Center owns a TikTok Shop, use /gmv_max/store/list/ and check whether the returned `is_owner_bc` for the ID in `store_authorized_bc_id` is `true`. |
+| `advertiser_id` | `string` | Yes | The ID of the ad account that you want to exclusively authorize to create GMV Max Campaigns for the TikTok Shop. To obtain the list of ad accounts within a Business Center, use /bc/asset/get/ and set `asset_type` to `ADVERTISER`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCampaign
+
+`gmvMax.getCampaign`
+
+Use this endpoint to retrieve the GMV Max Campaigns within an ad account. Permission scope: Ads Management &gt; Campaign &gt; Read Campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.gmvMax.getCampaign({
+	advertiser_id: '7012345678901234567',
+	filtering: {
+		gmv_max_promotion_types: ['PRODUCT_GMV_MAX'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `fields` | `string[]` | No | Fields that you want to get. If this field is not specified, all fields are returned by default. For allowed fields, see the fields under `list` in the response. |
+| `filtering` | `object` | Yes | Filters on the data. Example: `filtering={"gmv_max_promotion_types":["PRODUCT_GMV_MAX"]}`. |
+| `page` | `number` | No | Current page number. Value range: ≥ 1. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-100. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  gmv_max_promotion_types: string[],
+  store_ids?: string[],
+  campaign_ids?: string[],
+  campaign_name?: string,
+  primary_status?: string,
+  creation_filter_start_time?: string,
+  creation_filter_end_time?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      advertiser_id?: any | null,
+      campaign_id?: any | null,
+      campaign_name?: any | null,
+      operation_status?: any | null,
+      create_time?: any | null,
+      modify_time?: any | null,
+      objective_type?: any | null,
+      secondary_status?: any | null,
+      roi_protection_compensation_status?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomAnchorVideoList
+
+`gmvMax.getCustomAnchorVideoList`
+
+Use this endpoint to retrieve the details of videos that have been used in the customized post collection for a Product GMV Max Campaign. Important This endpoint will be deprecated in the next API version. Permission scope: Ads Management &gt; GMV MAX &gt; Identity And Video.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.gmvMax.getCustomAnchorVideoList({
+	advertiser_id: '7012345678901234567',
+	campaign_id: '1790123456789012',
+	campaign_custom_anchor_video_id: '7012345678901230000',
+	custom_anchor_video_list: [{
+		item_id: '7012345678901230000',
+		identity_info: { identity_id: '7056789012345678901', identity_type: 'TT_USER' },
+		spu_id_list: ['7012345678901230000'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `campaign_id` | `string` | Yes | The ID of a GMV Max Campaign. To filter existing GMV Max Campaigns within your ad account, use /gmv_max/campaign/get/. Important : Starting April 30th, 2026, this parameter will be required to enhance security. |
+| `campaign_custom_anchor_video_id` | `string` | Yes | The ID of the collection of customized posts created in a Product GMV Max Campaign. To obtain the customized post collection associated with a Product GMV Max Campaign, use /campaign/gmv_max/info/ and check the returned `campaign_custom_anchor_video_id`. |
+| `custom_anchor_video_list` | `object[]` | Yes | The list of videos with customized product links (custom anchor videos) to filter the results by. Max size: 20. To obtain the customized posts associated with a Product GMV Max Campaign, use /campaign/gmv_max/info/ and check the returned `custom_anchor_video_list`. |
+
+<AccordionGroup>
+<Accordion title="custom_anchor_video_list full type">
+
+```text
+{
+  item_id: string,
+  identity_info: {
+    identity_id: string,
+    identity_type: string,
+    identity_authorized_bc_id?: string,
+    identity_authorized_shop_id?: string,
+    store_id?: string
+  },
+  spu_id_list?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  custom_anchor_video_list?: (
+    {
+      item_id?: any | null,
+      text?: any | null,
+      spu_id_list?: any[] | null | null,
+      identity_info?: {
+        identity_id?: any | null,
+        identity_type?: any | null,
+        identity_authorized_bc_id?: any | null,
+        identity_authorized_shop_id?: any | null,
+        store_id?: any | null,
+        profile_image?: any | null,
+        user_name?: any | null
+      } | null | null,
+      video_info?: {
+        video_id?: any | null,
+        video_cover_url?: any | null,
+        preview_url?: any | null,
+        height?: any | null,
+        width?: any | null,
+        bit_rate?: any | null,
+        duration?: any | null,
+        size?: any | null,
+        signature?: any | null,
+        format?: any | null,
+        definition?: any | null,
+        fps?: any | null
+      } | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExclusiveAuthorization
+
+`gmvMax.getExclusiveAuthorization`
+
+Use this endpoint to check whether an ad account is exclusively authorized to create GMV Max Campaigns for a specific TikTok Shop. Permission scope: Ads Management &gt; GMV MAX &gt; Exclusive Authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.gmvMax.getExclusiveAuthorization({ store_id: '7067890123456789012', store_authorized_bc_id: '7012345678901230000', advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | The ID of the TikTok Shop. To obtain a TikTok Shop that is available for GMV Max Campaigns, use /gmv_max/store/list/ and confirm that the returned `is_gmv_max_available` is `true`. |
+| `store_authorized_bc_id` | `string` | Yes | ID of the Business Center that is authorized to access the TikTok Shop (`store_id`). |
+| `advertiser_id` | `string` | Yes | ID of the ad account that you want to check the GMV Max exclusive authorization status for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  store_id?: any | null,
+  advertiser_id?: any | null,
+  authorization_status?: any | null,
+  advertiser_name?: any | null,
+  advertiser_status?: any | null,
+  identity_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIdentity
+
+`gmvMax.getIdentity`
+
+Use this endpoint to obtain a list of identities that are associated with a TikTok Shop and whether the identities are available for GMV Max Campaigns. Permission scope: Ads Management &gt; GMV MAX &gt; Identity And Video.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.gmvMax.getIdentity({ advertiser_id: '7012345678901234567', store_id: '7067890123456789012', store_authorized_bc_id: '7012345678901230000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `store_id` | `string` | Yes | The ID of the TikTok Shop. To obtain a TikTok Shop that is available for GMV Max Campaigns, use /gmv_max/store/list/ and confirm that the returned `is_gmv_max_available` is `true`. |
+| `store_authorized_bc_id` | `string` | Yes | ID of the Business Center that is authorized to access the TikTok Shop (`store_id`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identity_list?: (
+    {
+      identity_id?: any | null,
+      identity_type?: any | null,
+      tts_tt_identity_source?: any | null,
+      identity_authorized_bc_id?: any | null,
+      identity_authorized_shop_id?: any | null,
+      store_id?: any | null,
+      profile_image?: any | null,
+      display_name?: any | null,
+      user_name?: any | null,
+      is_running_custom_shop_ads?: any | null,
+      product_gmv_max_available?: any | null,
+      live_gmv_max_available?: any | null,
+      unavailable_reason?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReport
+
+`gmvMax.getReport`
+
+Use this endpoint to run a report on GMV Max Campaigns. Note: By default, the response only includes undeleted campaigns. Permission scope: Reporting &gt; GMV MAX Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.gmvMax.getReport({
+	advertiser_id: '7012345678901234567',
+	store_ids: ['7067890123456789012'],
+	start_date: '2026-12-01',
+	end_date: '2026-12-07',
+	metrics: ['cost', 'orders', 'gross_revenue'],
+	dimensions: ['advertiser_id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `store_ids` | `string[]` | Yes | A list of TikTok Shop IDs. Max size: 1. To obtain TikTok Shops that are available for GMV Max Campaigns, use /gmv_max/store/list/ and confirm that the returned `is_gmv_max_available` is `true`. |
+| `start_date` | `string` | Yes | Query start date (closed interval) in the format of `YYYY-MM-DD`. The date is based on the ad account time zone. Example: `2025-01-01`. |
+| `end_date` | `string` | Yes | Query end date (closed interval) in the format of `YYYY-MM-DD`. The date is based on the ad account time zone. Example: `2025-02-01`. |
+| `metrics` | `string[]` | Yes | Metrics to query. To learn about the different types of metrics that you can query for all GMV Max Campaigns, for Product GMV Max Campaigns, or for LIVE GMV Max Campaigns, see Metrics in GMV Max Campaign reports. |
+| `enable_total_metrics` | `boolean` | No | Whether to enable the total added-up data for your requested metrics. When `enable_total_metrics` is enabled, we will provide the aggregate data for all pages as you query different pages. Supported values: `true`, `false`. Default value: `false`. |
+| `dimensions` | `string[]` | Yes | Dimension groupings. Enum values: - `advertiser_id`: Group by advertiser ID. - `campaign_id`: Group by campaign ID. - `stat_time_day`: Group by day. - `stat_time_hour`: Group by hour. - `item_group_id`: Group by SPU ID. - `item_id`: Group by post ID. - `room_id`: Group by room ID. |
+| `filtering` | `object` | No | Filtering conditions. To learn about the available filters for your desired metrics type, see Metrics in GMV Max Campaign reports. |
+| `sort_field` | `string` | No | Sorting field. Not sorted by default. We recommend using a sorting field to ensure the results are sorted in a logical order. To find the available fields, see Supported sorting fields . |
+| `sort_type` | `string` | No | Sorting order. Enum values: `ASC`, `DESC`. Default value: `DESC`. |
+| `page` | `number` | No | Current page number. Value range: ≥1. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-1,000. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  campaign_ids?: string[],
+  campaign_name?: string,
+  campaign_statuses?: string[],
+  item_group_ids?: string[],
+  creative_types?: string[],
+  creative_delivery_statuses?: string[],
+  search_word?: string,
+  room_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_metrics?: {
+  } | null | null,
+  list?: (
+    {
+      dimensions?: {
+      } | null | null,
+      metrics?: {
+      } | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStoreShopAdUsageCheck
+
+`gmvMax.getStoreShopAdUsageCheck`
+
+Use this endpoint to check whether a TikTok Shop has been occupied by enabled Video Shopping Ads or Product Shopping Ads, and whether the TikTok Shop can be used to create Product GMV Max Campaigns by promoting all products in the TikTok Shop. Permission scope: Ads Management &gt; GMV MAX &gt; Store Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.gmvMax.getStoreShopAdUsageCheck({ advertiser_id: '7012345678901234567', store_id: '7067890123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `store_id` | `string` | Yes | The ID of the TikTok Shop. To obtain a TikTok Shop that is available for GMV Max Campaigns, use /gmv_max/store/list/ and confirm that the returned `is_gmv_max_available` is `true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  promote_all_products_allowed?: any | null,
+  is_running_custom_shop_ads?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVideo
+
+`gmvMax.getVideo`
+
+Use this endpoint to retrieve the list of TikTok posts that are available for a Product GMV Max campaign using a specific TikTok Shop. Permission scope: Ads Management &gt; GMV MAX &gt; Identity And Video.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.gmvMax.getVideo({ advertiser_id: '7012345678901234567', store_id: '424e737c-7660-520a-9517-01fc7a525b8f', store_authorized_bc_id: 'd974c62f-f2fd-52fe-aca2-fe85dc6bb28c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `store_id` | `string` | Yes | The ID of the TikTok Shop. To obtain a TikTok Shop that is available for GMV Max Campaigns, use /gmv_max/store/list/ and confirm that the returned `is_gmv_max_available` is `true`. |
+| `store_authorized_bc_id` | `string` | Yes | ID of the Business Center that is authorized to access the TikTok Shop (`store_id`). |
+| `spu_id_list` | `string[]` | No | A list of Product SPU (standard product unit) IDs to filter the results by. - If you want to promote all products from the TikTok Shop in the Product GMV Max Campaign using authorized posts, you don't need to pass `spu_id_list` and `custom_posts_eligible`. |
+| `custom_posts_eligible` | `boolean` | No | Whether to query videos that can be used in customized posts promoting a specific product. If you set this field to `true`, you need to specify one product using `spu_id_list` simultaneously. Supported values:`true`,`false`. Default value: `false`. |
+| `sort_field` | `string` | No | Valid only when `custom_posts_eligible` is `false` or not provided. The sorting field for videos available for authorized posts. Enum values: - `GMV`: GMV. - `POST_TIME`: Post time. - `VIDEO_VIEWS`: Video views. - `VIDEO_LIKES`: Video likes. - `CLICK_THROUGH_RATE`: Click-through Rate (CTR). |
+| `sort_type` | `string` | No | The sorting order for videos available for authorized posts or customized posts. Enum values: - `ASC`: ascending. - `DESC`: descending. Default value: `DESC`. |
+| `keyword` | `string` | No | A search keyword to filter posts (videos). You can specify a post ID or caption. - To search by post caption (`text`), provide a text string. This search type supports multiple-language searches and fuzzy matches. Example: `summer`. |
+| `need_auth_code_video` | `boolean` | No | Whether to include posts associated with `AUTH_CODE` identities in the results. Supported values: `true`, `false`. Default value: `false`. Note : If `need_auth_code_video` is `false` or not passed and `identity_list` is not specified, you will retrieve an empty post list. |
+| `identity_list` | `object[]` | No | A list of `TT_USER`, `BC_AUTH_TT`, or `TTS_TT` identities to filter the results by. To obtain a list of identities available for Product GMV Max Campaigns, use /gmv_max/identity/get/ and select identities with `product_gmv_max_available` as `true`. Max size: 20. |
+| `page` | `number` | No | Current page number. Value range: ≥ 1. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-50. Default value:10. |
+
+<AccordionGroup>
+<Accordion title="identity_list full type">
+
+```text
+{
+  identity_id?: string,
+  identity_type?: string,
+  identity_authorized_bc_id?: string,
+  identity_authorized_shop_id?: string,
+  store_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  item_list?: (
+    {
+      item_id?: any | null,
+      text?: any | null,
+      spu_id_list?: any[] | null | null,
+      can_change_anchor?: any | null,
+      identity_info?: {
+        identity_id?: any | null,
+        identity_type?: any | null,
+        identity_authorized_bc_id?: any | null,
+        identity_authorized_shop_id?: any | null,
+        store_id?: any | null,
+        profile_image?: any | null,
+        display_name?: any | null
+      } | null | null,
+      video_info?: {
+        video_id?: any | null,
+        video_cover_url?: any | null,
+        preview_url?: any | null,
+        height?: any | null,
+        width?: any | null,
+        bit_rate?: any | null,
+        duration?: any | null,
+        size?: any | null,
+        signature?: any | null,
+        format?: any | null,
+        definition?: any | null,
+        fps?: any | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOccupiedCustomShopAds
+
+`gmvMax.listOccupiedCustomShopAds`
+
+Use this endpoint to check whether an identity or a product has been occupied by enabled Shopping Ads (Video Shopping Ads, Product Shopping Ads or Live Shopping Ads). Permission scope: Ads Management &gt; GMV MAX &gt; Store Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.gmvMax.listOccupiedCustomShopAds({
+	advertiser_id: '7012345678901234567',
+	store_id: '7067890123456789012',
+	occupied_asset_type: 'IDENTITY_BC_AUTH_TT',
+	asset_ids: ['7012345678901230000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `store_id` | `string` | Yes | The ID of the TikTok Shop. To obtain a TikTok Shop that is available for GMV Max Campaigns, use /gmv_max/store/list/ and confirm that the returned `is_gmv_max_available` is `true`. |
+| `occupied_asset_type` | `string` | Yes | The type of asset that you want to check for occupancy in enabled Video Shopping Ads, Product Shopping Ads, or Live Shopping Ads. Enum values: - `IDENTITY_TT_USER`: TikTok User (`TT_USER`) identity. - `IDENTITY_BC_AUTH_TT`: TikTok Account User in Business Center (`BC_AUTH_TT`) identity. |
+| `asset_ids` | `string[]` | Yes | The asset IDs. Max size: 1. - When `occupied_asset_type` is `IDENTITY_TT_USER`, specify one `TT_USER` identity ID via this field. - When `occupied_asset_type` is `IDENTITY_BC_AUTH_TT`, specify one `BC_AUTH_TT` identity ID via this field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  occupied_custom_shop_ads?: (
+    {
+      advertiser_id?: any | null,
+      campaign_id?: any | null,
+      adgroup_id?: any | null,
+      ad_id?: any | null,
+      create_time?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStore
+
+`gmvMax.listStore`
+
+Use this endpoint to obtain a list of TikTok Shops that an ad account has access to and whether the TikTok Shops can be used to create GMV Max Campaigns. Permission scope: Ads Management &gt; GMV MAX &gt; Store Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.gmvMax.listStore({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  store_list?: (
+    {
+      store_id?: any | null,
+      is_gmv_max_available?: any | null,
+      store_authorized_bc_id?: any | null,
+      is_owner_bc?: any | null,
+      store_authorized_bc_info?: {
+        bc_id?: any | null,
+        bc_profile_image?: any | null,
+        bc_name?: any | null,
+        user_role?: any | null
+      } | null | null,
+      thumbnail_url?: any | null,
+      store_name?: any | null,
+      store_code?: any | null,
+      targeting_region_codes?: any[] | null | null,
+      store_status?: any | null,
+      store_role?: any | null,
+      exclusive_authorized_advertiser_info?: {
+        advertiser_id?: any | null,
+        advertiser_name?: any | null,
+        advertiser_status?: any | null
+      } | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recommendBid
+
+`gmvMax.recommendBid`
+
+Use this endpoint to obtain the recommended ROI target and budget for a Product GMV Max or Live GMV Campaign that uses a specific TikTok Shop. Permission scope: Ads Management &gt; Campaign &gt; Read Campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.gmvMax.recommendBid({
+	advertiser_id: '7012345678901234567',
+	store_id: '7067890123456789012',
+	shopping_ads_type: 'PRODUCT',
+	optimization_goal: 'VALUE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `store_id` | `string` | Yes | The ID of the TikTok Shop. To obtain a TikTok Shop that is available for GMV Max Campaigns, use /gmv_max/store/list/ and confirm that the returned `is_gmv_max_available` is `true`. |
+| `shopping_ads_type` | `string` | Yes | The type of the GMV Max Campaign. Enum values: - `PRODUCT`: Product GMV Max Campaign. - `LIVE`: Live GMV Max Campaign. |
+| `optimization_goal` | `string` | Yes | Optimization goal. Enum value: - `VALUE`: Gross revenue. |
+| `item_group_ids` | `string[]` | No | Valid only when `shopping_ads_type` is `PRODUCT`. The list of SPU (standard product unit) IDs for specific products to be promoted in a Product GMV Max Campaign. - If you want to promote all products from the TikTok Shop in the Product GMV Max Campaign, you don't need to pass this field. |
+| `identity_id` | `string` | No | Required and valid only when `shopping_ads_type` is `LIVE` The LIVE source identity that you want to use in a LIVE GMV Max Campaign. To obtain a list of identities for LIVE GMV Max Campaigns, use /gmv_max/identity/get/ and select identities with`live_gmv_max_available` as `true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  roas_bid?: any | null,
+  budget?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

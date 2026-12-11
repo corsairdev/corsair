@@ -1,0 +1,2449 @@
+---
+title: "Coda API: Pack Logs"
+sidebarTitle: "Pack Logs"
+description: "Coda API reference for Pack Logs: 6 `coda.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coda API reference](/plugins/coda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDetails
+
+`packLogs.getDetails`
+
+Get the details of a Pack ingestion log entry
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.packLogs.getDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `tenantId` | `string` | Yes | ID of the tenant. |
+| `rootIngestionId` | `string` | Yes | ID of the root ingestion. |
+| `logId` | `string` | Yes | The id of the log to retrieve. |
+| `detailsKey` | `string` | Yes | The key of the details to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type: fetcher,
+  request: string,
+  response?: string
+} | {
+  type: invocation,
+  result?: {
+    stringVal: string,
+    int64Val: number,
+    doubleVal: number,
+    objectVal: string,
+    boolVal: boolean,
+    dateVal: number
+  },
+  resultDetail?: string,
+  continuationJson?: string,
+  completionJson?: string,
+  deletedItemIdsJson?: string,
+  permissionsContextJson?: string
+} | {
+  type: agentRuntime,
+  input?: string,
+  output?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`packLogs.list`
+
+List the execution logs of a Pack in a doc
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.packLogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `docId` | `string` | Yes | ID of the doc. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `logTypes` | `(custom \| fetcher \| invocation \| internal \| auth \| ingestionLifecycle \| ingestionDebug \| agentRuntime \| mcp)[]` | No | Only return logs of the given types. |
+| `beforeTimestamp` | `string` | No | Only return logs before the given time (non-inclusive). |
+| `afterTimestamp` | `string` | No | Only return logs after the given time (non-inclusive). |
+| `order` | `asc \| desc` | No | Specifies if the logs will be returned in time desc or asc. Default is desc. |
+| `q` | `string` | No | A search query that follows Lucene syntax. |
+| `requestIds` | `string[]` | No | Only return logs matching provided request IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    type: custom,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    message: string,
+    level: error | warn | info | debug | trace | unknown
+  } | {
+    type: invocation,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    cacheHit?: boolean,
+    duration?: number,
+    error?: {
+      message: string,
+      stack?: string
+    }
+  } | {
+    type: fetcher,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    requestSizeBytes?: number,
+    responseCode?: number,
+    responseSizeBytes?: number,
+    method?: GET | POST | PUT | DELETE | PATCH | HEAD,
+    baseUrl?: string,
+    cacheHit?: boolean,
+    duration?: number
+  } | {
+    type: internal,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    message: string,
+    level: error | warn | info | debug | trace | unknown
+  } | {
+    type: auth,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    path: string,
+    errorMessage?: string,
+    errorStack?: string
+  } | {
+    type: ingestionLifecycle,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    message: string,
+    level: error | warn | info | debug | trace | unknown
+  } | {
+    type: ingestionDebug,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    message: string,
+    level: error | warn | info | debug | trace | unknown
+  } | {
+    type: agentRuntime,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    turnType: string,
+    durationMs?: number,
+    name?: string,
+    model?: string,
+    tokenUsage?: string,
+    instructions?: string,
+    fromAgent?: string,
+    toAgent?: string
+  } | {
+    type: mcp,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    message?: string,
+    error?: {
+      message: string,
+      stack?: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGrouped
+
+`packLogs.listGrouped`
+
+List the execution logs of a Pack in a doc grouped by invocation
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.packLogs.listGrouped({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `docId` | `string` | Yes | ID of the doc. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `beforeTimestamp` | `string` | No | Only return logs before the given time (non-inclusive). |
+| `afterTimestamp` | `string` | No | Only return logs after the given time (non-inclusive). |
+| `order` | `asc \| desc` | No | Specifies if the logs will be returned in time desc or asc. Default is desc. |
+| `q` | `string` | No | A search query that follows Lucene syntax. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+| `incompleteRelatedLogs` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    type: invocation,
+    invocationLog: {
+      type: invocation,
+      context: {
+        docId: string,
+        packId: string,
+        packVersion: string,
+        formulaName: string,
+        userId: string,
+        connectionId: string,
+        connectionName?: string,
+        requestId: string,
+        requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+        createdAt: string,
+        logId: string,
+        docObjectId?: string,
+        docRowId?: string,
+        docColumnId?: string,
+        isSyncTable?: boolean,
+        isContinuedSyncTable?: boolean,
+        autocompleteParameterName?: string,
+        invocationSource?: string,
+        detailsKey: string,
+        ingestionChildExecutionIndex?: number,
+        ingestionId?: string,
+        rootIngestionId?: string,
+        ingestionExecutionId?: string,
+        ingestionStage?: string,
+        ingestionParentStage?: string,
+        ingestionExecutionAttempt?: number,
+        ingestionParentItemId?: string,
+        ingestionProcessId?: string,
+        additionalMetadata?: {
+        },
+        agentSessionId?: string,
+        agentInstanceId?: string,
+        executingAgentInstanceId?: string
+      },
+      cacheHit?: boolean,
+      duration?: number,
+      error?: {
+        message: string,
+        stack?: string
+      }
+    },
+    relatedLogs: (
+      {
+        type: custom,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message: string,
+        level: error | warn | info | debug | trace | unknown
+      } | {
+        type: invocation,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        cacheHit?: boolean,
+        duration?: number,
+        error?: {
+          message: string,
+          stack?: string
+        }
+      } | {
+        type: fetcher,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        requestSizeBytes?: number,
+        responseCode?: number,
+        responseSizeBytes?: number,
+        method?: GET | POST | PUT | DELETE | PATCH | HEAD,
+        baseUrl?: string,
+        cacheHit?: boolean,
+        duration?: number
+      } | {
+        type: internal,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message: string,
+        level: error | warn | info | debug | trace | unknown
+      } | {
+        type: auth,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        path: string,
+        errorMessage?: string,
+        errorStack?: string
+      } | {
+        type: ingestionLifecycle,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message: string,
+        level: error | warn | info | debug | trace | unknown
+      } | {
+        type: ingestionDebug,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message: string,
+        level: error | warn | info | debug | trace | unknown
+      } | {
+        type: agentRuntime,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        turnType: string,
+        durationMs?: number,
+        name?: string,
+        model?: string,
+        tokenUsage?: string,
+        instructions?: string,
+        fromAgent?: string,
+        toAgent?: string
+      } | {
+        type: mcp,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message?: string,
+        error?: {
+          message: string,
+          stack?: string
+        }
+      }
+    )[]
+  } | {
+    type: auth,
+    authLog: {
+      type: auth,
+      context: {
+        docId: string,
+        packId: string,
+        packVersion: string,
+        formulaName: string,
+        userId: string,
+        connectionId: string,
+        connectionName?: string,
+        requestId: string,
+        requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+        createdAt: string,
+        logId: string,
+        docObjectId?: string,
+        docRowId?: string,
+        docColumnId?: string,
+        isSyncTable?: boolean,
+        isContinuedSyncTable?: boolean,
+        autocompleteParameterName?: string,
+        invocationSource?: string,
+        detailsKey: string,
+        ingestionChildExecutionIndex?: number,
+        ingestionId?: string,
+        rootIngestionId?: string,
+        ingestionExecutionId?: string,
+        ingestionStage?: string,
+        ingestionParentStage?: string,
+        ingestionExecutionAttempt?: number,
+        ingestionParentItemId?: string,
+        ingestionProcessId?: string,
+        additionalMetadata?: {
+        },
+        agentSessionId?: string,
+        agentInstanceId?: string,
+        executingAgentInstanceId?: string
+      },
+      path: string,
+      errorMessage?: string,
+      errorStack?: string
+    },
+    relatedLogs: (
+      {
+        type: custom,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message: string,
+        level: error | warn | info | debug | trace | unknown
+      } | {
+        type: invocation,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        cacheHit?: boolean,
+        duration?: number,
+        error?: {
+          message: string,
+          stack?: string
+        }
+      } | {
+        type: fetcher,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        requestSizeBytes?: number,
+        responseCode?: number,
+        responseSizeBytes?: number,
+        method?: GET | POST | PUT | DELETE | PATCH | HEAD,
+        baseUrl?: string,
+        cacheHit?: boolean,
+        duration?: number
+      } | {
+        type: internal,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message: string,
+        level: error | warn | info | debug | trace | unknown
+      } | {
+        type: auth,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        path: string,
+        errorMessage?: string,
+        errorStack?: string
+      } | {
+        type: ingestionLifecycle,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+… 158 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupedIngestion
+
+`packLogs.listGroupedIngestion`
+
+List the logs of a Pack ingestion grouped by invocation
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.packLogs.listGroupedIngestion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `tenantId` | `string` | Yes | ID of the tenant. |
+| `rootIngestionId` | `string` | Yes | ID of the root ingestion. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `ingestionExecutionId` | `string` | No | ID of the ingestion execution. |
+| `beforeTimestamp` | `string` | No | Only return logs before the given time (non-inclusive). |
+| `afterTimestamp` | `string` | No | Only return logs after the given time (non-inclusive). |
+| `order` | `asc \| desc` | No | Specifies if the logs will be returned in time desc or asc. Default is desc. |
+| `q` | `string` | No | A search query that follows Lucene syntax. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+| `incompleteRelatedLogs` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    type: invocation,
+    invocationLog: {
+      type: invocation,
+      context: {
+        docId: string,
+        packId: string,
+        packVersion: string,
+        formulaName: string,
+        userId: string,
+        connectionId: string,
+        connectionName?: string,
+        requestId: string,
+        requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+        createdAt: string,
+        logId: string,
+        docObjectId?: string,
+        docRowId?: string,
+        docColumnId?: string,
+        isSyncTable?: boolean,
+        isContinuedSyncTable?: boolean,
+        autocompleteParameterName?: string,
+        invocationSource?: string,
+        detailsKey: string,
+        ingestionChildExecutionIndex?: number,
+        ingestionId?: string,
+        rootIngestionId?: string,
+        ingestionExecutionId?: string,
+        ingestionStage?: string,
+        ingestionParentStage?: string,
+        ingestionExecutionAttempt?: number,
+        ingestionParentItemId?: string,
+        ingestionProcessId?: string,
+        additionalMetadata?: {
+        },
+        agentSessionId?: string,
+        agentInstanceId?: string,
+        executingAgentInstanceId?: string
+      },
+      cacheHit?: boolean,
+      duration?: number,
+      error?: {
+        message: string,
+        stack?: string
+      }
+    },
+    relatedLogs: (
+      {
+        type: custom,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message: string,
+        level: error | warn | info | debug | trace | unknown
+      } | {
+        type: invocation,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        cacheHit?: boolean,
+        duration?: number,
+        error?: {
+          message: string,
+          stack?: string
+        }
+      } | {
+        type: fetcher,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        requestSizeBytes?: number,
+        responseCode?: number,
+        responseSizeBytes?: number,
+        method?: GET | POST | PUT | DELETE | PATCH | HEAD,
+        baseUrl?: string,
+        cacheHit?: boolean,
+        duration?: number
+      } | {
+        type: internal,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message: string,
+        level: error | warn | info | debug | trace | unknown
+      } | {
+        type: auth,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        path: string,
+        errorMessage?: string,
+        errorStack?: string
+      } | {
+        type: ingestionLifecycle,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message: string,
+        level: error | warn | info | debug | trace | unknown
+      } | {
+        type: ingestionDebug,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message: string,
+        level: error | warn | info | debug | trace | unknown
+      } | {
+        type: agentRuntime,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        turnType: string,
+        durationMs?: number,
+        name?: string,
+        model?: string,
+        tokenUsage?: string,
+        instructions?: string,
+        fromAgent?: string,
+        toAgent?: string
+      } | {
+        type: mcp,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message?: string,
+        error?: {
+          message: string,
+          stack?: string
+        }
+      }
+    )[]
+  } | {
+    type: auth,
+    authLog: {
+      type: auth,
+      context: {
+        docId: string,
+        packId: string,
+        packVersion: string,
+        formulaName: string,
+        userId: string,
+        connectionId: string,
+        connectionName?: string,
+        requestId: string,
+        requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+        createdAt: string,
+        logId: string,
+        docObjectId?: string,
+        docRowId?: string,
+        docColumnId?: string,
+        isSyncTable?: boolean,
+        isContinuedSyncTable?: boolean,
+        autocompleteParameterName?: string,
+        invocationSource?: string,
+        detailsKey: string,
+        ingestionChildExecutionIndex?: number,
+        ingestionId?: string,
+        rootIngestionId?: string,
+        ingestionExecutionId?: string,
+        ingestionStage?: string,
+        ingestionParentStage?: string,
+        ingestionExecutionAttempt?: number,
+        ingestionParentItemId?: string,
+        ingestionProcessId?: string,
+        additionalMetadata?: {
+        },
+        agentSessionId?: string,
+        agentInstanceId?: string,
+        executingAgentInstanceId?: string
+      },
+      path: string,
+      errorMessage?: string,
+      errorStack?: string
+    },
+    relatedLogs: (
+      {
+        type: custom,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message: string,
+        level: error | warn | info | debug | trace | unknown
+      } | {
+        type: invocation,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        cacheHit?: boolean,
+        duration?: number,
+        error?: {
+          message: string,
+          stack?: string
+        }
+      } | {
+        type: fetcher,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        requestSizeBytes?: number,
+        responseCode?: number,
+        responseSizeBytes?: number,
+        method?: GET | POST | PUT | DELETE | PATCH | HEAD,
+        baseUrl?: string,
+        cacheHit?: boolean,
+        duration?: number
+      } | {
+        type: internal,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        message: string,
+        level: error | warn | info | debug | trace | unknown
+      } | {
+        type: auth,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+          requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+          createdAt: string,
+          logId: string,
+          docObjectId?: string,
+          docRowId?: string,
+          docColumnId?: string,
+          isSyncTable?: boolean,
+          isContinuedSyncTable?: boolean,
+          autocompleteParameterName?: string,
+          invocationSource?: string,
+          detailsKey: string,
+          ingestionChildExecutionIndex?: number,
+          ingestionId?: string,
+          rootIngestionId?: string,
+          ingestionExecutionId?: string,
+          ingestionStage?: string,
+          ingestionParentStage?: string,
+          ingestionExecutionAttempt?: number,
+          ingestionParentItemId?: string,
+          ingestionProcessId?: string,
+          additionalMetadata?: {
+          },
+          agentSessionId?: string,
+          agentInstanceId?: string,
+          executingAgentInstanceId?: string
+        },
+        path: string,
+        errorMessage?: string,
+        errorStack?: string
+      } | {
+        type: ingestionLifecycle,
+        context: {
+          docId: string,
+          packId: string,
+          packVersion: string,
+          formulaName: string,
+          userId: string,
+          connectionId: string,
+          connectionName?: string,
+          requestId: string,
+… 158 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIngestion
+
+`packLogs.listIngestion`
+
+List the logs of a Pack ingestion
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.packLogs.listIngestion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `tenantId` | `string` | Yes | ID of the tenant. |
+| `rootIngestionId` | `string` | Yes | ID of the root ingestion. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `logTypes` | `(custom \| fetcher \| invocation \| internal \| auth \| ingestionLifecycle \| ingestionDebug \| agentRuntime \| mcp)[]` | No | Only return logs of the given types. |
+| `ingestionExecutionId` | `string` | No | ID of the ingestion execution. |
+| `beforeTimestamp` | `string` | No | Only return logs before the given time (non-inclusive). |
+| `afterTimestamp` | `string` | No | Only return logs after the given time (non-inclusive). |
+| `ingestionStatus` | `QUEUED \| STARTED \| CANCELLED \| UP_FOR_RETRY \| COMPLETED \| FAILED` | No | Only fetch logs with the given ingestion status. This only works in combination with the onlyExecutionCompletions parameter. |
+| `onlyExecutionCompletions` | `boolean` | No | Only fetch logs that represent the completion of a child execution. |
+| `order` | `asc \| desc` | No | Specifies if the logs will be returned in time desc or asc. Default is desc. |
+| `q` | `string` | No | A search query that follows Lucene syntax. |
+| `requestIds` | `string[]` | No | Only return logs matching provided request IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    type: custom,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    message: string,
+    level: error | warn | info | debug | trace | unknown
+  } | {
+    type: invocation,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    cacheHit?: boolean,
+    duration?: number,
+    error?: {
+      message: string,
+      stack?: string
+    }
+  } | {
+    type: fetcher,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    requestSizeBytes?: number,
+    responseCode?: number,
+    responseSizeBytes?: number,
+    method?: GET | POST | PUT | DELETE | PATCH | HEAD,
+    baseUrl?: string,
+    cacheHit?: boolean,
+    duration?: number
+  } | {
+    type: internal,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    message: string,
+    level: error | warn | info | debug | trace | unknown
+  } | {
+    type: auth,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    path: string,
+    errorMessage?: string,
+    errorStack?: string
+  } | {
+    type: ingestionLifecycle,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    message: string,
+    level: error | warn | info | debug | trace | unknown
+  } | {
+    type: ingestionDebug,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    message: string,
+    level: error | warn | info | debug | trace | unknown
+  } | {
+    type: agentRuntime,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    turnType: string,
+    durationMs?: number,
+    name?: string,
+    model?: string,
+    tokenUsage?: string,
+    instructions?: string,
+    fromAgent?: string,
+    toAgent?: string
+  } | {
+    type: mcp,
+    context: {
+      docId: string,
+      packId: string,
+      packVersion: string,
+      formulaName: string,
+      userId: string,
+      connectionId: string,
+      connectionName?: string,
+      requestId: string,
+      requestType: unknown | connectionNameMetadataRequest | parameterAutocompleteMetadataRequest | postAuthSetupMetadataRequest | propertyOptionsMetadataRequest | getSyncTableSchemaMetadataRequest | getDynamicSyncTableNameMetadataRequest | listSyncTableDynamicUrlsMetadataRequest | searchSyncTableDynamicUrlsMetadataRequest | getDynamicSyncTableDisplayUrlMetadataRequest | getIdentifiersForConnectionRequest | invokeFormulaRequest | invokeSyncFormulaRequest | invokeSyncUpdateFormulaRequest | invokeExecuteGetPermissionsRequest | validateParametersMetadataRequest | mcp,
+      createdAt: string,
+      logId: string,
+      docObjectId?: string,
+      docRowId?: string,
+      docColumnId?: string,
+      isSyncTable?: boolean,
+      isContinuedSyncTable?: boolean,
+      autocompleteParameterName?: string,
+      invocationSource?: string,
+      detailsKey: string,
+      ingestionChildExecutionIndex?: number,
+      ingestionId?: string,
+      rootIngestionId?: string,
+      ingestionExecutionId?: string,
+      ingestionStage?: string,
+      ingestionParentStage?: string,
+      ingestionExecutionAttempt?: number,
+      ingestionParentItemId?: string,
+      ingestionProcessId?: string,
+      additionalMetadata?: {
+      },
+      agentSessionId?: string,
+      agentInstanceId?: string,
+      executingAgentInstanceId?: string
+    },
+    message?: string,
+    error?: {
+      message: string,
+      stack?: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIngestionExecutions
+
+`packLogs.listIngestionExecutions`
+
+List the batch executions of a Pack ingestion
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.packLogs.listIngestionExecutions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `tenantId` | `string` | Yes | ID of the tenant. |
+| `rootIngestionId` | `string` | Yes | ID of the root ingestion. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `datasource` | `string` | No | Only show batch executions for this datasource (sync table). |
+| `executionType` | `FULL \| INCREMENTAL` | No | Only show batch executions with this execution type. |
+| `includeDeletedIngestions` | `boolean` | No | Include deleted ingestion executions in the response |
+| `ingestionExecutionId` | `string` | No | Only retrieve this single batch execution. |
+| `ingestionId` | `string` | No | Only show batch executions for this sync table ingestion. |
+| `ingestionStatus` | `QUEUED \| STARTED \| CANCELLED \| UP_FOR_RETRY \| COMPLETED \| FAILED` | No | Only show batch executions with this status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  completionTimestamp: number,
+  creationTimestamp: number,
+  dynamicLabel?: string,
+  dynamicUrl?: string,
+  executionType: FULL | INCREMENTAL,
+  fullExecutionId: string,
+  ingestionExecutionId: string,
+  ingestionId: string,
+  ingestionName: string,
+  ingestionStatusCounts?: Record<string, number>,
+  lastFinishedFullWorkflowExecutionId?: string,
+  lastFinishedIncrementalWorkflowExecutionId?: string,
+  latestFullWorkflowExecutionId?: string,
+  latestIncrementalWorkflowExecutionId?: string,
+  latestIngestionSequenceId?: string,
+  liveIngestionSequenceId?: string,
+  parentSyncTableIngestionId?: string,
+  startTimestamp: number,
+  totalRowCount?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

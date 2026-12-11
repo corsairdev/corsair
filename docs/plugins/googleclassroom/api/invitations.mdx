@@ -1,0 +1,309 @@
+---
+title: "Google Classroom API: Invitations"
+sidebarTitle: "Invitations"
+description: "Google Classroom API reference for Invitations: 5 `googleclassroom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Classroom API reference](/plugins/googleclassroom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`invitations.accept`
+
+Accepts an invitation, removing it and adding the invited user to the teachers or students (as appropriate) of the specified course. Only the invited user may accept an invitation. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to accept the requested invitation or for access errors. * `FAILED_PRECONDITION` for the following request errors: * CourseMemberLimitReached * CourseNotModifiable * CourseTeacherLimitReached * UserGroupsMembershipLimitReached * `NOT_FOUND` if no invitation exists with the requested ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleclassroom.api.invitations.accept({ pathParams: {"id":"id-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`invitations.create`
+
+Creates an invitation. Only one invitation for a user and course may exist at a time. Delete and re-create an invitation to make changes. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to create invitations for this course or for access errors. * `NOT_FOUND` if the course or the user does not exist. * `FAILED_PRECONDITION`: * if the requested user's account is disabled. * if the user already has this role or a role with greater permissions. * for the following request errors: * IneligibleOwner * `ALREADY_EXISTS` if an invitation for the specified user and course already exists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.invitations.create({ pathParams: {}, query: {}, body: {"userId":"student-123","courseId":"course-123","role":"STUDENT"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  userId: string,
+  courseId: string,
+  role: STUDENT | TEACHER | OWNER
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Identifier assigned by Classroom. Read-only. |
+| `role` | `COURSE_ROLE_UNSPECIFIED \| STUDENT \| TEACHER \| OWNER \| string` | No | Role to invite the user to have. Must not be `COURSE_ROLE_UNSPECIFIED`. |
+| `userId` | `string` | No | Identifier of the invited user. When specified as a parameter of a request, this identifier can be set to one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user |
+| `courseId` | `string` | No | Identifier of the course to invite the user to. |
+
+
+
+---
+
+## delete
+
+`invitations.delete`
+
+Deletes an invitation. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to delete the requested invitation or for access errors. * `NOT_FOUND` if no invitation exists with the requested ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.invitations.delete({ pathParams: {"id":"id-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`invitations.get`
+
+Returns an invitation. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to view the requested invitation or for access errors. * `NOT_FOUND` if no invitation exists with the requested ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.invitations.get({ pathParams: {"id":"id-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Identifier assigned by Classroom. Read-only. |
+| `role` | `COURSE_ROLE_UNSPECIFIED \| STUDENT \| TEACHER \| OWNER \| string` | No | Role to invite the user to have. Must not be `COURSE_ROLE_UNSPECIFIED`. |
+| `userId` | `string` | No | Identifier of the invited user. When specified as a parameter of a request, this identifier can be set to one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user |
+| `courseId` | `string` | No | Identifier of the course to invite the user to. |
+
+
+
+---
+
+## list
+
+`invitations.list`
+
+Returns a list of invitations that the requesting user is permitted to view, restricted to those that match the list request. *Note:* At least one of `user_id` or `course_id` must be supplied. Both fields can be supplied. This method returns the following error codes: * `PERMISSION_DENIED` for access errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.invitations.list({ pathParams: {}, query: {"userId":"student-123","courseId":"course-123","pageSize":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  pageSize?: number,
+  pageToken?: string,
+  userId?: string,
+  courseId?: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitations` | `object[]` | No | Invitations that match the list request. |
+| `nextPageToken` | `string` | No | Token identifying the next page of results to return. If empty, no further results are available. |
+
+<AccordionGroup>
+<Accordion title="invitations full type">
+
+```text
+{
+  id?: string,
+  role?: COURSE_ROLE_UNSPECIFIED | STUDENT | TEACHER | OWNER | string,
+  userId?: string,
+  courseId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

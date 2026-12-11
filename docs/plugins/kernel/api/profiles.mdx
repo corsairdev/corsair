@@ -1,0 +1,230 @@
+---
+title: "Kernel API: Profiles"
+sidebarTitle: "Profiles"
+description: "Kernel API reference for Profiles: 6 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`profiles.create`
+
+Create an empty browser profile (saved cookies and storage) to start browsers signed in. Fill it by starting a browser with profile &#123;name, save_changes: true&#125;, logging in, then deleting the browser.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.profiles.create({ name: 'acme-login' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Optional name of the profile. Must be unique within the logical project; during the default-project migration, unscoped profiles and profiles in the org default project are treated as the same project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Timestamp when the profile was created |
+| `id` | `string \| null` | No | Unique identifier for the profile |
+| `last_used_at` | `string \| null` | No | Timestamp when the profile was last used |
+| `name` | `string \| null \| null` | No | Optional, easier-to-reference name for the profile |
+| `updated_at` | `string \| null` | No | Timestamp when the profile was last updated |
+
+
+
+---
+
+## delete
+
+`profiles.delete`
+
+Delete a browser profile and its saved cookies and storage. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.profiles.delete({ id_or_name: 'acme-login' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Profile ID or profile name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## download
+
+`profiles.download`
+
+Download a profile's saved state as a tar.zst (or tar) archive. Returns a file. Holds session cookies: treat it as a credential.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.profiles.download({ id_or_name: 'acme-login' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Profile ID or name |
+| `format` | `tar.zst \| tar` | No | Response format for current profile archives. Legacy profiles are always returned as JSON. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`profiles.get`
+
+Get a browser profile by id or name.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.profiles.get({ id_or_name: 'acme-login' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Profile ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Timestamp when the profile was created |
+| `id` | `string \| null` | No | Unique identifier for the profile |
+| `last_used_at` | `string \| null` | No | Timestamp when the profile was last used |
+| `name` | `string \| null \| null` | No | Optional, easier-to-reference name for the profile |
+| `updated_at` | `string \| null` | No | Timestamp when the profile was last updated |
+
+
+
+---
+
+## list
+
+`profiles.list`
+
+List saved browser profiles (name, id, last used).
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.profiles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit the number of profiles to return. |
+| `offset` | `number` | No | Offset the number of profiles to return. |
+| `query` | `string` | No | Case-insensitive substring match against profile name or ID. |
+| `name` | `string` | No | Exact-match filter on profile name using the database collation. In production, matching is case- and accent-insensitive. During the default-project migration, unscoped requests prefer a concrete default-project profile over a legacy unscoped profile with the same name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  last_used_at?: string | null,
+  name?: string | null | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`profiles.update`
+
+Rename a browser profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.profiles.update({ id_or_name: 'acme-login', name: 'my-name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Profile ID or profile name |
+| `name` | `string` | Yes | New profile name. Must be unique within the logical project; during the default-project migration, unscoped profiles and profiles in the org default project are treated as the same project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Timestamp when the profile was created |
+| `id` | `string \| null` | No | Unique identifier for the profile |
+| `last_used_at` | `string \| null` | No | Timestamp when the profile was last used |
+| `name` | `string \| null \| null` | No | Optional, easier-to-reference name for the profile |
+| `updated_at` | `string \| null` | No | Timestamp when the profile was last updated |
+
+
+
+---
+

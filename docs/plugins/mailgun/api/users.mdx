@@ -1,0 +1,283 @@
+---
+title: "Mailgun API: Users"
+sidebarTitle: "Users"
+description: "Mailgun API reference for Users: 3 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Get a user's details.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.users.get({ user_id: '5c1a3e7671d81c04c017d5c7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user on the account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | the user ID |
+| `activated` | `boolean \| null` | No | user activation status |
+| `name` | `string \| null` | No | full name of user |
+| `is_disabled` | `boolean \| null` | No | disablement status of user |
+| `email` | `string \| null` | No | user email address |
+| `email_details` | `object \| null` | No | — |
+| `role` | `string \| null` | No | role of user on the account |
+| `account_id` | `string \| null` | No | account ID |
+| `opened_ip` | `string \| null` | No | IP address from which the user opened the account, if applicable |
+| `is_master` | `boolean \| null` | No | whether the user is the account owner |
+| `metadata` | `object \| null` | No | any optional metadata for the user |
+| `tfa_enabled` | `boolean \| null` | No | whether 2-factor auth has been enabled for the user |
+| `tfa_active` | `boolean \| null` | No | whether 2-factor auth has been activated for the user |
+| `tfa_created_at` | `string \| null \| null` | No | the date and time at which 2-factor auth was activated in ISO 8601 date-time format without timezone offset (UTC time) and with microseconds |
+| `password_updated_at` | `string \| null \| null` | No | the date and time at which the user password was last updated in ISO 8601 date-time format without timezone offset (UTC time) and with microseconds |
+| `preferences` | `object \| null` | No | — |
+| `auth` | `object \| null` | No | — |
+| `github_user_id` | `string \| null \| null` | No | Github ID, if part of Github Student Developer Pack account |
+| `salesforce_user_id` | `string \| null \| null` | No | Salesforce ID, if part of Salesforce platform account |
+| `migration_status` | `string \| null` | No | status of migration to Sinch ID for user authentication, if applicable |
+
+<AccordionGroup>
+<Accordion title="email_details full type">
+
+```text
+{
+  address?: string | null,
+  is_valid?: boolean | null,
+  reason?: string | null,
+  parts?: {
+    domain?: string | null,
+    local_part?: string | null,
+    display_name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  time_zone?: string | null,
+  time_format?: string | null,
+  programming_language?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="auth full type">
+
+```text
+{
+  method?: string | null,
+  prior_method?: string | null,
+  prior_details?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Get users on an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `basic \| billing \| support \| developer \| admin` | No | The user role by which to filter results (basic == analyst) |
+| `limit` | `number` | No | The number of users to return |
+| `skip` | `number` | No | The number of users to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | total number of users on the account or the total number of users that match the query |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  activated?: boolean | null,
+  name?: string | null,
+  is_disabled?: boolean | null,
+  email?: string | null,
+  email_details?: {
+    address?: string | null,
+    is_valid?: boolean | null,
+    reason?: string | null,
+    parts?: {
+      domain?: string | null,
+      local_part?: string | null,
+      display_name?: string | null
+    } | null
+  } | null,
+  role?: string | null,
+  account_id?: string | null,
+  opened_ip?: string | null,
+  is_master?: boolean | null,
+  metadata?: {
+  } | null,
+  tfa_enabled?: boolean | null,
+  tfa_active?: boolean | null,
+  tfa_created_at?: string | null | null,
+  password_updated_at?: string | null | null,
+  preferences?: {
+    time_zone?: string | null,
+    time_format?: string | null,
+    programming_language?: string | null
+  } | null,
+  auth?: {
+    method?: string | null,
+    prior_method?: string | null,
+    prior_details?: {
+    } | null
+  } | null,
+  github_user_id?: string | null | null,
+  salesforce_user_id?: string | null | null,
+  migration_status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## me.list
+
+`users.me.list`
+
+Get one's own user details.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.users.me.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | the user ID |
+| `activated` | `boolean \| null` | No | user activation status |
+| `name` | `string \| null` | No | full name of user |
+| `is_disabled` | `boolean \| null` | No | disablement status of user |
+| `email` | `string \| null` | No | user email address |
+| `email_details` | `object \| null` | No | — |
+| `role` | `string \| null` | No | role of user on the account |
+| `account_id` | `string \| null` | No | account ID |
+| `opened_ip` | `string \| null` | No | IP address from which the user opened the account, if applicable |
+| `is_master` | `boolean \| null` | No | whether the user is the account owner |
+| `metadata` | `object \| null` | No | any optional metadata for the user |
+| `tfa_enabled` | `boolean \| null` | No | whether 2-factor auth has been enabled for the user |
+| `tfa_active` | `boolean \| null` | No | whether 2-factor auth has been activated for the user |
+| `tfa_created_at` | `string \| null \| null` | No | the date and time at which 2-factor auth was activated in ISO 8601 date-time format without timezone offset (UTC time) and with microseconds |
+| `password_updated_at` | `string \| null \| null` | No | the date and time at which the user password was last updated in ISO 8601 date-time format without timezone offset (UTC time) and with microseconds |
+| `preferences` | `object \| null` | No | — |
+| `auth` | `object \| null` | No | — |
+| `github_user_id` | `string \| null \| null` | No | Github ID, if part of Github Student Developer Pack account |
+| `salesforce_user_id` | `string \| null \| null` | No | Salesforce ID, if part of Salesforce platform account |
+| `migration_status` | `string \| null` | No | status of migration to Sinch ID for user authentication, if applicable |
+
+<AccordionGroup>
+<Accordion title="email_details full type">
+
+```text
+{
+  address?: string | null,
+  is_valid?: boolean | null,
+  reason?: string | null,
+  parts?: {
+    domain?: string | null,
+    local_part?: string | null,
+    display_name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  time_zone?: string | null,
+  time_format?: string | null,
+  programming_language?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="auth full type">
+
+```text
+{
+  method?: string | null,
+  prior_method?: string | null,
+  prior_details?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

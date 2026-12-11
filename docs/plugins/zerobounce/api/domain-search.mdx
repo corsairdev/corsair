@@ -1,0 +1,61 @@
+---
+title: "ZeroBounce API: Domain Search"
+sidebarTitle: "Domain Search"
+description: "ZeroBounce API reference for Domain Search: 1 `zerobounce.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [ZeroBounce API reference](/plugins/zerobounce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`domainSearch.search`
+
+Find the email address format a company uses (first.last, flast and so on) from its domain or company name, with a confidence and the other formats seen there. A hit spends 20 credits or one query; a miss spends nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.domainSearch.search({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | The email domain, such as `example.com`. |
+| `company_name` | `string` | No | The company name, when you do not know its domain. |
+
+Give `domain` or `company_name`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `format` | `string \| null` | No | The most likely address format, such as `first.last`. |
+| `confidence` | `string \| null` | No | `high`, `medium`, `low`, `unknown` or `undetermined`. |
+| `did_you_mean` | `string \| null` | No | — |
+| `failure_reason` | `string \| null` | No | — |
+| `other_domain_formats` | `object[] \| null` | No | Other formats seen at the domain, with their confidence. |
+
+<AccordionGroup>
+<Accordion title="other_domain_formats full type">
+
+```text
+{
+  format?: string | null,
+  confidence?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

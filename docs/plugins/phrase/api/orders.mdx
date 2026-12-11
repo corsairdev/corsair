@@ -1,0 +1,372 @@
+---
+title: "Phrase Strings API: Orders"
+sidebarTitle: "Orders"
+description: "Phrase Strings API reference for Orders: 5 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## confirm
+
+`orders.confirm`
+
+Confirm an existing order and send it to the provider for translation. Same constraints as for create.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.orders.confirm({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `lsp` | `string \| null` | No | — |
+| `amount_in_cents` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `translation_type` | `string \| null` | No | — |
+| `progress_percent` | `number \| null` | No | — |
+| `source_locale` | `object \| null` | No | — |
+| `target_locales` | `object[] \| null` | No | — |
+| `tag_name` | `string \| null` | No | Name of the tag whose keys are included in the order. |
+| `styleguide` | `object \| null` | No | — |
+| `unverify_translations_upon_delivery` | `boolean \| null` | No | — |
+| `quality` | `boolean \| null` | No | — |
+| `priority` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source_locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="target_locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="styleguide full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`orders.create`
+
+Create a new order. Access token scope must include `orders.create`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.orders.create({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', name: 'checkout-flow', lsp: 'textmaster' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `name` | `string` | Yes | the name of the order, default name is: Translation order from 'current datetime' |
+| `lsp` | `string` | Yes | Name of the LSP that should process this order. Can be one of gengo, textmaster. |
+| `source_locale_id` | `string` | No | Source locale for the order. Can be the name or id of the source locale. Preferred is id. |
+| `target_locale_ids` | `string[]` | No | List of target locales you want the source content translate to. Can be the name or id of the target locales. Preferred is id. |
+| `translation_type` | `string` | No | Name of the quality level, availability depends on the LSP. Can be one of: standard, pro (for orders processed by Gengo) and one of regular, premium, enterprise (for orders processed by TextMaster) |
+| `tag` | `string` | No | Tag you want to order translations for. |
+| `message` | `string` | No | Message that is displayed to the translators for description. |
+| `styleguide_id` | `string` | No | Style guide for translators to be sent with the order. |
+| `unverify_translations_upon_delivery` | `boolean` | No | Unverify translations upon delivery. |
+| `include_untranslated_keys` | `boolean` | No | Order translations for keys with untranslated content in the selected target locales. |
+| `include_unverified_translations` | `boolean` | No | Order translations for keys with unverified content in the selected target locales. |
+| `category` | `string` | No | Category to use (required for orders processed by TextMaster). |
+| `quality` | `boolean` | No | Extra proofreading option to ensure consistency in vocabulary and style. Only available for orders processed by TextMaster. |
+| `priority` | `boolean` | No | Indicates whether the priority option should be ordered which decreases turnaround time by 30%. Available only for orders processed by TextMaster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `lsp` | `string \| null` | No | — |
+| `amount_in_cents` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `translation_type` | `string \| null` | No | — |
+| `progress_percent` | `number \| null` | No | — |
+| `source_locale` | `object \| null` | No | — |
+| `target_locales` | `object[] \| null` | No | — |
+| `tag_name` | `string \| null` | No | Name of the tag whose keys are included in the order. |
+| `styleguide` | `object \| null` | No | — |
+| `unverify_translations_upon_delivery` | `boolean \| null` | No | — |
+| `quality` | `boolean \| null` | No | — |
+| `priority` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source_locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="target_locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="styleguide full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orders.delete`
+
+Cancel an existing order. Must not yet be confirmed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.orders.delete({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Get details on a single order.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.orders.get({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `lsp` | `string \| null` | No | — |
+| `amount_in_cents` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `translation_type` | `string \| null` | No | — |
+| `progress_percent` | `number \| null` | No | — |
+| `source_locale` | `object \| null` | No | — |
+| `target_locales` | `object[] \| null` | No | — |
+| `tag_name` | `string \| null` | No | Name of the tag whose keys are included in the order. |
+| `styleguide` | `object \| null` | No | — |
+| `unverify_translations_upon_delivery` | `boolean \| null` | No | — |
+| `quality` | `boolean \| null` | No | — |
+| `priority` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source_locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="target_locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="styleguide full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List all orders for the given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.orders.list({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `branch` | `string` | No | specify the branch to use |
+| `translation_id` | `string` | No | Filter the result to orders that include the given translation. When supplied with a translation code that does not exist, an empty list is returned. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  lsp?: string | null,
+  amount_in_cents?: number | null,
+  currency?: string | null,
+  message?: string | null,
+  state?: string | null,
+  translation_type?: string | null,
+  progress_percent?: number | null,
+  source_locale?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  target_locales?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null,
+  tag_name?: string | null,
+  styleguide?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  unverify_translations_upon_delivery?: boolean | null,
+  quality?: boolean | null,
+  priority?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

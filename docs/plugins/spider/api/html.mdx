@@ -1,0 +1,61 @@
+---
+title: "Spider API: Html"
+sidebarTitle: "Html"
+description: "Spider API reference for Html: 1 `spider.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Spider API reference](/plugins/spider/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## transform
+
+`html.transform`
+
+Converts HTML to markdown or text. It fetches nothing. Up to 10 MB per request. Spends credits for the conversion (10,000 credits are $1). The answer is &#123; content: [...] &#125; with no per-page `costs` (live 2026-12-08).
+
+**Risk:** `read`
+
+```ts
+await corsair.spider.api.html.transform({
+	data: [{ html: '<h1>Hello</h1><p>World</p>', url: 'https://books.toscrape.com/' }],
+	return_format: 'markdown',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The documents to convert. |
+| `return_format` | `markdown \| commonmark \| text \| xml \| raw` | No | The output format. Use markdown for LLM input. |
+| `readability` | `boolean` | No | Reader-mode extraction of the main content before converting. |
+| `clean` | `boolean` | No | Remove scripts, styles, comments, hidden elements, iframes and ad or tracking elements. Default false. |
+| `clean_full` | `boolean` | No | Currently does the same as clean. Default false. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  html?: string,
+  content?: string,
+  url?: string,
+  lang?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string[] \| null` | No | — |
+
+
+
+---
+

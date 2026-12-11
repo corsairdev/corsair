@@ -1,0 +1,461 @@
+---
+title: "Cal.com API: Team Booking Limit Pools"
+sidebarTitle: "Team Booking Limit Pools"
+description: "Cal.com API reference for Team Booking Limit Pools: 8 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teamBookingLimitPools.create`
+
+Create a booking limit pool of a team. Caps how many bookings each rotating host takes across the pool's round-robin event types. Set at least one interval. Requires permission to update the team's event types.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.teamBookingLimitPools.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `perDay` | `number \| null` | No | — |
+| `perWeek` | `number \| null` | No | — |
+| `perMonth` | `number \| null` | No | — |
+| `perYear` | `number \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `mode` | `SHARED \| PER_EVENT` | Yes | SHARED: each host has one allowance across every event in the pool. PER_EVENT: the same allowance applies to each event separately. |
+| `eventTypeIds` | `(string \| number)[]` | Yes | Round-robin event type UUIDs of the team (short UUIDs accepted). Each event type can be in one pool. Legacy numeric IDs require organization access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  perDay?: number | null | null,
+  perWeek?: number | null | null,
+  perMonth?: number | null | null,
+  perYear?: number | null | null,
+  id?: string | null,
+  teamId?: number | null,
+  name?: string | null,
+  mode?: SHARED | PER_EVENT | string | null,
+  archived?: boolean | null,
+  eventTypes?: (
+    {
+      id?: string | null,
+      title?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`teamBookingLimitPools.delete`
+
+Delete a booking limit pool of a team. Deletes the pool and the hosts' own limits for it. Its event types go back to their own per-host settings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.teamBookingLimitPools.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `poolId` | `string` | Yes | Pool UUID; short UUID form is accepted too. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`teamBookingLimitPools.list`
+
+List booking limit pools of a team. Returns the team's booking limit pools and its round-robin event types that can be in one. Requires an accepted membership of the team.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.teamBookingLimitPools.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pools?: (
+    {
+      perDay?: number | null | null,
+      perWeek?: number | null | null,
+      perMonth?: number | null | null,
+      perYear?: number | null | null,
+      id?: string | null,
+      teamId?: number | null,
+      name?: string | null,
+      mode?: SHARED | PER_EVENT | string | null,
+      archived?: boolean | null,
+      eventTypes?: (
+        {
+          id?: string | null,
+          title?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  eventTypes?: (
+    {
+      id?: string | null,
+      title?: string | null,
+      poolId?: string | null | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHosts
+
+`teamBookingLimitPools.listHosts`
+
+List a pool's hosts and their limits of a team. Returns the rotating hosts of the pool's event types in user id order, each with their own limit and the limit enforced for them.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.teamBookingLimitPools.listHosts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The `nextCursor` of the previous page. |
+| `take` | `number` | No | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `poolId` | `string` | Yes | Pool UUID; short UUID form is accepted too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hosts?: (
+    {
+      userId?: string | null,
+      hostLimit?: {
+        perDay?: number | null | null,
+        perWeek?: number | null | null,
+        perMonth?: number | null | null,
+        perYear?: number | null | null
+      } | null | null,
+      effectiveLimit?: {
+        perDay?: number | null | null,
+        perWeek?: number | null | null,
+        perMonth?: number | null | null,
+        perYear?: number | null | null
+      } | null
+    } | null
+  )[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeHost
+
+`teamBookingLimitPools.removeHost`
+
+Clear a host's limit for a pool of a team. Returns the host to the pool's limits.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.teamBookingLimitPools.removeHost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `userId` | `number \| string` | Yes | User UUID; short UUID form is accepted too. |
+| `poolId` | `string` | Yes | Pool UUID; short UUID form is accepted too. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## replaceHost
+
+`teamBookingLimitPools.replaceHost`
+
+Replace a host's limit for a pool of a team. Replaces the host's own limit with the intervals sent; an omitted interval returns to the pool's limit, so sending the same body again changes nothing.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.teamBookingLimitPools.replaceHost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `userId` | `number \| string` | Yes | User UUID; short UUID form is accepted too. |
+| `poolId` | `string` | Yes | Pool UUID; short UUID form is accepted too. |
+| `hostLimit` | `object` | Yes | The host's complete limit; an omitted or null interval uses the pool's limit, and an empty object clears the host's own limit. |
+
+<AccordionGroup>
+<Accordion title="hostLimit full type">
+
+```text
+{
+  perDay?: number | null,
+  perWeek?: number | null,
+  perMonth?: number | null,
+  perYear?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userId?: string | null,
+  hostLimit?: {
+    perDay?: number | null | null,
+    perWeek?: number | null | null,
+    perMonth?: number | null | null,
+    perYear?: number | null | null
+  } | null | null,
+  effectiveLimit?: {
+    perDay?: number | null | null,
+    perWeek?: number | null | null,
+    perMonth?: number | null | null,
+    perYear?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`teamBookingLimitPools.update`
+
+Update a booking limit pool of a team. Changes only the fields sent. An interval sent as null is removed. Changing the mode or event types keeps every host's own limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.teamBookingLimitPools.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `poolId` | `string` | Yes | Pool UUID; short UUID form is accepted too. |
+| `perDay` | `number \| null` | No | — |
+| `perWeek` | `number \| null` | No | — |
+| `perMonth` | `number \| null` | No | — |
+| `perYear` | `number \| null` | No | — |
+| `name` | `string` | No | — |
+| `mode` | `SHARED \| PER_EVENT` | No | Changing the mode keeps every host's own limit. |
+| `eventTypeIds` | `(string \| number)[]` | No | Replaces the pool's event type UUIDs (short UUIDs accepted). Legacy numeric IDs require organization access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  perDay?: number | null | null,
+  perWeek?: number | null | null,
+  perMonth?: number | null | null,
+  perYear?: number | null | null,
+  id?: string | null,
+  teamId?: number | null,
+  name?: string | null,
+  mode?: SHARED | PER_EVENT | string | null,
+  archived?: boolean | null,
+  eventTypes?: (
+    {
+      id?: string | null,
+      title?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateHost
+
+`teamBookingLimitPools.updateHost`
+
+Set a host's limit for a pool of a team. Sets the host's own limit for the intervals sent; null returns that interval to the pool's limit. Only intervals the pool limits can be set, and each is capped at the host's overall booking limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.teamBookingLimitPools.updateHost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `userId` | `number \| string` | Yes | User UUID; short UUID form is accepted too. |
+| `poolId` | `string` | Yes | Pool UUID; short UUID form is accepted too. |
+| `hostLimit` | `object` | Yes | The intervals to change; an omitted interval is left alone and null returns it to the pool's limit. |
+
+<AccordionGroup>
+<Accordion title="hostLimit full type">
+
+```text
+{
+  perDay?: number | null,
+  perWeek?: number | null,
+  perMonth?: number | null,
+  perYear?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userId?: string | null,
+  hostLimit?: {
+    perDay?: number | null | null,
+    perWeek?: number | null | null,
+    perMonth?: number | null | null,
+    perYear?: number | null | null
+  } | null | null,
+  effectiveLimit?: {
+    perDay?: number | null | null,
+    perWeek?: number | null | null,
+    perMonth?: number | null | null,
+    perYear?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,181 @@
+---
+title: "Etsy API: Listing Videos"
+sidebarTitle: "Listing Videos"
+description: "Etsy API reference for Listing Videos: 4 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`listingVideos.delete`
+
+Open API V3 endpoint to delete a listing video. A copy of the video remains on our servers, and so a deleted video may be re-associated with the listing without re-uploading the original video; see uploadListingVideo.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.listingVideos.delete({ shop_id: 12345678, listing_id: 192837465, video_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `video_id` | `number` | Yes | The unique ID of a video associated with a listing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Etsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`listingVideos.get`
+
+Retrieves a single video associated with the given listing. Requesting a video from a listing returns an empty result.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listingVideos.get({ video_id: 1, listing_id: 192837465 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `number` | Yes | The unique ID of a video associated with a listing. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `number \| null` | No | The unique ID of a video associated with a listing. |
+| `height` | `number \| null` | No | The video height dimension in pixels. |
+| `width` | `number \| null` | No | The video width dimension in pixels. |
+| `thumbnail_url` | `string \| null` | No | The url of the video thumbnail. |
+| `video_url` | `string \| null` | No | The url of the video file. |
+| `video_state` | `string \| null` | No | The current state of a given video. Value is one of `active`, `inactive`, `deleted` or `flagged`. |
+
+
+
+---
+
+## list
+
+`listingVideos.list`
+
+Retrieves all listing video resources for a listing with a specific listing ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listingVideos.list({ listing_id: 192837465 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of results. |
+| `results` | `object[] \| null` | No | The list of requested resources. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  video_id?: number | null,
+  height?: number | null,
+  width?: number | null,
+  thumbnail_url?: string | null,
+  video_url?: string | null,
+  video_state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`listingVideos.upload`
+
+Uploads a new video for a listing, or associates an existing video with a specific listing. You must either provide the `video_id` of an existing video, or the name and binary file data for a video to upload. If providing a `video_id`, the video must already be associated with the same shop as the listing, but it does not need to be currently associated with the listing. It's important to consider there is a rate limiting to perform 10 uploads per listing per day.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.listingVideos.upload({ shop_id: 12345678, listing_id: 192837465, video_id: 5544332211 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `video_id` | `number` | No | The unique ID of a video associated with a listing. |
+| `video` | `string \| object \| custom \| null` | No | A video file to upload. |
+| `name` | `string` | No | The file name string for the video to upload. |
+
+<AccordionGroup>
+<Accordion title="video full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `number \| null` | No | The unique ID of a video associated with a listing. |
+| `height` | `number \| null` | No | The video height dimension in pixels. |
+| `width` | `number \| null` | No | The video width dimension in pixels. |
+| `thumbnail_url` | `string \| null` | No | The url of the video thumbnail. |
+| `video_url` | `string \| null` | No | The url of the video file. |
+| `video_state` | `string \| null` | No | The current state of a given video. Value is one of `active`, `inactive`, `deleted` or `flagged`. |
+
+
+
+---
+

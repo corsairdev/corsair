@@ -1,0 +1,303 @@
+---
+title: "OpenAI API: Responses"
+sidebarTitle: "Responses"
+description: "OpenAI API reference for Responses: 6 `openai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenAI API reference](/plugins/openai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`responses.cancel`
+
+Cancel an in-progress background response
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openai.api.responses.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `response` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `status` | `completed \| failed \| in_progress \| cancelled \| queued \| incomplete` | Yes | — |
+| `model` | `string` | Yes | — |
+| `output` | `Record<string, any>[]` | Yes | — |
+| `previous_response_id` | `string \| null` | No | — |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens: number,
+  output_tokens: number,
+  total_tokens: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## compact
+
+`responses.compact`
+
+Compact response input to reduce token usage
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.responses.compact({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `input` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `response.compaction` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `output` | `Record<string, any>[]` | Yes | — |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens: number,
+  output_tokens: number,
+  total_tokens: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`responses.create`
+
+Create a model response via the Responses API
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.responses.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `input` | `string \| Record<string, any>[]` | Yes | — |
+| `instructions` | `string` | No | — |
+| `tools` | `Record<string, any>[]` | No | — |
+| `toolChoice` | `none \| auto \| required \| Record<string, any>` | No | — |
+| `temperature` | `number \| null` | No | — |
+| `topP` | `number \| null` | No | — |
+| `maxOutputTokens` | `number \| null` | No | — |
+| `previousResponseId` | `string` | No | — |
+| `store` | `boolean` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `truncation` | `auto \| disabled` | No | — |
+| `parallelToolCalls` | `boolean` | No | — |
+| `background` | `boolean` | No | — |
+| `reasoning` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: minimal | low | medium | high
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `response` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `status` | `completed \| failed \| in_progress \| cancelled \| queued \| incomplete` | Yes | — |
+| `model` | `string` | Yes | — |
+| `output` | `Record<string, any>[]` | Yes | — |
+| `previous_response_id` | `string \| null` | No | — |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens: number,
+  output_tokens: number,
+  total_tokens: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`responses.delete`
+
+Delete a stored model response
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openai.api.responses.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `response.deleted` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+## listInputItems
+
+`responses.listInputItems`
+
+List input items for a response
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.responses.listInputItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `data` | `Record<string, any>[]` | Yes | — |
+| `first_id` | `string` | No | — |
+| `last_id` | `string` | No | — |
+| `has_more` | `boolean` | Yes | — |
+
+
+
+---
+
+## retrieve
+
+`responses.retrieve`
+
+Retrieve a model response
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.responses.retrieve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `response` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `status` | `completed \| failed \| in_progress \| cancelled \| queued \| incomplete` | Yes | — |
+| `model` | `string` | Yes | — |
+| `output` | `Record<string, any>[]` | Yes | — |
+| `previous_response_id` | `string \| null` | No | — |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens: number,
+  output_tokens: number,
+  total_tokens: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

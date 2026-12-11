@@ -1,0 +1,184 @@
+---
+title: "SimpleLocalize API: Environments"
+sidebarTitle: "Environments"
+description: "SimpleLocalize API reference for Environments: 4 `simplelocalize.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SimpleLocalize API reference](/plugins/simplelocalize/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`environments.create`
+
+Creates a custom Translation Hosting environment: a unique key (not _latest or _production), a name and a color. Returns nothing. Custom environments need a paid plan; the Community plan answers 402 Upgrade your plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.environments.create({ key: 'staging', name: 'Staging', color: '1E88E5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Unique key for the environment. Must be lowercase, contain only letters, numbers, and dashes. |
+| `name` | `string` | Yes | Name of the environment. Can contain letters, numbers, spaces, underscores, and dashes. |
+| `color` | `string` | Yes | Color of the environment in hex format for Web UI. Must be 6 characters long and valid hex color. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## getStatus
+
+`environments.getStatus`
+
+Returns one Translation Hosting environment (_latest, _production or a custom key): number of keys and languages, last publication and its hosted file URLs. Answers 404 until the environment's first publication.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.environments.getStatus({ environmentKey: '_latest' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  numberOfKeys?: number | null,
+  numberOfLanguages?: number | null,
+  numberOfNonEmptyTranslations?: number | null,
+  createdAt?: string | null,
+  labels?: string[] | null,
+  resources?: {
+    link?: string | null,
+    customer?: string | null,
+    language?: string | null,
+    namespace?: string | null,
+    size?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+Lists the project's Translation Hosting environments (_latest, _production and custom ones) with their key, name, color, number of keys, last publication and hosted file URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.environments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  color?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`environments.publish`
+
+Publishes translations to a Translation Hosting environment; apps loading from it get them at once. _latest takes the editor's translations (labels, and translationKeys to publish only up to 100 key and namespace pairs); _production takes _latest's; a custom key takes what its project settings say. Limited to 10 requests a minute per project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.environments.publish({
+	environmentKey: '_latest',
+	labels: ['release-2026-12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+| `labels` | `string[]` | No | — |
+| `translationKeys` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="translationKeys full type">
+
+```text
+{
+  key: string,
+  namespace?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+

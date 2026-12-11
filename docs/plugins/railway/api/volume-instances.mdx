@@ -1,0 +1,234 @@
+---
+title: "Railway API: Volume Instances"
+sidebarTitle: "Volume Instances"
+description: "Railway API reference for Volume Instances: 4 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`volumeInstances.get`
+
+Get a single volume instance by id
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.volumeInstances.get({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `currentSizeMB` | `number \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `environmentId` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `isPendingDeletion` | `boolean \| null` | No | — |
+| `mountPath` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `service` | `object \| null` | No | — |
+| `serviceId` | `string \| null` | No | — |
+| `sizeMB` | `number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `volume` | `object \| null` | No | — |
+| `volumeId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  canAccess?: boolean | null,
+  canvasGroupRefs?: any | null,
+  clearanceCachingTurnedOff?: string[] | null,
+  clearanceDefault?: boolean | null,
+  clearanceDefaultUpdatedAt?: string | null,
+  clearancePropagatedAt?: string | null,
+  clearancePropagationError?: string | null,
+  config?: any | null,
+  configEtag?: string | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  iacPartials?: any | null,
+  id?: string | null,
+  isEphemeral?: boolean | null,
+  name?: string | null,
+  projectId?: string | null,
+  sourceEnvironmentName?: string | null,
+  unmergedChangesCount?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  featureFlags?: string[] | null,
+  groupId?: string | null,
+  hasHiddenRegistryCredentialsFromTemplate?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  isRestricted?: boolean | null,
+  kind?: string | null,
+  name?: string | null,
+  projectId?: string | null,
+  templateId?: string | null,
+  templateServiceId?: string | null,
+  templateThreadSlug?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="volume full type">
+
+```text
+{
+  createdAt?: string | null,
+  id?: string | null,
+  name?: string | null,
+  projectId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pitrRestore
+
+`volumeInstances.pitrRestore`
+
+Point-in-time restore. Creates a brand-new database service in the project, recovered to the target timestamp from the source service's backup history. The source service stays online and untouched
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.volumeInstances.pitrRestore({ targetTimestamp: '2026-04-09T10:00:00Z', volumeInstanceId: '00000008-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `newServiceName` | `string` | No | Optional name for the new restored service. Defaults to '&lt;source&gt;-restored-YYYYMMDD-HHMM'. |
+| `sourceRepoPath` | `string` | No | One of the source's backup histories, as listed by the backup history picker. Pass null to use the source's current history. |
+| `targetTimestamp` | `string` | Yes | Point-in-time target. Must be within the available restore window. |
+| `volumeInstanceId` | `string` | Yes | The id of the volume instance to restore from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archiveContinuityUnverifiedReason` | `string \| null` | No | Why MySQL archive continuity could not be verified. The restore remains allowed and its image performs the authoritative replay check. |
+| `archiveContinuityVerified` | `boolean \| null` | No | For MySQL PITR restores, whether archive continuity was verified before the workflow started. |
+| `workflowId` | `string \| null` | No | — |
+
+
+
+---
+
+## pitrRestoreEstimate
+
+`volumeInstances.pitrRestoreEstimate`
+
+Estimated disk space a point-in-time restore to this target needs, and whether it fits your plan's largest volume. Returns null when no estimate is available
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.volumeInstances.pitrRestoreEstimate({ targetTimestamp: '2026-04-09T10:00:00Z', volumeInstanceId: '00000008-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceRepoPath` | `string` | No | One of the source's backup histories, as listed by the backup history picker. Pass null to use the source's current history. |
+| `targetTimestamp` | `string` | Yes | Point-in-time target the estimate is computed for |
+| `volumeInstanceId` | `string` | Yes | The id of the source volume instance to restore from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseBackupLabel` | `string \| null` | No | — |
+| `dataMB` | `number \| null` | No | — |
+| `estimatedScratchMB` | `number \| null` | No | — |
+| `likelyToFit` | `boolean \| null` | No | — |
+| `planMaxSizeMB` | `number \| null` | No | — |
+| `walMB` | `number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`volumeInstances.update`
+
+Update a volume instance. If no environmentId is provided, all volume instances for the volume will be updated
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.volumeInstances.update({
+	input: {},
+	volumeId: '00000007-5c1e-4d8a-9f43-2b6e1c0a9d17',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | No | The environment of the volume instance to update. If null, all instances for the volume will be updated |
+| `input` | `object` | Yes | — |
+| `volumeId` | `string` | Yes | The id of the volume to update |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  mountPath?: string,
+  serviceId?: string,
+  state?: DELETED | DELETING | ERROR | MIGRATING | MIGRATION_PENDING | READY | RESTORING | UPDATING
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+

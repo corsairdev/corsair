@@ -1,0 +1,746 @@
+---
+title: "Surf API: Hyperliquid"
+sidebarTitle: "Hyperliquid"
+description: "Surf API reference for Hyperliquid: 10 `surf.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Surf API reference](/plugins/surf/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## account
+
+`hyperliquid.account`
+
+Account Portfolio
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.hyperliquid.account({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address: string,
+  as_of: number,
+  errors?: {
+  }[] | null,
+  perp?: {
+    account_value: number,
+    open_position_count: number,
+    total_margin_used: number,
+    withdrawable: number
+  },
+  spot?: {
+    balances: {
+    }[] | null
+  },
+  staking?: {
+    delegated_hype: number,
+    pending_withdrawal_count: number,
+    total_pending_withdrawal_hype: number,
+    undelegated_hype: number
+  },
+  total_value_usd?: number,
+  unpriced_token_count: number,
+  vaults?: {
+    positions: {
+    }[] | null,
+    total_equity: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## candles
+
+`hyperliquid.candles`
+
+Market Candles
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.hyperliquid.candles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | — |
+| `interval` | `1m \| 3m \| 5m \| 15m \| 30m \| 1h \| 2h \| 4h \| 8h \| 12h \| 1d \| 3d \| 1w \| 1M` | No | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  close: number,
+  close_time: number,
+  closed: boolean,
+  high: number,
+  interval: string,
+  low: number,
+  open: number,
+  open_time: number,
+  quote: number | null,
+  symbol: string,
+  trades: number,
+  volume: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string,
+  has_more?: boolean,
+  limit: number,
+  offset: number,
+  total?: number,
+  watermark?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fills
+
+`hyperliquid.fills`
+
+Fills
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.hyperliquid.fills({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `to_ms` | `number` | No | — |
+| `to_fill_id` | `string` | No | — |
+| `order` | `desc \| asc` | No | — |
+| `cursor` | `string` | No | — |
+| `symbol` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  closed_pnl: number,
+  crossed: boolean,
+  direction: string,
+  fee: number,
+  fee_token: string,
+  fill_id: string,
+  hash: string,
+  is_internal: boolean,
+  price: number,
+  side: string,
+  size: number,
+  start_position: number,
+  symbol: string,
+  time: number,
+  time_ms: number,
+  tx_index: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string,
+  has_more: boolean,
+  limit: number,
+  next_cursor?: string,
+  watermark?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leaderboard
+
+`hyperliquid.leaderboard`
+
+Trader Leaderboard
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.hyperliquid.leaderboard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_range` | `1d \| 7d \| 30d \| 90d \| all` | No | — |
+| `sort_by` | `total_pnl \| win_rate \| volume_traded` | No | — |
+| `min_trades` | `number` | No | — |
+| `min_days_active` | `number` | No | — |
+| `min_account_age_days` | `number` | No | — |
+| `min_human_score` | `number` | No | — |
+| `dex` | `main_dex \| xyz \| flx \| vntl \| hyna \| km \| abcd \| cash \| para \| mkts` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_age_days?: number,
+  address: string,
+  days_active: number,
+  human_score: number,
+  rank: number,
+  total_fees: number,
+  total_funding: number,
+  total_pnl: number,
+  total_trades: number,
+  traded_pairs: string[] | null,
+  volume_traded: number,
+  win_rate: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string,
+  has_more?: boolean,
+  limit: number,
+  offset: number,
+  total?: number,
+  watermark?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orders
+
+`hyperliquid.orders`
+
+Open & Recent Orders
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.hyperliquid.orders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | — |
+| `open_limit` | `number` | No | — |
+| `historical_limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address: string,
+  as_of: number,
+  errors?: {
+  }[] | null,
+  historical: {
+  }[] | null,
+  historical_total: number,
+  open: {
+  }[] | null,
+  open_total: number
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## performance
+
+`hyperliquid.performance`
+
+Trading Performance
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.hyperliquid.performance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | — |
+| `dex` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_value?: number,
+  address: string,
+  errors?: {
+  }[] | null,
+  open_positions: {
+  }[] | null,
+  partial: boolean,
+  performance?: {
+    avg_loss?: number,
+    avg_win?: number,
+    fees: number,
+    first_trade: number,
+    gross_pnl: number,
+    last_trade: number,
+    losses: number,
+    net_pnl: number,
+    profit_factor?: number,
+    scratches: number,
+    trades: number,
+    volume_usd: number,
+    win_rate: number,
+    wins: number
+  },
+  total_unrealized_pnl?: number,
+  traded_pairs: number,
+  watermark: number
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## positions
+
+`hyperliquid.positions`
+
+Open Positions
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.hyperliquid.positions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | — |
+| `dex` | `main_dex \| xyz \| flx \| vntl \| hyna \| km \| abcd \| cash \| para \| mkts` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_value: number,
+  address: string,
+  cross_maintenance_margin_used: number,
+  margin_ratio: number,
+  positions: {
+  }[] | null,
+  timestamp: number,
+  total_margin_used: number,
+  total_notional_pos: number,
+  total_raw_usd: number,
+  withdrawable: number
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trades
+
+`hyperliquid.trades`
+
+Closed Trades
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.hyperliquid.trades({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | — |
+| `symbol` | `string` | No | — |
+| `direction` | `long \| short` | No | — |
+| `dex` | `string` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  close_time: number,
+  direction: string,
+  entry_px: number,
+  episode_id?: string,
+  exit_px: number,
+  fees: number,
+  funding_pnl: number,
+  funding_status: complete | partial | unavailable,
+  gross_pnl: number,
+  hold_seconds: number,
+  is_win: boolean,
+  leverage?: number,
+  leverage_semantics?: completed_trade_reported,
+  leverage_type?: cross | isolated,
+  net_pnl: number,
+  notional_usd: number,
+  open_time: number,
+  opened_sz: number,
+  reported_leverage?: number,
+  reported_leverage_type?: cross | isolated,
+  source: string,
+  symbol: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string,
+  has_more: boolean,
+  limit: number,
+  next_cursor?: string,
+  watermark?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tradesAggregate
+
+`hyperliquid.tradesAggregate`
+
+Closed Trades Aggregate
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.hyperliquid.tradesAggregate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | — |
+| `group_by` | `day \| symbol \| direction \| size_bucket \| hold_bucket` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `dex` | `main_dex \| xyz \| flx \| vntl \| hyna \| km \| abcd \| cash \| para \| mkts` | No | — |
+| `fill_gaps` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avg_loss?: number,
+  avg_win?: number,
+  fees: number,
+  funding_pnl: number,
+  funding_status: complete | partial | unavailable,
+  gross_pnl: number,
+  key: string,
+  net_pnl: number,
+  trade_count: number,
+  volume_usd: number,
+  win_rate: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string,
+  has_more?: boolean,
+  limit: number,
+  offset: number,
+  total?: number,
+  watermark?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tradesContext
+
+`hyperliquid.tradesContext`
+
+Closed Trade Funding and Leverage
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.hyperliquid.tradesContext({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | — |
+| `symbol` | `string` | Yes | — |
+| `direction` | `long \| short` | Yes | — |
+| `open_time` | `number` | Yes | — |
+| `close_time` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  funding_pnl?: number,
+  funding_status: complete | partial | unavailable,
+  leverage?: number,
+  leverage_semantics?: completed_trade_reported,
+  leverage_type?: cross | isolated,
+  reported_leverage?: number,
+  reported_leverage_type?: cross | isolated
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

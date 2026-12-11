@@ -1,0 +1,47 @@
+---
+title: "Lark API: Contact Scopes"
+sidebarTitle: "Contact Scopes"
+description: "Lark API reference for Contact Scopes: 1 `lark.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`contactScopes.list`
+
+Obtain the Contacts permission scope. This API is used to obtain the range of contacts data that an app is authorized to access, including the department list, user list, and user group list. If the access range is all employees, all the first-level departments of the company will be returned. Otherwise, the departments that the administrator selected when setting the access range (excluding sub-departments of selected departments) will be returned. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact.base:readonly`, `contact:contact:access_as_app`, `contact:contact:readonly_as_app`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.contactScopes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of the returned department ID Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | Page size |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_ids` | `string[] \| null` | No | List of departments that the app is authorized to access. If the access range is "Access to all", the list of all first-level departments of the company will be returned. |
+| `user_ids` | `string[] \| null` | No | List of users that the app is authorized to access, which will be returned if the "Obtain user's user_id" scope is requested. If the access range is "Access to all", the list of users in all first-level departments of the company will be returned. |
+| `group_ids` | `string[] \| null` | No | User groups that the app is authorized to access. If the access range is "Access to all", all the user groups of the company will be returned. |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+
+
+
+---
+

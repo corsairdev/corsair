@@ -1,0 +1,620 @@
+---
+title: "Agile CRM API: Tickets"
+sidebarTitle: "Tickets"
+description: "Agile CRM API reference for Tickets: 6 `agilecrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Agile CRM API reference](/plugins/agilecrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMessage
+
+`tickets.addMessage`
+
+Adds a message to a ticket and returns the ticket. A PUBLIC note is a reply that Agile CRM emails to the requester; a PRIVATE note stays internal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agilecrm.api.tickets.addMessage({ ticket_id: '5639274879778816', html_text: 'Note description', note_type: 'PRIVATE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string` | Yes | Ticket id. |
+| `html_text` | `string` | Yes | The message. |
+| `note_type` | `PUBLIC \| PRIVATE` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `groupID` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `group` | `object \| null` | No | — |
+| `assigned_to_group` | `boolean \| null` | No | — |
+| `assigneeID` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `assigned_time` | `number \| null` | No | — |
+| `assignee` | `object \| null` | No | An Agile CRM user of the account. |
+| `requester_name` | `string \| null` | No | — |
+| `requester_email` | `string \| null` | No | — |
+| `contactID` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `subject` | `string \| null` | No | — |
+| `cc_emails` | `string[] \| null` | No | — |
+| `created_time` | `number \| null` | No | — |
+| `last_updated_time` | `number \| null` | No | — |
+| `last_updated_by` | `string \| null` | No | — |
+| `last_customer_replied_time` | `number \| null` | No | — |
+| `first_notes_text` | `string \| null` | No | — |
+| `last_reply_text` | `string \| null` | No | — |
+| `status` | `string \| null` | No | NEW, OPEN, PENDING or CLOSED. |
+| `type` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | LOW, MEDIUM or HIGH. |
+| `source` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `user_replies_count` | `number \| null` | No | — |
+| `no_of_reopens` | `number \| null` | No | — |
+| `attachments_exists` | `boolean \| null` | No | — |
+| `is_favorite` | `boolean \| null` | No | — |
+| `is_spam` | `boolean \| null` | No | — |
+| `html_text` | `string \| null` | No | — |
+| `entity_type` | `string \| null` | No | — |
+| `labels` | `any[] \| null` | No | — |
+| `contact_ids` | `(number \| string)[] \| null` | No | — |
+| `contact` | `object \| null` | No | A contact (type PERSON) or company (type COMPANY). |
+| `cursor` | `string \| null` | No | Next-page cursor: the `cursor` field of the last item of the previous page. |
+| `count` | `number \| string \| null` | No | Total number of matches; set on the first item of a page (a string on some routes). |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id?: number | string | null,
+  group_name?: string | null,
+  group_email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id?: number | string | null,
+  domain?: string | null,
+  email?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  pic?: string | null,
+  is_admin?: boolean | null,
+  is_account_owner?: boolean | null,
+  is_disabled?: boolean | null,
+  schedule_id?: string | null,
+  calendar_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  created_time?: number | null,
+  updated_time?: number | null,
+  last_contacted?: number | null,
+  last_emailed?: number | null,
+  last_campaign_emaild?: number | null,
+  last_called?: number | null,
+  viewed_time?: number | null,
+  viewed?: {
+    viewed_time?: number | null,
+    viewer_id?: number | string | null
+  } | null,
+  star_value?: number | null,
+  lead_score?: number | null,
+  klout_score?: string | null,
+  tags?: string[] | null,
+  tagsWithTime?: {
+    tag?: string | null,
+    createdTime?: number | null,
+    availableCount?: number | null,
+    entity_type?: string | null
+  }[] | null,
+  properties?: {
+    name?: string | null,
+    type?: string | null,
+    subtype?: string | null,
+    value?: any | null
+  }[] | null,
+  campaignStatus?: {
+  }[] | null,
+  unsubscribeStatus?: {
+  }[] | null,
+  emailBounceStatus?: {
+  }[] | null,
+  entity_type?: string | null,
+  contact_company_id?: number | string | null,
+  formId?: number | null,
+  owner?: {
+    id?: number | string | null,
+    domain?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    pic?: string | null,
+    is_admin?: boolean | null,
+    is_account_owner?: boolean | null,
+    is_disabled?: boolean | null,
+    schedule_id?: string | null,
+    calendar_url?: string | null
+  } | null,
+  cursor?: string | null,
+  count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tickets.create`
+
+Creates a help desk ticket for a requester. Agile CRM may email the requester about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agilecrm.api.tickets.create({
+	requester_name: 'yeki',
+	requester_email: 'yeki@yopmail.com',
+	subject: 'Test not working ??',
+	priority: 'LOW',
+	status: 'OPEN',
+	groupID: '5756098678095872',
+	html_text: 'Hello I am testing your docs and find that Test is not working. Please help me',
+	cc_emails: ['tester@gmail.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requester_name` | `string` | Yes | — |
+| `requester_email` | `string` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `priority` | `LOW \| MEDIUM \| HIGH` | Yes | — |
+| `status` | `NEW \| OPEN \| PENDING \| CLOSED` | Yes | — |
+| `groupID` | `number \| string` | Yes | Help desk group id. |
+| `html_text` | `string` | Yes | The message. |
+| `cc_emails` | `string[]` | No | — |
+| `labels` | `string[] \| null` | No | Ticket labels; the README sends null for none. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `groupID` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `group` | `object \| null` | No | — |
+| `assigned_to_group` | `boolean \| null` | No | — |
+| `assigneeID` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `assigned_time` | `number \| null` | No | — |
+| `assignee` | `object \| null` | No | An Agile CRM user of the account. |
+| `requester_name` | `string \| null` | No | — |
+| `requester_email` | `string \| null` | No | — |
+| `contactID` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `subject` | `string \| null` | No | — |
+| `cc_emails` | `string[] \| null` | No | — |
+| `created_time` | `number \| null` | No | — |
+| `last_updated_time` | `number \| null` | No | — |
+| `last_updated_by` | `string \| null` | No | — |
+| `last_customer_replied_time` | `number \| null` | No | — |
+| `first_notes_text` | `string \| null` | No | — |
+| `last_reply_text` | `string \| null` | No | — |
+| `status` | `string \| null` | No | NEW, OPEN, PENDING or CLOSED. |
+| `type` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | LOW, MEDIUM or HIGH. |
+| `source` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `user_replies_count` | `number \| null` | No | — |
+| `no_of_reopens` | `number \| null` | No | — |
+| `attachments_exists` | `boolean \| null` | No | — |
+| `is_favorite` | `boolean \| null` | No | — |
+| `is_spam` | `boolean \| null` | No | — |
+| `html_text` | `string \| null` | No | — |
+| `entity_type` | `string \| null` | No | — |
+| `labels` | `any[] \| null` | No | — |
+| `contact_ids` | `(number \| string)[] \| null` | No | — |
+| `contact` | `object \| null` | No | A contact (type PERSON) or company (type COMPANY). |
+| `cursor` | `string \| null` | No | Next-page cursor: the `cursor` field of the last item of the previous page. |
+| `count` | `number \| string \| null` | No | Total number of matches; set on the first item of a page (a string on some routes). |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id?: number | string | null,
+  group_name?: string | null,
+  group_email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id?: number | string | null,
+  domain?: string | null,
+  email?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  pic?: string | null,
+  is_admin?: boolean | null,
+  is_account_owner?: boolean | null,
+  is_disabled?: boolean | null,
+  schedule_id?: string | null,
+  calendar_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  created_time?: number | null,
+  updated_time?: number | null,
+  last_contacted?: number | null,
+  last_emailed?: number | null,
+  last_campaign_emaild?: number | null,
+  last_called?: number | null,
+  viewed_time?: number | null,
+  viewed?: {
+    viewed_time?: number | null,
+    viewer_id?: number | string | null
+  } | null,
+  star_value?: number | null,
+  lead_score?: number | null,
+  klout_score?: string | null,
+  tags?: string[] | null,
+  tagsWithTime?: {
+    tag?: string | null,
+    createdTime?: number | null,
+    availableCount?: number | null,
+    entity_type?: string | null
+  }[] | null,
+  properties?: {
+    name?: string | null,
+    type?: string | null,
+    subtype?: string | null,
+    value?: any | null
+  }[] | null,
+  campaignStatus?: {
+  }[] | null,
+  unsubscribeStatus?: {
+  }[] | null,
+  emailBounceStatus?: {
+  }[] | null,
+  entity_type?: string | null,
+  contact_company_id?: number | string | null,
+  formId?: number | null,
+  owner?: {
+    id?: number | string | null,
+    domain?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    pic?: string | null,
+    is_admin?: boolean | null,
+    is_account_owner?: boolean | null,
+    is_disabled?: boolean | null,
+    schedule_id?: string | null,
+    calendar_url?: string | null
+  } | null,
+  cursor?: string | null,
+  count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tickets.delete`
+
+Deletes the ticket with this id. Agile CRM answers &#123;"status": "success"&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agilecrm.api.tickets.delete({ id: '100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Ticket id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | success once the ticket is deleted. |
+
+
+
+---
+
+## list
+
+`tickets.list`
+
+Lists the tickets of a saved ticket view (tickets.listViews gives the ids). Page with page_size and cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.agilecrm.api.tickets.list({ filter_id: '5716987632156672' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_id` | `string` | Yes | Ticket view id. |
+| `page_size` | `number` | No | Items per page. |
+| `cursor` | `string` | No | Cursor from the last item of the previous page. |
+| `global_sort_key` | `string` | No | Sort field; a leading minus sorts descending, such as -last_updated_time. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  groupID?: number | string | null,
+  group?: {
+    id?: number | string | null,
+    group_name?: string | null,
+    group_email?: string | null
+  } | null,
+  assigned_to_group?: boolean | null,
+  assigneeID?: number | string | null,
+  assigned_time?: number | null,
+  assignee?: {
+    id?: number | string | null,
+    domain?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    pic?: string | null,
+    is_admin?: boolean | null,
+    is_account_owner?: boolean | null,
+    is_disabled?: boolean | null,
+    schedule_id?: string | null,
+    calendar_url?: string | null
+  } | null,
+  requester_name?: string | null,
+  requester_email?: string | null,
+  contactID?: number | string | null,
+  subject?: string | null,
+  cc_emails?: string[] | null,
+  created_time?: number | null,
+  last_updated_time?: number | null,
+  last_updated_by?: string | null,
+  last_customer_replied_time?: number | null,
+  first_notes_text?: string | null,
+  last_reply_text?: string | null,
+  status?: string | null,
+  type?: string | null,
+  priority?: string | null,
+  source?: string | null,
+  created_by?: string | null,
+  user_replies_count?: number | null,
+  no_of_reopens?: number | null,
+  attachments_exists?: boolean | null,
+  is_favorite?: boolean | null,
+  is_spam?: boolean | null,
+  html_text?: string | null,
+  entity_type?: string | null,
+  labels?: any[] | null,
+  contact_ids?: (number | string)[] | null,
+  contact?: {
+    id?: number | string | null,
+    type?: string | null,
+    created_time?: number | null,
+    updated_time?: number | null,
+    last_contacted?: number | null,
+    last_emailed?: number | null,
+    last_campaign_emaild?: number | null,
+    last_called?: number | null,
+    viewed_time?: number | null,
+    viewed?: {
+      viewed_time?: number | null,
+      viewer_id?: number | string | null
+    } | null,
+    star_value?: number | null,
+    lead_score?: number | null,
+    klout_score?: string | null,
+    tags?: string[] | null,
+    tagsWithTime?: {
+      tag?: string | null,
+      createdTime?: number | null,
+      availableCount?: number | null,
+      entity_type?: string | null
+    }[] | null,
+    properties?: {
+      name?: string | null,
+      type?: string | null,
+      subtype?: string | null,
+      value?: any | null
+    }[] | null,
+    campaignStatus?: {
+    }[] | null,
+    unsubscribeStatus?: {
+    }[] | null,
+    emailBounceStatus?: {
+    }[] | null,
+    entity_type?: string | null,
+    contact_company_id?: number | string | null,
+    formId?: number | null,
+    owner?: {
+      id?: number | string | null,
+      domain?: string | null,
+      email?: string | null,
+      name?: string | null,
+      phone?: string | null,
+      pic?: string | null,
+      is_admin?: boolean | null,
+      is_account_owner?: boolean | null,
+      is_disabled?: boolean | null,
+      schedule_id?: string | null,
+      calendar_url?: string | null
+    } | null,
+    cursor?: string | null,
+    count?: number | string | null
+  } | null,
+  cursor?: string | null,
+  count?: number | string | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMessages
+
+`tickets.listMessages`
+
+Lists the replies and internal notes of a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.agilecrm.api.tickets.listMessages({ ticket_id: '5639274879778816' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string` | Yes | Ticket id. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  ticket_id?: number | string | null,
+  group_id?: number | string | null,
+  assignee_id?: number | string | null,
+  created_by?: string | null,
+  requester_name?: string | null,
+  requester_email?: string | null,
+  created_time?: number | null,
+  plain_text?: string | null,
+  html_text?: string | null,
+  note_type?: string | null,
+  domain_user?: {
+    id?: number | string | null,
+    domain?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    pic?: string | null,
+    is_admin?: boolean | null,
+    is_account_owner?: boolean | null,
+    is_disabled?: boolean | null,
+    schedule_id?: string | null,
+    calendar_url?: string | null
+  } | null,
+  cc_emails?: string[] | null,
+  close_ticket?: boolean | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listViews
+
+`tickets.listViews`
+
+Lists the saved ticket views and their ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.agilecrm.api.tickets.listViews({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  conditions?: {
+  }[] | null,
+  owner_id?: number | string | null,
+  updated_time?: number | null,
+  is_default_filter?: boolean | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

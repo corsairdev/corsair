@@ -1,0 +1,260 @@
+---
+title: "Shippo API: Transactions"
+sidebarTitle: "Transactions"
+description: "Shippo API reference for Transactions: 3 `shippo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Shippo API reference](/plugins/shippo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transactions.create`
+
+Buy a label from a rate: spends money on the account’s carrier and cannot be undone except by a refund
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.transactions.create({ rate: 'ec9f0d3adc9441449c85d315f0997fd5', label_file_type: 'PDF_4x6', async: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rate` | `string` | Yes | The rate `object_id` to buy. This spends money on the account’s carrier. |
+| `async` | `boolean` | No | Defaults to true, which returns before the label exists; pass false to wait for `label_url`. |
+| `label_file_type` | `PNG \| PNG_2.3x7.5 \| PDF \| PDF_2.3x7.5 \| PDF_4x6 \| PDF_4x8 \| PDF_A4 \| PDF_A5 \| PDF_A6 \| ZPLII` | No | — |
+| `metadata` | `string` | No | — |
+| `order` | `string` | No | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+Spends money on the account's carrier. Pass `async: false` to wait for `label_url`. `label_file_type` takes any of `PNG`, `PNG_2.3x7.5`, `PDF`, `PDF_2.3x7.5`, `PDF_4x6`, `PDF_4x8`, `PDF_A4`, `PDF_A5`, `PDF_A6` or `ZPLII`; omitting it uses the dashboard default. Never retried on a 5xx, because the carrier may already have applied it.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `object_state` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `WAITING`, `QUEUED`, `SUCCESS`, `ERROR`, or a refund state. Only `SUCCESS` carries a `label_url`. |
+| `rate` | `string \| object \| null` | No | The rate `object_id` this label was bought from; read it with `rates.get`. A label bought in one call from a shipment carries a short rate object here instead. |
+| `parcel` | `string \| null` | No | — |
+| `label_url` | `string \| null` | No | A signed URL that expires; its `Expires` query parameter is a Unix timestamp. Re-read the transaction rather than retrying an expired link. |
+| `commercial_invoice_url` | `string \| null` | No | — |
+| `qr_code_url` | `string \| null` | No | — |
+| `label_file_type` | `string \| null` | No | — |
+| `tracking_number` | `string \| null` | No | — |
+| `tracking_status` | `string \| null` | No | The latest high-level status of the label as a string — `UNKNOWN`, `PRE_TRANSIT`, `TRANSIT`, `DELIVERED`, `RETURNED` or `FAILURE`. Shippo sends the bare value here, not the tracking-status object that `tracks.get` returns. |
+| `tracking_url_provider` | `string \| null` | No | — |
+| `eta` | `string \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rate full type">
+
+```text
+string | {
+  object_id?: string | null,
+  amount?: string | null,
+  currency?: string | null,
+  amount_local?: string | null,
+  currency_local?: string | null,
+  provider?: string | null,
+  carrier_account?: string | null,
+  servicelevel_name?: string | null,
+  servicelevel_token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  source?: string | null,
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`transactions.get`
+
+Read one bought label. Re-read this rather than reusing a `label_url`, which expires
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.transactions.get({ transaction_id: '915d94940ea54c3a80cbfa328722f5a1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string` | Yes | The transaction `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+`label_url` expires; its `Expires` query parameter is a Unix timestamp. Re-read the transaction instead of reusing an old URL.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `object_state` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `WAITING`, `QUEUED`, `SUCCESS`, `ERROR`, or a refund state. Only `SUCCESS` carries a `label_url`. |
+| `rate` | `string \| object \| null` | No | The rate `object_id` this label was bought from; read it with `rates.get`. A label bought in one call from a shipment carries a short rate object here instead. |
+| `parcel` | `string \| null` | No | — |
+| `label_url` | `string \| null` | No | A signed URL that expires; its `Expires` query parameter is a Unix timestamp. Re-read the transaction rather than retrying an expired link. |
+| `commercial_invoice_url` | `string \| null` | No | — |
+| `qr_code_url` | `string \| null` | No | — |
+| `label_file_type` | `string \| null` | No | — |
+| `tracking_number` | `string \| null` | No | — |
+| `tracking_status` | `string \| null` | No | The latest high-level status of the label as a string — `UNKNOWN`, `PRE_TRANSIT`, `TRANSIT`, `DELIVERED`, `RETURNED` or `FAILURE`. Shippo sends the bare value here, not the tracking-status object that `tracks.get` returns. |
+| `tracking_url_provider` | `string \| null` | No | — |
+| `eta` | `string \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rate full type">
+
+```text
+string | {
+  object_id?: string | null,
+  amount?: string | null,
+  currency?: string | null,
+  amount_local?: string | null,
+  currency_local?: string | null,
+  provider?: string | null,
+  carrier_account?: string | null,
+  servicelevel_name?: string | null,
+  servicelevel_token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  source?: string | null,
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List bought labels, filterable by rate, object status or tracking status
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.transactions.list({ results: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. Defaults to 1. |
+| `results` | `number` | No | Results per page. Defaults to 25, except addresses which default to 5. Maximum 100. |
+| `rate` | `string` | No | Only transactions bought from this rate. |
+| `object_status` | `WAITING \| QUEUED \| SUCCESS \| ERROR \| REFUNDED \| REFUNDPENDING \| REFUNDREJECTED` | No | — |
+| `tracking_status` | `UNKNOWN \| PRE_TRANSIT \| TRANSIT \| DELIVERED \| RETURNED \| FAILURE` | No | — |
+| `object_created_gt` | `string` | No | — |
+| `object_created_gte` | `string` | No | — |
+| `object_created_lt` | `string` | No | — |
+| `object_created_lte` | `string` | No | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | URL of the next page, or null. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  object_state?: string | null,
+  status?: string | null,
+  rate?: string | {
+    object_id?: string | null,
+    amount?: string | null,
+    currency?: string | null,
+    amount_local?: string | null,
+    currency_local?: string | null,
+    provider?: string | null,
+    carrier_account?: string | null,
+    servicelevel_name?: string | null,
+    servicelevel_token?: string | null
+  } | null,
+  parcel?: string | null,
+  label_url?: string | null,
+  commercial_invoice_url?: string | null,
+  qr_code_url?: string | null,
+  label_file_type?: string | null,
+  tracking_number?: string | null,
+  tracking_status?: string | null,
+  tracking_url_provider?: string | null,
+  eta?: string | null,
+  messages?: {
+    source?: string | null,
+    code?: string | null,
+    text?: string | null
+  }[] | null,
+  metadata?: string | null,
+  test?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

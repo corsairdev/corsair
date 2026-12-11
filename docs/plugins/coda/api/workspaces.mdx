@@ -1,0 +1,146 @@
+---
+title: "Coda API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Coda API reference for Workspaces: 3 `coda.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coda API reference](/plugins/coda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeUserRole
+
+`workspaces.changeUserRole`
+
+Change the role of a workspace member
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.workspaces.changeUserRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | ID of the workspace. |
+| `email` | `string` | Yes | Email of the user. |
+| `newRole` | `Admin \| DocMaker \| Editor` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleChangedAt` | `string` | Yes | — |
+
+
+
+---
+
+## listRoles
+
+`workspaces.listRoles`
+
+List user counts by role over time for a workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.workspaces.listRoles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | ID of the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  month: string,
+  activeAdminCount: number,
+  activeDocMakerCount: number,
+  activeEditorCount: number,
+  inactiveAdminCount: number,
+  inactiveDocMakerCount: number,
+  inactiveEditorCount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`workspaces.listUsers`
+
+List members of a workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.workspaces.listUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | ID of the workspace. |
+| `includedRoles` | `(Admin \| DocMaker \| Editor)[]` | No | Show only the members that match the included roles. Multiple roles can be specified with a comma-delimited list. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  email: string,
+  name: string,
+  role: Admin | DocMaker | Editor,
+  pictureUrl?: string,
+  registeredAt: string,
+  roleChangedAt?: string,
+  lastActiveAt?: string,
+  ownedDocs?: number,
+  docsLastActiveAt?: string,
+  docCollaboratorCount?: number,
+  totalDocs?: number,
+  totalDocsLastActiveAt?: string,
+  totalDocCollaboratorsLast90Days?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

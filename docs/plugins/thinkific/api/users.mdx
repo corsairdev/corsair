@@ -1,0 +1,499 @@
+---
+title: "Thinkific API: Users"
+sidebarTitle: "Users"
+description: "Thinkific API reference for Users: 7 `thinkific.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Thinkific API reference](/plugins/thinkific/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thinkific.api.users.create({ body: {"email":"learner@example.com","first_name":"sample","last_name":"sample"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string,
+  password?: string,
+  roles?: (affiliate | course_admin | group_analyst | site_admin)[],
+  bio?: string,
+  company?: string,
+  headline?: string,
+  affiliate_code?: string,
+  affiliate_commission?: number,
+  affiliate_commission_type?: string,
+  affiliate_payout_email?: string,
+  custom_profile_fields?: {
+    value?: string,
+    custom_profile_field_definition_id: number
+  }[],
+  skip_custom_fields_validation?: boolean,
+  send_welcome_email?: boolean,
+  external_id?: string,
+  provider?: SSO | OPENID_CONNECT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `created_at` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `full_name` | `string` | No | — |
+| `company` | `string` | No | — |
+| `email` | `string` | No | — |
+| `roles` | `(affiliate \| course_admin \| group_analyst \| site_admin)[]` | No | — |
+| `avatar_url` | `string` | No | — |
+| `bio` | `string` | No | — |
+| `headline` | `string` | No | — |
+| `affiliate_code` | `string` | No | — |
+| `external_source` | `string` | No | — |
+| `affiliate_commission` | `number` | No | — |
+| `affiliate_commission_type` | `string` | No | — |
+| `affiliate_payout_email` | `string` | No | — |
+| `administered_course_ids` | `number[]` | No | — |
+| `custom_profile_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_profile_fields full type">
+
+```text
+{
+  id?: number,
+  value?: string,
+  label?: string,
+  custom_profile_field_definition_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createExpressSignInLink
+
+`users.createExpressSignInLink`
+
+Get a learner's Express Sign In Link
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thinkific.api.users.createExpressSignInLink({ path: {"id":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+The returned Express Sign In URL is password-equivalent and must be treated as a secret. Do not copy it into logs or share it outside the intended learner.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | — |
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+List Users by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.thinkific.api.users.get({ path: {"id":"sample"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  provider?: SSO | OPENID_CONNECT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `created_at` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `full_name` | `string` | No | — |
+| `company` | `string` | No | — |
+| `email` | `string` | No | — |
+| `roles` | `(affiliate \| course_admin \| group_analyst \| site_admin)[]` | No | — |
+| `avatar_url` | `string` | No | — |
+| `bio` | `string` | No | — |
+| `headline` | `string` | No | — |
+| `affiliate_code` | `string` | No | — |
+| `external_source` | `string` | No | — |
+| `affiliate_commission` | `number` | No | — |
+| `affiliate_commission_type` | `string` | No | — |
+| `affiliate_payout_email` | `string` | No | — |
+| `administered_course_ids` | `number[]` | No | — |
+| `custom_profile_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_profile_fields full type">
+
+```text
+{
+  id?: number,
+  value?: string,
+  label?: string,
+  custom_profile_field_definition_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAuthentication
+
+`users.getAuthentication`
+
+Get User Auth data by ID and Provider
+
+**Risk:** `read`
+
+```ts
+await corsair.thinkific.api.users.getAuthentication({ path: {"id":"sample","provider":"SSO"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string,
+  provider: SSO | OPENID_CONNECT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `SSO \| OPENID_CONNECT` | No | — |
+| `external_id` | `string` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List Users
+
+**Risk:** `read`
+
+```ts
+await corsair.thinkific.api.users.list({ query: {"page":1,"limit":25} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  limit?: number,
+  query[
+    email
+  ]?: string,
+  query[
+    role
+  ]?: string,
+  query[
+    external_source
+  ]?: string,
+  query[
+    custom_profile_field_label
+  ]?: string,
+  query[
+    custom_profile_field_value
+  ]?: string,
+  query[
+    group_id
+  ]?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number,
+  created_at?: string,
+  first_name?: string,
+  last_name?: string,
+  full_name?: string,
+  company?: string,
+  email?: string,
+  roles?: (affiliate | course_admin | group_analyst | site_admin)[],
+  avatar_url?: string,
+  bio?: string,
+  headline?: string,
+  affiliate_code?: string,
+  external_source?: string,
+  affiliate_commission?: number,
+  affiliate_commission_type?: string,
+  affiliate_payout_email?: string,
+  administered_course_ids?: number[],
+  custom_profile_fields?: {
+    id?: number,
+    value?: string,
+    label?: string,
+    custom_profile_field_definition_id?: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    current_page?: number,
+    next_page?: number,
+    prev_page?: number,
+    total_pages?: number,
+    total_items?: number,
+    entries_info?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`users.remove`
+
+Delete user by ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thinkific.api.users.remove({ path: {"id":"sample"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  provider?: SSO | OPENID_CONNECT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## update
+
+`users.update`
+
+Update user by ID
+
+**Risk:** `write`
+
+```ts
+await corsair.thinkific.api.users.update({ path: {"id":"sample"}, body: {"first_name":"Updated"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  provider?: SSO | OPENID_CONNECT
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  password?: string,
+  roles?: (affiliate | course_admin | group_analyst | site_admin)[],
+  avatar_url?: string,
+  bio?: string,
+  company?: string,
+  headline?: string,
+  external_source?: string,
+  affiliate_code?: string,
+  affiliate_commission?: number,
+  affiliate_commission_type?: string,
+  affiliate_payout_email?: string,
+  custom_profile_fields?: {
+    value?: string,
+    custom_profile_field_definition_id: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+

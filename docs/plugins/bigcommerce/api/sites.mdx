@@ -1,0 +1,850 @@
+---
+title: "BigCommerce API: Sites"
+sidebarTitle: "Sites"
+description: "BigCommerce API reference for Sites: 14 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sites.create`
+
+Create Site. BigCommerce POST /v3/sites.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.sites.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | The Fully Qualified URL (including host and scheme) where this site is hosted. All URLs generated for this site will be appended to this. |
+| `channel_id` | `number` | No | The channel this site is attached to. Each site belongs to a single channel, and each channel can have either zero or one sites. |
+| `certificate` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="certificate full type">
+
+```text
+{
+  certificate?: string,
+  private_key?: string,
+  intermediate_certificates?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  channel_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ssl_status?: string | null,
+  urls?: {
+    url?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  is_checkout_url_customized?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRoute
+
+`sites.createRoute`
+
+Create Site Route. BigCommerce POST /v3/sites/&#123;site_id&#125;/routes.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.sites.createRoute({ site_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | Yes | The ID of the site. |
+| `type` | `product \| brand \| category \| page \| blog \| home \| cart \| checkout \| search \| account \| login \| returns \| static` | No | The type of resource being routed to; [supported types](/developer/api-reference/rest/admin/management/sites#route-types). |
+| `matching` | `string` | No | Depending on the resource type, this can be an ID (matching a specific item), or a "*" wildcard (matching all items of that type). For example, a route with a type: "product" and matching: "5" will be used for the product with the ID of 5. |
+| `route` | `string` | No | The route template that will be used to generate the URL for the requested resource. Supports several tokens: - `{id}` The **ID** of the requested item. - `{slug}` The **slug** for the requested item (if available). Note: the `slug` value may contain `/` slash. - `{language}` The **language** string that the client is using. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Route object used in responses. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  matching?: string | null,
+  route?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sites.delete`
+
+Delete Site. BigCommerce DELETE /v3/sites/&#123;site_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.sites.delete({ site_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | Yes | The ID of the site. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteRoute
+
+`sites.deleteRoute`
+
+Delete Site Route. BigCommerce DELETE /v3/sites/&#123;site_id&#125;/routes/&#123;route_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.sites.deleteRoute({ site_id: 1, route_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | Yes | The ID of the site. |
+| `route_id` | `string` | Yes | The ID of the site route. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`sites.get`
+
+Get Site. BigCommerce GET /v3/sites/&#123;site_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.sites.get({ site_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | Yes | The ID of the site. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  channel_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ssl_status?: string | null,
+  urls?: {
+    url?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  is_checkout_url_customized?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCertificate
+
+`sites.getCertificate`
+
+Get Site’s SSL TLS Certificate Information. BigCommerce GET /v3/sites/&#123;site_id&#125;/certificate.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.sites.getCertificate({ site_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | Yes | The ID of the site. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  installed_certificate?: {
+    common_name?: string | null,
+    subject_alternative_names?: string[] | null,
+    validity_not_before?: string | null,
+    validity_not_after?: string | null,
+    signing_algorithm?: string | null,
+    issuer?: string | null,
+    certificate?: string | null,
+    intermediate_certificates?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRoute
+
+`sites.getRoute`
+
+Get Site Route. BigCommerce GET /v3/sites/&#123;site_id&#125;/routes/&#123;route_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.sites.getRoute({ site_id: 1, route_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | Yes | The ID of the site. |
+| `route_id` | `string` | Yes | The ID of the site route. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Route object used in responses. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  matching?: string | null,
+  route?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sites.list`
+
+List Sites. BigCommerce GET /v3/sites.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.sites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of items. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of items. |
+| `channel_id:in` | `number[]` | No | A comma-separated list that returns sites by channel ID. |
+| `url_type:in` | `string[]` | No | A comma-separated list that returns sites by their URL type, specified in the `data.urls` array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  channel_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ssl_status?: string | null,
+  urls?: {
+    url?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  is_checkout_url_customized?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    offset?: number | null,
+    limit?: number | null,
+    total_items?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCertificates
+
+`sites.listCertificates`
+
+List Site Certificates. BigCommerce GET /v3/sites/certificates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.sites.listCertificates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls:in` | `string[]` | No | A comma-separated list that filters certificates by one or more URLs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    common_name?: string | null,
+    subject_alternative_names?: string[] | null,
+    validity_not_before?: string | null,
+    validity_not_after?: string | null,
+    signing_algorithm?: string | null,
+    issuer?: string | null,
+    certificate?: string | null,
+    intermediate_certificates?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoutes
+
+`sites.listRoutes`
+
+Get Site’s Routes. BigCommerce GET /v3/sites/&#123;site_id&#125;/routes.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.sites.listRoutes({ site_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | Yes | The ID of the site. |
+| `type` | `string` | No | Filter routes by a specified resource type. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of items. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of items. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Meta data relating to pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  matching?: string | null,
+  route?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_page?: number | null,
+    links?: {
+      previous?: string | null,
+      next?: string | null,
+      current?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sites.update`
+
+Update Site. BigCommerce PUT /v3/sites/&#123;site_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.sites.update({ site_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | Yes | The ID of the site. |
+| `url` | `string` | No | The Fully Qualified URL (including host and scheme) where this site is hosted. All URLs generated for this site will be appended to this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  channel_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ssl_status?: string | null,
+  urls?: {
+    url?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  is_checkout_url_customized?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRoute
+
+`sites.updateRoute`
+
+Update Site Route. BigCommerce PUT /v3/sites/&#123;site_id&#125;/routes/&#123;route_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.sites.updateRoute({
+	site_id: 1,
+	route_id: '1',
+	type: 'product',
+	matching: 'products',
+	route: '/spring-collection/',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | Yes | The ID of the site. |
+| `route_id` | `string` | Yes | The ID of the site route. |
+| `type` | `product \| brand \| category \| page \| blog \| home \| cart \| checkout \| search \| account \| login \| returns \| static` | Yes | The type of resource being routed to; [supported types](/developer/api-reference/rest/admin/management/sites#route-types). |
+| `matching` | `string` | Yes | Depending on the resource type, this can be an ID (matching a specific item), or a "*" wildcard (matching all items of that type). For example, a route with a type: "product" and matching: "5" will be used for the product with the ID of 5. |
+| `route` | `string` | Yes | The route template that will be used to generate the URL for the requested resource. Supports several tokens: - `{id}` The **ID** of the requested item. - `{slug}` The **slug** for the requested item (if available). Note: the `slug` value may contain `/` slash. - `{language}` The **language** string that the client is using. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Route object used in responses. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  matching?: string | null,
+  route?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRoutes
+
+`sites.updateRoutes`
+
+Update Site’s Routes. BigCommerce PUT /v3/sites/&#123;site_id&#125;/routes.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.sites.updateRoutes({
+	site_id: 1,
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | Yes | The ID of the site. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number,
+  type?: product | brand | category | page | blog | home | cart | checkout | search | account | login | returns | static,
+  matching?: string,
+  route?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Meta data relating to pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  matching?: string | null,
+  route?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_page?: number | null,
+    links?: {
+      previous?: string | null,
+      next?: string | null,
+      current?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertCertificate
+
+`sites.upsertCertificate`
+
+Upsert Site’s SSL TLS Certificate Information. BigCommerce PUT /v3/sites/&#123;site_id&#125;/certificate.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.sites.upsertCertificate({ site_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | Yes | The ID of the site. |
+| `url` | `string` | No | URL for the site. |
+| `certificate` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="certificate full type">
+
+```text
+{
+  certificate?: string,
+  private_key?: string,
+  intermediate_certificates?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

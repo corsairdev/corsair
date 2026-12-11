@@ -1,0 +1,192 @@
+---
+title: "PromptLayer API: Tool Variables"
+sidebarTitle: "Tool Variables"
+description: "PromptLayer API reference for Tool Variables: 4 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`toolVariables.create`
+
+Create a tool-scoped environment variable. Tool-level variables take precedence over workspace-level variables with the same key when the tool executes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.toolVariables.create({ identifier: 'tier-lookup', key: 'SUPPORT_TIER', value: 'business' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Tool ID (numeric) or name |
+| `key` | `string` | Yes | Environment variable name. Must start with a letter or underscore and contain only letters, digits, and underscores. |
+| `value` | `string` | No | Value to store. May be empty to create a placeholder that the user will fill in later. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `tool_env_var` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tool_env_var full type">
+
+```text
+{
+  id?: number | null,
+  key?: string | null,
+  value_suffix?: string | null | null,
+  is_empty?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  workspace_id?: number | null,
+  tool_registry_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`toolVariables.delete`
+
+Permanently delete a tool-scoped environment variable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.toolVariables.delete({ identifier: 'tier-lookup', var_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Tool ID (numeric) or name |
+| `var_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`toolVariables.list`
+
+List all environment variables scoped to a specific tool. Tool-level variables override workspace-level variables with the same key at execution time.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.toolVariables.list({ identifier: 'tier-lookup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Tool ID (numeric) or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `tool_env_vars` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tool_env_vars full type">
+
+```text
+{
+  id?: number | null,
+  key?: string | null,
+  value_suffix?: string | null | null,
+  is_empty?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  workspace_id?: number | null,
+  tool_registry_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`toolVariables.update`
+
+Update the value of a tool-scoped environment variable. The new value must be non-empty.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.toolVariables.update({ identifier: 'tier-lookup', var_id: 1, value: 'support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Tool ID (numeric) or name |
+| `var_id` | `number` | Yes | — |
+| `value` | `string` | Yes | New value for the environment variable. Must be non-empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `tool_env_var` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tool_env_var full type">
+
+```text
+{
+  id?: number | null,
+  key?: string | null,
+  value_suffix?: string | null | null,
+  is_empty?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  workspace_id?: number | null,
+  tool_registry_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

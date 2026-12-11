@@ -1,0 +1,686 @@
+---
+title: "Egnyte API: Properties"
+sidebarTitle: "Properties"
+description: "Egnyte API reference for Properties: 15 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## namespace.create
+
+`properties.namespace.create`
+
+Create a namespace (POST /pubapi/v1/properties/namespace).
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.properties.namespace.create({
+	name: 'Quarterly planning',
+	scope: 'public',
+	keys: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Unique namespace identifier. |
+| `scope` | `public \| protected \| private` | Yes | Visibility of the namespace. |
+| `displayName` | `string` | No | Display name shown in the UI. |
+| `inheritable` | `boolean` | No | Whether metadata is inherited by child items. |
+| `metadataScopeType` | `GLOBAL \| FOLDER_SCOPE \| DOCUMENT_TYPE` | No | Scope type for the namespace. |
+| `associatedFolderIds` | `string[]` | No | Folder IDs to associate (only when metadataScopeType is FOLDER_SCOPE). |
+| `documentTypes` | `(PDF \| DOCUMENT \| SPREADSHEET \| PRESENTATION \| IMAGE \| AUDIO_VIDEO \| TEXT_SOURCE_CODE \| GOOGLE_FILE \| EMAIL \| CAD \| ARCHIVE)[]` | No | Document type categories (required when metadataScopeType is DOCUMENT_TYPE). |
+| `keys` | `object` | Yes | Definitions of keys in the namespace. The object's property names are the key names. |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+Record<string, {
+  type: integer | string | decimal | date | enum | labels | multi_value_enum,
+  displayName?: string,
+  priority?: number,
+  helpText: string,
+  data?: string[],
+  timezoneIndependent?: boolean
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## namespace.delete
+
+`properties.namespace.delete`
+
+Delete a namespace (DELETE /pubapi/v1/properties/namespace/&#123;namespaceName&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.properties.namespace.delete({ namespaceName: 'my-namespace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaceName` | `string` | Yes | — |
+| `forceDelete` | `Yes` | No | Set to `Yes` to force delete a namespace that is in use. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## namespace.get
+
+`properties.namespace.get`
+
+Get namespace keys (GET /pubapi/v1/properties/namespace/&#123;namespaceName&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.properties.namespace.get({ namespaceName: 'my-namespace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaceName` | `string` | Yes | The namespace identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Namespace identifier. |
+| `displayName` | `string \| null` | No | Display name shown in the UI. |
+| `priority` | `number \| null` | No | Display order priority. |
+| `scope` | `string \| null` | No | Namespace scope. |
+| `schemaSystemGenerated` | `boolean \| null` | No | Whether the schema was system-generated. |
+| `inheritable` | `boolean \| null` | No | Whether metadata is inherited by child items. |
+| `metadataScopeType` | `string \| null` | No | Scope type. |
+| `keys` | `object \| null` | No | Map of metadata keys and their definitions. |
+| `folderAssociations` | `object[] \| null` | No | Folders associated with this namespace (only when metadataScopeType is FOLDER_SCOPE). |
+| `hasAccessToAllAssociations` | `boolean \| null` | No | Whether the user has access to all associated folders. |
+| `documentTypes` | `string[] \| null` | No | Document type categories (only when metadataScopeType is DOCUMENT_TYPE). |
+| `documentExtensions` | `string[] \| null` | No | File extensions matching the document types. |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+Record<string, {
+  type?: string | null,
+  displayName?: string | null,
+  priority?: number | null,
+  helpText?: string | null,
+  data?: string[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="folderAssociations full type">
+
+```text
+{
+  folderId?: string | null,
+  path?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespace.list
+
+`properties.namespace.list`
+
+List namespaces (GET /pubapi/v1/properties/namespace).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.properties.namespace.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeFolderAssociations` | `boolean` | No | Include folder association details in the response. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  displayName?: string | null,
+  priority?: number | null,
+  scope?: string | null,
+  schemaSystemGenerated?: boolean | null,
+  inheritable?: boolean | null,
+  metadataScopeType?: string | null,
+  keys?: Record<string, {
+    type?: string | null,
+    displayName?: string | null,
+    priority?: number | null,
+    helpText?: string | null,
+    data?: string[] | null
+  }> | null,
+  folderAssociations?: {
+    folderId?: string | null,
+    path?: string | null
+  }[] | null,
+  hasAccessToAllAssociations?: boolean | null,
+  documentTypes?: string[] | null,
+  documentExtensions?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## namespace.update
+
+`properties.namespace.update`
+
+Update namespace attributes.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.properties.namespace.update({ namespaceName: 'my-namespace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaceName` | `string` | Yes | — |
+| `displayName` | `string` | No | Display name shown in the UI. |
+| `priorities` | `Record<string, number>` | No | Map of key names to priority values. |
+| `folderAssociation` | `object` | No | Folders to associate or dissociate. Do not combine with documentTypeAssociation. |
+| `documentTypeAssociation` | `object` | No | Document types to associate or dissociate. Do not combine with folderAssociation. |
+
+<AccordionGroup>
+<Accordion title="folderAssociation full type">
+
+```text
+{
+  associateFolderIds?: string[],
+  dissociateFolderIds?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="documentTypeAssociation full type">
+
+```text
+{
+  associateDocumentTypes?: string[],
+  dissociateDocumentTypes?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Namespace identifier. |
+| `displayName` | `string \| null` | No | Display name shown in the UI. |
+| `priority` | `number \| null` | No | Display order priority. |
+| `scope` | `string \| null` | No | Namespace scope. |
+| `schemaSystemGenerated` | `boolean \| null` | No | Whether the schema was system-generated. |
+| `inheritable` | `boolean \| null` | No | Whether metadata is inherited by child items. |
+| `metadataScopeType` | `string \| null` | No | Scope type. |
+| `keys` | `object \| null` | No | Map of metadata keys and their definitions. |
+| `folderAssociations` | `object[] \| null` | No | Folders associated with this namespace (only when metadataScopeType is FOLDER_SCOPE). |
+| `hasAccessToAllAssociations` | `boolean \| null` | No | Whether the user has access to all associated folders. |
+| `documentTypes` | `string[] \| null` | No | Document type categories (only when metadataScopeType is DOCUMENT_TYPE). |
+| `documentExtensions` | `string[] \| null` | No | File extensions matching the document types. |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+Record<string, {
+  type?: string | null,
+  displayName?: string | null,
+  priority?: number | null,
+  helpText?: string | null,
+  data?: string[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="folderAssociations full type">
+
+```text
+{
+  folderId?: string | null,
+  path?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaceKeys.create
+
+`properties.namespaceKeys.create`
+
+Create a metadata key.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.properties.namespaceKeys.create({
+	namespaceName: 'my-namespace',
+	key: 'Quarterly planning',
+	type: 'integer',
+	helpText: 'Quarterly planningxx',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaceName` | `string` | Yes | — |
+| `key` | `string` | Yes | Name of the key to create. |
+| `type` | `integer \| string \| decimal \| date \| enum \| labels \| multi_value_enum` | Yes | — |
+| `displayName` | `string` | No | — |
+| `priority` | `number` | No | — |
+| `helpText` | `string` | Yes | Tooltip description for the field. Must be between 20 and 200 characters. |
+| `data` | `string[]` | No | — |
+| `timezoneIndependent` | `boolean` | No | Only applies to `date`-type keys. Defaults to `false` (timezone-dependent) when omitted. Set to `true` to opt in to timezone-independent behavior. Cannot be reverted to `false` once set to `true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## namespaceKeys.delete
+
+`properties.namespaceKeys.delete`
+
+Delete a metadata key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.properties.namespaceKeys.delete({ namespaceName: 'my-namespace', keyName: 'string-key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaceName` | `string` | Yes | — |
+| `keyName` | `string` | Yes | — |
+| `forceDelete` | `Yes` | No | Set to `Yes` to force delete a key that is in use. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## namespaceKeys.update
+
+`properties.namespaceKeys.update`
+
+Update a metadata key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.properties.namespaceKeys.update({ namespaceName: 'my-namespace', keyName: 'string-key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaceName` | `string` | Yes | — |
+| `keyName` | `string` | Yes | — |
+| `displayName` | `string` | No | — |
+| `helpText` | `string` | No | Tooltip description for the field. If provided, must be between 20 and 200 characters. |
+| `priority` | `number` | No | — |
+| `type` | `integer \| string \| decimal \| date \| enum \| labels \| multi_value_enum` | No | — |
+| `data` | `string[]` | No | — |
+| `timezoneIndependent` | `boolean` | No | Only applies to `date`-type keys. Once set to `true`, cannot be changed back to `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## namespaceKeysData.delete
+
+`properties.namespaceKeysData.delete`
+
+Delete data for a single key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.properties.namespaceKeysData.delete({ namespaceName: 'my-namespace', keyName: 'string-key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaceName` | `string` | Yes | Name of the namespace. |
+| `keyName` | `string` | Yes | Name of the key. |
+| `forceDelete` | `Yes` | No | Set to `Yes` to force delete data that is in use. |
+| `body` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## namespaceKeysData.deleteMany
+
+`properties.namespaceKeysData.deleteMany`
+
+Delete data for multiple keys.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.properties.namespaceKeysData.deleteMany({
+	namespaceName: 'my-namespace',
+	keyDataDeletions: [{
+		key: 'Quarterly planning',
+		data: ['Quarterly planning'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaceName` | `string` | Yes | Name of the namespace. |
+| `forceDelete` | `Yes` | No | Set to `Yes` to force delete data that is in use. |
+| `keyDataDeletions` | `object[]` | Yes | Array of objects specifying keys and data values to delete. |
+
+<AccordionGroup>
+<Accordion title="keyDataDeletions full type">
+
+```text
+{
+  key: string,
+  data: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## projectTagCustomFields.create
+
+`properties.projectTagCustomFields.create`
+
+Create a custom field definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.properties.projectTagCustomFields.create({ displayName: 'Project Managers', type: 'string', helpText: 'Quarterly planningxx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | Yes | Display name (max 40 characters). The internal `name` key is auto-derived (lowercase, spaces → hyphens). |
+| `type` | `string \| integer \| decimal \| date \| enum \| labels \| multi_value_enum` | Yes | Data type for the field. `enum` = dropdown with single select; `multi_value_enum` = dropdown with multi select; `labels` = multi-value free-text field. |
+| `data` | `string[]` | No | Predefined values. Required for `enum` and `multi_value_enum`. Optional for `labels`. Must not be provided for primitive types. |
+| `helpText` | `string` | Yes | Custom field description. Must be between 20 and 200 characters. |
+| `priority` | `number` | No | Display order in project settings (0–65535). Omitting appends the field last. |
+| `timezoneIndependent` | `boolean` | No | Only applies to `date`-type fields. When `true`, values must be UTC midnight milliseconds. Defaults to `false` (timezone-dependent) when omitted. Set to `true` to opt in to timezone-independent behavior. Cannot be reverted to `false` once set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## projectTagCustomFields.delete
+
+`properties.projectTagCustomFields.delete`
+
+Delete a custom field definition.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.properties.projectTagCustomFields.delete({ field_name: 'project_category' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_name` | `string` | Yes | The unique internal name of the custom field. |
+| `forceDelete` | `Yes` | No | Set to `Yes` to force delete a custom field that is in use. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## projectTagCustomFields.list
+
+`properties.projectTagCustomFields.list`
+
+List all custom field definitions.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.properties.projectTagCustomFields.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object \| null` | No | Dictionary of custom field definitions, keyed by field name. |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  displayName?: string | null,
+  type?: string | null,
+  data?: string[] | null,
+  helpText?: string | null,
+  priority?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  timezoneIndependent?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projectTagCustomFields.update
+
+`properties.projectTagCustomFields.update`
+
+Update a custom field definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.properties.projectTagCustomFields.update({ field_name: 'project_category' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_name` | `string` | Yes | The unique internal name of the custom field. |
+| `displayName` | `string` | No | New display name (max 40 characters). |
+| `helpText` | `string` | No | Updated field description. If provided, must be between 20 and 200 characters. |
+| `priority` | `number` | No | New display order (0–65535). Omitting leaves existing order unchanged. |
+| `data` | `string[]` | No | Predefined values to set or append. For `enum`: new values replace existing values. For `multi_value_enum` and `labels`: new values are appended to existing values. |
+| `timezoneIndependent` | `boolean` | No | Only applies to `date`-type fields. Once set to `true`, cannot be changed back to `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## projectTagCustomFieldsData.update
+
+`properties.projectTagCustomFieldsData.update`
+
+Delete custom field definition data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.properties.projectTagCustomFieldsData.update({
+	field_name: 'project_category',
+	body: ['Quarterly planning'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_name` | `string` | Yes | The unique internal name of the custom field. |
+| `forceDelete` | `Yes` | No | Set to `Yes` to force delete a custom field that is in use. |
+| `body` | `string[]` | Yes | Array of predefined values to delete from the custom field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+

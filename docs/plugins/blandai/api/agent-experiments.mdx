@@ -1,0 +1,405 @@
+---
+title: "Bland AI API: Agent Experiments"
+sidebarTitle: "Agent Experiments"
+description: "Bland AI API reference for Agent Experiments: 5 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`agentExperiments.create`
+
+Start an A/B experiment on a variant version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agentExperiments.create({ agent_id: '4fdd0f5b-4416-42f6-bb85-fb42d3ceec29', variant_version_id: 'dc7c8387-c78e-4942-8190-b8899f31237d', traffic_percentage: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `variant_version_id` | `string` | Yes | The version to test. Must be a UUID, a version of this agent, and different from the baseline environment's current pin. The variant is prepared for live calls before the experiment is created, so a version that cannot run returns `400 BAD_REQUEST` here rather than failing on calls. |
+| `traffic_percentage` | `number` | Yes | Share of eligible calls routed to the variant, `1` to `100`. The remainder runs the baseline pin. |
+| `baseline_env` | `string` | No | `production` or `staging`. The environment whose pinned version is the control arm. Returns `400 BAD_REQUEST` if that environment has no pinned version. Default: production. |
+| `run_hours` | `object \| null` | No | Weekly schedule during which the variant receives traffic, evaluated in `timezone` at each call so daylight-saving changes are handled automatically. Outside the schedule every eligible call runs the baseline. `null` means the variant is always eligible. |
+| `starts_at` | `string \| null` | No | ISO 8601 datetime. The variant receives no traffic before this time. `null` starts immediately. Default: null. |
+| `ends_at` | `string \| null` | No | ISO 8601 datetime. The experiment completes with `completed_reason: "date_ended"` once this time passes. Must be in the future and, when `starts_at` is set, after it. `null` means no end date. Default: null. |
+| `variant_call_quota` | `number \| null` | No | Maximum connected variant calls, `1` to `1000000`. The experiment completes with `completed_reason: "quota_reached"` when the count is reached. Only calls that connect count, so unanswered outbound calls never consume quota. An outbound call answered by voicemail or an answering machine counts. Each new text conversation assigned to the variant also counts as one. `null` means no cap. |
+
+<AccordionGroup>
+<Accordion title="run_hours full type">
+
+```text
+{
+  timezone: string,
+  days: Record<string, any>
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  message?: string | null,
+  error?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  experiment?: {
+    id?: string | null,
+    agent_id?: string | null,
+    status?: string | null,
+    completed_reason?: string | null | null,
+    baseline_env?: string | null,
+    baseline_current_version_id?: string | null | null,
+    variant_version_id?: string | null,
+    traffic_percentage?: number | null,
+    run_hours?: {
+      timezone?: string | null,
+      days?: {
+        mon?: {
+          start?: string | null,
+          end?: string | null
+        } | null,
+        tue?: {
+          start?: string | null,
+          end?: string | null
+        } | null,
+        wed?: {
+          start?: string | null,
+          end?: string | null
+        } | null,
+        thu?: {
+          start?: string | null,
+          end?: string | null
+        } | null,
+        fri?: {
+          start?: string | null,
+          end?: string | null
+        } | null
+      } | null
+    } | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    variant_call_quota?: number | null | null,
+    variant_calls_routed?: number | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    completed_at?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`agentExperiments.get`
+
+Retrieve one experiment and its live progress.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentExperiments.get({ agent_id: 'abb3f6e7-663d-4afd-8006-2e46480af324', experiment_id: '49ed2bc3-e876-4ac2-8893-fa56eeed1982' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `experiment_id` | `string` | Yes | The experiment's unique identifier. Must be a valid UUID; returns `400 BAD_REQUEST` otherwise. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  experiment?: {
+    id?: string | null,
+    agent_id?: string | null,
+    status?: string | null,
+    completed_reason?: string | null | null,
+    baseline_env?: string | null,
+    baseline_current_version_id?: string | null | null,
+    variant_version_id?: string | null,
+    traffic_percentage?: number | null,
+    run_hours?: {
+      timezone?: string | null,
+      days?: {
+        mon?: {
+          start?: string | null,
+          end?: string | null
+        } | null,
+        tue?: {
+          start?: string | null,
+          end?: string | null
+        } | null,
+        wed?: {
+          start?: string | null,
+          end?: string | null
+        } | null,
+        thu?: {
+          start?: string | null,
+          end?: string | null
+        } | null,
+        fri?: {
+          start?: string | null,
+          end?: string | null
+        } | null
+      } | null
+    } | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    variant_call_quota?: number | null | null,
+    variant_calls_routed?: number | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    completed_at?: string | null | null,
+    rollout_id?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agentExperiments.list`
+
+List an agent's experiments, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentExperiments.list({ agent_id: 'ee8fcf53-b284-4356-8942-63445fd42b7e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  experiments?: {
+    id?: string | null,
+    agent_id?: string | null,
+    status?: string | null,
+    completed_reason?: string | null | null,
+    baseline_env?: string | null,
+    baseline_current_version_id?: string | null | null,
+    variant_version_id?: string | null,
+    traffic_percentage?: number | null,
+    run_hours?: {
+    } | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    variant_call_quota?: number | null | null,
+    variant_calls_routed?: number | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    completed_at?: string | null | null,
+    rollout_id?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`agentExperiments.stop`
+
+End an active experiment and return traffic to baseline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agentExperiments.stop({ agent_id: 'b8c322a1-9498-4a20-abd0-78ab3957b7d8', experiment_id: '49ed2bc3-e876-4ac2-8893-fa56eeed1982' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `experiment_id` | `string` | Yes | The experiment's unique identifier. Must be a valid UUID; returns `400 BAD_REQUEST` otherwise. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  experiment?: {
+    id?: string | null,
+    agent_id?: string | null,
+    status?: string | null,
+    completed_reason?: string | null,
+    baseline_env?: string | null,
+    baseline_current_version_id?: string | null | null,
+    variant_version_id?: string | null,
+    traffic_percentage?: number | null,
+    run_hours?: {
+    } | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    variant_call_quota?: number | null | null,
+    variant_calls_routed?: number | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    completed_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`agentExperiments.update`
+
+Adjust an active experiment's split or conditions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agentExperiments.update({ agent_id: 'ff4b135e-2a7e-48e3-9e75-1303718b2f9d', experiment_id: '49ed2bc3-e876-4ac2-8893-fa56eeed1982' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `experiment_id` | `string` | Yes | The experiment's unique identifier. Must be a valid UUID; returns `400 BAD_REQUEST` otherwise. |
+| `traffic_percentage` | `number` | No | New share of eligible calls routed to the variant, `1` to `100`. Use this to ramp the variant up or down. |
+| `run_hours` | `Record<string, any> \| null` | No | New weekly schedule, with the same shape and rules as on [Create Experiment](https://docs.bland.ai/api-v2/post/agents-id-experiments): an IANA `timezone` and a `days` object keyed `mon` through `sun` whose values are `{ "start": "HH:mm", "end": "HH:mm" }` windows. Pass `null` to remove the schedule and make the variant always eligible. |
+| `starts_at` | `string \| null` | No | ISO 8601 datetime before which the variant receives no traffic. Pass `null` to clear it. |
+| `ends_at` | `string \| null` | No | ISO 8601 datetime at which the experiment completes with `date_ended`. Must be in the future and after the effective `starts_at` (the one in this request, or the stored one if not sent). Pass `null` to remove the end date. |
+| `variant_call_quota` | `number \| null` | No | New cap on connected variant calls, `1` to `1000000`, or `null` for no cap. Lowering it to or below the current `variant_calls_routed` completes the experiment immediately with `quota_reached`, and the response reflects that. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  experiment?: {
+    id?: string | null,
+    agent_id?: string | null,
+    status?: string | null,
+    completed_reason?: string | null | null,
+    baseline_env?: string | null,
+    baseline_current_version_id?: string | null | null,
+    variant_version_id?: string | null,
+    traffic_percentage?: number | null,
+    run_hours?: {
+    } | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    variant_call_quota?: number | null | null,
+    variant_calls_routed?: number | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    completed_at?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

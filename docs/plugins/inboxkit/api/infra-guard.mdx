@@ -1,0 +1,1142 @@
+---
+title: "InboxKit API: Infra Guard"
+sidebarTitle: "Infra Guard"
+description: "InboxKit API reference for Infra Guard: 19 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acknowledgeAlert
+
+`infraGuard.acknowledgeAlert`
+
+Mark an alert as acknowledged.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.infraGuard.acknowledgeAlert({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `alert_uid` | `string` | Yes | Alert UID to acknowledge |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  acknowledged_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`infraGuard.cancel`
+
+Stop InfraGuard monitoring and billing for domains.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.infraGuard.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domain_uids` | `string[]` | Yes | Domain UIDs to cancel InfraGuard for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: {
+    domain_uid?: string | null,
+    subscription_uid?: string | null,
+    domain_name?: string | null,
+    action?: string | null
+  }[] | null,
+  failed?: {
+    domain_uid?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_requested?: number | null,
+  success_count?: number | null,
+  failed_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dismissActionItem
+
+`infraGuard.dismissActionItem`
+
+Dismiss an action item.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.infraGuard.dismissActionItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `action_item_uid` | `string` | Yes | Action item UID to dismiss |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  dismissed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enable
+
+`infraGuard.enable`
+
+SPENDS MONEY. Turn on InfraGuard monitoring for domains, billed per domain.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.infraGuard.enable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domain_uids` | `string[]` | Yes | Domain UIDs to enable InfraGuard for |
+
+Spends money. Billed per domain; see `infraGuard.getPricing`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: {
+    domain_uid?: string | null,
+    subscription_uid?: string | null,
+    domain_name?: string | null,
+    action?: string | null
+  }[] | null,
+  failed?: {
+    domain_uid?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_requested?: number | null,
+  success_count?: number | null,
+  failed_count?: number | null,
+  total_cost?: number | null,
+  price_per_domain?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`infraGuard.get`
+
+The InfraGuard subscription of one domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.infraGuard.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Domain UID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  uid?: string | null,
+  domain_uid?: string | null,
+  domain_name?: string | null,
+  status?: string | null,
+  blacklist_status?: string | null,
+  dns_watchdog_status?: string | null,
+  bounce_status?: string | null,
+  health_score?: number | null,
+  bounce_rate?: number | null,
+  bounce_trend?: string | null,
+  bounce_thresholds?: {
+    warning?: number | null,
+    critical?: number | null
+  } | null,
+  price_per_month?: number | null,
+  next_billing_date?: string | null,
+  started_at?: string | null,
+  cancelled_at?: string | null,
+  alert_preferences?: {
+    email_notifications?: boolean | null,
+    in_app_notifications?: boolean | null
+  } | null,
+  ipt_enabled?: boolean | null,
+  ipt_receiver_types?: (string | null)[] | null,
+  ipt_test_day?: string | null,
+  ipt_frequency?: string | null,
+  ipt_next_scheduled_run?: string | null,
+  ipt_last_run?: string | null,
+  ipt_total_tests_run?: number | null,
+  latest_blacklist_check?: {
+    uid?: string | null,
+    status?: string | null,
+    summary?: Record<string, any> | null,
+    checked_at?: string | null
+  } | null,
+  latest_dns_check?: {
+    uid?: string | null,
+    status?: string | null,
+    expected_ns?: (string | null)[] | null,
+    actual_ns?: (string | null)[] | null,
+    checked_at?: string | null
+  } | null,
+  latest_bounce_check?: {
+    bounce_rate?: number | null,
+    total_emails?: number | null,
+    bounced_emails?: number | null,
+    status?: string | null,
+    trend?: string | null,
+    checked_at?: string | null
+  } | null,
+  domain?: {
+    nameservers?: (string | null)[] | null
+  } | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActionItemStats
+
+`infraGuard.getActionItemStats`
+
+Action item counts for the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.infraGuard.getActionItemStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  total?: number | null,
+  critical?: number | null,
+  warning?: number | null,
+  advisory?: number | null,
+  pending?: number | null,
+  resolved?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBlacklistHistory
+
+`infraGuard.getBlacklistHistory`
+
+Blacklist checks of one domain over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.infraGuard.getBlacklistHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Domain UID |
+| `page` | `number` | No | Page number |
+| `limit` | `number` | No | Items per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  test_code?: string | null,
+  status?: string | null,
+  summary?: Record<string, any> | null,
+  results?: {
+    value?: string | null,
+    type?: string | null,
+    domain?: string | null,
+    overall_status?: string | null,
+    summary?: Record<string, any> | null,
+    findings?: any[] | null,
+    checked_at?: string | null
+  }[] | null,
+  checked_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBounceHistory
+
+`infraGuard.getBounceHistory`
+
+Bounce checks of one domain over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.infraGuard.getBounceHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Domain UID |
+| `page` | `number` | No | Page number |
+| `limit` | `number` | No | Items per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bounce_rate?: number | null,
+  total_emails?: number | null,
+  bounced_emails?: number | null,
+  hard_bounces?: number | null,
+  soft_bounces?: number | null,
+  status?: string | null,
+  trend?: string | null,
+  period_start?: string | null,
+  period_end?: string | null,
+  checked_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBounceMetrics
+
+`infraGuard.getBounceMetrics`
+
+Current bounce metrics of one domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.infraGuard.getBounceMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Domain UID |
+| `period_days` | `number` | No | Number of days to analyze |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bounceRate?: number | null,
+  totalEmails?: number | null,
+  bouncedEmails?: number | null,
+  hardBounces?: number | null,
+  softBounces?: number | null,
+  status?: string | null,
+  thresholds?: {
+    warning?: number | null,
+    critical?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDnsHistory
+
+`infraGuard.getDnsHistory`
+
+DNS checks of one domain over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.infraGuard.getDnsHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Domain UID |
+| `page` | `number` | No | Page number |
+| `limit` | `number` | No | Items per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  expected_ns?: (string | null)[] | null,
+  actual_ns?: (string | null)[] | null,
+  added_ns?: (string | null)[] | null,
+  removed_ns?: (string | null)[] | null,
+  error_message?: string | null,
+  checked_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPricing
+
+`infraGuard.getPricing`
+
+InfraGuard pricing.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.infraGuard.getPricing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `price_per_domain` | `number \| null` | No | Price per domain per month |
+| `currency` | `string \| null` | No | — |
+| `billing_cycle` | `string \| null` | No | — |
+| `active_subscriptions` | `number \| null` | No | Number of active subscriptions |
+| `pending_subscriptions` | `number \| null` | No | Number of pending subscriptions |
+| `total_subscriptions` | `number \| null` | No | Total non-cancelled subscriptions |
+| `monthly_cost` | `number \| null` | No | Current monthly cost for active subscriptions |
+
+
+
+---
+
+## getStats
+
+`infraGuard.getStats`
+
+InfraGuard statistics for the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.infraGuard.getStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  protected_count?: number | null,
+  active_count?: number | null,
+  past_due_count?: number | null,
+  monthly_total?: number | null,
+  healthy_count?: number | null,
+  warning_count?: number | null,
+  critical_count?: number | null,
+  ipt_enabled_count?: number | null,
+  total_ipt_tests?: number | null,
+  last_check_time?: string | null,
+  active_alerts?: number | null,
+  price_per_domain?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`infraGuard.list`
+
+Domains protected by InfraGuard, with their health.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.infraGuard.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Page number. Default 1. |
+| `limit` | `number` | No | Items per page. Default 10. |
+| `status` | `active \| pending_activation \| cancelled \| past_due \| paused` | No | Filter by subscription status |
+| `include_cancelled` | `boolean` | No | Include cancelled subscriptions in results. Default false. |
+| `search` | `string` | No | Search by domain name (partial match, case-insensitive) |
+| `health` | `healthy \| warning \| critical \| unknown` | No | Filter by overall health status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  uid?: string | null,
+  domain_uid?: string | null,
+  domain_name?: string | null,
+  status?: string | null,
+  blacklist_status?: string | null,
+  dns_watchdog_status?: string | null,
+  bounce_status?: string | null,
+  health_score?: number | null,
+  bounce_rate?: number | null,
+  bounce_trend?: string | null,
+  price_per_month?: number | null,
+  started_at?: string | null,
+  next_billing_date?: string | null,
+  ipt_enabled?: boolean | null,
+  ipt_frequency?: string | null,
+  ipt_test_day?: string | null,
+  ipt_next_scheduled_run?: string | null,
+  ipt_total_tests_run?: number | null,
+  last_blacklist_check?: string | null,
+  last_dns_watchdog_check?: string | null,
+  last_bounce_check?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActionItems
+
+`infraGuard.listActionItems`
+
+InfraGuard action items, filtered by domain, category, severity or status.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.infraGuard.listActionItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Default 1. |
+| `limit` | `number` | No | Default 20. |
+| `domain_uid` | `string` | No | Filter by domain UID |
+| `category` | `bounce_rate \| inbox_placement \| blacklist \| dns_health \| mailbox \| domain \| trend` | No | Filter by category |
+| `severity` | `critical \| warning \| advisory` | No | Filter by severity |
+| `status` | `pending \| in_progress \| resolved \| dismissed \| all` | No | Filter by status. 'pending' includes both pending and in_progress. Default "pending". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `action_items` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_items full type">
+
+```text
+{
+  uid?: string | null,
+  domain_name?: string | null,
+  category?: string | null,
+  severity?: string | null,
+  title?: string | null,
+  description?: string | null,
+  steps?: {
+    step?: number | null,
+    description?: string | null,
+    completed?: boolean | null
+  }[] | null,
+  status?: string | null,
+  trigger_rule?: string | null,
+  metadata?: Record<string, any> | null,
+  created_at?: string | null,
+  resolved_at?: string | null,
+  dismissed_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAlerts
+
+`infraGuard.listAlerts`
+
+InfraGuard alerts, filtered by domain, status, severity or type.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.infraGuard.listAlerts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Default 1. |
+| `limit` | `number` | No | Default 20. |
+| `domain_uid` | `string` | No | Filter alerts by domain UID |
+| `status` | `active \| acknowledged \| resolved \| dismissed \| all` | No | Filter by status. 'active' includes both active and acknowledged alerts. Default "active". |
+| `severity` | `info \| warning \| critical` | No | Filter by severity |
+| `alert_type` | `blacklist_detected \| dns_change_detected \| bounce_rate_warning \| bounce_rate_critical \| bounce_rate_recovered \| check_failed \| payment_failed \| ipt_failed \| ipt_low_score` | No | Filter by alert type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `alerts` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  uid?: string | null,
+  domain_name?: string | null,
+  alert_type?: string | null,
+  severity?: string | null,
+  title?: string | null,
+  message?: string | null,
+  status?: string | null,
+  metadata?: Record<string, any> | null,
+  created_at?: string | null,
+  acknowledged_at?: string | null,
+  resolved_at?: string | null,
+  resolution_note?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolveActionItem
+
+`infraGuard.resolveActionItem`
+
+Mark an action item as resolved.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.infraGuard.resolveActionItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `action_item_uid` | `string` | Yes | Action item UID to resolve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  resolved_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolveAlert
+
+`infraGuard.resolveAlert`
+
+Mark an alert as resolved, with an optional note.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.infraGuard.resolveAlert({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `alert_uid` | `string` | Yes | Alert UID to resolve |
+| `note` | `string` | No | Optional resolution note explaining what was done |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  resolved_at?: string | null,
+  resolution_note?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggerCheck
+
+`infraGuard.triggerCheck`
+
+Run an InfraGuard check on a domain now.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.infraGuard.triggerCheck({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domain_uid` | `string` | Yes | Domain UID |
+| `check_type` | `all \| blacklist \| dns \| bounce` | No | Type of check to trigger. Default "all". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain_uid?: string | null,
+  domain_name?: string | null,
+  check_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`infraGuard.updateSettings`
+
+Change a domain's alert preferences, bounce thresholds and scheduled placement tests.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.infraGuard.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domain_uid` | `string` | Yes | Domain UID |
+| `alert_preferences` | `object` | No | Notification settings |
+| `bounce_thresholds` | `object` | No | Bounce rate alert thresholds (warning must be less than critical) |
+| `ipt_enabled` | `boolean` | No | Enable or disable inbox placement testing |
+| `ipt_receiver_types` | `(personal_gmail \| personal_outlook \| business_gmail \| business_outlook)[]` | No | Types of test inboxes to send to |
+| `ipt_test_day` | `sunday \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday` | No | Day of the week to run IPT tests |
+| `ipt_frequency` | `weekly \| biweekly` | No | How often to run IPT tests |
+
+<AccordionGroup>
+<Accordion title="alert_preferences full type">
+
+```text
+{
+  email_notifications?: boolean,
+  in_app_notifications?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="bounce_thresholds full type">
+
+```text
+{
+  warning?: number,
+  critical?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  domain_uid?: string | null,
+  alert_preferences?: {
+    email_notifications?: boolean | null,
+    in_app_notifications?: boolean | null
+  } | null,
+  bounce_thresholds?: {
+    warning?: number | null,
+    critical?: number | null
+  } | null,
+  ipt_enabled?: boolean | null,
+  ipt_receiver_types?: (string | null)[] | null,
+  ipt_test_day?: string | null,
+  ipt_frequency?: string | null,
+  ipt_next_scheduled_run?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

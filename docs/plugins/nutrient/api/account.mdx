@@ -1,0 +1,129 @@
+---
+title: "Nutrient API: Account"
+sidebarTitle: "Account"
+description: "Nutrient API reference for Account: 2 `nutrient.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nutrient API reference](/plugins/nutrient/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRequestUsage
+
+`account.getRequestUsage`
+
+Read the settled amount charged for a completed request.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.account.getRequestUsage({ product: 'processor', request_id: 'req_01J00000000000000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `processor \| viewer \| accessibility \| data_extraction \| nutrient_cli \| ai_gateway` | Yes | — |
+| `request_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `components` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  cost?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  currency?: string | null,
+  operation?: string | null,
+  dimension?: string | null,
+  quantity?: number | null,
+  cost?: string | null,
+  includedDebit?: string | null,
+  walletDebit?: string | null,
+  refunded?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`account.getUsage`
+
+Read the account’s usage for a DWS product.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.account.getUsage({ product: 'processor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `processor \| viewer \| signing_workflow \| accessibility \| data_extraction \| ai_gateway` | Yes | Product slug matching `Hosted.Tenants.Model.Tenant.product/1`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null | null,
+  status?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  counters?: {
+    code?: string | null,
+    unit?: string | null,
+    currency?: string | null,
+    used?: string | null | null,
+    total?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

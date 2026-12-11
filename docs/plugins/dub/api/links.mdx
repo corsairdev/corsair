@@ -1,0 +1,1060 @@
+---
+title: "Dub API: Links"
+sidebarTitle: "Links"
+description: "Dub API reference for Links: 10 `dub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dub API reference](/plugins/dub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`links.bulkCreate`
+
+Create up to 100 links in one call; the answer carries one row per link, including per-link errors
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.links.bulkCreate({ links: [{ url: 'https://dub.co', key: 'try' }, { url: 'https://dub.co/help', key: 'help' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | 1-100 links to create, each with the links.create fields. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  url: string,
+  domain?: string,
+  key?: string,
+  keyLength?: number,
+  externalId?: string | null,
+  tenantId?: string | null,
+  programId?: string | null,
+  partnerId?: string | null,
+  prefix?: string,
+  trackConversion?: boolean,
+  archived?: boolean,
+  tagIds?: string | string[],
+  tagNames?: string | string[],
+  folderId?: string | null,
+  comments?: string | null,
+  expiresAt?: string | null,
+  expiredUrl?: string | null,
+  password?: string | null,
+  proxy?: boolean,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  video?: string | null,
+  rewrite?: boolean,
+  ios?: string | null,
+  android?: string | null,
+  geo?: Record<string, string> | null,
+  doIndex?: boolean,
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_campaign?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  ref?: string | null,
+  testVariants?: {
+    url: string,
+    percentage: number
+  }[] | null,
+  testStartedAt?: string | null,
+  testCompletedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id: string,
+    domain?: string | null,
+    key?: string | null,
+    url?: string | null,
+    trackConversion?: boolean | null,
+    externalId?: string | null,
+    tenantId?: string | null,
+    programId?: string | null,
+    partnerId?: string | null,
+    archived?: boolean | null,
+    expiresAt?: string | null,
+    expiredUrl?: string | null,
+    disabledAt?: string | null,
+    password?: string | null,
+    proxy?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    image?: string | null,
+    video?: string | null,
+    rewrite?: boolean | null,
+    doIndex?: boolean | null,
+    ios?: string | null,
+    android?: string | null,
+    geo?: Record<string, any> | null,
+    publicStats?: boolean | null,
+    tags?: {
+      id: string,
+      name?: string | null,
+      color?: string | null
+    }[] | null,
+    folderId?: string | null,
+    comments?: string | null,
+    shortLink?: string | null,
+    qrCode?: string | null,
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_campaign?: string | null,
+    utm_term?: string | null,
+    utm_content?: string | null,
+    testVariants?: {
+      url?: string | null,
+      percentage?: number | null
+    }[] | null,
+    testStartedAt?: string | null,
+    testCompletedAt?: string | null,
+    userId?: string | null,
+    workspaceId?: string | null,
+    clicks?: number | null,
+    leads?: number | null,
+    conversions?: number | null,
+    sales?: number | null,
+    saleAmount?: number | null,
+    lastClicked?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    projectId?: string | null
+  } | {
+    link: any,
+    error?: string | null,
+    code?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkDelete
+
+`links.bulkDelete`
+
+Permanently delete up to 100 links in one call; their analytics are not recoverable
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dub.api.links.bulkDelete({ linkIds: ['link_1KAP4CQ4Y1'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkIds` | `string[]` | Yes | Up to 100 link IDs. Non-existing IDs are ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedCount` | `number` | Yes | — |
+
+
+
+---
+
+## bulkUpdate
+
+`links.bulkUpdate`
+
+Apply one set of field changes to up to 100 links named by id or externalId
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.links.bulkUpdate({ linkIds: ['link_1KAP4CQ4Y1'], data: { archived: true } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkIds` | `string[]` | No | The IDs of the links to update. |
+| `externalIds` | `string[]` | No | The external IDs of the links to update. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string,
+  domain?: string,
+  key?: string,
+  externalId?: string | null,
+  tenantId?: string | null,
+  programId?: string | null,
+  partnerId?: string | null,
+  trackConversion?: boolean,
+  archived?: boolean,
+  tagIds?: string | string[],
+  tagNames?: string | string[],
+  folderId?: string | null,
+  comments?: string | null,
+  expiresAt?: string | null,
+  expiredUrl?: string | null,
+  password?: string | null,
+  proxy?: boolean,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  video?: string | null,
+  rewrite?: boolean,
+  ios?: string | null,
+  android?: string | null,
+  geo?: Record<string, string> | null,
+  doIndex?: boolean,
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_campaign?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  ref?: string | null,
+  testVariants?: {
+    url: string,
+    percentage: number
+  }[] | null,
+  testStartedAt?: string | null,
+  testCompletedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  domain?: string | null,
+  key?: string | null,
+  url?: string | null,
+  trackConversion?: boolean | null,
+  externalId?: string | null,
+  tenantId?: string | null,
+  programId?: string | null,
+  partnerId?: string | null,
+  archived?: boolean | null,
+  expiresAt?: string | null,
+  expiredUrl?: string | null,
+  disabledAt?: string | null,
+  password?: string | null,
+  proxy?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  video?: string | null,
+  rewrite?: boolean | null,
+  doIndex?: boolean | null,
+  ios?: string | null,
+  android?: string | null,
+  geo?: Record<string, any> | null,
+  publicStats?: boolean | null,
+  tags?: {
+    id: string,
+    name?: string | null,
+    color?: string | null
+  }[] | null,
+  folderId?: string | null,
+  comments?: string | null,
+  shortLink?: string | null,
+  qrCode?: string | null,
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_campaign?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  testVariants?: {
+    url?: string | null,
+    percentage?: number | null
+  }[] | null,
+  testStartedAt?: string | null,
+  testCompletedAt?: string | null,
+  userId?: string | null,
+  workspaceId?: string | null,
+  clicks?: number | null,
+  leads?: number | null,
+  conversions?: number | null,
+  sales?: number | null,
+  saleAmount?: number | null,
+  lastClicked?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  projectId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## count
+
+`links.count`
+
+Count links matching the filters, optionally grouped by domain, tag, folder or user
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.links.count({ groupBy: 'domain' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | — |
+| `tagIds` | `string[]` | No | — |
+| `tagNames` | `string[]` | No | — |
+| `folderId` | `string` | No | — |
+| `search` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `tenantId` | `string` | No | — |
+| `showArchived` | `boolean` | No | — |
+| `groupBy` | `domain \| tagId \| folderId \| userId` | No | — |
+
+
+
+**Output:** `number \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | {
+  _count?: number | {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`links.create`
+
+Create a short link; a duplicate domain and slug answers 409 conflict
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.links.create({ url: 'https://dub.co', domain: 'dub.sh', key: 'try' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The destination URL of the short link. |
+| `domain` | `string` | No | — |
+| `key` | `string` | No | — |
+| `keyLength` | `number` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `tenantId` | `string \| null` | No | — |
+| `programId` | `string \| null` | No | — |
+| `partnerId` | `string \| null` | No | — |
+| `prefix` | `string` | No | — |
+| `trackConversion` | `boolean` | No | — |
+| `archived` | `boolean` | No | — |
+| `tagIds` | `string \| string[]` | No | — |
+| `tagNames` | `string \| string[]` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredUrl` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `proxy` | `boolean` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `video` | `string \| null` | No | — |
+| `rewrite` | `boolean` | No | — |
+| `ios` | `string \| null` | No | — |
+| `android` | `string \| null` | No | — |
+| `geo` | `Record<string, string> \| null` | No | — |
+| `doIndex` | `boolean` | No | — |
+| `utm_source` | `string \| null` | No | — |
+| `utm_medium` | `string \| null` | No | — |
+| `utm_campaign` | `string \| null` | No | — |
+| `utm_term` | `string \| null` | No | — |
+| `utm_content` | `string \| null` | No | — |
+| `ref` | `string \| null` | No | — |
+| `testVariants` | `object[] \| null` | No | — |
+| `testStartedAt` | `string \| null` | No | — |
+| `testCompletedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="testVariants full type">
+
+```text
+{
+  url: string,
+  percentage: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `trackConversion` | `boolean \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `tenantId` | `string \| null` | No | — |
+| `programId` | `string \| null` | No | — |
+| `partnerId` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredUrl` | `string \| null` | No | — |
+| `disabledAt` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `proxy` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `video` | `string \| null` | No | — |
+| `rewrite` | `boolean \| null` | No | — |
+| `doIndex` | `boolean \| null` | No | — |
+| `ios` | `string \| null` | No | — |
+| `android` | `string \| null` | No | — |
+| `geo` | `Record<string, any> \| null` | No | — |
+| `publicStats` | `boolean \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `shortLink` | `string \| null` | No | — |
+| `qrCode` | `string \| null` | No | — |
+| `utm_source` | `string \| null` | No | — |
+| `utm_medium` | `string \| null` | No | — |
+| `utm_campaign` | `string \| null` | No | — |
+| `utm_term` | `string \| null` | No | — |
+| `utm_content` | `string \| null` | No | — |
+| `testVariants` | `object[] \| null` | No | — |
+| `testStartedAt` | `string \| null` | No | — |
+| `testCompletedAt` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `clicks` | `number \| null` | No | — |
+| `leads` | `number \| null` | No | — |
+| `conversions` | `number \| null` | No | — |
+| `sales` | `number \| null` | No | — |
+| `saleAmount` | `number \| null` | No | — |
+| `lastClicked` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="testVariants full type">
+
+```text
+{
+  url?: string | null,
+  percentage?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`links.delete`
+
+Permanently delete a short link; recreating it does not restore its analytics
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dub.api.links.delete({ linkId: 'link_1KAP4CQ4Y1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | The ID of the link to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`links.get`
+
+Retrieve one link by id, externalId, or a domain and slug pair
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.links.get({ linkId: 'link_1KAP4CQ4Y1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | No | — |
+| `externalId` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `trackConversion` | `boolean \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `tenantId` | `string \| null` | No | — |
+| `programId` | `string \| null` | No | — |
+| `partnerId` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredUrl` | `string \| null` | No | — |
+| `disabledAt` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `proxy` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `video` | `string \| null` | No | — |
+| `rewrite` | `boolean \| null` | No | — |
+| `doIndex` | `boolean \| null` | No | — |
+| `ios` | `string \| null` | No | — |
+| `android` | `string \| null` | No | — |
+| `geo` | `Record<string, any> \| null` | No | — |
+| `publicStats` | `boolean \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `shortLink` | `string \| null` | No | — |
+| `qrCode` | `string \| null` | No | — |
+| `utm_source` | `string \| null` | No | — |
+| `utm_medium` | `string \| null` | No | — |
+| `utm_campaign` | `string \| null` | No | — |
+| `utm_term` | `string \| null` | No | — |
+| `utm_content` | `string \| null` | No | — |
+| `testVariants` | `object[] \| null` | No | — |
+| `testStartedAt` | `string \| null` | No | — |
+| `testCompletedAt` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `clicks` | `number \| null` | No | — |
+| `leads` | `number \| null` | No | — |
+| `conversions` | `number \| null` | No | — |
+| `sales` | `number \| null` | No | — |
+| `saleAmount` | `number \| null` | No | — |
+| `lastClicked` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="testVariants full type">
+
+```text
+{
+  url?: string | null,
+  percentage?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`links.list`
+
+List short links with filters and cursor paging; the next cursor is the last link id
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.links.list({ search: 'try', pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | — |
+| `tagIds` | `string[]` | No | — |
+| `tagNames` | `string[]` | No | — |
+| `folderId` | `string` | No | — |
+| `search` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `tenantId` | `string` | No | — |
+| `showArchived` | `boolean` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The startingAfter cursor for the next page while this one is full; null once a page comes back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  domain?: string | null,
+  key?: string | null,
+  url?: string | null,
+  trackConversion?: boolean | null,
+  externalId?: string | null,
+  tenantId?: string | null,
+  programId?: string | null,
+  partnerId?: string | null,
+  archived?: boolean | null,
+  expiresAt?: string | null,
+  expiredUrl?: string | null,
+  disabledAt?: string | null,
+  password?: string | null,
+  proxy?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  video?: string | null,
+  rewrite?: boolean | null,
+  doIndex?: boolean | null,
+  ios?: string | null,
+  android?: string | null,
+  geo?: Record<string, any> | null,
+  publicStats?: boolean | null,
+  tags?: {
+    id: string,
+    name?: string | null,
+    color?: string | null
+  }[] | null,
+  folderId?: string | null,
+  comments?: string | null,
+  shortLink?: string | null,
+  qrCode?: string | null,
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_campaign?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  testVariants?: {
+    url?: string | null,
+    percentage?: number | null
+  }[] | null,
+  testStartedAt?: string | null,
+  testCompletedAt?: string | null,
+  userId?: string | null,
+  workspaceId?: string | null,
+  clicks?: number | null,
+  leads?: number | null,
+  conversions?: number | null,
+  sales?: number | null,
+  saleAmount?: number | null,
+  lastClicked?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  projectId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`links.update`
+
+Update a short link by id (or externalId prefixed with ext_)
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.links.update({ linkId: 'link_1KAP4CQ4Y1', archived: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | The ID of the link to update, or its externalId prefixed with ext_. |
+| `url` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `key` | `string` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `tenantId` | `string \| null` | No | — |
+| `programId` | `string \| null` | No | — |
+| `partnerId` | `string \| null` | No | — |
+| `trackConversion` | `boolean` | No | — |
+| `archived` | `boolean` | No | — |
+| `tagIds` | `string \| string[]` | No | — |
+| `tagNames` | `string \| string[]` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredUrl` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `proxy` | `boolean` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `video` | `string \| null` | No | — |
+| `rewrite` | `boolean` | No | — |
+| `ios` | `string \| null` | No | — |
+| `android` | `string \| null` | No | — |
+| `geo` | `Record<string, string> \| null` | No | — |
+| `doIndex` | `boolean` | No | — |
+| `utm_source` | `string \| null` | No | — |
+| `utm_medium` | `string \| null` | No | — |
+| `utm_campaign` | `string \| null` | No | — |
+| `utm_term` | `string \| null` | No | — |
+| `utm_content` | `string \| null` | No | — |
+| `ref` | `string \| null` | No | — |
+| `testVariants` | `object[] \| null` | No | — |
+| `testStartedAt` | `string \| null` | No | — |
+| `testCompletedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="testVariants full type">
+
+```text
+{
+  url: string,
+  percentage: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `trackConversion` | `boolean \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `tenantId` | `string \| null` | No | — |
+| `programId` | `string \| null` | No | — |
+| `partnerId` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredUrl` | `string \| null` | No | — |
+| `disabledAt` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `proxy` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `video` | `string \| null` | No | — |
+| `rewrite` | `boolean \| null` | No | — |
+| `doIndex` | `boolean \| null` | No | — |
+| `ios` | `string \| null` | No | — |
+| `android` | `string \| null` | No | — |
+| `geo` | `Record<string, any> \| null` | No | — |
+| `publicStats` | `boolean \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `shortLink` | `string \| null` | No | — |
+| `qrCode` | `string \| null` | No | — |
+| `utm_source` | `string \| null` | No | — |
+| `utm_medium` | `string \| null` | No | — |
+| `utm_campaign` | `string \| null` | No | — |
+| `utm_term` | `string \| null` | No | — |
+| `utm_content` | `string \| null` | No | — |
+| `testVariants` | `object[] \| null` | No | — |
+| `testStartedAt` | `string \| null` | No | — |
+| `testCompletedAt` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `clicks` | `number \| null` | No | — |
+| `leads` | `number \| null` | No | — |
+| `conversions` | `number \| null` | No | — |
+| `sales` | `number \| null` | No | — |
+| `saleAmount` | `number \| null` | No | — |
+| `lastClicked` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="testVariants full type">
+
+```text
+{
+  url?: string | null,
+  percentage?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`links.upsert`
+
+Create a link, or return and update the existing link with the same destination url; a different key renames that link's slug, so use links.update to change one specific link
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.links.upsert({ url: 'https://dub.co', domain: 'dub.sh', key: 'try' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The destination URL of the short link. |
+| `domain` | `string` | No | — |
+| `key` | `string` | No | — |
+| `keyLength` | `number` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `tenantId` | `string \| null` | No | — |
+| `programId` | `string \| null` | No | — |
+| `partnerId` | `string \| null` | No | — |
+| `prefix` | `string` | No | — |
+| `trackConversion` | `boolean` | No | — |
+| `archived` | `boolean` | No | — |
+| `tagIds` | `string \| string[]` | No | — |
+| `tagNames` | `string \| string[]` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredUrl` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `proxy` | `boolean` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `video` | `string \| null` | No | — |
+| `rewrite` | `boolean` | No | — |
+| `ios` | `string \| null` | No | — |
+| `android` | `string \| null` | No | — |
+| `geo` | `Record<string, string> \| null` | No | — |
+| `doIndex` | `boolean` | No | — |
+| `utm_source` | `string \| null` | No | — |
+| `utm_medium` | `string \| null` | No | — |
+| `utm_campaign` | `string \| null` | No | — |
+| `utm_term` | `string \| null` | No | — |
+| `utm_content` | `string \| null` | No | — |
+| `ref` | `string \| null` | No | — |
+| `testVariants` | `object[] \| null` | No | — |
+| `testStartedAt` | `string \| null` | No | — |
+| `testCompletedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="testVariants full type">
+
+```text
+{
+  url: string,
+  percentage: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `trackConversion` | `boolean \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `tenantId` | `string \| null` | No | — |
+| `programId` | `string \| null` | No | — |
+| `partnerId` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredUrl` | `string \| null` | No | — |
+| `disabledAt` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `proxy` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `video` | `string \| null` | No | — |
+| `rewrite` | `boolean \| null` | No | — |
+| `doIndex` | `boolean \| null` | No | — |
+| `ios` | `string \| null` | No | — |
+| `android` | `string \| null` | No | — |
+| `geo` | `Record<string, any> \| null` | No | — |
+| `publicStats` | `boolean \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `shortLink` | `string \| null` | No | — |
+| `qrCode` | `string \| null` | No | — |
+| `utm_source` | `string \| null` | No | — |
+| `utm_medium` | `string \| null` | No | — |
+| `utm_campaign` | `string \| null` | No | — |
+| `utm_term` | `string \| null` | No | — |
+| `utm_content` | `string \| null` | No | — |
+| `testVariants` | `object[] \| null` | No | — |
+| `testStartedAt` | `string \| null` | No | — |
+| `testCompletedAt` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `clicks` | `number \| null` | No | — |
+| `leads` | `number \| null` | No | — |
+| `conversions` | `number \| null` | No | — |
+| `sales` | `number \| null` | No | — |
+| `saleAmount` | `number \| null` | No | — |
+| `lastClicked` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="testVariants full type">
+
+```text
+{
+  url?: string | null,
+  percentage?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

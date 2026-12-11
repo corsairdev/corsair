@@ -1,0 +1,1762 @@
+---
+title: "TikTok Ads API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "TikTok Ads API reference for Campaigns: 16 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkCopyTask
+
+`campaigns.checkCopyTask`
+
+Use this endpoint to check the results of an asynchronous copy task for a Manual Campaign. We recommend waiting approximately one minute after creating a task using /campaign/copy/task/create/ before checking the results. To check the results of an asynchronous copy task for an Upgraded Smart+ Campaign, use /smart_plus/campaign/copy/task/check/ instead. Permission scope: Ads Management &gt; Campaign &gt; Read Campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.campaigns.checkCopyTask({ advertiser_id: '7012345678901234567', task_id: '7089012345678901234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `task_id` | `string` | Yes | ID of the asynchronous campaign copy task. To get the task ID, use /campaign/copy/task/create/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_status?: any | null,
+  task_info?: {
+    total_ad_count?: any | null,
+    success_ad_count?: any | null,
+    total_smart_creative_adgroup_count?: any | null,
+    success_smart_creative_adgroup_count?: any | null
+  } | null | null,
+  task_result?: {
+    campaign_id?: any | null,
+    campaign_name?: any | null,
+    campaign_error_infos?: any[] | null | null,
+    adgroup_result_list?: (
+      {
+        adgroup_id?: any | null,
+        total_ad_count?: any | null,
+        success_ad_count?: any | null,
+        adgroup_error_list?: any[] | null | null,
+        ad_status?: any | null,
+        is_smart_creative?: any | null,
+        smart_creative_result?: {
+          is_success?: any | null,
+          smart_creative_error_list?: any[] | null | null
+        } | null | null,
+        ad_result_list?: (
+          {
+            is_success?: any | null,
+            ad_id?: any | null,
+            ad_name?: any | null,
+            ad_error_list?: any[] | null | null
+          } | null
+        )[] | null | null
+      } | null
+    )[] | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Use this endpoint to create a Manual Campaign. Each ad account can have up to 999 campaigns. A campaign can contain one or more ad groups. Before you migrate your calls to v1.3, please see Migrate campaign management APIs to learn about the highlighted differences between v1.2 and v1.3 campaign management APIs. Permission scope: Ads Management &gt; Campaign &gt; Create and Update Campaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.campaigns.create({
+	advertiser_id: '7012345678901234567',
+	objective_type: 'TRAFFIC',
+	campaign_name: 'Trail gear spring push',
+	budget_mode: 'BUDGET_MODE_TOTAL',
+	budget: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `objective_type` | `string` | Yes | Advertising objective. For enum values and descriptions, see Objectives. |
+| `app_promotion_type` | `string` | No | Required when `objective_type` is `APP_PROMOTION`. App promotion type. Enum values: - `APP_INSTALL`: App install. Get new users to install your app. - `APP_RETARGETING`: App retargeting. Re-engage existing users to take action in your app. - `APP_PREREGISTRATION`: App pre-registration. |
+| `virtual_objective_type` | `string` | No | The new objective type. Enum value: `SALES`. Use this field to create a campaign with the Sales objective, the combined objective for Website Conversions and Product Sales objectives. Learn more about the Sales objective. |
+| `sales_destination` | `string` | No | Required and valid only when `virtual_objective_type` is specified. Sales destination, the destination where you want to drive your sales. Enum values: - `TIKTOK_SHOP`: TikTok Shop. Drive sales on your TikTok Shop. - `WEBSITE`: Website. Drive sales on your website. - `APP`: App. |
+| `is_search_campaign` | `boolean` | No | Whether to create a Search Ads Campaign. With Search Ads Campaigns, you can select keywords and serve ads within TikTok's search result page. To learn more about how to create such campaigns, see Create Search Ads Campaigns. Supported values: `true`, `false`. |
+| `campaign_type` | `string` | No | Campaign type. Enums values: `REGULAR_CAMPAIGN`,` IOS14_CAMPAIGN`. The value `IOS14_CAMPAIGN` supports the advertising objectives of `PRODUCT_SALES` and `APP_PROMOTION`( its `app_promotion_type` = `APP_INSTALL`) . |
+| `app_id` | `string` | No | Required when the campaign is an iOS 14 Dedicated Campaign (`camapign_type`=`IOS14_CAMPAIGN`) with the advertising objective (`objective_type`) as `PRODUCT_SALES`, or `APP_PROMOTION`( its `app_promotion_type` = `APP_INSTALL`). The Application ID of the promoted app. |
+| `is_advanced_dedicated_campaign` | `boolean` | No | Whether the campaign is an Advanced Dedicated Campaign. Advanced Dedicated Campaigns leverage advanced delivery models that benefit from real-time signals. Enum values: `true`, `false`. Default value: `false`. To learn about how to create such campaigns, see Create Advanced Dedicated Campaigns. |
+| `disable_skan_campaign` | `boolean` | No | Valid only when the following conditions are all met: - `objective_type` is `APP_PROMOTION`. - `app_promotion_type` is `APP_INSTALL`. - `campaign_type` is `IOS14_CAMPAIGN`. - `app_id` is set to the ID of an iOS app that is eligible for Advanced Dedicated Campaigns. |
+| `campaign_app_profile_page_state` | `string` | No | Whether to use app profile page to optimize delivery. Enum values: `ON`, `OFF`. Default value: `OFF`. You can use the field only when `objective_type` is `APP_PROMOTION` and your campaign is an iOS14 Dedicated Campaign. Otherwise, an error will occur. |
+| `rf_campaign_type` | `string` | No | When `objective_type` is specified as `RF_REACH`, use this field to set the campaign as a TikTok Pulse campaign, then you can get available premium contextual tags. Do not pass in this field when `objective_type` is not specified as `RF_REACH`. |
+| `campaign_product_source` | `string` | No | Required when `objective_type` is set to `PRODUCT_SALES`. Product source of the campaign. Enum values: - `CATALOG`: Catalog. - `STORE`: TikTok Shop, or TikTok Showcase. Note : - The objective `PRODUCT_SALES` is currently an allowlist-only feature. |
+| `catalog_enabled` | `boolean` | No | Whether to use your catalog to automatically advertise relevant products or services to people based on their unique interests, intent and actions. Supported values: `true`, `false`. Default value: `false`. |
+| `campaign_name` | `string` | Yes | Campaign name. Length limit: 512 characters. Emoji is not supported. Each word in Chinese or Japanese counts as two characters, while each letter in English counts as one character. |
+| `request_id` | `string` | No | Request ID with which you can create campaigns with duplicate names. To create campaigns with duplicate names, send two requests for creating campaigns with the same `campaign_name` and different `request_id`. |
+| `special_industries` | `string[]` | No | Special ad categories. By selecting a housing, employment, or credit category for your campaign, you certify not to use TikTok to discriminate based on protected characteristics in ads relating to housing, employment, or credit and to adhere to TikTok's special ad category policy. |
+| `budget_optimize_on` | `boolean` | No | Whether to enable Campaign Budget Optimization (CBO). Enum values: `true` (enabled). For details about CBO, see Campaign Budget Optimization. Note : CBO for Video Shopping Ads with product source as catalog is currently an allowlist-only feature. |
+| `budget_mode` | `string` | No | Required when `objective_type` is NOT `RF_REACH`. When `objective_type` is `RF_REACH`, `budget_mode` only supports `BUDGET_MODE_INFINITE`. Budget mode. |
+| `budget` | `number` | No | Required when `budget_mode` is `BUDGET_MODE_DAY` or `BUDGET_MODE_DYNAMIC_DAILY_BUDGET` or `BUDGET_MODE_TOTAL`. Campaign budget. To learn about the minimum budget and how to set budget modes, see Budget. |
+| `rta_id` | `string` | No | Realtime API (RTA) ID, the RTA strategy identifier. To obtain the list of RTA IDs associated with your ad account, contact your TikTok representative. To learn about the prerequisites for and the steps of enabling RTA for your ads, see Realtime API. |
+| `rta_bid_enabled` | `boolean` | No | Whether to use RTA bid. Supported values: - `true`: enabled. - `false`: not enabled. Default value: `false`. You can only set this field to `true` when the following conditions are met: - `objective_type` is set to `APP_PROMOTION`, `WEB_CONVERSIONS`, or `PRODUCT_SALES`. - `rta_id` is passed. |
+| `rta_product_selection_enabled` | `boolean` | No | Whether to use RTA to automatically select products. Enum values: - `true`: enabled. - `false`: not enabled. Default value: `false`. You can only set this field to `true` when the following conditions are met: - `objective_type` is set to `PRODUCT_SALES`. |
+| `operation_status` | `string` | No | Note - For Reach & Frequency campaigns, please specify `operation_status` as `ENABLE` or do not pass in `operation_status`. Do not specify `operation_status` as `DISABLE`. The status of the campaign when created. Enum values: - `ENABLE` : The campaign is enabled when created. |
+| `postback_window_mode` | `string` | No | Valid only when `campaign_type` is `IOS14_CAMPAIGN` and `operation_status` is `DISABLE`. You can specify this field when you create a disabled campaign or when you disable an existing campaign by using /campaign/status/update/. |
+| `po_number` | `string` | No | PO (purchase order) number. PO numbers are useful for invoice tracking and reconciliation. Learn more about PO numbers on monthly invoices. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  campaign_id?: any | null,
+  create_time?: any | null,
+  modify_time?: any | null,
+  objective_type?: any | null,
+  app_promotion_type?: any | null,
+  virtual_objective_type?: any | null,
+  sales_destination?: any | null,
+  is_search_campaign?: any | null,
+  is_smart_performance_campaign?: any | null,
+  campaign_type?: any | null,
+  app_id?: any | null,
+  is_advanced_dedicated_campaign?: any | null,
+  disable_skan_campaign?: any | null,
+  bid_align_type?: any | null,
+  campaign_app_profile_page_state?: any | null,
+  rf_campaign_type?: any | null,
+  campaign_product_source?: any | null,
+  catalog_enabled?: any | null,
+  campaign_name?: any | null,
+  special_industries?: any[] | null | null,
+  budget_optimize_on?: any | null,
+  bid_type?: any | null,
+  deep_bid_type?: any | null,
+  roas_bid?: any | null,
+  optimization_goal?: any | null,
+  budget_mode?: any | null,
+  budget?: any | null,
+  rta_id?: any | null,
+  rta_bid_enabled?: any | null,
+  rta_product_selection_enabled?: any | null,
+  operation_status?: any | null,
+  secondary_status?: any | null,
+  postback_window_mode?: any | null,
+  is_new_structure?: any | null,
+  objective?: any | null,
+  po_number?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCopyTask
+
+`campaigns.createCopyTask`
+
+Use this endpoint to create an asynchronous copy task for a Manual Campaign. You can only copy one campaign at a time. To learn about the detailed steps, see Copy a Manual Campaign. After you create the task, use /campaign/copy/task/check/ to check the results. To copy an Upgraded Smart+ Campaign, use /smart_plus/campaign/copy/task/create/ instead. Permission scope: Ads Management &gt; Campaign &gt; Create and Update Campaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.campaigns.createCopyTask({
+	advertiser_id: '7012345678901234567',
+	campaign_id: '1790123456789012',
+	request_id: '7012345678901230000',
+	deep_copy_mode: 'DEFAULT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `campaign_id` | `string` | Yes | The ID of the campaign that you want to copy. Note : - You cannot copy existing GMV Max Campaigns with customized TikTok posts. To check whether the campaign contains customized TikTok posts, use /campaign/gmv_max/info/ and check whether the returned `custom_anchor_video_list` is `[]`. |
+| `request_id` | `string` | Yes | Request ID that supports idempotency to prevent you from sending the same request twice. If you retry requests with the same request ID multiple times within the 10-second cache time, then only one request will succeed. |
+| `operation_status` | `string` | No | The status of the new campaign when created. Enum values: - `ENABLE`: The campaign is enabled when created. - `DISABLE`: The campaign is disabled when created. Default value: `DISABLE`. If you want to update the status of the campaign after creation, use /campaign/status/update/. |
+| `virtual_objective_type` | `string` | No | The new objective type. Enum value: `SALES`. Use this field to create a campaign with the Sales objective, the combined objective for Website Conversions and Product Sales objectives. Learn more about the Sales objective. |
+| `sales_destination` | `string` | No | Required and valid only when `virtual_objective_type` is specified. Sales destination, the destination where you want to drive your sales. Enum values: - `TIKTOK_SHOP`: TikTok Shop. Drive sales on your TikTok Shop. - `WEBSITE`: Website. Drive sales on your website. - `APP`: App. |
+| `campaign_name` | `string` | No | The name for the new campaign. Length limit: 512 characters. Emojis are not supported. Each word in Chinese or Japanese counts as two characters, while each letter in English counts as one character. If not specified, this field will default to `"COPIED_{{name_of_the_original_campaign}}"`. |
+| `is_advanced_dedicated_campaign` | `boolean` | No | Whether to enable the Advanced Dedicated Campaign setting for the new campaign. Advanced Dedicated Campaigns leverage advanced delivery models that benefit from real-time signals. To learn about how to create such campaigns, see Create Advanced Dedicated Campaigns. Enum values: `true`, `false`. |
+| `budget` | `number` | No | The budget for the new campaign. If not specified, this field will default to the budget of the original campaign. To learn about the minimum budget and how to set budget modes, see Budget. To obtain the daily budget value range for a currency, see Currency-Daily budget value range. |
+| `rta_id` | `string` | No | Realtime API (RTA) ID, the RTA strategy identifier. To obtain the list of RTA IDs associated with your ad account, contact your TikTok representative. To learn about the prerequisites for and the steps of enabling RTA for your ads, see Realtime API. |
+| `po_number` | `string` | No | PO (purchase order) number. PO numbers are useful for invoice tracking and reconciliation. Learn more about PO numbers on monthly invoices. |
+| `schedule_type` | `string` | No | - Specify this field only when you want to set the same schedule for all ad groups in the new campaign. - If you want to set schedules separately for each ad group in the new campaign, you can pass the `schedule_type` within the object array `adgroup_list` instead. |
+| `schedule_start_time` | `string` | No | Required when `schedule_type` is passed. Schedule start time (UTC+0) for all new ad groups, in the format of `"YYYY-MM-DD HH:MM:SS"`. The start time can be up to 12 hours earlier than the current time, but cannot be later than `"2028-01-01 00:00:00"`. |
+| `schedule_end_time` | `string` | No | - Required when `schedule_type` is `SCHEDULE_START_END`. - Not supported when `schedule_type` is `SCHEDULE_FROM_NOW`. Schedule end time (UTC+0) for all new ad groups, in the format of `"YYYY-MM-DD HH:MM:SS"`. The end time cannot be later than `"2038-01-01 00:00:00"`. |
+| `deep_copy_mode` | `string` | No | The copying mode, which determines how ad groups and ads are created in the new campaign. Enum values: - `DEFAULT`: Default copy mode. This mode copies all undeleted ad groups and ads from the original campaign to the new campaign. The field `adgroup_list` will be ignored. |
+| `adgroup_list` | `object[]` | No | - When `deep_copy_mode` is set to `DEFAULT` or not passed, this field is ignored. - When `deep_copy_mode` is set to `CUSTOM`, this field is required. The customized settings for ad groups in the new campaign. Max size: 20. |
+
+<AccordionGroup>
+<Accordion title="adgroup_list full type">
+
+```text
+{
+  adgroup_id?: string,
+  operation_status?: string,
+  adgroup_name?: string,
+  automated_keywords_enabled?: boolean,
+  location_ids?: string[],
+  zipcode_ids?: string[],
+  audience_ids?: string[],
+  excluded_audience_ids?: string[],
+  age_groups?: string[],
+  budget?: number,
+  schedule_type?: string,
+  schedule_start_time?: string,
+  schedule_end_time?: string,
+  ad_list?: {
+    ad_id?: string,
+    operation_status?: string,
+    ad_name?: string,
+    identity_type?: string,
+    identity_id?: string,
+    identity_authorized_bc_id?: string,
+    ad_format?: string,
+    video_id?: string,
+    image_ids?: string[],
+    music_id?: string,
+    tiktok_item_id?: string,
+    ad_text?: string,
+    aigc_disclosure_type?: string,
+    creative_auto_enhancement_strategy_list?: string[],
+    tracking_pixel_id?: string,
+    tracking_app_id?: string
+  }[],
+  smart_creative_info?: {
+    media_info_list?: {
+      media_info?: {
+        image_info?: {
+          web_uri?: string,
+          file_name?: string
+        }[],
+        video_info?: {
+          video_id?: string,
+          file_name?: string
+        },
+        aigc_disclosure_type?: string,
+        tiktok_item_id?: string,
+        identity_id?: string,
+        identity_type?: string
+      }
+    }[],
+    title_list?: {
+      title?: string
+    }[],
+    call_to_action_list?: {
+      call_to_action?: string
+    }[],
+    deeplink_list?: {
+      deeplink?: string,
+      deeplink_type?: string
+    }[],
+    display_name_list?: {
+      app_name?: string,
+      landing_page_name?: string
+    }[],
+    page_list?: {
+      page_id?: string
+    }[],
+    card_list?: {
+      card_id?: string
+    }[],
+    landing_page_urls?: {
+      landing_page_url?: string
+    }[],
+    common_material?: {
+      identity_id?: string,
+      identity_type?: string,
+      ad_name?: string,
+      call_to_action_id?: string,
+      creative_authorized?: string,
+      playable_url?: string,
+      fallback_type?: string,
+      tracking_info?: {
+        impression_tracking_urls?: string[],
+        click_tracking_urls?: string[],
+        tracking_pixel_id?: string,
+        tracking_app_id?: string,
+        tracking_offline_event_set_ids?: string[]
+      }
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: any | null,
+  adgroup_error_list?: (
+    {
+      adgroup_id?: any | null,
+      error_message?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createGmvMax
+
+`campaigns.createGmvMax`
+
+Use this endpoint to create a GMV Max Campaign. Permission scope: Ads Management &gt; Campaign &gt; Create and Update Campaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.campaigns.createGmvMax({
+	request_id: '7012345678901230000',
+	advertiser_id: '7012345678901234567',
+	store_id: '7067890123456789012',
+	store_authorized_bc_id: '7012345678901230000',
+	shopping_ads_type: 'PRODUCT',
+	product_specific_type: 'ALL',
+	optimization_goal: 'VALUE',
+	deep_bid_type: 'VO_MIN_ROAS',
+	roas_bid: 1,
+	budget: 100,
+	schedule_type: 'SCHEDULE_START_END',
+	schedule_start_time: '2026-12-15 09:00:00',
+	schedule_end_time: '2026-12-31 23:59:59',
+	product_video_specific_type: 'AUTO_SELECTION',
+	identity_list: [{ identity_id: '7056789012345678901', identity_type: 'TTS_TT', store_id: '7067890123456789012' }, { identity_id: '7056789012345678901', identity_type: 'TT_USER' }, { identity_authorized_bc_id: '7012345678901230000', identity_id: '7056789012345678901', identity_type: 'BC_AUTH_TT' }],
+	campaign_name: 'Trail gear spring push',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID that supports idempotency to prevent you from sending the same request twice. If you retry requests with the same request ID multiple times within the 10-second cache time, then only one request will succeed. |
+| `store_id` | `string` | Yes | The ID of the TikTok Shop. To obtain a TikTok Shop that is available for GMV Max Campaigns, use /gmv_max/store/list/ and confirm that the returned `is_gmv_max_available` is `true`. |
+| `store_authorized_bc_id` | `string` | Yes | ID of the Business Center that is authorized to access the TikTok Shop (`store_id`). |
+| `advertiser_id` | `string` | Yes | Advertiser ID. To ensure that the ad account has exclusive GMV Max authorization for the TikTok Shop that you want to promote, call /gmv_max/store/list/ and confirm that the returned `advertiser_id` within `exclusive_authorized_advertiser_info` is the same as the ad account that you want to use to c... |
+| `shopping_ads_type` | `string` | Yes | The type of the GMV Max Campaign. Enum values: - `PRODUCT`: Product GMV Max Campaign. - `LIVE`: Live GMV Max Campaign. To learn about how to create such campaigns, see Create Product GMV Max Campaigns and Create LIVE GMV Max Campaigns. |
+| `product_specific_type` | `string` | No | Valid only when `shopping_ads_type` is `PRODUCT`. Different dimensions to choose products. Enum values: - `ALL`: Allow TikTok to dynamically choose from all products within the TikTok Shop. - `CUSTOMIZED_PRODUCTS`: Specify a customized number of products within the TikTok Shop. |
+| `item_group_ids` | `string[]` | No | Required when `shopping_ads_type` is `PRODUCT` and `product_specific_type` is `CUSTOMIZED_PRODUCTS`. Product SPU (standard product unit) IDs. Max size: 50. To obtain the list of SPU IDs for products within a TikTok Shop, use /store/product/get/. |
+| `optimization_goal` | `string` | Yes | Optimization goal. Enum value: - `VALUE`: Gross revenue. |
+| `deep_bid_type` | `string` | Yes | Bid strategy. Enum value: - `VO_MIN_ROAS`: Minimum ROAS. Bid with an ROI target. |
+| `roas_bid` | `number` | No | Required only when `deep_bid_type` is `VO_MIN_ROAS`. ROI target, kept to up to one decimal place. Examples: 3.2, 3. To obtain the recommended ROI target, use /gmv_max/bid/recommend/ and check the returned `roas_bid`. |
+| `budget` | `number` | Yes | Daily budget. To obtain the recommended budget, use /gmv_max/bid/recommend/ and check the returned `budget`. |
+| `promotion_days` | `object` | No | The promotion days setting details. Note : To customize the percentage and the maximum times the budget can increase per day within your promotion days settings, use `budget_increase_percentage` and `increase_limit`within this object. |
+| `auto_budget` | `object` | No | The details of the automatic budget settings during non-promotion days. |
+| `auto_budget_enabled` | `boolean` | No | Whether to enable automatic budget increase. When your achieved ROI reaches at least 90% of the target and 80% or more of your budget has been used, your daily campaign budget may automatically increase by up to 10 times to capture more sales. Your budget will reset to its original amount each day. |
+| `schedule_type` | `string` | Yes | Schedule type. Enum values: - `SCHEDULE_FROM_NOW`: To run the campaign continuously after the scheduled start time. - `SCHEDULE_START_END`: To run the campaign between the scheduled start time and end time. |
+| `schedule_start_time` | `string` | Yes | Campaign delivery start time, in the format of `YYYY-MM-DD HH:MM:SS` (UTC+0). The start time can be up to 12 hours earlier than the current time, but cannot be later than `2028-01-01 00:00:00`. |
+| `schedule_end_time` | `string` | No | - Required when `schedule_type` is `SCHEDULE_START_END`. - Not supported when `schedule_type` is `SCHEDULE_FROM_NOW`. Campaign delivery end time, in the format of `YYYY-MM-DD HH:MM:SS` (UTC+0). The end time cannot be later than `2038-01-01 00:00:00`. |
+| `product_video_specific_type` | `string` | No | Required when `shopping_ads_type` is `PRODUCT`. The video selection mode. Enum values: - `AUTO_SELECTION`: To autoselect videos. You need to specify `identity_list` simultaneously. - `CUSTOM_SELECTION`: To manually select videos. You need to specify `item_list` simultaneously. |
+| `identity_list` | `object[]` | No | - Required when `shopping_ads_type` is `LIVE`. - Optional when `shopping_ads_type` is `PRODUCT` and `product_video_specific_type` is `AUTO_SELECTION`. The list of identities (TikTok accounts) to associate with the GMV Max Campaign. |
+| `affiliate_posts_enabled` | `boolean` | No | This field is valid and defaults to `true` when the following conditions are both met: - `shopping_ads_type` is `PRODUCT` - `product_video_specific_type` is `AUTO_SELECTION` Whether to enable affiliate posts for your Product GMV Max Campaign. |
+| `item_list` | `object[]` | No | Required when `shopping_ads_type` is `PRODUCT` and `product_video_specific_type` is `CUSTOM_SELECTION`. The list of authorized TikTok posts or customized TikTok posts to associate with the Product GMV Max campaign. |
+| `custom_anchor_video_list` | `object[]` | No | The list of customized TikTok posts to associate with the Product GMV Max campaign. Customized TikTok posts are posts created during campaign setup by adding customized product links for your products (`spu_id_list` within `custom_anchor_video_list`) to specified videos (`item_id` within `custom_anc... |
+| `campaign_name` | `string` | Yes | The name of the GMV Max Campaign. |
+
+<AccordionGroup>
+<Accordion title="promotion_days full type">
+
+```text
+{
+  is_enabled?: boolean,
+  auto_schedule_enabled?: boolean,
+  custom_schedule_list?: {
+    start_date?: string,
+    end_date?: string
+  }[],
+  roas_bid_multiplier?: number,
+  budget_increase_percentage?: number,
+  increase_limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="auto_budget full type">
+
+```text
+{
+  auto_budget_enabled?: boolean,
+  budget_increase_percentage?: number,
+  increase_limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="identity_list full type">
+
+```text
+{
+  identity_id?: string,
+  identity_type?: string,
+  identity_authorized_bc_id?: string,
+  identity_authorized_shop_id?: string,
+  store_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="item_list full type">
+
+```text
+{
+  item_id?: string,
+  spu_id_list?: string[],
+  identity_info?: {
+    identity_id?: string,
+    identity_type?: string,
+    identity_authorized_bc_id?: string,
+    identity_authorized_shop_id?: string,
+    store_id?: string
+  },
+  video_info?: {
+    video_id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_anchor_video_list full type">
+
+```text
+{
+  item_id?: string,
+  spu_id_list?: string[],
+  identity_info?: {
+    identity_id?: string,
+    identity_type?: string,
+    identity_authorized_bc_id?: string,
+    identity_authorized_shop_id?: string,
+    store_id?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  operation_status?: any | null,
+  campaign_id?: any | null,
+  campaign_name?: any | null,
+  store_id?: any | null,
+  store_authorized_bc_id?: any | null,
+  shopping_ads_type?: any | null,
+  product_specific_type?: any | null,
+  item_group_ids?: any[] | null | null,
+  optimization_goal?: any | null,
+  roi_protection_enabled?: any | null,
+  deep_bid_type?: any | null,
+  roas_bid?: any | null,
+  budget?: any | null,
+  promotion_days?: {
+    is_enabled?: any | null,
+    auto_schedule_enabled?: any | null,
+    custom_schedule_list?: (
+      {
+        start_date?: any | null,
+        end_date?: any | null
+      } | null
+    )[] | null | null,
+    roas_bid_multiplier?: any | null,
+    adjusted_roas_bid?: any | null,
+    budget_increase_percentage?: any | null,
+    increase_limit?: any | null,
+    current_budget?: any | null,
+    next_increase?: any | null,
+    remained_times?: any | null,
+    maximum_budget?: any | null,
+    estimated_gross_revenue_increase?: any | null
+  } | null | null,
+  auto_budget?: {
+    auto_budget_enabled?: any | null,
+    budget_increase_percentage?: any | null,
+    increase_limit?: any | null,
+    current_budget?: any | null,
+    next_increase?: any | null,
+    remained_times?: any | null,
+    maximum_budget?: any | null
+  } | null | null,
+  auto_budget_enabled?: any | null,
+  schedule_type?: any | null,
+  schedule_start_time?: any | null,
+  schedule_end_time?: any | null,
+  placements?: any[] | null | null,
+  location_ids?: any[] | null | null,
+  age_groups?: any[] | null | null,
+  product_video_specific_type?: any | null,
+  identity_list?: (
+    {
+      identity_id?: any | null,
+      identity_type?: any | null,
+      identity_authorized_bc_id?: any | null,
+      identity_authorized_shop_id?: any | null,
+      store_id?: any | null
+    } | null
+  )[] | null | null,
+  affiliate_posts_enabled?: any | null,
+  item_list?: (
+    {
+      item_id?: any | null,
+      text?: any | null,
+      spu_id_list?: any[] | null | null,
+      identity_info?: {
+        identity_id?: any | null,
+        identity_type?: any | null,
+        identity_authorized_bc_id?: any | null,
+        identity_authorized_shop_id?: any | null,
+        store_id?: any | null,
+        profile_image?: any | null,
+        user_name?: any | null
+      } | null | null,
+      video_info?: {
+        video_id?: any | null,
+        video_cover_url?: any | null,
+        preview_url?: any | null,
+        height?: any | null,
+        width?: any | null,
+        bit_rate?: any | null,
+        duration?: any | null,
+        size?: any | null,
+        signature?: any | null,
+        format?: any | null,
+        definition?: any | null,
+        fps?: any | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  campaign_custom_anchor_video_id?: any | null,
+  custom_anchor_video_list?: (
+    {
+      item_id?: any | null,
+      spu_id_list?: any[] | null | null,
+      identity_info?: {
+        identity_id?: any | null,
+        identity_type?: any | null,
+        identity_authorized_bc_id?: any | null,
+        identity_authorized_shop_id?: any | null,
+        store_id?: any | null
+      } | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createGmvMaxSession
+
+`campaigns.createGmvMaxSession`
+
+Use this endpoint to create a max delivery session for a specific product or a creative boost session for a specific video in a Product GMV Max Campaign. - Max delivery for GMV Max uses an additional budget and maximizes gross revenue for selected products in your campaign over a selected period of time. Permission scope: Ads Management &gt; GMV MAX &gt; Session.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.campaigns.createGmvMaxSession({
+	advertiser_id: '7012345678901234567',
+	store_id: '7067890123456789012',
+	campaign_id: '1790123456789012',
+	session: {
+		bid_type: 'NO_BID',
+		product_list: [{ spu_id: '7012345678901230000' }],
+		budget: 100,
+		schedule_start_time: '2026-12-15 09:00:00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `campaign_id` | `string` | Yes | The ID of the Product GMV Max Campaign. - To create a Product GMV Max Campaign and obtain the campaign ID, use /campaign/gmv_max/create/ and set `shopping_ads_type` to `PRODUCT`. |
+| `store_id` | `string` | Yes | The ID of the TikTok Shop. To obtain the ID of the TikTok Shop that is associated with a GMV Max Campaign, use /campaign/gmv_max/info/. |
+| `session` | `object` | Yes | Details about the max delivery mode for the campaign. |
+
+<AccordionGroup>
+<Accordion title="session full type">
+
+```text
+{
+  bid_type: string,
+  product_list: {
+    spu_id: string
+  }[],
+  budget: number,
+  schedule_type?: string,
+  schedule_start_time?: string,
+  schedule_end_time?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteGmvMaxSession
+
+`campaigns.deleteGmvMaxSession`
+
+Use this endpoint to delete a max delivery session for a specific product or a creative boost session for a specific video in an active Product GMV Max Campaign. Permission scope: Ads Management &gt; GMV MAX &gt; Session.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.campaigns.deleteGmvMaxSession({ advertiser_id: '7012345678901234567', session_id: '7012345678901230000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `session_id` | `string` | Yes | The ID of the max delivery session for a product or creative boost session for a video in the Product GMV Max Campaign. - To obtain the ID list of active max delivery sessions within a Product GMV Max Campaign, use /campaign/gmv_max/session/list/ and select sessions with `bid_type` as `NO_BID`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGmvMax
+
+`campaigns.getGmvMax`
+
+Use this endpoint to retrieve the details of a GMV Max Campaign. Permission scope: Ads Management &gt; Campaign &gt; Read Campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.campaigns.getGmvMax({ advertiser_id: '7012345678901234567', campaign_id: '1790123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `campaign_id` | `string` | Yes | The ID of a GMV Max Campaign. - To create a GMV Max Campaign and obtain the campaign ID, use /campaign/gmv_max/create/. - To filter existing GMV Max Campaigns within your ad account, use /gmv_max/campaign/get/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  operation_status?: any | null,
+  campaign_id?: any | null,
+  campaign_name?: any | null,
+  store_id?: any | null,
+  store_authorized_bc_id?: any | null,
+  shopping_ads_type?: any | null,
+  product_specific_type?: any | null,
+  item_group_ids?: any[] | null | null,
+  optimization_goal?: any | null,
+  roi_protection_enabled?: any | null,
+  deep_bid_type?: any | null,
+  roas_bid?: any | null,
+  budget?: any | null,
+  promotion_days?: {
+    is_enabled?: any | null,
+    auto_schedule_enabled?: any | null,
+    custom_schedule_list?: (
+      {
+        start_time?: any | null,
+        end_time?: any | null
+      } | null
+    )[] | null | null,
+    roas_bid_multiplier?: any | null,
+    adjusted_roas_bid?: any | null,
+    budget_increase_percentage?: any | null,
+    increase_limit?: any | null,
+    current_budget?: any | null,
+    next_increase?: any | null,
+    remained_times?: any | null,
+    maximum_budget?: any | null,
+    estimated_gross_revenue_increase?: any | null
+  } | null | null,
+  auto_budget?: {
+    auto_budget_enabled?: any | null,
+    budget_increase_percentage?: any | null,
+    increase_limit?: any | null,
+    current_budget?: any | null,
+    next_increase?: any | null,
+    remained_times?: any | null,
+    maximum_budget?: any | null
+  } | null | null,
+  auto_budget_enabled?: any | null,
+  schedule_type?: any | null,
+  schedule_start_time?: any | null,
+  schedule_end_time?: any | null,
+  placements?: any[] | null | null,
+  location_ids?: any[] | null | null,
+  age_groups?: any[] | null | null,
+  product_video_specific_type?: any | null,
+  accelerate_testing_for_new_videos?: any | null,
+  identity_list?: (
+    {
+      identity_id?: any | null,
+      identity_type?: any | null,
+      identity_authorized_bc_id?: any | null,
+      identity_authorized_shop_id?: any | null,
+      store_id?: any | null
+    } | null
+  )[] | null | null,
+  affiliate_posts_enabled?: any | null,
+  item_list?: (
+    {
+      item_id?: any | null,
+      text?: any | null,
+      spu_id_list?: any[] | null | null,
+      identity_info?: {
+        identity_id?: any | null,
+        identity_type?: any | null,
+        identity_authorized_bc_id?: any | null,
+        identity_authorized_shop_id?: any | null,
+        store_id?: any | null,
+        profile_image?: any | null,
+        user_name?: any | null
+      } | null | null,
+      video_info?: {
+        video_id?: any | null,
+        video_cover_url?: any | null,
+        preview_url?: any | null,
+        height?: any | null,
+        width?: any | null,
+        bit_rate?: any | null,
+        duration?: any | null,
+        size?: any | null,
+        signature?: any | null,
+        format?: any | null,
+        definition?: any | null,
+        fps?: any | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  campaign_custom_anchor_video_id?: any | null,
+  custom_anchor_video_list?: (
+    {
+      item_id?: any | null,
+      spu_id_list?: any[] | null | null,
+      identity_info?: {
+        identity_id?: any | null,
+        identity_type?: any | null,
+        identity_authorized_bc_id?: any | null,
+        identity_authorized_shop_id?: any | null,
+        store_id?: any | null
+      } | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGmvMaxSession
+
+`campaigns.getGmvMaxSession`
+
+Use this endpoint to retrieve the details of max delivery or creative boost sessions for a list of given session IDs. Permission scope: Ads Management &gt; GMV MAX &gt; Session.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.campaigns.getGmvMaxSession({
+	advertiser_id: '7012345678901234567',
+	session_ids: ['7012345678901230000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `session_ids` | `string[]` | Yes | An ID list of the max delivery or creative boost sessions for products in a Product GMV Max Campaign. Max size: 20. - To obtain the ID list of active max delivery sessions within a Product GMV Max Campaign, use /campaign/gmv_max/session/list/ and select sessions with `bid_type` as `NO_BID`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_list?: (
+    {
+      campaign_id?: any | null,
+      bid_type?: any | null,
+      session_id?: any | null,
+      budget?: any | null,
+      product_list?: (
+        {
+          spu_id?: any | null
+        } | null
+      )[] | null | null,
+      schedule_type?: any | null,
+      schedule_start_time?: any | null,
+      schedule_end_time?: any | null,
+      item_id?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQuota
+
+`campaigns.getQuota`
+
+Use this endpoint to get the quota for SKAN Dedicated Campaigns per ad network, the ad group quota under a campaign, and the ad quota for an ad group within a SKAN 4.0 Dedicated Campaign. An iOS app can have up to 15 or 25 (allowlist-only) active SKAN Dedicated Campaigns per ad network and up to five active ad groups within each SKAN Dedicated Campaign. Permission scope: Ads Management &gt; Campaign &gt; Read Campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.campaigns.getQuota({ advertiser_id: '7012345678901234567', app_id: '9c0f9cff-952a-5cf2-a330-3dc1ab995191' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `app_id` | `string` | Yes | The Application ID of the promoted app. You can get `app_id` by using the /app/list/ endpoint. |
+| `campaign_id` | `string` | No | ID of a SKAN Dedicated Campaign. Specify this field if you want to get ad group quota (`adgroup_quota_info`) for a certain campaign. Note : If the ID is not the ID of a SKAN Dedicated Campaign, an error will occur. |
+| `adgroup_id` | `string` | No | ID of an ad group within a SKAN 4.0 Dedicated Campaign. Specify this field if you want to get ad quota (`ad_quota_info`) for a certain group. Note : If the ID is not the ID of an ad group within a SKAN 4.0 Dedicated Campaign, the value of the returned `ad_quota_info` will be null. |
+| `has_advertiser_quota` | `boolean` | No | Whether to return quota info via different advertiser IDs under the promoted app. Set it to `true` if you want to get campaign quota via different advertiser IDs. Default value: `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  split_test_quota?: {
+    max_test_number?: any | null,
+    available_test_group?: any | null,
+    used_test_group?: any | null,
+    releasing_test_group?: any | null,
+    used_quota?: any | null,
+    releasing_quota?: any | null
+  } | null | null,
+  campaign_quota_info?: {
+    tiktok_campaign_quota_info?: {
+      total_campaign_quota_info?: {
+        total_campaign_quota?: any | null,
+        used_campaign_quota?: any | null,
+        releasing_campaign_quota?: any | null,
+        available_campaign_quota?: any | null,
+        used_campaign_ids?: any[] | null | null,
+        releasing_campaign_ids?: any[] | null | null
+      } | null | null,
+      campaign_quota_by_adv?: (
+        {
+          used_campaign_quota?: any | null,
+          releasing_campaign_quota?: any | null,
+          advertiser_id?: any | null
+        } | null
+      )[] | null | null
+    } | null | null,
+    pangle_campaign_quota_info?: {
+      total_campaign_quota_info?: {
+        total_campaign_quota?: any | null,
+        used_campaign_quota?: any | null,
+        releasing_campaign_quota?: any | null,
+        available_campaign_quota?: any | null,
+        used_campaign_ids?: any[] | null | null,
+        releasing_campaign_ids?: any[] | null | null
+      } | null | null,
+      campaign_quota_by_adv?: (
+        {
+          used_campaign_quota?: any | null,
+          releasing_campaign_quota?: any | null,
+          advertiser_id?: any | null
+        } | null
+      )[] | null | null
+    } | null | null
+  } | null | null,
+  adgroup_quota_info?: {
+    total_adgroup_quota?: any | null,
+    used_adgroup_quota?: any | null,
+    available_adgroup_quota?: any | null,
+    placements?: any[] | null | null,
+    campaign_id?: any | null
+  } | null | null,
+  ad_quota_info?: {
+    total_ad_quota?: any | null,
+    used_ad_quota?: any | null,
+    available_ad_quota?: any | null,
+    adgroup_id?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Use this endpoint to get all campaigns for an ad account. Optionally, you can use filters in your request to return only certain campaigns. Note: If you wish to query deleted campaigns in your request, either specify the value of `STATUS_DELETE `in the `primary_status` field or `CAMPAIGN_STATUS_DELETE` in the `secondary_status` field. Permission scope: Ads Management &gt; Campaign &gt; Read Campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.campaigns.list({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `fields` | `string[]` | No | Fields that you want to get. When not specified, all fields are returned by default. For allowed fields, see the fields under `list` in the Response section. |
+| `exclude_field_types_in_response` | `string[]` | No | The type of fields that you want to remove from the response. Allowed enum values: - `NULL_FIELD`: Fields with null values. |
+| `filtering` | `object` | No | Filters on the data. Example: `filtering={"campaign_automation_type":"UPGRADED_SMART_PLUS"}` |
+| `page` | `number` | No | Current page number. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. Value range: 1-1,000. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  campaign_automation_type?: string,
+  campaign_ids?: string[],
+  campaign_name?: string,
+  campaign_system_origins?: string[],
+  primary_status?: string,
+  secondary_status?: string,
+  objective_type?: string,
+  sales_destination?: string,
+  buying_types?: string[],
+  is_smart_performance_campaign?: boolean,
+  creative_campaign_type?: string[],
+  split_test_enabled?: boolean,
+  campaign_product_source?: string,
+  optimization_goal?: string,
+  campaign_type?: string,
+  creation_filter_start_time?: string,
+  creation_filter_end_time?: string,
+  gmv_max_promotion_types?: string[],
+  store_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      advertiser_id?: any | null,
+      campaign_id?: any | null,
+      campaign_system_origin?: any | null,
+      create_time?: any | null,
+      modify_time?: any | null,
+      objective_type?: any | null,
+      app_promotion_type?: any | null,
+      virtual_objective_type?: any | null,
+      sales_destination?: any | null,
+      is_search_campaign?: any | null,
+      campaign_automation_type?: any | null,
+      is_smart_performance_campaign?: any | null,
+      campaign_type?: any | null,
+      app_id?: any | null,
+      is_advanced_dedicated_campaign?: any | null,
+      disable_skan_campaign?: any | null,
+      bid_align_type?: any | null,
+      campaign_app_profile_page_state?: any | null,
+      rf_campaign_type?: any | null,
+      campaign_product_source?: any | null,
+      catalog_enabled?: any | null,
+      campaign_name?: any | null,
+      special_industries?: any[] | null | null,
+      budget_optimize_on?: any | null,
+      bid_type?: any | null,
+      deep_bid_type?: any | null,
+      roas_bid?: any | null,
+      optimization_goal?: any | null,
+      budget_mode?: any | null,
+      budget?: any | null,
+      rta_id?: any | null,
+      rta_bid_enabled?: any | null,
+      rta_product_selection_enabled?: any | null,
+      operation_status?: any | null,
+      secondary_status?: any | null,
+      postback_window_mode?: any | null,
+      is_new_structure?: any | null,
+      objective?: any | null,
+      po_number?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGmvMaxSession
+
+`campaigns.listGmvMaxSession`
+
+Use this endpoint to retrieve all active max delivery sessions for products or creative boost sessions for videos within a Product GMV Max Campaign. Sessions that have ended cannot be accessed via `/campaign/gmv_max/session/list/`. To access details of those sessions, use /campaign/gmv_max/session/get/. Permission scope: Ads Management &gt; GMV MAX &gt; Session.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.campaigns.listGmvMaxSession({ advertiser_id: '7012345678901234567', campaign_id: '1790123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `campaign_id` | `string` | Yes | The ID of the Product GMV Max Campaign. - To create a Product GMV Max Campaign and obtain the campaign ID, use /campaign/gmv_max/create/ and set `shopping_ads_type` to `PRODUCT`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_list?: (
+    {
+      campaign_id?: any | null,
+      bid_type?: any | null,
+      session_id?: any | null,
+      budget?: any | null,
+      product_list?: (
+        {
+          spu_id?: any | null
+        } | null
+      )[] | null | null,
+      schedule_type?: any | null,
+      schedule_start_time?: any | null,
+      schedule_end_time?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Use this endpoint to modify a campaign after it has been created. Permission scope: Ads Management &gt; Campaign &gt; Create and Update Campaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.campaigns.update({ advertiser_id: '7012345678901234567', campaign_id: '1790123456789012', campaign_name: 'Trail gear spring push' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `campaign_id` | `string` | Yes | Campaign ID |
+| `campaign_name` | `string` | No | Campaign name. Length limit: 512 characters. Emoji is not supported. Each word in Chinese or Japanese counts as two characters, while each letter in English counts as one character. |
+| `special_industries` | `string[]` | No | Special ad categories. By selecting a housing, employment, or credit category for your campaign, you certify not to use TikTok to discriminate based on protected characteristics in ads relating to housing, employment, or credit and to adhere to TikTok's special ad category policy. |
+| `budget` | `number` | No | Campaign budget. To learn about the minimum budget and how to set budget modes, see Budget. To directly see the daily budget value range for a currency, see Currency-Daily budget value range. Note : The new budget should be at least 105% of the current spend. |
+| `po_number` | `string` | No | PO (purchase order) number. PO numbers are useful for invoice tracking and reconciliation. Learn more about PO numbers on monthly invoices. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  campaign_id?: any | null,
+  create_time?: any | null,
+  modify_time?: any | null,
+  objective_type?: any | null,
+  app_promotion_type?: any | null,
+  virtual_objective_type?: any | null,
+  sales_destination?: any | null,
+  is_search_campaign?: any | null,
+  is_smart_performance_campaign?: any | null,
+  campaign_type?: any | null,
+  app_id?: any | null,
+  is_advanced_dedicated_campaign?: any | null,
+  disable_skan_campaign?: any | null,
+  bid_align_type?: any | null,
+  campaign_app_profile_page_state?: any | null,
+  rf_campaign_type?: any | null,
+  campaign_product_source?: any | null,
+  catalog_enabled?: any | null,
+  campaign_name?: any | null,
+  special_industries?: any[] | null | null,
+  budget_optimize_on?: any | null,
+  bid_type?: any | null,
+  deep_bid_type?: any | null,
+  roas_bid?: any | null,
+  optimization_goal?: any | null,
+  budget_mode?: any | null,
+  budget?: any | null,
+  rta_id?: any | null,
+  rta_bid_enabled?: any | null,
+  rta_product_selection_enabled?: any | null,
+  operation_status?: any | null,
+  secondary_status?: any | null,
+  postback_window_mode?: any | null,
+  is_new_structure?: any | null,
+  objective?: any | null,
+  po_number?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGmvMax
+
+`campaigns.updateGmvMax`
+
+Use this endpoint to update a GMV Max Campaign. This endpoint supports incremental updates. Note: If you want to update the on/off status of a GMV Max Campaign, use /campaign/status/update/. Permission scope: Ads Management &gt; Campaign &gt; Create and Update Campaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.campaigns.updateGmvMax({ advertiser_id: '7012345678901234567', campaign_id: '1790123456789012', campaign_name: 'Trail gear spring push' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. To ensure that the ad account has exclusive GMV Max authorization for the TikTok Shop that you want to promote, call /gmv_max/store/list/ and confirm that the returned `advertiser_id` within `exclusive_authorized_advertiser_info` is the same as the ad account that you want to use to c... |
+| `campaign_id` | `string` | Yes | The ID of a GMV Max Campaign. - To create a GMV Max Campaign and obtain the campaign ID, use /campaign/gmv_max/create/. - To filter existing GMV Max Campaigns within your ad account, use /gmv_max/campaign/get/. |
+| `roas_bid` | `number` | No | Valid only when `deep_bid_type` of the campaign is `VO_MIN_ROAS`. ROI target, kept to up to one decimal place. Examples: 3.2, 3. To obtain the recommended ROI target, use /gmv_max/bid/recommend/ and check the returned `roas_bid`. |
+| `budget` | `number` | No | Daily budget. To obtain the recommended budget, use /gmv_max/bid/recommend/ and check the returned `budget`. |
+| `promotion_days` | `object` | No | The promotion days setting details. Note : To customize the percentage and the maximum times the budget can increase per day within your promotion days settings, use `budget_increase_percentage` and `increase_limit`within this object. |
+| `auto_budget` | `object` | No | The details of the automatic budget settings during non-promotion days. |
+| `auto_budget_enabled` | `boolean` | No | Whether to enable automatic budget increase. When your achieved ROI reaches at least 90% of the target and 80% or more of your budget has been used, your daily campaign budget may automatically increase by up to 10 times to capture more sales. Your budget will reset to its original amount each day. |
+| `item_group_ids` | `string[]` | No | Valid when `shopping_ads_type` is `PRODUCT` and `product_specific_type` is `CUSTOMIZED_PRODUCTS`. Product SPU (standard product unit) IDs. Max size: 50. To obtain the list of SPU IDs for products within a TikTok Shop, use /store/product/get/. |
+| `schedule_type` | `string` | No | Schedule type. Enum values: - `SCHEDULE_FROM_NOW`: To run the campaign continuously after the scheduled start time. - `SCHEDULE_START_END`: To run the campaign between the scheduled start time and end time. |
+| `schedule_end_time` | `string` | No | - Required when `schedule_type` is `SCHEDULE_START_END`. - Not supported when `schedule_type` is `SCHEDULE_FROM_NOW`. Campaign delivery end time, in the format of `YYYY-MM-DD HH:MM:SS` (UTC+0). |
+| `affiliate_posts_enabled` | `boolean` | No | Valid only when the following conditions are both met: - `shopping_ads_type` is `PRODUCT` - `product_video_specific_type` is `AUTO_SELECTION` Whether to enable affiliate posts for your Product GMV Max Campaign. |
+| `item_list` | `object[]` | No | Valid when `shopping_ads_type` is `PRODUCT` and `product_video_specific_type` is `CUSTOM_SELECTION`. The list of authorized TikTok posts or customized TikTok posts to associate with the Product GMV Max campaign. |
+| `custom_anchor_video_list` | `object[]` | No | The list of customized TikTok posts to associate with the Product GMV Max campaign. Customized TikTok posts are posts created during campaign setup by adding customized product links for your products (`spu_id_list` within `custom_anchor_video_list`) to specified videos (`item_id` within `custom_anc... |
+| `campaign_name` | `string` | No | The name of the GMV Max Campaign. |
+
+<AccordionGroup>
+<Accordion title="promotion_days full type">
+
+```text
+{
+  is_enabled?: boolean,
+  auto_schedule_enabled?: boolean,
+  custom_schedule_list?: {
+    start_date?: string,
+    end_date?: string
+  }[],
+  roas_bid_multiplier?: number,
+  budget_increase_percentage?: number,
+  increase_limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="auto_budget full type">
+
+```text
+{
+  auto_budget_enabled?: boolean,
+  budget_increase_percentage?: number,
+  increase_limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="item_list full type">
+
+```text
+{
+  item_id?: string,
+  spu_id_list?: string[],
+  identity_info?: {
+    identity_id?: string,
+    identity_type?: string,
+    identity_authorized_bc_id?: string,
+    identity_authorized_shop_id?: string,
+    store_id?: string
+  },
+  video_info?: {
+    video_id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_anchor_video_list full type">
+
+```text
+{
+  item_id?: string,
+  spu_id_list?: string[],
+  identity_info?: {
+    identity_id?: string,
+    identity_type?: string,
+    identity_authorized_bc_id?: string,
+    identity_authorized_shop_id?: string,
+    store_id?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  operation_status?: any | null,
+  campaign_id?: any | null,
+  campaign_name?: any | null,
+  store_id?: any | null,
+  store_authorized_bc_id?: any | null,
+  shopping_ads_type?: any | null,
+  product_specific_type?: any | null,
+  item_group_ids?: any[] | null | null,
+  optimization_goal?: any | null,
+  roi_protection_enabled?: any | null,
+  deep_bid_type?: any | null,
+  roas_bid?: any | null,
+  budget?: any | null,
+  promotion_days?: {
+    is_enabled?: any | null,
+    auto_schedule_enabled?: any | null,
+    custom_schedule_list?: (
+      {
+        start_time?: any | null,
+        end_time?: any | null
+      } | null
+    )[] | null | null,
+    roas_bid_multiplier?: any | null,
+    adjusted_roas_bid?: any | null,
+    budget_increase_percentage?: any | null,
+    increase_limit?: any | null,
+    current_budget?: any | null,
+    next_increase?: any | null,
+    remained_times?: any | null,
+    maximum_budget?: any | null,
+    estimated_gross_revenue_increase?: any | null
+  } | null | null,
+  auto_budget?: {
+    auto_budget_enabled?: any | null,
+    budget_increase_percentage?: any | null,
+    increase_limit?: any | null,
+    current_budget?: any | null,
+    next_increase?: any | null,
+    remained_times?: any | null,
+    maximum_budget?: any | null
+  } | null | null,
+  auto_budget_enabled?: any | null,
+  schedule_type?: any | null,
+  schedule_start_time?: any | null,
+  schedule_end_time?: any | null,
+  placements?: any[] | null | null,
+  location_ids?: any[] | null | null,
+  age_groups?: any[] | null | null,
+  product_video_specific_type?: any | null,
+  identity_list?: (
+    {
+      identity_id?: any | null,
+      identity_type?: any | null,
+      identity_authorized_bc_id?: any | null,
+      identity_authorized_shop_id?: any | null,
+      store_id?: any | null
+    } | null
+  )[] | null | null,
+  affiliate_posts_enabled?: any | null,
+  item_list?: (
+    {
+      item_id?: any | null,
+      text?: any | null,
+      spu_id_list?: any[] | null | null,
+      identity_info?: {
+        identity_id?: any | null,
+        identity_type?: any | null,
+        identity_authorized_bc_id?: any | null,
+        identity_authorized_shop_id?: any | null,
+        store_id?: any | null,
+        profile_image?: any | null,
+        user_name?: any | null
+      } | null | null,
+      video_info?: {
+        video_id?: any | null,
+        video_cover_url?: any | null,
+        preview_url?: any | null,
+        height?: any | null,
+        width?: any | null,
+        bit_rate?: any | null,
+        duration?: any | null,
+        size?: any | null,
+        signature?: any | null,
+        format?: any | null,
+        definition?: any | null,
+        fps?: any | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  campaign_custom_anchor_video_id?: any | null,
+  custom_anchor_video_list?: (
+    {
+      item_id?: any | null,
+      spu_id_list?: any[] | null | null,
+      identity_info?: {
+        identity_id?: any | null,
+        identity_type?: any | null,
+        identity_authorized_bc_id?: any | null,
+        identity_authorized_shop_id?: any | null,
+        store_id?: any | null
+      } | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGmvMaxCreative
+
+`campaigns.updateGmvMaxCreative`
+
+Use this endpoint to either remove creatives (videos) from a Product or Live GMV Max Campaign or to restore creatives that were previously removed. Permission scope: Ads Management &gt; GMV MAX &gt; Identity And Video.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.campaigns.updateGmvMaxCreative({
+	advertiser_id: '7012345678901234567',
+	campaign_id: '1790123456789012',
+	item_list: [{
+		item_id: '7012345678901230000',
+		spu_id_list: ['7012345678901230000'],
+	}, {
+		item_id: '7012345678901230000',
+		spu_id_list: ['7012345678901230000'],
+	}],
+	action: 'REMOVE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `campaign_id` | `string` | Yes | Campaign ID. Note : - The campaign must be in an active status. To retrieve active GMV Max Campaigns in your ad account, use /gmv_max/report/get/ with `filtering` set to `{"campaign_statuses":["STATUS_DELIVERY_OK"]}`. |
+| `action` | `string` | Yes | The type of action to perform. Enum values: - `REMOVE`: To remove creatives from a GMV Max Campaign. - `ADD`: To add previously removed creatives back into a GMV Max Campaign. Note : - Once the action is performed, wait 20 minutes before verifying the updated statuses using /gmv_max/report/get/. |
+| `item_list` | `object[]` | Yes | The list of TikTok posts (videos) to be operated on. Max size: 400. Note : - This endpoint allows for the removal of up to 10,000 posts from a GMV Max Campaign created via API and up to 2,500 posts from a GMV Max Campaign created via TikTok Ads Manager, with a limit of 400 posts per request. |
+
+<AccordionGroup>
+<Accordion title="item_list full type">
+
+```text
+{
+  item_id: string,
+  spu_id_list?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGmvMaxSession
+
+`campaigns.updateGmvMaxSession`
+
+Use this endpoint to update a max delivery session for a specific product or a creative boost session for a specific video within a Product GMV Max Campaign. Note: You cannot update max delivery or creative boost sessions that have ended. Permission scope: Ads Management &gt; GMV MAX &gt; Session.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.campaigns.updateGmvMaxSession({
+	advertiser_id: '7012345678901234567',
+	store_id: '7067890123456789012',
+	campaign_id: '1790123456789012',
+	session_id: '7012345678901230000',
+	session: { schedule_start_time: '2026-12-15 09:00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `campaign_id` | `string` | Yes | The ID of the Product GMV Max Campaign. - To create a Product GMV Max Campaign and obtain the campaign ID, use /campaign/gmv_max/create/ and set `shopping_ads_type` to `PRODUCT`. |
+| `store_id` | `string` | Yes | The ID of the TikTok Shop. To obtain the ID of the TikTok Shop that is associated with a GMV Max Campaign, use /campaign/gmv_max/info/. |
+| `session_id` | `string` | Yes | The ID of the max delivery session for a product in the Product GMV Max Campaign. To obtain the ID list of active max delivery sessions within a Product GMV Max Campaign, use /campaign/gmv_max/session/list/ and select sessions with `bid_type` as `NO_BID`. |
+| `session` | `object` | Yes | Details about the max delivery mode for the campaign. |
+
+<AccordionGroup>
+<Accordion title="session full type">
+
+```text
+{
+  budget?: number,
+  schedule_type?: string,
+  schedule_start_time?: string,
+  schedule_end_time?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`campaigns.updateStatus`
+
+Use this endpoint to enable, disable or delete a campaign. &gt; Note &gt; The operation status of a deleted campaign cannot be modified. You can use /campaign/get/ to get the operation status of a campaign via `operation_status`. Permission scope: Ads Management &gt; Campaign &gt; Create and Update Campaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.campaigns.updateStatus({
+	advertiser_id: '7012345678901234567',
+	campaign_ids: ['1790123456789012'],
+	operation_status: 'DELETE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `campaign_ids` | `string[]` | Yes | A list of campaign IDs, with an allowed quantity range `1-20`. |
+| `operation_status` | `string` | Yes | The operation being made. Enum values: `DELETE` (delete),` DISABLE` (pause), `ENABLE` (enable). Note : The status of deleted campaigns cannot be modified. |
+| `postback_window_mode` | `string` | No | Valid only when the following conditions are all met: - The campaigns (`campaign_ids`) are Dedicated Campaigns (`campaign_type` is `IOS14_CAMPAIGN`). - You specify `operation_status` as `DISABLE` at the same time in the request. - `postback_window_mode` has not been configured for the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaign_ids?: any[] | null | null,
+  status?: any | null,
+  campaign_list?: (
+    {
+      campaign_id?: any | null,
+      status?: any | null,
+      postback_window_mode?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

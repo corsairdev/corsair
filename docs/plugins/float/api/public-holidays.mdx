@@ -1,0 +1,96 @@
+---
+title: "Float API: Public Holidays"
+sidebarTitle: "Public Holidays"
+description: "Float API reference for Public Holidays: 2 `float.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Float API reference](/plugins/float/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`publicHolidays.get`
+
+Retrieve a single public holiday.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.publicHolidays.get({ public_holiday_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_holiday_id` | `number` | Yes | The public holiday's ID |
+| `year` | `string` | No | Returns all results in the given year in format YYYY. Default if omitted is the current year. Overridden by `start_date` and `end_date` parameters |
+| `start_date` | `string` | No | Start of date range in format YYYY-MM-DD. Must be used together with `end_date` |
+| `end_date` | `string` | No | End of date range in format YYYY-MM-DD. Must be used together with `start_date` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the holiday per region |
+| `name` | `string \| null` | No | The name of the holiday |
+| `region` | `number \| null` | No | ID of the region to which this holiday belongs |
+| `dates` | `string[] \| null` | No | Array of dates for the holiday (format: YYYY-MM-DD) |
+
+
+
+---
+
+## list
+
+`publicHolidays.list`
+
+List public holidays.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.publicHolidays.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `string` | No | Returns all results in the given year in format YYYY. Default if omitted is the current year. Overridden by `start_date` and `end_date` parameters |
+| `region` | `number[]` | No | Filter results by one or more specific region ID (comma separated) |
+| `start_date` | `string` | No | Start of date range in format YYYY-MM-DD. Must be used together with `end_date` |
+| `end_date` | `string` | No | End of date range in format YYYY-MM-DD. Must be used together with `start_date` |
+| `page` | `number \| string` | No | The page number of the page of results to return, default `1` |
+| `perPage` | `number` | No | The number of items per page, max is `200` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as page to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  region?: number | null,
+  dates?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

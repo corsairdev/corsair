@@ -1,0 +1,275 @@
+---
+title: "Financial Datasets API: Metrics"
+sidebarTitle: "Metrics"
+description: "Financial Datasets API reference for Metrics: 3 `financialdatasets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Financial Datasets API reference](/plugins/financialdatasets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSnapshot
+
+`metrics.getSnapshot`
+
+Financial Metrics Snapshot (Real-Time).
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.metrics.getSnapshot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | No | The ticker symbol of the company. |
+| `cik` | `string` | No | The Central Index Key (CIK) of the company. Can be used instead of ticker. |
+| `market` | `US \| UK \| FR` | No | The market the company is listed in: `US` (the default), `UK` or `FR`. Any ticker of the company, including a second share class, returns the company's metrics. Price-based values (market cap, enterprise value, valuation ratios, dividend yield) are not yet available for UK tickers. |
+| `exchange` | `string` | No | Deprecated alias of `market`: `LSE` means `market=UK`. Existing requests keep working. France has no alias: name it with `market=FR`. |
+| `isin` | `string` | No | The ISIN (International Securities Identification Number) of a non-US listing. An alternative to `ticker` and `market`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  ticker?: string | null,
+  currency?: string | null | null,
+  market_cap?: number | null | null,
+  enterprise_value?: number | null | null,
+  price_to_earnings_ratio?: number | null | null,
+  price_to_book_ratio?: number | null | null,
+  price_to_sales_ratio?: number | null | null,
+  enterprise_value_to_ebitda_ratio?: number | null | null,
+  enterprise_value_to_revenue_ratio?: number | null | null,
+  free_cash_flow_yield?: number | null | null,
+  peg_ratio?: number | null | null,
+  gross_margin?: number | null | null,
+  operating_margin?: number | null | null,
+  net_margin?: number | null | null,
+  return_on_equity?: number | null | null,
+  return_on_assets?: number | null | null,
+  return_on_invested_capital?: number | null | null,
+  asset_turnover?: number | null | null,
+  inventory_turnover?: number | null | null,
+  receivables_turnover?: number | null | null,
+  days_sales_outstanding?: number | null | null,
+  operating_cycle?: number | null | null,
+  working_capital_turnover?: number | null | null,
+  current_ratio?: number | null | null,
+  quick_ratio?: number | null | null,
+  cash_ratio?: number | null | null,
+  operating_cash_flow_ratio?: number | null | null,
+  debt_to_equity?: number | null | null,
+  debt_to_assets?: number | null | null,
+  interest_coverage?: number | null | null,
+  revenue_growth?: number | null | null,
+  earnings_growth?: number | null | null,
+  book_value_growth?: number | null | null,
+  earnings_per_share_growth?: number | null | null,
+  free_cash_flow_growth?: number | null | null,
+  operating_income_growth?: number | null | null,
+  ebitda_growth?: number | null | null,
+  payout_ratio?: number | null | null,
+  earnings_per_share?: number | null | null,
+  book_value_per_share?: number | null | null,
+  free_cash_flow_per_share?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`metrics.list`
+
+Get financial metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.metrics.list({ period: 'annual' });
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  ticker?: string,
+  cik?: string,
+  market?: US | UK | FR,
+  exchange?: string,
+  isin?: string,
+  period: annual | quarterly | ttm,
+  limit?: number,
+  report_period?: string,
+  report_period_gte?: string,
+  report_period_lte?: string,
+  report_period_gt?: string,
+  report_period_lt?: string,
+  filing_date?: string,
+  filing_date_gte?: string,
+  filing_date_lte?: string,
+  filing_date_gt?: string,
+  filing_date_lt?: string,
+  cursor?: string
+} | {
+  ticker?: string,
+  cik?: string,
+  market?: US | UK | FR,
+  exchange?: string,
+  isin?: string,
+  period?: annual | quarterly | ttm,
+  limit?: number,
+  report_period?: string,
+  report_period_gte?: string,
+  report_period_lte?: string,
+  report_period_gt?: string,
+  report_period_lt?: string,
+  filing_date?: string,
+  filing_date_gte?: string,
+  filing_date_lte?: string,
+  filing_date_gt?: string,
+  filing_date_lt?: string,
+  cursor: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `financial_metrics` | `object[] \| null` | No | — |
+| `next_page_url` | `string \| null` | No | Absolute URL of the next page of results. Present only when more results remain; request it as-is to continue. Each page holds up to 10 records. |
+
+<AccordionGroup>
+<Accordion title="financial_metrics full type">
+
+```text
+{
+  ticker?: string | null,
+  report_period?: string | null,
+  fiscal_period?: string | null,
+  period?: string | null,
+  currency?: string | null,
+  accession_number?: string | null | null,
+  form_type?: string | null | null,
+  filing_url?: string | null | null,
+  filing_date?: string | null | null,
+  filing_datetime?: string | null | null,
+  enterprise_value?: number | null,
+  price_to_earnings_ratio?: number | null,
+  price_to_book_ratio?: number | null,
+  price_to_sales_ratio?: number | null,
+  enterprise_value_to_ebitda_ratio?: number | null,
+  enterprise_value_to_revenue_ratio?: number | null,
+  free_cash_flow_yield?: number | null,
+  peg_ratio?: number | null,
+  gross_margin?: number | null,
+  operating_margin?: number | null,
+  net_margin?: number | null,
+  return_on_equity?: number | null,
+  return_on_assets?: number | null,
+  return_on_invested_capital?: number | null,
+  asset_turnover?: number | null,
+  inventory_turnover?: number | null,
+  receivables_turnover?: number | null,
+  days_sales_outstanding?: number | null,
+  operating_cycle?: number | null,
+  working_capital_turnover?: number | null,
+  current_ratio?: number | null,
+  quick_ratio?: number | null,
+  cash_ratio?: number | null,
+  operating_cash_flow_ratio?: number | null,
+  debt_to_equity?: number | null,
+  debt_to_assets?: number | null,
+  interest_coverage?: number | null,
+  revenue_growth?: number | null,
+  earnings_growth?: number | null,
+  book_value_growth?: number | null,
+  earnings_per_share_growth?: number | null,
+  free_cash_flow_growth?: number | null,
+  operating_income_growth?: number | null,
+  ebitda_growth?: number | null,
+  payout_ratio?: number | null,
+  earnings_per_share?: number | null,
+  book_value_per_share?: number | null,
+  free_cash_flow_per_share?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTickers
+
+`metrics.listTickers`
+
+Available tickers for financial metrics snapshots.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.metrics.listTickers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `market` | `US \| UK \| FR` | No | Limit both lists to one market: `US`, `UK` or `FR`. Omit for every market in `listings` and US tickers in `tickers`. |
+| `exchange` | `string` | No | Deprecated alias of `market`: `LSE` means `market=UK`. Existing requests keep working. France has no alias: name it with `market=FR`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | The resource type identifier. |
+| `listings` | `object[] \| null` | No | One entry per listed ticker with data, across every market by default, or the market named by `market`. |
+| `tickers` | `string[] \| null` | No | List of available ticker symbols: US listings by default, or the market named by `market`. |
+
+<AccordionGroup>
+<Accordion title="listings full type">
+
+```text
+{
+  ticker?: string | null,
+  name?: string | null | null,
+  market?: string | null,
+  identifier?: string | null,
+  identifier_type?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
