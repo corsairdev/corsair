@@ -1,0 +1,1702 @@
+---
+title: "Control D API reference"
+sidebarTitle: "API"
+description: "API reference for the Control D plugin in Corsair: every `controld.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read status and settings for the Control D account associated with the access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    last_active?: number | null,
+    proxy_access?: number | null,
+    email_status?: number | null,
+    status?: number | null,
+    date?: string | null,
+    PK?: string | null,
+    twofa?: number | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Analytics
+
+### listLevels
+
+`analytics.listLevels`
+
+List the available DNS analytics collection levels.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.analytics.listLevels({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  success?: boolean | null,
+  body?: any | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listRegions
+
+`analytics.listRegions`
+
+List regions available for storing aggregate and detailed analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.analytics.listRegions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  success?: boolean | null,
+  body?: any | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Endpoints
+
+### create
+
+`endpoints.create`
+
+Provision a DNS endpoint using a selected profile. This may consume an endpoint allocation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.controld.api.endpoints.create({
+	name: 'Office test endpoint',
+	client_count: '1',
+	profile_id: 'example',
+	icon: 'mobile-android',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Device name |
+| `client_count` | `string` | Yes | Number of devices using this Endpoint |
+| `profile_id` | `string` | Yes | Primary key of main profile to enforce on this device |
+| `profile_id2` | `string` | No | Primary key of a second profile to enforce |
+| `icon` | `string` | Yes | Device icon/type |
+| `stats` | `0 \| 1 \| 2` | No | Set analytics level on device. 0 = off, 1 = basic, 2 = full |
+| `restricted` | `0 \| 1` | No | Make this device restricted, only previously authorized IPs will be able to query against it |
+| `desc` | `string` | No | Add a description or comment to the device |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    PK?: string | null,
+    ts?: number | null,
+    name?: string | null,
+    stats?: number | null,
+    device_id?: string | null,
+    status?: number | null,
+    icon?: string | null,
+    restricted?: number | null,
+    learn_ip?: number | null,
+    bump_tls?: number | null,
+    desc?: string | null,
+    profile?: {
+      PK?: string | null,
+      updated?: number | null,
+      name?: string | null
+    } | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`endpoints.delete`
+
+Delete a resolver endpoint. Devices still using it can lose DNS resolution.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.controld.api.endpoints.delete({ device_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | Device/Resolver ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: string[] | null,
+  success?: boolean | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`endpoints.list`
+
+List managed DNS endpoints and the profiles they enforce. Resolver and provisioning URLs are excluded.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.endpoints.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    devices?: {
+      PK?: string | null,
+      ts?: number | null,
+      name?: string | null,
+      stats?: number | null,
+      device_id?: string | null,
+      status?: number | null,
+      restricted?: number | null,
+      learn_ip?: number | null,
+      desc?: string | null,
+      profile?: {
+        PK?: string | null,
+        updated?: number | null,
+        name?: string | null
+      } | null,
+      icon?: string | null
+    }[] | null,
+    activity?: boolean | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTypes
+
+`endpoints.listTypes`
+
+List endpoint types and the identifiers to use when creating an endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.endpoints.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    types?: {
+      os?: {
+        name?: string | null,
+        icons?: {
+          mobile-ios?: string | null,
+          mobile-android?: string | null,
+          desktop-windows?: string | null,
+          desktop-mac?: string | null,
+          desktop-linux?: string | null
+        } | null
+      } | null,
+      browser?: {
+        name?: string | null,
+        icons?: {
+          browser-chrome?: string | null,
+          browser-firefox?: string | null,
+          browser-edge?: string | null,
+          browser-brave?: string | null,
+          browser-other?: string | null
+        } | null
+      } | null,
+      tv?: {
+        name?: string | null,
+        icons?: {
+          tv?: string | null,
+          tv-apple?: string | null,
+          tv-android?: string | null,
+          tv-firetv?: string | null,
+          tv-samsung?: string | null
+        } | null
+      } | null,
+      router?: {
+        name?: string | null,
+        icons?: {
+          router?: string | null,
+          router-openwrt?: string | null,
+          router-ubiquiti?: string | null,
+          router-asus?: string | null,
+          router-ddwrt?: string | null
+        } | null,
+        setup_url?: string | null
+      } | null
+    } | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`endpoints.update`
+
+Update an endpoint’s name, description, profile assignment, or analytics level. These changes can affect DNS policy and privacy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.controld.api.endpoints.update({ device_id: 'example', name: 'Renamed test endpoint' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | Device/Resolver ID |
+| `name` | `string` | No | New Device name |
+| `client_count` | `string` | No | Number of devices using this Endpoint |
+| `profile_id` | `string` | No | Primary key of main profile to enforce on this device |
+| `profile_id2` | `string` | No | Primary key of a second profile to enforce -1 to remove. |
+| `stats` | `0 \| 1 \| 2` | No | Set analytics level on device. 0 = off, 1 = basic, 2 = full |
+| `restricted` | `0 \| 1` | No | Make this device restricted. 0 to disable, 1 to enable. |
+| `desc` | `string` | No | Add a description or comment to the device |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    PK?: string | null,
+    ts?: number | null,
+    name?: string | null,
+    stats?: number | null,
+    device_id?: string | null,
+    status?: number | null,
+    restricted?: number | null,
+    learn_ip?: number | null,
+    desc?: string | null,
+    profile?: {
+      PK?: string | null,
+      updated?: number | null,
+      name?: string | null
+    } | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Filters
+
+### listExternal
+
+`filters.listExternal`
+
+List external filters and their current state on the selected profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.filters.listExternal({ profile_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  success?: boolean | null,
+  body?: any | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listNative
+
+`filters.listNative`
+
+List native filters and their current state on the selected profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.filters.listNative({ profile_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    filters?: {
+      PK?: string | null,
+      name?: string | null,
+      description?: string | null,
+      additional?: string | null,
+      sources?: string[] | null,
+      options?: {
+        title?: string | null,
+        description?: string | null,
+        type?: string | null,
+        name?: string | null,
+        status?: number | null
+      }[] | null,
+      status?: number | null
+    }[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### set
+
+`filters.set`
+
+Enable or disable one native or external filter. Use the filter identifier returned by the corresponding list call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.controld.api.filters.set({ profile_id: 'example', filter: 'malware', status: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+| `filter` | `string` | Yes | Filter name |
+| `status` | `0 \| 1` | Yes | Status of the filter. 1 to enable, 0 to disable. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    filters?: string[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setBatch
+
+`filters.setBatch`
+
+Set enabled state for multiple profile filters in one request. Changes apply to every endpoint enforcing the profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.controld.api.filters.setBatch({
+	profile_id: 'example',
+	filters: [{ filter: 'malware', status: 1 }, { filter: 'ads', status: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+| `filters` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filter: string,
+  status: 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    filters?: string[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Folders
+
+### list
+
+`folders.list`
+
+List rule folders, their actions and rule counts for the selected profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.folders.list({ profile_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    groups?: {
+      PK?: number | null,
+      group?: string | null,
+      action?: {
+        status?: number | null,
+        do?: number | null
+      } | null,
+      count?: number | null
+    }[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Internal Domains
+
+### list
+
+`internalDomains.list`
+
+Read the local, inherited and effective internal domain configuration for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.internalDomains.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    inheritance?: {
+      apply_to_suborgs?: boolean | null,
+      inherited_from_parent?: boolean | null
+    } | null,
+    internal_domains?: {
+      local?: {
+        id?: string | null,
+        domain?: string | null,
+        mode?: string | null,
+        comment?: string | null,
+        inherited?: boolean | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      inherited?: {
+        id?: string | null,
+        domain?: string | null,
+        mode?: string | null,
+        comment?: string | null,
+        inherited?: boolean | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      effective?: {
+        domain?: string | null,
+        mode?: string | null
+      }[] | null
+    } | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Organizations
+
+### get
+
+`organizations.get`
+
+Read organization metadata using an organization account token.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.organizations.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    organization?: {
+      website?: string | null,
+      address?: string | null,
+      max_profiles?: number | null,
+      status?: number | null,
+      stats_endpoint?: string | null,
+      max_users?: number | null,
+      max_legacy_resolvers?: number | null,
+      name?: string | null,
+      price_users?: number | null,
+      date?: string | null,
+      max_routers?: number | null,
+      price_routers?: number | null,
+      max_sub_orgs?: number | null,
+      contact_email?: string | null,
+      PK?: string | null,
+      members?: {
+        count?: number | null
+      } | null,
+      profiles?: {
+        count?: number | null,
+        max?: number | null
+      } | null,
+      users?: {
+        count?: number | null,
+        max?: number | null,
+        price?: number | null
+      } | null,
+      routers?: {
+        count?: number | null,
+        max?: number | null,
+        price?: number | null
+      } | null,
+      sub_organizations?: {
+        count?: number | null,
+        max?: number | null
+      } | null
+    } | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listChildren
+
+`organizations.listChildren`
+
+List sub-organizations accessible from the parent organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.organizations.listChildren({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    sub_organizations?: {
+      contact_name?: string | null,
+      stats_endpoint?: string | null,
+      max_legacy_resolvers?: number | null,
+      max_profiles?: number | null,
+      max_routers?: number | null,
+      max_users?: number | null,
+      parent_org?: {
+        name?: string | null,
+        PK?: string | null
+      } | null,
+      twofa_req?: number | null,
+      contact_email?: string | null,
+      status?: number | null,
+      date?: string | null,
+      name?: string | null,
+      parent_profile?: {
+        PK?: string | null,
+        updated?: number | null,
+        name?: string | null
+      } | null,
+      website?: string | null,
+      address?: string | null,
+      PK?: string | null,
+      members?: {
+        count?: number | null
+      } | null,
+      profiles?: {
+        count?: number | null,
+        max?: number | null
+      } | null,
+      users?: {
+        count?: number | null,
+        max?: number | null,
+        price?: number | null
+      } | null,
+      routers?: {
+        count?: number | null,
+        max?: number | null,
+        price?: number | null
+      } | null,
+      sub_organizations?: {
+        count?: number | null,
+        max?: number | null
+      } | null
+    }[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Profiles
+
+### create
+
+`profiles.create`
+
+Create a blank DNS profile or clone an existing profile within the selected organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.controld.api.profiles.create({ name: 'Office devices' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the new profile |
+| `clone_profile_id` | `string` | No | Primary key of profile to clone. If ommited, a blank profile is created. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  success?: boolean | null,
+  body?: any | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`profiles.delete`
+
+Permanently remove a DNS profile. This can affect devices configured to enforce the profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.controld.api.profiles.delete({ profile_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  success?: boolean | null,
+  body?: any | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getDefaultRule
+
+`profiles.getDefaultRule`
+
+Read the default DNS action applied when no more specific rule matches.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.profiles.getDefaultRule({ profile_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    default?: {
+      do?: number | null,
+      via?: string | null,
+      status?: number | null
+    } | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`profiles.list`
+
+List configured profiles and their primary keys for the account or selected sub-organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.profiles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    profiles?: {
+      PK?: string | null,
+      updated?: number | null,
+      name?: string | null,
+      stats?: number | null,
+      profile?: {
+        flt?: {
+          count?: number | null
+        } | null,
+        cflt?: {
+          count?: number | null
+        } | null,
+        ipflt?: {
+          count?: number | null
+        } | null,
+        rule?: {
+          count?: number | null
+        } | null,
+        svc?: {
+          count?: number | null
+        } | null,
+        grp?: {
+          count?: number | null
+        } | null,
+        opt?: {
+          count?: number | null,
+          data?: {
+            PK?: string | null,
+            value?: number | null
+          }[] | null
+        } | null,
+        da?: any[] | null
+      } | null
+    }[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listOptions
+
+`profiles.listOptions`
+
+List supported profile options and their documented settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.profiles.listOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    options?: {
+      PK?: string | null,
+      title?: string | null,
+      description?: string | null,
+      type?: string | null,
+      default_value?: number | null,
+      info_url?: string | null
+    }[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### rename
+
+`profiles.rename`
+
+Rename an existing profile without changing its DNS policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.controld.api.profiles.rename({ profile_id: 'example', name: 'Office endpoint policy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+| `name` | `string` | Yes | Rename profile to this name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  success?: boolean | null,
+  body?: any | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Restrictions
+
+### disable
+
+`restrictions.disable`
+
+Turn off a specified profile restriction. Disabling a restriction changes DNS behavior on associated endpoints.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.controld.api.restrictions.disable({ profile_id: 'example', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+| `name` | `string` | Yes | Restriction identifier (PK), not its display name. Obtain available identifiers from GET /profiles/restrictions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: any[] | null,
+  success?: boolean | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listAvailable
+
+`restrictions.listAvailable`
+
+List available restrictions, with IDs and display descriptions, that can be configured on profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.restrictions.listAvailable({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    restrictions?: {
+      PK?: string | null,
+      name?: string | null,
+      description?: string | null | null
+    }[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listEnabled
+
+`restrictions.listEnabled`
+
+List enabled restriction identifiers for the given profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.restrictions.listEnabled({ profile_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    restrictions?: string[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### set
+
+`restrictions.set`
+
+Enable or disable one restriction on a profile. This can change DNS behavior for all endpoints enforcing it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.controld.api.restrictions.set({ profile_id: 'example', name: 'example', status: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+| `name` | `string` | Yes | Restriction identifier (PK), not its display name. Obtain available identifiers from GET /profiles/restrictions. |
+| `status` | `0 \| 1` | Yes | 1 enables the restriction; 0 disables it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    restrictions?: string[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Rules
+
+### createBlock
+
+`rules.createBlock`
+
+Add enabled blocking rules for specific hostnames on a profile. Devices enforcing the profile can lose DNS access to the matching names.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.controld.api.rules.createBlock({
+	profile_id: 'example',
+	hostnames: ['blocked.example', 'other.example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+| `hostnames` | `string[]` | Yes | — |
+| `group` | `number` | No | Optional ID of the folder to create this rule in, root folder if ommited |
+| `comment` | `string` | No | Optional comment for the custom rule. Maximum 64 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    rules?: {
+      do?: number | null,
+      status?: number | null,
+      via?: string | null,
+      group?: number | null,
+      order?: number | null
+    }[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`rules.delete`
+
+Delete the explicit rule for the hostname from the profile. This can expose an underlying rule with a different action.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.controld.api.rules.delete({ profile_id: 'example', hostname: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+| `hostname` | `string` | Yes | Hostname to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  success?: boolean | null,
+  body?: any | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`rules.list`
+
+List explicit rules in a selected folder. Pass 0 for the root folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.rules.list({ profile_id: 'example', folder_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+| `folder_id` | `string` | Yes | Folder ID (0 or omit for root) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    rules?: {
+      PK?: string | null,
+      order?: number | null,
+      group?: number | null,
+      action?: {
+        do?: number | null,
+        via?: string | null,
+        status?: number | null
+      } | null
+    }[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Services
+
+### listCategories
+
+`services.listCategories`
+
+List the categories used to group Control D’s predefined services.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.services.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    categories?: {
+      PK?: string | null,
+      name?: string | null,
+      description?: string | null,
+      count?: number | null
+    }[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listCategory
+
+`services.listCategory`
+
+List predefined services in the given category.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.services.listCategory({ category: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | Yes | Category name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    services?: {
+      category?: string | null,
+      name?: string | null,
+      unlock_location?: string | null,
+      PK?: string | null,
+      locations?: string[] | null,
+      warning?: string | null
+    }[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listProfile
+
+`services.listProfile`
+
+List the service rules configured for the selected profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.controld.api.services.listProfile({ profile_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | Primary key (PK) of the profile |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  body?: {
+    services?: {
+      locations?: string[] | null,
+      name?: string | null,
+      unlock_location?: string | null,
+      warning?: string | null,
+      category?: string | null,
+      PK?: string | null,
+      action?: {
+        do?: number | null,
+        status?: number | null,
+        via?: string | null
+      } | null
+    }[] | null
+  } | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
