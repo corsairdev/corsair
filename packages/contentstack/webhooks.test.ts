@@ -73,6 +73,30 @@ it('verifies a rotated HMAC on the exact raw bytes and strips the stack key', as
 	).resolves.toMatchObject({ response: { statusCode: 401 } });
 });
 
+it('preserves the public asset path on a verified delivery and masks query credentials', async () => {
+	const corsair = createCorsair({
+		plugins: [contentstack({ stackKey, webhookSecret: secret })],
+	});
+	const publicUrl = `https://assets.contentstack.io/v3/assets/${stackKey}/asset-id/revision/photo.png`;
+	const payload = {
+		...entryUpdate(),
+		module: 'asset',
+		data: { asset: { url: `${publicUrl}?token=mock-access` } },
+	};
+	const raw = JSON.stringify(payload);
+	const { data, success } =
+		await corsair.contentstack.webhooks.asset.updated.handler({
+			payload,
+			rawBody: raw,
+			headers: signed(raw),
+		});
+	expect(success).toBe(true);
+	expect(data).toMatchObject({
+		data: { asset: { url: `${publicUrl}?token=[REDACTED]` } },
+	});
+	expect(data).not.toHaveProperty('api_key');
+});
+
 it('verifies an RSA-PSS certificate signature with the regional public key', async () => {
 	const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });
 	const publicKey = pair.publicKey.export({ type: 'pkcs1', format: 'pem' });

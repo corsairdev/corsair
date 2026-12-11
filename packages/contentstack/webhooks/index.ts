@@ -210,7 +210,11 @@ function event<M extends string, E extends string>(module: M, eventName: E) {
 				}
 			}
 			const data = schema.safeParse(
-				cleanContentstackOutput(payload.data, [payload.data.api_key]),
+				cleanContentstackOutput(
+					payload.data,
+					[payload.data.api_key],
+					payload.data.api_key,
+				),
 			);
 			return data.success
 				? { success: true, data: data.data }
