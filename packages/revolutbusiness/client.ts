@@ -84,18 +84,17 @@ export type RevolutBusinessRequest = {
 export const SANDBOX_API_BASE = 'https://sandbox-b2b.revolut.com';
 
 async function accountOptions(ctx: RevolutBusinessCallContext) {
-	const useStored =
-		ctx.credentialSource === 'account' ||
-		(ctx.tenantId ?? 'default') !== 'default';
-	const [environment, signingPrivateKey] = useStored
+	const isDefault = (ctx.tenantId ?? 'default') === 'default';
+	const useStored = ctx.credentialSource === 'account' || !isDefault;
+	const [storedEnvironment, signingPrivateKey] = useStored
 		? await Promise.all([
 				tryGetStoredKey(() => ctx.keys?.get_environment?.()),
 				tryGetStoredKey(() => ctx.keys?.get_signing_private_key?.()),
 			])
-		: [
-				ctx.options.sandbox ? 'sandbox' : 'production',
-				ctx.options.signingPrivateKey,
-			];
+		: [undefined, ctx.options.signingPrivateKey];
+	const environment =
+		storedEnvironment ||
+		(isDefault && ctx.options.sandbox ? 'sandbox' : 'production');
 
 	if (
 		environment &&

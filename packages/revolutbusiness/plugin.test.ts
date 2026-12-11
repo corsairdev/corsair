@@ -153,14 +153,19 @@ it('falls back to option credentials with a database and prefers stored credenti
 		await c.revolutbusiness.api.accounts.list({});
 		await keys.set_api_key(storedKey);
 		await c.revolutbusiness.api.accounts.list({});
-		expect(fetchMock).toHaveBeenCalledTimes(2);
+		await keys.set_environment(null);
+		await c.revolutbusiness.api.accounts.list({});
+		expect(fetchMock).toHaveBeenCalledTimes(3);
 		expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(
 			/^https:\/\/sandbox-b2b\.revolut\.com\//,
 		);
 		expect(String(fetchMock.mock.calls[1]?.[0])).toMatch(
 			/^https:\/\/b2b\.revolut\.com\//,
 		);
-		for (const [i, key] of [optionKey, storedKey].entries()) {
+		expect(String(fetchMock.mock.calls[2]?.[0])).toMatch(
+			/^https:\/\/sandbox-b2b\.revolut\.com\//,
+		);
+		for (const [i, key] of [optionKey, storedKey, storedKey].entries()) {
 			const init = fetchMock.mock.calls[i]?.[1];
 			expect(new Headers(init?.headers).get('Authorization')).toEqual(
 				`Bearer ${key}`,
