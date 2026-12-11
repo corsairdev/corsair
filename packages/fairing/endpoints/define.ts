@@ -99,8 +99,12 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			}
 			throw error;
 		});
-		if (answer.value === undefined) return { ok: true, status: answer.status };
 		const checked = output.safeParse(answer.value);
+		if (answer.status === 207 && !checked.success)
+			throw new Error(
+				'Fairing returned an invalid partial-success result. Check source status before retrying.',
+			);
+		if (answer.value === undefined) return { ok: true, status: answer.status };
 		if (checked.success) return checked.data;
 		if (method !== 'GET')
 			return { ok: true, status: answer.status, body: answer.value };

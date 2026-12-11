@@ -244,3 +244,28 @@ it('refreshes a named tenant with Basic auth and replays an unauthorized read wi
 		db.cleanup();
 	}
 });
+
+it('requires a usable partial-success body before confirming the outcome', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	const body = { sources: [{ name: 'Sample', channel: 'Podcast' as const }] };
+	fetch.mockResolvedValueOnce(
+		new Response(
+			new ReadableStream({
+				start(controller) {
+					controller.error(new Error('Connection lost'));
+				},
+			}),
+			{ status: 207 },
+		),
+	);
+	await expect(client().sources.createMany({ body })).rejects.toThrow(
+		'Could not read the Fairing response.',
+	);
+	fetch.mockResolvedValueOnce(
+		Response.json('incomplete source response', { status: 207 }),
+	);
+	await expect(client().sources.createMany({ body })).rejects.toThrow(
+		'Fairing returned an invalid partial-success result.',
+	);
+	expect(fetch).toHaveBeenCalledTimes(2);
+});

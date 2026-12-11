@@ -66,7 +66,7 @@ export async function requestFairing(
 		const raw = await response.text().catch(() => undefined);
 		const data = raw === undefined ? undefined : decode(raw);
 		if (response.ok) {
-			if (raw === undefined && method === 'GET')
+			if (raw === undefined)
 				throw new Error('Could not read the Fairing response.');
 			return {
 				status: response.status,
