@@ -1,0 +1,81 @@
+---
+title: "Podium API: Review Site Summaries"
+sidebarTitle: "Review Site Summaries"
+description: "Podium API reference for Review Site Summaries: 1 `podium.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Podium API reference](/plugins/podium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`reviewSiteSummaries.list`
+
+Returns a summary of reviews grouped by the site they are from. NOTE: Our docs provider has a bug that doesn't show the correct usage of the `locationUids` parameter.In order for the request to succeed, for each locationUid you are querying for add a `&locationUids[]` parameter to the url.For example: `https://api.podium.com/v4/reviews/sites/summary?locationUids[]=00000000-0000-0000-0000-000000000000&locationUids[]=00000000-0000-0000-0000-000000000001` If no `locationUids` parameter is used then the data will be based on all locations that the caller has access to. Required scope: `read_reviews`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.reviewSiteSummaries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `object` | No | Filter on the `createdAt` date. |
+| `locationUids` | `string[]` | No | List of locations to filter the results by. |
+| `userUid` | `string` | No | Filter on the user uid that the reviews are attributed to. |
+
+<AccordionGroup>
+<Accordion title="createdAt full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  averageRating?: number | null,
+  reviewCount?: number | null,
+  siteName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  nextCursor?: string | null | null,
+  previousCursor?: string | null | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
