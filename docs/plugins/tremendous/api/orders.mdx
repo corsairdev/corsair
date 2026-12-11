@@ -1,0 +1,491 @@
+---
+title: "Tremendous API: Orders"
+sidebarTitle: "Orders"
+description: "Tremendous API reference for Orders: 5 `tremendous.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tremendous API reference](/plugins/tremendous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`orders.approve`
+
+Approves an order that is pending review, identified by the given `id` in the URL. Approvals is a feature that requires orders to be approved by an organization admin before they are sent out. To enable approvals for your organization, please enable 'Allow approvals via API' via the organization''s 'Order Approvals' settings from the Tremendous dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.orders.approve({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the order that should be approved. In case the order has an `external_id` reference supplied by the customer on creation, it's possible to use it instead. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order?: {
+    id?: string | null,
+    external_id?: string | null | null,
+    campaign_id?: string | null | null,
+    created_at?: string | null,
+    status?: string | null,
+    channel?: string | null,
+    payment?: {
+      subtotal?: number | null,
+      total?: number | null,
+      fees?: number | null,
+      discount?: number | null,
+      currency_code?: string | null,
+      refund?: {
+        total?: number | null,
+        currency_code?: string | null
+      } | null
+    } | null,
+    invoice_id?: string | null,
+    rewards?: {
+      id?: string | null,
+      order_id?: string | null,
+      created_at?: string | null,
+      expires_at?: string | null | null,
+      value?: {
+        denomination?: number | null,
+        currency_code?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null | null,
+        email?: string | null,
+        phone?: string | null
+      } | null,
+      deliver_at?: string | null,
+      custom_fields?: {
+        id?: string | null,
+        value?: string | null | null,
+        label?: string | null
+      }[] | null,
+      delivery?: {
+        method?: string | null,
+        status?: string | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`orders.create`
+
+Create and fund an order for a single reward. Use a stable external_id to retry the same order without issuing another reward. Check orders.get if a card payment outcome is pending.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.orders.create({
+	external_id: 'reward-2026-001',
+	payment: { funding_source_id: 'BALANCE' },
+	reward: {
+		products: ['OKMHM2X2OHYV'],
+		value: { denomination: 10, currency_code: 'USD' },
+		recipient: { name: 'Alex Smith', email: 'alex@example.com' },
+		delivery: { method: 'EMAIL' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string \| null` | No | Reference for this order, supplied by the customer. When set, `external_id` makes order idempotent. All requests that use the same `external_id` after the initial order creation, will result in a response that returns the data of the initially created order. The response will have a `201` response code. These responses **fail** to create any further orders. It also allows for retrieving by `external_id` instead of `id` only. |
+| `payment` | `object` | No | — |
+| `reward` | `object` | Yes | A single reward, sent to a recipient. A reward is always part of an order. Either `products` or `campaign_id` must be specified. |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  funding_source_id: string
+}
+```
+</Accordion>
+
+<Accordion title="reward full type">
+
+```text
+{
+  campaign_id?: string | null,
+  products?: string[],
+  value?: {
+    denomination: number,
+    currency_code?: USD | CAD | EUR | AED | AFN | ALL | AMD | ARS | AUD | AZN | BAM | BDT | BHD | BIF | BND | BOB | BRL | BWP | BYN | BZD | CDF | CHF | CLP | CNY | COP | CRC | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | GBP | GEL | GHS | GNF | GTQ | HKD | HNL | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KHR | KRW | KWD | KZT | LBP | LKR | MAD | MDL | MGA | MKD | MMK | MOP | MUR | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SDG | SEK | SGD | SOS | SYP | THB | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | UYU | UZS | VEF | VND | XAF | XOF | YER | ZAR
+  },
+  recipient?: {
+    name?: string | null,
+    email?: string,
+    phone?: string
+  },
+  deliver_at?: string,
+  custom_fields?: {
+    id?: string,
+    value?: string | null
+  }[],
+  language?: string,
+  delivery?: {
+    method?: EMAIL | LINK | PHONE,
+    meta?: {
+      sender_name?: string,
+      subject_line?: string,
+      message?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order?: {
+    id?: string | null,
+    external_id?: string | null | null,
+    campaign_id?: string | null | null,
+    created_at?: string | null,
+    status?: string | null,
+    channel?: string | null,
+    payment?: {
+      subtotal?: number | null,
+      total?: number | null,
+      fees?: number | null,
+      discount?: number | null,
+      currency_code?: string | null,
+      refund?: {
+        total?: number | null,
+        currency_code?: string | null
+      } | null
+    } | null,
+    invoice_id?: string | null,
+    rewards?: {
+      id?: string | null,
+      order_id?: string | null,
+      created_at?: string | null,
+      expires_at?: string | null | null,
+      value?: {
+        denomination?: number | null,
+        currency_code?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null | null,
+        email?: string | null,
+        phone?: string | null
+      } | null,
+      deliver_at?: string | null,
+      custom_fields?: {
+        id?: string | null,
+        value?: string | null | null,
+        label?: string | null
+      }[] | null,
+      delivery?: {
+        method?: string | null,
+        status?: string | null,
+        link?: string | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`orders.get`
+
+Retrieve the order, identified by the given `id` in the URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.orders.get({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the order that should be retrieved. In case the order has an `external_id` reference supplied by the customer on creation, it's possible to use it instead. When several attempts share an external ID, the submitted order takes precedence; otherwise, the most recent attempt is returned. Use an order's own ID to retrieve a specific failed or canceled attempt. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order?: {
+    id?: string | null,
+    external_id?: string | null | null,
+    campaign_id?: string | null | null,
+    created_at?: string | null,
+    status?: string | null,
+    channel?: string | null,
+    payment?: {
+      subtotal?: number | null,
+      total?: number | null,
+      fees?: number | null,
+      discount?: number | null,
+      currency_code?: string | null,
+      refund?: {
+        total?: number | null,
+        currency_code?: string | null
+      } | null
+    } | null,
+    invoice_id?: string | null,
+    rewards?: {
+      id?: string | null,
+      order_id?: string | null,
+      created_at?: string | null,
+      expires_at?: string | null | null,
+      value?: {
+        denomination?: number | null,
+        currency_code?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null | null,
+        email?: string | null,
+        phone?: string | null
+      } | null,
+      deliver_at?: string | null,
+      custom_fields?: {
+        id?: string | null,
+        value?: string | null | null,
+        label?: string | null
+      }[] | null,
+      delivery?: {
+        method?: string | null,
+        status?: string | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`orders.list`
+
+Retrieve a list of orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Offsets the returned list by the given number of orders. The returned orders are ordered (and offsetted) by their creation date (DESC). |
+| `campaign_id` | `string` | No | Only return results with a matching campaign_id. |
+| `external_id` | `string` | No | Only return results with a matching external_id. |
+| `created_at[gte]` | `string` | No | Only return results where the created_at field is greater than or equal to the supplied value. The string needs to be an ISO 8601 datetime. |
+| `created_at[lte]` | `string` | No | Only return results where the created_at field is less than or equal to the supplied value. The string needs to be an ISO 8601 datetime. |
+| `limit` | `number` | No | Limits the number of orders listed. The maximum value is 500 and the default is 10. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  orders?: {
+    id?: string | null,
+    external_id?: string | null | null,
+    campaign_id?: string | null | null,
+    created_at?: string | null,
+    status?: string | null,
+    channel?: string | null,
+    payment?: {
+      subtotal?: number | null,
+      total?: number | null,
+      fees?: number | null,
+      discount?: number | null,
+      currency_code?: string | null,
+      refund?: {
+        total?: number | null,
+        currency_code?: string | null
+      } | null
+    } | null,
+    invoice_id?: string | null,
+    rewards?: {
+      id?: string | null,
+      order_id?: string | null,
+      created_at?: string | null,
+      expires_at?: string | null | null,
+      value?: {
+        denomination?: number | null,
+        currency_code?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null | null,
+        email?: string | null,
+        phone?: string | null
+      } | null,
+      deliver_at?: string | null,
+      custom_fields?: {
+        id?: string | null,
+        value?: string | null | null,
+        label?: string | null
+      }[] | null,
+      delivery?: {
+        method?: string | null,
+        status?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  total_count?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reject
+
+`orders.reject`
+
+Rejects an order that is pending review, identified by the given `id` in the URL. Approvals is a feature that requires orders to be approved by an organization admin before they are sent out. To enable approvals for your organization, please enable 'Allow approvals via API' via the organization''s 'Order Approvals' settings from the Tremendous dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.orders.reject({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the order that should be rejected. In case the order has an `external_id` reference supplied by the customer on creation, it's possible to use it instead. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order?: {
+    id?: string | null,
+    external_id?: string | null | null,
+    campaign_id?: string | null | null,
+    created_at?: string | null,
+    status?: string | null,
+    channel?: string | null,
+    payment?: {
+      subtotal?: number | null,
+      total?: number | null,
+      fees?: number | null,
+      discount?: number | null,
+      currency_code?: string | null,
+      refund?: {
+        total?: number | null,
+        currency_code?: string | null
+      } | null
+    } | null,
+    invoice_id?: string | null,
+    rewards?: {
+      id?: string | null,
+      order_id?: string | null,
+      created_at?: string | null,
+      expires_at?: string | null | null,
+      value?: {
+        denomination?: number | null,
+        currency_code?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null | null,
+        email?: string | null,
+        phone?: string | null
+      } | null,
+      deliver_at?: string | null,
+      custom_fields?: {
+        id?: string | null,
+        value?: string | null | null,
+        label?: string | null
+      }[] | null,
+      delivery?: {
+        method?: string | null,
+        status?: string | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

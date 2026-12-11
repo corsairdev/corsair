@@ -1,0 +1,262 @@
+---
+title: "Tremendous API: Rewards"
+sidebarTitle: "Rewards"
+description: "Tremendous API reference for Rewards: 5 `tremendous.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tremendous API reference](/plugins/tremendous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`rewards.cancel`
+
+Cancels a reward, identified by the given `id` in the URL. Only non-expired rewards with a delivery failure can be canceled. Rewards that have already been redeemed cannot be canceled: the request fails with a `422` error and the reward is left unchanged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.rewards.cancel({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the reward that should be canceled |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## generateLink
+
+`rewards.generateLink`
+
+Generate a redemption link for the reward identified by the `id` in the URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.rewards.generateLink({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the reward |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reward?: {
+    id?: string | null,
+    link?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`rewards.get`
+
+Retrieve the reward, identified by the given `id` in the URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.rewards.get({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the reward that should be retrieved |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reward?: {
+    id?: string | null,
+    order_id?: string | null,
+    created_at?: string | null,
+    expires_at?: string | null | null,
+    value?: {
+      denomination?: number | null,
+      currency_code?: string | null
+    } | null,
+    recipient?: {
+      name?: string | null | null,
+      email?: string | null,
+      phone?: string | null
+    } | null,
+    deliver_at?: string | null,
+    custom_fields?: {
+      id?: string | null,
+      value?: string | null | null,
+      label?: string | null
+    }[] | null,
+    delivery?: {
+      method?: string | null,
+      status?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`rewards.list`
+
+Retrieve a list of all created rewards. You can query for rewards by custom field attributes using the field label and values as query params. Learn more.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.rewards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Offsets the returned list by the given number of rewards. The returned rewards are ordered (and offsetted) by their creation date (DESC). |
+| `limit` | `number` | No | Limits the number of rewards listed. The maximum value is 500 and the default is 100. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rewards?: {
+    id?: string | null,
+    order_id?: string | null,
+    created_at?: string | null,
+    expires_at?: string | null | null,
+    value?: {
+      denomination?: number | null,
+      currency_code?: string | null
+    } | null,
+    recipient?: {
+      name?: string | null | null,
+      email?: string | null,
+      phone?: string | null
+    } | null,
+    deliver_at?: string | null,
+    custom_fields?: {
+      id?: string | null,
+      value?: string | null | null,
+      label?: string | null
+    }[] | null,
+    delivery?: {
+      method?: string | null,
+      status?: string | null
+    } | null
+  }[] | null,
+  total_count?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resend
+
+`rewards.resend`
+
+Resends a reward, identified by the given `id` in the URL, to its recipient. Only rewards with a previous delivery failure can be resent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.rewards.resend({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the reward that should be resent |
+| `updated_email` | `string` | No | The new email address of the recipient (only for rewards delivered via email) |
+| `updated_phone` | `string` | No | The new phone number of the recipient (only for rewards delivered via SMS) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
