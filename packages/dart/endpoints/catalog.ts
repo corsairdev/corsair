@@ -147,9 +147,8 @@ export const dartEndpointMeta = {
 			'Update an existing agent.  Use the same ID as the path id; omitted top-level fields keep their current values.',
 	},
 	'comments.create': {
-		riskLevel: 'write',
-		description:
-			'Record a new comment that the user intends to add to a given task. This will save the comment in Dart for later access, search, etc.',
+		riskLevel: 'destructive',
+		description: 'Post a comment or reply on a shared Dart task.',
 	},
 	'comments.list': {
 		riskLevel: 'read',

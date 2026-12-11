@@ -329,17 +329,18 @@ export type DartTaskUpdateInput = {
 };
 
 export type DartTextUpdateInput = {
-	/** The kind of update. "replace" swaps oldText for newText. "insert_before" and "insert_after" insert newText immediately before or after anchorText. "delete" removes oldText. */
-	type: DartTextUpdateKindInput;
-	/** The exact text to find. Required for "replace" and "delete". */
-	oldText?: string;
-	/** The exact text to find as an insertion anchor. Required for "insert_before" and "insert_after". */
-	anchorText?: string;
-	/** The text to insert. Required for "replace", "insert_before", and "insert_after". */
-	newText?: string;
 	/** Which occurrence of oldText or anchorText to act on, 1-indexed. When omitted, the search text must be unique in the current content. */
 	occurrence?: number;
-};
+} & (
+	| { type: 'replace'; oldText: string; newText: string; anchorText?: string }
+	| {
+			type: 'insert_before' | 'insert_after';
+			anchorText: string;
+			newText: string;
+			oldText?: string;
+	  }
+	| { type: 'delete'; oldText: string; anchorText?: string; newText?: string }
+);
 
 /** * `replace` - REPLACE * `insert_before` - INSERT_BEFORE * `insert_after` - INSERT_AFTER * `delete` - DELETE */
 export type DartTextUpdateKindInput =

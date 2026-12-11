@@ -689,12 +689,16 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result: Record<string, unknown> = Object.create(null);
+		let renamed = 0;
+		for (const [field, child] of Object.entries(value)) {
+			const key =
+				scrubSent(field, sent, depth + 1) === field
+					? field
+					: replacementKey(result, value, () => renamed++);
+			result[key] = scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }

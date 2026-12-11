@@ -132,6 +132,10 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
+	it('requires permission before posting comments on shared tasks', () => {
+		expect(dartEndpointMeta['comments.create'].riskLevel).toBe('destructive');
+	});
+
 	it('marks every DELETE destructive', () => {
 		const wrong = dartOperations
 			.filter((o) => o.method === 'DELETE')

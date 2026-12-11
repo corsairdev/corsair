@@ -3179,36 +3179,95 @@
       "additionalProperties": false
     },
     "TextUpdate": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "allOf": [
-            {
-              "$ref": "TextUpdateKind"
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "description": "The kind of update. \"replace\" swaps oldText for newText. \"insert_before\" and \"insert_after\" insert newText immediately before or after anchorText. \"delete\" removes oldText.",
+              "type": "string",
+              "enum": ["replace"]
+            },
+            "oldText": {
+              "type": "string",
+              "description": "The exact text to find. Required for \"replace\" and \"delete\"."
+            },
+            "anchorText": {
+              "type": "string",
+              "description": "The exact text to find as an insertion anchor. Required for \"insert_before\" and \"insert_after\"."
+            },
+            "newText": {
+              "type": "string",
+              "description": "The text to insert. Required for \"replace\", \"insert_before\", and \"insert_after\"."
+            },
+            "occurrence": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Which occurrence of oldText or anchorText to act on, 1-indexed. When omitted, the search text must be unique in the current content."
             }
-          ],
-          "description": "The kind of update. \"replace\" swaps oldText for newText. \"insert_before\" and \"insert_after\" insert newText immediately before or after anchorText. \"delete\" removes oldText."
+          },
+          "required": ["type", "oldText", "newText"],
+          "additionalProperties": false
         },
-        "oldText": {
-          "type": "string",
-          "description": "The exact text to find. Required for \"replace\" and \"delete\"."
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "description": "The kind of update. \"replace\" swaps oldText for newText. \"insert_before\" and \"insert_after\" insert newText immediately before or after anchorText. \"delete\" removes oldText.",
+              "type": "string",
+              "enum": ["insert_before", "insert_after"]
+            },
+            "oldText": {
+              "type": "string",
+              "description": "The exact text to find. Required for \"replace\" and \"delete\"."
+            },
+            "anchorText": {
+              "type": "string",
+              "description": "The exact text to find as an insertion anchor. Required for \"insert_before\" and \"insert_after\"."
+            },
+            "newText": {
+              "type": "string",
+              "description": "The text to insert. Required for \"replace\", \"insert_before\", and \"insert_after\"."
+            },
+            "occurrence": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Which occurrence of oldText or anchorText to act on, 1-indexed. When omitted, the search text must be unique in the current content."
+            }
+          },
+          "required": ["type", "anchorText", "newText"],
+          "additionalProperties": false
         },
-        "anchorText": {
-          "type": "string",
-          "description": "The exact text to find as an insertion anchor. Required for \"insert_before\" and \"insert_after\"."
-        },
-        "newText": {
-          "type": "string",
-          "description": "The text to insert. Required for \"replace\", \"insert_before\", and \"insert_after\"."
-        },
-        "occurrence": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "Which occurrence of oldText or anchorText to act on, 1-indexed. When omitted, the search text must be unique in the current content."
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "description": "The kind of update. \"replace\" swaps oldText for newText. \"insert_before\" and \"insert_after\" insert newText immediately before or after anchorText. \"delete\" removes oldText.",
+              "type": "string",
+              "enum": ["delete"]
+            },
+            "oldText": {
+              "type": "string",
+              "description": "The exact text to find. Required for \"replace\" and \"delete\"."
+            },
+            "anchorText": {
+              "type": "string",
+              "description": "The exact text to find as an insertion anchor. Required for \"insert_before\" and \"insert_after\"."
+            },
+            "newText": {
+              "type": "string",
+              "description": "The text to insert. Required for \"replace\", \"insert_before\", and \"insert_after\"."
+            },
+            "occurrence": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Which occurrence of oldText or anchorText to act on, 1-indexed. When omitted, the search text must be unique in the current content."
+            }
+          },
+          "required": ["type", "oldText"],
+          "additionalProperties": false
         }
-      },
-      "required": ["type"],
-      "additionalProperties": false
+      ]
     },
     "TextUpdateKind": {
       "enum": ["replace", "insert_before", "insert_after", "delete"],

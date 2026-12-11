@@ -229,6 +229,30 @@ describe('requests', () => {
 		);
 		expect(calls).toHaveLength(0);
 	});
+
+	it.each(['docs.updateText', 'tasks.updateDescription'])(
+		'%s checks the required fields for each update kind',
+		async (operation) => {
+			const endpoint = endpointFor(operation);
+			const id = 'drt00Example';
+			for (const update of [
+				{ type: 'replace', oldText: 'agenda' },
+				{ type: 'insert_before', newText: 'agenda' },
+				{ type: 'insert_after', anchorText: 'agenda' },
+				{ type: 'delete', newText: 'agenda' },
+			]) {
+				await expect(
+					endpoint(ctx(), { id, updates: [update] }),
+				).rejects.toThrow('Invalid input');
+			}
+			expect(calls).toHaveLength(0);
+
+			reply(200, {});
+			const updates = [{ type: 'replace', oldText: 'agenda', newText: '' }];
+			await endpoint(ctx(), { id, updates });
+			expect(JSON.parse(String(calls[0]?.body))).toMatchObject({ updates });
+		},
+	);
 });
 
 describe('responses', () => {
@@ -263,6 +287,34 @@ describe('errors', () => {
 		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
 		expect(api.request.headers).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain(KEY);
+	});
+
+	it('redacts echoed authorization values even when they are diagnostic keys', async () => {
+		const authorization = 'Bearer mock-forwarding-secret';
+		reply(422, {
+			errors: {
+				[authorization]: 'first reason',
+				[`header ${authorization}`]: 'second reason',
+				'[REDACTED]#0': 'other reason',
+			},
+		});
+		const error = await endpointFor('agents.create')(ctx(), {
+			item: {
+				name: 'Example agent',
+				forwarding: {
+					url: 'https://example.com/webhook',
+					headers: { Authorization: authorization },
+				},
+			},
+		}).catch((error: unknown) => error);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).body).toEqual({
+			errors: {
+				'[REDACTED]#0': 'other reason',
+				'[REDACTED]#1': 'first reason',
+				'[REDACTED]#2': 'second reason',
+			},
+		});
 	});
 
 	it('reads the common error body shapes', () => {
