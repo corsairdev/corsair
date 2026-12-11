@@ -810,6 +810,7 @@ export const BaseProviders = [
 	'plausible',
 	'ploid',
 	'podio',
+	'podium',
 	'pointagram',
 	'polar',
 	'polygon',
@@ -1984,6 +1985,7 @@ export const ProviderDisplayNames = {
 	plausible: 'Plausible',
 	ploid: 'Ploid',
 	podio: 'Podio',
+	podium: 'Podium',
 	pointagram: 'Pointagram',
 	polar: 'Polar',
 	polygon: 'Polygon OMS',
@@ -3165,6 +3167,7 @@ export type AllProviders =
 	| 'plausible'
 	| 'ploid'
 	| 'podio'
+	| 'podium'
 	| 'pointagram'
 	| 'polar'
 	| 'polygon'
