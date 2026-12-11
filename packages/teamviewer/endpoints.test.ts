@@ -513,17 +513,15 @@ it('validates the manifest used by the endpoint registry', () => {
 });
 
 it('removes caller-supplied group search names from TeamViewer errors', async () => {
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				{
-					error: 'invalid_request',
-					error_description: 'Group Private customer group could not be found.',
-				},
-				{ status: 400 },
-			),
-		);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: 'invalid_request',
+				error_description: 'Group Private customer group could not be found.',
+			},
+			{ status: 400 },
+		),
+	);
 	await expect(
 		createTeamViewerOperation('contactGroups.list')(ctx, {
 			name: 'Private customer group',
