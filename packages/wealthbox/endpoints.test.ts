@@ -94,7 +94,7 @@ it('uses the options API key when the default account has no stored key', async 
 	try {
 		await createIntegrationAndAccount(db.db, 'wealthbox', 'default');
 		const corsair = createCorsair({
-			plugins: [wealthbox({ key })],
+			plugins: [wealthbox({ key, baseUrl: 'https://override.example.com' })],
 			database: db.db,
 			kek: Buffer.alloc(32, 19).toString('base64'),
 		});
@@ -114,6 +114,11 @@ it('uses the options API key when the default account has no stored key', async 
 				new Headers(init?.headers).get('access_token'),
 			),
 		).toEqual([key, 'stored-wealthbox-token']);
+		expect(
+			request.mock.calls
+				.map(([url]) => new URL(String(url)))
+				.map((url) => url.origin),
+		).toEqual(['https://override.example.com', 'https://override.example.com']);
 	} finally {
 		db.cleanup();
 	}
