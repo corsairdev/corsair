@@ -1,0 +1,376 @@
+---
+title: "Builder.io API reference"
+sidebarTitle: "API"
+description: "API reference for the Builder.io plugin in Corsair: every `builderio.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Assets
+
+### deleteByUrl
+
+`assets.deleteByUrl`
+
+Delete an asset by its original Builder CDN URL. The plugin URL-encodes the asset URL when submitting it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.builderio.api.assets.deleteByUrl({ url: 'https://cdn.builder.io/api/v1/image/assets%2F03e666806e034ea99ba3d09deba16592%2Fac9ba45aa4d3412dbe177edacf4034a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### upload
+
+`assets.upload`
+
+Upload file bytes or import a file at a public HTTPS URL. The result can be published to the Asset Library.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.builderio.api.assets.upload({ name: 'logo.png', url: 'https://example.com/logo.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `altText` | `string` | No | — |
+| `title` | `string` | No | — |
+| `folder` | `string` | No | — |
+| `url` | `string` | No | — |
+| `file` | `string \| object \| custom` | No | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Entries
+
+### create
+
+`entries.create`
+
+Create an entry in a Builder model. Published entries become available through Content API and changes can trigger webhooks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.builderio.api.entries.create({
+	model: 'page',
+	name: 'My content name',
+	published: 'draft',
+	data: { someProperty: 'hello' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `triggerWebhooks` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `published` | `draft \| published \| archived` | No | — |
+| `data` | `Record<string, any>` | No | — |
+| `query` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  property: string,
+  operator: string,
+  value: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `published` | `string \| null` | No | — |
+| `modelId` | `string \| null` | No | — |
+| `data` | `Record<string, any> \| null` | No | — |
+| `query` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`entries.delete`
+
+Delete an entry from the specified Builder model. Webhooks fire by default when the entry changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.builderio.api.entries.delete({ model: 'page', entryId: 'ca7397dfdcd93' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `entryId` | `string` | Yes | — |
+| `triggerWebhooks` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`entries.list`
+
+Read content from one Builder model. Use limit and offset for paging. With noTargeting, entries are returned independently of the visitor targeting attributes.
+
+**Risk:** `read`
+
+```ts
+await corsair.builderio.api.entries.list({ model: 'page', limit: 10, noTargeting: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `query` | `Record<string, any>` | No | — |
+| `userAttributes` | `Record<string, any>` | No | — |
+| `sort` | `Record<string, -1 \| 1>` | No | — |
+| `enrich` | `boolean` | No | — |
+| `includeMediaTypes` | `boolean` | No | — |
+| `omitHiddenLayers` | `boolean` | No | — |
+| `noTargeting` | `boolean` | No | — |
+| `includeRefs` | `boolean` | No | — |
+| `excludeExpired` | `boolean` | No | — |
+| `excludeScheduled` | `boolean` | No | — |
+| `includeUnpublished` | `boolean` | No | — |
+| `cachebust` | `boolean` | No | — |
+| `noTraverse` | `boolean` | No | — |
+| `cacheSeconds` | `number` | No | — |
+| `staleCacheSeconds` | `number` | No | — |
+| `fields` | `string` | No | — |
+| `omit` | `string` | No | — |
+| `locale` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  published?: string | null,
+  modelId?: string | null,
+  data?: Record<string, any> | null,
+  query?: Record<string, any>[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replace
+
+`entries.replace`
+
+Replace a Builder entry in full or create it at the supplied ID. Properties omitted from the representation are deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.builderio.api.entries.replace({
+	model: 'page',
+	entryId: 'ca7397dfdcd93',
+	data: { field: 'newValue' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `entryId` | `string` | Yes | — |
+| `triggerWebhooks` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `published` | `draft \| published \| archived` | No | — |
+| `data` | `Record<string, any>` | No | — |
+| `query` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  property: string,
+  operator: string,
+  value: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `published` | `string \| null` | No | — |
+| `modelId` | `string \| null` | No | — |
+| `data` | `Record<string, any> \| null` | No | — |
+| `query` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### update
+
+`entries.update`
+
+Patch selected properties of a Builder entry. This can change publication state or trigger webhooks unless triggerWebhooks is false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.builderio.api.entries.update({
+	model: 'page',
+	entryId: 'ca7397dfdcd93',
+	data: { field: 'newValue' },
+	triggerWebhooks: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `entryId` | `string` | Yes | — |
+| `triggerWebhooks` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `published` | `draft \| published \| archived` | No | — |
+| `data` | `Record<string, any>` | No | — |
+| `query` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  property: string,
+  operator: string,
+  value: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `published` | `string \| null` | No | — |
+| `modelId` | `string \| null` | No | — |
+| `data` | `Record<string, any> \| null` | No | — |
+| `query` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---

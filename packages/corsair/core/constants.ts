@@ -170,6 +170,7 @@ export const BaseProviders = [
 	'buffer',
 	'bugherd',
 	'bugsnag',
+	'builderio',
 	'buildkite',
 	'builtwith',
 	'bullhorn',
@@ -1403,6 +1404,7 @@ export const ProviderDisplayNames = {
 	buffer: 'Buffer',
 	bugherd: 'BugHerd',
 	bugsnag: 'BugSnag',
+	builderio: 'Builder.io',
 	buildkite: 'Buildkite',
 	builtwith: 'BuiltWith',
 	bullhorn: 'Bullhorn',
@@ -2643,6 +2645,7 @@ export type AllProviders =
 	| 'buffer'
 	| 'bugherd'
 	| 'bugsnag'
+	| 'builderio'
 	| 'buildkite'
 	| 'builtwith'
 	| 'bullhorn'
