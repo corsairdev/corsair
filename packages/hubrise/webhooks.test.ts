@@ -55,6 +55,42 @@ it('verifies a signed order event over the original body', async () => {
 		response: { success: false },
 	});
 });
+it('uses the default tenant callback scope option when the stored scope is missing', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'hubrise');
+		const c = createCorsair({
+			plugins: [hubrise({ webhookScope: scope })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const { keys } = c.hubrise;
+		await keys.issue_new_dek();
+		await keys.set_hubrise_route(route);
+		await keys.set_hubrise_callback_secret(secret);
+		expect(await keys.get_hubrise_callback_scope()).toBeNull();
+		await expect(
+			processWebhook(c, sig(raw), raw, { hubrise_route: route }),
+		).resolves.toMatchObject({
+			action: 'orders.created',
+			response: { success: true },
+		});
+		await keys.set_hubrise_callback_scope(
+			JSON.stringify({ location_id: ['loc2'] }),
+		);
+		await expect(
+			processWebhook(c, sig(raw), raw, { hubrise_route: route }),
+		).resolves.toMatchObject({
+			response: {
+				success: false,
+				error: 'HubRise callback did not match a connected site.',
+			},
+		});
+	} finally {
+		await db.cleanup();
+	}
+});
+
 it('uses the connected tenant’s callback secret and OAuth token', async () => {
 	const db = createTestDatabase();
 	try {

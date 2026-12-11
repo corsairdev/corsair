@@ -132,7 +132,10 @@ export function hubrise<const T extends HubRiseOptions>(
 				const storedScope = await getKey(() =>
 					ctx.keys?.get_hubrise_callback_scope(),
 				);
-				let scope: unknown = inline?.webhookScope;
+				let scope: unknown =
+					local?.webhookRoute === undefined || route === local.webhookRoute
+						? local?.webhookScope
+						: undefined;
 				if (storedScope) {
 					try {
 						scope = JSON.parse(storedScope);
