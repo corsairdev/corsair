@@ -60,44 +60,6 @@ const EXPLORE = [
 	},
 ] as const;
 
-// Without a gateway every client keeps one server block per app, tokens included.
-const BEFORE = `{
-  "mcpServers": {
-    "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_…" }
-    },
-    "slack": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-slack"],
-      "env": { "SLACK_BOT_TOKEN": "xoxb-…" }
-    },
-    "linear": { "url": "https://mcp.linear.app/mcp" },
-    "notion": { "url": "https://mcp.notion.com/mcp" }
-  }
-}`;
-const AFTER = `{
-  "mcpServers": {
-    "corsair": { "url": "https://ada.lug.dev/work" }
-  }
-}`;
-
-const KINDS = [
-	{
-		name: 'Hosted: Corsair',
-		body: 'Claim a URL and connect apps that are already wired up. Nothing to deploy, and every agent gets the same address.',
-	},
-	{
-		name: 'Self-hosted gateways',
-		body: "Open-source gateways such as Docker's and Microsoft's. You run them, bring your own MCP servers and credentials, and keep everything on your machines.",
-	},
-	{
-		name: 'Enterprise gateways',
-		body: 'Platforms such as Kong, TrueFoundry and Traefik, for platform teams putting many internal MCP servers behind single sign-on and company-wide policy.',
-	},
-] as const;
-
 const FAQ_JSON_LD = {
 	'@context': 'https://schema.org',
 	'@type': 'FAQPage',
@@ -181,41 +143,6 @@ export default async function Home() {
 					</div>
 				</section>
 
-				<section className="block" id="mcp-gateway">
-					<div className="wrap">
-						<div className="center-head">
-							<h2>What is an MCP gateway?</h2>
-							<p>
-								An MCP gateway sits between your agents and the apps they use.
-								Each agent connects to one address instead of one MCP server per
-								app, and the gateway handles sign-in, permissions and which
-								tools the agent sees. Corsair hosts one for you.
-							</p>
-						</div>
-						<div className="gw-config">
-							<figure>
-								<figcaption>
-									Without a gateway: one server per app, in every client
-								</figcaption>
-								<pre>{BEFORE}</pre>
-							</figure>
-							<figure>
-								<figcaption>With Corsair: one URL</figcaption>
-								<pre>{AFTER}</pre>
-							</figure>
-						</div>
-						<h3 className="gw-kinds-head">Hosted, self-hosted or enterprise</h3>
-						<ul className="gw-kinds">
-							{KINDS.map((k) => (
-								<li key={k.name}>
-									<h4>{k.name}</h4>
-									<p>{k.body}</p>
-								</li>
-							))}
-						</ul>
-					</div>
-				</section>
-
 				<section className="block" id="engineering">
 					<div className="wrap">
 						<div className="center-head">
@@ -268,7 +195,8 @@ export default async function Home() {
 							<p>
 								A skill is a job your agent does with your apps, once or every
 								morning. Pick one, connect the apps it needs, and paste one
-								prompt. Every agent on your URL can run it after that.
+								prompt. With a Corsair repo, every agent on your URL can run it
+								after that.
 							</p>
 						</div>
 						<ul className="igrid home-skills">

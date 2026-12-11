@@ -1,0 +1,2441 @@
+---
+title: "Carta API: Investors"
+sidebarTitle: "Investors"
+description: "Carta API reference for Investors: 24 `carta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Carta API reference](/plugins/carta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adjustCapitalCall
+
+`investors.adjustCapitalCall`
+
+Changes the total amount of a capital call, in the fund's currency, and reallocates it across its interests the same way editing the capital call in the app does. The capital call keeps its ID. Idempotent on `externalReferenceId` and `sourceSystem`: a retry with the same payload returns the adjusted capital call with `replayed` set to `true`, and a different payload under a used reference is refused with 409. A request that cannot be booked is refused with 400 and a fixed message. Changes the amounts of a capital call (a token granted by your own users can adjust only unreleased calls). Scope: readwrite_investor_capitalcalls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.carta.api.investors.adjustCapitalCall({
+	firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41',
+	fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07',
+	capitalCallId: '5d2f6b1a-3c4e-4f5a-8b6c-7d8e9f0a1b2c',
+	externalReferenceId: 'CALL-2031-Q1-0001-ADJ-1',
+	sourceSystem: 'external-capital-call-engine',
+	amount: { value: '1200000.00' },
+	note: 'Increased to cover follow-on investment',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The ID of the firm that owns the fund. |
+| `fundId` | `string` | Yes | The ID of the fund the capital call is in. |
+| `capitalCallId` | `string` | Yes | The ID of the capital call, as returned by Create Capital Call. |
+| `externalReferenceId` | `string` | Yes | The caller's unique reference for this adjustment, distinct from the one the capital call was created with. Used for idempotency. |
+| `sourceSystem` | `string` | Yes | The system that sent the adjustment. |
+| `amount` | `object` | Yes | The new total amount to call, in the fund's currency. |
+| `note` | `string` | No | Optional note on why the capital call changed, recorded on the edit. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  capitalCall?: {
+    id?: string | null,
+    externalReferenceId?: string | null,
+    status?: string | null,
+    dueDate?: {
+      value?: string | null
+    } | null,
+    amount?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    interestAmounts?: {
+      interestId?: string | null,
+      amount?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    webUrl?: string | null,
+    createdAt?: string | null
+  } | null,
+  replayed?: boolean | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCapitalCall
+
+`investors.createCapitalCall`
+
+Creates a capital call for a fund-level amount, in the fund's currency, and allocates it across the fund's interests the same way the capital call wizard in the app does. When `interestIds` is empty, every interest of the fund is called. When `postAsDraft` is `true`, the capital call stays a draft: no journal is posted and no notice is sent. When it is `false`, the capital call is also released, the same as Approve & Release in the app: its journal is posted. Carta doesn't email the capital call notice to partners for calls created through the API. Idempotent on `externalReferenceId` and `sourceSystem`: a retry with the same payload returns the original capital call with `replayed` set to `true`, and a different payload under a used reference is refused with 409. A request that cannot be booked is refused with 400 and a fixed message. Books a capital call into the fund; with `postAsDraft: false` it is released and its journal posts on the due date, and only Carta's Fund Admin team can adjust it afterwards. Carta sends no notice email for API calls. Scope: readwrite_investor_capitalcalls.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.carta.api.investors.createCapitalCall({
+	firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41',
+	fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07',
+	externalReferenceId: 'CALL-2031-Q1-0001',
+	sourceSystem: 'external-capital-call-engine',
+	dueDate: { value: '2031-03-31' },
+	amount: { value: '1000000.00' },
+	purpose: 'Investment in portfolio company',
+	interestIds: ['2f1c8a8e-9a4b-4d7e-8f2a-1b3c4d5e6f70', '6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d'],
+	postAsDraft: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The ID of the firm that owns the fund. |
+| `fundId` | `string` | Yes | The ID of the fund to create the capital call in. |
+| `externalReferenceId` | `string` | Yes | The caller's unique reference for this capital call, used for idempotency. |
+| `sourceSystem` | `string` | Yes | The system that sent the capital call. |
+| `dueDate` | `object` | Yes | The date the partners must pay by. |
+| `amount` | `object` | Yes | The total amount to call, in the fund's currency. |
+| `purpose` | `string` | No | Optional purpose of the capital call, kept with the capital call in Carta. |
+| `interestIds` | `string[]` | No | Optional IDs of the fund interests to call, as returned by List Fund Interests. When empty, every interest of the fund is called. |
+| `postAsDraft` | `boolean` | Yes | Whether to leave the capital call a draft. True leaves it a draft: no journal is posted and no notice is sent. False releases it after it is created, the same as Approve & Release in the app: its journal is posted. Carta doesn't email the capital call notice to partners for calls created through the API. |
+| `paymentDetailsId` | `string` | No | Optional ID of the fund payment account partners pay into, as chosen in the payment details step of the capital call wizard in the app. When omitted, the account of the fund's last released capital call is used. Releasing a capital call without a payment account is refused. |
+
+<AccordionGroup>
+<Accordion title="dueDate full type">
+
+```text
+{
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  capitalCall?: {
+    id?: string | null,
+    externalReferenceId?: string | null,
+    status?: string | null,
+    dueDate?: {
+      value?: string | null
+    } | null,
+    amount?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    interestAmounts?: {
+      interestId?: string | null,
+      amount?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    webUrl?: string | null,
+    createdAt?: string | null
+  } | null,
+  replayed?: boolean | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCarriedInterestAllocation
+
+`investors.createCarriedInterestAllocation`
+
+Books limited partner level carried interest changes calculated outside Carta as one manual allocation in "Carried interest accrued", the same as a manual allocation made in the app. The per-interest changes in `deltas` must net to zero and have at most two decimal places. No journal is posted. Idempotent on `externalReferenceId` and `sourceSystem`: a retry with the same payload returns the original allocation with `replayed` set to `true`, and a different payload under a used reference is refused with 409. Moves carried interest between the fund's interests; the deltas must net to zero. Scope: readwrite_investor_carriedinterest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.carta.api.investors.createCarriedInterestAllocation({
+	firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41',
+	fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07',
+	externalReferenceId: 'CARRY-2031-Q1-0001',
+	sourceSystem: 'external-carry-engine',
+	effectiveDate: { value: '2031-03-31' },
+	deltas: [{
+		interestId: '2f1c8a8e-9a4b-4d7e-8f2a-1b3c4d5e6f70',
+		amount: { value: '-500.00' },
+	}, {
+		interestId: '6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d',
+		amount: { value: '500.00' },
+	}],
+	notes: 'Q1 carry true-up',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The ID of the firm that owns the fund. |
+| `fundId` | `string` | Yes | The ID of the fund to book the allocation in. |
+| `externalReferenceId` | `string` | Yes | The caller's unique reference for this allocation, used for idempotency. |
+| `sourceSystem` | `string` | Yes | The system that calculated the carried interest. |
+| `effectiveDate` | `object` | Yes | The accounting date of the allocation. |
+| `deltas` | `object[]` | Yes | The change for each interest. Must net to zero, with at most two decimal places per change. |
+| `notes` | `string` | No | Optional notes recorded on the allocation. |
+
+<AccordionGroup>
+<Accordion title="effectiveDate full type">
+
+```text
+{
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="deltas full type">
+
+```text
+{
+  interestId?: string,
+  amount?: {
+    value?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  carriedInterestAllocation?: {
+    id?: string | null,
+    externalReferenceId?: string | null,
+    effectiveDate?: {
+      value?: string | null
+    } | null,
+    webUrl?: string | null,
+    createdAt?: string | null,
+    gluuid?: string | null
+  } | null,
+  replayed?: boolean | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createManagementFee
+
+`investors.createManagementFee`
+
+Books a limited partner level management fee period calculated outside Carta and posts the fee journal. The per-interest amounts in `interestAmounts` must sum exactly to `amount`. Idempotent on `externalReferenceId` and `sourceSystem`: a retry with the same payload returns the original fee with `replayed` set to `true`, and a different payload under a used reference is refused with 409. A request that cannot be booked is refused with 400 and a fixed message. Books a fee period and posts the fee journal to the general ledger. Scope: readwrite_investor_managementfees.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.carta.api.investors.createManagementFee({
+	firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41',
+	fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07',
+	externalReferenceId: 'FEE-2031-Q1-0001',
+	sourceSystem: 'external-fee-engine',
+	periodStart: { value: '2031-01-01' },
+	periodEnd: { value: '2031-03-31' },
+	effectiveDate: { value: '2031-03-31' },
+	amount: {
+		currencyCode: { value: 'USD' },
+		amount: { value: '2500.00' },
+	},
+	interestAmounts: [{
+		interestId: '2f1c8a8e-9a4b-4d7e-8f2a-1b3c4d5e6f70',
+		amount: { value: '1250.00' },
+	}, {
+		interestId: '6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d',
+		amount: { value: '1250.00' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The ID of the firm that owns the fund. |
+| `fundId` | `string` | Yes | The ID of the fund to book the fee in. |
+| `externalReferenceId` | `string` | Yes | The caller's unique reference for this fee, used for idempotency. |
+| `sourceSystem` | `string` | Yes | The system that calculated the fee. |
+| `periodStart` | `object` | Yes | The first day of the fee period. |
+| `periodEnd` | `object` | Yes | The last day of the fee period. |
+| `effectiveDate` | `object` | Yes | The accounting date of the fee journal. |
+| `amount` | `object` | Yes | The total fee, in the fund's currency. Must equal exactly the sum of `interestAmounts`. |
+| `interestAmounts` | `object[]` | Yes | The fee charged to each interest. |
+
+<AccordionGroup>
+<Accordion title="periodStart full type">
+
+```text
+{
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="periodEnd full type">
+
+```text
+{
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="effectiveDate full type">
+
+```text
+{
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currencyCode?: {
+    value?: string
+  },
+  amount?: {
+    value?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="interestAmounts full type">
+
+```text
+{
+  interestId?: string,
+  amount?: {
+    value?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  managementFee?: {
+    id?: string | null,
+    externalReferenceId?: string | null,
+    status?: string | null,
+    webUrl?: string | null,
+    createdAt?: string | null,
+    periodStart?: {
+      value?: string | null
+    } | null,
+    periodEnd?: {
+      value?: string | null
+    } | null,
+    effectiveDate?: {
+      value?: string | null
+    } | null
+  } | null,
+  replayed?: boolean | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCapitalCall
+
+`investors.getCapitalCall`
+
+Retrieves a capital call, with its status and how its amount is allocated across the fund's interests. Scope: read_investor_capitalcalls, readwrite_investor_capitalcalls.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.getCapitalCall({ capitalCallId: '5d2f6b1a-3c4e-4f5a-8b6c-7d8e9f0a1b2c', firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41', fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The ID of the firm that owns the fund. |
+| `fundId` | `string` | Yes | The ID of the fund the capital call is in. |
+| `capitalCallId` | `string` | Yes | The ID of the capital call, as returned by Create Capital Call. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  capitalCall?: {
+    id?: string | null,
+    externalReferenceId?: string | null,
+    status?: string | null,
+    dueDate?: {
+      value?: string | null
+    } | null,
+    amount?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    interestAmounts?: {
+      interestId?: string | null,
+      amount?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    webUrl?: string | null,
+    createdAt?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCapitalizationTable
+
+`investors.getCapitalizationTable`
+
+Retrieve a capitalization table for a given firm, fund, and investment. Using the same company ID as the capitalization table ID will return the primary capitalization table.The primary capitalization table is the capitalization table administered by the company. Scope: read_investor_capitalizationtables.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.getCapitalizationTable({
+	capitalizationTableId: '2024-01-31',
+	companyId: '611',
+	firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41',
+	fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The identifier of the firm. |
+| `fundId` | `string` | Yes | The identifier of the fund. |
+| `companyId` | `string` | Yes | The identifier of the investment company. |
+| `capitalizationTableId` | `string` | Yes | The identifier of the capitalization table.<br /><br />For a company's primary capitalization table, this is the same as companyId. |
+| `asOfDate` | `string` | No | Retrieve capitalization table state as of given date. Expected format for this date is ISO 8601 complete calendar date (https://en.wikipedia.org/wiki/ISO_8601#Calendar_dates); i.e., 'YYYY-MM-DD'<br /><br />Retrieve capitalization table state as of given date. Expected format for this date is ISO 8601 complete calendar date (https://en.wikipedia.org/wiki/ISO_8601#Calendar_dates); i.e., 'YYYY-MM-DD' |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  capitalizationTable?: {
+    id?: string | null,
+    firmId?: string | null,
+    fundId?: string | null,
+    companyId?: string | null,
+    asOfDate?: {
+      value?: string | null
+    } | null,
+    summary?: {
+      fullyDilutedShares?: {
+        value?: string | null
+      } | null,
+      outstandingShares?: {
+        value?: string | null
+      } | null,
+      cashRaised?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      companyFullyDilutedShares?: {
+        value?: string | null
+      } | null,
+      companyOutstandingShares?: {
+        value?: string | null
+      } | null
+    } | null,
+    shareClassDetails?: {
+      summary?: {
+        shareClassId?: string | null,
+        optionPoolIds?: string[] | null,
+        fullyDilutedShares?: {
+          value?: string | null
+        } | null,
+        outstandingShares?: {
+          value?: string | null
+        } | null,
+        cashRaised?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null
+      } | null,
+      shareClass?: {
+        id?: string | null,
+        issuerId?: string | null,
+        name?: string | null,
+        prefix?: string | null,
+        type?: string | null,
+        authorizedShareCount?: {
+          value?: string | null
+        } | null,
+        parValue?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        seniority?: number | null,
+        pariPassu?: boolean | null,
+        preferredShareClassDetails?: {
+          rightsAndPreferences?: {
+            originalIssuePrice?: {
+              currencyCode?: {
+                value?: string | null
+              } | null,
+              amount?: {
+                value?: string | null
+              } | null
+            } | null,
+            conversionPrice?: {
+              currencyCode?: {
+                value?: string | null
+              } | null,
+              amount?: {
+                value?: string | null
+              } | null
+            } | null,
+            conversionRatio?: {
+              value?: string | null
+            } | null,
+            multiplier?: {
+              value?: string | null
+            } | null,
+            participating?: boolean | null,
+            participationCap?: {
+              value?: string | null
+            } | null
+          } | null,
+          dividendDetails?: {
+            dividendType?: string | null,
+            dividendDetails?: {
+              dividendYield?: {
+                value?: string | null
+              } | null,
+              dividendAccrualType?: string | null,
+              dividendAccrualPeriod?: string | null,
+              dividendInterestType?: string | null
+            } | null
+          } | null
+        } | null,
+        uuid?: string | null
+      } | null
+    }[] | null,
+    optionPoolSummaries?: {
+      optionPoolId?: string | null,
+      shareClassId?: string | null,
+      fullyDilutedShares?: {
+        value?: string | null
+      } | null,
+      outstandingEquityAwardDerivatives?: {
+        value?: string | null
+      } | null,
+      outstandingCommittedRestrictedStockAwards?: {
+        value?: string | null
+      } | null,
+      name?: string | null,
+      authorizedShares?: {
+        value?: string | null
+      } | null,
+      terminatedDatetime?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    warrantBlockDetails?: {
+      summary?: {
+        warrantBlockId?: string | null,
+        shareClassId?: string | null,
+        fullyDilutedShares?: {
+          value?: string | null
+        } | null,
+        outstandingWarrants?: {
+          value?: string | null
+        } | null,
+        cashRaised?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null
+      } | null
+    }[] | null,
+    noteBlockDetails?: {
+      summary?: {
+        noteBlockId?: string | null,
+        cashRaised?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        principal?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        interest?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null
+      } | null,
+      convertibleTermsGroupings?: {
+        key?: {
+          noteBlockId?: string | null,
+          noteBlockName?: string | null,
+          conversionDiscountPercentage?: {
+            value?: string | null
+          } | null,
+          conversionPriceBases?: string[] | null,
+          valuationCap?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null,
+          valuationCapType?: string | null,
+          liquidityPriority?: string | null
+        } | null,
+        cashRaised?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        principal?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        interest?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        outstandingDebt?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getManagementFee
+
+`investors.getManagementFee`
+
+Retrieves a management fee booked through Create Management Fee, with the current state of its journal. Scope: readwrite_investor_managementfees.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.getManagementFee({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41', fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07', managementFeeId: '8a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The ID of the firm that owns the fund. |
+| `fundId` | `string` | Yes | The ID of the fund the fee was booked in. |
+| `managementFeeId` | `string` | Yes | The ID of the management fee, as returned by Create Management Fee. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  managementFee?: {
+    id?: string | null,
+    externalReferenceId?: string | null,
+    status?: string | null,
+    webUrl?: string | null,
+    createdAt?: string | null,
+    periodStart?: {
+      value?: string | null
+    } | null,
+    periodEnd?: {
+      value?: string | null
+    } | null,
+    effectiveDate?: {
+      value?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStakeholderCapitalizationTable
+
+`investors.getStakeholderCapitalizationTable`
+
+Retrieve an investor's stakeholder capitalization table. Using the same company ID as the capitalization table ID will return the primary capitalization table.The primary capitalization table is the capitalization table administered by the company. Scope: read_investor_stakeholdercapitalizationtable.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.getStakeholderCapitalizationTable({
+	capitalizationTableId: '2024-01-31',
+	companyId: '611',
+	firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41',
+	fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The identifier of the firm. |
+| `fundId` | `string` | Yes | The identifier of the fund. |
+| `companyId` | `string` | Yes | The identifier of the investment company. |
+| `capitalizationTableId` | `string` | Yes | The identifier of the capitalization table.<br /><br />For a company's primary capitalization table, this is the same as companyId. |
+| `asOfDate` | `string` | No | Retrieve stakeholder capitalization table state as of given `as_of_date`. Format:  'YYYY-MM-DD'<br /><br />Retrieve stakeholder capitalization table state as of given `asOfDate`, specified as an ISO-8601 calendar date (https://en.wikipedia.org/wiki/ISO_8601) in the format of 'YYYY-MM-DD'. |
+| `pageToken` | `string` | No | A page token, received from a previous Get Stakeholder Capitalization Table call. Provide this token to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `GetStakeholderCapitalizationTable` must match the call that received the page token. |
+| `pageSize` | `number` | No | The maximum number of StakeholderGroups to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 StakeholderGroups will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stakeholderCapitalizationTable?: {
+    id?: string | null,
+    companyId?: string | null,
+    asOfDate?: {
+      value?: string | null
+    } | null,
+    stakeholderGroups?: {
+      stakeholderGroupId?: string | null,
+      stakeholderGroupName?: string | null,
+      stakeholders?: {
+        stakeholderId?: string | null,
+        stakeholderName?: string | null,
+        summary?: {
+          fullyDilutedShares?: {
+            value?: string | null
+          } | null,
+          outstandingShares?: {
+            value?: string | null
+          } | null,
+          cashRaised?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null
+        } | null,
+        shareClassSummaries?: {
+          shareClassId?: string | null,
+          name?: string | null,
+          fullyDilutedShares?: {
+            value?: string | null
+          } | null,
+          outstandingShares?: {
+            value?: string | null
+          } | null,
+          cashRaised?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null
+        }[] | null,
+        optionPoolSummaries?: {
+          optionPoolId?: string | null,
+          name?: string | null,
+          shareClassId?: string | null,
+          outstandingEquityAwardDerivatives?: {
+            value?: string | null
+          } | null,
+          outstandingCommittedRestrictedStockAwards?: {
+            value?: string | null
+          } | null
+        }[] | null,
+        warrantBlockSummaries?: {
+          warrantBlockId?: string | null,
+          name?: string | null,
+          shareClassId?: string | null,
+          fullyDilutedShares?: {
+            value?: string | null
+          } | null,
+          outstandingWarrants?: {
+            value?: string | null
+          } | null,
+          cashRaised?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null
+        }[] | null,
+        noteBlockSummaries?: {
+          noteBlockId?: string | null,
+          cashRaised?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null,
+          principal?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null,
+          interest?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null,
+          outstandingDebt?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      summary?: {
+        fullyDilutedShares?: {
+          value?: string | null
+        } | null,
+        outstandingShares?: {
+          value?: string | null
+        } | null,
+        cashRaised?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null
+      } | null,
+      shareClassSummaries?: {
+        shareClassId?: string | null,
+        name?: string | null,
+        fullyDilutedShares?: {
+          value?: string | null
+        } | null,
+        outstandingShares?: {
+          value?: string | null
+        } | null,
+        cashRaised?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null
+      }[] | null,
+      optionPoolSummaries?: {
+        optionPoolId?: string | null,
+        name?: string | null,
+        shareClassId?: string | null,
+        outstandingEquityAwardDerivatives?: {
+          value?: string | null
+        } | null,
+        outstandingCommittedRestrictedStockAwards?: {
+          value?: string | null
+        } | null
+      }[] | null,
+      warrantBlockSummaries?: {
+        warrantBlockId?: string | null,
+        name?: string | null,
+        shareClassId?: string | null,
+        fullyDilutedShares?: {
+          value?: string | null
+        } | null,
+        outstandingWarrants?: {
+          value?: string | null
+        } | null,
+        cashRaised?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null
+      }[] | null,
+      noteBlockSummaries?: {
+        noteBlockId?: string | null,
+        cashRaised?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        principal?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        interest?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        outstandingDebt?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getWaterfallResult
+
+`investors.getWaterfallResult`
+
+Beta: this endpoint's request and response may change before general availability. Contact your Carta representative to request access. Retrieves one saved waterfall result. A result that is not the firm's, or none of whose funds you have access to, is refused with 404. Scope: read_investor_waterfalls.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.getWaterfallResult({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41', waterfallResultId: '31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The ID of the firm, as List Firms returns it. |
+| `waterfallResultId` | `string` | Yes | The ID of the saved waterfall result. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  waterfallResult?: {
+    id?: string | null,
+    firmId?: string | null,
+    target?: {
+      id?: string | null,
+      type?: string | null,
+      name?: string | null,
+      companyId?: string | null,
+      externalIds?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    name?: string | null,
+    waterfallDate?: {
+      value?: string | null
+    } | null,
+    equityValue?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    totalHoldingsValue?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    savedAt?: string | null,
+    webUrl?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCashBalances
+
+`investors.listCashBalances`
+
+Retrieve a list of cash balances for a given firm and fund. This endpoint also supports returning cash balances across all funds of a firm if the caller submits a `-` (dash) character for the fund identifier. Scope: read_investor_cashbalances.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listCashBalances({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41', fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The firm ID for which to retrieve cash balances. |
+| `fundId` | `string` | Yes | The fund ID for which to retrieve cash balances. Use a `-` (dash) to retrieve metrics for all funds. |
+| `asOfDateTime` | `string` | No | The date and time as of which the data should be retrieved. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. If unspecified, defaults to the current date and time. |
+| `pageSize` | `number` | No | The maximum number of results to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 items will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cashBalances?: {
+    firmId?: string | null,
+    fundId?: string | null,
+    fundName?: string | null,
+    accountId?: string | null,
+    institutionName?: string | null,
+    accountType?: string | null,
+    accountNumber?: string | null,
+    settledBalance?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    pendingBalance?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    outstandingLineOfCreditBalance?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCertificates
+
+`investors.listCertificates`
+
+Retrieve certificates issued by an investment company to a fund within a firm. This endpoint also supports returning certificates across all funds of a firm if the caller submits a `-` (dash) character for the fund ID. Scope: read_investor_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listCertificates({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41', fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07', investmentId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The identifier of the firm. |
+| `fundId` | `string` | Yes | The identifier of the fund or `-` to list certificates across all funds under the firm specified by `firmId`. |
+| `investmentId` | `string` | Yes | The identifier of the investment or `-` to list certificates across all company investments under the fund specified by `firmId` and `fundId`. |
+| `asOfDate` | `string` | No | *Deprecated*<br /><br />Return certificates with issue dates on or after this date, specified as an ISO 8601 extended format calendar date (https://en.wikipedia.org/wiki/ISO_8601#Calendar_dates), i.e. 'YYYY-MM-DD'. |
+| `pageSize` | `number` | No | The maximum number of certificates to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 certificates will be returned.<br /><br />The maximum value is 100; values above 100 will be coerced to 100. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous `ListCertificates` response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `ListCertificates` must match the call that provided the page token. |
+| `lastModifiedDatetimeAfter` | `string` | No | Return certificates that were last modified on or after this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+| `lastModifiedDatetimeBefore` | `string` | No | Return certificates that were last modified on or before this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  certificates?: {
+    firmId?: string | null,
+    firmName?: string | null,
+    fundId?: string | null,
+    fundName?: string | null,
+    companyId?: string | null,
+    companyName?: string | null,
+    currentStakeholderId?: string | null,
+    id?: string | null,
+    securityLabel?: string | null,
+    shareClassId?: string | null,
+    shareClassName?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    pricePerShare?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    terminationDate?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConvertibleNotes
+
+`investors.listConvertibleNotes`
+
+Retrieve convertible notes and SAFEs issued by an investment company to a fund within a firm. This endpoint also supports returning convertible notes and SAFEs across all funds of a firm if the caller submits a `-` (dash) character for the fund ID. Scope: read_investor_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listConvertibleNotes({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41', fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07', investmentId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The identifier of the firm. |
+| `fundId` | `string` | Yes | The identifier of the fund or `-` to list convertible notes across all funds under the firm specified by `firm_id`. |
+| `investmentId` | `string` | Yes | The identifier of the investment or `-` to list convertible notes across all company investments under the fund specified by `firmId` and `fundId`. |
+| `asOfDate` | `string` | No | *Deprecated*<br /><br />Return convertible notes with issue dates on or after this date, specified as an ISO 8601 extended format calendar date (https://en.wikipedia.org/wiki/ISO_8601#Calendar_dates), i.e. 'YYYY-MM-DD'. |
+| `pageSize` | `number` | No | The maximum number of convertible notes to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 convertible notes will be returned.<br /><br />The maximum value is 100; values above 100 will be coerced to 100. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous `ListConvertibleNotes` response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `ListConvertibleNotes` must match the call that provided the page token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  convertibleNotes?: {
+    firmId?: string | null,
+    firmName?: string | null,
+    fundId?: string | null,
+    fundName?: string | null,
+    companyId?: string | null,
+    companyName?: string | null,
+    currentStakeholderId?: string | null,
+    id?: string | null,
+    securityLabel?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    conversionDate?: {
+      value?: string | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    cashPaid?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    maturityDate?: {
+      value?: string | null
+    } | null,
+    interest?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    noteBlock?: {
+      id?: string | null,
+      name?: string | null,
+      prefix?: string | null,
+      noteType?: string | null,
+      status?: string | null
+    } | null,
+    interestAccrualPeriod?: string | null,
+    interestRate?: {
+      value?: string | null
+    } | null,
+    interestCompoundingPeriod?: string | null,
+    dayCountBasis?: string | null,
+    priceCap?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    discountPercentage?: {
+      value?: string | null
+    } | null,
+    changeInControlPercent?: {
+      value?: string | null
+    } | null,
+    conversionTrigger?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFirmPerformanceMetrics
+
+`investors.listFirmPerformanceMetrics`
+
+Retrieve aggregated fund performance metrics for a given firm. Scope: read_investor_fundperformance.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listFirmPerformanceMetrics({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The firm ID for which to retrieve the aggregated fund performance metrics. |
+| `fundIds` | `string` | No | A comma-separated list of fund IDs for which to retrieve aggregated metrics. If unspecified, will aggregate all funds. |
+| `asOfDateTime` | `string` | No | The date and time as of which the data should be retrieved. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. If unspecified, defaults to the current date and time. |
+| `pageSize` | `number` | No | The maximum number of results to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 items will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+| `groupBy` | `AGGREGATION_TYPE_BY_PARTNER_TYPE \| AGGREGATION_TYPE_BY_PARTNER_GROUP` | No | Specifies how the fund metrics should be aggregated. If not set, or set to `AGGREGATION_TYPE_UNSPECIFIED`, will aggregate all metrics into a single result.<br /><br /> - AGGREGATION_TYPE_BY_PARTNER_TYPE: Display metrics by groupings of partner types (GP, LP, etc.). See `partnerMetrics.partnerType` for more details<br /> - AGGREGATION_TYPE_BY_PARTNER_GROUP: Display metrics for partners by their groups (same investor across different funds of the firm). See `partnerMetrics.partnerType` and `partnerMetrics.partnerDetails` for more details |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  firmId?: string | null,
+  selectedFunds?: {
+    fundId?: string | null,
+    fundName?: string | null,
+    fundEntityType?: string | null
+  }[] | null,
+  firmPerformanceMetrics?: {
+    commitment?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    contributedCapitalItd?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    cumulativeDistributionsItd?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    nav?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    netTotalValue?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    irr?: {
+      value?: string | null
+    } | null,
+    dpi?: {
+      value?: string | null
+    } | null,
+    rvpi?: {
+      value?: string | null
+    } | null,
+    tvpi?: {
+      value?: string | null
+    } | null,
+    previousQuarterEndIrr?: {
+      value?: string | null
+    } | null,
+    partnerType?: string | null,
+    partnerMetrics?: {
+      ownershipPercentage?: {
+        value?: string | null
+      } | null,
+      navCapitalInterest?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      navCarriedInterest?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      partnerType?: string | null,
+      partnerDetails?: {
+        partnerName?: string | null,
+        partnerId?: string | null,
+        groupName?: string | null,
+        groupId?: string | null,
+        externalId?: string | null
+      } | null
+    } | null
+  }[] | null,
+  nextPageToken?: string | null,
+  groupedBy?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFirms
+
+`investors.listFirms`
+
+Retrieves investment firms. Scope: read_investor_firms.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listFirms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of firms to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 firms will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | The page token received in a previous List Firms response. Submit this token to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `ListFirms` must match the call that received the page token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  firms?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFundInterests
+
+`investors.listFundInterests`
+
+Retrieves the partner interests of a fund. The interest `id` is what Create Management Fee and Create Carried Interest Allocation take as `interestId`; it differs from the partner `id` returned by List Partners, which is returned here as `partnerId`. Scope: read_investor_partners.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listFundInterests({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41', fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The ID of the firm that owns the fund. |
+| `fundId` | `string` | Yes | The ID of the fund. |
+| `pageSize` | `number` | No | The maximum number of interests to return. The service may return fewer than this value.<br /><br />If unspecified, at most 50 interests will be returned.<br /><br />The maximum value is 100; values above 100 will be coerced to 100. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  interests?: {
+    id?: string | null,
+    name?: string | null,
+    partnerId?: string | null,
+    isActive?: boolean | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFundPerformanceMetrics
+
+`investors.listFundPerformanceMetrics`
+
+Retrieve a list of fund performance metrics for a given firm and fund. This endpoint also supports returning performance metrics across all funds of a firm if the caller submits a `-` (dash) character for the fund identifier. Scope: read_investor_fundperformance.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listFundPerformanceMetrics({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41', fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The firm ID for which to retrieve fund performance metrics. |
+| `fundId` | `string` | Yes | The fund ID for which to retrieve fund performance metrics. Use a `-` (dash) to retrieve metrics for all funds. |
+| `asOfDateTime` | `string` | No | The date and time as of which the data should be retrieved. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. If unspecified, defaults to the current date and time. |
+| `reportType` | `BY_FUND \| BY_PARTNER_TYPE \| BY_PARTNER` | No | The type of fund performance metrics to retrieve. If left blank or set to `REPORT_TYPE_UNSPECIFIED` defaults to `BY_FUND`.<br /> - Using `BY_PARTNER`, the user will be able to fetch all partners in each entity for which they have the permission “Partners” checked.<br /> - Using `BY_PARTNER_TYPE` or `BY_FUND`, the user will be able to fetch metrics aggregated by partner type and fund information for each entity for which they have **either** the permission “Fund administration” **or** the permission “Fund performance” checked.<br /><br />Learn how to set up those permissions here. (https://support.carta.com/s/article/vc-firm-permissions)<br /><br /> - BY_FUND: Display metrics by fund<br /> - BY_PARTNER_TYPE: Display metrics by groupings of partner types. See `partnerMetrics.partnerType` for more details<br /> - BY_PARTNER: Display metrics by partner. See `partnerMetrics.partnerType` and`partnerMetrics.partnerDetails` for more details |
+| `pageSize` | `number` | No | The maximum number of results to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 items will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fundPerformanceMetrics?: {
+    firmId?: string | null,
+    fundId?: string | null,
+    fundName?: string | null,
+    fundEntityType?: string | null,
+    metricsType?: string | null,
+    commitment?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    contributedCapitalItd?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    cumulativeDistributionsItd?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    nav?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    netTotalValue?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    irr?: {
+      value?: string | null
+    } | null,
+    dpi?: {
+      value?: string | null
+    } | null,
+    rvpi?: {
+      value?: string | null
+    } | null,
+    tvpi?: {
+      value?: string | null
+    } | null,
+    previousQuarterEndIrr?: {
+      value?: string | null
+    } | null,
+    partnerMetrics?: {
+      ownershipPercentage?: {
+        value?: string | null
+      } | null,
+      navCapitalInterest?: {
+        currencyCode?: any | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      navCarriedInterest?: {
+        currencyCode?: any | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      partnerType?: string | null,
+      partnerDetails?: {
+        partnerName?: string | null,
+        partnerId?: string | null,
+        groupName?: string | null,
+        groupId?: string | null,
+        externalId?: string | null
+      } | null
+    } | null,
+    activeCapitalCalls?: {
+      totalAmount?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      receivedAmount?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      pendingAmount?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      date?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    activeDistributions?: {
+      payableAmount?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      distributedAmount?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      date?: {
+        value?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFunds
+
+`investors.listFunds`
+
+Retrieves the investment funds of a given investment firm. Scope: read_investor_funds.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listFunds({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The identifier of the firm holding the funds. |
+| `pageSize` | `number` | No | The maximum number of funds to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 funds will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | The page token received from a previous List Funds call. Provide this token to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `funds` must match the call that received the page token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  funds?: {
+    firmId?: string | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInvestments
+
+`investors.listInvestments`
+
+Retrieve the company investments or portfolio companies of a given fund. _*NOTE:* Only investments with Cap Table data on Carta will be returned in the API responses across all environments._. Scope: read_investor_investments.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listInvestments({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41', fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The identifier of the firm. |
+| `fundId` | `string` | Yes | The identifier of the fund. |
+| `pageSize` | `number` | No | The maximum number of items to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 items will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | The page token received from a previous call to this same endpoint. Provide this token to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided must match those used in the call that received the page token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  investments?: {
+    firmId?: string | null,
+    fundId?: string | null,
+    companyId?: string | null,
+    legalName?: string | null,
+    doingBusinessAsName?: string | null,
+    website?: string | null,
+    country?: string | null,
+    stateOfIncorporation?: {
+      value?: string | null
+    } | null,
+    cartaCompany?: boolean | null,
+    referenceCapTableId?: string | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPartnerContacts
+
+`investors.listPartnerContacts`
+
+Retrieves a list of contacts associated with partners across all funds for a given firm. Optionally filter by fund or partner. Scope: read_investor_partners.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listPartnerContacts({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The firm ID for which to retrieve partner contacts. |
+| `fundIds` | `string` | No | Comma-separated fund IDs to filter contacts by. If unspecified, returns contacts across all funds. |
+| `partnerIds` | `string` | No | Comma-separated partner IDs to filter contacts by. If unspecified, returns contacts for all partners. |
+| `pageSize` | `number` | No | The maximum number of contacts to return. The service may return fewer than this value.<br /><br />If unspecified, at most 50 contacts will be returned.<br /><br />The maximum value is 100; values above 100 will be coerced to 100. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  partnerContacts?: {
+    id?: string | null,
+    partnerId?: string | null,
+    partnerName?: string | null,
+    fundId?: string | null,
+    fundName?: string | null,
+    email?: string | null,
+    name?: string | null,
+    isPrimary?: boolean | null,
+    primaryUserEmail?: string | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPartners
+
+`investors.listPartners`
+
+Retrieves a list of partners (LPs, GPs, etc.) across all funds for a given firm. Optionally filter by fund or partner group. Scope: read_investor_partners.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listPartners({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The firm ID for which to retrieve partners. |
+| `fundIds` | `string` | No | Comma-separated fund IDs to filter partners by. If unspecified, returns partners across all funds. |
+| `groupId` | `string` | No | Partner group ID to filter by. If unspecified, returns partners from all groups. |
+| `pageSize` | `number` | No | The maximum number of partners to return. The service may return fewer than this value.<br /><br />If unspecified, at most 50 partners will be returned.<br /><br />The maximum value is 100; values above 100 will be coerced to 100. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  partners?: {
+    id?: string | null,
+    firmId?: string | null,
+    fundId?: string | null,
+    fundName?: string | null,
+    name?: string | null,
+    primaryEmail?: string | null,
+    commitment?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    groupId?: string | null,
+    groupName?: string | null,
+    partnerType?: string | null,
+    externalId?: string | null,
+    sentDate?: {
+      value?: string | null
+    } | null,
+    acceptedDate?: {
+      value?: string | null
+    } | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWarrants
+
+`investors.listWarrants`
+
+Retrieve investment warrants issued by an investment company to a fund within a firm. This endpoint also supports returning warrants across all funds of a firm if the caller submits a `-` (dash) character for the fund ID. Scope: read_investor_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listWarrants({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41', fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07', investmentId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The identifier of the firm. |
+| `fundId` | `string` | Yes | The identifier of the fund or `-` to list warrants across all funds under the firm specified by `firmId`. |
+| `investmentId` | `string` | Yes | The identifier of the investment or `-` to list warrants across all company investments under the fund specified by `firmId` and `fundId`. |
+| `asOfDate` | `string` | No | *Deprecated*<br /><br />Return warrants with issue dates on or after this date, specified as an ISO 8601 extended format calendar date (https://en.wikipedia.org/wiki/ISO_8601#Calendar_dates), i.e. 'YYYY-MM-DD'. |
+| `pageSize` | `number` | No | The maximum number of warrants to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 warrants will be returned.<br /><br />The maximum value is 100; values above 100 will be coerced to 100. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous `ListWarrants` response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `ListWarrants` must match the call that provided the page token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  warrants?: {
+    firmId?: string | null,
+    firmName?: string | null,
+    fundId?: string | null,
+    fundName?: string | null,
+    companyId?: string | null,
+    companyName?: string | null,
+    currentStakeholderId?: string | null,
+    id?: string | null,
+    securityLabel?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    pricePerShare?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    warrantBlock?: {
+      id?: string | null,
+      name?: string | null,
+      prefix?: string | null,
+      shareClassId?: string | null,
+      shareClassName?: string | null,
+      boardApprovalDate?: {
+        value?: string | null
+      } | null,
+      exercisePrice?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null
+    } | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    exercises?: {
+      id?: string | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      exerciseDate?: {
+        value?: string | null
+      } | null,
+      status?: string | null,
+      type?: string | null
+    }[] | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    expiredQuantity?: {
+      value?: string | null
+    } | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWaterfallHoldings
+
+`investors.listWaterfallHoldings`
+
+Beta: this endpoint's request and response may change before general availability. Contact your Carta representative to request access. Lists one row per feeder fund per saved waterfall result: holdings value, economic and legal ownership, invested capital and MOIC. Use `-` as `fundId` for every fund you have access to. Only feeder funds, the funds at the top of the structure that receive value, are returned. Set `waterfallResultId`, or `targetId` (or `targetExternalId`) together with both `waterfallDateStart` and `waterfallDateEnd`; any other request is refused with 400. To name a fund by your own ID, set `fundId` to `-` and `fundExternalId`. Scope: read_investor_waterfalls.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listWaterfallHoldings({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41', fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The ID of the firm, as List Firms returns it. |
+| `fundId` | `string` | Yes | The ID of the fund, as List Funds returns it, or `-` for every fund you have access to or with `fundExternalId`. |
+| `waterfallResultId` | `string` | No | Only rows of this saved waterfall result. |
+| `targetId` | `string` | No | Only rows of results run on this deal structure or company. Requires `waterfallDateStart` and `waterfallDateEnd`. |
+| `waterfallDateStart` | `string` | No | Only rows of results with a waterfall date on or after this date, as `YYYY-MM-DD`. |
+| `waterfallDateEnd` | `string` | No | Only rows of results with a waterfall date on or before this date, as `YYYY-MM-DD`. |
+| `savedAtStart` | `string` | No | Only rows of results saved at or after this time (UTC). Combine with `waterfallResultId`, or with `targetId` (or `targetExternalId`) and both waterfall dates. |
+| `targetExternalIdType` | `string` | No | The ID type of `targetExternalId`, as your firm named it. A request that sets `targetExternalId` without it is refused with 400. |
+| `targetExternalId` | `string` | No | Only rows of results run on the deal structure or company your firm knows by this ID. Requires `waterfallDateStart` and `waterfallDateEnd`. Use it instead of `targetId`; a request with both is refused with 400. |
+| `fundExternalIdType` | `string` | No | The ID type of `fundExternalId`, as your firm named it. A request that sets `fundExternalId` without it is refused with 400. |
+| `fundExternalId` | `string` | No | Only rows of the fund your firm knows by this ID. Set `fundId` to `-` with it; any other `fundId` is refused with 400. |
+| `pageSize` | `number` | No | The maximum number of results to return. The service may return fewer than this value.<br /><br />If unspecified, at most 10 items will be returned.<br /><br />The maximum value is 10; values above 10 will be coerced to 10. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  waterfallHoldings?: {
+    waterfallResultId?: string | null,
+    firmId?: string | null,
+    fundId?: string | null,
+    fundName?: string | null,
+    target?: {
+      id?: string | null,
+      type?: string | null,
+      name?: string | null,
+      companyId?: string | null,
+      externalIds?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    waterfallDate?: {
+      value?: string | null
+    } | null,
+    holdingsValue?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    economicOwnershipPercentage?: {
+      value?: string | null
+    } | null,
+    legalOwnershipPercentage?: {
+      value?: string | null
+    } | null,
+    investedCapital?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    moic?: {
+      value?: string | null
+    } | null,
+    fundExternalIds?: {
+      type?: string | null,
+      id?: string | null
+    }[] | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWaterfallResults
+
+`investors.listWaterfallResults`
+
+Beta: this endpoint's request and response may change before general availability. Contact your Carta representative to request access. Lists the firm's waterfalls saved in Carta's waterfall modeling tool, newest waterfall date first. Unsaved runs and finalized portfolio valuations are not returned. A result is returned when you have access to at least one of its funds. Scope: read_investor_waterfalls.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listWaterfallResults({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The ID of the firm, as List Firms returns it. |
+| `targetId` | `string` | No | Only results run on this deal structure or company. |
+| `targetType` | `WATERFALL_TARGET_TYPE_DEAL_GROUP \| WATERFALL_TARGET_TYPE_COMPANY` | No | Only results run on this kind of target.<br /><br /> - WATERFALL_TARGET_TYPE_DEAL_GROUP: A deal structure: a portfolio company and the holding entities above it.<br /> - WATERFALL_TARGET_TYPE_COMPANY: A single portfolio company. |
+| `waterfallDateStart` | `string` | No | Only results with a waterfall date on or after this date, as `YYYY-MM-DD`. |
+| `waterfallDateEnd` | `string` | No | Only results with a waterfall date on or before this date, as `YYYY-MM-DD`. |
+| `savedAtStart` | `string` | No | Only results saved at or after this time (UTC). Use the time of your last sync to read only what changed. Saving a run again keeps its `id` and moves its `savedAt`, so you can replace your stored copy. |
+| `targetExternalIdType` | `string` | No | The ID type of `targetExternalId`, as your firm named it. A request that sets `targetExternalId` without it is refused with 400. |
+| `targetExternalId` | `string` | No | Only results run on the deal structure or company your firm knows by this ID. Use it instead of `targetId`; a request with both is refused with 400. |
+| `pageSize` | `number` | No | The maximum number of results to return. The service may return fewer than this value.<br /><br />If unspecified, at most 10 items will be returned.<br /><br />The maximum value is 10; values above 10 will be coerced to 10. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  waterfallResults?: {
+    id?: string | null,
+    firmId?: string | null,
+    target?: {
+      id?: string | null,
+      type?: string | null,
+      name?: string | null,
+      companyId?: string | null,
+      externalIds?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    name?: string | null,
+    waterfallDate?: {
+      value?: string | null
+    } | null,
+    equityValue?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    totalHoldingsValue?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    savedAt?: string | null,
+    webUrl?: string | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWaterfallTargets
+
+`investors.listWaterfallTargets`
+
+Beta: this endpoint's request and response may change before general availability. Contact your Carta representative to request access. Lists the deal structures and companies the firm can run waterfalls on, with the feeder funds in each, including ones with no saved waterfall yet. Use it to keep a mapping between Carta's IDs and your own: each target and feeder fund carries the IDs your firm has set for it in `externalIds`. The IDs never change, but a target's `companyId`, feeder funds and names can, so refresh your mapping from the full list; `createdAfter` returns only targets created since your last sync. Scope: read_investor_waterfalls.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.investors.listWaterfallTargets({ firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firmId` | `string` | Yes | The ID of the firm, as List Firms returns it. |
+| `targetType` | `WATERFALL_TARGET_TYPE_DEAL_GROUP \| WATERFALL_TARGET_TYPE_COMPANY` | No | Only targets of this kind.<br /><br /> - WATERFALL_TARGET_TYPE_DEAL_GROUP: A deal structure: a portfolio company and the holding entities above it.<br /> - WATERFALL_TARGET_TYPE_COMPANY: A single portfolio company. |
+| `createdAfter` | `string` | No | Only targets created at or after this time (UTC), to find new ones since your last sync. A target's `companyId`, feeder funds and names can change after it is created, so re-read the full list without this filter to refresh them. |
+| `pageSize` | `number` | No | The maximum number of results to return. The service may return fewer than this value.<br /><br />If unspecified, at most 10 items will be returned.<br /><br />The maximum value is 10; values above 10 will be coerced to 10. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  waterfallTargets?: {
+    target?: {
+      id?: string | null,
+      type?: string | null,
+      name?: string | null,
+      companyId?: string | null,
+      externalIds?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    companyName?: string | null,
+    createdAt?: string | null,
+    latestWaterfallDate?: {
+      value?: string | null
+    } | null,
+    feederFunds?: {
+      fundId?: string | null,
+      fundName?: string | null,
+      externalIds?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

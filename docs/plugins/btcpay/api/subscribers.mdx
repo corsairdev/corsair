@@ -1,0 +1,852 @@
+---
+title: "BTCPay Server API: Subscribers"
+sidebarTitle: "Subscribers"
+description: "BTCPay Server API reference for Subscribers: 7 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`subscribers.delete`
+
+Deletes a subscriber for a specific offering by customer selector. Permission: btcpay.store.canmanagesubscribers. Removes the subscriber and their plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.subscribers.delete({ customerSelector: 'maya@ridgelinecoffee.com', offeringId: 'offering_7nB3kX2pLq', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerSelector` | `string` | Yes | Flexible identifier for selecting a customer. Supports: customer ID (e.g., `cust_abc123`), an email (e.g., `user@example.com`), or a key/value identity (e.g., `Email:user@example.com`). |
+| `offeringId` | `string` | Yes | Offering's ID |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`subscribers.get`
+
+Retrieves a subscriber for a specific offering by customer selector. Permission: btcpay.store.canviewofferings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.subscribers.get({ customerSelector: 'maya@ridgelinecoffee.com', offeringId: 'offering_7nB3kX2pLq', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerSelector` | `string` | Yes | Flexible identifier for selecting a customer. Supports: customer ID (e.g., `cust_abc123`), an email (e.g., `user@example.com`), or a key/value identity (e.g., `Email:user@example.com`). |
+| `offeringId` | `string` | Yes | Offering's ID |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Timestamp when the subscription was created. |
+| `customer` | `object \| null` | No | Represents a customer associated with a store. |
+| `offering` | `object \| null` | No | — |
+| `plan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `periodEnd` | `number \| null \| null` | No | End of the current billing period. |
+| `trialEnd` | `number \| null \| null` | No | End of the subscriber's trial period. |
+| `gracePeriodEnd` | `number \| null \| null` | No | End of the grace period. |
+| `isActive` | `boolean \| null` | No | Indicates if the subscription is active. (Phase is not `Expired`, and not suspended) |
+| `isSuspended` | `boolean \| null` | No | Indicates if the subscription is suspended. |
+| `suspensionReason` | `string \| null \| null` | No | Reason for suspension, if applicable. |
+| `autoRenew` | `boolean \| null` | No | Indicates if the subscription renews automatically. |
+| `metadata` | `object \| null` | No | Custom metadata for the subscription. |
+| `processingInvoiceId` | `string \| null \| null` | No | ID of the invoice being processed. |
+| `nextPlan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `scheduledPlan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `scheduledPlanActivatesAt` | `number \| null \| null` | No | Timestamp when the scheduled plan change will activate. |
+| `phase` | `string \| null` | No | Lifecycle phase of the subscription. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  storeId?: string | null,
+  id?: string | null,
+  externalId?: string | null,
+  identities?: {
+  } | null,
+  metadata?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offering full type">
+
+```text
+{
+  appName?: string | null | null,
+  successRedirectUrl?: string | null | null,
+  metadata?: {
+  } | null | null,
+  features?: {
+    id?: string | null,
+    description?: string | null
+  }[] | null | null,
+  id?: string | null,
+  storeId?: string | null,
+  appId?: string | null,
+  plans?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="nextPlan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="scheduledPlan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCredit
+
+`subscribers.getCredit`
+
+Retrieves the credit balance for a subscriber in the specified currency. Permission: btcpay.store.canmanagesubscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.subscribers.getCredit({
+	customerSelector: 'maya@ridgelinecoffee.com',
+	offeringId: 'offering_7nB3kX2pLq',
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	currency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerSelector` | `string` | Yes | Flexible identifier for selecting a customer. Supports: customer ID (e.g., `cust_abc123`), an email (e.g., `user@example.com`), or a key/value identity (e.g., `Email:user@example.com`). |
+| `offeringId` | `string` | Yes | Offering's ID |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `currency` | `string` | Yes | Currency code for the credit balance. Use `current` to retrieve the current balance in the currency of the current plan. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | Currency code of the credit balance. |
+| `value` | `string \| null` | No | Current credit value as a numeric string. |
+
+
+
+---
+
+## suspend
+
+`subscribers.suspend`
+
+Suspends a subscriber for the specified offering. Body: reason. Permission: btcpay.store.canmanagesubscribers. The subscriber loses the plan's access until unsuspended.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.subscribers.suspend({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	offeringId: 'offering_7nB3kX2pLq',
+	customerSelector: 'maya@ridgelinecoffee.com',
+	reason: 'Card payment disputed',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerSelector` | `string` | Yes | Flexible identifier for selecting a customer. Supports: customer ID (e.g., `cust_abc123`), an email (e.g., `user@example.com`), or a key/value identity (e.g., `Email:user@example.com`). |
+| `offeringId` | `string` | Yes | Offering's ID |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `reason` | `string` | No | Reason for the suspension. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Timestamp when the subscription was created. |
+| `customer` | `object \| null` | No | Represents a customer associated with a store. |
+| `offering` | `object \| null` | No | — |
+| `plan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `periodEnd` | `number \| null \| null` | No | End of the current billing period. |
+| `trialEnd` | `number \| null \| null` | No | End of the subscriber's trial period. |
+| `gracePeriodEnd` | `number \| null \| null` | No | End of the grace period. |
+| `isActive` | `boolean \| null` | No | Indicates if the subscription is active. (Phase is not `Expired`, and not suspended) |
+| `isSuspended` | `boolean \| null` | No | Indicates if the subscription is suspended. |
+| `suspensionReason` | `string \| null \| null` | No | Reason for suspension, if applicable. |
+| `autoRenew` | `boolean \| null` | No | Indicates if the subscription renews automatically. |
+| `metadata` | `object \| null` | No | Custom metadata for the subscription. |
+| `processingInvoiceId` | `string \| null \| null` | No | ID of the invoice being processed. |
+| `nextPlan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `scheduledPlan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `scheduledPlanActivatesAt` | `number \| null \| null` | No | Timestamp when the scheduled plan change will activate. |
+| `phase` | `string \| null` | No | Lifecycle phase of the subscription. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  storeId?: string | null,
+  id?: string | null,
+  externalId?: string | null,
+  identities?: {
+  } | null,
+  metadata?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offering full type">
+
+```text
+{
+  appName?: string | null | null,
+  successRedirectUrl?: string | null | null,
+  metadata?: {
+  } | null | null,
+  features?: {
+    id?: string | null,
+    description?: string | null
+  }[] | null | null,
+  id?: string | null,
+  storeId?: string | null,
+  appId?: string | null,
+  plans?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="nextPlan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="scheduledPlan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsuspend
+
+`subscribers.unsuspend`
+
+Removes suspension from a subscriber for the specified offering. Permission: btcpay.store.canmanagesubscribers. Gives the subscriber the plan's access again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.subscribers.unsuspend({ customerSelector: 'maya@ridgelinecoffee.com', offeringId: 'offering_7nB3kX2pLq', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerSelector` | `string` | Yes | Flexible identifier for selecting a customer. Supports: customer ID (e.g., `cust_abc123`), an email (e.g., `user@example.com`), or a key/value identity (e.g., `Email:user@example.com`). |
+| `offeringId` | `string` | Yes | Offering's ID |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Timestamp when the subscription was created. |
+| `customer` | `object \| null` | No | Represents a customer associated with a store. |
+| `offering` | `object \| null` | No | — |
+| `plan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `periodEnd` | `number \| null \| null` | No | End of the current billing period. |
+| `trialEnd` | `number \| null \| null` | No | End of the subscriber's trial period. |
+| `gracePeriodEnd` | `number \| null \| null` | No | End of the grace period. |
+| `isActive` | `boolean \| null` | No | Indicates if the subscription is active. (Phase is not `Expired`, and not suspended) |
+| `isSuspended` | `boolean \| null` | No | Indicates if the subscription is suspended. |
+| `suspensionReason` | `string \| null \| null` | No | Reason for suspension, if applicable. |
+| `autoRenew` | `boolean \| null` | No | Indicates if the subscription renews automatically. |
+| `metadata` | `object \| null` | No | Custom metadata for the subscription. |
+| `processingInvoiceId` | `string \| null \| null` | No | ID of the invoice being processed. |
+| `nextPlan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `scheduledPlan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `scheduledPlanActivatesAt` | `number \| null \| null` | No | Timestamp when the scheduled plan change will activate. |
+| `phase` | `string \| null` | No | Lifecycle phase of the subscription. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  storeId?: string | null,
+  id?: string | null,
+  externalId?: string | null,
+  identities?: {
+  } | null,
+  metadata?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offering full type">
+
+```text
+{
+  appName?: string | null | null,
+  successRedirectUrl?: string | null | null,
+  metadata?: {
+  } | null | null,
+  features?: {
+    id?: string | null,
+    description?: string | null
+  }[] | null | null,
+  id?: string | null,
+  storeId?: string | null,
+  appId?: string | null,
+  plans?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="nextPlan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="scheduledPlan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCredit
+
+`subscribers.updateCredit`
+
+Adds credit or charges credit for a subscriber in a given currency. Body: credit, charge, description, allowOverdraft. Permission: btcpay.store.cancreditsubscribers. Adds to or charges the subscriber's credit balance, which pays their plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.subscribers.updateCredit({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	offeringId: 'offering_7nB3kX2pLq',
+	customerSelector: 'maya@ridgelinecoffee.com',
+	currency: 'USD',
+	credit: '5.00',
+	description: 'Late delivery credit',
+	allowOverdraft: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerSelector` | `string` | Yes | Flexible identifier for selecting a customer. Supports: customer ID (e.g., `cust_abc123`), an email (e.g., `user@example.com`), or a key/value identity (e.g., `Email:user@example.com`). |
+| `offeringId` | `string` | Yes | Offering's ID |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `currency` | `string` | Yes | Currency code for the credit balance. Use `current` to retrieve the current balance in the currency of the current plan. |
+| `credit` | `string` | No | Amount of credit to add as a numeric string. |
+| `charge` | `string` | No | Amount to deduct as a numeric string. |
+| `description` | `string` | No | Short description explaining the credit change. |
+| `allowOverdraft` | `boolean` | No | Indicates if the credit balance is allowed to go negative. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | Currency code of the credit balance. |
+| `value` | `string \| null` | No | Current credit value as a numeric string. |
+
+
+
+---
+
+## updateDates
+
+`subscribers.updateDates`
+
+Manually overrides the subscription start date and/or expiration date for a subscriber. Omitting a field leaves the corresponding date unchanged. An empty body &#123;&#125; is a no-op and returns the subscriber unchanged. When expirationDate is provided, the grace period end and reminder date are recalculated automatically from the plan settings. Body: startDate, expirationDate. Permission: btcpay.store.canmanagesubscribers. Changes when the subscriber's plan renews or ends, and so when they are charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.subscribers.updateDates({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	offeringId: 'offering_7nB3kX2pLq',
+	customerSelector: 'maya@ridgelinecoffee.com',
+	expirationDate: 1767225600,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerSelector` | `string` | Yes | Flexible identifier for selecting a customer. Supports: customer ID (e.g., `cust_abc123`), an email (e.g., `user@example.com`), or a key/value identity (e.g., `Email:user@example.com`). |
+| `offeringId` | `string` | Yes | Offering's ID |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `startDate` | `number \| null` | No | New subscription start date as a Unix timestamp. Omit to leave the current start date unchanged. |
+| `expirationDate` | `number \| null` | No | New expiration date as a Unix timestamp. Updates `trialEnd` if the subscriber is in a trial, otherwise updates `periodEnd`. Grace period end and reminder date are recalculated automatically. Omit to leave the current expiration date unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Timestamp when the subscription was created. |
+| `customer` | `object \| null` | No | Represents a customer associated with a store. |
+| `offering` | `object \| null` | No | — |
+| `plan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `periodEnd` | `number \| null \| null` | No | End of the current billing period. |
+| `trialEnd` | `number \| null \| null` | No | End of the subscriber's trial period. |
+| `gracePeriodEnd` | `number \| null \| null` | No | End of the grace period. |
+| `isActive` | `boolean \| null` | No | Indicates if the subscription is active. (Phase is not `Expired`, and not suspended) |
+| `isSuspended` | `boolean \| null` | No | Indicates if the subscription is suspended. |
+| `suspensionReason` | `string \| null \| null` | No | Reason for suspension, if applicable. |
+| `autoRenew` | `boolean \| null` | No | Indicates if the subscription renews automatically. |
+| `metadata` | `object \| null` | No | Custom metadata for the subscription. |
+| `processingInvoiceId` | `string \| null \| null` | No | ID of the invoice being processed. |
+| `nextPlan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `scheduledPlan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `scheduledPlanActivatesAt` | `number \| null \| null` | No | Timestamp when the scheduled plan change will activate. |
+| `phase` | `string \| null` | No | Lifecycle phase of the subscription. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  storeId?: string | null,
+  id?: string | null,
+  externalId?: string | null,
+  identities?: {
+  } | null,
+  metadata?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offering full type">
+
+```text
+{
+  appName?: string | null | null,
+  successRedirectUrl?: string | null | null,
+  metadata?: {
+  } | null | null,
+  features?: {
+    id?: string | null,
+    description?: string | null
+  }[] | null | null,
+  id?: string | null,
+  storeId?: string | null,
+  appId?: string | null,
+  plans?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="nextPlan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="scheduledPlan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

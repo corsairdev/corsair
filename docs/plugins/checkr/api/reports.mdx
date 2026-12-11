@@ -1,0 +1,1228 @@
+---
+title: "Checkr API: Reports"
+sidebarTitle: "Reports"
+description: "Checkr API reference for Reports: 15 `checkr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkr API reference](/plugins/checkr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTag
+
+`reports.addTag`
+
+This request is used to add a tag to a Report. Note: The tag value passed to POST /v1/reports/&#123;id&#125;/tags will match the name field in the response.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkr.api.reports.addTag({ id: '770975', tag: 'To Review' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Report's ID. |
+| `page` | `number \| null` | No | Specifies the page number to retrieve. |
+| `per_page` | `number \| null` | No | Indicates how many records each page should contain. The default value is 25 records. |
+| `tag` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applyReviewAction
+
+`reports.applyReviewAction`
+
+Apply a review action to a Report. Applies a review action decision to a paused Report. When a Report is paused awaiting a Review Action, use this endpoint to continue or skip remaining screenings. `continue` also runs screenings that were skipped on a finished Report, when that Report can still be continued. To inspect which checkpoint is waiting, use Retrieve progressive checkpoint status. `code` and `details` are stable. The wording of `error` can change. When `continue` is sent for a finished Report, more than one of `continuation_not_supported`, `report_disputed`, `adverse_action_in_progress`, `continuation_window_expired`, and `report_completed` can apply. `code` is the first that applies, in that order. `details` matches that code, so `expired_at` is included when the code is `continuation_window_expired`. The `error` message names every reason that applies, in the same order. Needs approval: it records an adjudication decision on the report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.reports.applyReviewAction({ id: '770975', decision: 'continue' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Report's ID. |
+| `decision` | `string` | Yes | The review action decision to apply. Use `continue` to proceed with the remaining screenings, or `skip_remaining` to skip them and complete the report. On a finished Report, `continue` runs screenings that were skipped, when continuation is still allowed. A review can also accept other values. When a decision is rejected with `invalid_decision`, `details.allowed_decisions` lists every value that review accepts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## complete
+
+`reports.complete`
+
+Complete an existing Report. Cancels all pending or suspended screenings and completes the report. Use this endpoint to complete reports which include pending or suspended screenings. If a report is completed with pending or suspended screenings, the following events will be triggered: - The `status` for all in-progress screenings within the report will be updated to `canceled`. - A cancellation reason and the reason’s description will be added to each canceled screening. - Checkr will issue webhooks upon report completion. - If all screenings are canceled, a `report.canceled` webhook will be issued. - If at least one screening has a result before the report is completed, Checkr will issue two webhooks: first, `report.updated`, followed by `report.complete`. Needs approval: it completes the report, ending further screening.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.reports.complete({ id: '770975' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Report's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | Defines the object type: `report`. |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string \| null` | No | Status of the report. `canceled` if and only if all screenings, including SSN Trace, within the report were canceled. `complete` if at least one screening was completed. `paused` if the report is awaiting a Review Action decision to continue or skip. Depending on the account's settings, a complete Report can show its result, `clear` or `consider`, instead of `complete`, and a paused or canceled Report can show as `suspended`. |
+| `result` | `string \| null \| null` | No | Outcome of the report. |
+| `includes_canceled` | `boolean \| null` | No | Returns `true` if the report includes a canceled screening. |
+| `created_at` | `string \| number \| null` | No | Time at which the report was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the report was completed. |
+| `revised_at` | `string \| number \| null \| null` | No | Time at which the report was revised. |
+| `upgraded_at` | `string \| number \| null \| null` | No | Time at which the report was upgraded. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the report took to complete, calculated from `created_at` to `completed_at`. |
+| `package` | `string \| number \| null` | No | Human-readable name of the Package. |
+| `adjudication` | `string \| null \| null` | No | The adjudication for the candidate. `Null` if no adjudication has been made. |
+| `assessment` | `string \| null \| null` | No | The assessment for the report. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `source` | `string \| null` | No | The method used to create the report. &lt;br&gt;`api` created from the Checkr API. &lt;br&gt;`continuous_check` created automatically from a Continuous Check return. &lt;br&gt;`form` created from the Checkr Hosted Invite/Apply flow. &lt;br&gt;`manual_order` created from a manual order (customer enters candidate's PII) originating in the Checkr Dashboard. &lt;br&gt;`recurrence` created from a Subscription. &lt;br&gt;`web` created from &lt;b&gt;Candidates &gt; Order new Report &lt;/b&gt; in the Checkr Dashboard. |
+| `segment_stamps` | `(string \| number)[] \| null` | No | Tier and name of the node the report was ordered with and tier\|name information for all its parent nodes. |
+| `work_locations` | `object[] \| null` | No | Array of work locations set while ordering this report. |
+| `estimated_completion_time` | `string \| number \| null` | No | Date at which the report is predicted to be finished. Despite the date-time format, we only estimate to the date. The time is not relevant. |
+| `candidate_story_ids` | `(string \| number)[] \| null` | No | Array of Candidate Story IDs linked to the Report. |
+| `candidate_id` | `string \| number \| null` | No | ID of the candidate being screened. |
+| `drug_screening` | `object \| null` | No | Embedded Drug Screening object |
+| `ssn_trace_id` | `string \| number \| null` | No | ID of the SSN Trace linked to the Report. |
+| `arrest_search_id` | `string \| number \| null` | No | ID of the Arrest Search linked to the report. |
+| `drug_alcohol_clearinghouse_id` | `string \| number \| null` | No | ID of the Drug & Alcohol Clearinghouse Search linked to the Report. |
+| `drug_screening_id` | `string \| number \| null` | No | ID of the Drug Screening linked to the report. |
+| `facis_search_id` | `string \| number \| null` | No | ID of the FACIS Search linked to the Report. |
+| `federal_criminal_search_id` | `string \| number \| null` | No | ID of the Federal Criminal Search linked to the Report. |
+| `federal_district_criminal_search_id` | `string \| number \| null` | No | ID of the Federal District Criminal Search linked to the Report. |
+| `federal_civil_search_id` | `string \| number \| null` | No | ID of the Federal Civil Search linked to the Report. |
+| `federal_district_civil_search_id` | `string \| number \| null` | No | ID of the Federal District Civil Search linked to the Report. |
+| `global_watchlist_search_id` | `string \| number \| null` | No | ID of the Global Watchlist Search linked to the Report. |
+| `social_media_screenings_id` | `string \| number \| null` | No | ID of the Social Media Screening linked to the Report. |
+| `sex_offender_search_id` | `string \| number \| null` | No | ID of the Sex Offender Registry Search linked to the Report. |
+| `national_criminal_search_id` | `string \| number \| null` | No | ID of the National Criminal Search linked to the Report. |
+| `county_criminal_search_ids` | `(string \| number)[] \| null` | No | Array of County Criminal Search IDs linked to the Report. |
+| `occupational_health_screening_id` | `string \| number \| null` | No | ID of the Health Screening linked to the report. |
+| `personal_reference_verification_ids` | `(string \| number)[] \| null` | No | Array of Personal Reference Verification IDs linked to the Report. |
+| `professional_reference_verification_ids` | `(string \| number)[] \| null` | No | Array of Professional Reference Verification IDs linked to the Report. |
+| `motor_vehicle_report_id` | `string \| number \| null` | No | ID of the Motor Vehicle Record Search linked to the Report. |
+| `professional_license_verification_ids` | `(string \| number)[] \| null` | No | Array of Professional License Verification IDs linked to the Report. |
+| `state_criminal_searches` | `(string \| number)[] \| null` | No | Array of State Criminal Search IDs linked to the Report. |
+| `international_criminal_searches_v2_ids` | `(string \| number)[] \| null` | No | Array of International Criminal Search IDs linked to the Report. If no searches exist, this field is omitted. |
+| `international_adverse_media_search_ids` | `(string \| number)[] \| null` | No | Array of International Adverse Media Search IDs linked to the Report. If no searches exists, this field is omitted. |
+| `international_global_watchlist_search_id` | `string \| number \| null` | No | ID of an International Global Watchlist Search linked to the Report. If no search exists, this field is omitted. |
+| `international_education_verification_id` | `string \| number \| null` | No | ID of an International Education Verification linked to the Report. If no verification exists, this field is omitted. |
+| `international_employment_verification_id` | `string \| number \| null` | No | ID of an International Employment Verification linked to the Report. If no verification exists, this field is omitted. |
+| `international_identity_document_validation_id` | `string \| number \| null` | No | ID of an International Identity Document Validation linked to the Report. If no validation exists, this field is omitted. |
+| `identity_data_evaluation_id` | `string \| number \| null` | No | ID of the identity data evaluation linked to the report. If no evaluation exists, this field is omitted. |
+| `identity_verification_id` | `string \| number \| null` | No | ID of the Identity Verification linked to the Report. If no Identity Verification exists, this field is omitted. Returned by default; use `?include=identity_verification` to embed the full Identity Verification object instead. |
+| `identity_verification` | `object \| null` | No | Embedded Identity Verification object. Only returned when `?include=identity_verification` is passed; otherwise the Report returns `identity_verification_id`. |
+| `document_ids` | `(string \| number)[] \| null` | No | Array of Document IDs. |
+| `geo_ids` | `(string \| number)[] \| null` | No | Array of Geo IDs. |
+| `program_id` | `string \| number \| null` | No | ID of the Program linked to the Report. |
+| `archived` | `boolean \| null` | No | Returns `true` if the invitation is archived. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="drug_screening full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null,
+  result?: string | null,
+  disposition?: string | null,
+  mro_notes?: string | number | null,
+  analytes?: {
+    name?: string | number | null,
+    disposition?: string | null,
+    specimen_type?: string | null
+  }[] | null,
+  events?: {
+    type?: string | null,
+    text?: string | number | null,
+    created_at?: string | number | null
+  }[] | null,
+  screening_pass_expires_at?: string | number | null,
+  appointment_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identity_verification full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: (string | number)& string | null,
+  uri?: (string | number)& (string | number) | null,
+  status?: string | null,
+  result?: string | null | null,
+  assessment?: string | null | null,
+  created_at?: string | number | null,
+  completed_at?: string | number | null,
+  turnaround_time?: number | string | null,
+  cancellation_reason?: string | number | null | null,
+  cancellation_reason_description?: string | number | null | null,
+  evaluations?: {
+    id?: string | number | null,
+    type?: string | null,
+    variant?: string | number | null,
+    outcome?: string | null,
+    risk_signals?: {
+      description?: string | number | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null,
+      object?: string | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      download_uri?: string | number | null,
+      filesize?: number | string | null,
+      filename?: string | number | null,
+      content_type?: string | number | null,
+      locale?: string | number | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`reports.create`
+
+Create a new Report. Creates a new Report resource. Notes: - This resource does not support the creation of reports for packages with international screenings; use the `/invitations` API (docs.checkr.com/apis/openapi/invitations) for these orders. However, International MVR-only packages are supported via the `/reports` API. If required documentation is missing for the International MVR, Checkr will raise an exception to the candidate to provide it. - Employment Verifications, Education Verifications, and Credit Checks may not be initiated using the `/reports` API. Please use the `/invitations` API (docs.checkr.com/apis/openapi/invitations) to initiate the Checkr-Hosted Apply Flow (docs.checkr.com/#section/Getting-Started/Create-an-Invitation) when ordering background checks that include any of these screening types. Needs approval: it orders a background check, which Checkr bills and runs on the candidate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.reports.create({
+	package: 'driver_pro',
+	candidate_id: 'e44aa283528e6fde7d542194',
+	consent_document_ids: ['b73f89e14b393979857806f9'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | ID of the Candidate screened. |
+| `package` | `string` | Yes | `slug` of the associated package. Example: `driver_pro` |
+| `node` | `string` | No | &lt;font color="red"&gt;Required&lt;/font&gt; for hierarchy-enabled accounts. `custom_id` of the associated node. |
+| `self_disclosures` | `object[]` | No | Array of SelfDisclosures **Note:** Self Disclosures may not be added, updated, or deleted after a Report has been created. The information provided in a Self Disclosure will not be included in the completed Report, and may be retrieved using [GET](https://docs.checkr.com/apis/openapi/reports/getreport) `/v1/reports/{id}?include=documents`. See the [Documents](https://docs.checkr.com/apis/openapi/documents) resource for more information. Removing the requirement for the description, date, and location parameters greatly reduces the value of Self Disclosures. If your system mandates that these parameters be optional, work with your Checkr Customer Success Manager to disable the requirement. |
+| `work_locations` | `object[]` | No | &lt;font color="red"&gt;Required&lt;/font&gt; for hierarchy-enabled accounts. Array of locations described using country, state, and city. When country is not specified defaults to US. State is required for US candidates. Country is required for non-US candidates. |
+| `tags` | `string[]` | No | Array of tags for the Report. |
+| `consent_document_ids` | `string[]` | Yes | IDs of consent documents previously created with [Upload a Candidate Document](https://docs.checkr.com/apis/openapi/documents/uploaddocument). Each id must reference a document with `type` `consent` that belongs to the `candidate_id` on this request and is a PDF. A missing, empty, or invalid value returns `400`. One invalid id rejects the request, and no report is created. |
+
+<AccordionGroup>
+<Accordion title="self_disclosures full type">
+
+```text
+{
+  description: string,
+  offense_level?: string,
+  offense_category?: string,
+  sentence?: string,
+  time_served?: string,
+  date: string,
+  location: {
+    county: string,
+    state: string,
+    country?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string,
+  state?: string,
+  city?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | Defines the object type: `report`. |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string \| null` | No | Status of the report. `canceled` if and only if all screenings, including SSN Trace, within the report were canceled. `complete` if at least one screening was completed. `paused` if the report is awaiting a Review Action decision to continue or skip. Depending on the account's settings, a complete Report can show its result, `clear` or `consider`, instead of `complete`, and a paused or canceled Report can show as `suspended`. |
+| `result` | `string \| null \| null` | No | Outcome of the report. |
+| `includes_canceled` | `boolean \| null` | No | Returns `true` if the report includes a canceled screening. |
+| `created_at` | `string \| number \| null` | No | Time at which the report was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the report was completed. |
+| `revised_at` | `string \| number \| null \| null` | No | Time at which the report was revised. |
+| `upgraded_at` | `string \| number \| null \| null` | No | Time at which the report was upgraded. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the report took to complete, calculated from `created_at` to `completed_at`. |
+| `package` | `string \| number \| null` | No | Human-readable name of the Package. |
+| `adjudication` | `string \| null \| null` | No | The adjudication for the candidate. `Null` if no adjudication has been made. |
+| `assessment` | `string \| null \| null` | No | The assessment for the report. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `source` | `string \| null` | No | The method used to create the report. &lt;br&gt;`api` created from the Checkr API. &lt;br&gt;`continuous_check` created automatically from a Continuous Check return. &lt;br&gt;`form` created from the Checkr Hosted Invite/Apply flow. &lt;br&gt;`manual_order` created from a manual order (customer enters candidate's PII) originating in the Checkr Dashboard. &lt;br&gt;`recurrence` created from a Subscription. &lt;br&gt;`web` created from &lt;b&gt;Candidates &gt; Order new Report &lt;/b&gt; in the Checkr Dashboard. |
+| `segment_stamps` | `(string \| number)[] \| null` | No | Tier and name of the node the report was ordered with and tier\|name information for all its parent nodes. |
+| `work_locations` | `object[] \| null` | No | Array of work locations set while ordering this report. |
+| `estimated_completion_time` | `string \| number \| null` | No | Date at which the report is predicted to be finished. Despite the date-time format, we only estimate to the date. The time is not relevant. |
+| `candidate_story_ids` | `(string \| number)[] \| null` | No | Array of Candidate Story IDs linked to the Report. |
+| `candidate_id` | `string \| number \| null` | No | ID of the candidate being screened. |
+| `drug_screening` | `object \| null` | No | Embedded Drug Screening object |
+| `ssn_trace_id` | `string \| number \| null` | No | ID of the SSN Trace linked to the Report. |
+| `arrest_search_id` | `string \| number \| null` | No | ID of the Arrest Search linked to the report. |
+| `drug_alcohol_clearinghouse_id` | `string \| number \| null` | No | ID of the Drug & Alcohol Clearinghouse Search linked to the Report. |
+| `drug_screening_id` | `string \| number \| null` | No | ID of the Drug Screening linked to the report. |
+| `facis_search_id` | `string \| number \| null` | No | ID of the FACIS Search linked to the Report. |
+| `federal_criminal_search_id` | `string \| number \| null` | No | ID of the Federal Criminal Search linked to the Report. |
+| `federal_district_criminal_search_id` | `string \| number \| null` | No | ID of the Federal District Criminal Search linked to the Report. |
+| `federal_civil_search_id` | `string \| number \| null` | No | ID of the Federal Civil Search linked to the Report. |
+| `federal_district_civil_search_id` | `string \| number \| null` | No | ID of the Federal District Civil Search linked to the Report. |
+| `global_watchlist_search_id` | `string \| number \| null` | No | ID of the Global Watchlist Search linked to the Report. |
+| `social_media_screenings_id` | `string \| number \| null` | No | ID of the Social Media Screening linked to the Report. |
+| `sex_offender_search_id` | `string \| number \| null` | No | ID of the Sex Offender Registry Search linked to the Report. |
+| `national_criminal_search_id` | `string \| number \| null` | No | ID of the National Criminal Search linked to the Report. |
+| `county_criminal_search_ids` | `(string \| number)[] \| null` | No | Array of County Criminal Search IDs linked to the Report. |
+| `occupational_health_screening_id` | `string \| number \| null` | No | ID of the Health Screening linked to the report. |
+| `personal_reference_verification_ids` | `(string \| number)[] \| null` | No | Array of Personal Reference Verification IDs linked to the Report. |
+| `professional_reference_verification_ids` | `(string \| number)[] \| null` | No | Array of Professional Reference Verification IDs linked to the Report. |
+| `motor_vehicle_report_id` | `string \| number \| null` | No | ID of the Motor Vehicle Record Search linked to the Report. |
+| `professional_license_verification_ids` | `(string \| number)[] \| null` | No | Array of Professional License Verification IDs linked to the Report. |
+| `state_criminal_searches` | `(string \| number)[] \| null` | No | Array of State Criminal Search IDs linked to the Report. |
+| `international_criminal_searches_v2_ids` | `(string \| number)[] \| null` | No | Array of International Criminal Search IDs linked to the Report. If no searches exist, this field is omitted. |
+| `international_adverse_media_search_ids` | `(string \| number)[] \| null` | No | Array of International Adverse Media Search IDs linked to the Report. If no searches exists, this field is omitted. |
+| `international_global_watchlist_search_id` | `string \| number \| null` | No | ID of an International Global Watchlist Search linked to the Report. If no search exists, this field is omitted. |
+| `international_education_verification_id` | `string \| number \| null` | No | ID of an International Education Verification linked to the Report. If no verification exists, this field is omitted. |
+| `international_employment_verification_id` | `string \| number \| null` | No | ID of an International Employment Verification linked to the Report. If no verification exists, this field is omitted. |
+| `international_identity_document_validation_id` | `string \| number \| null` | No | ID of an International Identity Document Validation linked to the Report. If no validation exists, this field is omitted. |
+| `identity_data_evaluation_id` | `string \| number \| null` | No | ID of the identity data evaluation linked to the report. If no evaluation exists, this field is omitted. |
+| `identity_verification_id` | `string \| number \| null` | No | ID of the Identity Verification linked to the Report. If no Identity Verification exists, this field is omitted. Returned by default; use `?include=identity_verification` to embed the full Identity Verification object instead. |
+| `identity_verification` | `object \| null` | No | Embedded Identity Verification object. Only returned when `?include=identity_verification` is passed; otherwise the Report returns `identity_verification_id`. |
+| `document_ids` | `(string \| number)[] \| null` | No | Array of Document IDs. |
+| `geo_ids` | `(string \| number)[] \| null` | No | Array of Geo IDs. |
+| `program_id` | `string \| number \| null` | No | ID of the Program linked to the Report. |
+| `archived` | `boolean \| null` | No | Returns `true` if the invitation is archived. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="drug_screening full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null,
+  result?: string | null,
+  disposition?: string | null,
+  mro_notes?: string | number | null,
+  analytes?: {
+    name?: string | number | null,
+    disposition?: string | null,
+    specimen_type?: string | null
+  }[] | null,
+  events?: {
+    type?: string | null,
+    text?: string | number | null,
+    created_at?: string | number | null
+  }[] | null,
+  screening_pass_expires_at?: string | number | null,
+  appointment_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identity_verification full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: (string | number)& string | null,
+  uri?: (string | number)& (string | number) | null,
+  status?: string | null,
+  result?: string | null | null,
+  assessment?: string | null | null,
+  created_at?: string | number | null,
+  completed_at?: string | number | null,
+  turnaround_time?: number | string | null,
+  cancellation_reason?: string | number | null | null,
+  cancellation_reason_description?: string | number | null | null,
+  evaluations?: {
+    id?: string | number | null,
+    type?: string | null,
+    variant?: string | number | null,
+    outcome?: string | null,
+    risk_signals?: {
+      description?: string | number | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null,
+      object?: string | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      download_uri?: string | number | null,
+      filesize?: number | string | null,
+      filename?: string | number | null,
+      content_type?: string | number | null,
+      locale?: string | number | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Retrieve an existing Report. Returns an existing Report with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.reports.get({ id: '770975' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Report's ID. |
+| `include` | `arrest_search \| candidate \| candidate_stories \| county_civil_searches \| county_criminal_searches \| credit_report \| dispute_comments \| documents \| drug_alcohol_clearinghouse \| drug_screening \| education_verification \| employment_verification \| eviction_search \| facis_search \| federal_civil_search \| federal_criminal_search \| geos \| global_watchlist_search \| identity_data_evaluation \| identity_verification \| international_adverse_media_searches \| international_criminal_searches \| international_criminal_searches_v2 \| international_education_verification \| international_employment_verification \| international_global_watchlist_search \| international_identity_document_validation \| motor_vehicle_report \| municipal_criminal_searches \| national_criminal_search \| occupational_health_screening \| personal_reference_verifications \| photo_verification \| pointer_state_criminal_searches \| professional_reference_verifications \| professional_license_verifications \| program \| public_comments \| self_disclosures \| sex_offender_search \| social_media_screenings \| ssn_trace \| state_criminal_searches \| terrorist_watchlist_search` | No | Comma delimited string specifying the resources to be embedded in the returned Report object. See [Embedding Resources](https://docs.checkr.com/apis/reference#embedding-resources). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | Defines the object type: `report`. |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string \| null` | No | Status of the report. `canceled` if and only if all screenings, including SSN Trace, within the report were canceled. `complete` if at least one screening was completed. `paused` if the report is awaiting a Review Action decision to continue or skip. Depending on the account's settings, a complete Report can show its result, `clear` or `consider`, instead of `complete`, and a paused or canceled Report can show as `suspended`. |
+| `result` | `string \| null \| null` | No | Outcome of the report. |
+| `includes_canceled` | `boolean \| null` | No | Returns `true` if the report includes a canceled screening. |
+| `created_at` | `string \| number \| null` | No | Time at which the report was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the report was completed. |
+| `revised_at` | `string \| number \| null \| null` | No | Time at which the report was revised. |
+| `upgraded_at` | `string \| number \| null \| null` | No | Time at which the report was upgraded. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the report took to complete, calculated from `created_at` to `completed_at`. |
+| `package` | `string \| number \| null` | No | Human-readable name of the Package. |
+| `adjudication` | `string \| null \| null` | No | The adjudication for the candidate. `Null` if no adjudication has been made. |
+| `assessment` | `string \| null \| null` | No | The assessment for the report. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `source` | `string \| null` | No | The method used to create the report. &lt;br&gt;`api` created from the Checkr API. &lt;br&gt;`continuous_check` created automatically from a Continuous Check return. &lt;br&gt;`form` created from the Checkr Hosted Invite/Apply flow. &lt;br&gt;`manual_order` created from a manual order (customer enters candidate's PII) originating in the Checkr Dashboard. &lt;br&gt;`recurrence` created from a Subscription. &lt;br&gt;`web` created from &lt;b&gt;Candidates &gt; Order new Report &lt;/b&gt; in the Checkr Dashboard. |
+| `segment_stamps` | `(string \| number)[] \| null` | No | Tier and name of the node the report was ordered with and tier\|name information for all its parent nodes. |
+| `work_locations` | `object[] \| null` | No | Array of work locations set while ordering this report. |
+| `estimated_completion_time` | `string \| number \| null` | No | Date at which the report is predicted to be finished. Despite the date-time format, we only estimate to the date. The time is not relevant. |
+| `candidate_story_ids` | `(string \| number)[] \| null` | No | Array of Candidate Story IDs linked to the Report. |
+| `candidate_id` | `string \| number \| null` | No | ID of the candidate being screened. |
+| `drug_screening` | `object \| null` | No | Embedded Drug Screening object |
+| `ssn_trace_id` | `string \| number \| null` | No | ID of the SSN Trace linked to the Report. |
+| `arrest_search_id` | `string \| number \| null` | No | ID of the Arrest Search linked to the report. |
+| `drug_alcohol_clearinghouse_id` | `string \| number \| null` | No | ID of the Drug & Alcohol Clearinghouse Search linked to the Report. |
+| `drug_screening_id` | `string \| number \| null` | No | ID of the Drug Screening linked to the report. |
+| `facis_search_id` | `string \| number \| null` | No | ID of the FACIS Search linked to the Report. |
+| `federal_criminal_search_id` | `string \| number \| null` | No | ID of the Federal Criminal Search linked to the Report. |
+| `federal_district_criminal_search_id` | `string \| number \| null` | No | ID of the Federal District Criminal Search linked to the Report. |
+| `federal_civil_search_id` | `string \| number \| null` | No | ID of the Federal Civil Search linked to the Report. |
+| `federal_district_civil_search_id` | `string \| number \| null` | No | ID of the Federal District Civil Search linked to the Report. |
+| `global_watchlist_search_id` | `string \| number \| null` | No | ID of the Global Watchlist Search linked to the Report. |
+| `social_media_screenings_id` | `string \| number \| null` | No | ID of the Social Media Screening linked to the Report. |
+| `sex_offender_search_id` | `string \| number \| null` | No | ID of the Sex Offender Registry Search linked to the Report. |
+| `national_criminal_search_id` | `string \| number \| null` | No | ID of the National Criminal Search linked to the Report. |
+| `county_criminal_search_ids` | `(string \| number)[] \| null` | No | Array of County Criminal Search IDs linked to the Report. |
+| `occupational_health_screening_id` | `string \| number \| null` | No | ID of the Health Screening linked to the report. |
+| `personal_reference_verification_ids` | `(string \| number)[] \| null` | No | Array of Personal Reference Verification IDs linked to the Report. |
+| `professional_reference_verification_ids` | `(string \| number)[] \| null` | No | Array of Professional Reference Verification IDs linked to the Report. |
+| `motor_vehicle_report_id` | `string \| number \| null` | No | ID of the Motor Vehicle Record Search linked to the Report. |
+| `professional_license_verification_ids` | `(string \| number)[] \| null` | No | Array of Professional License Verification IDs linked to the Report. |
+| `state_criminal_searches` | `(string \| number)[] \| null` | No | Array of State Criminal Search IDs linked to the Report. |
+| `international_criminal_searches_v2_ids` | `(string \| number)[] \| null` | No | Array of International Criminal Search IDs linked to the Report. If no searches exist, this field is omitted. |
+| `international_adverse_media_search_ids` | `(string \| number)[] \| null` | No | Array of International Adverse Media Search IDs linked to the Report. If no searches exists, this field is omitted. |
+| `international_global_watchlist_search_id` | `string \| number \| null` | No | ID of an International Global Watchlist Search linked to the Report. If no search exists, this field is omitted. |
+| `international_education_verification_id` | `string \| number \| null` | No | ID of an International Education Verification linked to the Report. If no verification exists, this field is omitted. |
+| `international_employment_verification_id` | `string \| number \| null` | No | ID of an International Employment Verification linked to the Report. If no verification exists, this field is omitted. |
+| `international_identity_document_validation_id` | `string \| number \| null` | No | ID of an International Identity Document Validation linked to the Report. If no validation exists, this field is omitted. |
+| `identity_data_evaluation_id` | `string \| number \| null` | No | ID of the identity data evaluation linked to the report. If no evaluation exists, this field is omitted. |
+| `identity_verification_id` | `string \| number \| null` | No | ID of the Identity Verification linked to the Report. If no Identity Verification exists, this field is omitted. Returned by default; use `?include=identity_verification` to embed the full Identity Verification object instead. |
+| `identity_verification` | `object \| null` | No | Embedded Identity Verification object. Only returned when `?include=identity_verification` is passed; otherwise the Report returns `identity_verification_id`. |
+| `document_ids` | `(string \| number)[] \| null` | No | Array of Document IDs. |
+| `geo_ids` | `(string \| number)[] \| null` | No | Array of Geo IDs. |
+| `program_id` | `string \| number \| null` | No | ID of the Program linked to the Report. |
+| `archived` | `boolean \| null` | No | Returns `true` if the invitation is archived. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="drug_screening full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null,
+  result?: string | null,
+  disposition?: string | null,
+  mro_notes?: string | number | null,
+  analytes?: {
+    name?: string | number | null,
+    disposition?: string | null,
+    specimen_type?: string | null
+  }[] | null,
+  events?: {
+    type?: string | null,
+    text?: string | number | null,
+    created_at?: string | number | null
+  }[] | null,
+  screening_pass_expires_at?: string | number | null,
+  appointment_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identity_verification full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: (string | number)& string | null,
+  uri?: (string | number)& (string | number) | null,
+  status?: string | null,
+  result?: string | null | null,
+  assessment?: string | null | null,
+  created_at?: string | number | null,
+  completed_at?: string | number | null,
+  turnaround_time?: number | string | null,
+  cancellation_reason?: string | number | null | null,
+  cancellation_reason_description?: string | number | null | null,
+  evaluations?: {
+    id?: string | number | null,
+    type?: string | null,
+    variant?: string | number | null,
+    outcome?: string | null,
+    risk_signals?: {
+      description?: string | number | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null,
+      object?: string | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      download_uri?: string | number | null,
+      filesize?: number | string | null,
+      filename?: string | number | null,
+      content_type?: string | number | null,
+      locale?: string | number | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEta
+
+`reports.getEta`
+
+Retrieve a Report's ETA. Returns an existing Report ETA for the input Report ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.reports.getEta({ id: '770975' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Report for which the ETA was generated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_generated_at` | `string \| number \| null` | No | Time at which the prediction was created. |
+| `estimated_completion_time` | `string \| number \| null` | No | Date at which the report is predicted to be finished. Despite the date-time format, we only estimate to the date. The time is not relevant. |
+
+
+
+---
+
+## getProgressiveStatus
+
+`reports.getProgressiveStatus`
+
+Retrieve progressive checkpoint status. Returns checkpoint-level progress for an Enterprise Progressive Report: nested report identity and status, whether continuation is still eligible, when eligibility expires, and an ordered list of checkpoints. Each checkpoint has a `status`, a `display_name`, the products it runs, and a `user_review` object. That object's `status`, `decision`, and `paused_at` distinguish waiting on a review action, a customer-applied decision, auto-progress, and checkpoints with no gate. A continued report's checkpoints keep the positions they had before it was continued. `remaining_products` lists the products that have not completed while the report is paused or complete. Use this endpoint when polling after a `report.paused` webhook, or alongside Apply a review action to a Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.reports.getProgressiveStatus({ id: '770975' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Report's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `object \| null` | No | Nested Report identity and public status. `id`, `uri`, and `status` match [Retrieve an existing Report](#operation/getReport), including the account-level status translations described under `status`. |
+| `progressive_continuation_status` | `string \| null` | No | Whether this report can still be advanced. `eligible`: a review action can be applied now, or screenings skipped earlier can still be run. `expired`: the deadline in `expires_at` has passed. `ineligible`: the report cannot be advanced, for example because it is disputed, in adverse action, or canceled. |
+| `expires_at` | `string \| number \| null \| null` | No | The deadline for advancing this report. Until this time you may apply a review action to run the report's remaining screenings. After it passes, those screenings can no longer be run and `progressive_continuation_status` becomes `expired`. `null` until the report completes for the first time. The value is not cleared once the deadline passes, so a timestamp in the past tells you when the window closed. |
+| `checkpoints` | `object[] \| null` | No | Ordered progressive checkpoints for this report. `position` is 1-based (the first checkpoint is `1`). After the report is continued, only the latest run's checkpoints are listed, and each keeps its position from the run it continues, so the first listed `position` can be above `1`. |
+| `remaining_products` | `object[] \| null` | No | The products planned for this report that have not completed, in checkpoint order, each listed once. Use it to see what a `continue` review action would still run. Only populated while the Report is paused or complete. Depending on the account's settings, the Report `status` can show a paused Report as `suspended`, and a complete Report as its result, `clear` or `consider`; the list is populated for those too. Otherwise this is an empty array. County criminal searches that remain at any cost tier are listed once, as `county_criminal_search`. Entries carry the product key only, with no counts or names. |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  id?: string | number | null,
+  uri?: string | number | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkpoints full type">
+
+```text
+{
+  position?: number | string | null,
+  name?: string | number | null,
+  display_name?: string | number | null,
+  status?: string | null,
+  products?: {
+    product_key?: string | number | null
+  }[] | null,
+  user_review?: {
+    status?: string | null,
+    decision?: string | number | null | null,
+    expired?: boolean | null,
+    paused_at?: string | number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="remaining_products full type">
+
+```text
+{
+  product_key?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAddresses
+
+`reports.listAddresses`
+
+List existing Report addresses. This request is used to retrieve addresses for a given Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.reports.listAddresses({ report_id: '250147' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | Returns the list of Report addresses for the input `report_id`. |
+| `page` | `number \| null` | No | Specifies the page number to retrieve. |
+| `per_page` | `number \| null` | No | Indicates how many records each page should contain. The default value is 25 records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `object` | `string \| null` | No | A list |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  start_date?: string | number | null,
+  end_date?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdverseItems
+
+`reports.listAdverseItems`
+
+List existing Adverse Items. Returns a list of existing Adverse Items with the input `report_id`. Note: Report must be in a `consider` status and cannot have any existing Adverse Actions that have not been canceled. Returns 400 if the Report's status is not Consider or the Report already has an active (non-cancelled) Adverse Action.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.reports.listAdverseItems({ report_id: '250147' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | The ID of the associated Report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `object` | `string \| null` | No | A list |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | null,
+  text?: string | number | null,
+  assessment?: {
+    value?: string | null,
+    rule?: {
+      name?: string | number | null,
+      type?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssessments
+
+`reports.listAssessments`
+
+List existing Assessments. Returns Assessments for an existing Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.reports.listAssessments({ report_id: '250147' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | The ID of the associated Report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `count` | `number \| string \| null` | No | The total number of assessments for the specified Report. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value?: string | null,
+  created_at?: string | number | null,
+  ruleset?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    version?: {
+      number?: number | string | null
+    } | null
+  } | null,
+  results?: {
+    value?: string | null,
+    assessed_objects?: {
+      object_id?: string | number | null,
+      object_type?: string | null
+    }[] | null,
+    rule?: {
+      name?: string | number | null,
+      type?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`reports.listTags`
+
+Retrieve tags for a Report. Retrieves tags for the input Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.reports.listTags({ id: '770975' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Report's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVerifications
+
+`reports.listVerifications`
+
+List existing Verifications. Returns a list of existing Verifications for the input `report_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.reports.listVerifications({ report_id: '250147' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | Returns the list of verifications for the input `report_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `object` | `string \| null` | No | A list |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | null,
+  uri?: string | number | null,
+  created_at?: string | number | null,
+  completed_at?: string | number | null | null,
+  processed_at?: string | number | null | null,
+  verification_type?: string | number | null,
+  verification_url?: string | number | null,
+  report_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTag
+
+`reports.removeTag`
+
+This request is used to delete a tag from a Report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.reports.removeTag({ id: '770975', tag: 'West Coast' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Report's ID. |
+| `tag` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceTags
+
+`reports.replaceTags`
+
+Update tags for a Report. This request is used to define all tags for a Report.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkr.api.reports.replaceTags({
+	id: '770975',
+	tags: ['To Review'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Report's ID. |
+| `tags` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`reports.update`
+
+Update an existing Report. Updates the `package` or `adjudication` for an existing Report resource. Use this endpoint to update reports which include the candidate's Social Security Number. To update a Report which does not include an SSN, first use the update Candidate (docs.checkr.com/apis/openapi/candidates/updatecandidate) request to add the candidate’s SSN before updating the report. Either `package` or `adjudication` is required. Note: This endpoint may also be used to update international reports for candidates which do not include an SSN. Note: The Package of a Report cannot be updated if it has an Adverse Action with the status: `complete` or `dispute`. To proceed, cancel the Adverse Action or create a new Report. Needs approval: it changes the report (adjudication, ETA or package).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.reports.update({ id: '770975', package: 'driver_pro' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Report's ID. |
+| `package` | `string` | No | Slug of the Package. |
+| `adjudication` | `engaged` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | Defines the object type: `report`. |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string \| null` | No | Status of the report. `canceled` if and only if all screenings, including SSN Trace, within the report were canceled. `complete` if at least one screening was completed. `paused` if the report is awaiting a Review Action decision to continue or skip. Depending on the account's settings, a complete Report can show its result, `clear` or `consider`, instead of `complete`, and a paused or canceled Report can show as `suspended`. |
+| `result` | `string \| null \| null` | No | Outcome of the report. |
+| `includes_canceled` | `boolean \| null` | No | Returns `true` if the report includes a canceled screening. |
+| `created_at` | `string \| number \| null` | No | Time at which the report was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the report was completed. |
+| `revised_at` | `string \| number \| null \| null` | No | Time at which the report was revised. |
+| `upgraded_at` | `string \| number \| null \| null` | No | Time at which the report was upgraded. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the report took to complete, calculated from `created_at` to `completed_at`. |
+| `package` | `string \| number \| null` | No | Human-readable name of the Package. |
+| `adjudication` | `string \| null \| null` | No | The adjudication for the candidate. `Null` if no adjudication has been made. |
+| `assessment` | `string \| null \| null` | No | The assessment for the report. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `source` | `string \| null` | No | The method used to create the report. &lt;br&gt;`api` created from the Checkr API. &lt;br&gt;`continuous_check` created automatically from a Continuous Check return. &lt;br&gt;`form` created from the Checkr Hosted Invite/Apply flow. &lt;br&gt;`manual_order` created from a manual order (customer enters candidate's PII) originating in the Checkr Dashboard. &lt;br&gt;`recurrence` created from a Subscription. &lt;br&gt;`web` created from &lt;b&gt;Candidates &gt; Order new Report &lt;/b&gt; in the Checkr Dashboard. |
+| `segment_stamps` | `(string \| number)[] \| null` | No | Tier and name of the node the report was ordered with and tier\|name information for all its parent nodes. |
+| `work_locations` | `object[] \| null` | No | Array of work locations set while ordering this report. |
+| `estimated_completion_time` | `string \| number \| null` | No | Date at which the report is predicted to be finished. Despite the date-time format, we only estimate to the date. The time is not relevant. |
+| `candidate_story_ids` | `(string \| number)[] \| null` | No | Array of Candidate Story IDs linked to the Report. |
+| `candidate_id` | `string \| number \| null` | No | ID of the candidate being screened. |
+| `drug_screening` | `object \| null` | No | Embedded Drug Screening object |
+| `ssn_trace_id` | `string \| number \| null` | No | ID of the SSN Trace linked to the Report. |
+| `arrest_search_id` | `string \| number \| null` | No | ID of the Arrest Search linked to the report. |
+| `drug_alcohol_clearinghouse_id` | `string \| number \| null` | No | ID of the Drug & Alcohol Clearinghouse Search linked to the Report. |
+| `drug_screening_id` | `string \| number \| null` | No | ID of the Drug Screening linked to the report. |
+| `facis_search_id` | `string \| number \| null` | No | ID of the FACIS Search linked to the Report. |
+| `federal_criminal_search_id` | `string \| number \| null` | No | ID of the Federal Criminal Search linked to the Report. |
+| `federal_district_criminal_search_id` | `string \| number \| null` | No | ID of the Federal District Criminal Search linked to the Report. |
+| `federal_civil_search_id` | `string \| number \| null` | No | ID of the Federal Civil Search linked to the Report. |
+| `federal_district_civil_search_id` | `string \| number \| null` | No | ID of the Federal District Civil Search linked to the Report. |
+| `global_watchlist_search_id` | `string \| number \| null` | No | ID of the Global Watchlist Search linked to the Report. |
+| `social_media_screenings_id` | `string \| number \| null` | No | ID of the Social Media Screening linked to the Report. |
+| `sex_offender_search_id` | `string \| number \| null` | No | ID of the Sex Offender Registry Search linked to the Report. |
+| `national_criminal_search_id` | `string \| number \| null` | No | ID of the National Criminal Search linked to the Report. |
+| `county_criminal_search_ids` | `(string \| number)[] \| null` | No | Array of County Criminal Search IDs linked to the Report. |
+| `occupational_health_screening_id` | `string \| number \| null` | No | ID of the Health Screening linked to the report. |
+| `personal_reference_verification_ids` | `(string \| number)[] \| null` | No | Array of Personal Reference Verification IDs linked to the Report. |
+| `professional_reference_verification_ids` | `(string \| number)[] \| null` | No | Array of Professional Reference Verification IDs linked to the Report. |
+| `motor_vehicle_report_id` | `string \| number \| null` | No | ID of the Motor Vehicle Record Search linked to the Report. |
+| `professional_license_verification_ids` | `(string \| number)[] \| null` | No | Array of Professional License Verification IDs linked to the Report. |
+| `state_criminal_searches` | `(string \| number)[] \| null` | No | Array of State Criminal Search IDs linked to the Report. |
+| `international_criminal_searches_v2_ids` | `(string \| number)[] \| null` | No | Array of International Criminal Search IDs linked to the Report. If no searches exist, this field is omitted. |
+| `international_adverse_media_search_ids` | `(string \| number)[] \| null` | No | Array of International Adverse Media Search IDs linked to the Report. If no searches exists, this field is omitted. |
+| `international_global_watchlist_search_id` | `string \| number \| null` | No | ID of an International Global Watchlist Search linked to the Report. If no search exists, this field is omitted. |
+| `international_education_verification_id` | `string \| number \| null` | No | ID of an International Education Verification linked to the Report. If no verification exists, this field is omitted. |
+| `international_employment_verification_id` | `string \| number \| null` | No | ID of an International Employment Verification linked to the Report. If no verification exists, this field is omitted. |
+| `international_identity_document_validation_id` | `string \| number \| null` | No | ID of an International Identity Document Validation linked to the Report. If no validation exists, this field is omitted. |
+| `identity_data_evaluation_id` | `string \| number \| null` | No | ID of the identity data evaluation linked to the report. If no evaluation exists, this field is omitted. |
+| `identity_verification_id` | `string \| number \| null` | No | ID of the Identity Verification linked to the Report. If no Identity Verification exists, this field is omitted. Returned by default; use `?include=identity_verification` to embed the full Identity Verification object instead. |
+| `identity_verification` | `object \| null` | No | Embedded Identity Verification object. Only returned when `?include=identity_verification` is passed; otherwise the Report returns `identity_verification_id`. |
+| `document_ids` | `(string \| number)[] \| null` | No | Array of Document IDs. |
+| `geo_ids` | `(string \| number)[] \| null` | No | Array of Geo IDs. |
+| `program_id` | `string \| number \| null` | No | ID of the Program linked to the Report. |
+| `archived` | `boolean \| null` | No | Returns `true` if the invitation is archived. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="drug_screening full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null,
+  result?: string | null,
+  disposition?: string | null,
+  mro_notes?: string | number | null,
+  analytes?: {
+    name?: string | number | null,
+    disposition?: string | null,
+    specimen_type?: string | null
+  }[] | null,
+  events?: {
+    type?: string | null,
+    text?: string | number | null,
+    created_at?: string | number | null
+  }[] | null,
+  screening_pass_expires_at?: string | number | null,
+  appointment_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identity_verification full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: (string | number)& string | null,
+  uri?: (string | number)& (string | number) | null,
+  status?: string | null,
+  result?: string | null | null,
+  assessment?: string | null | null,
+  created_at?: string | number | null,
+  completed_at?: string | number | null,
+  turnaround_time?: number | string | null,
+  cancellation_reason?: string | number | null | null,
+  cancellation_reason_description?: string | number | null | null,
+  evaluations?: {
+    id?: string | number | null,
+    type?: string | null,
+    variant?: string | number | null,
+    outcome?: string | null,
+    risk_signals?: {
+      description?: string | number | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null,
+      object?: string | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      download_uri?: string | number | null,
+      filesize?: number | string | null,
+      filename?: string | number | null,
+      content_type?: string | number | null,
+      locale?: string | number | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

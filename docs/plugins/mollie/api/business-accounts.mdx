@@ -1,0 +1,84 @@
+---
+title: "Mollie API: Business Accounts"
+sidebarTitle: "Business Accounts"
+description: "Mollie API reference for Business Accounts: 1 `mollie.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## verifyPayee
+
+`businessAccounts.verifyPayee`
+
+Beta: the specification may still change. Perform a Verification of Payee (VoP) check. This allows you to verify the account holder name against the records held by the receiving bank before initiating a transfer. The verification result indicates whether the provided name matches, closely matches, or does not match the name on file at the receiving bank. This helps prevent misdirected payments. Simulating verification scenarios in test mode In test mode, you can simulate various verification outcomes by adjusting the creditor name in the `creditorBankAccount.accountHolderName` property. This allows you to test all possible Verification of Payee results without needing special properties. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `write`
+
+```ts
+await corsair.mollie.api.businessAccounts.verifyPayee({
+	creditorBankAccount: { accountHolderName: 'Jan Jansen', format: 'iban', accountNumber: 'NL02ABNA0123456789' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `creditorBankAccount` | `object` | Yes | The bank account details of the creditor (recipient) to verify. |
+| `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+
+<AccordionGroup>
+<Accordion title="creditorBankAccount full type">
+
+```text
+{
+  accountHolderName: string,
+  format: iban,
+  accountNumber: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a payee verification object. Will always contain the string `business-account-payee-verification` for this endpoint. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `creditorBankAccount` | `object \| null` | No | The bank account details of the creditor that were verified. |
+| `verificationResult` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+
+<AccordionGroup>
+<Accordion title="creditorBankAccount full type">
+
+```text
+{
+  accountHolderName?: string | null,
+  format?: string | null,
+  accountNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verificationResult full type">
+
+```text
+{
+  outcome?: string | null,
+  accountHolderName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

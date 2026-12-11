@@ -1,0 +1,577 @@
+{
+  "id": "plausible",
+  "displayName": "Plausible",
+  "description": "Read Plausible site stats, goals, and guests, and record events with an API key.",
+  "npmPackageName": "@corsair-dev/plausible",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 13,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "analytics",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "plausible.api.events.record",
+      "shortPath": "events.record",
+      "description": "Record a pageview or custom event",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_agent",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "forwarded_for",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "referrer",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "props",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "revenue",
+            "optional": true,
+            "type": "{ currency: string, amount: string | number }"
+          },
+          {
+            "key": "interactive",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accepted",
+            "optional": false,
+            "type": "boolean",
+            "description": "false when Plausible dropped the event (x-plausible-dropped)"
+          }
+        ]
+      }
+    },
+    {
+      "path": "plausible.api.goals.list",
+      "shortPath": "goals.list",
+      "description": "List goals for a site",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "goals",
+            "optional": false,
+            "type": "{ id?: string, goal_type?: string, display_name?: string, event_name?: string, page_path?: string }[]"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "plausible.api.guests.list",
+      "shortPath": "guests.list",
+      "description": "List guests invited to a site",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guests",
+            "optional": false,
+            "type": "{ email?: string, role?: string, status?: string }[]"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "plausible.api.health.get",
+      "shortPath": "health.get",
+      "description": "Check that the Plausible API is up",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "plausible.api.plugins.capabilities",
+      "shortPath": "plugins.capabilities",
+      "description": "Read which plugin features a token can use",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "authorized",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data_domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "features",
+            "optional": false,
+            "type": "Record<string, boolean>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "plausible.api.props.list",
+      "shortPath": "props.list",
+      "description": "List custom property names for a site",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "plausible.api.sites.get",
+      "shortPath": "sites.get",
+      "description": "Read a site domain and timezone",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "plausible.api.sites.list",
+      "shortPath": "sites.list",
+      "description": "List site domains",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sites",
+            "optional": false,
+            "type": "{ domain?: string, timezone?: string }[]"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "plausible.api.stats.breakdown",
+      "shortPath": "stats.breakdown",
+      "description": "Break a site stats property into rows",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "property",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "Record<string, string | number>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "plausible.api.stats.query",
+      "shortPath": "stats.query",
+      "description": "Query site stats",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metrics",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "date_range",
+            "optional": false,
+            "type": "string | [string, string]"
+          },
+          {
+            "key": "dimensions",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "any[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ metrics?: (number | null | { value?: number, currency?: string, short?: string, long?: string })[], dimensions?: string[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "plausible.api.stats.realtime",
+      "shortPath": "stats.realtime",
+      "description": "Read how many visitors are on a site now",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "visitors",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "plausible.api.stats.timeseries",
+      "shortPath": "stats.timeseries",
+      "description": "Read site stats over time",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "site_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "Record<string, string | number>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "plausible.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List teams the key can access",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teams",
+            "optional": false,
+            "type": "{ id?: string, name?: string, api_available?: boolean }[]"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

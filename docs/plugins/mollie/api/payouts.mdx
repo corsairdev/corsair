@@ -1,0 +1,373 @@
+---
+title: "Mollie API: Payouts"
+sidebarTitle: "Payouts"
+description: "Mollie API reference for Payouts: 4 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`payouts.cancel`
+
+Cancel a payout. A payout can only be canceled while it has the status `requested`. Once the payout moves to `initiated`, it is too late to cancel. The canceled payout object is returned with the status set to `canceled`. Takes an API key or an organization access token. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.payouts.cancel({ payoutId: 'payout_j8NvRAM2WNZtsykpLEX8J' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payoutId` | `string` | Yes | Provide the ID of the payout. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a payout object. Will always contain the string `payout` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this payout. Mollie assigns this identifier at payout creation time. Mollie will always refer to the payout by this ID. Example: `payout_j8NvRAM2WNZtsykpLEX8J`. |
+| `balanceId` | `string \| null` | No | The identifier of the balance that will be paid out. Example: `bal_gVMhHKqSSRYJyPsuoPNFH`. |
+| `amount` | `object \| null` | No | The amount to pay out. When omitted from the request, the full available balance minus any configured balance reserve is paid out. Merchants registered in the United Kingdom cannot specify a custom amount — omit this field to pay out the full available balance. The value in the response reflects the amount paid out, excluding any applicable fees. |
+| `description` | `string \| null \| null` | No | The description that will appear on the bank statement for this payout. |
+| `status` | `string \| null` | No | The status of the payout. |
+| `statusReason` | `object \| null` | No | The reason for the payout's current status. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `initiatedAt` | `string \| null \| null` | No | The date and time the payout was initiated, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. This is the moment Mollie attempted to reserve the funds on the balance. |
+| `completedAt` | `string \| null \| null` | No | The date and time the payout was sent to the destination bank account, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` if the payout has not completed yet. |
+| `canceledAt` | `string \| null \| null` | No | The date and time the payout was canceled, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` if the payout was not canceled. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="statusReason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`payouts.create`
+
+Request a payout from one of your balances to the balance's configured bank account. The payout will be executed on the next scheduled business day. If no `amount` is specified, the full available balance minus any configured balance reserve is paid out. Once the payout is created with status `requested`, you can cancel it via the Cancel payout endpoint, up until the payout moves to `initiated`. Creating a payout via the API automatically sets the balance's `transferFrequency` to `never`, pausing any previously configured automatic settlement schedule. To resume automatic settlements, update the transfer frequency via the dashboard. Takes an API key or an organization access token. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.payouts.create({
+	balanceId: 'bal_gVMhHKqSSRYJyPsuoPNFH',
+	amount: { currency: 'EUR', value: '10.00' },
+	description: 'My payout description',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `balanceId` | `string` | Yes | The identifier of the balance that will be paid out. Example: `bal_gVMhHKqSSRYJyPsuoPNFH`. |
+| `amount` | `object \| null` | No | The amount to pay out. When omitted from the request, the full available balance minus any configured balance reserve is paid out. Merchants registered in the United Kingdom cannot specify a custom amount — omit this field to pay out the full available balance. The value in the response reflects the amount paid out, excluding any applicable fees. |
+| `description` | `string \| null` | No | The description that will appear on the bank statement for this payout. |
+| `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: string,
+  value: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a payout object. Will always contain the string `payout` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this payout. Mollie assigns this identifier at payout creation time. Mollie will always refer to the payout by this ID. Example: `payout_j8NvRAM2WNZtsykpLEX8J`. |
+| `balanceId` | `string \| null` | No | The identifier of the balance that will be paid out. Example: `bal_gVMhHKqSSRYJyPsuoPNFH`. |
+| `amount` | `object \| null` | No | The amount to pay out. When omitted from the request, the full available balance minus any configured balance reserve is paid out. Merchants registered in the United Kingdom cannot specify a custom amount — omit this field to pay out the full available balance. The value in the response reflects the amount paid out, excluding any applicable fees. |
+| `description` | `string \| null \| null` | No | The description that will appear on the bank statement for this payout. |
+| `status` | `string \| null` | No | The status of the payout. |
+| `statusReason` | `object \| null` | No | The reason for the payout's current status. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `initiatedAt` | `string \| null \| null` | No | The date and time the payout was initiated, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. This is the moment Mollie attempted to reserve the funds on the balance. |
+| `completedAt` | `string \| null \| null` | No | The date and time the payout was sent to the destination bank account, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` if the payout has not completed yet. |
+| `canceledAt` | `string \| null \| null` | No | The date and time the payout was canceled, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` if the payout was not canceled. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="statusReason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payouts.get`
+
+Retrieve a single payout by its ID. Takes an API key or an organization access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.payouts.get({ payoutId: 'payout_j8NvRAM2WNZtsykpLEX8J' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payoutId` | `string` | Yes | Provide the ID of the payout. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a payout object. Will always contain the string `payout` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this payout. Mollie assigns this identifier at payout creation time. Mollie will always refer to the payout by this ID. Example: `payout_j8NvRAM2WNZtsykpLEX8J`. |
+| `balanceId` | `string \| null` | No | The identifier of the balance that will be paid out. Example: `bal_gVMhHKqSSRYJyPsuoPNFH`. |
+| `amount` | `object \| null` | No | The amount to pay out. When omitted from the request, the full available balance minus any configured balance reserve is paid out. Merchants registered in the United Kingdom cannot specify a custom amount — omit this field to pay out the full available balance. The value in the response reflects the amount paid out, excluding any applicable fees. |
+| `description` | `string \| null \| null` | No | The description that will appear on the bank statement for this payout. |
+| `status` | `string \| null` | No | The status of the payout. |
+| `statusReason` | `object \| null` | No | The reason for the payout's current status. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `initiatedAt` | `string \| null \| null` | No | The date and time the payout was initiated, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. This is the moment Mollie attempted to reserve the funds on the balance. |
+| `completedAt` | `string \| null \| null` | No | The date and time the payout was sent to the destination bank account, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` if the payout has not completed yet. |
+| `canceledAt` | `string \| null \| null` | No | The date and time the payout was canceled, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` if the payout was not canceled. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="statusReason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payouts.list`
+
+Retrieve a list of all payouts for your organization, including payouts initiated automatically by the balance's payout schedule and payouts requested via the API or dashboard. Only payouts created on or after April 1st, 2026 are returned. The results are paginated. Use the `from` query parameter together with `_links.next` to iterate through the full result set. Takes an API key or an organization access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.payouts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balanceId` | `string \| null` | No | Return only payouts for the balance with the given ID. The value must be a valid balance token in the format `bal_*`. |
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  payouts?: {
+    resource?: string | null,
+    id?: string | null,
+    balanceId?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    description?: string | null | null,
+    status?: string | null,
+    statusReason?: {
+      code?: string | null,
+      message?: string | null
+    } | null,
+    createdAt?: string | null,
+    initiatedAt?: string | null | null,
+    completedAt?: string | null | null,
+    canceledAt?: string | null | null,
+    mode?: string | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

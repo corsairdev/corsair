@@ -11,7 +11,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
 		title: 'Product',
 		links: [
 			{ label: 'Corsair', href: '/' },
-			{ label: 'MCP Gateway', href: '/#mcp-gateway' },
+			{ label: 'How it works', href: '/#how-it-works' },
 			{ label: 'Hub', href: '/developers' },
 			{ label: 'Integrations', href: '/integrations' },
 			{ label: 'Skills', href: '/skills' },
@@ -52,6 +52,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
 	{
 		title: 'Company',
 		links: [
+			{ label: 'Brand', href: '/brand' },
 			{ label: 'Security', href: '/security' },
 			{ label: 'Privacy', href: '/privacy-policy' },
 			{ label: 'Terms', href: '/terms-of-service' },

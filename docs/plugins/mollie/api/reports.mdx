@@ -1,0 +1,159 @@
+---
+title: "Mollie API: Reports"
+sidebarTitle: "Reports"
+description: "Mollie API reference for Reports: 2 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reports.create`
+
+Beta: the specification may still change. Create a report. Mollie generates it in the background, so you get a `pending` status back right away. Poll Get report to check on progress, and grab a download link once it's ready. Creating a report with the exact same parameters while one is already pending or completed doesn't create a new one. You get the existing report back instead, whatever status it currently has. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `write`
+
+```ts
+await corsair.mollie.api.reports.create({ reportType: 'transaction-margin', fromDate: '2026-08-01', untilDate: '2026-08-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `reportType` | `transaction-margin` | Yes | The type of report to generate. Determines which other fields the request needs, and which fields show up on the resulting report. |
+| `fromDate` | `string` | Yes | The start date of the report period, in `YYYY-MM-DD` format. Must be strictly before `untilDate`; a report can't cover a single day. Data is available from 2026-01-01 onwards. |
+| `untilDate` | `string` | Yes | The end date of the report period, in `YYYY-MM-DD` format. Must be strictly after `fromDate`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a report object. Will always contain the string `report` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this report. Mollie assigns this identifier when you create the report. Example: `rpt_XRAG3v9EUyCDcX99pJ2Vc`. |
+| `reportType` | `string \| null` | No | The type of report to generate. Determines which other fields the request needs, and which fields show up on the resulting report. |
+| `fromDate` | `string \| null` | No | The start date of the report period. Only present for date-range report types. |
+| `untilDate` | `string \| null` | No | The end date of the report period. Only present for date-range report types. |
+| `status` | `string \| null` | No | The report's current status. |
+| `statusReason` | `object \| null` | No | Present when `status` is `failed`. Explains what went wrong. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `completedAt` | `string \| null` | No | The date and time the report finished generating, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Only present when `status` is `completed`. |
+| `failedAt` | `string \| null` | No | The date and time the report failed to generate, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Only present when `status` is `failed`. |
+| `downloadExpiresAt` | `string \| null` | No | The date and time the `_links.download` link expires, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Only present when `status` is `completed`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="statusReason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  download?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Beta: the specification may still change. Retrieve a single report by its ID. Poll this to check on a report you created, and to grab a download link once it's ready. The download link is pre-signed and freshly generated on every call, and expires 15 minutes after you get it. If it expires before you download the file, just call this endpoint again for a new one. Expiry of the link doesn't affect the report itself. Needs an organization access token (`access_...`); an API key is refused. A completed report carries a pre-signed `_links.download` link to the file, so the read needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.reports.get({ reportId: 'rpt_9fKq2pLxAqYTBz9WQvhc4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | Provide the ID of the related report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a report object. Will always contain the string `report` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this report. Mollie assigns this identifier when you create the report. Example: `rpt_XRAG3v9EUyCDcX99pJ2Vc`. |
+| `reportType` | `string \| null` | No | The type of report to generate. Determines which other fields the request needs, and which fields show up on the resulting report. |
+| `fromDate` | `string \| null` | No | The start date of the report period. Only present for date-range report types. |
+| `untilDate` | `string \| null` | No | The end date of the report period. Only present for date-range report types. |
+| `status` | `string \| null` | No | The report's current status. |
+| `statusReason` | `object \| null` | No | Present when `status` is `failed`. Explains what went wrong. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `completedAt` | `string \| null` | No | The date and time the report finished generating, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Only present when `status` is `completed`. |
+| `failedAt` | `string \| null` | No | The date and time the report failed to generate, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Only present when `status` is `failed`. |
+| `downloadExpiresAt` | `string \| null` | No | The date and time the `_links.download` link expires, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Only present when `status` is `completed`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="statusReason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  download?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

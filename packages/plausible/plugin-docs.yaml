@@ -1,0 +1,43 @@
+displayName: Plausible
+description: Read Plausible site stats, goals, and guests, and record events with an API key.
+domain: plausible.io
+category: analytics
+recommendedAuth: api_key
+overviewNote: |
+  Create a Stats API key in Plausible settings and pass it as `key`. Stats and site reads send it as `Authorization: Bearer`.
+
+  `plugins.capabilities` sends `key` as a Plugins API token, using HTTP Basic with an empty username. A Plugins API token is a separate credential, created per site under Integrations; it is not the Stats API key. Since the plugin takes a single `key`, a Stats API key makes this call report `authorized: false`; use a plugin instance configured with a Plugins API token to check one. `events.record` does not send the key, and returns `accepted: false` when Plausible reports the event dropped (`x-plausible-dropped: 1`). Pass the visitor `user_agent`, and `forwarded_for` when the call is made from your server.
+
+  Site reads return the domain and timezone. The tracker script configuration is not returned. Nothing is stored locally.
+examples:
+  read:
+    path: sites.list
+    title: List sites
+    args: {}
+apiExamples:
+  health.get:
+    args: {}
+  stats.breakdown:
+    args: {"site_id": "example.com", "period": "7d", "property": "visit:source", "metrics": "visitors"}
+  stats.realtime:
+    args: {"site_id": "example.com"}
+  stats.timeseries:
+    args: {"site_id": "example.com", "period": "7d"}
+  stats.query:
+    args: {"site_id": "example.com", "metrics": ["visitors"], "date_range": "7d"}
+  plugins.capabilities:
+    args: {}
+  sites.get:
+    args: {"site_id": "example.com"}
+  sites.list:
+    args: {}
+  props.list:
+    args: {"site_id": "example.com"}
+  goals.list:
+    args: {"site_id": "example.com"}
+  guests.list:
+    args: {"site_id": "example.com"}
+  teams.list:
+    args: {}
+  events.record:
+    args: {"domain": "example.com", "name": "pageview", "url": "https://example.com/", "user_agent": "Mozilla/5.0"}

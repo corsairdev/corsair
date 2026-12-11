@@ -82,8 +82,8 @@ function setupSteps(
 		{
 			title: 'Paste the prompt into your agent',
 			body: skill.schedule
-				? `Corsair gives you one prompt for Claude, ChatGPT, Cursor or Codex. The agent saves the skill, runs it once and schedules it: ${lowerFirst(skill.schedule)}.`
-				: 'Corsair gives you one prompt for Claude, ChatGPT, Cursor or Codex. The agent saves the skill and runs it once. Ask for it again any time.',
+				? `Corsair gives you one prompt for Claude, ChatGPT, Cursor or Codex. The agent runs it once. With a Corsair repo it also saves the skill and schedules it: ${lowerFirst(skill.schedule)}.`
+				: 'Corsair gives you one prompt for Claude, ChatGPT, Cursor or Codex. The agent runs it once, and saves the skill if you have a Corsair repo. Ask for it again any time.',
 		},
 	];
 }

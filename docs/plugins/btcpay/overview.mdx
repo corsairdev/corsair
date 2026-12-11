@@ -1,0 +1,152 @@
+---
+title: "BTCPay Server plugin"
+sidebarTitle: "Overview"
+description: "Run a BTCPay Server: stores, invoices, payment requests, pull payments and payouts, Lightning and on-chain wallets, Point of Sale and Crowdfund apps, subscriptions, users and webhooks (200 operations)."
+---
+
+Use **BTCPay Server** through Corsair: one client, typed API calls, and incoming webhooks.
+
+BTCPay Server is self-hosted, so every account stores its **server URL** (`server_url`, such as `https://btcpay.example.com`, with a path when the server runs under one) next to its **API key**; the default tenant can pass `serverUrl` and `key` as plugin options instead. The key comes from **Account &gt; Manage Account &gt; API keys** on that server, limited to the stores and permissions the agent needs (each operation names its permission), and is sent as `Authorization: token <key>`. Calls follow BTCPay Server 2.4 (invoice, payment request, payout and webhook routes without the store in the path); BTCPay Server 2.3 and older need an upgrade.
+
+**Answers left out of reach.** BTCPay Server's own secrets are removed from every answer: a webhook's signing `secret` (`webhooks.create` takes one: store it as the tenant's webhook secret), a Lightning `connectionString` in a payment method's config (it holds the node's macaroon or access key), the current API key's value, a store invitation's token and link, and a new user's invitation URL (it sets the account's password). Two routes are left out because their answer is a spending secret: generating an on-chain wallet (the answer holds its seed) and linking a Boltcard (the card's keys). The invoice checkout page and the API-key approval page are browser pages, not API routes.
+
+**Money.** Paying a Lightning invoice, opening a channel, creating or broadcasting an on-chain transaction, refunds, pull payments (their link lets whoever has it claim payouts), payouts and their approval, automated payout processors, invoices, payment requests, Point of Sale and Crowdfund apps and plan checkouts (public pages that take payment), payment method and rate settings (where payments go and at what rate) need approval, and so do API keys, users, store roles, invitations, webhooks, store emails and deletes.
+
+**Paging.** Lists that page take `skip` and `take` (invoices, notifications), `offset` and `count`, or `offsetIndex`; the others return everything.
+
+**Webhooks.** BTCPay Server signs each delivery with the webhook's secret: `BTCPay-Sig: sha256=<hex HMAC-SHA256 of the raw body>`. Store the secret as the tenant's webhook secret; several (one per webhook, or while one is replaced) can be stored separated by commas or new lines. Deliveries name their store (`storeId`): an account that stores `store_id` receives its store's deliveries without `?tenantId=`. A delivery with a bad signature gets 401; with `automaticRedelivery` on, BTCPay Server retries a failed delivery after 10 seconds, 1 minute and then up to 6 times every 10 minutes, and `webhooks.listDeliveries` shows each attempt.
+
+**What you get:**
+
+- 200 typed API operations
+- 23 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/btcpay better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/btcpay better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/btcpay better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/btcpay better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { btcpay } from '@corsair-dev/btcpay';
+
+export const corsair = createCorsair({
+	plugins: [
+		btcpay(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the BTCPay Server API key before the first call: `pnpm corsair setup --plugin=btcpay --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+btcpay()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'btcpay',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find settled invoices**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.btcpay.api.invoices.list({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', status: 'Settled', take: 25 });
+```
+
+
+**Create an invoice**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.btcpay.api.invoices.create({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	amount: '18.50',
+	currency: 'USD',
+	metadata: { orderId: 'RC-1042', itemDesc: 'Ethiopia Guji, 340 g' },
+});
+```
+
+
+See the full list on the [API](/plugins/btcpay/api) page.
+
+## Webhooks
+
+This plugin registers **23** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/btcpay/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/btcpay/api">
+    Every `btcpay.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/btcpay/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,139 @@
+---
+title: "Carta API: Compensation"
+sidebarTitle: "Compensation"
+description: "Carta API reference for Compensation: 2 `carta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Carta API reference](/plugins/carta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCompensationBenchmarkAttributes
+
+`compensation.getCompensationBenchmarkAttributes`
+
+Retrieve all valid compensation benchmark attributes based on a corporation's plan in Carta Total Compensation. Scope: read_compensation_benchmarks.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.compensation.getCompensationBenchmarkAttributes({ corporationId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `corporationId` | `string` | Yes | The identifier of the corporation or issuer. Identifiers can be retrieved via the &lt;a href="https://docs.carta.com/carta/reference/v1alpha1listcorporations"&gt;List Corporations&lt;/a&gt; endpoint. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  benchmarksMetadata?: {
+    benchmarksVersionDatetime?: {
+      value?: string | null
+    } | null
+  } | null,
+  compensationTypes?: string[] | null,
+  industries?: string[] | null,
+  percentiles?: string[] | null,
+  postMoneyValuationBuckets?: string[] | null,
+  geoAdjustmentLocations?: string[] | null,
+  jobs?: {
+    jobArea?: string | null,
+    jobSpecialization?: string | null,
+    jobLevels?: string[] | null
+  }[] | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCompensationBenchmarks
+
+`compensation.getCompensationBenchmarks`
+
+Retrieve all compensation benchmarks based on a corporation's compensation plan in Carta Total Compensation. Scope: read_compensation_benchmarks.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.compensation.getCompensationBenchmarks({
+	corporationId: '611',
+	geoAdjustmentLocation: 'San Francisco-Oakland-Hayward, CA',
+	jobArea: 'Engineering',
+	postMoneyValuationBucket: '10M to 25M',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `corporationId` | `string` | Yes | The identifier of the corporation or issuer. Identifiers can be retrieved via the &lt;a href="https://docs.carta.com/carta/reference/v1alpha1listcorporations"&gt;List Corporations&lt;/a&gt; endpoint. |
+| `postMoneyValuationBucket` | `string` | Yes | The peer group used to segment the underlying data. Possible values can be retrieved from the `GetCompensationBenchmarkAttributes` endpoint. |
+| `geoAdjustmentLocation` | `string` | Yes | The location used to geo-adjust the benchmarks. Possible values can be retrieved from the `GetCompensationBenchmarkAttributes` endpoint. |
+| `jobArea` | `string` | Yes | The job area that the underlying data is segmented by. Possible values can be retrieved from the `GetCompensationBenchmarkAttributes` endpoint. |
+| `compensationType` | `string` | No | The compensation type of the benchmark. Possible values can be retrieved from the `GetCompensationBenchmarkAttributes` endpoint.<br /><br />An empty `compensationType` returns benchmark values for all compensation types. |
+| `jobSpecialization` | `string` | No | The job specialization that the underlying data is segmented by. Possible values can be retrieved from the `GetCompensationBenchmarkAttributes` endpoint.<br /><br />An empty `jobSpecialization` returns the benchmarks for the roll-up segment. |
+| `jobLevel` | `string` | No | The job level that the underlying data is segmented by. Possible values can be retrieved from the `GetCompensationBenchmarkAttributes` endpoint.<br /><br />An empty job_level returns the benchmarks for all job levels. |
+| `pageSize` | `number` | No | The maximum number of benchmarks to return. The service may return fewer than this value.<br /><br />If unspecified, at most 100 benchmarks will be returned.<br /><br />The maximum value is 100; values above 100 will be coerced to 100. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous Get Compensation Benchmarks response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  access?: {
+    accessLevel?: string | null,
+    accessReason?: string | null
+  } | null,
+  benchmarksMetadata?: {
+    benchmarksVersionDatetime?: {
+      value?: string | null
+    } | null
+  } | null,
+  benchmarks?: {
+    postMoneyValuationBucket?: string | null,
+    industry?: string | null,
+    geoAdjustmentLocation?: string | null,
+    jobArea?: string | null,
+    jobSpecialization?: string | null,
+    jobLevel?: string | null,
+    benchmarkValues?: {
+      compensationType?: string | null,
+      percentile?: string | null,
+      benchmark?: {
+        value?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

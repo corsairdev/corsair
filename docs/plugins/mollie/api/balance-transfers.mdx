@@ -1,0 +1,356 @@
+---
+title: "Mollie API: Balance Transfers"
+sidebarTitle: "Balance Transfers"
+description: "Mollie API reference for Balance Transfers: 3 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`balanceTransfers.create`
+
+This API endpoint allows you to create a balance transfer from your organization's balance to a connected organization's balance, or vice versa. You can also create a balance transfer between two connected organizations. To create a balance transfer, you must be authenticated as the source organization, and the destination organization must be a connected organization that has authorized the `balance-transfers.write` scope for your organization. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mollie.api.balanceTransfers.create({
+	amount: { currency: 'EUR', value: '10.00' },
+	description: 'Invoice #12345',
+	source: { type: 'organization', id: 'org_123', description: 'Invoice fee #12345' },
+	destination: { type: 'organization', id: 'org_456', description: 'Invoice fee retrieval #12345' },
+	metadata: { order_id: '12345', customer_id: '9876' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `amount` | `object` | Yes | The amount to be transferred, e.g. `{"currency":"EUR", "value":"1000.00"}` if you would like to transfer €1000.00. |
+| `source` | `object` | Yes | A party involved in the balance transfer, either the sender or the receiver. |
+| `destination` | `object` | Yes | A party involved in the balance transfer, either the sender or the receiver. |
+| `description` | `string` | Yes | The transfer description for initiating party. |
+| `category` | `invoice_collection \| purchase \| chargeback \| refund \| service_penalty \| discount_compensation \| manual_correction \| other_fee` | No | The type of the transfer. Different fees may apply to different types of transfers. |
+| `metadata` | `object` | No | A JSON object that you can attach to a balance transfer. This can be useful for storing additional information about the transfer in a structured format. Maximum size is approximately 1KB. |
+| `testmode` | `boolean` | No | Whether to create the entity in test mode or live mode. You can enable test mode by setting `testmode` to `true`. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: string,
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  type: organization,
+  id: string,
+  description: string
+}
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  type: organization,
+  id: string,
+  description: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a balance transfer object. Will always contain the string `connect-balance-transfer` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this balance transfer. Mollie assigns this identifier at balance transfer creation time. Mollie will always refer to the balance transfer by this ID. Example: `cbtr_j8NvRAM2WNZtsykpLEX8J`. |
+| `amount` | `object \| null` | No | The amount to be transferred, e.g. `{"currency":"EUR", "value":"1000.00"}` if you would like to transfer €1000.00. |
+| `source` | `object \| null` | No | A party involved in the balance transfer, either the sender or the receiver. |
+| `destination` | `object \| null` | No | A party involved in the balance transfer, either the sender or the receiver. |
+| `description` | `string \| null` | No | The transfer description for initiating party. |
+| `status` | `string \| null` | No | The status of the transfer. |
+| `statusReason` | `object \| null` | No | The reason for the current status of the transfer, if applicable. |
+| `category` | `string \| null` | No | The type of the transfer. Different fees may apply to different types of transfers. |
+| `metadata` | `object \| null` | No | A JSON object that you can attach to a balance transfer. This can be useful for storing additional information about the transfer in a structured format. Maximum size is approximately 1KB. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `executedAt` | `string \| null \| null` | No | The date and time when the transfer was completed, in ISO 8601 format. This parameter is omitted if the transfer is not executed (yet). |
+| `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. You can enable test mode by setting `testmode` to `true`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusReason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`balanceTransfers.get`
+
+Retrieve a single Connect balance transfer object by its ID. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.balanceTransfers.get({ balanceTransferId: 'cbtr_j8NvRAM2WNZtsykpLEX8J' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balanceTransferId` | `string` | Yes | Provide the ID of the related balance transfer. |
+| `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a balance transfer object. Will always contain the string `connect-balance-transfer` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this balance transfer. Mollie assigns this identifier at balance transfer creation time. Mollie will always refer to the balance transfer by this ID. Example: `cbtr_j8NvRAM2WNZtsykpLEX8J`. |
+| `amount` | `object \| null` | No | The amount to be transferred, e.g. `{"currency":"EUR", "value":"1000.00"}` if you would like to transfer €1000.00. |
+| `source` | `object \| null` | No | A party involved in the balance transfer, either the sender or the receiver. |
+| `destination` | `object \| null` | No | A party involved in the balance transfer, either the sender or the receiver. |
+| `description` | `string \| null` | No | The transfer description for initiating party. |
+| `status` | `string \| null` | No | The status of the transfer. |
+| `statusReason` | `object \| null` | No | The reason for the current status of the transfer, if applicable. |
+| `category` | `string \| null` | No | The type of the transfer. Different fees may apply to different types of transfers. |
+| `metadata` | `object \| null` | No | A JSON object that you can attach to a balance transfer. This can be useful for storing additional information about the transfer in a structured format. Maximum size is approximately 1KB. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `executedAt` | `string \| null \| null` | No | The date and time when the transfer was completed, in ISO 8601 format. This parameter is omitted if the transfer is not executed (yet). |
+| `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. You can enable test mode by setting `testmode` to `true`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusReason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`balanceTransfers.list`
+
+Returns a paginated list of balance transfers associated with your organization. These may be a balance transfer that was received or sent from your balance, or a balance transfer that you initiated on behalf of your clients. If no balance transfers are available, the resulting array will be empty. This request should never throw an error. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.balanceTransfers.list({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
+| `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  connect_balance_transfers?: {
+    resource?: string | null,
+    id?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    source?: {
+      type?: string | null,
+      id?: string | null,
+      description?: string | null
+    } | null,
+    destination?: {
+      type?: string | null,
+      id?: string | null,
+      description?: string | null
+    } | null,
+    description?: string | null,
+    status?: string | null,
+    statusReason?: {
+      code?: string | null,
+      message?: string | null
+    } | null,
+    category?: string | null,
+    metadata?: {
+    } | null,
+    createdAt?: string | null,
+    executedAt?: string | null | null,
+    testmode?: boolean | null,
+    mode?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

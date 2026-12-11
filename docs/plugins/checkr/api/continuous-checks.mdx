@@ -1,0 +1,291 @@
+---
+title: "Checkr API: Continuous Checks"
+sidebarTitle: "Continuous Checks"
+description: "Checkr API reference for Continuous Checks: 5 `checkr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkr API reference](/plugins/checkr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`continuousChecks.cancel`
+
+Cancel an existing Continuous Check. Cancels an existing Continuous Check.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.continuousChecks.cancel({ id: '400122' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Continuous Check's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Type of Continuous Check. |
+| `created_at` | `string \| number \| null` | No | Time at which the Continuous Check was created. |
+| `candidate_id` | `string \| number \| null` | No | ID of the Candidate enrolled in Continuous Check. |
+| `node` | `string \| number \| null` | No | Custom ID of the Node associated with the Continuous Check. |
+| `work_locations` | `object[] \| null` | No | Array of work locations associated with the Continuous Check. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`continuousChecks.create`
+
+Create a new Continuous Check. Creates a new Continuous Check resource. Needs approval: it starts continuous monitoring of the candidate, billed by Checkr.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.continuousChecks.create({ candidate_id: '831374', type: 'criminal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | The Candidate's ID. |
+| `type` | `criminal \| mvr` | Yes | Defines the screening type(s) for this Continuous Check. |
+| `node` | `string` | No | &lt;font color="red"&gt;Required&lt;/font&gt; for hierarchy-enabled accounts with Nodes. `custom_id` of the associated node. |
+| `work_locations` | `object[]` | No | &lt;font color="red"&gt;Required&lt;/font&gt; for hierarchy-enabled accounts. Array of locations described using country, state, and city. When country is not specified defaults to US. State is required for US candidates. Country is required for non-US candidates. |
+| `mvr_enrollment_type` | `commercial \| standard` | No | Applies when `type` is `mvr`. Specifies the Continuous MVR enrollment type. Use `commercial` for commercial driver's license (CDL) holders. When omitted, Checkr derives the enrollment type from the candidate's most recent completed MVR, or defaults to `standard`. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string,
+  state?: string,
+  city?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Type of Continuous Check. |
+| `created_at` | `string \| number \| null` | No | Time at which the Continuous Check was created. |
+| `candidate_id` | `string \| number \| null` | No | ID of the Candidate enrolled in Continuous Check. |
+| `node` | `string \| number \| null` | No | Custom ID of the Node associated with the Continuous Check. |
+| `work_locations` | `object[] \| null` | No | Array of work locations associated with the Continuous Check. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`continuousChecks.get`
+
+Retrieve an existing Continuous Check. Returns an existing Continuous Check with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.continuousChecks.get({ id: '400122' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Continuous Check's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Type of Continuous Check. |
+| `created_at` | `string \| number \| null` | No | Time at which the Continuous Check was created. |
+| `candidate_id` | `string \| number \| null` | No | ID of the Candidate enrolled in Continuous Check. |
+| `node` | `string \| number \| null` | No | Custom ID of the Node associated with the Continuous Check. |
+| `work_locations` | `object[] \| null` | No | Array of work locations associated with the Continuous Check. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`continuousChecks.list`
+
+List existing Continuous Checks. Returns a list of existing Continuous Checks.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.continuousChecks.list({ candidate_id: '831374' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | The Candidate's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `object` | `string \| null` | No | A list |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | null,
+  type?: string | null,
+  created_at?: string | number | null,
+  candidate_id?: string | number | null,
+  node?: string | number | null,
+  work_locations?: {
+    country?: string | number | null,
+    state?: string | number | null,
+    city?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`continuousChecks.update`
+
+Update an existing Continuous Check. Updates the node and/or work locations of an existing Continuous Check. Needs approval: it changes continuous monitoring of the candidate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.continuousChecks.update({ id: '400122', node: 'custom_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Continuous Check's ID. |
+| `node` | `string` | No | `custom_id` of the associated node. |
+| `work_locations` | `object[]` | No | Array of locations described using country, state, and city. When country is not specified defaults to US. State is required for US candidates. Country is required for non-US candidates. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string,
+  state?: string,
+  city?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Type of Continuous Check. |
+| `created_at` | `string \| number \| null` | No | Time at which the Continuous Check was created. |
+| `candidate_id` | `string \| number \| null` | No | ID of the Candidate enrolled in Continuous Check. |
+| `node` | `string \| number \| null` | No | Custom ID of the Node associated with the Continuous Check. |
+| `work_locations` | `object[] \| null` | No | Array of work locations associated with the Continuous Check. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string | number | null,
+  state?: string | number | null,
+  city?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

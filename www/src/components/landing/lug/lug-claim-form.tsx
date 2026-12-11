@@ -231,7 +231,7 @@ export function LugClaimForm({
 					<ArrowRight size={16} weight="bold" aria-hidden />
 				</button>
 				<a
-					href="/#mcp-gateway"
+					href="/#how-it-works"
 					className="text-[14px] font-medium text-primary no-underline hover:underline"
 				>
 					How it works

@@ -1,0 +1,213 @@
+---
+title: "Checkr API: Account"
+sidebarTitle: "Account"
+description: "Checkr API reference for Account: 2 `checkr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkr API reference](/plugins/checkr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`account.create`
+
+Create a new Account. Creates a customer Account associated with your Partner Application (docs.checkr.com/partners/introduction). Only Checkr Partners are authorized to use this endpoint. The oauth_authorize parameter allows you to determine how your customer authorizes your application to connect to Checkr and order reports. * By default, this parameter is set to `false`, which requires your customers to provide explicit authorization to your application to create candidates, invitations, and reports in Checkr on your customer’s behalf. * If set to `true`, Checkr returns the authorization code in the account response. You may then use that access code in the oauth/token call to get an authorized token you can use to create reports/candidates in the customer's Checkr account. Needs approval: it creates a new Checkr account under the partner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.account.create({
+	client_id: '56269e3411a549fd07ed8d92',
+	name: 'Acme Corporation',
+	purpose: 'employment',
+	user: { full_name: 'Jeanette Hughes' },
+	company: { city: 'San Francisco' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string` | Yes | Client credentials provided as part of your Partner Application. |
+| `oauth_authorize` | `boolean` | No | Allows skipping of the /oauth/authorize call |
+| `name` | `string` | Yes | Name of Account displayed in the Dashboard. |
+| `default_compliance_city` | `string \| null` | No | Fallback compliance city if candidate location is not provided. |
+| `default_compliance_state` | `string \| null` | No | Fallback compliance state if candidate location is not provided. Format: `ISO 3166-2:US`. |
+| `purpose` | `employment \| business \| insurance \| tenant` | Yes | Permissible purpose to run background checks. Determines which background checks the Account is credentialed for. |
+| `user` | `object` | Yes | — |
+| `company` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  full_name?: string,
+  email?: string
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  city?: string,
+  dba_name?: string | null,
+  industry?: string | null,
+  state?: string,
+  street?: string,
+  tax_id?: string,
+  zipcode?: string,
+  incorporation_state?: string | null,
+  incorporation_type?: association | co-ownership | corporation | joint-venture | limited-partnership | llc | llp | non-profit | partnership | s-corporation | sp | trusteeship,
+  phone?: string | null,
+  website?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | The ID of the Account. &lt;b&gt;Note: &lt;/b&gt;The returned Account ID is dependent on the API token used to make the call. * If an account-level API token is used, the ID of the account associated with the Live API Token will be returned. * If a partner OAuth token is used, the ID of the account (or customer's account) connected to the OAuth application will be returned. |
+| `object` | `string \| null` | No | — |
+| `account_deauthorization` | `object \| null` | No | Account deauthorization details if account has been deauthorized. |
+| `adverse_action_email` | `string \| number \| null` | No | Email used to send pre- and post- Adverse Action notices on behalf of the Account to candidates. This address will also receive undeliverable notices if an Adverse Action notice isn't deliverable to a candidate. |
+| `api_authorized` | `boolean \| null` | No | Determines whether Account is authorized to use the API to order background checks. |
+| `authorized` | `boolean \| null` | No | Determines whether Account is credentialed to order background checks. |
+| `available_screenings` | `(string \| number)[] \| null` | No | List of screening types available for the Account. |
+| `billing_email` | `string \| number \| null` | No | Email that is used for Checkr to contact you about invoices and other billing communication. |
+| `company` | `object \| null` | No | Company details |
+| `compliance_contact_email` | `string \| number \| null` | No | Email for the main point of contact on your side to communicate with Checkr about compliance issues or updates. This is also where we'll send you the results of candidate disputes (for example, if we changed the information on a report). |
+| `created_at` | `string \| number \| null` | No | Time at which the Account was created. |
+| `default_compliance_city` | `string \| number \| null \| null` | No | Fallback compliance city if candidate location is not provided. |
+| `default_compliance_state` | `string \| number \| null \| null` | No | Fallback compliance state if candidate location is not provided. Format: `ISO 3166-2:US`. |
+| `geos_required` | `boolean \| null` | No | Determines whether a Geo must be provided to order a Report. |
+| `name` | `string \| number \| null` | No | Name of Account displayed in the Dashboard. |
+| `purpose` | `string \| null` | No | Permissible purpose to run background checks. Determines which background checks the Account is credentialed for. |
+| `segmentation_enabled` | `boolean \| null` | No | Determines whether Hierarchy/Nodes is enabled on the Account. |
+| `support_email` | `string \| number \| null \| null` | No | Email address used for candidates to contact you if they need to supply evidence of rehabilitation or other context during the Adverse Action process. |
+| `support_phone` | `string \| number \| null \| null` | No | Phone number used for candidates to contact you if they need to supply evidence of rehabilitation or other context during the Adverse Action process. |
+| `technical_contact_email` | `string \| number \| null` | No | The main point of contact on your side to communicate with Checkr about technical issues or updates. |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `uri_name` | `string \| number \| null` | No | Unique slug referencing the Account. This appears in some Account-specific URL paths. |
+
+<AccordionGroup>
+<Accordion title="account_deauthorization full type">
+
+```text
+{
+  reason?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name?: string | number | null,
+  dba_name?: string | number | null,
+  street?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  zipcode?: string | number | null,
+  phone?: string | number | null,
+  website?: string | number | null,
+  industry?: string | number | null,
+  incorporation_state?: string | number | null,
+  incorporation_type?: string | null,
+  tax_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`account.get`
+
+Retrieve authenticated account details. Returns Account details for the authenticated account.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | The ID of the Account. &lt;b&gt;Note: &lt;/b&gt;The returned Account ID is dependent on the API token used to make the call. * If an account-level API token is used, the ID of the account associated with the Live API Token will be returned. * If a partner OAuth token is used, the ID of the account (or customer's account) connected to the OAuth application will be returned. |
+| `object` | `string \| null` | No | — |
+| `account_deauthorization` | `object \| null` | No | Account deauthorization details if account has been deauthorized. |
+| `adverse_action_email` | `string \| number \| null` | No | Email used to send pre- and post- Adverse Action notices on behalf of the Account to candidates. This address will also receive undeliverable notices if an Adverse Action notice isn't deliverable to a candidate. |
+| `api_authorized` | `boolean \| null` | No | Determines whether Account is authorized to use the API to order background checks. |
+| `authorized` | `boolean \| null` | No | Determines whether Account is credentialed to order background checks. |
+| `available_screenings` | `(string \| number)[] \| null` | No | List of screening types available for the Account. |
+| `billing_email` | `string \| number \| null` | No | Email that is used for Checkr to contact you about invoices and other billing communication. |
+| `company` | `object \| null` | No | Company details |
+| `compliance_contact_email` | `string \| number \| null` | No | Email for the main point of contact on your side to communicate with Checkr about compliance issues or updates. This is also where we'll send you the results of candidate disputes (for example, if we changed the information on a report). |
+| `created_at` | `string \| number \| null` | No | Time at which the Account was created. |
+| `default_compliance_city` | `string \| number \| null \| null` | No | Fallback compliance city if candidate location is not provided. |
+| `default_compliance_state` | `string \| number \| null \| null` | No | Fallback compliance state if candidate location is not provided. Format: `ISO 3166-2:US`. |
+| `geos_required` | `boolean \| null` | No | Determines whether a Geo must be provided to order a Report. |
+| `name` | `string \| number \| null` | No | Name of Account displayed in the Dashboard. |
+| `purpose` | `string \| null` | No | Permissible purpose to run background checks. Determines which background checks the Account is credentialed for. |
+| `segmentation_enabled` | `boolean \| null` | No | Determines whether Hierarchy/Nodes is enabled on the Account. |
+| `support_email` | `string \| number \| null \| null` | No | Email address used for candidates to contact you if they need to supply evidence of rehabilitation or other context during the Adverse Action process. |
+| `support_phone` | `string \| number \| null \| null` | No | Phone number used for candidates to contact you if they need to supply evidence of rehabilitation or other context during the Adverse Action process. |
+| `technical_contact_email` | `string \| number \| null` | No | The main point of contact on your side to communicate with Checkr about technical issues or updates. |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `uri_name` | `string \| number \| null` | No | Unique slug referencing the Account. This appears in some Account-specific URL paths. |
+
+<AccordionGroup>
+<Accordion title="account_deauthorization full type">
+
+```text
+{
+  reason?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name?: string | number | null,
+  dba_name?: string | number | null,
+  street?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  zipcode?: string | number | null,
+  phone?: string | number | null,
+  website?: string | number | null,
+  industry?: string | number | null,
+  incorporation_state?: string | number | null,
+  incorporation_type?: string | null,
+  tax_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
