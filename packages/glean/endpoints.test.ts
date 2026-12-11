@@ -330,10 +330,12 @@ it('keeps the code-configured bearer and backend together until a stored connect
 			database: testDb.db,
 			kek: '0123456789abcdef0123456789abcdef',
 		});
-		reply(200, {});
-		await client.glean.api.searchFilters.list({});
 		const keys = client.glean.keys;
 		await keys.issue_new_dek();
+		await keys.set_act_as('mock-stored-actor');
+		await keys.set_auth_issuer('external');
+		reply(200, {});
+		await client.glean.api.searchFilters.list({});
 		await keys.set_server_url('https://other-be.glean.com');
 		await keys.set_api_key('mock-stored-token');
 		reply(200, {});
@@ -347,6 +349,10 @@ it('keeps the code-configured bearer and backend together until a stored connect
 			[SERVER_URL, 'Bearer mock-options-token'],
 			['https://other-be.glean.com', 'Bearer mock-stored-token'],
 		]);
+		expect(calls[0]?.headers['x-glean-actas']).toBeUndefined();
+		expect(calls[0]?.headers['x-glean-auth-type']).toBeUndefined();
+		expect(calls[1]?.headers['x-glean-actas']).toBe('mock-stored-actor');
+		expect(calls[1]?.headers['x-glean-auth-type']).toBe('OAUTH');
 	} finally {
 		testDb.cleanup();
 	}
@@ -360,4 +366,20 @@ it('preserves notification threshold fields on a single admin usage write', asyn
 	};
 	await endpointFor('adminUsageLimits.upsert')(ctx(), input);
 	expect(JSON.parse(String(calls[0]?.body)).actions).toEqual(input.actions);
+});
+
+it('does not use an old stored bearer with the configured backend after a disconnect', async () => {
+	const old = ctx({ key: 'mock-configured-token' });
+	const stale = {
+		...old,
+		database: {} as GleanContext['database'],
+		keys: {
+			...old.keys,
+			get_api_key: async () => null,
+		},
+	};
+	await expect(endpointFor('searchFilters.list')(stale, {})).rejects.toThrow(
+		/credential changed/,
+	);
+	expect(calls).toHaveLength(0);
 });

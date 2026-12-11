@@ -80,29 +80,27 @@ export function validateGleanServer(value: string | undefined): string {
 	return url.origin;
 }
 
-export async function baseUrlOf(ctx: GleanContext): Promise<string> {
-	const [storedKey, storedValue] = ctx.database
-		? await Promise.all([
-				tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
-				tryGetStoredKey(() => ctx.keys?.get_server_url?.()),
-			])
-		: [undefined, undefined];
-	if (storedKey && storedKey !== ctx.key) {
-		throw new Error(
-			'The Glean account credential changed during request setup',
-		);
+async function connectionOf(ctx: GleanContext) {
+	const defaultTenant = (ctx.tenantId ?? 'default') === 'default';
+	const configured = defaultTenant ? ctx.options.serverUrl : undefined;
+	if (!ctx.database) return { base: validateGleanServer(configured) };
+	const [storedKey, server, actor, issuer] = await Promise.all([
+		tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
+		tryGetStoredKey(() => ctx.keys?.get_server_url?.()),
+		tryGetStoredKey(() => ctx.keys?.get_act_as?.()),
+		tryGetStoredKey(() => ctx.keys?.get_auth_issuer?.()),
+	]);
+	if (storedKey && storedKey === ctx.key) {
+		return { base: validateGleanServer(server), actor, issuer };
 	}
-	const supplied =
-		(ctx.tenantId ?? 'default') === 'default'
-			? ctx.options.serverUrl
-			: undefined;
-	const value = storedKey
-		? storedValue
-		: !ctx.database
-			? ((await tryGetStoredKey(() => ctx.keys?.get_server_url?.())) ??
-				supplied)
-			: supplied;
-	return validateGleanServer(value);
+	if (!storedKey && defaultTenant && ctx.key === ctx.options.key) {
+		return { base: validateGleanServer(configured) };
+	}
+	throw new Error('The Glean account credential changed during request setup');
+}
+
+export async function baseUrlOf(ctx: GleanContext): Promise<string> {
+	return (await connectionOf(ctx)).base;
 }
 
 /**
@@ -132,7 +130,7 @@ export async function makeGleanRequest(
 	options: GleanRequest,
 ): Promise<GleanResponse> {
 	if (!ctx.key) throw new AuthMissingError('glean', 'api_key');
-	const base = await baseUrlOf(ctx);
+	const { base, actor, issuer } = await connectionOf(ctx);
 	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
 		encodeGleanPathValue(options.pathParameters?.[name] ?? ''),
 	);
@@ -146,12 +144,7 @@ export async function makeGleanRequest(
 				url.searchParams.append(name, String(part));
 		}
 	}
-	const actor = await tryGetStoredKey(
-		() => ctx.keys?.get_act_as() ?? Promise.resolve(null),
-	);
-	const issuer = await tryGetStoredKey(
-		() => ctx.keys?.get_auth_issuer() ?? Promise.resolve(null),
-	);
+
 	const headers = new Headers({
 		Accept: options.responseType
 			? 'application/octet-stream, application/json'
