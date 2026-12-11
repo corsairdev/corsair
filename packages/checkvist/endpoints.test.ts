@@ -130,6 +130,85 @@ it('imports two attachment file parts with Checkvist’s numbered multipart keys
 		type: 'text/plain',
 	});
 });
+it('redacts the name of a File sent as an attachment when Checkvist echoes it', async () => {
+	const filename = 'private-attachment.txt';
+	queue(json({ message: `Cannot import ${filename}` }, 422));
+	await expect(
+		createCheckvistOperation('tasks.importWithFiles')(context, {
+			checklist_id: 182531,
+			import_content: 'Root task',
+			files: [new File(['task'], filename)],
+		}),
+	).rejects.toMatchObject({
+		status: 422,
+		message: 'Checkvist 422: Cannot import [REDACTED]',
+	});
+});
+it('caps attachment bytes across an entire multipart import', async () => {
+	const mock = queue();
+	const file = new Blob([new Uint8Array(13 * 1024 * 1024)]);
+	await expect(
+		createCheckvistOperation('tasks.importWithFiles')(context, {
+			checklist_id: 182531,
+			import_content: 'Root task',
+			files: [file, file],
+		}),
+	).rejects.toThrow('attachment 2');
+	expect(mock).not.toHaveBeenCalled();
+});
+it('omits the URL from file preparation errors', async () => {
+	const mock = queue();
+	await expect(
+		createCheckvistOperation('tasks.importWithFiles')(context, {
+			checklist_id: 182531,
+			import_content: 'Root task',
+			files: ['http://127.0.0.1/private-outline.txt'],
+		}),
+	).rejects.toThrow(
+		/^Could not prepare Checkvist import attachment 1\. Supply a readable, nonempty file within the 25 MiB total limit\.$/,
+	);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('preserves status and Retry-After when an HTTP failure has an unreadable body', async () => {
+	const response = new Response(null, {
+		status: 429,
+		headers: { 'Retry-After': '120' },
+	});
+	jest.spyOn(response, 'text').mockRejectedValue(new Error('connection lost'));
+	const mock = queue(response);
+	await expect(
+		createCheckvistOperation('checklists.list')(context, {}),
+	).rejects.toMatchObject({ status: 429, retryAfter: 120_000 });
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('ignores unexpected objects in validation error locations', async () => {
+	queue(
+		json(
+			{
+				detail: [
+					{ msg: 'Required', loc: ['body', { toString: null }, 'name'] },
+				],
+			},
+			422,
+		),
+	);
+	await expect(
+		createCheckvistOperation('checklists.create')(context, {
+			name: 'EAP checklist',
+		}),
+	).rejects.toMatchObject({
+		status: 422,
+		message: 'Checkvist 422: name: Required',
+	});
+});
+it('returns an empty text export with the provider content type', async () => {
+	queue(new Response('', { headers: { 'content-type': 'text/plain' } }));
+	await expect(
+		createCheckvistOperation('checklists.exportText')(context, {
+			checklist_id: 182531,
+		}),
+	).resolves.toEqual({ text: '', contentType: 'text/plain' });
+});
 it('exports OPML with its outline IDs', async () => {
 	const body =
 		'<?xml version="1.0"?><opml version="2.0"><head><title>EAP checklist</title></head><body><outline text="Root task" id="3"/></body></opml>';

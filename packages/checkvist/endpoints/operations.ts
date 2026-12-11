@@ -89,11 +89,20 @@ async function importForm(body: Record<string, unknown>) {
 	const form = new FormData();
 	addFormFields(form, body);
 	const files = body.files as FileInput[];
+	let remainingBytes = CHECKVIST_UPLOAD_MAX_BYTES;
 	for (const [index, file] of files.entries()) {
+		if (remainingBytes === 0) {
+			throw new Error('Checkvist import attachments exceed the 25 MiB limit');
+		}
 		const resolved = await resolveFileInput(file, {
-			maxBytes: CHECKVIST_UPLOAD_MAX_BYTES,
+			maxBytes: remainingBytes,
 			fallbackName: 'outline.txt',
+		}).catch(() => {
+			throw new Error(
+				`Could not prepare Checkvist import attachment ${index + 1}. Supply a readable, nonempty file within the 25 MiB total limit.`,
+			);
 		});
+		remainingBytes -= resolved.file.size;
 		form.append(`add_files[${index + 1}]`, resolved.file, resolved.filename);
 	}
 	return form;

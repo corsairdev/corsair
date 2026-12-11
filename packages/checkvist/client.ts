@@ -14,7 +14,7 @@ export const CHECKVIST_API_BASE = 'https://checkvist.com';
 
 export const CHECKVIST_DEFAULT_TIMEOUT_MS = 60_000;
 
-/** Largest file the upload routes send. */
+/** Total attachment bytes allowed in a single multipart import. */
 export const CHECKVIST_UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
 
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
@@ -104,7 +104,7 @@ export async function makeCheckvistRequest(
 		url: options.path,
 		path: options.pathParameters,
 		query: options.query,
-		body: options.sent,
+		body: upload instanceof FormData ? upload : options.sent,
 	};
 	return withCappedRateLimitWaits(async () => {
 		const answer = await fetch(url, {
@@ -117,10 +117,10 @@ export async function makeCheckvistRequest(
 			),
 		});
 		const text = await answer.text().catch((error: unknown) => {
-			if (answer.ok && options.method !== 'GET') return '';
+			if (!answer.ok || options.method !== 'GET') return '';
 			throw error;
 		});
-		let body: unknown = text || undefined;
+		let body: unknown = options.text && answer.ok ? text : text || undefined;
 		if (text && !options.text) {
 			try {
 				body = JSON.parse(text);
@@ -358,6 +358,16 @@ export function withoutRequestData(
 }
 
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
+function validationLocation(parts: unknown[], skipBody = false): string {
+	return parts
+		.filter(
+			(part) =>
+				(typeof part === 'string' && (!skipBody || part !== 'body')) ||
+				(typeof part === 'number' && Number.isFinite(part)),
+		)
+		.join('.');
+}
+
 function textOf(value: unknown): string | undefined {
 	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
 	if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
@@ -374,11 +384,11 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? validationLocation(entry.loc, true)
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? validationLocation(entry.path)
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
