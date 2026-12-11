@@ -26,7 +26,7 @@ pnpm add @corsair-dev/loyaltylion
 | `customers.removePoints` | `loyaltylion.api.customers.removePoints` | `destructive` | Remove points from a customer. Requires write_customers. |
 | `customers.update` | `loyaltylion.api.customers.update` | `write` | Update a customer by merchant ID. Requires write_customers. |
 | `emails.listUnsubscribes` | `loyaltylion.api.emails.listUnsubscribes` | `read` | List loyalty email unsubscribes. Requires read_unsubscribes. |
-| `emails.unsubscribe` | `loyaltylion.api.emails.unsubscribe` | `write` | Unsubscribe a customer from loyalty emails. Requires write_unsubscribes. |
+| `emails.unsubscribe` | `loyaltylion.api.emails.unsubscribe` | `destructive` | Unsubscribe a customer from loyalty emails. Requires write_unsubscribes. |
 | `exports.create` | `loyaltylion.api.exports.create` | `write` | Request a scoped customer export. Requires read_customers. |
 | `exports.get` | `loyaltylion.api.exports.get` | `read` | Read export status and metadata. Requires read_customers. |
 | `exports.list` | `loyaltylion.api.exports.list` | `read` | List customer export jobs. Requires read_customers. |

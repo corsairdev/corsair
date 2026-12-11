@@ -298,9 +298,15 @@ const operations = {
 							sku: z.string().optional(),
 							title: z.string(),
 							quantity: z.int().min(1),
-							unit_price: z.string(),
-							total_discount: z.string().optional(),
-							total_tax: z.string().optional(),
+							unit_price: z.string().regex(/^\d+(\.\d+)?$/),
+							total_discount: z
+								.string()
+								.regex(/^\d+(\.\d+)?$/)
+								.optional(),
+							total_tax: z
+								.string()
+								.regex(/^\d+(\.\d+)?$/)
+								.optional(),
 						}),
 					)
 					.max(500)
@@ -3175,7 +3181,7 @@ export const meta = {
 		description: 'List loyalty email unsubscribes. Requires read_unsubscribes.',
 	},
 	'emails.unsubscribe': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Unsubscribe a customer from loyalty emails. Requires write_unsubscribes.',
 	},

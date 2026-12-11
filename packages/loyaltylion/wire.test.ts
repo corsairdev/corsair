@@ -67,6 +67,16 @@ it('creates orders using decimal strings and site_id in the query', async () => 
 		total: '19.90',
 		total_shipping: '0.00',
 		payment_status: 'paid' as const,
+		line_items: [
+			{
+				product_id: 'product_1',
+				title: 'Example',
+				quantity: 1,
+				unit_price: '19.90',
+				total_discount: '0.00',
+				total_tax: '0.00',
+			},
+		],
 	};
 	jest.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 201 }));
 	await expect(api().orders.create({ site_id: 3, body })).resolves.toEqual({
@@ -76,6 +86,31 @@ it('creates orders using decimal strings and site_id in the query', async () => 
 	expect(
 		JSON.parse(String(request('POST', '/v2/orders?site_id=3')?.body)),
 	).toEqual(body);
+});
+it('validates unformatted line-item amounts and flags unsubscribe as destructive', async () => {
+	const body = {
+		customer_id: 'customer_1',
+		customer_email: 'demo@example.com',
+		merchant_id: 'order_1',
+		total: '19.90',
+		total_shipping: '0.00',
+		payment_status: 'paid' as const,
+		line_items: [
+			{
+				product_id: 'product_1',
+				title: 'Example',
+				quantity: 1,
+				unit_price: '19,90',
+			},
+		],
+	};
+	await expect(api().orders.create({ body })).rejects.toThrow(
+		'line_items.0.unit_price',
+	);
+	expect(fetch).not.toHaveBeenCalled();
+	expect(loyaltylion({ key }).endpointMeta).toMatchObject({
+		'emails.unsubscribe': { riskLevel: 'destructive' },
+	});
 });
 it.each(['', ' ', '-'])(
 	'preserves the vendor message for a customer reason of %j',
