@@ -329,6 +329,27 @@ it('masks a credential in an unexpected successful write reply', async () => {
 	});
 });
 
+it('redacts an echoed punctuation-only OAuth token', async () => {
+	const { api } = createCorsair({ plugins: [emarsys(options)] }).emarsys;
+	const secret = '!@#%+';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(token(secret))
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					replyText: `Invalid credential ${secret}`,
+				},
+				{ status: 403 },
+			),
+		);
+	await expect(api.accounts.getSettings({})).rejects.toMatchObject({
+		status: 403,
+		message: expect.stringContaining('Invalid credential [REDACTED]'),
+		body: { replyText: 'Invalid credential [REDACTED]' },
+	});
+});
+
 it('distinguishes unreadable successful writes from provider rejections and empty replies', async () => {
 	const { api } = createCorsair({ plugins: [emarsys(options)] }).emarsys;
 	const mock = jest
