@@ -80,7 +80,8 @@ export async function makeCloud66Request(
 	ctx: Cloud66CallContext,
 	options: Cloud66Request,
 ) {
-	if (!ctx.key) throw new AuthMissingError('cloud66', 'api_key');
+	if (!ctx.key || /[^\x21-\x7e]/.test(ctx.key))
+		throw new AuthMissingError('cloud66', 'api_key');
 	const key = ctx.key;
 	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
 		encodeCloud66PathValue(options.pathParameters?.[name] ?? ''),

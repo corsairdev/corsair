@@ -143,3 +143,10 @@ test('removes a redeploy hook on read', async () => {
 	expect(result).toMatchObject({ response: { uid: stack } });
 	expect(result).not.toHaveProperty('response.redeploy_hook');
 });
+
+test('retains the account identifier when parsing a resource with an HTTP status field', () => {
+	const record = { ok: true, user_id: 1, status: 200 };
+	expect(getCloud66OutputSchema('account.verify').parse(record)).toMatchObject(
+		record,
+	);
+});
