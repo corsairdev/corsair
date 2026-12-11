@@ -1,0 +1,165 @@
+---
+title: "Paycor API: Labor Codes With Rates"
+sidebarTitle: "Labor Codes With Rates"
+description: "Paycor API reference for Labor Codes With Rates: 2 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`laborCodesWithRates.create`
+
+This operation creates a labor code with associated rates for a Legal Entity in Paycor's system. * Required body attributes: * LaborCategoryId * LaborCodeName * LaborCode * Rates[].Action (permitted values: A, D) * Rates[].EffectiveStartDate * Rates[].Rate (required when Action is 'A') To make this call you will need the Job Costing or Workforce Management Service. Data Access: Create and Update Labor Codes.
+
+**Risk:** `write`
+
+```ts
+await corsair.paycor.api.laborCodesWithRates.create({
+	legalEntityId: 501123,
+	id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	laborCategoryId: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+	laborCodeName: 'Night Shift',
+	laborCode: 'NS01',
+	laborCodeDescription: 'Night shift differential',
+	effectiveStartDate: '2024-01-01T00:00:00Z',
+	effectiveEndDate: '2024-12-31T00:00:00Z',
+	rates: [{
+		action: 'A',
+		rate: 18.5,
+		effectiveStartDate: '2024-01-01T00:00:00Z',
+		effectiveEndDate: '2024-06-30T00:00:00Z',
+		departmentCodeList: ['REG'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | — |
+| `id` | `string` | No | Id of an existing labor category item (JobCategoryItemId). Omit or pass Guid.Empty to create a new item; supply a value to update an existing one. |
+| `laborCategoryId` | `string` | No | The Guid of the labor category this item belongs to (JobCategoryId). Must match an existing labor category for the given ClientId. |
+| `laborCodeName` | `string \| null` | No | Display name of the labor code. Must be unique within the labor category. |
+| `laborCode` | `string \| null` | No | Short labor code identifier (JobIdentifier). Must be unique within the labor category. |
+| `laborCodeDescription` | `string \| null` | No | Optional description of the labor code. |
+| `effectiveStartDate` | `string \| null` | No | Date from which the labor code is effective. Defaults to today when omitted. |
+| `effectiveEndDate` | `string \| null` | No | Date on which the labor code expires. Null means no expiry. Must be greater than or equal to EffectiveStartDate when provided. |
+| `rates` | `object[] \| null` | No | Zero or more rate records to associate with this labor code item. ClientId, JobCategoryId, and JobCategoryItemId are derived from the parent request and this item — do not supply them on the rate. |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+{
+  action?: string | null,
+  rate?: number,
+  effectiveStartDate?: string,
+  effectiveEndDate?: string | null,
+  departmentCodeList?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  ok?: boolean | null,
+  status?: number | null,
+  body?: any | null
+} | {
+  correlationId?: string | null,
+  status?: string | null | null,
+  title?: string | null | null,
+  detail?: string | null | null,
+  source?: Record<string, string> | null | null,
+  failedRates?: {
+    laborCode?: string | null | null,
+    rowNumbers?: number[] | null | null,
+    hasOverlaps?: boolean | null,
+    reason?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`laborCodesWithRates.list`
+
+Returns a paginated collection of labor codes with associated rates for a Legal Entity. To make this call you will need the Job Costing or Workforce Management Service. Data Access: View Labor Codes by Legal Entity Id. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.laborCodesWithRates.list({ legalEntityId: 501123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to retrieve Labor Codes With Rates |
+| `continuationToken` | `string \| null` | No | Token to get the next set of results |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    id?: string | null,
+    laborCategoryId?: string | null,
+    laborCodeName?: string | null | null,
+    laborCode?: string | null | null,
+    laborCodeDescription?: string | null | null,
+    effectiveStartDate?: string | null | null,
+    effectiveEndDate?: string | null | null,
+    rates?: {
+      jobCodeRateId?: string | null | null,
+      rate?: number | null,
+      effectiveStartDate?: string | null,
+      effectiveEndDate?: string | null | null,
+      departmentList?: {
+        departmentUId?: number | null,
+        departmentName?: string | null | null
+      }[] | null | null
+    }[] | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,370 @@
+---
+title: "Fleetio API: Tires"
+sidebarTitle: "Tires"
+description: "Fleetio API reference for Tires: 4 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tires.create`
+
+Creates a new Tire Returns 422 when the tire position is on an archived vehicle.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.tires.create({ part_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `part_id` | `number` | No | — |
+| `tire_position_id` | `number` | No | — |
+| `pressure` | `number` | No | Pressure |
+| `tread_depth` | `number` | No | Tread Depth |
+| `tin` | `string` | No | Tire Identification Number (TIN) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  tire_position_id?: number | null | null,
+  part_id?: number | null | null,
+  axle_config_id?: number | null | null,
+  pressure?: number | null | null,
+  tread_depth?: number | null | null,
+  current_meter?: number | null,
+  tin?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`tires.get`
+
+Retrieve the details of an existing Tire.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.tires.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | string | null,
+  updated_at?: string | string | null,
+  tire_position_id?: number | null | null,
+  part_id?: number | null | null,
+  axle_config_id?: number | null | null,
+  pressure?: number | null | null,
+  tread_depth?: number | null | null,
+  current_meter?: number | null,
+  tin?: string | null | null,
+  tread_depth_health?: string | null,
+  pressure_health?: string | null,
+  installed_at?: string | null,
+  tire_config?: {
+    id?: number | null,
+    aspect_ratio?: number | null,
+    rim_diameter?: number | null,
+    load_index?: number | null,
+    metric_type?: string | null,
+    width?: number | null,
+    construction?: string | null,
+    speed_rating?: string | null,
+    factory_tread_depth?: number | null,
+    minimum_tread_depth?: number | null,
+    life_expectancy?: number | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tires.list`
+
+Returns a list of Tires. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.tires.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  axle_config_id?: {
+    include: string | string[]
+  } | {
+    eq: string
+  },
+  vehicle_id?: {
+    include: string | string[]
+  } | {
+    eq: string
+  },
+  part_id?: {
+    include: string | string[]
+  } | {
+    eq: string
+  },
+  tire_position_id?: {
+    include: string | string[]
+  } | {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  created_at?: asc | desc,
+  updated_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      axle_config_id?: {
+        include?: string | string[] | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      vehicle_id?: {
+        include?: string | string[] | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      part_id?: {
+        include?: string | string[] | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      tire_position_id?: {
+        include?: string | string[] | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    tire_position_id?: number | null | null,
+    part_id?: number | null | null,
+    axle_config_id?: number | null | null,
+    pressure?: number | null | null,
+    tread_depth?: number | null | null,
+    current_meter?: number | null,
+    tin?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tires.update`
+
+Updates a Tire Returns 422 when the tire moves onto an archived vehicle.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.tires.update({ id: '42', part_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `part_id` | `number \| null` | No | — |
+| `tire_position_id` | `number \| null` | No | — |
+| `pressure` | `number` | No | Pressure |
+| `tread_depth` | `number` | No | Tread Depth |
+| `tin` | `string` | No | Tire Identification Number (TIN) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | string | null,
+  updated_at?: string | string | null,
+  tire_position_id?: number | null | null,
+  part_id?: number | null | null,
+  axle_config_id?: number | null | null,
+  pressure?: number | null | null,
+  tread_depth?: number | null | null,
+  current_meter?: number | null,
+  tin?: string | null | null,
+  tread_depth_health?: string | null,
+  pressure_health?: string | null,
+  installed_at?: string | null,
+  tire_config?: {
+    id?: number | null,
+    aspect_ratio?: number | null,
+    rim_diameter?: number | null,
+    load_index?: number | null,
+    metric_type?: string | null,
+    width?: number | null,
+    construction?: string | null,
+    speed_rating?: string | null,
+    factory_tread_depth?: number | null,
+    minimum_tread_depth?: number | null,
+    life_expectancy?: number | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

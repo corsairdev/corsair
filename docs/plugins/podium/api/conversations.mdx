@@ -1,0 +1,211 @@
+---
+title: "Podium API: Conversations"
+sidebarTitle: "Conversations"
+description: "Podium API reference for Conversations: 3 `podium.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podium API reference](/plugins/podium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`conversations.get`
+
+Gets a conversation that has previously been created. Required scope: `read_messages`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.conversations.get({ uid: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for conversation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Messenger conversation. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assignedUserUid?: string | null | null,
+  assigneeUids?: string[] | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  closed?: boolean | null | null,
+  contactName?: string | null | null,
+  createdAt?: string | null | null,
+  lastItemAt?: string | null | null,
+  locationUid?: string | null | null,
+  uid?: string | null | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+List all conversations. If the `cursor` parameter is used then all other parameters will be ignored. This is to avoid confusion if passing both a `cursor` and other parameters which would change what data is being returned. `since` is an inclusive (`>=`) filter on last activity, and matches the `lastItemAt` field in the response -- not `updatedAt`, which is the record's own timestamp and moves independently. When polling, overlap your `since` value with the previous poll and de-duplicate by `uid`. Both parameters are optional. Sending neither returns exactly what this endpoint has always returned, including both open and closed conversations. Required scope: `read_messages`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Retrieves the page of items that comes after the `cursor`. |
+| `limit` | `number` | No | Max number of items to return per request. Defaults to `10`. |
+| `locationUid` | `string` | No | Podium unique identifier for location. |
+| `order` | `asc \| desc` | No | Order by last activity: `asc` for oldest first, `desc` for most recent first. Defaults to `desc` when `since` is given, and to the historical creation order otherwise. Use `asc` when polling, so that a poll interrupted partway resumes from where it stopped rather than restarting. Follow `nextCursor` until it is `null` before advancing `since`: `since` is inclusive and last-activity timestamps are not unique, so moving the watermark mid-traversal skips any records left sharing the boundary timestamp, and leaving it in place repeats the whole page. |
+| `since` | `string` | No | Return only conversations whose last activity is at or after this time (inclusive). Compare against the `lastItemAt` field in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assignedUserUid?: string | null | null,
+  assigneeUids?: string[] | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  closed?: boolean | null | null,
+  contactName?: string | null | null,
+  createdAt?: string | null | null,
+  lastItemAt?: string | null | null,
+  locationUid?: string | null | null,
+  uid?: string | null | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  nextCursor?: string | null | null,
+  previousCursor?: string | null | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`conversations.update`
+
+Update a conversation. Required scope: `write_messages`.
+
+**Risk:** `write`
+
+```ts
+await corsair.podium.api.conversations.update({ uid: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for conversation. |
+| `assignedByName` | `string \| null` | No | The name used in conversation assignment managerial items |
+| `assignedUserUid` | `string \| null` | No | Podium unique identifier for user. |
+| `closed` | `boolean` | No | Whether the conversation is open or closed. |
+| `conversationAssigneeUids` | `string[] \| null` | No | List of assignee user UIDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Messenger conversation. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assignedUserUid?: string | null | null,
+  assigneeUids?: string[] | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  closed?: boolean | null | null,
+  contactName?: string | null | null,
+  createdAt?: string | null | null,
+  lastItemAt?: string | null | null,
+  locationUid?: string | null | null,
+  uid?: string | null | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,371 @@
+---
+title: "Factorial API: Financial Documents"
+sidebarTitle: "Financial Documents"
+description: "Factorial API reference for Financial Documents: 3 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`financialDocuments.get`
+
+Fetch one or all financial documents for the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.financialDocuments.get({ id: '135' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Return only the financial documents with these ids. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  net_amount_cents?: number | null,
+  total_amount_cents?: number | null,
+  document_number?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  due_date?: string | null,
+  document_date?: string | null,
+  legal_entity_id?: string | null,
+  vendor_id?: string | null,
+  file?: {
+    id?: string | null,
+    filename?: string | null,
+    url?: string | null,
+    size?: number | null,
+    content_type?: string | null,
+    created_at?: string | null
+  } | null,
+  updated_at?: string | null,
+  taxes?: {
+    amount_cents?: number | null,
+    percentage?: number | null,
+    base_amount_cents?: number | null,
+    type?: string | null,
+    tax_type_id?: string | null,
+    tax_type_name?: string | null,
+    tax_rates?: {
+      percentage?: number | null
+    }[] | null
+  }[] | null,
+  fully_reconciled_at?: string | null,
+  recorded_at?: string | null,
+  duplicate_financial_document_id?: string | null,
+  validated_at?: string | null,
+  validated_by_id?: string | null,
+  document_type?: string | null,
+  parent_financial_document_id?: string | null,
+  taxes_total_amount_cents?: number | null,
+  issuer_name?: string | null,
+  issuer_address_line_1?: string | null,
+  issuer_address_line_2?: string | null,
+  issuer_city?: string | null,
+  issuer_postal_code?: string | null,
+  issuer_state?: string | null,
+  issuer_country_code?: string | null,
+  issuer_tax_id?: string | null,
+  recipient_name?: string | null,
+  recipient_address_line_1?: string | null,
+  recipient_address_line_2?: string | null,
+  recipient_city?: string | null,
+  recipient_postal_code?: string | null,
+  recipient_state?: string | null,
+  recipient_country_code?: string | null,
+  recipient_tax_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`financialDocuments.list`
+
+Fetch one or all financial documents for the company. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.financialDocuments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | No | Return only the documents of this company. It must be a company the reader has access to: an id outside that set makes the read fail rather than come back empty. |
+| `ids` | `string[]` | No | Return only the financial documents with these ids. |
+| `vendor_id` | `string` | No | Return only the documents issued by this vendor contact. |
+| `currency` | `string` | No | Return only the documents in this currency, as an uppercase ISO 4217 code. It takes one code, not a list. |
+| `statuses` | `(processing \| review \| sent_to_pay \| paid)[]` | No | Return only the documents in these states: `processing`, `review` (awaiting approval), `sent_to_pay` or `paid`. |
+| `legal_entity_ids` | `string[]` | No | Return only the documents booked against these legal entities. |
+| `document_types` | `(invoice \| receipt \| credit_note)[]` | No | Return only the documents of these kinds: `invoice`, `receipt` or `credit_note`. |
+| `updated_from` | `string` | No | Filter financial documents updated from a specific date |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    net_amount_cents?: number | null,
+    total_amount_cents?: number | null,
+    document_number?: string | null,
+    currency?: string | null,
+    status?: string | null,
+    due_date?: string | null,
+    document_date?: string | null,
+    legal_entity_id?: string | null,
+    vendor_id?: string | null,
+    file?: {
+      id?: string | null,
+      filename?: string | null,
+      url?: string | null,
+      size?: number | null,
+      content_type?: string | null,
+      created_at?: string | null
+    } | null,
+    updated_at?: string | null,
+    taxes?: {
+      amount_cents?: number | null,
+      percentage?: number | null,
+      base_amount_cents?: number | null,
+      type?: string | null,
+      tax_type_id?: string | null,
+      tax_type_name?: string | null,
+      tax_rates?: {
+        percentage?: number | null
+      }[] | null
+    }[] | null,
+    fully_reconciled_at?: string | null,
+    recorded_at?: string | null,
+    duplicate_financial_document_id?: string | null,
+    validated_at?: string | null,
+    validated_by_id?: string | null,
+    document_type?: string | null,
+    parent_financial_document_id?: string | null,
+    taxes_total_amount_cents?: number | null,
+    issuer_name?: string | null,
+    issuer_address_line_1?: string | null,
+    issuer_address_line_2?: string | null,
+    issuer_city?: string | null,
+    issuer_postal_code?: string | null,
+    issuer_state?: string | null,
+    issuer_country_code?: string | null,
+    issuer_tax_id?: string | null,
+    recipient_name?: string | null,
+    recipient_address_line_1?: string | null,
+    recipient_address_line_2?: string | null,
+    recipient_city?: string | null,
+    recipient_postal_code?: string | null,
+    recipient_state?: string | null,
+    recipient_country_code?: string | null,
+    recipient_tax_id?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`financialDocuments.update`
+
+Update a purchase financial document with PUT semantics: read the document, modify it, and send the complete resource back — the fields are replaced as sent. Status transitions are accepted and have their real side effects. Fields required on a validated document are only enforced when the document is validated (validated_at present in the payload), not before.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.financialDocuments.update({
+	id: '135',
+	company_id: '1',
+	currency: 'USD',
+	total_amount_cents: 11210,
+	document_number: 'INV-135',
+	document_date: '2020-01-01',
+	due_date: '2020-01-01',
+	status: 'review',
+	taxes: [{ amount_cents: 1 }],
+	legal_entity_id: '13',
+	vendor_id: '33',
+	document_type: 'invoice',
+	additional_information: 'Imported from ERP',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Identifier of the financial document to update. |
+| `company_id` | `string` | Yes | Company identifier, as returned by the credentials endpoint (`/resources/api_public/credentials`). |
+| `currency` | `string` | No | Document currency (ISO 4217). |
+| `total_amount_cents` | `number` | No | Total amount in cents. Ignored when line_items are provided, since the line items own the totals. |
+| `document_number` | `string` | No | Document number. Must be unique per vendor for purchases; a duplicate returns a 409 with the same machine-readable invoice_number error key as the create endpoint. |
+| `document_date` | `string` | No | Document date. |
+| `due_date` | `string` | No | Due date. |
+| `status` | `processing \| review \| sent_to_pay \| paid` | Yes | Status of the document. Transitions have real side effects: `sent_to_pay` enqueues a payment request in Factorial, and `paid` marks the document as paid (manual payment). Once a document is `sent_to_pay`, its payment lifecycle is owned by the payment flow in Factorial — do not set `paid` manually on it; the payment reconciliation does. |
+| `validated_at` | `string` | No | Validation timestamp, as returned by the read endpoint (e.g. `2020-01-01T00:00:00.000Z`). Setting it on a not-yet-validated document validates it: the strict required-field set (currency, amounts, document number, dates, vendor, legal entity) is enforced on that transition, not before. |
+| `taxes` | `object[]` | Yes | Tax breakdown, as returned by the read endpoint — send back what you read (adjusted to your changes). Replaced as sent; ignored when line_items are provided, since the line items own the totals. |
+| `line_items` | `object[]` | No | Purchase-invoice line items. Rows are addressed by id, never by position: rows carrying an id update the matching line item, rows without an id create new ones, and persisted rows missing from the set are deleted. Send an empty array to remove all line items, or omit the field entirely to leave them untouched. When present they own the document totals. |
+| `legal_entity_id` | `string` | No | Legal entity identifier of the financial document. |
+| `vendor_id` | `string` | No | Vendor identifier (Finance contact). |
+| `document_type` | `invoice \| credit_note \| receipt` | No | Type of the financial document. One of `invoice`, `credit_note`, `receipt`. |
+| `parent_financial_document_id` | `string` | No | For credit notes, the referenced original document by internal id (e.g. `135`). |
+| `additional_information` | `string` | No | Free-text internal notes about the financial document. Kept unchanged when the field is absent. |
+
+<AccordionGroup>
+<Accordion title="taxes full type">
+
+```text
+{
+  amount_cents?: number,
+  percentage?: number,
+  base_amount_cents?: number,
+  type?: vat | personal_income,
+  tax_type_id?: string,
+  tax_type_name?: string,
+  tax_rates?: {
+    percentage: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: string,
+  description: string,
+  quantity: number,
+  unit_price_cents: number,
+  tax_rate_id?: string,
+  discount_percentage?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  net_amount_cents?: number | null,
+  total_amount_cents?: number | null,
+  document_number?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  due_date?: string | null,
+  document_date?: string | null,
+  legal_entity_id?: string | null,
+  vendor_id?: string | null,
+  file?: {
+    id?: string | null,
+    filename?: string | null,
+    url?: string | null,
+    size?: number | null,
+    content_type?: string | null,
+    created_at?: string | null
+  } | null,
+  updated_at?: string | null,
+  taxes?: {
+    amount_cents?: number | null,
+    percentage?: number | null,
+    base_amount_cents?: number | null,
+    type?: string | null,
+    tax_type_id?: string | null,
+    tax_type_name?: string | null,
+    tax_rates?: {
+      percentage?: number | null
+    }[] | null
+  }[] | null,
+  fully_reconciled_at?: string | null,
+  recorded_at?: string | null,
+  duplicate_financial_document_id?: string | null,
+  validated_at?: string | null,
+  validated_by_id?: string | null,
+  document_type?: string | null,
+  parent_financial_document_id?: string | null,
+  taxes_total_amount_cents?: number | null,
+  issuer_name?: string | null,
+  issuer_address_line_1?: string | null,
+  issuer_address_line_2?: string | null,
+  issuer_city?: string | null,
+  issuer_postal_code?: string | null,
+  issuer_state?: string | null,
+  issuer_country_code?: string | null,
+  issuer_tax_id?: string | null,
+  recipient_name?: string | null,
+  recipient_address_line_1?: string | null,
+  recipient_address_line_2?: string | null,
+  recipient_city?: string | null,
+  recipient_postal_code?: string | null,
+  recipient_state?: string | null,
+  recipient_country_code?: string | null,
+  recipient_tax_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

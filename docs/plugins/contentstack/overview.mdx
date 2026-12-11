@@ -1,0 +1,174 @@
+---
+title: "Contentstack plugin"
+sidebarTitle: "Overview"
+description: "Manage CMS entries, assets, content types, locales, and publishing environments."
+---
+
+Use **Contentstack** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a stack API key and a Management Token with the required read or write permissions. Set region to the stack's login region. Use branch on requests that support it and leave it unset for the default branch.
+
+Store credentials for database accounts with setup. For the default account, run `pnpm corsair setup --plugin=contentstack --tenant=default api_key=<management-token> stack_key=<stack-api-key> region=aws-na`. For a named tenant, run:
+`pnpm corsair setup --plugin=contentstack --tenant=acme api_key=<management-token> stack_key=<stack-api-key> region=aws-na`.
+The default tenant can also use `key`, `stackKey`, and `region` passed to the factory when the corresponding stored credentials are missing.
+With self-hosted webhook delivery, point each stack to your application's `processWebhook` receiver. For signed webhooks using organization HMAC signing, store its secret as contentstack_hmac_secret on the relevant stack account. For certificate-signed deliveries, Corsair reads the Contentstack public key for the account's region.
+
+**What you get:**
+
+- 44 typed API operations
+- 10 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/contentstack better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/contentstack better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/contentstack better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/contentstack better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { contentstack } from '@corsair-dev/contentstack';
+
+export const corsair = createCorsair({
+	plugins: [
+		contentstack({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Contentstack API key before the first call: `pnpm corsair setup --plugin=contentstack --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+contentstack({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'contentstack',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List Article entries**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.contentstack.api.entries.list({
+	content_type_uid: 'article',
+	locale: 'en-us',
+	include_publish_details: true,
+	limit: 25,
+});
+```
+
+
+**Create an entry with a reference field**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.contentstack.api.entries.create({
+	content_type_uid: 'article',
+	locale: 'en-us',
+	entry: {
+		title: 'Entry title',
+		reference_field_uid: [{ uid: 'blt111000d1e110b001', _content_type_uid: 'referred_content_type_uid' }],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/contentstack/api) page.
+
+## Webhooks
+
+This plugin registers **10** webhook event types. Example: `entry.updated`.
+
+```ts
+contentstack({
+    webhookHooks: {
+        entry: {
+            updated: {
+                after: async (ctx, result) => {
+                    // handle entry.updated
+                }
+            },
+        },
+    },
+})
+```
+
+Mount your framework handler once (see [Frameworks](/frameworks/next)), then point the provider at that URL. Full event list: [Webhooks](/plugins/contentstack/webhooks). Concepts: [Webhooks](/concepts/webhooks), [Hooks](/concepts/hooks).
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/contentstack/api">
+    Every `contentstack.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/contentstack/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

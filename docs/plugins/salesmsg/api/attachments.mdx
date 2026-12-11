@@ -1,0 +1,448 @@
+---
+title: "Salesmsg API: Attachments"
+sidebarTitle: "Attachments"
+description: "Salesmsg API reference for Attachments: 11 `salesmsg.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesmsg API reference](/plugins/salesmsg/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createByAttachment
+
+`attachments.createByAttachment`
+
+REQUIRED SCOPES ['attachments:write'] Update an attachment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.attachments.createByAttachment({ attachment: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `number` | Yes | ID of the attachment to update |
+| `name` | `string` | No | New name for the attachment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string \| null` | No | Transform the resource into an array. |
+| `source_short` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+
+
+
+---
+
+## createConvert
+
+`attachments.createConvert`
+
+REQUIRED SCOPES ['attachments:write'] Convert attachment file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.attachments.createConvert({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string \| null` | No | Transform the resource into an array. |
+| `source_short` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+
+
+
+---
+
+## createDownload
+
+`attachments.createDownload`
+
+REQUIRED SCOPES ['attachments:write'] Download selected attachments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.attachments.createDownload({
+	attachmentIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentIds` | `number[]` | Yes | The IDs of the Attachments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## createDownloadLink
+
+`attachments.createDownloadLink`
+
+REQUIRED SCOPES ['attachments:write'] Download selected attachments by link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.attachments.createDownloadLink({
+	attachmentIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentIds` | `number[]` | Yes | The IDs of the Attachments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link` | `string \| null` | No | — |
+
+
+
+---
+
+## createUpload
+
+`attachments.createUpload`
+
+REQUIRED SCOPES ['attachments:write'] Upload attachment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.attachments.createUpload({
+	files: [{ base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string \| null` | No | Transform the resource into an array. |
+| `source_short` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteAttachments
+
+`attachments.deleteAttachments`
+
+REQUIRED SCOPES ['attachments:write'] Delete selected attachments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.attachments.deleteAttachments({
+	attachmentIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentIds` | `number[]` | Yes | The IDs of the Attachments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## getPreview
+
+`attachments.getPreview`
+
+REQUIRED SCOPES ['attachments:read'] Get preview file.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.attachments.getPreview({
+	urls: ['https://example.com/article'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `string[]` | Yes | Short Urls |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string \| null` | No | Transform the resource into an array. |
+| `source_short` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+
+
+
+---
+
+## getRecently
+
+`attachments.getRecently`
+
+REQUIRED SCOPES ['attachments:read'] Get Recently attachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.attachments.getRecently({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  source?: string | null,
+  source_short?: string | null,
+  content_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUploadInfo
+
+`attachments.getUploadInfo`
+
+REQUIRED SCOPES ['attachments:read'] Get attachments size-limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.attachments.getUploadInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size_limit` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="size_limit full type">
+
+```text
+{
+  default?: number | null,
+  video?: number | null,
+  vcard?: number | null,
+  image?: number | null,
+  audio?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listList
+
+`attachments.listList`
+
+REQUIRED SCOPES ['attachments:read'] Get all attachments with pagination and filtering options.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.attachments.listList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | No | Search term to filter attachments |
+| `per_page` | `number` | No | Number of attachments per page |
+| `page` | `number` | No | Page number |
+| `type` | `string` | No | Filter attachments by type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | List of attachments sorted by type |
+| `space_used` | `number \| null` | No | Total space used by attachments in megabytes |
+| `page` | `number \| null` | No | Current page number |
+| `per_page` | `number \| null` | No | Number of items per page |
+| `total` | `number \| null` | No | Total number of attachments |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  source?: string | null,
+  source_short?: string | null,
+  content_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchSearch
+
+`attachments.searchSearch`
+
+REQUIRED SCOPES ['attachments:read'] Search attachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.attachments.searchSearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of attachments to return |
+| `is_aircall` | `boolean` | No | Filter for Aircall attachments |
+| `term` | `string` | No | Search term |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  source?: string | null,
+  source_short?: string | null,
+  content_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

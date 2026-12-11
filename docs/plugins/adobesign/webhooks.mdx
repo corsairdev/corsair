@@ -1,0 +1,2221 @@
+---
+title: "Adobe Acrobat Sign webhooks"
+sidebarTitle: "Webhooks"
+description: "Adobe Acrobat Sign incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Adobe Acrobat Sign plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/adobesign/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `agreements`
+  - `actionCompleted` (`agreements.actionCompleted`)
+  - `actionDelegated` (`agreements.actionDelegated`)
+  - `actionReplacedSigner` (`agreements.actionReplacedSigner`)
+  - `actionRequested` (`agreements.actionRequested`)
+  - `autoCancelledConversionProblem` (`agreements.autoCancelledConversionProblem`)
+  - `created` (`agreements.created`)
+  - `documentsDeleted` (`agreements.documentsDeleted`)
+  - `documentsViewed` (`agreements.documentsViewed`)
+  - `documentsViewedPasswordProtected` (`agreements.documentsViewedPasswordProtected`)
+  - `emailBounced` (`agreements.emailBounced`)
+  - `emailOtpAuthenticated` (`agreements.emailOtpAuthenticated`)
+  - `emailViewed` (`agreements.emailViewed`)
+  - `expirationUpdated` (`agreements.expirationUpdated`)
+  - `expired` (`agreements.expired`)
+  - `kbaAuthenticated` (`agreements.kbaAuthenticated`)
+  - `modified` (`agreements.modified`)
+  - `offlineSync` (`agreements.offlineSync`)
+  - `paused` (`agreements.paused`)
+  - `pausedExpired` (`agreements.pausedExpired`)
+  - `pauseExpirationWarningSent` (`agreements.pauseExpirationWarningSent`)
+  - `readyToNotarize` (`agreements.readyToNotarize`)
+  - `readyToVault` (`agreements.readyToVault`)
+  - `recalled` (`agreements.recalled`)
+  - `rejected` (`agreements.rejected`)
+  - `reminderInitiated` (`agreements.reminderInitiated`)
+  - `reminderSent` (`agreements.reminderSent`)
+  - `restarted` (`agreements.restarted`)
+  - `resumed` (`agreements.resumed`)
+  - `shared` (`agreements.shared`)
+  - `signerNameChangedBySigner` (`agreements.signerNameChangedBySigner`)
+  - `smsMessageBounced` (`agreements.smsMessageBounced`)
+  - `unshared` (`agreements.unshared`)
+  - `unsharedAuto` (`agreements.unsharedAuto`)
+  - `userAckAgreementModified` (`agreements.userAckAgreementModified`)
+  - `vaulted` (`agreements.vaulted`)
+  - `webIdentityAuthenticated` (`agreements.webIdentityAuthenticated`)
+  - `whatsappMessageBounced` (`agreements.whatsappMessageBounced`)
+  - `workflowCompleted` (`agreements.workflowCompleted`)
+- `bulkSends`
+  - `created` (`bulkSends.created`)
+  - `recalled` (`bulkSends.recalled`)
+  - `reminderInitiated` (`bulkSends.reminderInitiated`)
+  - `reminderSent` (`bulkSends.reminderSent`)
+  - `shared` (`bulkSends.shared`)
+- `delivery`
+  - `verifyIntent` (`delivery.verifyIntent`)
+- `libraryDocuments`
+  - `autoCancelledConversionProblem` (`libraryDocuments.autoCancelledConversionProblem`)
+  - `created` (`libraryDocuments.created`)
+  - `modified` (`libraryDocuments.modified`)
+- `webForms`
+  - `autoCancelledConversionProblem` (`webForms.autoCancelledConversionProblem`)
+  - `created` (`webForms.created`)
+  - `disabled` (`webForms.disabled`)
+  - `enabled` (`webForms.enabled`)
+  - `modified` (`webForms.modified`)
+  - `shared` (`webForms.shared`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Agreements
+
+### Action Completed
+
+`agreements.actionCompleted`
+
+When an agreement action is completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_ACTION_COMPLETED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            actionCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Action Delegated
+
+`agreements.actionDelegated`
+
+When an agreement is delegated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_ACTION_DELEGATED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            actionDelegated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Action Replaced Signer
+
+`agreements.actionReplacedSigner`
+
+When signer is replaced for an agreement.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_ACTION_REPLACED_SIGNER` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            actionReplacedSigner: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Action Requested
+
+`agreements.actionRequested`
+
+When an agreement action is requested.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_ACTION_REQUESTED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            actionRequested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Auto Cancelled Conversion Problem
+
+`agreements.autoCancelledConversionProblem`
+
+When an agreement is auto-cancelled due to conversion problem.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_AUTO_CANCELLED_CONVERSION_PROBLEM` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            autoCancelledConversionProblem: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`agreements.created`
+
+When an agreement is created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_CREATED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Documents Deleted
+
+`agreements.documentsDeleted`
+
+When an agreement documents are deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_DOCUMENTS_DELETED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            documentsDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Documents Viewed
+
+`agreements.documentsViewed`
+
+An agreement is initially viewed by an user since its creation or modification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_DOCUMENTS_VIEWED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            documentsViewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Documents Viewed Password Protected
+
+`agreements.documentsViewedPasswordProtected`
+
+A password protected agreement PDF is initially viewed by an user since its creation or modification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_DOCUMENTS_VIEWED_PASSWORD_PROTECTED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            documentsViewedPasswordProtected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Email Bounced
+
+`agreements.emailBounced`
+
+When an agreement email gets bounced.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_EMAIL_BOUNCED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            emailBounced: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Email Otp Authenticated
+
+`agreements.emailOtpAuthenticated`
+
+When an agreement EMAIL OTP is authenticated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_EMAIL_OTP_AUTHENTICATED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            emailOtpAuthenticated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Email Viewed
+
+`agreements.emailViewed`
+
+When an agreement's email is viewed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_EMAIL_VIEWED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            emailViewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expiration Updated
+
+`agreements.expirationUpdated`
+
+When agreement expiration time is updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_EXPIRATION_UPDATED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            expirationUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`agreements.expired`
+
+When an agreement expires.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_EXPIRED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Kba Authenticated
+
+`agreements.kbaAuthenticated`
+
+When an agreement KBA is authenticated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_KBA_AUTHENTICATED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            kbaAuthenticated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Modified
+
+`agreements.modified`
+
+When an agreement is modified.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_MODIFIED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            modified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Offline Sync
+
+`agreements.offlineSync`
+
+When an agreement is synced offline.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_OFFLINE_SYNC` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            offlineSync: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paused
+
+`agreements.paused`
+
+When an agreement is paused.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_PAUSED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            paused: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paused Expired
+
+`agreements.pausedExpired`
+
+When a paused agreement expires after the pause period.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_PAUSED_EXPIRED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            pausedExpired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pause Expiration Warning Sent
+
+`agreements.pauseExpirationWarningSent`
+
+When a pause expiration warning is sent.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_PAUSE_EXPIRATION_WARNING_SENT` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            pauseExpirationWarningSent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ready To Notarize
+
+`agreements.readyToNotarize`
+
+When an agreement is ready for notarization.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_READY_TO_NOTARIZE` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            readyToNotarize: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ready To Vault
+
+`agreements.readyToVault`
+
+When an agreement is ready to vault.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_READY_TO_VAULT` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            readyToVault: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recalled
+
+`agreements.recalled`
+
+When an agreement is recalled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_RECALLED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            recalled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rejected
+
+`agreements.rejected`
+
+When an agreement is rejected.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_REJECTED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            rejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reminder Initiated
+
+`agreements.reminderInitiated`
+
+When an agreement reminder is initiated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_REMINDER_INITIATED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            reminderInitiated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reminder Sent
+
+`agreements.reminderSent`
+
+When an agreement reminder is sent.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_REMINDER_SENT` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            reminderSent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Restarted
+
+`agreements.restarted`
+
+When an agreement is restarted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_RESTARTED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            restarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Resumed
+
+`agreements.resumed`
+
+When a paused agreement is resumed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_RESUMED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            resumed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shared
+
+`agreements.shared`
+
+When an agreement is shared.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_SHARED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            shared: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signer Name Changed By Signer
+
+`agreements.signerNameChangedBySigner`
+
+When a signer changes his name at signing.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_SIGNER_NAME_CHANGED_BY_SIGNER` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            signerNameChangedBySigner: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sms Message Bounced
+
+`agreements.smsMessageBounced`
+
+When an agreement SMS gets bounced.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_SMS_MESSAGE_BOUNCED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            smsMessageBounced: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unshared
+
+`agreements.unshared`
+
+When an agreement is unshared.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_UNSHARED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            unshared: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unshared Auto
+
+`agreements.unsharedAuto`
+
+When an agreement is unshared auto.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_UNSHARED_AUTO` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            unsharedAuto: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### User Ack Agreement Modified
+
+`agreements.userAckAgreementModified`
+
+User Acknowledgement when an agreement is modified.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_USER_ACK_AGREEMENT_MODIFIED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            userAckAgreementModified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Vaulted
+
+`agreements.vaulted`
+
+When an agreement is vaulted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_VAULTED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            vaulted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Web Identity Authenticated
+
+`agreements.webIdentityAuthenticated`
+
+When an agreement web identity is authenticated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_WEB_IDENTITY_AUTHENTICATED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            webIdentityAuthenticated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Whatsapp Message Bounced
+
+`agreements.whatsappMessageBounced`
+
+When an agreement WhatsApp gets bounced.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_WHATSAPP_MESSAGE_BOUNCED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            whatsappMessageBounced: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Workflow Completed
+
+`agreements.workflowCompleted`
+
+When an agreement workflow is completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `AGREEMENT_WORKFLOW_COMPLETED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        agreements: {
+            workflowCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Bulk Sends
+
+### Created
+
+`bulkSends.created`
+
+When a bulk send is created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `MEGASIGN_CREATED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        bulkSends: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recalled
+
+`bulkSends.recalled`
+
+When a bulk send is recalled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `MEGASIGN_RECALLED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        bulkSends: {
+            recalled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reminder Initiated
+
+`bulkSends.reminderInitiated`
+
+When a bulk send reminder is initiated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `MEGASIGN_REMINDER_INITIATED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        bulkSends: {
+            reminderInitiated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reminder Sent
+
+`bulkSends.reminderSent`
+
+When a bulk send reminder is sent.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `MEGASIGN_REMINDER_SENT` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        bulkSends: {
+            reminderSent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shared
+
+`bulkSends.shared`
+
+When a bulk send is shared.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `MEGASIGN_SHARED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        bulkSends: {
+            shared: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Delivery
+
+### Verify Intent
+
+`delivery.verifyIntent`
+
+Respond to an Acrobat Sign webhook intent verification request for the configured application.
+
+**Payload:** `null`
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        delivery: {
+            verifyIntent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Library Documents
+
+### Auto Cancelled Conversion Problem
+
+`libraryDocuments.autoCancelledConversionProblem`
+
+When a library document is auto-cancelled due to conversion problem.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `LIBRARY_DOCUMENT_AUTO_CANCELLED_CONVERSION_PROBLEM` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        libraryDocuments: {
+            autoCancelledConversionProblem: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`libraryDocuments.created`
+
+When a library document is created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `LIBRARY_DOCUMENT_CREATED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        libraryDocuments: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Modified
+
+`libraryDocuments.modified`
+
+When a library document is modified.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `LIBRARY_DOCUMENT_MODIFIED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        libraryDocuments: {
+            modified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Web Forms
+
+### Auto Cancelled Conversion Problem
+
+`webForms.autoCancelledConversionProblem`
+
+When a web form is auto-cancelled due to conversion problem.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `WIDGET_AUTO_CANCELLED_CONVERSION_PROBLEM` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        webForms: {
+            autoCancelledConversionProblem: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`webForms.created`
+
+When a web form is created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `WIDGET_CREATED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        webForms: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Disabled
+
+`webForms.disabled`
+
+When a web form is disabled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `WIDGET_DISABLED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        webForms: {
+            disabled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Enabled
+
+`webForms.enabled`
+
+When a web form is enabled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `WIDGET_ENABLED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        webForms: {
+            enabled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Modified
+
+`webForms.modified`
+
+When a web form is modified.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `WIDGET_MODIFIED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        webForms: {
+            modified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shared
+
+`webForms.shared`
+
+When a web form is shared.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `WIDGET_SHARED` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `webhookNotificationId` | `string` | No | — |
+| `eventDate` | `string` | No | — |
+| `webhookScope` | `string` | No | — |
+| `eventResourceType` | `string` | No | — |
+| `eventResourceId` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+adobesign({
+    webhookHooks: {
+        webForms: {
+            shared: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

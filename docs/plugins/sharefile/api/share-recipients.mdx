@@ -1,0 +1,246 @@
+---
+title: "ShareFile API: Share Recipients"
+sidebarTitle: "Share Recipients"
+description: "ShareFile API reference for Share Recipients: 4 `sharefile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ShareFile API reference](/plugins/sharefile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shareRecipients.create`
+
+Creates a Recipient User for a Share that requires user information This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.shareRecipients.create({ parentid: 'fo00000000-0000-0000-0000-000000000000', Email: 'user@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentid` | `string` | Yes | ShareFile parentid identifier. |
+| `Email` | `string` | Yes | — |
+| `FirstName` | `string` | No | — |
+| `LastName` | `string` | No | — |
+| `Company` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | — |
+| `odata.nextLink` | `string \| null \| null` | No | — |
+| `odata.count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Id?: string | null,
+  AliasID?: string | null,
+  Title?: string | null,
+  HasSentMessage?: boolean | null,
+  SentMessageTitle?: string | null,
+  RequireLogin?: boolean | null,
+  RequireUserInfo?: boolean | null,
+  CreationDate?: string | null,
+  ExpirationDate?: string | null,
+  MaxDownloads?: number | null,
+  TotalDownloads?: number | null,
+  IsViewOnly?: boolean | null,
+  TrackUntilDate?: string | null,
+  SendFrequency?: number | null,
+  SendInterval?: number | null,
+  LastDateSent?: string | null,
+  IsConsumed?: boolean | null,
+  IsRead?: boolean | null,
+  IsArchived?: boolean | null,
+  SendTool?: string | null,
+  SendMethod?: string | null,
+  UsesStreamIDs?: boolean | null,
+  Uri?: string | null,
+  HasRemoteChildren?: boolean | null,
+  IrmProtected?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAlias
+
+`shareRecipients.deleteAlias`
+
+Deletes a share alias for the specified share ID and user email. This removes the user's access to the share. This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.shareRecipients.deleteAlias({ id: 's00000000-0000-0000-0000-000000000000', email: 'user@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ShareFile id identifier. |
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sharefile accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`shareRecipients.get`
+
+Retrieve a single Share Recipient identified by the alias id.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharefile.api.shareRecipients.get({ parentid: 'fo00000000-0000-0000-0000-000000000000', id: 's00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentid` | `string` | Yes | ShareFile parentid identifier. |
+| `id` | `string` | Yes | ShareFile id identifier. |
+| `$top` | `number` | No | — |
+| `$skip` | `number` | No | — |
+| `$select` | `string` | No | — |
+| `$expand` | `string` | No | — |
+| `$filter` | `string` | No | — |
+| `$orderby` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `AliasID` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `HasSentMessage` | `boolean \| null` | No | — |
+| `SentMessageTitle` | `string \| null` | No | — |
+| `RequireLogin` | `boolean \| null` | No | — |
+| `RequireUserInfo` | `boolean \| null` | No | — |
+| `CreationDate` | `string \| null` | No | — |
+| `ExpirationDate` | `string \| null` | No | — |
+| `MaxDownloads` | `number \| null` | No | — |
+| `TotalDownloads` | `number \| null` | No | — |
+| `IsViewOnly` | `boolean \| null` | No | — |
+| `TrackUntilDate` | `string \| null` | No | — |
+| `SendFrequency` | `number \| null` | No | — |
+| `SendInterval` | `number \| null` | No | — |
+| `LastDateSent` | `string \| null` | No | — |
+| `IsConsumed` | `boolean \| null` | No | — |
+| `IsRead` | `boolean \| null` | No | — |
+| `IsArchived` | `boolean \| null` | No | — |
+| `SendTool` | `string \| null` | No | — |
+| `SendMethod` | `string \| null` | No | — |
+| `UsesStreamIDs` | `boolean \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+| `HasRemoteChildren` | `boolean \| null` | No | — |
+| `IrmProtected` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`shareRecipients.list`
+
+Retrieve the list of Recipients in the share. Recipients represent the target users of the Share, containing access information, such as number of times that user downloaded files from the share. Each Recipient is identified by an Alias, which is an unique ID given to each user - allowing tracking of downloads for non-authenticated users.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharefile.api.shareRecipients.list({ id: 's00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ShareFile id identifier. |
+| `$top` | `number` | No | — |
+| `$skip` | `number` | No | — |
+| `$select` | `string` | No | — |
+| `$expand` | `string` | No | — |
+| `$filter` | `string` | No | — |
+| `$orderby` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | — |
+| `odata.nextLink` | `string \| null \| null` | No | — |
+| `odata.count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Id?: string | null,
+  AliasID?: string | null,
+  Title?: string | null,
+  HasSentMessage?: boolean | null,
+  SentMessageTitle?: string | null,
+  RequireLogin?: boolean | null,
+  RequireUserInfo?: boolean | null,
+  CreationDate?: string | null,
+  ExpirationDate?: string | null,
+  MaxDownloads?: number | null,
+  TotalDownloads?: number | null,
+  IsViewOnly?: boolean | null,
+  TrackUntilDate?: string | null,
+  SendFrequency?: number | null,
+  SendInterval?: number | null,
+  LastDateSent?: string | null,
+  IsConsumed?: boolean | null,
+  IsRead?: boolean | null,
+  IsArchived?: boolean | null,
+  SendTool?: string | null,
+  SendMethod?: string | null,
+  UsesStreamIDs?: boolean | null,
+  Uri?: string | null,
+  HasRemoteChildren?: boolean | null,
+  IrmProtected?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

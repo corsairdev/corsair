@@ -1,0 +1,322 @@
+---
+title: "Hubstaff API: Team Payments"
+sidebarTitle: "Team Payments"
+description: "Hubstaff API reference for Team Payments: 3 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teamPayments.create`
+
+Creates a team payment. The payment is only created, it is not sent. The `type` decides how the payment is built: - hours - Pays the tracked hours of the period. Needs `start_date` and `stop_date`, at most 31 days apart. `user_ids` and `project_ids` narrow it down, all active members are paid when `user_ids` is omitted. Time tracked on archived projects is counted, as on the web page; send `include_archived` false to leave it out. Payroll adjustments are not applied. - one_time - Pays a fixed amount to each of the `members`. Every amount must be greater than 0 and have at most 2 decimals, and every `user_id` must be an active member. `note` is optional, and each member can have its own `note` for their payment line. Payroll adjustments are not applied. - timesheets - Pays the approved, unpaid `timesheet_ids`. Payroll adjustments with the `once` frequency are applied. Hours and timesheets payments are returned as `draft` while they are being calculated. Fetch them again until they are final: `pending` when ready, `error` when the calculation failed, or a 404 when there turned out to be nothing to pay and the draft was deleted. Hours payments are rejected while an overlapping draft is being calculated, and timesheets payments when any of the timesheets is already part of a payment. One-time payments are returned as `pending`. Send an `Idempotency-Key` header to make retries safe: a repeated request with the same key returns the payment created by the first one, even with different parameters. The key stays with the payment, also when its calculation failed, until the payment is deleted. A 409 means another payment is being created for the organization: retry after 10 seconds with the same key. Only available to organization owners, on plans that include team payments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.teamPayments.create({
+	organization_id: 13,
+	type: 'hours',
+	start_date: '2024-01-01',
+	stop_date: '2024-01-01',
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  idempotency_key?: string,
+  organization_id: number,
+  type: hours,
+  note?: string,
+  user_ids?: number[],
+  project_ids?: number[],
+  include_archived?: boolean,
+  start_date: nonoptional,
+  stop_date: nonoptional,
+  members?: {
+    user_id: number,
+    amount: number,
+    note?: string
+  }[],
+  timesheet_ids?: number[]
+} | {
+  idempotency_key?: string,
+  organization_id: number,
+  type: one_time,
+  note?: string,
+  user_ids?: number[],
+  project_ids?: number[],
+  include_archived?: boolean,
+  start_date?: string,
+  stop_date?: string,
+  members: nonoptional,
+  timesheet_ids?: number[]
+} | {
+  idempotency_key?: string,
+  organization_id: number,
+  type: timesheets,
+  note?: string,
+  user_ids?: number[],
+  project_ids?: number[],
+  include_archived?: boolean,
+  start_date?: string,
+  stop_date?: string,
+  members?: {
+    user_id: number,
+    amount: number,
+    note?: string
+  }[],
+  timesheet_ids: nonoptional
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_payment?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    organization_id?: string | null,
+    start_date?: string | null,
+    stop_date?: string | null,
+    blame_user_id?: number | null,
+    note?: string | null,
+    tracked?: number | null,
+    amount?: string | null,
+    currency?: string | null,
+    status?: string | null,
+    payment_source?: string | null,
+    paid_via_payroll?: boolean | null,
+    unpaid_amount?: string | null,
+    payment_gateway?: string | null,
+    payment_complete?: boolean | null,
+    next_payment_at?: string | null,
+    details?: {
+      id?: number | null,
+      user_id?: number | null,
+      project_id?: number | null,
+      task_id?: number | null,
+      date?: string | null,
+      tracked?: number | null,
+      overtime_tracked?: number | null,
+      pay_rate?: string | null,
+      overtime_pay_rate?: string | null,
+      overtime_details?: {
+        policy_type?: string | null,
+        overtime?: number | null,
+        overtime_pay_rate?: string | null,
+        overtime_policy_id?: number | null,
+        amount?: string | null
+      }[] | null,
+      amount?: string | null,
+      note?: string | null,
+      currency?: string | null,
+      payment_type?: string | null,
+      payment_complete?: boolean | null,
+      provider_transaction_id?: string | null,
+      provider_recipient_id?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`teamPayments.get`
+
+Returns the team payment with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.teamPayments.get({ team_payment_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_payment_id` | `number` | Yes | Team payment ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_payment?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    organization_id?: string | null,
+    start_date?: string | null,
+    stop_date?: string | null,
+    blame_user_id?: number | null,
+    note?: string | null,
+    tracked?: number | null,
+    amount?: string | null,
+    currency?: string | null,
+    status?: string | null,
+    payment_source?: string | null,
+    paid_via_payroll?: boolean | null,
+    unpaid_amount?: string | null,
+    payment_gateway?: string | null,
+    payment_complete?: boolean | null,
+    next_payment_at?: string | null,
+    details?: {
+      id?: number | null,
+      user_id?: number | null,
+      project_id?: number | null,
+      task_id?: number | null,
+      date?: string | null,
+      tracked?: number | null,
+      overtime_tracked?: number | null,
+      pay_rate?: string | null,
+      overtime_pay_rate?: string | null,
+      overtime_details?: {
+        policy_type?: string | null,
+        overtime?: number | null,
+        overtime_pay_rate?: string | null,
+        overtime_policy_id?: number | null,
+        amount?: string | null
+      }[] | null,
+      amount?: string | null,
+      note?: string | null,
+      currency?: string | null,
+      payment_type?: string | null,
+      payment_complete?: boolean | null,
+      provider_transaction_id?: string | null,
+      provider_recipient_id?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`teamPayments.list`
+
+Returns a collection of team payments (payroll disbursements) for the given organization. Results can be filtered by created[start]/[stop], user_ids[], and project_ids[]. Note: If date filters are not provided, defaults to the last 3 years. Earliest date is 3 years ago . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.teamPayments.list({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `created[start]` | `string` | No | Start time (ISO 8601) |
+| `created[stop]` | `string` | No | Stop time (ISO 8601, Exclusive) |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `project_ids` | `number[]` | No | List of project IDs |
+| `include` | `(users \| projects)[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_payments?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    organization_id?: string | null,
+    start_date?: string | null,
+    stop_date?: string | null,
+    blame_user_id?: number | null,
+    note?: string | null,
+    tracked?: number | null,
+    amount?: string | null,
+    currency?: string | null,
+    status?: string | null,
+    payment_source?: string | null,
+    paid_via_payroll?: boolean | null,
+    unpaid_amount?: string | null,
+    payment_gateway?: string | null,
+    payment_complete?: boolean | null,
+    next_payment_at?: string | null,
+    details?: {
+      id?: number | null,
+      user_id?: number | null,
+      project_id?: number | null,
+      task_id?: number | null,
+      date?: string | null,
+      tracked?: number | null,
+      overtime_tracked?: number | null,
+      pay_rate?: string | null,
+      overtime_pay_rate?: string | null,
+      overtime_details?: {
+        policy_type?: string | null,
+        overtime?: number | null,
+        overtime_pay_rate?: string | null,
+        overtime_policy_id?: number | null,
+        amount?: string | null
+      }[] | null,
+      amount?: string | null,
+      note?: string | null,
+      currency?: string | null,
+      payment_type?: string | null,
+      payment_complete?: boolean | null,
+      provider_transaction_id?: string | null,
+      provider_recipient_id?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

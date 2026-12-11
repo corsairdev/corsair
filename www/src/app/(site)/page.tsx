@@ -7,6 +7,7 @@ import { ClaimForm } from '@/components/site/claim-form';
 import { HomeEngineering } from '@/components/site/home-engineering';
 import { HomeHow } from '@/components/site/home-how';
 import { HomeMetrics } from '@/components/site/home-metrics';
+import { HomeQol } from '@/components/site/home-qol';
 import { StatusScreen } from '@/components/site/hub-visuals';
 import { PosterBlocks } from '@/components/site/patterns';
 import { Pricing } from '@/components/site/pricing';
@@ -140,6 +141,16 @@ export default async function Home() {
 				<section className="block" id="how-it-works">
 					<div className="wrap">
 						<HomeHow />
+					</div>
+				</section>
+
+				<section className="block" id="what-else">
+					<div className="wrap">
+						<div className="center-head">
+							<h2>What else you get</h2>
+							<p>Things a plain MCP server can’t do for you.</p>
+						</div>
+						<HomeQol />
 					</div>
 				</section>
 
