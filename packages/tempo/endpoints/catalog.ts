@@ -795,9 +795,9 @@ export const tempoEndpointMeta = {
 			'Retrieves a list of users with their active membership. Meaning that they are currently (today) members of this team via said membership.',
 	},
 	'teams.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates the Team for the given id using the provided input, and returns the updated Team.',
+			'Updates a team. Archiving it ends active memberships and deletes future memberships.',
 	},
 	'timesheetApprovals.approve': {
 		riskLevel: 'destructive',

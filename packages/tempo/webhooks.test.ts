@@ -34,8 +34,21 @@ it('routes events through the stored tenant and rejects another subscription sec
 	const db = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db.db, 'tempo', 'harbor');
+		const delivered = jest.fn();
 		const corsair = createCorsair({
-			plugins: [tempo()],
+			plugins: [
+				tempo({
+					webhookHooks: {
+						events: {
+							receive: {
+								after: async (_ctx, result) => {
+									delivered(result.data);
+								},
+							},
+						},
+					},
+				}),
+			],
 			database: db.db,
 			kek: '0123456789abcdef0123456789abcdef',
 			multiTenancy: true,
@@ -51,7 +64,13 @@ it('routes events through the stored tenant and rejects another subscription sec
 				JSON.stringify([`mock-primary-${tenant}`, `mock-secondary-${tenant}`]),
 			);
 		}
-		const event = events['team.created'];
+		const event = {
+			...events['team.created'],
+			payload: {
+				...events['team.created'].payload,
+				name: 'Team contact: member@example.com',
+			},
+		};
 		const raw = JSON.stringify(event, null, 2);
 		await expect(
 			processWebhook(
@@ -63,6 +82,11 @@ it('routes events through the stored tenant and rejects another subscription sec
 			action: 'events.receive',
 			response: { success: true },
 		});
+		expect(delivered).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				payload: expect.objectContaining({ name: 'Team contact: [REDACTED]' }),
+			}),
+		);
 		await expect(
 			processWebhook(
 				corsair,

@@ -4,6 +4,7 @@ import {
 	createTempoOperation,
 	getTempoOutputSchema,
 	TEMPO_OPERATION_IDS,
+	tempoEndpointMeta,
 } from './endpoints';
 import { TempoManifestSchema } from './endpoints/manifest';
 import type { TempoOperationId } from './endpoints/operation-types';
@@ -18,6 +19,10 @@ const token = 'mock-tempo-bearer';
 const ctx = { key: JSON.stringify(['global', token]) } as TempoContext;
 const api = () => createCorsair({ plugins: [tempo({ key: token })] }).tempo.api;
 const host = 'https://api.tempo.io';
+
+it('requires destructive approval for team updates that can archive a team', () => {
+	expect(tempoEndpointMeta['teams.update'].riskLevel).toBe('destructive');
+});
 
 it('validates the manifest and exercises every route', () => {
 	expect(TempoManifestSchema.safeParse(manifest).success).toBe(true);

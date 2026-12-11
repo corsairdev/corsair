@@ -46,10 +46,10 @@ export function maskOutput(
 			try {
 				return JSON.stringify(maskOutput(JSON.parse(clean), secret, event));
 			} catch {
-				return clean;
+				// The value can start with a bracket without being JSON.
 			}
 		}
-		return clean;
+		return event ? clean.replace(CONTACT_VALUE, REDACTED) : clean;
 	}
 	if (value === null || typeof value !== 'object') return value;
 	const record = asRecord(value);
