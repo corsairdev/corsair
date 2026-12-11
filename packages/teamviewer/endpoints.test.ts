@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { teamviewerApiError } from './client';
 import {
 	createTeamViewerOperation,
@@ -549,3 +550,36 @@ it('surfaces a failed OAuth refresh without replaying the rejected write', async
 	).rejects.toThrow('Reconnect TeamViewer');
 	expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+it.each([false, true])(
+	'uses the factory token with an empty database key store (initialized: %s)',
+	async (initialized) => {
+		const db = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db.db, 'teamviewer', 'default');
+			const corsair = createCorsair({
+				plugins: [teamviewer({ key: token })],
+				database: db.db,
+				kek: '0123456789abcdef0123456789abcdef',
+			});
+			const keys = corsair.teamviewer.keys;
+			if (initialized) await keys.issue_new_dek();
+			const send = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(Response.json({ token_valid: true }));
+			await corsair.teamviewer.api.account.ping({});
+			expect(
+				new Headers(send.mock.calls[0]?.[1]?.headers).get('authorization'),
+			).toBe(`Bearer ${token}`);
+			if (!initialized) await keys.issue_new_dek();
+			await keys.set_api_key('stored-token');
+			send.mockResolvedValueOnce(Response.json({ token_valid: true }));
+			await corsair.teamviewer.api.account.ping({});
+			expect(
+				new Headers(send.mock.calls[1]?.[1]?.headers).get('authorization'),
+			).toBe('Bearer stored-token');
+		} finally {
+			db.cleanup();
+		}
+	},
+);

@@ -146,11 +146,18 @@ export function teamviewer<const T extends TeamViewerPluginOptions>(
 					},
 				);
 			}
-			if ((!ctx.tenantId || ctx.tenantId === 'default') && options.key)
-				return options.key;
-			const stored = await ctx.keys.get_api_key();
-			if (!stored) throw new AuthMissingError('teamviewer', 'api_key');
-			return stored;
+			let stored: string | null | undefined;
+			try {
+				stored = await ctx.keys?.get_api_key();
+			} catch (error) {
+				if (!(error instanceof Error && /no dek found/i.test(error.message)))
+					throw error;
+			}
+			const token =
+				stored ||
+				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+			if (!token) throw new AuthMissingError('teamviewer', 'api_key');
+			return token;
 		},
 	} satisfies InternalTeamViewerPlugin;
 }
