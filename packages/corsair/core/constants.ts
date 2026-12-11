@@ -845,6 +845,7 @@ export const BaseProviders = [
 	'planetscale',
 	'platerecognizer',
 	'plausible',
+	'pleo',
 	'ploid',
 	'podio',
 	'podium',
@@ -2078,6 +2079,7 @@ export const ProviderDisplayNames = {
 	planetscale: 'PlanetScale',
 	platerecognizer: 'Plate Recognizer',
 	plausible: 'Plausible',
+	pleo: 'Pleo',
 	ploid: 'Ploid',
 	podio: 'Podio',
 	podium: 'Podium',
@@ -3318,6 +3320,7 @@ export type AllProviders =
 	| 'planetscale'
 	| 'platerecognizer'
 	| 'plausible'
+	| 'pleo'
 	| 'ploid'
 	| 'podio'
 	| 'podium'
