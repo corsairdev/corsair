@@ -1,0 +1,604 @@
+---
+title: "Aimtell API: Manual Campaigns"
+sidebarTitle: "Manual Campaigns"
+description: "Aimtell API reference for Manual Campaigns: 9 `aimtell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aimtell API reference](/plugins/aimtell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`manualCampaigns.create`
+
+Create a draft or schedule a manual push campaign. A scheduled campaign sends to the chosen audience.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimtell.api.manualCampaigns.create({
+	body: {
+		name: 'Weekend sale',
+		idSite: '179',
+		title: 'Weekend sale starts now',
+		status: '1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  idSite: string,
+  title?: string,
+  body?: string,
+  link?: string,
+  schedule_date?: string,
+  segments?: string,
+  automation?: string,
+  push_ttl?: number,
+  collapse_key?: string,
+  auto_hide?: number,
+  tz_delivery?: number,
+  status?: 1 | 2,
+  customIcon?: string,
+  customImage?: string,
+  conversion_trigger?: {
+    eventCategory?: string,
+    eventAction?: string
+  },
+  actions?: {
+    a01?: {
+      title?: string,
+      link?: string
+    },
+    a02?: {
+      title?: string,
+      link?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: string | null,
+  campaignId?: number | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`manualCampaigns.delete`
+
+Delete a specific Campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimtell.api.manualCampaigns.delete({ id: '179' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: string | null,
+  message?: string | null,
+  campaignId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`manualCampaigns.get`
+
+Fetches a specific MANUAL Campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimtell.api.manualCampaigns.get({ id: '259' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `load` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  idSite?: number | null,
+  name?: string | null,
+  title?: string | null,
+  body?: string | null,
+  link?: string | null,
+  customIcon?: any | null,
+  customImage?: any | null,
+  segments?: string | null,
+  conversion_trigger?: any | null,
+  push_ttl?: number | null,
+  auto_hide?: any | null,
+  collapse_key?: any | null,
+  schedule_date?: string | null,
+  ab_version?: any | null,
+  ab_linked_campaign?: any | null,
+  push_src?: any | null,
+  push_src_values?: any | null,
+  tz_delivery?: number | null,
+  sent_date?: any | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  automation?: any | null,
+  automation_end?: any | null,
+  actions?: any | null,
+  status?: number | null,
+  shared_id?: any | null,
+  clicked_a01?: any | null,
+  clicked_a02?: any | null,
+  schedule_pretty_time?: string | null,
+  schedule_pretty_date?: string | null,
+  campaign_results?: {
+    sent?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    clicked?: number | null,
+    clicked_a01?: number | null,
+    clicked_a02?: number | null,
+    conversions?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDailyResults
+
+`manualCampaigns.getDailyResults`
+
+Fetches Manual Campaign Results (by Day) Revenue for Monetized Campaigns is Included in Results.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimtell.api.manualCampaigns.getDailyResults({ id: '179', startDate: '2017-03-05', endDate: '2017-03-09' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `includeShared` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sent?: Record<string, number> | null,
+  delivered?: Record<string, number> | null,
+  bounced?: Record<string, number> | null,
+  clicked?: Record<string, number> | null,
+  conversions?: Record<string, number> | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`manualCampaigns.list`
+
+Enables you to fetch all MANUAL campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimtell.api.manualCampaigns.list({ id: '179', limit: '2', skip: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `limit` | `string` | No | — |
+| `skip` | `string` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ab_linked_campaign?: any | null,
+  actions?: {
+    a01?: {
+      link?: any | null,
+      title?: any | null
+    } | null,
+    a02?: {
+      link?: any | null,
+      title?: any | null
+    } | null
+  } | null,
+  body?: string | null,
+  collapse_key?: any | null,
+  createdAt?: string | null,
+  customIcon?: string | null,
+  customImage?: string | null,
+  id?: number | null,
+  idSite?: number | null,
+  link?: string | null,
+  name?: string | null,
+  push_src?: any | null,
+  push_src_values?: any | null,
+  schedule_date?: string | null,
+  segments?: string | null,
+  sent_date?: any | null,
+  status?: number | null,
+  title?: string | null,
+  uid?: string | null,
+  updatedAt?: string | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listClicks
+
+`manualCampaigns.listClicks`
+
+Enables you to fetch all clicks from a MANUAL campaign, broken down on a subscriber level.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimtell.api.manualCampaigns.listClicks({ id: '179' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_at?: string | null,
+  subscriber_uid?: string | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShares
+
+`manualCampaigns.listShares`
+
+Returns every site the manual campaign is shared with, along with the copied campaign ID on each site. Returns an empty array if the campaign is not shared.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimtell.api.manualCampaigns.listShares({ id: '179' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaign_id?: number | null,
+  id_site?: number | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## share
+
+`manualCampaigns.share`
+
+Shares this manual campaign with one or more additional sites. The campaign must target exactly one segment, and that segment must already be shared with every site listed here (see Share Segment). Edits to this campaign automatically propagate to the shared copies. To stop sharing with a site, delete the copied campaign on that site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimtell.api.manualCampaigns.share({
+	id: '179',
+	body: {
+		sites: [456, 457, 458],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sites: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`manualCampaigns.update`
+
+Update or schedule a manual push campaign. For A/B campaigns include version_b when updating settings shared between variants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimtell.api.manualCampaigns.update({
+	id: '179',
+	body: { title: 'Weekend sale ends Sunday', status: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  title?: string,
+  body?: string,
+  link?: string,
+  schedule_date?: string,
+  segments?: string,
+  automation?: string,
+  automation_end?: string,
+  push_ttl?: number,
+  auto_hide?: number,
+  collapse_key?: string,
+  tz_delivery?: number,
+  customIcon?: string,
+  customImage?: string,
+  status?: 1 | 2,
+  version_b?: {
+    status?: number,
+    title?: string,
+    body?: string,
+    link?: string,
+    customIcon?: string,
+    customImage?: string,
+    actions?: {
+      a01?: {
+        title?: string,
+        link?: string
+      },
+      a02?: {
+        title?: string,
+        link?: string
+      }
+    }
+  },
+  conversion_trigger?: {
+    eventCategory?: string,
+    eventAction?: string
+  },
+  actions?: {
+    a01?: {
+      title?: string,
+      link?: string
+    },
+    a02?: {
+      title?: string,
+      link?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: string | null,
+  campaignId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

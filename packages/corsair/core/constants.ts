@@ -41,6 +41,7 @@ export const BaseProviders = [
 	'aha',
 	'ahrefs',
 	'aimlapi',
+	'aimtell',
 	'aircall',
 	'airtable',
 	'aivoov',
@@ -1274,6 +1275,7 @@ export const ProviderDisplayNames = {
 	aha: 'Aha!',
 	ahrefs: 'Ahrefs',
 	aimlapi: 'AI/ML API',
+	aimtell: 'Aimtell',
 	aircall: 'Aircall',
 	airtable: 'Airtable',
 	aivoov: 'AiVOOV',
@@ -2514,6 +2516,7 @@ export type AllProviders =
 	| 'aha'
 	| 'ahrefs'
 	| 'aimlapi'
+	| 'aimtell'
 	| 'aircall'
 	| 'airtable'
 	| 'aivoov'
