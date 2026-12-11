@@ -1062,6 +1062,7 @@ export const BaseProviders = [
 	'theoddsapi',
 	'thinkific',
 	'threads',
+	'thrivecart',
 	'ticketmaster',
 	'ticktick',
 	'tiingo',
@@ -2265,6 +2266,7 @@ export const ProviderDisplayNames = {
 	textrazor: 'TextRazor',
 	thinkific: 'Thinkific',
 	threads: 'Threads',
+	thrivecart: 'ThriveCart',
 	ticketmaster: 'Ticketmaster',
 	ticktick: 'TickTick',
 	tiingo: 'Tiingo',
@@ -3475,6 +3477,7 @@ export type AllProviders =
 	| 'theoddsapi'
 	| 'thinkific'
 	| 'threads'
+	| 'thrivecart'
 	| 'ticketmaster'
 	| 'ticktick'
 	| 'tiingo'
