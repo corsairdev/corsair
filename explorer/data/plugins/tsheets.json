@@ -1,0 +1,3107 @@
+{
+  "id": "tsheets",
+  "displayName": "QuickBooks Time",
+  "description": "Track time, manage jobs and staff schedules, and read QuickBooks Time reports using the TSheets API.",
+  "npmPackageName": "@corsair-dev/tsheets",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 82,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "tsheets.api.currentUser.get",
+      "shortPath": "currentUser.get",
+      "description": "Retrieves the user object for the currently authenticated user. This is the user that authenticated to TSheets during the OAuth2 authentication process.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.customFieldItemFilters.create",
+      "shortPath": "customFieldItemFilters.create",
+      "description": "Add one or more customfielditemfilters. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ customfield_id: number, customfielditem_id: number, applies_to?: string, applies_to_id?: number, active?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.customFieldItemFilters.list",
+      "shortPath": "customFieldItemFilters.list",
+      "description": "Retrieves a list of all `customfielditem_filters` associated with a jobcode, user, or group with options to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobcode_id",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the returned filters to only those for the specified jobcode_id."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the returned filters to only those for the specified `user_id`. You can also include items for this user's group automatically if you include the 'include_user_group' parameter."
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the returned filters to only those for the specified `group_id`."
+          },
+          {
+            "key": "include_user_group",
+            "optional": true,
+            "type": "boolean",
+            "description": "_true_ or _false_. If a `user_id` is supplied, will return filters for that user's group as well."
+          },
+          {
+            "key": "include_jobcode_filters",
+            "optional": true,
+            "type": "boolean",
+            "description": "_true_ or _false_. If a `user_id` is supplied, will additionally return jobcode filters."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more `customfielditem_filter` ids you'd like to filter on. Only `customfielditem_filters` with an id set to one of these values will be returned. If omitted, all `customfielditem_fields` matching other specified filters are returned."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'. If a `customfielditem_filter` is inactive, it can be safely ignored."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only `customfielditem_filters` modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only `customfielditem_filters` modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.customFieldItemFilters.update",
+      "shortPath": "customFieldItemFilters.update",
+      "description": "Edit one or more customfielditemfilters. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ customfield_id?: number, customfielditem_id?: number, applies_to?: string, applies_to_id?: number, active?: boolean, id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.customFieldItemJobcodeFilters.list",
+      "shortPath": "customFieldItemJobcodeFilters.list",
+      "description": "Retrieves a list of all customfielditem filters associated with a jobcode with options to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobcode_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more `jobcode` ids you'd like to filter on."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only customfielditem filters modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only customfielditem filters modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { customfielditem_jobcode_filters?: Record<string, { id?: number | null, last_modified?: string | null, filtered_customfielditems?: string | Record<string, number[]> | null }> | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.customFieldItems.create",
+      "shortPath": "customFieldItems.create",
+      "description": "Add one or more customfielditems to a customfield. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, short_code?: string, active?: boolean, customfield_id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { customfielditems?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, customfield_id?: number | null, active?: boolean | null, short_code?: string | null, name?: string | null }> | null } | null, supplemental_data?: { customfields?: Record<string, { id?: number | null, required?: boolean | null, type?: string | null, ui_preference?: string | null, short_code?: string | null, regex_filter?: string | null, name?: string | null, last_modified?: string | null, created?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.customFieldItems.list",
+      "shortPath": "customFieldItems.list",
+      "description": "Retrieves a list of all customfielditems associated with a customfield, with optional filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customfield_id",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the custom field whose items you'd like to list."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more customfielditem ids you'd like to filter on. Only customfielditems with an `id` set to one of these values will be returned. If omitted, all customfielditems matching other specified filters are returned."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'. If a customfielditem is active, it is available for selection during time entry."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "* will be interpreted as a wild card. Starts matching from the beginning of the string."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only customfielditems modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only customfielditems modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { customfielditems?: Record<string, { id?: number | null, customfield_id?: number | null, active?: boolean | null, short_code?: string | null, name?: string | null, last_modified?: string | null, required_customfields?: any[] | null }> | null } | null, more?: boolean | null, supplemental_data?: { customfields?: Record<string, { id?: number | null, active?: boolean | null, required?: boolean | null, applies_to?: string | null, type?: string | null, short_code?: string | null, regex_filter?: string | null, name?: string | null, last_modified?: string | null, created?: string | null, ui_preference?: string | null, required_customfields?: any[] | null, show_to_all?: boolean | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.customFieldItems.update",
+      "shortPath": "customFieldItems.update",
+      "description": "Edit one or more customfielditems for a customfield. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string, short_code?: string, active?: boolean, id: number, customfield_id?: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { customfielditems?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, customfield_id?: number | null, active?: boolean | null, short_code?: string | null, name?: string | null }> | null } | null, supplemental_data?: { customfields?: Record<string, { id?: number | null, required?: boolean | null, type?: string | null, ui_preference?: string | null, short_code?: string | null, regex_filter?: string | null, name?: string | null, last_modified?: string | null, created?: string | null, required_customfields?: any[] | null, show_to_all?: boolean | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.customFieldItemUserFilters.list",
+      "shortPath": "customFieldItemUserFilters.list",
+      "description": "Retrieves a list of all customfielditem filters associated with a user or group with options to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the returned filters to only those for the specified `user_id`. You can also include items for this user's group automatically if you include the `include_user_group` parameter."
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the returned filters to only those for the specified `group_id`."
+          },
+          {
+            "key": "include_user_group",
+            "optional": true,
+            "type": "boolean",
+            "description": "_true_ or _false_. If a `user_id` is supplied, will return filters for that user's group as well."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only customfielditem filters modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only customfielditem filters modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { customfielditem_user_filters?: Record<string, { id?: number | null, type?: string | null, last_modified?: string | null, filtered_customfielditems?: string | Record<string, number[]> | null }> | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.customFields.create",
+      "shortPath": "customFields.create",
+      "description": "Add one or more customfields. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ active?: boolean, name: string, short_code?: string, show_to_all?: boolean, required?: boolean, applies_to: string, type: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { customfields?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, name?: string | null, required?: boolean | null, active?: boolean | null, applies_to?: string | null, type?: string | null, short_code?: string | null, regex_filter?: string | null, show_to_all?: boolean | null, last_modified?: string | null, created?: string | null, ui_preference?: string | null, required_customfields?: any[] | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.customFields.list",
+      "shortPath": "customFields.list",
+      "description": "Retrieves a list of all customfields associated with your company, with optional filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more customfield ids you'd like to filter on. Only customfields with an id set to one of these values will be returned. If omitted, all customfields matching other specified filters are returned."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'."
+          },
+          {
+            "key": "applies_to",
+            "optional": true,
+            "type": "timesheet | user | jobcode | all",
+            "description": "'timesheet', 'user', 'jobcode', or 'all'. Default is 'timesheet'."
+          },
+          {
+            "key": "value_type",
+            "optional": true,
+            "type": "string",
+            "description": "'managed-list', 'free-form', or 'both'. Default is 'both'."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only customfields modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only customfields modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { customfields?: Record<string, { id?: number | null, active?: boolean | null, required?: boolean | null, applies_to?: string | null, type?: string | null, short_code?: string | null, regex_filter?: string | null, name?: string | null, last_modified?: string | null, created?: string | null, ui_preference?: string | null, required_customfields?: any[] | null, show_to_all?: boolean | null }> | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.customFields.update",
+      "shortPath": "customFields.update",
+      "description": "Edit one or more customfields. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ active?: boolean, name?: string, short_code?: string, show_to_all?: boolean, required?: boolean, applies_to?: timesheet | user | jobcode, id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { customfields?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, name?: string | null, required?: boolean | null, active?: boolean | null, applies_to?: string | null, type?: string | null, short_code?: string | null, regex_filter?: string | null, show_to_all?: boolean | null, last_modified?: string | null, created?: string | null, ui_preference?: string | null, required_customfields?: any[] | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.deletedTimesheets.list",
+      "shortPath": "deletedTimesheets.list",
+      "description": "Gets deleted timesheets records. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "`YYYY-MM-DD` formatted date. Beginning date for the report data (based off the date the timesheets were created for)."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "`YYYY-MM-DD` formatted date. Ending date for the report data (based off the date the timesheets were created for)."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Timesheet ids. This can be a single id, an array of ids, or a comma-separated string of ids. '' by default."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only timesheets deleted since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only timesheets deleted before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "group_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "This can be a single id, an array of ids, or a comma-separated string of ids. If present, only timesheets associated with the specified group(s) will be returned. '' by default."
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "This can be a single id, an array of ids, or a comma-separated string of ids. If present, only timesheets associated with the specified user(s) will be returned. '' by default."
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "If present, only timesheets associated with the specified username will be returned. Overrides `user_ids` and `group_ids`. '' by default."
+          },
+          {
+            "key": "jobcode_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "This can be a single id, an array of ids, or a comma-separated string of ids. If present, only timesheets recorded against the specified jobcode(s) and any children will be returned. '' by default."
+          },
+          {
+            "key": "jobcode_type",
+            "optional": true,
+            "type": "regular | pto | paid_break | unpaid_break | all",
+            "description": "'regular', 'pto', 'paid_break', 'unpaid_break', or 'all'. Default is 'all'. Only timesheets linked to a jobcode of the given type are returned."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "manual | regular | both",
+            "description": "'manual', 'regular', or 'both'. 'both' is the default."
+          },
+          {
+            "key": "order_results_by",
+            "optional": true,
+            "type": "fname | lname | username | date",
+            "description": "'fname', 'lname', 'username', or 'date'. 'date' is the default. All are secondarily sorted by 'date', unless 'date' is the choice, in which case 'date' is the only field the timesheets are sorted by."
+          },
+          {
+            "key": "order_results_reverse",
+            "optional": true,
+            "type": "boolean",
+            "description": "1 or 0. If set to 1, then results are returned in reverse order by whatever they're sorted on."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.effectiveSettings.list",
+      "shortPath": "effectiveSettings.list",
+      "description": "Retrieves a list of all effective settings associated with a single user, with optional filters to narrow down the results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number",
+            "description": "User id for whom you'd like to retrieve effective settings. If none is specified, the currently logged in user's id will be used. Only effective settings that apply to this `user_id` will be returned. An admin will see more settings than a regular user will."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only sections with settings modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only sections with settings modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { effective_settings?: { general?: { settings?: { calculate_overtime?: string | null, clockout_override?: number | null, clockout_override_hours?: number | null, clockout_override_notify_admin?: number | null, clockout_override_notify_mgrs?: number | null, daily_doubletime?: string | null, daily_overtime?: string | null, daily_regular_hours?: number | null, date_locale?: string | null, emp_panel?: number | null, emp_panel_email?: string | null, emp_panel_passwd?: string | null, emp_panel_tz?: string | null, employee_pto_entry?: number | null, enable_timesheet_notes?: string | null, hide_working_time?: string | null, jc_label?: string | null, lunch_deduct?: number | null, lunch_length?: number | null, lunch_threshold?: number | null, max_customfielditems?: string | null, max_jobcodes?: string | null, parent_clockin_display?: number | null, payroll_end_date?: string | null, payroll_first_end_day?: string | null, payroll_last_end_day?: string | null, payroll_month_end_day?: string | null, payroll_type?: string | null, pto_entry?: number | null, pto_overtime?: number | null, simple_clockin?: number | null, time_format?: number | null, timecard_fields?: string | null, timeclock_label?: string | null, timesheet_edit_notes_for_all_users?: number | null, timesheet_notes_notify_admin?: number | null, timesheet_notes_notify_mgrs?: number | null, timesheet_notes_required?: number | null, tz?: string | null, week_start?: number | null, weekly_regular_hours?: string | null } | null, last_modified?: string | null } | null, alerts?: { settings?: { installed?: number | null } | null, last_modified?: string | null } | null, approvals?: { settings?: { installed?: string | null } | null, last_modified?: string | null } | null, breaks?: { settings?: { hide_pre_clockout_option?: number | null } | null, last_modified?: string | null } | null, dcaa?: { settings?: { installed?: number | null } | null, last_modified?: string | null } | null, dialin?: { settings?: { installed?: number | null } | null, last_modified?: string | null } | null, files?: { settings?: { installed?: number | null } | null, last_modified?: string | null } | null, invoicing?: { settings?: { installed?: number | null } | null, last_modified?: string | null } | null, mobile_app_integrations?: { settings?: { installed?: number | null, apps?: string | null } | null, last_modified?: string | null } | null, mobile_app_settings?: { settings?: { installed?: number | null, location_tracking?: string | null, mandatory_location_services?: number | null } | null, last_modified?: string | null } | null, reminders?: { settings?: { installed?: number | null } | null, last_modified?: string | null } | null, quickbooks?: { settings?: { installed?: string | null, connector?: string | null, two_way_sync_enabled_for_user?: number | null } | null, last_modified?: string | null } | null, restapi?: { settings?: { installed?: number | null } | null, last_modified?: string | null } | null, rounding?: { settings?: { installed?: number | null } | null, last_modified?: string | null } | null, schedule?: { settings?: { installed?: string | null, business_hours_end?: string | null, business_hours_start?: string | null, manage_schedule_permission?: string | null, trial_expiration_date?: string | null, view_schedule_permission?: string | null, employee_view?: string | null, manager_view?: string | null } | null, last_modified?: string | null } | null, sms?: { settings?: { installed?: number | null, email_notify?: string | null, mobile_number?: string | null, sms_notify?: string | null } | null, last_modified?: string | null } | null, sounds?: { settings?: { installed?: number | null } | null, last_modified?: string | null } | null, customfields?: { settings?: { maximum_allowed_timesheet_custom_fields?: number | null, installed?: string | null } | null, last_modified?: string | null } | null, time_entry?: { settings?: { installed?: number | null, time_entry_method?: string | null, mtc_format_time_display?: string | null, time_entry?: number | null, timecard?: number | null, weekly_timecard?: number | null, timecard_daily?: number | null, timesheet_edit?: number | null, timesheet_map?: number | null, pto_entry?: number | null, timesheet_list_date_range_selection?: string | null, timesheet_list_show_days_with_no_time?: number | null, timesheet_list_wrap_text?: number | null, timesheet_list_column_selection?: string | null, timesheet_list_bottomless_scroll?: number | null } | null, last_modified?: string | null } | null, toodledo?: { settings?: { installed?: number | null } | null, last_modified?: string | null } | null, twitter?: { settings?: { installed?: number | null } | null, last_modified?: string | null } | null, xero?: { settings?: { installed?: number | null } | null, last_modified?: string | null } | null, zenpayroll?: { settings?: { installed?: number | null } | null, last_modified?: string | null } | null } | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.estimateItems.create",
+      "shortPath": "estimateItems.create",
+      "description": "Add one or more estimate items to your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ estimated_seconds?: number, active?: boolean, type: string, type_id?: number, estimate_id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { estimate_items?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, estimated_seconds?: number | null, estimate_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null, type?: string | null, type_id?: number | null }> | null } | null, supplemental_data?: { estimates?: Record<string, { id?: number | null, project_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null, estimate_by?: string | null, estimate_by__id?: number | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.estimateItems.list",
+      "shortPath": "estimateItems.list",
+      "description": "Retrieves a list of all estimate items associated with your company, with optional filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma-separated list of estimate item ids."
+          },
+          {
+            "key": "estimate_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma-separated list of estimate ids associated with an estimate item."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only estimate items modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)"
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only estimate items modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)"
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { estimate_items?: Record<string, { id?: number | null, estimated_seconds?: number | null, estimate_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null, type?: string | null, type_id?: number | null }> | null } | null, supplemental_data?: { estimates?: Record<string, { id?: number | null, project_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null, estimate_by?: string | null, estimate_by__id?: number | null }> | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.estimateItems.update",
+      "shortPath": "estimateItems.update",
+      "description": "Edit one or more estimate items in your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ estimated_seconds?: number, active?: boolean, type?: string, type_id?: number, id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { estimate_items?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, estimated_seconds?: number | null, estimate_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null, type?: string | null, type_id?: number | null }> | null } | null, supplemental_data?: { estimates?: Record<string, { id?: number | null, project_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null, estimate_by?: string | null, estimate_by__id?: number | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.estimates.create",
+      "shortPath": "estimates.create",
+      "description": "Create one or more TSheets Estimates. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ active?: boolean, project_id: number, estimate_by: string, estimate_by__id?: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { estimates?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, project_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null, estimate_by?: string | null, estimate_by__id?: number | null }> | null } | null, supplemental_data?: { projects?: Record<string, { id?: number | null, jobcode_id?: number | null, parent_jobcode_id?: number | null, name?: string | null, status?: string | null, description?: string | null, start_date?: string | null, due_date?: string | null, completed_date?: string | null, active?: boolean | null, last_modified?: string | null, created?: string | null, linked_objects?: { notes_read_times?: any[] | null } | null }> | null, customfields?: Record<string, { id?: number | null, active?: boolean | null, required?: number | null, applies_to?: string | null, type?: string | null, short_code?: string | null, regex_filter?: string | null, name?: string | null, last_modified?: string | null, created?: string | null, ui_preference?: string | null, required_customfields?: any[] | null, show_to_all?: boolean | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.estimates.list",
+      "shortPath": "estimates.list",
+      "description": "Retrieves a list of estimates, with optional filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma-separated list of estimate ids."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only estimates modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)"
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only estimates modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)"
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { estimates?: Record<string, { id?: number | null, project_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null, estimate_by?: string | null, estimate_by__id?: number | null }> | null } | null, supplemental_data?: { projects?: Record<string, { id?: number | null, jobcode_id?: number | null, name?: string | null, status?: string | null, description?: string | null, start_date?: string | null, due_date?: string | null, completed_date?: string | null, active?: boolean | null, last_modified?: string | null, created?: string | null }> | null, customfields?: Record<string, { id?: number | null, active?: boolean | null, name?: string | null, short_code?: string | null, required?: number | null, applies_to?: string | null, type?: string | null, regex_filter?: string | null, last_modified?: string | null, created?: string | null, required_customfields?: any[] | null, ui_preference?: string | null }> | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.estimates.update",
+      "shortPath": "estimates.update",
+      "description": "Edit one or more TSheets Estimates. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ active?: boolean, id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { estimates?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, project_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null, estimate_by?: string | null, estimate_by__id?: number | null }> | null } | null, supplemental_data?: { projects?: Record<string, { id?: number | null, jobcode_id?: number | null, parent_jobcode_id?: number | null, name?: string | null, status?: string | null, description?: string | null, start_date?: string | null, due_date?: string | null, completed_date?: string | null, active?: boolean | null, last_modified?: string | null, created?: string | null, linked_objects?: { notes_read_times?: any[] | null } | null }> | null, customfields?: Record<string, { id?: number | null, active?: boolean | null, required?: number | null, applies_to?: string | null, type?: string | null, short_code?: string | null, regex_filter?: string | null, name?: string | null, last_modified?: string | null, created?: string | null, ui_preference?: string | null, required_customfields?: any[] | null, show_to_all?: boolean | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete one or more files. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "Comma separated list of file ids you'd like to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { files?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.files.list",
+      "shortPath": "files.list",
+      "description": "Retrieves a list of all uploaded files, with optional filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more file ids you'd like to filter on."
+          },
+          {
+            "key": "uploaded_by_user_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more user ids you'd like to filter on. Only files uploaded by these users will be returned. If `uploaded_by_user_ids` is not set, it will default to return files uploaded by the current user making the api request."
+          },
+          {
+            "key": "linked_object_type",
+            "optional": true,
+            "type": "string",
+            "description": "Only files linked to this object type are returned. Allowed values: 'timesheet'."
+          },
+          {
+            "key": "object_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more linked object ids you'd like to filter on."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only files modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only files modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.files.update",
+      "shortPath": "files.update",
+      "description": "Update Files. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ file_name?: string, file_data?: string, meta_data?: Record<string, any>, id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.geofenceConfigs.list",
+      "shortPath": "geofenceConfigs.list",
+      "description": "Retrieves a list of all geofence configs, with optional filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more geofence config ids you'd like to filter on. Only geofence configs with an id set to one of these values will be returned. If omitted, all geofence configs matching other specified filters are returned."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string[]",
+            "description": "Comma separated list of one or more types. If specified only geofence configs of that type will be returned."
+          },
+          {
+            "key": "type_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more type ids you'd like to filter on. Only geofence configs with a type_id set to one of these values will be returned."
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "_true_ or _false_. If specified only geofence configs with matching enabled values will be returned."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only geofence configs modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only geofence configs modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          },
+          {
+            "key": "by_jobcode_assignment",
+            "optional": true,
+            "type": "boolean",
+            "description": "_true_ or _false_. If specified, only geofence configs related to a location that is mapped to a jobcode the user is assigned to will be returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { geofence_configs?: Record<string, { id?: number | null, type?: string | null, type_id?: number | null, active?: boolean | null, enabled?: boolean | null, radius?: number | null, last_modified?: string | null, created?: string | null }> | null } | null, more?: boolean | null, supplemental_data?: { locations?: Record<string, { id?: number | null, addr1?: string | null, addr2?: string | null, city?: string | null, state?: string | null, zip?: string | null, country?: string | null, active?: boolean | null, latitude?: number | null, longitude?: number | null, place_id?: string | null, place_id_hash?: string | null, label?: string | null, notes?: string | null, geocoding_status?: string | null, created?: string | null, last_modified?: string | null, linked_objects?: Record<string, any> | null, geofence_config_id?: number | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Add one or more groups to your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ active?: boolean, name: string, manager_ids?: number[] }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "Retrieves a list of all groups associated with your company, with optional filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more group ids you'd like to filter on."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'."
+          },
+          {
+            "key": "manager_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more manager ids you'd like to filter on."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string[]",
+            "description": "Comma separated list of one or more group names you'd like to filter on."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only groups modified before this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm)"
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only groups modified since this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm)"
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Edit one or more groups in your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ active?: boolean, name?: string, manager_ids?: number[], id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.invitations.create",
+      "shortPath": "invitations.create",
+      "description": "Invite one or more users to your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ contact_method: string, contact_info: string, user_id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { invites?: Record<string, { _status_code?: number | null, _status_message?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.jobcodeAssignments.create",
+      "shortPath": "jobcodeAssignments.create",
+      "description": "Add one or more jobcode assignments to a user. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id: number, jobcode_id: number, active?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.jobcodeAssignments.delete",
+      "shortPath": "jobcodeAssignments.delete",
+      "description": "Delete one or more jobcode assignments for a user. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "Comma separated list of jobcode assignment ids you'd like to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { jobcode_assignments?: Record<string, { _status_code?: number | null, _status_message?: string | null, _status_extra?: any | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.jobcodeAssignments.list",
+      "shortPath": "jobcodeAssignments.list",
+      "description": "Retrieves a list of all jobcode assignments associated with users, with optional filters to narrow down the results. Note that jobcodes with the property `assigned_to_all` set to _true_ will always be considered assigned to any given user. `assigned_to_all` jobcode assignments are indicated by a `user_id` value of _0_ in the results. Also note that only active jobcodes will be considered assigned, as once a jobcode is archived, it is no longer available for selection for time entry. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated string of one or more user ids for whom you'd like to retrieve jobcode assignments. If none are specified, all jobcode assignments (which you have rights to view) will be returned. Only jobcode assignments belonging to these `user_ids` or where the jobcode `assigned_to_all` property is _true_ will be returned. Results where `assigned_to_all` is _true_ for a jobcode are indicated by a `user_id` value of _0_ for the `jobcode_assignment` object. To view jobcode assignments for users other than yourself you must be an admin or a group manager or have the `manage_users` permission or the `manage_jobcodes` permission."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Refers to the jobcode type - 'regular', 'pto', 'unpaid_break', 'paid_break', or 'all'. Defaults to 'regular'."
+          },
+          {
+            "key": "jobcode_id",
+            "optional": true,
+            "type": "number",
+            "description": "If specified, only assignments for jobcodes with the given id are returned."
+          },
+          {
+            "key": "jobcode_parent_id",
+            "optional": true,
+            "type": "number",
+            "description": "When omitted, all jobcode assignments are returned regardless of jobcode parent. If specified, only assignments for jobcodes with the given jobcode `parent_id` are returned. To get a list of only top-level jobcode assignments, pass in a `jobcode_parent_id` of _0_."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | both | no",
+            "description": "'yes', 'no, or 'both'. Default is 'both'. 'yes' means the assignment is active, 'no' means it is deleted/inactive."
+          },
+          {
+            "key": "active_jobcodes",
+            "optional": true,
+            "type": "yes | both | no",
+            "description": "'yes', 'no, or 'both'. Default is 'both'. 'yes' means only assignments where the jobcode is active, 'no' means only assignments where jobcodes are inactive."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only jobcode assignments modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only jobcode assignments modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { jobcode_assignments?: Record<string, { id?: number | null, user_id?: number | null, jobcode_id?: number | null, active?: boolean | null, last_modified?: string | null, created?: string | null }> | null } | null, more?: boolean | null, supplemental_data?: { jobcodes?: Record<string, { id?: number | null, parent_id?: number | null, assigned_to_all?: boolean | null, billable?: boolean | null, active?: boolean | null, type?: string | null, has_children?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, last_modified?: string | null, created?: string | null, locations?: any[] | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.jobcodes.create",
+      "shortPath": "jobcodes.create",
+      "description": "Add one or more jobcodes to your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ parent_id?: number, name: string, short_code?: string, billable?: boolean, billable_rate?: number, assigned_to_all?: boolean, active?: boolean, connect_with_quickbooks?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { jobcodes?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, parent_id?: number | null, assigned_to_all?: boolean | null, billable?: boolean | null, active?: boolean | null, type?: string | null, has_children?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, last_modified?: string | null, created?: string | null, required_customfields?: any[] | null, filtered_customfielditems?: string | Record<string, number[]> | null, connect_with_quickbooks?: boolean | null }> | null } | null, supplemental_data?: { jobcodes?: Record<string, { id?: number | null, parent_id?: number | null, assigned_to_all?: boolean | null, billable?: boolean | null, active?: boolean | null, type?: string | null, has_children?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, last_modified?: string | null, created?: string | null, required_customfields?: any[] | null, filtered_customfielditems?: string | Record<string, number[]> | null, connect_with_quickbooks?: boolean | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.jobcodes.list",
+      "shortPath": "jobcodes.list",
+      "description": "Retrieves a list of all jobcodes associated with your company, with optional filters to narrow down the results. For a more efficient way of retrieving jobcodes assigned to a _specific user_, please see the Jobcode Assignments endpoint. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more jobcode ids you'd like to filter on. Only jobcodes with an id set to one of these values will be returned. If omitted, all jobcodes matching other specified filters are returned."
+          },
+          {
+            "key": "parent_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Default is _-1_ (meaning all jobcodes will be returned regardless of `parent_id`). Comma separated list of one or more jobcode `parent_ids` you'd like to filter on. Only jobcodes with a `parent_id` set to one of these values will be returned. Additionally you can use _0_ to get only the top-level jobcodes. Then get the `id` of any results with `has_children`=_yes_ and feed that in as the value of `parent_ids` for your next request to get the 2nd level of jobcodes, and so on, to traverse an entire tree of jobcodes. Use _-1_ to return all jobcodes regardless of `parent_id`. This is especially useful when combined with the `modified_since` filter. When `parent_ids` is _-1_, you'll have the jobcode records needed to trace each result back to it's top level parent in the `supplemental_data` section of the response."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "* will be interpreted as a wild card. Starts matching from the beginning of the string."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates jobcode type. One of 'regular', 'pto', 'paid_break', 'unpaid_break', or 'all'. Default is 'regular'."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'. If a jobcode is active, it is available for selection during time entry."
+          },
+          {
+            "key": "customfields",
+            "optional": true,
+            "type": "boolean",
+            "description": "_true_ or _false_. If _true_, custom fields for this jobcode will be returned. If _false_, the customfields object will be omitted."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only jobcodes modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only jobcodes modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { jobcodes?: Record<string, { id?: number | null, parent_id?: number | null, assigned_to_all?: boolean | null, billable?: boolean | null, active?: boolean | null, type?: string | null, has_children?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, last_modified?: string | null, created?: string | null, filtered_customfielditems?: string | Record<string, number[]> | null, required_customfields?: any[] | null, locations?: any[] | null, connect_with_quickbooks?: boolean | null }> | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.jobcodes.update",
+      "shortPath": "jobcodes.update",
+      "description": "Edit one or more jobcodes in your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ parent_id?: number, name?: string, short_code?: string, billable?: boolean, billable_rate?: number, assigned_to_all?: boolean, active?: boolean, connect_with_quickbooks?: boolean, id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { jobcodes?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, parent_id?: number | null, assigned_to_all?: boolean | null, billable?: boolean | null, active?: boolean | null, type?: string | null, has_children?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, connect_with_quickbooks?: boolean | null, last_modified?: string | null, created?: string | null }> | null } | null, supplemental_data?: { jobcodes?: Record<string, { id?: number | null, parent_id?: number | null, assigned_to_all?: boolean | null, billable?: boolean | null, active?: boolean | null, type?: string | null, has_children?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, connect_with_quickbooks?: boolean | null, last_modified?: string | null, created?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.lastModified.list",
+      "shortPath": "lastModified.list",
+      "description": "Retrieves a list of `last_modified` timestamps associated with each requested API endpoint. This is especially useful because you can see, with just one request, what endpoints may need to be queried to get changes since the last time you connected to the API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoints",
+            "optional": true,
+            "type": "string[]",
+            "description": "Comma separated list of one or more endpoints. You can specify any endpoint - see each respective endpoint for the endpoint 'name' that you can use in this list. E.g. if you wanted to only check for changed timesheets and jobcodes, you'd specify _'timesheets,timesheets_deleted,jobcodes'_ as the value of this filter. If a list of endpoints is not specified, then the following list is returned by default.: `current_user``customfields``customfielditems``effective_settings``geolocations``jobcodes``jobcode_assignments``timesheets``timesheets_deleted``users``reminders``locations``geofence_configs`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { last_modified_timestamps?: { current_user?: string | null, customfields?: string | null, customfielditems?: string | null, effective_settings?: string | null, geolocations?: string | null, jobcodes?: string | null, jobcode_assignments?: string | null, timesheets?: string | null, timesheets_deleted?: string | null, users?: string | null, reminders?: string | null, locations?: string | null, geofence_configs?: string | null } | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.locationMaps.list",
+      "shortPath": "locationMaps.list",
+      "description": "Retrieves a list of all locations maps associated with your company, with optional filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more locations map ids you'd like to filter on. Only locations maps with an id set to one of these values will be returned. If omitted, all locations maps matching other specified filters are returned."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only locations maps modified before this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm)"
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only locations maps modified since this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm)"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve."
+          },
+          {
+            "key": "by_jobcode_assignment",
+            "optional": true,
+            "type": "boolean",
+            "description": "true or false. If specified only locations maps mapped to a jobcode the user is assigned to will be returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { locations_map?: Record<string, { id?: number | null, x_table?: string | null, x_id?: number | null, location_id?: number | null, created?: string | null, last_modified?: string | null }> | null } | null, supplemental_data?: { locations?: Record<string, { id?: number | null, addr1?: string | null, addr2?: string | null, city?: string | null, state?: string | null, zip?: string | null, formatted_address?: string | null, country?: string | null, active?: boolean | null, latitude?: number | null, longitude?: number | null, place_id?: string | null, place_id_hash?: string | null, label?: string | null, notes?: string | null, geocoding_status?: string | null, created?: string | null, last_modified?: string | null, linked_objects?: { jobcodes?: number[] | null } | null, geofence_config_id?: number | null }> | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.locations.create",
+      "shortPath": "locations.create",
+      "description": "Add one or more locations to your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ addr1?: string, addr2?: string, city?: string, state?: string, zip?: string, country?: string, active?: boolean, latitude?: number, longitude?: number, notes?: string, linked_objects?: Record<string, any>, formatted_address?: string, label?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { locations?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, addr1?: string | null, addr2?: string | null, city?: string | null, state?: string | null, zip?: string | null, formatted_address?: string | null, country?: string | null, active?: boolean | null, latitude?: number | null, longitude?: number | null, place_id?: string | null, place_id_hash?: string | null, label?: string | null, notes?: string | null, geocoding_status?: string | null, created?: string | null, last_modified?: string | null, linked_objects?: { jobcodes?: number[] | null } | null, geofence_config_id?: any | null }> | null } | null, supplemental_data?: { jobcodes?: Record<string, { id?: number | null, active?: boolean | null, parent_id?: number | null, assigned_to_all?: boolean | null, type?: string | null, billable?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, created?: string | null, last_modified?: string | null, has_children?: boolean | null, required_customfields?: number[] | null, filtered_customfielditems?: string | Record<string, number[]> | null, locations?: number[] | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.locations.list",
+      "shortPath": "locations.list",
+      "description": "Retrieves a list of all locations associated with your company, with optional filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more location ids you'd like to filter on. Only locations with an id set to one of these values will be returned. If omitted, all locations matching other specified filters are returned."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'. If a location is active, it is available for selection during time entry."
+          },
+          {
+            "key": "geocoding_status",
+            "optional": true,
+            "type": "string[]",
+            "description": "Comma separated list of one or more of the following values: 'none', 'in_progress', 'retry', 'error', or 'complete'. If omitted, all locations matching other specified filters are returned."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only locations modified before this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm)"
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only locations modified since this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm)"
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          },
+          {
+            "key": "by_jobcode_assignment",
+            "optional": true,
+            "type": "boolean",
+            "description": "true or false. If specified, only locations mapped to a jobcode the user is assigned to will be returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { locations?: Record<string, { id?: number | null, addr1?: string | null, addr2?: string | null, city?: string | null, state?: string | null, zip?: string | null, country?: string | null, formatted_address?: string | null, active?: boolean | null, latitude?: number | null, longitude?: number | null, place_id?: string | null, place_id_hash?: string | null, label?: string | null, notes?: string | null, geocoding_status?: string | null, created?: string | null, last_modified?: string | null, linked_objects?: { jobcodes?: number[] | null } | null, geofence_config_id?: any | null }> | null } | null, more?: boolean | null, supplemental_data?: { jobcodes?: Record<string, { id?: number | null, active?: boolean | null, parent_id?: number | null, assigned_to_all?: boolean | null, type?: string | null, billable?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, created?: string | null, last_modified?: string | null, has_children?: boolean | null, required_customfields?: any[] | null, filtered_customfielditems?: string | Record<string, number[]> | null, locations?: number[] | null }> | null, geofence_configs?: Record<string, { id?: number | null, active?: boolean | null, type?: string | null, type_id?: number | null, enabled?: boolean | null, radius?: number | null, created?: string | null, last_modified?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.locations.update",
+      "shortPath": "locations.update",
+      "description": "Edit one or more locations in your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ addr1?: string, addr2?: string, city?: string, state?: string, zip?: string, country?: string, active?: boolean, latitude?: number, longitude?: number, notes?: string, linked_objects?: Record<string, any>, id: number, formatted_address?: string, label?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { locations?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, addr1?: string | null, addr2?: string | null, city?: string | null, state?: string | null, zip?: string | null, formatted_address?: string | null, country?: string | null, active?: boolean | null, latitude?: number | null, longitude?: number | null, place_id?: string | null, place_id_hash?: string | null, label?: string | null, notes?: string | null, geocoding_status?: string | null, created?: string | null, last_modified?: string | null, linked_objects?: Record<string, any> | null, geofence_config_id?: any | null }> | null } | null, supplemental_data?: { jobcodes?: Record<string, { id?: number | null, active?: boolean | null, parent_id?: number | null, assigned_to_all?: boolean | null, type?: string | null, billable?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, created?: string | null, last_modified?: string | null, has_children?: boolean | null, required_customfields?: number[] | null, filtered_customfielditems?: string | Record<string, number[]> | null, locations?: any[] | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.managedClients.list",
+      "shortPath": "managedClients.list",
+      "description": "Retrieves a list of managed clients available from your account. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { managed_clients?: Record<string, { id?: string | null, company_url?: string | null, company_name?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null }> | null, more?: boolean | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.notifications.create",
+      "shortPath": "notifications.create",
+      "description": "Add one or more notifications. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id?: number, message: string, method?: string, precheck?: string, delivery_time?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.notifications.delete",
+      "shortPath": "notifications.delete",
+      "description": "Delete one or more notifications in your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "Comma separated list of notification ids you'd like to delete. Note that notifications are actually deleted, not archived."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { notifications?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.notifications.list",
+      "shortPath": "notifications.list",
+      "description": "Retrieves a list of notifications associated with your company, with filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more notification ids you'd like to filter on. Only notifications with an id set to one of these values will be returned."
+          },
+          {
+            "key": "delivery_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only notifications with a delivery date/time before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "delivery_after",
+            "optional": true,
+            "type": "string",
+            "description": "Only notifications with a delivery date/time after this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number",
+            "description": "Only notifications linked to this user ID will be returned."
+          },
+          {
+            "key": "msg_tracking_id",
+            "optional": true,
+            "type": "string",
+            "description": "Tracking ID string of a notification. Only the notification with this `msg_tracking_id` will be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { notifications?: Record<string, { id?: number | null, msg_tracking_id?: string | null, user_id?: number | null, message?: string | null, method?: string | null, delivery_time?: string | null, created?: string | null, precheck?: string | null }> | null, more?: boolean | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.projectActivities.list",
+      "shortPath": "projectActivities.list",
+      "description": "Retrieves a list of all project activities associated with a project, with optional filters to narrow down the results. Supply at least one of project_id, ids. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number",
+            "description": "ID for one project you’d like to filter on. Only project_activity objects with a project_id set to this will be returned."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more project_activity ids you would like to filter on. Only project_activity objects with an id set to one of these values will be returned. If omitted, all project_activity records matching other specified filters are returned."
+          },
+          {
+            "key": "activity_types",
+            "optional": true,
+            "type": "string[]",
+            "description": "Comma separated list of one or more activity types you would like to filter on. Only with a name set to one of these values will be returned. If omitted, all project_activity objects matching other specified filters are returned."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only project activities modified before this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm)"
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only project activities modified since this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm)"
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you would like to retrieve. Default is 1."
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "number",
+            "description": "Only project activities with an ID less than or equal to this will be returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.projectActivityReadTimes.create",
+      "shortPath": "projectActivityReadTimes.create",
+      "description": "Update the last read time for one or more projects. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id?: number, project_id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.projectActivityReadTimes.list",
+      "shortPath": "projectActivityReadTimes.list",
+      "description": "Retrieves the project_activity_read_time associated with a project, with optional filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more project ids you would like to filter on. Only projects with an id set to one of these values will be returned. If omitted, all project_activity_read_times matching other specified filters are returned."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only project_activity_read_times modified before this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm)"
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only project_activity_read_times modified since this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm)"
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you would like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { project_activity_read_times?: Record<string, { id?: number | null, project_id?: number | null, user_id?: number | null, latest_read_time?: string | null }> | null } | null, supplemental_data?: { projects?: Record<string, { id?: number | null, jobcode_id?: number | null, parent_jobcode_id?: number | null, name?: string | null, status?: string | null, description?: string | null, start_date?: string | null, due_date?: string | null, completed_date?: string | null, active?: boolean | null, last_modified?: string | null, created?: string | null, linked_objects?: { notes_read_times?: number[] | null } | null }> | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.projectActivityReadTimes.update",
+      "shortPath": "projectActivityReadTimes.update",
+      "description": "Update the last read time for one or more projects. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id?: number, project_id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.projectActivityReplies.create",
+      "shortPath": "projectActivityReplies.create",
+      "description": "Create one or more replies to associate with a given project activity. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ active?: boolean, linked_objects?: Record<string, any>, note: string, project_activity_id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { project_activity_replies?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, project_activity_id?: number | null, user_id?: number | null, note?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null, mentions?: any[] | null, linked_objects?: { project_activities?: number[] | null } | null }> | null } | null, supplemental_data?: { users?: Record<string, { id?: number | null, first_name?: string | null, last_name?: string | null, display_name?: string | null, group_id?: number | null, active?: boolean | null, employee_number?: number | null, salaried?: boolean | null, exempt?: boolean | null, username?: string | null, email?: string | null, email_verified?: boolean | null, payroll_id?: string | null, hire_date?: string | null, term_date?: string | null, last_modified?: string | null, last_active?: string | null, created?: string | null, client_url?: string | null, company_name?: string | null, profile_image_url?: string | null, pronouns?: string | null, mobile_number?: string | null, pto_balances?: Record<string, number> | null, submitted_to?: string | null, approved_to?: string | null, manager_of_group_ids?: any[] | null, require_password_change?: boolean | null, pay_rate?: number | null, pay_interval?: string | null, permissions?: { admin?: boolean | null, mobile?: boolean | null, status_box?: boolean | null, reports?: boolean | null, manage_timesheets?: boolean | null, manage_authorization?: boolean | null, manage_users?: boolean | null, manage_my_timesheets?: boolean | null, manage_jobcodes?: boolean | null, pin_login?: boolean | null, approve_timesheets?: boolean | null, manage_schedules?: boolean | null, external_access?: boolean | null, manage_my_schedule?: boolean | null, manage_company_schedules?: boolean | null, view_company_schedules?: boolean | null, view_group_schedules?: boolean | null, manage_no_schedules?: boolean | null, view_my_schedules?: boolean | null, view_projects?: boolean | null, manage_projects?: boolean | null, time_tracking?: boolean | null } | null, customfields?: string | null }> | null, project_activities?: Record<string, { id?: number | null, user_id?: number | null, project_id?: number | null, activity_type?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null, unread_replies_count?: number | null, following?: boolean | null, project_activity_metadata?: any[] | null, linked_objects?: { project_activity_replies?: number[] | null } | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.projectActivityReplies.list",
+      "shortPath": "projectActivityReplies.list",
+      "description": "Retrieves a list of all project activity replies associated with a project, with optional filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_activity_id",
+            "optional": false,
+            "type": "number",
+            "description": "ID for one project_activity_id you’d like to filter on. Only replies with a project_activity_id set to this will be returned."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more reply ids you would like to filter on. Only replies with an id set to one of these values will be returned. If omitted, all replies matching other specified filters are returned."
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more user ids you would like to filter on. Only replies with a user id set to one of these values will be returned. If omitted, all replies matching other specified filters are returned."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'. If a reply is active, it is available for selection during time entry."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only replies modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)"
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only replies modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)"
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you would like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { project_activity_replies?: Record<string, { id?: number | null, project_activity_id?: number | null, user_id?: number | null, note?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null, mentions?: any[] | null, linked_objects?: { project_activities?: number[] | null } | null }> | null } | null, supplemental_data?: { users?: Record<string, { id?: number | null, first_name?: string | null, last_name?: string | null, display_name?: string | null, group_id?: number | null, active?: boolean | null, employee_number?: number | null, salaried?: boolean | null, exempt?: boolean | null, username?: string | null, email?: string | null, email_verified?: boolean | null, payroll_id?: string | null, hire_date?: string | null, term_date?: string | null, last_modified?: string | null, last_active?: string | null, created?: string | null, client_url?: string | null, company_name?: string | null, profile_image_url?: string | null, pronouns?: string | null, mobile_number?: string | null, pto_balances?: Record<string, number> | null, submitted_to?: string | null, approved_to?: string | null, manager_of_group_ids?: any[] | null, require_password_change?: boolean | null, pay_rate?: number | null, pay_interval?: string | null, permissions?: { admin?: boolean | null, mobile?: boolean | null, status_box?: boolean | null, reports?: boolean | null, manage_timesheets?: boolean | null, manage_authorization?: boolean | null, manage_users?: boolean | null, manage_my_timesheets?: boolean | null, manage_jobcodes?: boolean | null, pin_login?: boolean | null, approve_timesheets?: boolean | null, manage_schedules?: boolean | null, external_access?: boolean | null, manage_my_schedule?: boolean | null, manage_company_schedules?: boolean | null, view_company_schedules?: boolean | null, view_group_schedules?: boolean | null, manage_no_schedules?: boolean | null, view_my_schedules?: boolean | null, view_projects?: boolean | null, manage_projects?: boolean | null, time_tracking?: boolean | null } | null, customfields?: string | null }> | null, project_activities?: Record<string, { id?: number | null, user_id?: number | null, project_id?: number | null, activity_type?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null, unread_replies_count?: number | null, following?: boolean | null, project_activity_metadata?: any[] | null, linked_objects?: { project_activity_replies?: number[] | null } | null }> | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.projectActivityReplies.update",
+      "shortPath": "projectActivityReplies.update",
+      "description": "Update one or more replies to associate with a given project. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ active?: number, linked_objects?: Record<string, any>, id: number, note?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { project_activity_replies?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, project_activity_id?: number | null, user_id?: number | null, note?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null, mentions?: any[] | null, linked_objects?: { project_activities?: number[] | null } | null }> | null } | null, supplemental_data?: { users?: Record<string, { id?: number | null, first_name?: string | null, last_name?: string | null, display_name?: string | null, group_id?: number | null, active?: boolean | null, employee_number?: number | null, salaried?: boolean | null, exempt?: boolean | null, username?: string | null, email?: string | null, email_verified?: boolean | null, payroll_id?: string | null, hire_date?: string | null, term_date?: string | null, last_modified?: string | null, last_active?: string | null, created?: string | null, client_url?: string | null, company_name?: string | null, profile_image_url?: string | null, pronouns?: string | null, mobile_number?: string | null, pto_balances?: Record<string, number> | null, submitted_to?: string | null, approved_to?: string | null, manager_of_group_ids?: any[] | null, require_password_change?: boolean | null, pay_rate?: number | null, pay_interval?: string | null, permissions?: { admin?: boolean | null, mobile?: boolean | null, status_box?: boolean | null, reports?: boolean | null, manage_timesheets?: boolean | null, manage_authorization?: boolean | null, manage_users?: boolean | null, manage_my_timesheets?: boolean | null, manage_jobcodes?: boolean | null, pin_login?: boolean | null, approve_timesheets?: boolean | null, manage_schedules?: boolean | null, external_access?: boolean | null, manage_my_schedule?: boolean | null, manage_company_schedules?: boolean | null, view_company_schedules?: boolean | null, view_group_schedules?: boolean | null, manage_no_schedules?: boolean | null, view_my_schedules?: boolean | null, view_projects?: boolean | null, manage_projects?: boolean | null, time_tracking?: boolean | null } | null, customfields?: string | null }> | null, project_activities?: Record<string, { id?: number | null, user_id?: number | null, project_id?: number | null, activity_type?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null, unread_replies_count?: number | null, following?: boolean | null, project_activity_metadata?: any[] | null, linked_objects?: { project_activity_replies?: number[] | null } | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.projectNotes.create",
+      "shortPath": "projectNotes.create",
+      "description": "Create one or more notes to associate with a given project. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ active?: boolean, linked_objects?: Record<string, any>, note: string, files?: string[], project_id: number, user_id?: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { project_notes?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, project_id?: number | null, user_id?: number | null, note?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null, mentions?: any[] | null, files?: number[] | null, linked_objects?: { project_activities?: number[] | null } | null }> | null } | null, supplemental_data?: { users?: Record<string, { id?: number | null, first_name?: string | null, last_name?: string | null, display_name?: string | null, group_id?: number | null, active?: boolean | null, employee_number?: number | null, salaried?: boolean | null, exempt?: boolean | null, username?: string | null, email?: string | null, email_verified?: boolean | null, payroll_id?: string | null, hire_date?: string | null, term_date?: string | null, last_modified?: string | null, last_active?: string | null, created?: string | null, client_url?: string | null, company_name?: string | null, profile_image_url?: string | null, pronouns?: string | null, mobile_number?: string | null, pto_balances?: Record<string, number> | null, submitted_to?: string | null, approved_to?: string | null, manager_of_group_ids?: any[] | null, require_password_change?: boolean | null, pay_rate?: number | null, pay_interval?: string | null, permissions?: { admin?: boolean | null, mobile?: boolean | null, status_box?: boolean | null, reports?: boolean | null, manage_timesheets?: boolean | null, manage_authorization?: boolean | null, manage_users?: boolean | null, manage_my_timesheets?: boolean | null, manage_jobcodes?: boolean | null, pin_login?: boolean | null, approve_timesheets?: boolean | null, manage_schedules?: boolean | null, external_access?: boolean | null, manage_my_schedule?: boolean | null, manage_company_schedules?: boolean | null, view_company_schedules?: boolean | null, view_group_schedules?: boolean | null, manage_no_schedules?: boolean | null, view_my_schedules?: boolean | null, view_projects?: boolean | null, manage_projects?: boolean | null, time_tracking?: boolean | null } | null, customfields?: string | null }> | null, projects?: Record<string, { id?: number | null, jobcode_id?: number | null, parent_jobcode_id?: number | null, name?: string | null, status?: string | null, description?: string | null, start_date?: string | null, due_date?: string | null, completed_date?: string | null, active?: boolean | null, last_modified?: string | null, created?: string | null, linked_objects?: { notes_read_times?: number[] | null } | null }> | null, project_activities?: Record<string, { id?: number | null, user_id?: number | null, project_id?: number | null, activity_type?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null, unread_replies_count?: number | null, following?: boolean | null, project_activity_metadata?: any[] | null, linked_objects?: { project_notes?: number[] | null } | null }> | null, files?: Record<string, { id?: number | null, uploaded_by_user_id?: number | null, file_name?: string | null, active?: boolean | null, size?: number | null, last_modified?: string | null, created?: string | null, linked_objects?: { projects?: number[] | null, project_notes?: number[] | null } | null, meta_data?: { image_rotation?: string | null } | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.projectNotes.list",
+      "shortPath": "projectNotes.list",
+      "description": "Retrieves a list of all project notes associated with a project, with optional filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number",
+            "description": "ID for one project you’d like to filter on. Only notes with a project_id set to this will be returned."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more notes ids you would like to filter on. Only notes with an id set to one of these values will be returned. If omitted, all notes matching other specified filters are returned."
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more user ids you would like to filter on. Only notes with a user id set to one of these values will be returned. If omitted, all notes matching other specified filters are returned."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'. If a note is active, it is available for selection during time entry."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only notes modified before this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm)"
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only notes modified since this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm)"
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you would like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { project_notes?: Record<string, { id?: number | null, project_id?: number | null, user_id?: number | null, note?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null, mentions?: any[] | null, files?: any[] | null, linked_objects?: { project_activities?: number[] | null } | null }> | null } | null, supplemental_data?: { users?: Record<string, { id?: number | null, first_name?: string | null, last_name?: string | null, display_name?: string | null, group_id?: number | null, active?: boolean | null, employee_number?: number | null, salaried?: boolean | null, exempt?: boolean | null, username?: string | null, email?: string | null, email_verified?: boolean | null, payroll_id?: string | null, hire_date?: string | null, term_date?: string | null, last_modified?: string | null, last_active?: string | null, created?: string | null, client_url?: string | null, company_name?: string | null, profile_image_url?: string | null, pronouns?: string | null, mobile_number?: string | null, pto_balances?: Record<string, number> | null, submitted_to?: string | null, approved_to?: string | null, manager_of_group_ids?: any[] | null, require_password_change?: boolean | null, pay_rate?: number | null, pay_interval?: string | null, permissions?: { admin?: boolean | null, mobile?: boolean | null, status_box?: boolean | null, reports?: boolean | null, manage_timesheets?: boolean | null, manage_authorization?: boolean | null, manage_users?: boolean | null, manage_my_timesheets?: boolean | null, manage_jobcodes?: boolean | null, pin_login?: boolean | null, approve_timesheets?: boolean | null, manage_schedules?: boolean | null, external_access?: boolean | null, manage_my_schedule?: boolean | null, manage_company_schedules?: boolean | null, view_company_schedules?: boolean | null, view_group_schedules?: boolean | null, manage_no_schedules?: boolean | null, view_my_schedules?: boolean | null, view_projects?: boolean | null, manage_projects?: boolean | null, time_tracking?: boolean | null } | null, customfields?: string | null }> | null, projects?: Record<string, { id?: number | null, jobcode_id?: number | null, parent_jobcode_id?: number | null, name?: string | null, status?: string | null, description?: string | null, start_date?: string | null, due_date?: string | null, completed_date?: string | null, active?: boolean | null, last_modified?: string | null, created?: string | null, linked_objects?: { notes_read_times?: number[] | null } | null }> | null, project_activities?: Record<string, { id?: number | null, user_id?: number | null, project_id?: number | null, activity_type?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null, unread_replies_count?: number | null, following?: boolean | null, project_activity_metadata?: any[] | null, linked_objects?: { project_notes?: number[] | null } | null }> | null, files?: Record<string, { id?: number | null, uploaded_by_user_id?: number | null, file_name?: string | null, active?: boolean | null, size?: number | null, last_modified?: string | null, created?: string | null, linked_objects?: { projects?: number[] | null, project_notes?: number[] | null } | null, meta_data?: { image_rotation?: string | null } | null }> | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.projectNotes.update",
+      "shortPath": "projectNotes.update",
+      "description": "Update one or more notes to associate with a given project. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ active?: number, linked_objects?: Record<string, any>, id: number, note?: string, files?: string[] }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { project_notes?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, project_id?: number | null, user_id?: number | null, note?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null, mentions?: any[] | null, files?: number[] | null, linked_objects?: { project_activities?: number[] | null } | null }> | null } | null, supplemental_data?: { users?: Record<string, { id?: number | null, first_name?: string | null, last_name?: string | null, display_name?: string | null, group_id?: number | null, active?: boolean | null, employee_number?: number | null, salaried?: boolean | null, exempt?: boolean | null, username?: string | null, email?: string | null, email_verified?: boolean | null, payroll_id?: string | null, hire_date?: string | null, term_date?: string | null, last_modified?: string | null, last_active?: string | null, created?: string | null, client_url?: string | null, company_name?: string | null, profile_image_url?: string | null, pronouns?: string | null, mobile_number?: string | null, pto_balances?: Record<string, number> | null, submitted_to?: string | null, approved_to?: string | null, manager_of_group_ids?: any[] | null, require_password_change?: boolean | null, pay_rate?: number | null, pay_interval?: string | null, permissions?: { admin?: boolean | null, mobile?: boolean | null, status_box?: boolean | null, reports?: boolean | null, manage_timesheets?: boolean | null, manage_authorization?: boolean | null, manage_users?: boolean | null, manage_my_timesheets?: boolean | null, manage_jobcodes?: boolean | null, pin_login?: boolean | null, approve_timesheets?: boolean | null, manage_schedules?: boolean | null, external_access?: boolean | null, manage_my_schedule?: boolean | null, manage_company_schedules?: boolean | null, view_company_schedules?: boolean | null, view_group_schedules?: boolean | null, manage_no_schedules?: boolean | null, view_my_schedules?: boolean | null, view_projects?: boolean | null, manage_projects?: boolean | null, time_tracking?: boolean | null } | null, customfields?: string | null }> | null, projects?: Record<string, { id?: number | null, jobcode_id?: number | null, parent_jobcode_id?: number | null, name?: string | null, status?: string | null, description?: string | null, start_date?: string | null, due_date?: string | null, completed_date?: string | null, active?: boolean | null, last_modified?: string | null, created?: string | null, linked_objects?: { notes_read_times?: number[] | null } | null }> | null, project_activities?: Record<string, { id?: number | null, user_id?: number | null, project_id?: number | null, activity_type?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null, unread_replies_count?: number | null, following?: boolean | null, project_activity_metadata?: any[] | null, linked_objects?: { project_notes?: number[] | null } | null }> | null, files?: Record<string, { id?: number | null, uploaded_by_user_id?: number | null, file_name?: string | null, active?: boolean | null, size?: number | null, last_modified?: string | null, created?: string | null, linked_objects?: { projects?: number[] | null, project_notes?: number[] | null } | null, meta_data?: { image_rotation?: string | null } | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create one or more TSheets Projects. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, description?: string, status?: string, start_date?: string, due_date?: string, completed_date?: string, active?: boolean, linked_objects?: Record<string, any>, jobcode_id?: number, parent_jobcode_id?: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { projects?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, jobcode_id?: number | null, parent_jobcode_id?: number | null, name?: string | null, status?: string | null, description?: string | null, start_date?: string | null, due_date?: string | null, completed_date?: string | null, active?: boolean | null, last_modified?: string | null, created?: string | null, linked_objects?: { notes_read_times?: any[] | null } | null }> | null } | null, supplemental_data?: { jobcodes?: Record<string, { id?: number | null, active?: boolean | null, parent_id?: number | null, assigned_to_all?: boolean | null, type?: string | null, billable?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, created?: string | null, last_modified?: string | null, has_children?: boolean | null, required_customfields?: any[] | null, filtered_customfielditems?: string | Record<string, number[]> | any[] | null, locations?: any[] | null, geofence_config_id?: any | null, project_id?: number | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Retrieves a list of projects, with optional filters to narrow down the results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma-separated list of project ids."
+          },
+          {
+            "key": "jobcode_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma-separated list of jobcode ids associated with a project."
+          },
+          {
+            "key": "parent_jobcode_id",
+            "optional": true,
+            "type": "number",
+            "description": "Id of a project jobcode's parent to use for filtering. Only projects whose jobcode has a `parent_id` set to this value will be returned."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "* will be interpreted as a wild card. Starts matching from the beginning of the string."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'."
+          },
+          {
+            "key": "by_jobcode_assignment",
+            "optional": true,
+            "type": "boolean",
+            "description": "true or false. If specified, only projects with a `jobcode_id` the user is assigned to will be returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { projects?: Record<string, { id?: number | null, jobcode_id?: number | null, parent_jobcode_id?: number | null, name?: string | null, status?: string | null, description?: string | null, start_date?: string | null, due_date?: string | null, completed_date?: string | null, active?: boolean | null, last_modified?: string | null, created?: string | null, linked_objects?: { notes_read_times?: any[] | null } | null }> | null } | null, supplemental_data?: { jobcodes?: Record<string, { id?: number | null, active?: boolean | null, parent_id?: number | null, assigned_to_all?: boolean | null, type?: string | null, billable?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, created?: string | null, last_modified?: string | null, has_children?: boolean | null, required_customfields?: any[] | null, filtered_customfielditems?: string | Record<string, number[]> | null, locations?: any[] | null }> | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Edit one or more TSheets Projects. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, description?: string, status?: string, start_date?: string, due_date?: string, completed_date?: string, active?: boolean, linked_objects?: Record<string, any>, id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { projects?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, jobcode_id?: number | null, parent_jobcode_id?: number | null, name?: string | null, status?: string | null, description?: string | null, start_date?: string | null, due_date?: string | null, completed_date?: string | null, active?: boolean | null, last_modified?: string | null, created?: string | null, linked_objects?: { notes_read_times?: any[] | null } | null }> | null } | null, supplemental_data?: { jobcodes?: Record<string, { id?: number | null, active?: boolean | null, parent_id?: number | null, assigned_to_all?: boolean | null, type?: string | null, billable?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, created?: string | null, last_modified?: string | null, has_children?: boolean | null, required_customfields?: any[] | null, filtered_customfielditems?: string | Record<string, number[]> | null, locations?: any[] | null, geofence_config_id?: any | null, project_id?: number | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.reminders.create",
+      "shortPath": "reminders.create",
+      "description": "Add one or more user-specific or company-wide reminders. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ reminder_type: string, due_time: string, due_days_of_week: string, distribution_methods: string, active: boolean, enabled: boolean, user_id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { reminders?: Record<string, { _status_code?: number | null, _status_message?: string | null, user_id?: number | null, reminder_type?: string | null, due_time?: string | null, due_days_of_week?: string | null, distribution_methods?: string | null, active?: boolean | null, enabled?: boolean | null, id?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.reminders.list",
+      "shortPath": "reminders.list",
+      "description": "Retrieves a list of reminders associated with your employees or company, with filters to narrow down the results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "Comma-separated list of one or more user ids to retrieve reminders for. Include a `user_id` of _0_ to retrieve company-wide reminders."
+          },
+          {
+            "key": "reminder_types",
+            "optional": true,
+            "type": "string[]",
+            "description": "Comma-separated list of one or more reminder types to retrieve reminders for. Current legal values are 'clock-in' and 'clock-out'. For example, specify 'clock-in,clock-out' to retrieve both clock-in and clock-out reminders."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only reminders modified since this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm)"
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { reminders?: Record<string, { id?: number | null, reminder_type?: string | null, due_time?: string | null, due_days_of_week?: string | null, distribution_methods?: string | null, active?: boolean | null, enabled?: boolean | null, last_modified?: string | null, created?: string | null, user_id?: number | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.reminders.update",
+      "shortPath": "reminders.update",
+      "description": "Edit one or more reminders for employees within your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ reminder_type?: string, due_time?: string, due_days_of_week?: string, distribution_methods?: string, active?: boolean, enabled?: boolean, id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { reminders?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, reminder_type?: string | null, due_time?: string | null, due_days_of_week?: string | null, distribution_methods?: string | null, active?: boolean | null, enabled?: boolean | null, last_modified?: string | null, created?: string | null, user_id?: number | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.reports.currentTotals",
+      "shortPath": "reports.currentTotals",
+      "description": "Retrieves a snapshot report for the current totals (shift and day) along with additional information provided for those who are currently on the clock.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_ids?: string, group_ids?: string, on_the_clock?: yes | no | both, page?: number, limit?: number, order_by?: string, order_desc?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.reports.payroll",
+      "shortPath": "reports.payroll",
+      "description": "Retrieves a payroll report associated with a timeframe, with filters to narrow down the results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ start_date: string, end_date: string, user_ids?: string, group_ids?: string, include_zero_time?: yes | no, advanced_overtime?: yes | no }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.reports.payrollByJobcode",
+      "shortPath": "reports.payrollByJobcode",
+      "description": "Retrieves a payroll report, broken down by jobcode, with filters to narrow down the results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ start_date: string, end_date: string, user_ids?: string, group_ids?: string, advanced_overtime?: yes | no }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.reports.project",
+      "shortPath": "reports.project",
+      "description": "Retrieves a project report, with filters to narrow down the results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ start_date: string, end_date: string, user_ids?: string, group_ids?: string, jobcode_ids?: string | string[], jobcode_type?: string, customfielditems?: Record<string, any> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.reports.projectEstimate",
+      "shortPath": "reports.projectEstimate",
+      "description": "Retrieves a project estimate report, with filters to narrow down the results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ project_ids?: number[], parent_jobcode_id?: number, jobcode_ids?: number[], statuses?: string[], page?: number, limit?: number, active?: yes | no | both, supplemental_data?: yes | no, results_as_array?: yes | no, sort_by?: string, search?: Record<string, any>, has_time_tracked?: yes | no, time_tracked_start_date?: string, time_tracked_end_date?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | Record<string, any>[] | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.reports.projectEstimateDetail",
+      "shortPath": "reports.projectEstimateDetail",
+      "description": "Retrieves a project estimate detail report, with filters to narrow down the results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ project_id: number, supplemental_data?: yes | no, results_as_array?: yes | no }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | Record<string, any>[] | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.scheduleCalendars.list",
+      "shortPath": "scheduleCalendars.list",
+      "description": "Retrieves a list of schedule calendars associated with your employees, with filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more schedule calendar ids you'd like to filter on. Only schedule calendars with an id set to one of these values will be returned."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only schedule calendars modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only schedule calendars modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { schedule_calendars?: Record<string, { id?: number | null, name?: string | null, last_modified?: string | null, created?: string | null }> | null } | null, more?: boolean | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.scheduleEvents.create",
+      "shortPath": "scheduleEvents.create",
+      "description": "Add one or more schedule events. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ schedule_calendar_id: number, start: string, end: string, all_day: boolean, assigned_user_ids?: number[], jobcode_id?: number, active?: boolean, draft?: boolean, timezone?: string, title?: string, notes?: string, location?: string, color?: string, customfields?: Record<string, any>, team_events?: base | instance }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.scheduleEvents.list",
+      "shortPath": "scheduleEvents.list",
+      "description": "Retrieves a list of schedule events associated with your employees, with filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more schedule event ids you'd like to filter on. Only schedule events with an id set to one of these values will be returned."
+          },
+          {
+            "key": "users_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma-separated list of one or more user ids to retrieve schedule events for."
+          },
+          {
+            "key": "schedule_calendar_ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "Comma separated list of one or more schedule calendar ids you'd like to filter on. Only schedule events with a schedule calendar id set to one of these values will be returned."
+          },
+          {
+            "key": "jobcode_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "A comma-separated string of jobcode ids. Only schedule events with these jobcodes will be returned."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Only schedule events starting on or after this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Only schedule events ending on or before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no' or 'both'. Default is 'both'. Only schedule events whose active state match the requested filter will be returned."
+          },
+          {
+            "key": "active_users",
+            "optional": true,
+            "type": "number",
+            "description": "'0', '-1' or '1' . Default is '1'. Only schedule events whose users are active will be returned by default. 0 will return events for inactive users. -1 will return events for active and inactive users."
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no' or 'both'. Default is 'no'. Only schedule events whose draft state match the requested filter will be returned."
+          },
+          {
+            "key": "team_events",
+            "optional": true,
+            "type": "base | instance",
+            "description": "'base' or 'instance'. Default is 'instance'. If 'instance' is specified, events that are assigned to multiple users will be returned as individual single events for each assigned user. If 'base' is specified, events that are assigned to multiple users will be returned as one combined event for all assignees."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only schedule events modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only schedule events modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.scheduleEvents.update",
+      "shortPath": "scheduleEvents.update",
+      "description": "Edit one or more schedule events. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ schedule_calendar_id?: number, start?: string, end?: string, all_day?: boolean, assigned_user_ids?: number[], jobcode_id?: number, active?: boolean, draft?: boolean, timezone?: string, title?: string, notes?: string, location?: string, color?: string, customfields?: Record<string, any>, id: number, team_events?: base | instance }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.timeOffRequestEntries.create",
+      "shortPath": "timeOffRequestEntries.create",
+      "description": "Add one or more time off request entries. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ time_off_request_id: number, status?: string, entry_method: manual | regular, duration: number, jobcode_id: number, user_id?: number, start_time?: string, end_time?: string, date?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { time_off_request_entries?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, time_off_request_id?: number | null, status?: string | null, approver_user_id?: number | null, date?: string | null, entry_method?: string | null, duration?: number | null, start_time?: string | null, end_time?: string | null, tz_string?: string | null, jobcode_id?: number | null, user_id?: number | null, approved_timesheet_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null }> | null } | null, supplemental_data?: { time_off_requests?: Record<string, { id?: number | null, user_id?: number | null, time_off_request_notes?: number[] | null, time_off_request_entries?: number[] | null, status?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null }> | null, jobcodes?: Record<string, { id?: number | null, parent_id?: number | null, assigned_to_all?: boolean | null, billable?: boolean | null, active?: boolean | null, type?: string | null, has_children?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, last_modified?: string | null, created?: string | null }> | null, users?: Record<string, { id?: number | null, first_name?: string | null, last_name?: string | null, group_id?: number | null, active?: boolean | null, employee_number?: number | null, salaried?: boolean | null, exempt?: boolean | null, username?: string | null, email?: string | null, payroll_id?: string | number | null, hire_date?: string | null, term_date?: string | null, job_title?: string | null, gender?: string | null, last_modified?: string | null, last_active?: string | null, created?: string | null, mobile_number?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.timeOffRequestEntries.list",
+      "shortPath": "timeOffRequestEntries.list",
+      "description": "Retrieves a list of time off request entries associated with your company, with filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more time off request entry ids you'd like to filter on. Only time off request entries with an id set to one of these values will be returned."
+          },
+          {
+            "key": "time_off_request_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more Time Off Request ids you'd like to filter on. Only time off request entries associated with a time off request id set to one of these values will be returned."
+          },
+          {
+            "key": "approver_user_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more user ids. Only time off requests linked to one of these user ids will be returned. Only administrators or group managers may retrieve time off requests for users other than themselves. Furthermore, administrators or group managers may only retrieve time off requests for users that belong to their company."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "One of: 'pending', 'approved', 'denied', or 'canceled'."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Only time off request entries set for this date will be returned (`YYYY-MM-DD` format)."
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only time off request entries with a `start_time` greater than or equal to this Date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only time off request entries with a `start_time` less than or equal to this Date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "jobcode_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more jobcode ids you'd like to filter on. Only time off request entries with a jobcode id set to one of these values will be returned."
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more user ids. Only time off request entries linked to one of these user ids will be returned. Only administrators or group managers may retrieve time off request entries for users other than themselves. Furthermore, administrators or group managers may only retrieve time off request entries for users that belong to their company."
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { time_off_request_entries?: Record<string, { id?: number | null, time_off_request_id?: number | null, status?: string | null, approver_user_id?: number | null, date?: string | null, entry_method?: string | null, duration?: number | null, start_time?: string | null, end_time?: string | null, tz_string?: string | null, jobcode_id?: number | null, user_id?: number | null, approved_timesheet_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null }> | null } | null, more?: boolean | null, supplemental_data?: { time_off_requests?: Record<string, { id?: number | null, user_id?: number | null, time_off_request_notes?: number[] | null, time_off_request_entries?: number[] | null, status?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null }> | null, jobcodes?: Record<string, { id?: number | null, parent_id?: number | null, assigned_to_all?: boolean | null, billable?: boolean | null, active?: boolean | null, type?: string | null, has_children?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, last_modified?: string | null, created?: string | null }> | null, users?: Record<string, { id?: number | null, first_name?: string | null, last_name?: string | null, group_id?: number | null, active?: boolean | null, employee_number?: number | null, salaried?: boolean | null, exempt?: boolean | null, username?: string | null, email?: string | null, payroll_id?: string | number | null, hire_date?: string | null, term_date?: string | null, job_title?: string | null, gender?: string | null, last_modified?: string | null, last_active?: string | null, created?: string | null, mobile_number?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.timeOffRequestEntries.update",
+      "shortPath": "timeOffRequestEntries.update",
+      "description": "Edit one or more time off request entries. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ time_off_request_id?: number, status?: string, entry_method?: manual | regular, duration?: number, jobcode_id?: number, user_id?: number, start_time?: string, end_time?: string, id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { time_off_request_entries?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, time_off_request_id?: number | null, status?: string | null, approver_user_id?: number | null, date?: string | null, entry_method?: string | null, duration?: number | null, start_time?: string | null, end_time?: string | null, tz_string?: string | null, jobcode_id?: number | null, user_id?: number | null, approved_timesheet_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null }> | null } | null, supplemental_data?: { time_off_requests?: Record<string, { id?: number | null, user_id?: number | null, time_off_request_notes?: number[] | null, time_off_request_entries?: number[] | null, status?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null }> | null, jobcodes?: Record<string, { id?: number | null, parent_id?: number | null, assigned_to_all?: boolean | null, billable?: boolean | null, active?: boolean | null, type?: string | null, has_children?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, last_modified?: string | null, created?: string | null }> | null, users?: Record<string, { id?: number | null, first_name?: string | null, last_name?: string | null, group_id?: number | null, active?: boolean | null, employee_number?: number | null, salaried?: boolean | null, exempt?: boolean | null, username?: string | null, email?: string | null, payroll_id?: string | number | null, hire_date?: string | null, term_date?: string | null, job_title?: string | null, gender?: string | null, last_modified?: string | null, last_active?: string | null, created?: string | null, mobile_number?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.timeOffRequests.create",
+      "shortPath": "timeOffRequests.create",
+      "description": "Add one or more time off requests. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id?: number, time_off_request_notes?: { note?: string }[], time_off_request_entries: { date?: string, entry_method?: string, duration?: number, jobcode_id?: number }[], status?: string, active?: boolean, time_off_request_id?: number, note?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { time_off_requests?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, user_id?: number | null, time_off_request_notes?: number[] | null, time_off_request_entries?: number[] | null, status?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null }> | null } | null, supplemental_data?: { users?: Record<string, { id?: number | null, first_name?: string | null, last_name?: string | null, group_id?: number | null, active?: boolean | null, employee_number?: number | null, salaried?: boolean | null, exempt?: boolean | null, username?: string | null, email?: string | null, payroll_id?: string | null, hire_date?: string | null, term_date?: string | null, job_title?: string | null, gender?: string | null, last_modified?: string | null, last_active?: string | null, created?: string | null, mobile_number?: string | null }> | null, time_off_request_notes?: Record<string, { id?: number | null, time_off_request_id?: number | null, user_id?: number | null, active?: boolean | null, note?: string | null, created?: string | null, last_modified?: string | null }> | null, time_off_request_entries?: Record<string, { id?: number | null, time_off_request_id?: number | null, status?: string | null, approver_user_id?: number | null, date?: string | null, entry_method?: string | null, duration?: number | null, start_time?: string | null, end_time?: string | null, tz_string?: string | null, jobcode_id?: number | null, user_id?: number | null, approved_timesheet_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.timeOffRequests.list",
+      "shortPath": "timeOffRequests.list",
+      "description": "Retrieves a list of time off requests associated with your company, with filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more time off request ids you'd like to filter on. Only time off requests with an id set to one of these values will be returned."
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more user ids. Only time off requests linked to one of these user ids will be returned. Only administrators or group managers may retrieve time off requests for users other than themselves. Furthermore, administrators or group managers may only retrieve time off requests for users that belong to their company."
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { time_off_requests?: Record<string, { id?: number | null, user_id?: number | null, time_off_request_notes?: number[] | null, time_off_request_entries?: number[] | null, status?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null }> | null } | null, more?: boolean | null, supplemental_data?: { users?: Record<string, { id?: number | null, first_name?: string | null, last_name?: string | null, group_id?: number | null, active?: boolean | null, employee_number?: number | null, salaried?: boolean | null, exempt?: boolean | null, username?: string | null, email?: string | null, payroll_id?: string | number | null, hire_date?: string | null, term_date?: string | null, job_title?: string | null, gender?: string | null, last_modified?: string | null, last_active?: string | null, created?: string | null, mobile_number?: string | null }> | null, time_off_request_notes?: Record<string, { id?: number | null, time_off_request_id?: number | null, user_id?: number | null, active?: boolean | null, note?: string | null, created?: string | null, last_modified?: string | null }> | null, time_off_request_entries?: Record<string, { id?: number | null, time_off_request_id?: number | null, status?: string | null, approver_user_id?: number | null, date?: string | null, entry_method?: string | null, duration?: number | null, start_time?: string | null, end_time?: string | null, tz_string?: string | null, jobcode_id?: number | null, user_id?: number | null, approved_timesheet_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.timeOffRequests.update",
+      "shortPath": "timeOffRequests.update",
+      "description": "Edit one or more time off requests. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id?: number, time_off_request_notes?: { id?: number, note: string }[] | number[], time_off_request_entries?: { id?: number, date?: string, duration?: number, jobcode_id?: number }[] | number[], status?: string, active?: boolean, time_off_request_id?: number, note?: string, id: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { time_off_requests?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: number | null, user_id?: number | null, time_off_request_notes?: number[] | null, time_off_request_entries?: number[] | null, status?: string | null, active?: boolean | null, created?: string | null, last_modified?: string | null }> | null } | null, supplemental_data?: { users?: Record<string, { id?: number | null, first_name?: string | null, last_name?: string | null, group_id?: number | null, active?: boolean | null, employee_number?: number | null, salaried?: boolean | null, exempt?: boolean | null, username?: string | null, email?: string | null, payroll_id?: string | number | null, hire_date?: string | null, term_date?: string | null, job_title?: string | null, gender?: string | null, last_modified?: string | null, last_active?: string | null, created?: string | null, mobile_number?: string | null }> | null, time_off_request_notes?: Record<string, { id?: number | null, time_off_request_id?: number | null, user_id?: number | null, active?: boolean | null, note?: string | null, created?: string | null, last_modified?: string | null }> | null, time_off_request_entries?: Record<string, { id?: number | null, time_off_request_id?: number | null, status?: string | null, approver_user_id?: number | null, date?: string | null, entry_method?: string | null, duration?: number | null, start_time?: string | null, end_time?: string | null, jobcode_id?: number | null, user_id?: number | null, approved_timesheet_id?: number | null, active?: boolean | null, created?: string | null, last_modified?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.timesheets.create",
+      "shortPath": "timesheets.create",
+      "description": "Add one or more timesheets to your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "({ user_id: number, jobcode_id: number, notes?: string, customfields?: Record<string, any>, type: regular, attached_files?: number[], origin_hint?: string, start: string, end: string } | { user_id: number, jobcode_id: number, notes?: string, customfields?: Record<string, any>, type: manual, attached_files?: number[], date: string, duration: number })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.timesheets.delete",
+      "shortPath": "timesheets.delete",
+      "description": "Delete one or more timesheets in your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "Comma separated list of timesheet ids you'd like to delete. Note that timesheets are actually _deleted_, not archived."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { timesheets?: Record<string, { _status_code?: number | null, _status_message?: string | null, id?: string | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.timesheets.list",
+      "shortPath": "timesheets.list",
+      "description": "Retrieves a list of all timesheets associated with your company, with filters to narrow down the results. Supply at least one of ids, start_date, modified_before, modified_since. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more timesheet ids you'd like to filter on. Only timesheets with an id set to one of these values will be returned. If omitted, all timesheets matching other specified filters are returned."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "`YYYY-MM-DD` formatted date. Any timesheets with a date falling on or after this date will be returned."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "`YYYY-MM-DD` formatted date. Any timesheets with a date falling on or before this date will be returned."
+          },
+          {
+            "key": "jobcode_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "A comma-separated string of jobcode ids. Only time recorded against these jobcodes or one of their children will be returned."
+          },
+          {
+            "key": "payroll_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "A comma-separated string of payroll ids. Only time recorded against users with these payroll ids will be returned."
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "A comma-separated list of user ids. Only timesheets linked to these users will be returned."
+          },
+          {
+            "key": "group_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "A comma-separated list of group ids. Only timesheets linked to users from these groups will be returned."
+          },
+          {
+            "key": "on_the_clock",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'no'. If a timesheet is on_the_clock, it means the user is currently working (has not clocked out yet)."
+          },
+          {
+            "key": "jobcode_type",
+            "optional": true,
+            "type": "regular | pto | paid_break | unpaid_break | all",
+            "description": "'regular', 'pto', 'paid_break', 'unpaid_break', or 'all'. Default is 'all'. Only timesheets linked to a jobcode of the given type are returned."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only timesheets modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only timesheets modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.timesheets.update",
+      "shortPath": "timesheets.update",
+      "description": "Edit one or more timesheets in your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id?: number, jobcode_id?: number, notes?: string, customfields?: Record<string, any>, type?: regular | manual, attached_files?: number[], date?: string, duration?: number, id: number, start?: string, end?: string, origin_hint_start?: string, origin_hint_end?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.users.create",
+      "shortPath": "users.create",
+      "description": "Add one or more users to your company. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ first_name: string, last_name: string, display_name?: string, group_id?: number, active?: boolean, employee_number?: number, salaried?: boolean, exempt?: boolean, username: string, email?: string, payroll_id?: string, hire_date?: string, term_date?: string, mobile_number?: string, submitted_to?: string, approved_to?: string, require_password_change?: boolean, password?: string, login_pin?: number, permissions?: Record<string, any>, customfields?: Record<string, any> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.users.list",
+      "shortPath": "users.list",
+      "description": "Retrieves a list of all users associated with your company, with optional filters to narrow down the results. Increment page while more is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more user ids you'd like to filter on."
+          },
+          {
+            "key": "not_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more user ids you'd like to filter on. Specifically, the user ids you'd like to exclude."
+          },
+          {
+            "key": "employee_numbers",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more employee numbers you'd like to filter on."
+          },
+          {
+            "key": "usernames",
+            "optional": true,
+            "type": "string[]",
+            "description": "Comma separated list of one or more usernames you'd like to filter on."
+          },
+          {
+            "key": "group_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more group ids you'd like to filter on."
+          },
+          {
+            "key": "not_group_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Comma separated list of one or more group ids you'd like to filter on. Specifically, the group ids you'd like to exclude."
+          },
+          {
+            "key": "payroll_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "A comma-separated string of payroll ids. Only users with these payroll ids will be returned."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "yes | no | both",
+            "description": "'yes', 'no', or 'both'. Default is 'yes'."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "* will be interpreted as a wild card. Starts matching from the beginning of the string."
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "* will be interpreted as a wild card. Starts matching from the beginning of the string."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only users modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only users modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`)."
+          },
+          {
+            "key": "supplemental_data",
+            "optional": true,
+            "type": "yes | no",
+            "description": "'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Represents the page of results you'd like to retrieve. Default is 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { users?: Record<string, { id?: number | null, first_name?: string | null, last_name?: string | null, group_id?: number | null, active?: boolean | null, employee_number?: number | null, salaried?: boolean | null, exempt?: boolean | null, username?: string | null, email?: string | null, email_verified?: boolean | null, payroll_id?: string | null, mobile_number?: string | null, hire_date?: string | null, term_date?: string | null, last_modified?: string | null, last_active?: string | null, created?: string | null, client_url?: string | null, company_name?: string | null, profile_image_url?: string | null, display_name?: string | null, pto_balances?: Record<string, number> | null, submitted_to?: string | null, approved_to?: string | null, manager_of_group_ids?: any[] | null, require_password_change?: boolean | null, pay_rate?: number | null, pay_interval?: string | null, permissions?: { admin?: boolean | null, mobile?: boolean | null, status_box?: boolean | null, reports?: boolean | null, manage_timesheets?: boolean | null, manage_authorization?: boolean | null, manage_users?: boolean | null, manage_my_timesheets?: boolean | null, manage_jobcodes?: boolean | null, pin_login?: boolean | null, approve_timesheets?: boolean | null, manage_schedules?: boolean | null, external_access?: boolean | null, manage_my_schedule?: boolean | null, manage_company_schedules?: boolean | null, view_company_schedules?: boolean | null, view_group_schedules?: boolean | null, manage_no_schedules?: boolean | null, view_my_schedules?: boolean | null, time_tracking?: boolean | null } | null, customfields?: string | null }> | null } | null, more?: boolean | null, supplemental_data?: { jobcodes?: Record<string, { id?: number | null, parent_id?: number | null, assigned_to_all?: boolean | null, billable?: boolean | null, active?: boolean | null, type?: string | null, has_children?: boolean | null, billable_rate?: number | null, short_code?: string | null, name?: string | null, last_modified?: string | null, created?: string | null, filtered_customfielditems?: string | Record<string, number[]> | null, required_customfields?: any[] | null, locations?: any[] | null }> | null, groups?: Record<string, { id?: number | null, active?: boolean | null, name?: string | null, last_modified?: string | null, created?: string | null, manager_ids?: string[] | null }> | null } | null }"
+      }
+    },
+    {
+      "path": "tsheets.api.users.update",
+      "shortPath": "users.update",
+      "description": "Edit one or more users in your company. The batch of user updates is passed as a JSON string in the body of the HTTP request. If the value passed in is the same as it was previously, or if a particular property is not passed in at all, it will be ignored. Inspect the per-item status before retrying a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ first_name?: string, last_name?: string, display_name?: string, group_id?: number, active?: boolean, employee_number?: number, salaried?: boolean, exempt?: boolean, username?: string, email?: string, payroll_id?: string, hire_date?: string, term_date?: string, mobile_number?: string, submitted_to?: string, approved_to?: string, require_password_change?: boolean, password?: string, login_pin?: number, permissions?: Record<string, any>, customfields?: Record<string, any>, id?: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: Record<string, any> | null, more?: boolean | null, supplemental_data?: Record<string, any> | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

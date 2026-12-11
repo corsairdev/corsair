@@ -1,0 +1,1147 @@
+{
+  "id": "workdayadaptiveplanning",
+  "displayName": "Workday Adaptive Planning",
+  "description": "Discover financial planning metadata, export model and version data, and create accounts, levels, and dimensions.",
+  "npmPackageName": "@corsair-dev/workdayadaptiveplanning",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 20,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "login",
+        "password",
+        "instance_code",
+        "api_base_url"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "workdayadaptiveplanning.api.accounts.create",
+      "shortPath": "accounts.create",
+      "description": "Create a GL, custom, or assumption account beneath the specified parent account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parentId",
+            "optional": false,
+            "type": "number",
+            "description": "A numeric Workday Adaptive Planning identifier."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The configured name in Workday Adaptive Planning."
+          },
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "The configured internal code in Workday Adaptive Planning."
+          },
+          {
+            "key": "isGroup",
+            "optional": false,
+            "type": "boolean",
+            "description": "Create a group account."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "A description of the model resource."
+          },
+          {
+            "key": "shortName",
+            "optional": true,
+            "type": "string",
+            "description": "The short label displayed in the model."
+          },
+          {
+            "key": "exchangeRateType",
+            "optional": true,
+            "type": "string",
+            "description": "The configured internal code in Workday Adaptive Planning."
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ attributeId: number, valueId: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "List GL, custom, and assumption account metadata visible for the requested version or sheet.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versionName",
+            "optional": true,
+            "type": "string",
+            "description": "The plan or actuals version name."
+          },
+          {
+            "key": "sheetId",
+            "optional": true,
+            "type": "number",
+            "description": "A numeric Workday Adaptive Planning identifier."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.data.export",
+      "shortPath": "data.export",
+      "description": "Export values from a selected plan or actuals version, optionally filtered by account, level, or time span.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versionName",
+            "optional": false,
+            "type": "string",
+            "description": "The plan or actuals version name."
+          },
+          {
+            "key": "stream",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use the provider streaming response format."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Beginning of the time span, using a configured time code."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "End of the time span, using a configured time code."
+          },
+          {
+            "key": "accounts",
+            "optional": true,
+            "type": "{ code: string, isAssumption?: boolean, includeDescendants?: boolean }[]"
+          },
+          {
+            "key": "levels",
+            "optional": true,
+            "type": "{ name: string, includeDescendants?: boolean, isRollup?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.data.exportModeledSheet",
+      "shortPath": "data.exportModeledSheet",
+      "description": "Export modeled-sheet rows for a specified version and sheet, with optional paging and time filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versionName",
+            "optional": false,
+            "type": "string",
+            "description": "The plan or actuals version name."
+          },
+          {
+            "key": "sheetName",
+            "optional": false,
+            "type": "string",
+            "description": "The configured name in Workday Adaptive Planning."
+          },
+          {
+            "key": "jobNumber",
+            "optional": true,
+            "type": "number",
+            "description": "A numeric Workday Adaptive Planning identifier."
+          },
+          {
+            "key": "pageNumber",
+            "optional": true,
+            "type": "number",
+            "description": "A numeric Workday Adaptive Planning identifier."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Beginning of the time span."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "End of the time span."
+          },
+          {
+            "key": "levels",
+            "optional": true,
+            "type": "{ name: string, includeDescendants?: boolean, isRollup?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.dimensions.create",
+      "shortPath": "dimensions.create",
+      "description": "Create a model dimension using a name and optional display label.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The configured name in Workday Adaptive Planning."
+          },
+          {
+            "key": "shortName",
+            "optional": true,
+            "type": "string",
+            "description": "The short label displayed in the model."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.dimensions.createValue",
+      "shortPath": "dimensions.createValue",
+      "description": "Create a value within an existing dimension and assign optional attributes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dimensionId",
+            "optional": false,
+            "type": "number",
+            "description": "A numeric Workday Adaptive Planning identifier."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The configured name in Workday Adaptive Planning."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "A description of the model resource."
+          },
+          {
+            "key": "shortName",
+            "optional": true,
+            "type": "string",
+            "description": "The short label displayed in the model."
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ name: string, value: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.dimensions.list",
+      "shortPath": "dimensions.list",
+      "description": "List model dimensions and optionally filter by version or dimension IDs and include dimension values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versionName",
+            "optional": true,
+            "type": "string",
+            "description": "The plan or actuals version name."
+          },
+          {
+            "key": "dimensionIds",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "dimensionValues",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include dimension value records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.dimensions.listFamilies",
+      "shortPath": "dimensions.listFamilies",
+      "description": "List the dimension families configured in the planning instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.levels.create",
+      "shortPath": "levels.create",
+      "description": "Create an organization level beneath an existing parent level, with optional model attributes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parentId",
+            "optional": false,
+            "type": "number",
+            "description": "A numeric Workday Adaptive Planning identifier."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The configured name in Workday Adaptive Planning."
+          },
+          {
+            "key": "shortName",
+            "optional": true,
+            "type": "string",
+            "description": "The short label displayed in the model."
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ name: string, value: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.levels.list",
+      "shortPath": "levels.list",
+      "description": "List organization levels with optional version and sheet context.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "number",
+            "description": "The plan or actuals version ID."
+          },
+          {
+            "key": "inaccessibleValues",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include otherwise inaccessible member values if the user has permission."
+          },
+          {
+            "key": "sheetId",
+            "optional": true,
+            "type": "number",
+            "description": "A numeric Workday Adaptive Planning identifier."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.model.getCalendar",
+      "shortPath": "model.getCalendar",
+      "description": "Retrieve calendar metadata for the planning instance, including configured time structures.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.model.getTime",
+      "shortPath": "model.getTime",
+      "description": "Retrieve model time strata and periods with optional legacy and locale fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "includeAllLocales",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include labels for all locales."
+          },
+          {
+            "key": "includeLegacyInformation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include time metadata for legacy clients."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.model.getTransactionDefinition",
+      "shortPath": "model.getTransactionDefinition",
+      "description": "Retrieve the columns and metadata configured for transaction data in the planning instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.model.listAttributes",
+      "shortPath": "model.listAttributes",
+      "description": "List custom model attributes and associated attribute values in the planning instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.model.listCurrencies",
+      "shortPath": "model.listCurrencies",
+      "description": "List the currencies currently enabled in the planning instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.model.listInstances",
+      "shortPath": "model.listInstances",
+      "description": "List the planning instances and optionally limit the results to instances accessible to the authenticated user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accessibleInstances",
+            "optional": true,
+            "type": "boolean",
+            "description": "Limit the results to instances accessible to the user."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.model.listLocales",
+      "shortPath": "model.listLocales",
+      "description": "List locales configured for Workday Adaptive Planning.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.sheets.getDefinition",
+      "shortPath": "sheets.getDefinition",
+      "description": "Retrieve a modeled or cube sheet definition by ID, including columns or model dimensions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sheetId",
+            "optional": false,
+            "type": "number",
+            "description": "A numeric Workday Adaptive Planning identifier."
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "modeled | cube",
+            "description": "The sheet definition type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.sheets.list",
+      "shortPath": "sheets.list",
+      "description": "List sheets accessible to the current user in the selected planning instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workdayadaptiveplanning.api.versions.list",
+      "shortPath": "versions.list",
+      "description": "List plan and actuals versions visible to the authenticated integration user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "any | null",
+            "description": "Provider warning details."
+          },
+          {
+            "key": "rowCountSent",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

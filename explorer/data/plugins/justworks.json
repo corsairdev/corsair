@@ -1,0 +1,964 @@
+{
+  "id": "justworks",
+  "displayName": "Justworks",
+  "description": "Manage Justworks company members, time off, deductions, payroll, and signed webhook deliveries.",
+  "npmPackageName": "@corsair-dev/justworks",
+  "authTypes": ["oauth_2", "api_key"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 30,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "company_id",
+        "previous_webhook_signature"
+      ]
+    },
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "company_id",
+        "previous_webhook_signature",
+        "webhook_client_id",
+        "webhook_client_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "justworks.api.company.get",
+      "shortPath": "company.get",
+      "description": "Returns data about the current company. | Scope | Enforcement | Level | | ----- | ------ | ---- | | company.basic:read | `REQUIRED` | Endpoint | | company.detail:read | _OPTIONAL_ | Field | **See response field descriptions for details about field level requirements.**; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, display_name?: string | null, legal_name?: string | null, tax_id?: string | null, country_data?: { US?: { structure?: string | null } | null } | null, addresses?: { type?: string | null, line1?: string | null, line2?: string | null, city?: string | null, zone_code?: string | null, postal_code?: string | null, country_code?: string | null }[] | null, phones?: { type?: string | null, phone?: string | null }[] | null, departments?: { id?: string | null, name?: string | null }[] | null, offices?: { id?: string | null, name?: string | null, address?: { type?: string | null, line1?: string | null, line2?: string | null, city?: string | null, zone_code?: string | null, postal_code?: string | null, country_code?: string | null } | null }[] | null, created_at?: string | null, updated_at?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.company.getBusinessInfo",
+      "shortPath": "company.getBusinessInfo",
+      "description": "Returns the current company's verified business information. | Scope | Status | Info | | ----- | ------ | ---- | | company.detail:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { officers?: { name?: string | null, titles?: string[] | null }[] | null, entity_identifiers?: { state?: string | null, issue_date?: string | null, file_number?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "justworks.api.customFields.list",
+      "shortPath": "customFields.list",
+      "description": "List custom fields for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | company.detail:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, category?: string | null, type?: string | null, cardinality?: string | null, label?: string | null, options?: string[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "justworks.api.customFields.listValues",
+      "shortPath": "customFields.listValues",
+      "description": "List custom field values for a given member ID for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | member.detail:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string",
+            "description": "Prefixed ULID identifier for a member."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, values?: string[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "justworks.api.deductions.cancel",
+      "shortPath": "deductions.cancel",
+      "description": "Cancel one or more deductions for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | deductions:write | `REQUIRED` | Endpoint level requirement. |.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deduction_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Unique identifiers of the deductions to cancel."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { deduction_id?: string | null, member_id?: string | null, success?: boolean | null, error_message?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "justworks.api.deductions.create",
+      "shortPath": "deductions.create",
+      "description": "Create one or more deductions for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | deductions:write | `REQUIRED` | Endpoint level requirement. |.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ operation_id?: string, member_id: string, deduction_type_code: string, frequency: one_time | every_paycheck | first | second | first_second | regular | split_month | split_year | never, description: string, currency?: string, amount_type: fixed | percent, amount: number, start_date: string, end_date?: string }[]",
+            "description": "Deductions to create."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { operation_id?: string | null, deduction_id?: string | null, member_id?: string | null, success?: boolean | null, error_message?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "justworks.api.deductions.list",
+      "shortPath": "deductions.list",
+      "description": "List deductions for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | deductions:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deduction_type",
+            "optional": true,
+            "type": "string",
+            "description": "Deduction Type"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string",
+            "description": "Frequency"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Description"
+          },
+          {
+            "key": "member_id",
+            "optional": true,
+            "type": "string",
+            "description": "Prefixed ULID identifier for a member."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque pagination cursor."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, member_id?: string | null, deduction_type_code?: string | null, frequency?: string | null, description?: string | null, currency?: string | null, amount_type?: string | null, amount?: number | null, start_date?: string | null, end_date?: string | null }[] | null, next_cursor?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.deductions.update",
+      "shortPath": "deductions.update",
+      "description": "Update one or more deductions for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | deductions:write | `REQUIRED` | Endpoint level requirement. |.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ deduction_id: string, deduction_type_code?: string, frequency?: one_time | every_paycheck | first | second | first_second | regular | split_month | split_year | never, description?: string, amount_type?: fixed | percent, currency?: string, amount?: number, start_date?: string, end_date?: string }[]",
+            "description": "Deductions to update."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { operation_id?: string | null, deduction_id?: string | null, member_id?: string | null, success?: boolean | null, error_message?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "justworks.api.deductionTypes.list",
+      "shortPath": "deductionTypes.list",
+      "description": "List deduction types for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | deductions:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { code?: string | null, description?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "justworks.api.members.create",
+      "shortPath": "members.create",
+      "description": "Creates a new member in the current company. Only US/domestic employees are currently supported; international members are not available through this endpoint. | Scope | Enforcement | Level | | ----- | ------ | ---- | | member:write | `REQUIRED` | Endpoint | | member.basic:read | `REQUIRED` | Endpoint | Returns the saved member using the same field permissions as GET member. Additional member read scopes control access to protected response fields.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ first_name: string, last_name: string, work_email: string, home_email?: string, start_date: string, job_title: string, department_id?: string, recipient_email: work_email | home_email, manager_id?: string, office_id?: string, message?: string, send_now: boolean, ats_candidate_id?: string, member_type: employee_full_time, compensation_amount: number, compensation_type: salary | hourly, exemption_status: exempt | nonexempt, worker_type: manual | non-manual, work_days: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[] } | { first_name: string, last_name: string, work_email: string, home_email?: string, start_date: string, job_title: string, department_id?: string, recipient_email: work_email | home_email, manager_id?: string, office_id?: string, message?: string, send_now: boolean, ats_candidate_id?: string, member_type: contractor, prepaid_amount_ytd?: number, show_in_directory?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, company_id?: string | null, work_id?: string | null, name?: { full_preferred_name?: string | null, given_name?: string | null, family_name?: string | null, additional_names?: string | null, preferred_name?: string | null } | null, type?: string | null, active?: boolean | null, job_title?: string | null, sex_assigned_at_birth?: string | null, date_of_birth?: string | null, emails?: { type?: string | null, email?: string | null }[] | null, phones?: { type?: string | null, phone?: string | null }[] | null, addresses?: { type?: string | null, line1?: string | null, line2?: string | null, city?: string | null, zone_code?: string | null, postal_code?: string | null, country_code?: string | null }[] | null, current_pay_frequency?: string | null, current_pay?: { pay_rate?: number | null, country_data?: { US?: { flsa_status?: string | null } | null } | null, effective_date?: string | null, pay_basis?: string | null, pay_currency?: string | null } | null, pay_history?: { pay_rate?: number | null, country_data?: { US?: { flsa_status?: string | null } | null } | null, effective_date?: string | null, pay_basis?: string | null, pay_currency?: string | null }[] | null, current_employment?: { status?: string | null, type?: string | null, effective_date?: string | null, job_title?: string | null } | null, employment_history?: { status?: string | null, type?: string | null, effective_date?: string | null, job_title?: string | null }[] | null, employment_location_type?: string | null, department?: { id?: string | null, name?: string | null } | null, office?: { id?: string | null, name?: string | null, address?: { type?: string | null, line1?: string | null, line2?: string | null, city?: string | null, zone_code?: string | null, postal_code?: string | null, country_code?: string | null } | null } | null, manager?: { id?: string | null, full_preferred_name?: string | null } | null, partner_settings?: {} | null, date_added_to_justworks?: string | null, employment_start_date?: string | null, employment_termination_date?: string | null, created_at?: string | null, updated_at?: string | null, pronouns?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.members.get",
+      "shortPath": "members.get",
+      "description": "Get a member by ID within the current company. | Scope | Enforcement | Level | | ----- | ------ | ---- | | member.basic:read | `REQUIRED` | Endpoint | | member.detail:read | _OPTIONAL_ | Field | | member.dob:read | _OPTIONAL_ | Field | | member.sex:read | _OPTIONAL_ | Field | | member.employment:read | _OPTIONAL_ | Field | | member.pay:read | _OPTIONAL_ | Field | **See response field descriptions for details about field level requirements.**; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string",
+            "description": "Prefixed ULID identifier for a member."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, company_id?: string | null, work_id?: string | null, name?: { full_preferred_name?: string | null, given_name?: string | null, family_name?: string | null, additional_names?: string | null, preferred_name?: string | null } | null, type?: string | null, active?: boolean | null, job_title?: string | null, sex_assigned_at_birth?: string | null, date_of_birth?: string | null, emails?: { type?: string | null, email?: string | null }[] | null, phones?: { type?: string | null, phone?: string | null }[] | null, addresses?: { type?: string | null, line1?: string | null, line2?: string | null, city?: string | null, zone_code?: string | null, postal_code?: string | null, country_code?: string | null }[] | null, current_pay_frequency?: string | null, current_pay?: { pay_rate?: number | null, country_data?: { US?: { flsa_status?: string | null } | null } | null, effective_date?: string | null, pay_basis?: string | null, pay_currency?: string | null } | null, pay_history?: { pay_rate?: number | null, country_data?: { US?: { flsa_status?: string | null } | null } | null, effective_date?: string | null, pay_basis?: string | null, pay_currency?: string | null }[] | null, current_employment?: { status?: string | null, type?: string | null, effective_date?: string | null, job_title?: string | null } | null, employment_history?: { status?: string | null, type?: string | null, effective_date?: string | null, job_title?: string | null }[] | null, employment_location_type?: string | null, department?: { id?: string | null, name?: string | null } | null, office?: { id?: string | null, name?: string | null, address?: { type?: string | null, line1?: string | null, line2?: string | null, city?: string | null, zone_code?: string | null, postal_code?: string | null, country_code?: string | null } | null } | null, manager?: { id?: string | null, full_preferred_name?: string | null } | null, partner_settings?: {} | null, date_added_to_justworks?: string | null, employment_start_date?: string | null, employment_termination_date?: string | null, created_at?: string | null, updated_at?: string | null, pronouns?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.members.list",
+      "shortPath": "members.list",
+      "description": "Returns a list of the current company's members. | Scope | Enforcement | Level | | ----- | ------ | ---- | | member.basic:read | `REQUIRED` | Endpoint | | member.detail:read | _OPTIONAL_ | Field | | member.dob:read | _OPTIONAL_ | Field | | member.sex:read | _OPTIONAL_ | Field | | member.employment:read | _OPTIONAL_ | Field | | member.pay:read | _OPTIONAL_ | Field | **See response field descriptions for details about field level requirements.**; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Prefixed ULID identifier for a member."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | terminated"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string",
+            "description": "Date format: YYYY-MM-DD"
+          },
+          {
+            "key": "updated_at_gt",
+            "optional": true,
+            "type": "string",
+            "description": "Date format: YYYY-MM-DD"
+          },
+          {
+            "key": "updated_at_gte",
+            "optional": true,
+            "type": "string",
+            "description": "Date format: YYYY-MM-DD"
+          },
+          {
+            "key": "updated_at_lt",
+            "optional": true,
+            "type": "string",
+            "description": "Date format: YYYY-MM-DD"
+          },
+          {
+            "key": "updated_at_lte",
+            "optional": true,
+            "type": "string",
+            "description": "Date format: YYYY-MM-DD"
+          },
+          {
+            "key": "updated_at_ne",
+            "optional": true,
+            "type": "string",
+            "description": "Date format: YYYY-MM-DD"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, company_id?: string | null, work_id?: string | null, name?: { full_preferred_name?: string | null, given_name?: string | null, family_name?: string | null, additional_names?: string | null, preferred_name?: string | null } | null, type?: string | null, active?: boolean | null, job_title?: string | null, sex_assigned_at_birth?: string | null, date_of_birth?: string | null, emails?: { type?: string | null, email?: string | null }[] | null, phones?: { type?: string | null, phone?: string | null }[] | null, addresses?: { type?: string | null, line1?: string | null, line2?: string | null, city?: string | null, zone_code?: string | null, postal_code?: string | null, country_code?: string | null }[] | null, current_pay_frequency?: string | null, current_pay?: { pay_rate?: number | null, country_data?: { US?: { flsa_status?: string | null } | null } | null, effective_date?: string | null, pay_basis?: string | null, pay_currency?: string | null } | null, pay_history?: { pay_rate?: number | null, country_data?: { US?: { flsa_status?: string | null } | null } | null, effective_date?: string | null, pay_basis?: string | null, pay_currency?: string | null }[] | null, current_employment?: { status?: string | null, type?: string | null, effective_date?: string | null, job_title?: string | null } | null, employment_history?: { status?: string | null, type?: string | null, effective_date?: string | null, job_title?: string | null }[] | null, employment_location_type?: string | null, department?: { id?: string | null, name?: string | null } | null, office?: { id?: string | null, name?: string | null, address?: { type?: string | null, line1?: string | null, line2?: string | null, city?: string | null, zone_code?: string | null, postal_code?: string | null, country_code?: string | null } | null } | null, manager?: { id?: string | null, full_preferred_name?: string | null } | null, partner_settings?: {} | null, date_added_to_justworks?: string | null, employment_start_date?: string | null, employment_termination_date?: string | null, created_at?: string | null, updated_at?: string | null, pronouns?: string | null }[] | null, next_cursor?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.members.update",
+      "shortPath": "members.update",
+      "description": "Update a member's job title, department, manager, preferred name, pronouns, or date of birth within the current company. | Scope | Enforcement | Level | | ----- | ------ | ---- | | member:write | `REQUIRED` | Endpoint | | member.basic:read | `REQUIRED` | Endpoint | Returns the saved member using the same field permissions as GET member. Additional member read scopes control access to protected response fields.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string",
+            "description": "Prefixed ULID identifier for a member."
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string",
+            "description": "Job title for the member."
+          },
+          {
+            "key": "department_id",
+            "optional": true,
+            "type": "string",
+            "description": "Canonical department ID."
+          },
+          {
+            "key": "manager_id",
+            "optional": true,
+            "type": "string",
+            "description": "Canonical member ID of the member's manager."
+          },
+          {
+            "key": "preferred_name",
+            "optional": true,
+            "type": "string",
+            "description": "Preferred first name of the member, used in place of the given name."
+          },
+          {
+            "key": "pronouns",
+            "optional": true,
+            "type": "string",
+            "description": "Pronouns of the member, as free text."
+          },
+          {
+            "key": "date_of_birth",
+            "optional": true,
+            "type": "string",
+            "description": "Date of birth of the member. Must not be in the future."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, company_id?: string | null, work_id?: string | null, name?: { full_preferred_name?: string | null, given_name?: string | null, family_name?: string | null, additional_names?: string | null, preferred_name?: string | null } | null, type?: string | null, active?: boolean | null, job_title?: string | null, sex_assigned_at_birth?: string | null, date_of_birth?: string | null, emails?: { type?: string | null, email?: string | null }[] | null, phones?: { type?: string | null, phone?: string | null }[] | null, addresses?: { type?: string | null, line1?: string | null, line2?: string | null, city?: string | null, zone_code?: string | null, postal_code?: string | null, country_code?: string | null }[] | null, current_pay_frequency?: string | null, current_pay?: { pay_rate?: number | null, country_data?: { US?: { flsa_status?: string | null } | null } | null, effective_date?: string | null, pay_basis?: string | null, pay_currency?: string | null } | null, pay_history?: { pay_rate?: number | null, country_data?: { US?: { flsa_status?: string | null } | null } | null, effective_date?: string | null, pay_basis?: string | null, pay_currency?: string | null }[] | null, current_employment?: { status?: string | null, type?: string | null, effective_date?: string | null, job_title?: string | null } | null, employment_history?: { status?: string | null, type?: string | null, effective_date?: string | null, job_title?: string | null }[] | null, employment_location_type?: string | null, department?: { id?: string | null, name?: string | null } | null, office?: { id?: string | null, name?: string | null, address?: { type?: string | null, line1?: string | null, line2?: string | null, city?: string | null, zone_code?: string | null, postal_code?: string | null, country_code?: string | null } | null } | null, manager?: { id?: string | null, full_preferred_name?: string | null } | null, partner_settings?: {} | null, date_added_to_justworks?: string | null, employment_start_date?: string | null, employment_termination_date?: string | null, created_at?: string | null, updated_at?: string | null, pronouns?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.payrolls.list",
+      "shortPath": "payrolls.list",
+      "description": "List payrolls for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | payroll:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "Processing start date"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string",
+            "description": "Processing end date"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque pagination cursor."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, debit_date?: string | null, pay_date?: string | null, payment_method?: string | null, company_debit?: number | null, currency?: string | null, gross_pay?: number | null, net_pay?: number | null, employee_taxes?: number | null, employer_taxes?: number | null }[] | null, next_cursor?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.payrolls.listFees",
+      "shortPath": "payrolls.listFees",
+      "description": "List fees for a given payroll ID for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | payroll:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payroll_id",
+            "optional": false,
+            "type": "string",
+            "description": "Payroll ID"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque pagination cursor."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { reference_type?: string | null, reference_id?: string | null, member_id?: string | null, name?: string | null, amount?: number | null, currency?: string | null, type?: string | null }[] | null, next_cursor?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.paystubs.get",
+      "shortPath": "paystubs.get",
+      "description": "Get a paystub within the current company by ID. | Scope | Status | Info | | ----- | ------ | ---- | | paystub:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paystub_id",
+            "optional": false,
+            "type": "string",
+            "description": "Paystub ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { paystub_id?: string | null, member_id?: string | null, pay_period_start?: string | null, pay_period_end?: string | null, pay_date?: string | null, currency?: string | null, gross_pay?: number | null, net_pay?: number | null, pay_group?: string | null, earnings?: { name?: string | null, amount?: number | null, currency?: string | null, type?: string | null }[] | null, employee_deductions?: { name?: string | null, amount?: number | null, currency?: string | null, type?: string | null, category?: string | null, source_deduction_id?: string | null }[] | null, employer_contributions?: { name?: string | null, amount?: number | null, currency?: string | null, type?: string | null, category?: string | null }[] | null, minutes_worked?: number | null, minutes_not_worked?: number | null }"
+      }
+    },
+    {
+      "path": "justworks.api.paystubs.list",
+      "shortPath": "paystubs.list",
+      "description": "List paystubs for a given payroll ID for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | paystub:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payroll_id",
+            "optional": false,
+            "type": "string",
+            "description": "Payroll ID"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque pagination cursor."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { paystub_id?: string | null, member_id?: string | null, pay_period_start?: string | null, pay_period_end?: string | null, pay_date?: string | null, currency?: string | null, gross_pay?: number | null, net_pay?: number | null, pay_group?: string | null }[] | null, next_cursor?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "List subscriptions for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | subscriptions:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_expired",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include expired subscriptions in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, company_id?: string | null, product_name?: string | null, start_date?: string | null, end_date?: string | null, status?: string | null, discounts?: { id?: string | null, name?: string | null, amount?: { employee_full_time?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, employee_part_time?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, employee_any?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, administrator?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, workplace?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, company?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, intl_contractor?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, contractor?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, vendor_company?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null } | null, strategy?: string | null, rule_type?: string | null, start_date?: string | null, end_date?: string | null }[] | null, prices?: { type?: string | null, style?: string | null, amount?: string | null }[] | null, add_ons?: { id?: string | null, company_id?: string | null, product_name?: string | null, start_date?: string | null, end_date?: string | null, status?: string | null, discounts?: { id?: string | null, name?: string | null, amount?: { employee_full_time?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, employee_part_time?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, employee_any?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, administrator?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, workplace?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, company?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, intl_contractor?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, contractor?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null, vendor_company?: { tier_1?: string | null, tier_2?: string | null, consumable_unit_price?: string | null, consumable_initial_counts?: number | null, consumable_current_counts?: number | null, flat?: string | null } | null } | null, strategy?: string | null, rule_type?: string | null, start_date?: string | null, end_date?: string | null }[] | null, prices?: { type?: string | null, style?: string | null, amount?: string | null }[] | null, add_ons?: (recursive)[] | null }[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "justworks.api.timeOffBalances.createReport",
+      "shortPath": "timeOffBalances.createReport",
+      "description": "Generate a time off balance report for the current company. Generating a report does not grant access to its balances; visibility is checked when retrieving the report. **Company token:** Can generate reports for the token's company. **Member token:** Can generate reports for the token's company, including reports for other members. Retrieving a report returns only visible balances. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "as_of_date",
+            "optional": true,
+            "type": "string",
+            "description": "Date to calculate balances as of."
+          },
+          {
+            "key": "member_id",
+            "optional": true,
+            "type": "string",
+            "description": "Filter the report to a specific member."
+          },
+          {
+            "key": "policy_id",
+            "optional": true,
+            "type": "string",
+            "description": "Filter the report to a specific policy."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { report_id?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.timeOffBalances.getReport",
+      "shortPath": "timeOffBalances.getReport",
+      "description": "Get a page of a time off balance report, including only balances visible to the caller. Pending reports and reports with no visible balances return their status and message with no balance items. **Company token:** Can view balances in the report for any member of the token's company. Balances for unknown members or members of another company are omitted. **Member token:** Returns balances for the caller, members they manage with `manage_paid_time_off`, or any company member with `manage_all_paid_time_off`. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_id",
+            "optional": false,
+            "type": "string",
+            "description": "Report ID"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of balances to return per page."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque pagination cursor."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { available?: number | null, member_id?: string | null, policy_id?: string | null, unit_type?: string | null, used?: number | null }[] | null, next_cursor?: string | null, message?: string | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.timeOffPolicies.list",
+      "shortPath": "timeOffPolicies.list",
+      "description": "List time off policies for the current company by effective date, newest first. Policies with the same effective date are ordered by ID descending. **Company token:** Returns policies for the token's company. **Member token:** Returns policies assigned to the member for a current or future period. Managers with `manage_paid_time_off` can also view policies with current or future assignments to their direct and indirect reports. Admins with `manage_all_paid_time_off` can view all company policies. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | inactive",
+            "description": "`active`: policy has not ended, including policies with a future effective date. `inactive`: policy has ended."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque pagination cursor."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, name?: string | null, type?: string | null, status?: string | null, effective_date?: string | null, deactivation_date?: string | null }[] | null, next_cursor?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.timeOffRequests.approve",
+      "shortPath": "timeOffRequests.approve",
+      "description": "Approve a time off request for the current company. Also supports correcting a previously declined request back to approved. **Company token:** Not currently supported. **Member token:** Admins with `manage_all_paid_time_off` can approve requests for members of their company. Managers with `manage_paid_time_off` can approve requests for their direct and indirect reports. The authenticated member is recorded as the reviewer when the approval changes the request. Returns the authoritative time off request. Repeating an approval returns the current request without changing notes, reviewer or timestamps. Review notes are optional; private_review_note is an internal review note. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:write | `REQUIRED` | Endpoint level requirement. |.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Time Off Request ID"
+          },
+          {
+            "key": "review_note",
+            "optional": true,
+            "type": "string",
+            "description": "Optional employee-facing note explaining why the request is approved."
+          },
+          {
+            "key": "private_review_note",
+            "optional": true,
+            "type": "string",
+            "description": "Optional internal review note."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, policy_id?: string | null, member_id?: string | null, amount?: number | null, unit_type?: string | null, notes?: string | null, start_date?: string | null, end_date?: string | null, status?: string | null, review_note?: string | null, private_review_note?: string | null, created_at?: string | null, updated_at?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.timeOffRequests.cancel",
+      "shortPath": "timeOffRequests.cancel",
+      "description": "Cancel a time off request. **Company token:** Cancels a request for any member of the token's company. **Member token:** Admins with `manage_all_paid_time_off` can cancel requests for all members. Managers with `manage_paid_time_off` can cancel their direct and indirect reports' requests. Other members cannot cancel requests. Requested requests can be cancelled. Approved requests can be cancelled only before their start date, in America/New_York. Declined, deleted, and manual requests return 409. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:write | `REQUIRED` | Endpoint level requirement. |.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "UUID with an optional -torq suffix."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, policy_id?: string | null, member_id?: string | null, amount?: number | null, unit_type?: string | null, notes?: string | null, start_date?: string | null, end_date?: string | null, status?: string | null, review_note?: string | null, private_review_note?: string | null, created_at?: string | null, updated_at?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.timeOffRequests.decline",
+      "shortPath": "timeOffRequests.decline",
+      "description": "Decline a time off request for the current company. Also supports correcting a previously approved request back to declined. **Company token:** Not currently supported. **Member token:** Admins with `manage_all_paid_time_off` can decline requests for members of their company. Managers with `manage_paid_time_off` can decline requests for their direct and indirect reports. The authenticated member is recorded as the reviewer when the decline changes the request. Returns the authoritative time off request. Repeating a decline returns the current request without changing notes, reviewer or timestamps. Review notes are optional; private_review_note is an internal review note. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:write | `REQUIRED` | Endpoint level requirement. |.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Time Off Request ID"
+          },
+          {
+            "key": "review_note",
+            "optional": true,
+            "type": "string",
+            "description": "Optional employee-facing note explaining why the request is declined."
+          },
+          {
+            "key": "private_review_note",
+            "optional": true,
+            "type": "string",
+            "description": "Optional internal review note."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, policy_id?: string | null, member_id?: string | null, amount?: number | null, unit_type?: string | null, notes?: string | null, start_date?: string | null, end_date?: string | null, status?: string | null, review_note?: string | null, private_review_note?: string | null, created_at?: string | null, updated_at?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.timeOffRequests.get",
+      "shortPath": "timeOffRequests.get",
+      "description": "Get a time off request by ID. **Company token:** Returns a request for the token's company. **Member token:** Returns the member's own request and others visible through their time off permissions. Managers with `manage_paid_time_off` can view their direct and indirect reports' requests. Admins with `manage_all_paid_time_off` can view requests for all members. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:read | `REQUIRED` | Endpoint level requirement. |.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "UUID with an optional -torq suffix."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, policy_id?: string | null, member_id?: string | null, amount?: number | null, unit_type?: string | null, notes?: string | null, start_date?: string | null, end_date?: string | null, status?: string | null, review_note?: string | null, private_review_note?: string | null, created_at?: string | null, updated_at?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.timeOffRequests.list",
+      "shortPath": "timeOffRequests.list",
+      "description": "List time off requests for the current company. **Company token:** Returns requests for the token's company. **Member token:** Returns the member's own requests and others visible through their time off permissions. Managers with `manage_paid_time_off` can view their direct and indirect reports' requests. Admins with `manage_all_paid_time_off` can view requests for all members. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "Start Date"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string",
+            "description": "End date. Must be on or after `start_date`."
+          },
+          {
+            "key": "member_id",
+            "optional": true,
+            "type": "string",
+            "description": "Prefixed ULID identifier for a member."
+          },
+          {
+            "key": "policy_id",
+            "optional": true,
+            "type": "string",
+            "description": "UUID with an optional -topl suffix."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "requested | approved | declined | cancelled | deleted | manual"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque pagination cursor."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, policy_id?: string | null, member_id?: string | null, amount?: number | null, unit_type?: string | null, notes?: string | null, start_date?: string | null, end_date?: string | null, status?: string | null, review_note?: string | null, private_review_note?: string | null, created_at?: string | null, updated_at?: string | null }[] | null, next_cursor?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.timeOffRequests.update",
+      "shortPath": "timeOffRequests.update",
+      "description": "Update a time off request's days, policy, or notes without changing its status. `cancelled` and `deleted` requests cannot be updated. Managers and admins review a `requested` request with the approve and decline operations, which also set the review notes. **Company token:** Updates the days or policy of a `requested`, `approved`, `manual`, or `declined` request for any member of the token's company. `manual` is a variant of `approved`. Notes cannot be updated, because only the member can change their own notes. **Member token:** Members can update the days, policy, and notes of their own `requested` requests, but cannot update their own `approved`, `manual`, or `declined` requests. Managers with `manage_paid_time_off` can update the days or policy of their direct and indirect reports' `approved`, `manual`, and `declined` requests. Admins with `manage_all_paid_time_off` can do the same for all members. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:write | `REQUIRED` | Endpoint level requirement. |.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "UUID with an optional -torq suffix."
+          },
+          {
+            "key": "policy_id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier of the policy to move the request to. When `days` is omitted, the request keeps its existing days."
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "{ date: string, minutes: number }[]",
+            "description": "Complete time off for each day of the request, replacing the existing days. When `policy_id` is omitted, the request stays on its current policy. Dates must be unique and at least one entry must have minutes greater than zero. The request starts on the earliest date and ends on the latest date with minutes greater than zero. Dates do not need to be consecutive, and dates that are omitted count as zero."
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string",
+            "description": "Notes submitted by the employee for the request. Only the member the request belongs to can update them, and only on their own request. When omitted, the notes are unchanged. Clearing notes is not supported, so an empty string is rejected. Limited to 65,535 bytes of UTF-8, so multi-byte characters count for more than one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, policy_id?: string | null, member_id?: string | null, amount?: number | null, unit_type?: string | null, notes?: string | null, start_date?: string | null, end_date?: string | null, status?: string | null, review_note?: string | null, private_review_note?: string | null, created_at?: string | null, updated_at?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "Returns a list of webhooks for the authenticated OAuth application.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "opened | closed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, application_id?: string | null, url?: string | null, status?: string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "justworks.api.webhooks.resume",
+      "shortPath": "webhooks.resume",
+      "description": "Resumes webhook deliveries by reopening a previously closed webhook. Once resumed, the system resets the failed delivery's state and schedules it for immediate processing.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string",
+            "description": "Prefixed ULID identifier for a webhook registration."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, application_id?: string | null, url?: string | null, status?: string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null }"
+      }
+    },
+    {
+      "path": "justworks.api.webhooks.simulate",
+      "shortPath": "webhooks.simulate",
+      "description": "Simulates a webhook delivery for the given params.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string",
+            "description": "Prefixed ULID identifier for a webhook registration."
+          },
+          {
+            "key": "url_override",
+            "optional": true,
+            "type": "string",
+            "description": "Destination URL for this simulation. If omitted, the registered webhook URL is used."
+          },
+          {
+            "key": "payload_override",
+            "optional": true,
+            "type": "{ id: string, event_type: department.created | department.updated | department.deleted | member.profile.created | member.profile.updated | member.employment_state.termination_canceled | member.employment_state.termination_scheduled, event_created_at: string, event_delivered_at: string, data: Record<string, any> }",
+            "description": "Webhook payload to send for this simulation. If omitted, a sample payload is generated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { status_code?: number | null, url?: string | null, request_body?: string | null, sent_at?: string | null, duration_ms?: number | null, request_headers?: Record<string, string[]> | null, error_message?: string | null, response_body?: string | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "justworks.webhooks.events.received",
+      "shortPath": "events.received",
+      "description": "A signed Justworks member, employment state or department delivery. The delivery ID remains stable across retries.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "department.created | department.updated | department.deleted | member.profile.created | member.profile.updated | member.employment_state.termination_canceled | member.employment_state.termination_scheduled"
+          },
+          {
+            "key": "event_created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_delivered_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "usageExample": "justworks({\n    webhookHooks: {\n        events: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

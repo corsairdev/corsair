@@ -1,0 +1,565 @@
+{
+  "id": "dribbble",
+  "displayName": "Dribbble",
+  "description": "Manage your shots, attachments, portfolio projects, and partner jobs.",
+  "npmPackageName": "@corsair-dev/dribbble",
+  "authTypes": ["oauth_2"],
+  "counts": {
+    "api": 15,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://developer.dribbble.com/v2/",
+  "category": "design",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "dribbble.api.attachments.create",
+      "shortPath": "attachments.create",
+      "description": "Attach a file up to 10 MiB to a shot. Dribbble processes the attachment asynchronously.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shot",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { location?: string | null, shotId?: number | null }, pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.attachments.delete",
+      "shortPath": "attachments.delete",
+      "description": "Delete an attachment from a shot.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shot",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { location?: string | null, shotId?: number | null }, pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.jobs.create",
+      "shortPath": "jobs.create",
+      "description": "Create a Dribbble job with a partner token. Setting active publishes the listing immediately.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "location",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "link_to_apply",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "team",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "Graphic Designer | UI/UX Designer | Mobile Designer | Web Designer | Product Designer | Creative Director | Art Director | Interaction Designer | Motion Designer | Illustrator | Animator | Brand Designer | Mobile Developer | Front-end Developer | Other | null"
+          },
+          {
+            "key": "role_type",
+            "optional": true,
+            "type": "full-time | part-time | freelance | contract | null"
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "twitter",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "instagram",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "facebook",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "onsite_or_remote",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "onsite_only",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "remote_only",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: number | null, title?: string | null, active?: boolean | null, url?: string | null }, pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Get one job listing. This endpoint requires a Dribbble partner token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: number | null, title?: string | null, active?: boolean | null, url?: string | null }, pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.jobs.update",
+      "shortPath": "jobs.update",
+      "description": "Edit a partner job listing. Changing active can publish or remove it from search.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "organization_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "link_to_apply",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "team",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "Graphic Designer | UI/UX Designer | Mobile Designer | Web Designer | Product Designer | Creative Director | Art Director | Interaction Designer | Motion Designer | Illustrator | Animator | Brand Designer | Mobile Developer | Front-end Developer | Other | null"
+          },
+          {
+            "key": "role_type",
+            "optional": true,
+            "type": "full-time | part-time | freelance | contract | null"
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "twitter",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "instagram",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "facebook",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: number | null, title?: string | null, active?: boolean | null, url?: string | null }, pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create a portfolio project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: number | null, name?: string | null, description?: string | null, shots_count?: number | null }, pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Delete a portfolio project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: number | null, name?: string | null, description?: string | null, shots_count?: number | null }, pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Page through the authenticated user’s projects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: number | null, name?: string | null, description?: string | null, shots_count?: number | null }[], pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Update a project’s name or description.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: number | null, name?: string | null, description?: string | null, shots_count?: number | null }, pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.shots.create",
+      "shortPath": "shots.create",
+      "description": "Upload and publish a shot, or schedule its publication. Use a GIF, JPG, or PNG at 400 by 300 or 800 by 600 pixels, up to 8 MiB. Poll shots.get with the returned shotId after the upload is accepted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "low_profile",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "scheduled_for",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "rebound_source_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { location?: string | null, shotId?: number | null }, pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.shots.delete",
+      "shortPath": "shots.delete",
+      "description": "Permanently delete a shot.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: number | null, title?: string | null, description?: string | null, images?: Record<string, string | null> | null, attachments?: { id?: number | null, url?: string | null }[] | null }, pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.shots.get",
+      "shortPath": "shots.get",
+      "description": "Fetch a shot owned by the currently authenticated user, including its attachments and publishing details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: number | null, title?: string | null, description?: string | null, images?: Record<string, string | null> | null, attachments?: { id?: number | null, url?: string | null }[] | null }, pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.shots.list",
+      "shortPath": "shots.list",
+      "description": "Page through the authenticated user’s shots.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: number | null, title?: string | null, description?: string | null, images?: Record<string, string | null> | null, attachments?: { id?: number | null, url?: string | null }[] | null }[], pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.shots.update",
+      "shortPath": "shots.update",
+      "description": "Edit a shot. Sending tags replaces the existing tag set. Send an empty team_id to remove the team association.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "low_profile",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "scheduled_for",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number | \"\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: number | null, title?: string | null, description?: string | null, images?: Record<string, string | null> | null, attachments?: { id?: number | null, url?: string | null }[] | null }, pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "dribbble.api.users.getCurrent",
+      "shortPath": "users.getCurrent",
+      "description": "Read the currently authenticated user, their teams, and whether they can publish shots.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: number | null, name?: string | null, login?: string | null, can_upload_shot?: boolean | null }, pagination?: { nextPage?: number, previousPage?: number } } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
