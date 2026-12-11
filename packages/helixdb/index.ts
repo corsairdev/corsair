@@ -75,14 +75,17 @@ export const helixdbEndpointSchemas = Object.fromEntries(
 
 const read = (description: string) =>
 	({ riskLevel: 'read', description }) as const;
-const write = (description: string) =>
-	({ riskLevel: 'write', description }) as const;
+// Any statement goes through the run ops, deletes and drops included, and its
+// effect can't be read from the text reliably, so they ask first (as
+// snowflake statements.submit and clickhouse query.execute do).
+const destructive = (description: string) =>
+	({ riskLevel: 'destructive', description }) as const;
 
 export const helixdbEndpointMeta = {
-	'query.run': write('Run a native HelixDB query'),
-	'cypher.run': write('Run one Cypher statement'),
+	'query.run': destructive('Run a native HelixDB query'),
+	'cypher.run': destructive('Run one Cypher statement'),
 	'cypher.explain': read('Plan a Cypher statement without running it'),
-	'sql.run': write('Run one SQL statement'),
+	'sql.run': destructive('Run one SQL statement'),
 	'sql.explain': read('Plan a SQL statement without running it'),
 	'diagnostics.get': read('Read server setup checks'),
 	'health.live': read('Local server liveness'),

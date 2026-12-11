@@ -227,3 +227,13 @@ describe('helixdb endpoints', () => {
 		).rejects.toMatchObject({ status: 401, body: undefined, url: '' });
 	});
 });
+
+describe('helixdb risk levels', () => {
+	it('asks before running any statement', async () => {
+		const { helixdbEndpointMeta } = await import('./index');
+		expect(helixdbEndpointMeta['query.run'].riskLevel).toBe('destructive');
+		expect(helixdbEndpointMeta['cypher.run'].riskLevel).toBe('destructive');
+		expect(helixdbEndpointMeta['sql.run'].riskLevel).toBe('destructive');
+		expect(helixdbEndpointMeta['cypher.explain'].riskLevel).toBe('read');
+	});
+});
