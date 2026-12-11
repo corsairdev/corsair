@@ -25,13 +25,25 @@ import { errorHandlers } from './error-handlers';
 import { DartSchema } from './schema';
 import { dartWebhookSchemas, dartWebhooks, matchDartWebhook } from './webhooks';
 
+type DartEventHooks = NonNullable<
+	NonNullable<InternalDartPlugin['webhookHooks']>['events']
+>;
+
 export type DartPluginOptions = {
 	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	/** A Dart API token from your Dart profile. */
 	key?: string;
 	/** Secret for Dart webhook verification for the default tenant. */
 	webhookSecret?: string;
-	webhookHooks?: InternalDartPlugin['webhookHooks'];
+	/** Runs after the provider callback is authenticated. */
+	webhookHooks?: {
+		events?: {
+			[Name in keyof DartEventHooks]?: Pick<
+				NonNullable<DartEventHooks[Name]>,
+				'after'
+			>;
+		};
+	};
 	/**
 	 * Override the Dart API base URL for the default tenant, for example to use a proxy.
 	 */
@@ -109,7 +121,13 @@ export function dart<const T extends DartPluginOptions>(
 		endpoints: dartEndpointsNested,
 		webhooks: dartWebhooks,
 		webhookSchemas: dartWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: {
+			events: Object.fromEntries(
+				Object.entries(options.webhookHooks?.events ?? {}).map(
+					([name, hooks]) => [name, { after: hooks?.after }],
+				),
+			),
+		},
 		oauthConfig: {
 			providerName: 'Dart',
 			authUrl: 'https://app.dartai.com/api/oauth/authorize/',

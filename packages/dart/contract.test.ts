@@ -165,7 +165,15 @@ function delivery(signingSecret: string) {
 }
 
 it('checks the raw signed delivery, rejects changed bytes, and accepts host-verified retries', async () => {
-	const corsair = createCorsair({ plugins: [dart({ webhookSecret: secret })] });
+	const hooks = { before: jest.fn(), after: jest.fn() };
+	const corsair = createCorsair({
+		plugins: [
+			dart({
+				webhookSecret: secret,
+				webhookHooks: { events: { taskUpdated: hooks } },
+			}),
+		],
+	});
 	const { body, headers } = delivery(secret);
 	await expect(processWebhook(corsair, headers, body)).resolves.toMatchObject({
 		action: 'events.taskUpdated',
@@ -174,6 +182,7 @@ it('checks the raw signed delivery, rejects changed bytes, and accepts host-veri
 	await expect(
 		processWebhook(corsair, headers, body + '\n'),
 	).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+	expect(hooks.after).toHaveBeenCalledTimes(1);
 	await expect(
 		processWebhook(corsair, {}, body, undefined, {
 			plugin: 'dart',
@@ -183,6 +192,8 @@ it('checks the raw signed delivery, rejects changed bytes, and accepts host-veri
 		action: 'events.taskUpdated',
 		response: { success: true },
 	});
+	expect(hooks.after).toHaveBeenCalledTimes(2);
+	expect(hooks.before).not.toHaveBeenCalled();
 });
 
 it('routes a named Dart callback to its stored tenant secret', async () => {
