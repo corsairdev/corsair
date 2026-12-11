@@ -115,7 +115,8 @@ export async function makeFlatfileRequest(
 	ctx: FlatfileCallContext,
 	options: FlatfileRequest,
 ) {
-	if (!ctx.key) throw new AuthMissingError('flatfile', 'api_key');
+	if (!ctx.key || /[^\x21-\x7e]/.test(ctx.key))
+		throw new AuthMissingError('flatfile', 'api_key');
 	const key = ctx.key;
 	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
 		encodeFlatfilePathValue(options.pathParameters?.[name] ?? ''),

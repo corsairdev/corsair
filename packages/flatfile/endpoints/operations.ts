@@ -329,7 +329,13 @@ export function createFlatfileOperation<Id extends FlatfileOperationId>(
 				filename: fileNameFor(id, result.data.contentType),
 			});
 		} else {
-			response = filterFlatfileOutput(result.data);
+			const recordPath =
+				id === 'records.list'
+					? ['data', 'records']
+					: id === 'records.insert'
+						? ['data']
+						: undefined;
+			response = filterFlatfileOutput(result.data, 0, recordPath);
 		}
 		const parsedOutput =
 			getFlatfileDocumentedOutputSchema(id).safeParse(response);

@@ -149,6 +149,24 @@ test('removes a Space access token and signed data URLs', async () => {
 	});
 });
 
+test('redacts credential-shaped keys in Space metadata', async () => {
+	reply({
+		data: {
+			id: spaceId,
+			metadata: {
+				id: 'fixture',
+				values: { token: 'mock-meta-secret', status: 'ready' },
+			},
+		},
+	});
+	await expect(api.spaces.get(context, { spaceId })).resolves.toEqual({
+		data: {
+			id: spaceId,
+			metadata: { id: 'fixture', values: { status: 'ready' } },
+		},
+	});
+});
+
 test.each([
 	['default', null, 'https://api.ca0.flatfile.com/v1'],
 	[
