@@ -627,3 +627,24 @@ it('prefers stored default credentials and falls back when the key manager is em
 		new URLSearchParams(String(send.mock.calls[1]?.[1]?.body)).get('client_id'),
 	).toBe('option-id');
 });
+
+it('uses the factory instance URL with stored credentials that have no instance URL', async () => {
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: token, expires_in: 3600 }),
+		);
+	await createJamfTokenResolver().resolve(
+		'north',
+		{ instanceUrl: origin },
+		{
+			get_instance_url: async () => null,
+			get_client_id: async () => 'stored-id',
+			get_client_secret: async () => 'stored-secret',
+		},
+	);
+	expect(String(send.mock.calls[0]?.[0])).toBe(origin + '/api/v1/oauth/token');
+	const form = new URLSearchParams(String(send.mock.calls[0]?.[1]?.body));
+	expect(form.get('client_id')).toBe('stored-id');
+	expect(form.get('client_secret')).toBe('stored-secret');
+});
