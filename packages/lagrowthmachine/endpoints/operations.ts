@@ -5,7 +5,7 @@ import type { LaGrowthMachineContext } from '../index';
 import { maskLagrowthmachine } from '../privacy';
 import {
 	getLaGrowthMachineInputSchema,
-	getLaGrowthMachineOutputSchema,
+	getLaGrowthMachineWireOutputSchema,
 	lagrowthmachineInputFields,
 	lagrowthmachineOperationFor,
 	MASKED_KEY,
@@ -14,15 +14,15 @@ import {
 import type {
 	LaGrowthMachineOperationId,
 	LaGrowthMachineOperationInputs,
-	LaGrowthMachineOperationOutputs,
 } from './operation-types';
+import type { LaGrowthMachineEndpointOutputs } from './types';
 
 export type LaGrowthMachineOperationEndpoint<
 	Id extends LaGrowthMachineOperationId,
 > = CorsairEndpoint<
 	LaGrowthMachineContext,
 	LaGrowthMachineOperationInputs[Id],
-	LaGrowthMachineOperationOutputs[Id]
+	LaGrowthMachineEndpointOutputs[Id]
 >;
 
 type Issue = {
@@ -241,23 +241,40 @@ export function createLaGrowthMachineOperation<
 			request.body = operation.bodyField ? rawBody : body;
 		}
 
-		const raw = await makeLaGrowthMachineRequest(ctx, request);
-		const response =
-			raw === undefined
-				? { success: true }
-				: maskLagrowthmachine(raw, id === 'campaigns.share');
-		const parsedOutput = getLaGrowthMachineOutputSchema(id).safeParse(response);
-		if (!parsedOutput.success && operation.method === 'GET') {
+		const { bytes } = await makeLaGrowthMachineRequest(ctx, request);
+		const bodyText = new TextDecoder().decode(bytes).trim();
+		if (!bodyText)
+			return { success: true } as LaGrowthMachineEndpointOutputs[Id];
+
+		const read = operation.method === 'GET' || id === 'crm.search';
+		// JSON is untrusted until it has been masked and checked against the endpoint schema.
+		let json: unknown;
+		try {
+			json = JSON.parse(bodyText);
+		} catch {
+			if (read)
+				throw new Error(`La Growth Machine ${id} returned invalid JSON`);
+			return {
+				success: true,
+				unconfirmedResponse: true,
+			} as LaGrowthMachineEndpointOutputs[Id];
+		}
+		const response = maskLagrowthmachine(json, id === 'campaigns.share');
+		const parsedOutput =
+			getLaGrowthMachineWireOutputSchema(id).safeParse(response);
+		if (parsedOutput.success)
+			return parsedOutput.data as LaGrowthMachineEndpointOutputs[Id];
+		if (read) {
 			throw new Error(
 				`La Growth Machine ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
-		return (
-			parsedOutput.success
-				? parsedOutput.data
-				: typeof response === 'string'
-					? { success: true }
-					: response
-		) as LaGrowthMachineOperationOutputs[Id];
+		return {
+			success: true,
+			unconfirmedResponse: true,
+			...(typeof response === 'object' && response !== null
+				? { rawResponse: response }
+				: {}),
+		} as LaGrowthMachineEndpointOutputs[Id];
 	};
 }

@@ -93,6 +93,39 @@ it('writes custom attributes and deletes an inbox webhook on their own literal r
 	expect(mock.mock.calls[1]?.[1]?.method).toBe('DELETE');
 });
 
+it('distinguishes unexpected successful write replies from an empty acknowledgment', async () => {
+	const { api: operations } = api().lagrowthmachine;
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json([{ accessToken: 'mock-private-value' }]),
+		)
+		.mockResolvedValueOnce(
+			new Response('<html>Proxy reply</html>', {
+				headers: { 'Content-Type': 'text/html' },
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(new Response('', { status: 200 }));
+	const args = { campaignId: inlineWorkspace };
+	await expect(operations.campaigns.duplicate(args)).resolves.toEqual({
+		success: true,
+		unconfirmedResponse: true,
+		rawResponse: [{}],
+	});
+	await expect(operations.campaigns.duplicate(args)).resolves.toEqual({
+		success: true,
+		unconfirmedResponse: true,
+	});
+	await expect(operations.campaigns.duplicate(args)).resolves.toEqual({
+		success: true,
+	});
+	await expect(operations.campaigns.list({ limit: 1 })).resolves.toEqual({
+		success: true,
+	});
+	expect(mock).toHaveBeenCalledTimes(4);
+});
+
 it('preserves the documented access denial when a name or note is blank', async () => {
 	const corsair = api();
 	const body = { error: 'You are not a member of the targeted workspace' };

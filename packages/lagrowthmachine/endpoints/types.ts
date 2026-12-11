@@ -4,6 +4,7 @@ import {
 	lagrowthmachineOutputSchemas,
 } from './openapi-schema';
 import type {
+	LaGrowthMachineJsonValue,
 	LaGrowthMachineOperationInputs,
 	LaGrowthMachineOperationOutputs,
 } from './operation-types';
@@ -12,7 +13,20 @@ import type {
 // (`audiences.get.create`, `invoices.list`).
 
 export type LaGrowthMachineEndpointInputs = LaGrowthMachineOperationInputs;
-export type LaGrowthMachineEndpointOutputs = LaGrowthMachineOperationOutputs;
+export type LaGrowthMachineEndpointOutputs = {
+	[Id in keyof LaGrowthMachineOperationOutputs]:
+		| LaGrowthMachineOperationOutputs[Id]
+		| ({
+				success: true;
+				unconfirmedResponse?: true;
+				rawResponse?: LaGrowthMachineJsonValue;
+		  } & Partial<
+				Record<
+					Exclude<keyof LaGrowthMachineOperationOutputs[Id], 'success'>,
+					never
+				>
+		  >);
+};
 
 export type {
 	LaGrowthMachineJsonValue,

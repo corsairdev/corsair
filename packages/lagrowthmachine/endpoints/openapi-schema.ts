@@ -445,6 +445,7 @@ const definitionCache = new Map<string, z.ZodType>();
 // `unknown` is necessary because each cached request schema has its own fields.
 const inputSchemaCache = new Map<string, z.ZodType<Record<string, unknown>>>();
 const outputSchemaCache = new Map<string, z.ZodType>();
+const wireOutputSchemaCache = new Map<string, z.ZodType>();
 const operationsById = new Map(
 	lagrowthmachineOperations.map((operation) => [operation.id, operation]),
 );
@@ -507,22 +508,34 @@ export function getLaGrowthMachineInputSchema(
 	return schema;
 }
 
-function buildOutputSchema(
-	operation: LaGrowthMachineOperationDefinition,
-): z.ZodType {
-	// The top-level response stays non-null: a null or empty body is malformed.
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
+export function getLaGrowthMachineWireOutputSchema(id: string): z.ZodType {
+	let schema = wireOutputSchemaCache.get(id);
+	if (!schema) {
+		schema = schemaFromOpenApi(
+			lagrowthmachineOperationFor(id).output,
+			'response',
+			definitionCache,
+		);
+		wireOutputSchemaCache.set(id, schema);
+	}
 	return schema;
 }
+
+const emptyAcknowledgment = z.strictObject({ success: z.literal(true) });
+const uncertainAcknowledgment = emptyAcknowledgment.extend({
+	unconfirmedResponse: z.literal(true),
+	// JSON returned by a provider write may use an undocumented shape.
+	rawResponse: z.unknown().optional(),
+});
 
 export function getLaGrowthMachineOutputSchema(id: string): z.ZodType {
 	let schema = outputSchemaCache.get(id);
 	if (!schema) {
-		schema = buildOutputSchema(lagrowthmachineOperationFor(id));
+		const wireSchema = getLaGrowthMachineWireOutputSchema(id);
+		schema =
+			lagrowthmachineOperationFor(id).method === 'GET' || id === 'crm.search'
+				? z.union([wireSchema, emptyAcknowledgment])
+				: z.union([wireSchema, emptyAcknowledgment, uncertainAcknowledgment]);
 		outputSchemaCache.set(id, schema);
 	}
 	return schema;

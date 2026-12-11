@@ -1,6 +1,7 @@
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
+	BinaryResponse,
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
@@ -121,7 +122,7 @@ function mediaTypeFor(options: LaGrowthMachineRequest): string | undefined {
 export async function makeLaGrowthMachineRequest(
 	ctx: LaGrowthMachineCallContext,
 	options: LaGrowthMachineRequest,
-): Promise<unknown> {
+): Promise<BinaryResponse> {
 	if (!ctx.key) {
 		throw new AuthMissingError('lagrowthmachine', 'api_key');
 	}
@@ -150,12 +151,13 @@ export async function makeLaGrowthMachineRequest(
 		},
 		body: options.body,
 		mediaType: mediaTypeFor(options),
+		responseType: 'binary',
 	};
 	try {
 		const rateLimit = LAGROWTHMACHINE_RATE_LIMIT_CONFIG;
 		return await withCappedRateLimitWaits(
 			() =>
-				request<unknown>(config, requestOptions, {
+				request<BinaryResponse>(config, requestOptions, {
 					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
 				}),
 			rateLimit,

@@ -43,42 +43,45 @@ await corsair.lagrowthmachine.api.leads.enrich({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `statusCode` | `number \| null` | No | — |
-| `enrichRequestId` | `string \| null` | No | ID to poll with `GET /flow/leads/enrich/{enrichRequestId}` (UUID). |
-| `status` | `string \| null` | No | `pending` (polling), `accepted` (webhook), or the result in sync mode: `enriched`, `not_found`, `error`, `pending`. |
-| `email` | `string \| null` | No | — |
-| `emailStatus` | `string \| null` | No | Email status from the provider (e.g. `valid`, `catch_all`). |
-| `phone` | `string \| null` | No | — |
-| `linkedinProfile` | `object \| null` | No | — |
-| `provider` | `string \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="linkedinProfile full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  firstname?: string | null,
-  lastname?: string | null,
-  linkedinPublicId?: string | null,
-  linkedinLongPublicId?: string | null,
-  linkedinId?: string | null,
-  jobTitle?: string | null,
-  companyName?: string | null,
-  companyUrl?: string | null,
-  industry?: string | null,
-  location?: string | null,
-  shortBio?: string | null,
-  profilePicture?: string | null,
-  relationsCount?: number | null
-} | null
+  statusCode?: number | null,
+  enrichRequestId?: string | null,
+  status?: string | null,
+  email?: string | null,
+  emailStatus?: string | null,
+  phone?: string | null,
+  linkedinProfile?: {
+    firstname?: string | null,
+    lastname?: string | null,
+    linkedinPublicId?: string | null,
+    linkedinLongPublicId?: string | null,
+    linkedinId?: string | null,
+    jobTitle?: string | null,
+    companyName?: string | null,
+    companyUrl?: string | null,
+    industry?: string | null,
+    location?: string | null,
+    shortBio?: string | null,
+    profilePicture?: string | null,
+    relationsCount?: number | null
+  } | null,
+  provider?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -103,30 +106,29 @@ await corsair.lagrowthmachine.api.leads.getEnrichment({ enrichRequestId: '1a2b3c
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `statusCode` | `number \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `email` | `string \| null` | No | — |
-| `emailStatus` | `string \| null` | No | — |
-| `phone` | `string \| null` | No | — |
-| `linkedinProfile` | `object \| null` | No | LinkedIn profile fields (same shape as in `POST /flow/leads/enrich`). |
-| `provider` | `string \| null` | No | — |
-| `enrichedAt` | `number \| null` | No | Unix timestamp in milliseconds. |
-| `message` | `string \| null` | No | Why the result is incomplete, e.g. a late email could not be paid for. Present only in that case. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="linkedinProfile full type">
+<Accordion title="Output full type">
 
 ```text
 {
-} | null
+  statusCode?: number | null,
+  status?: string | null,
+  email?: string | null,
+  emailStatus?: string | null,
+  phone?: string | null,
+  linkedinProfile?: {
+  } | null,
+  provider?: string | null,
+  enrichedAt?: number | null,
+  message?: string | null
+} | {
+  success: true
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -220,14 +222,26 @@ await corsair.lagrowthmachine.api.leads.importVisitor({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `leadId` | `string \| null` | No | — |
-| `status` | `string \| null` | No | What happened to the lead (`merged` = merged into an existing duplicate). |
-| `isNewLead` | `boolean \| null` | No | `true` when `status` is `created`. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  leadId?: string | null,
+  status?: string | null,
+  isNewLead?: boolean | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -253,42 +267,34 @@ await corsair.lagrowthmachine.api.leads.listConversations({ leadId: '64b7f0c2a1d
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `statusCode` | `number \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | Number of conversations returned. |
-| `restricted` | `object \| null` | No | Present only when your plan does not include the Inbox and the lead has replied in at least one conversation. The replies are hidden. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  identityId?: string | null,
-  status?: string | null,
-  lastMessageAt?: string | null,
-  lastMessagePreview?: string | null,
-  leadReplied?: boolean | null,
-  channel?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="restricted full type">
-
-```text
-{
-  code?: string | null,
-  message?: string | null
-} | null
+  statusCode?: number | null,
+  data?: {
+    id?: string | null,
+    identityId?: string | null,
+    status?: string | null,
+    lastMessageAt?: string | null,
+    lastMessagePreview?: string | null,
+    leadReplied?: boolean | null,
+    channel?: string | null
+  }[] | null,
+  total?: number | null,
+  restricted?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+} | {
+  success: true
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -316,35 +322,34 @@ await corsair.lagrowthmachine.api.leads.listLogs({ leadId: '64b7f0c2a1d3e4f5a6b7
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `statusCode` | `number \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | Total number of logs for the lead. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  type?: string | null,
-  status?: string | null,
-  channel?: string | null,
-  message?: string | null,
-  createdAt?: string | null,
-  campaignId?: string | null,
-  stepId?: string | null,
-  templateId?: string | null,
-  reply?: boolean | null,
-  personalizedMessage?: boolean | null
-}[] | null
+  statusCode?: number | null,
+  data?: {
+    id?: string | null,
+    type?: string | null,
+    status?: string | null,
+    channel?: string | null,
+    message?: string | null,
+    createdAt?: string | null,
+    campaignId?: string | null,
+    stepId?: string | null,
+    templateId?: string | null,
+    reply?: boolean | null,
+    personalizedMessage?: boolean | null
+  }[] | null,
+  total?: number | null
+} | {
+  success: true
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -381,12 +386,24 @@ await corsair.lagrowthmachine.api.leads.removeFromAudiences({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `statusCode` | `number \| null` | No | — |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  statusCode?: number | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -421,75 +438,67 @@ await corsair.lagrowthmachine.api.leads.search({ leadId: '64b7f0c2a1d30000000000
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `statusCode` | `number \| null` | No | — |
-| `lead` | `object \| null` | No | The lead record. Main fields are listed; other internal fields may be present. |
-| `recentLogs` | `object[] \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="lead full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  firstname?: string | null | null,
-  lastname?: string | null | null,
-  gender?: string | null | null,
-  companyName?: string | null | null,
-  companyUrl?: string | null | null,
-  jobTitle?: string | null | null,
-  location?: string | null | null,
-  industry?: string | null | null,
-  shortBio?: string | null | null,
-  linkedinUrl?: string | null | null,
-  linkedinId?: number | null | null,
-  linkedinLongPublicId?: string | null | null,
-  salesNavUrl?: string | null | null,
-  profilePicture?: string | null | null,
-  twitter?: string | null | null,
-  proEmail?: string | null | null,
-  persoEmail?: string | null | null,
-  phone?: string | null | null,
-  relationsCount?: number | null | null,
-  note?: string | null | null,
-  reply?: {
-    repliedAt?: number | null,
-    content?: string | null,
-    identityId?: string | null,
-    channel?: string | null
+  statusCode?: number | null,
+  lead?: {
+    id?: string | null,
+    firstname?: string | null | null,
+    lastname?: string | null | null,
+    gender?: string | null | null,
+    companyName?: string | null | null,
+    companyUrl?: string | null | null,
+    jobTitle?: string | null | null,
+    location?: string | null | null,
+    industry?: string | null | null,
+    shortBio?: string | null | null,
+    linkedinUrl?: string | null | null,
+    linkedinId?: number | null | null,
+    linkedinLongPublicId?: string | null | null,
+    salesNavUrl?: string | null | null,
+    profilePicture?: string | null | null,
+    twitter?: string | null | null,
+    proEmail?: string | null | null,
+    persoEmail?: string | null | null,
+    phone?: string | null | null,
+    relationsCount?: number | null | null,
+    note?: string | null | null,
+    reply?: {
+      repliedAt?: number | null,
+      content?: string | null,
+      identityId?: string | null,
+      channel?: string | null
+    } | null,
+    audiences?: string[] | null,
+    involvedCampaigns?: {
+      _id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      launchedAt?: number | null,
+      tag?: string | null
+    }[] | null,
+    enrichStatus?: string | null | null,
+    createdAt?: number | null,
+    modifiedAt?: number | null | null
   } | null,
-  audiences?: string[] | null,
-  involvedCampaigns?: {
-    _id?: string | null,
-    name?: string | null,
+  recentLogs?: {
+    type?: string | null,
     status?: string | null,
-    launchedAt?: number | null,
-    tag?: string | null
-  }[] | null,
-  enrichStatus?: string | null | null,
-  createdAt?: number | null,
-  modifiedAt?: number | null | null
-} | null
-```
-</Accordion>
-
-<Accordion title="recentLogs full type">
-
-```text
-{
-  type?: string | null,
-  status?: string | null,
-  date?: number | null,
-  channel?: string | null,
-  campaignId?: string | null
-}[] | null
+    date?: number | null,
+    channel?: string | null,
+    campaignId?: string | null
+  }[] | null
+} | {
+  success: true
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -527,27 +536,30 @@ await corsair.lagrowthmachine.api.leads.updateStatus({ campaign: 'Q1 outreach', 
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `statusCode` | `number \| null` | No | — |
-| `logs` | `object[] \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="logs full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  campaign?: string | null,
-  leadUpdated?: boolean | null,
-  leadStatus?: string | null,
-  reason?: string | null
-}[] | null
+  statusCode?: number | null,
+  logs?: {
+    campaign?: string | null,
+    leadUpdated?: boolean | null,
+    leadStatus?: string | null,
+    reason?: string | null
+  }[] | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -638,14 +650,26 @@ Record<string, {
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `statusCode` | `number \| null` | No | — |
-| `message` | `string \| null` | No | What happened to the lead and to the audience. |
-| `leadId` | `string \| null` | No | ID of the created or updated lead. Absent when the lead was skipped by `excludeContactedLeads`. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  statusCode?: number | null,
+  message?: string | null,
+  leadId?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
