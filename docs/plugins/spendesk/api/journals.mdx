@@ -1,0 +1,168 @@
+---
+title: "Spendesk API: Journals"
+sidebarTitle: "Journals"
+description: "Spendesk API reference for Journals: 3 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`journals.create`
+
+Allowed Scopes: `experimental:accounting-export:read` or `experimental:accounting-export:write` Either scope is accepted today. With `markEntriesAsExported: true`, the exported entries are marked as exported in Spendesk; in a future release, that will require the `experimental:accounting-export:write` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.journals.create({ from: '2024-11-01', to: '2024-11-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `from` | `string` | Yes | Period start date |
+| `includeAlreadyExportedPayables` | `boolean` | No | Whether to include payables that have already been exported to accounting in the export results. When set to `false` (default), only payables not yet exported are included. |
+| `markEntriesAsExported` | `boolean` | No | Whether the entries included in the export should be marked as exported after the export is generated. When set to `false` (default), the export is generated without updating the bookkeeping status of the entries |
+| `templates` | `object` | No | Accounting templates to use for the export |
+| `to` | `string` | Yes | Period end date, no more than 31 days from `from` |
+| `userLanguage` | `en-GB \| fr \| de` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  bankJournalTemplateId?: string,
+  purchaseJournalTemplateId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  query?: {
+    from?: string | null,
+    includeAlreadyExportedPayables?: boolean | null,
+    markEntriesAsExported?: boolean | null,
+    templates?: {
+      bankJournalTemplateId?: string | null,
+      purchaseJournalTemplateId?: string | null
+    } | null,
+    to?: string | null,
+    userLanguage?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## download
+
+`journals.download`
+
+Allowed Scopes: `experimental:accounting-export:read` Returns the requested journal CSV content. Journal content data is cached for up to 24 hours. Changes, including those made through the API, can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.journals.download({ journalType: 'purchase', key: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalType` | `purchase \| bank` | Yes | — |
+| `key` | `string` | Yes | Request UUID |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTemplates
+
+`journals.listTemplates`
+
+Allowed Scopes: `experimental:accounting-export:read` Returns available journal templates. Accounting software and journal template data are cached for up to 24 hours. Changes, including those made through the API, can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.journals.listTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
