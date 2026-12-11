@@ -26,6 +26,7 @@ const privateFields = new Set([
 	'remote_parameters',
 	'request_headers',
 	'requests',
+	'resolved_variables',
 	'ssh_repository',
 	'target_url',
 	'target_site_url',

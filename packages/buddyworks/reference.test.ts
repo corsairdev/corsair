@@ -117,6 +117,30 @@ test('rejects an unknown nested revision field before sending', async () => {
 	await expect(api.runs.start(context(), input)).rejects.toThrow(/to_revision/);
 });
 
+test('removes resolved variables from pipeline and action loop responses', async () => {
+	const variables = [
+		{ key: 'FIXTURE', value: 'mock-private-loop-value', encrypted: true },
+	];
+	reply({
+		id: 123,
+		status: 'SUCCESSFUL',
+		loop_details: { status: 'OK', resolved_variables: variables },
+		action_executions: [
+			{
+				id: 321,
+				loop_details: { status: 'RESOLVED', resolved_variables: variables },
+			},
+		],
+	});
+	const result = await api.runs.get(context(), { ...pipeline, id: 123 });
+	expect(result).toMatchObject({
+		loop_details: { status: 'OK' },
+		action_executions: [{ id: 321, loop_details: { status: 'RESOLVED' } }],
+	});
+	expect(JSON.stringify(result)).not.toContain('mock-private-loop-value');
+	expect(JSON.stringify(result)).not.toContain('resolved_variables');
+});
+
 test('removes webhook secrets and callback URLs even when the vendor adds fields', async () => {
 	reply({
 		id: 244,
