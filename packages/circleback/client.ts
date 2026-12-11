@@ -218,6 +218,7 @@ export function nextLinkCursor(
 ): string | null {
 	const requestUrl = new URL(base + requestPath);
 	const canonicalUrl = new URL(CIRCLEBACK_API_BASE + requestPath);
+	const canonicalPathAtProxy = new URL(canonicalUrl.pathname, requestUrl);
 	for (const match of (link ?? '').matchAll(/<([^<>]+)>((?:\s*;[^,<>]*)*)/g)) {
 		if (
 			!/(?:^|;)\s*rel\s*=\s*(?:"next"|next)(?=\s*(?:;|$))/i.test(match[2] ?? '')
@@ -228,7 +229,7 @@ export function nextLinkCursor(
 			if (
 				!target.username &&
 				!target.password &&
-				[requestUrl, canonicalUrl].some(
+				[requestUrl, canonicalUrl, canonicalPathAtProxy].some(
 					(url) =>
 						target.origin === url.origin && target.pathname === url.pathname,
 				)

@@ -69,21 +69,29 @@ it('returns transcript poll metadata until the final transcript is available', a
 	expect(String(mock.mock.calls[1]?.[0])).toContain('?cursor=live-1');
 });
 
-it('extracts the cursor from a next link at the configured proxy', async () => {
-	const baseUrl = 'https://proxy.example/circleback';
-	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-		Response.json([], {
-			headers: {
-				Link: `<${baseUrl}/meetings?cursor=A%2BB%3D>; rel="next"`,
-			},
-		}),
-	);
-	const corsair = createCorsair({ plugins: [circleback({ key, baseUrl })] });
-	await expect(corsair.circleback.api.meetings.list({})).resolves.toEqual({
-		items: [],
-		nextCursor: 'A+B=',
-	});
-});
+it.each(['https://proxy.example/circleback/meetings', '/api/meetings'])(
+	'follows the cursor from %s through the configured proxy',
+	async (nextPath) => {
+		const baseUrl = 'https://proxy.example/circleback';
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json([], {
+					headers: { Link: `<${nextPath}?cursor=A%2BB%3D>; rel="next"` },
+				}),
+			)
+			.mockResolvedValueOnce(Response.json([]));
+		const corsair = createCorsair({ plugins: [circleback({ key, baseUrl })] });
+		const first = await corsair.circleback.api.meetings.list({});
+		expect(first).toEqual({ items: [], nextCursor: 'A+B=' });
+		await corsair.circleback.api.meetings.list({
+			cursor: first.nextCursor ?? undefined,
+		});
+		expect(String(fetch.mock.calls[1]?.[0])).toBe(
+			`${baseUrl}/meetings?cursor=A%2BB%3D`,
+		);
+	},
+);
 
 it.each(['', 'x'.repeat(201)])(
 	'handles a blank or oversized transcript cursor',
