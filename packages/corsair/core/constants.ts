@@ -1002,6 +1002,7 @@ export const BaseProviders = [
 	'securitytrails',
 	'segment',
 	'segmetrics',
+	'sellsy',
 	'semanticscholar',
 	'semrush',
 	'sendbird',
@@ -2282,6 +2283,7 @@ export const ProviderDisplayNames = {
 	securitytrails: 'SecurityTrails',
 	segment: 'Segment',
 	segmetrics: 'SegMetrics',
+	sellsy: 'Sellsy',
 	semanticscholar: 'Semantic Scholar',
 	semrush: 'Semrush',
 	sendbird: 'Sendbird',
@@ -3569,6 +3571,7 @@ export type AllProviders =
 	| 'securitytrails'
 	| 'segment'
 	| 'segmetrics'
+	| 'sellsy'
 	| 'semanticscholar'
 	| 'semrush'
 	| 'sendbird'
