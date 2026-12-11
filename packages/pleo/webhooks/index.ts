@@ -7,7 +7,7 @@ import type {
 import { z } from 'zod';
 import { tryGetStoredKey } from '../client';
 import type { PleoContext } from '../index';
-import { protectPleoOutput } from '../privacy';
+import { protectPleoWebhookOutput } from '../privacy';
 
 const envelope = z.looseObject({
 	eventId: z.uuid(),
@@ -107,7 +107,7 @@ function register(event: string, description: string) {
 			}
 			return {
 				success: true,
-				data: payload.parse(protectPleoOutput(parsed.data)),
+				data: payload.parse(protectPleoWebhookOutput(parsed.data)),
 			};
 		},
 	};

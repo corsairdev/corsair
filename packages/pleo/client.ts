@@ -2,6 +2,7 @@ import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
 import { ApiError } from 'corsair/http';
 import { pleoDefinitions, pleoOperations } from './endpoints/manifest';
+import { maskedIssuePath } from './endpoints/openapi-schema';
 import type { PleoContext } from './index';
 import { protectPleoOutput } from './privacy';
 
@@ -340,7 +341,19 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = protectPleoOutput(
-		scrubContacts(scrubSent(withoutEchoedValues(error.body), sent)),
+		scrubContacts(
+			scrubSent(
+				withoutEchoedValues(
+					error.body,
+					pleoOperations.find(
+						(operation) =>
+							operation.method === error.request.method &&
+							operation.path === error.request.url,
+					)?.id,
+				),
+				sent,
+			),
+		),
 	);
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
 	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
@@ -664,17 +677,45 @@ const ECHO_KEYS = new Set([
 
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
-function withoutEchoedValues(body: unknown, depth = 0): unknown {
+function withoutEchoedValues(
+	body: unknown,
+	operationId: string | undefined,
+	depth = 0,
+): unknown {
 	if (typeof body !== 'object' || body === null) return body;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (Array.isArray(body)) {
-		return body.map((item) => withoutEchoedValues(item, depth + 1));
+		return body.map((item) =>
+			withoutEchoedValues(item, operationId, depth + 1),
+		);
 	}
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
 	for (const [key, value] of Object.entries(body)) {
 		if (ECHO_KEYS.has(key)) continue;
-		result[key] = withoutEchoedValues(value, depth + 1);
+		if (key === 'loc' && Array.isArray(value)) {
+			const parts = value.filter(
+				(part): part is string | number =>
+					typeof part === 'number' || typeof part === 'string',
+			);
+			const first = parts[0];
+			const prefix =
+				typeof first === 'string' &&
+				['body', 'query', 'path', 'header'].includes(first)
+					? [first]
+					: [];
+			const fields = prefix.length ? parts.slice(1) : parts;
+			const safe = operationId
+				? maskedIssuePath(operationId, fields, 'input')
+						.split('.')
+						.filter(Boolean)
+				: fields.map((part) =>
+						typeof part === 'number' ? String(part) : '<key>',
+					);
+			result[key] = [...prefix, ...safe];
+		} else {
+			result[key] = withoutEchoedValues(value, operationId, depth + 1);
+		}
 	}
 	return result;
 }
