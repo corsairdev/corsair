@@ -5453,7 +5453,11 @@ type PlanningCenterOnlineDocumentedOutputs = {
 export type PlanningCenterOnlineOperationOutputs = {
 	[Id in keyof PlanningCenterOnlineDocumentedOutputs]:
 		| PlanningCenterOnlineDocumentedOutputs[Id]
-		| ({ success: true; rawResponse?: PlanningCenterOnlineJsonValue } & Partial<
+		| ({
+				success: true;
+				rawResponse?: PlanningCenterOnlineJsonValue;
+				unconfirmedResponse?: true;
+		  } & Partial<
 				Record<
 					Exclude<keyof PlanningCenterOnlineDocumentedOutputs[Id], 'success'>,
 					never

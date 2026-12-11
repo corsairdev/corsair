@@ -512,7 +512,10 @@ function buildOutputSchema(
 		success: z.literal(true),
 		...(operation.method === 'GET'
 			? {}
-			: { rawResponse: z.unknown().optional() }),
+			: {
+					rawResponse: z.unknown().optional(),
+					unconfirmedResponse: z.literal(true).optional(),
+				}),
 	});
 	return z.union([schema, success]);
 }

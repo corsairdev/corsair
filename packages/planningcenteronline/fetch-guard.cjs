@@ -6,7 +6,7 @@ beforeEach(() => {
 	unexpectedFetch = undefined;
 	if (
 		basename(expect.getState().testPath) === 'api.test.ts' &&
-		process.env.PLANNINGCENTERONLINE_API_KEY
+		process.env.PLANNINGCENTERONLINE_ACCESS_TOKEN
 	) {
 		return;
 	}

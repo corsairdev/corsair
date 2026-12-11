@@ -267,6 +267,7 @@ it('accepts empty 2xx reads and writes and masks alternate mutation responses', 
 	await expect(api.create({ data })).resolves.toEqual({ success: true });
 	await expect(api.create({ data })).resolves.toEqual({
 		success: true,
+		unconfirmedResponse: true,
 		rawResponse: { job: 'fixture-job', attributes: { state: 'queued' } },
 	});
 	expect(mock).toHaveBeenCalledTimes(3);
@@ -299,4 +300,22 @@ it('rejects an empty secret-named field and handles an empty regular field safel
 	);
 	expect(mock).toHaveBeenCalledTimes(1);
 	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual(input);
+});
+
+it('rejects provider JSON that masquerades as an empty acknowledgment', async () => {
+	const corsair = createCorsair({ plugins: [planningcenteronline({ key })] });
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: 42, success: true }))
+		.mockResolvedValueOnce(new Response('{', { status: 200 }));
+	const api = corsair.planningcenteronline.api.people.person;
+	await expect(api.list({})).rejects.toThrow(/documented schema/);
+	await expect(
+		api.create({
+			data: {
+				type: 'Person',
+				attributes: { first_name: 'Casey', last_name: 'Jones' },
+			},
+		}),
+	).resolves.toEqual({ success: true, unconfirmedResponse: true });
 });

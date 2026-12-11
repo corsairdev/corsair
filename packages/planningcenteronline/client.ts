@@ -100,7 +100,12 @@ export function baseUrlOf(ctx: PlanningCenterOnlineCallContext): string {
 			? ctx.options.baseUrl?.trim()
 			: undefined;
 	if (!configured) return PLANNINGCENTERONLINE_API_BASE;
-	const url = new URL(configured);
+	let url: URL;
+	try {
+		url = new URL(configured);
+	} catch {
+		throw new Error('Planning Center Online requires a valid baseUrl');
+	}
 	if (
 		url.username ||
 		url.password ||

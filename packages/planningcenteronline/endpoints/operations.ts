@@ -218,17 +218,18 @@ export function createPlanningCenterOnlineOperation<
 				}
 				// A successful mutation may already have landed. Do not return
 				// arbitrary text that could include an identity or login page.
-				response = { success: true };
+				response = { success: true, unconfirmedResponse: true };
 			}
 			if (response === undefined) {
 				const sanitized = removeRestrictedFields(payload);
 				const parsed =
 					getPlanningCenterOnlineOutputSchema(id).safeParse(sanitized);
-				if (parsed.success && isJsonApiDocument(sanitized))
+				if (parsed.success && isJsonApiDocument(parsed.data))
 					response = parsed.data;
 				else if (operation.method !== 'GET')
 					response = {
 						success: true,
+						unconfirmedResponse: true,
 						...(typeof sanitized === 'object' && sanitized !== null
 							? { rawResponse: sanitized }
 							: {}),
