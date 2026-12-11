@@ -559,3 +559,28 @@ it('prefers stored default credentials and falls back when the key manager is em
 		new URLSearchParams(String(send.mock.calls[1]?.[1]?.body)).get('client_id'),
 	).toBe('option-id');
 });
+
+it('uses factory account and directory values with stored credentials', async () => {
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: token, expires_in: 3600 }),
+		);
+	const resolved = await createAzureBlobStorageTokenResolver()(
+		'north',
+		{ accountName: 'myaccount', directoryTenant },
+		{
+			get_storage_account: async () => null,
+			get_directory_tenant: async () => null,
+			get_client_id: async () => 'stored-id',
+			get_client_secret: async () => 'stored-secret',
+		},
+	);
+	expect(JSON.parse(resolved)).toEqual({ accountName: 'myaccount', token });
+	expect(String(send.mock.calls[0]?.[0])).toBe(
+		`https://login.microsoftonline.com/${directoryTenant}/oauth2/v2.0/token`,
+	);
+	const form = new URLSearchParams(String(send.mock.calls[0]?.[1]?.body));
+	expect(form.get('client_id')).toBe('stored-id');
+	expect(form.get('client_secret')).toBe('stored-secret');
+});

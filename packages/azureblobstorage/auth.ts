@@ -123,23 +123,21 @@ export function createAzureBlobStorageTokenResolver() {
 		options: AzureBlobStorageAuthOptions,
 		keys?: Keys,
 	) => {
-		const saved = await Promise.all([
-			stored(keys?.get_storage_account),
-			stored(keys?.get_directory_tenant),
-			stored(keys?.get_client_id),
-			stored(keys?.get_client_secret),
-		]);
-		const [account, directory, clientId, clientSecret] =
-			tenant === 'default' && !saved.some(Boolean)
-				? [
-						options.accountName,
-						options.directoryTenant,
-						options.clientId,
-						options.clientSecret,
-					]
-				: saved;
-		const accountName = validateAccount(account);
-		const directoryTenant = validateTenant(directory);
+		const [savedAccount, savedDirectory, savedId, savedSecret] =
+			await Promise.all([
+				stored(keys?.get_storage_account),
+				stored(keys?.get_directory_tenant),
+				stored(keys?.get_client_id),
+				stored(keys?.get_client_secret),
+			]);
+		const [clientId, clientSecret] =
+			tenant === 'default' && !savedId && !savedSecret
+				? [options.clientId, options.clientSecret]
+				: [savedId, savedSecret];
+		const accountName = validateAccount(savedAccount ?? options.accountName);
+		const directoryTenant = validateTenant(
+			savedDirectory ?? options.directoryTenant,
+		);
 		if (!clientId || !clientSecret)
 			throw new AuthMissingError(
 				'azureblobstorage',
