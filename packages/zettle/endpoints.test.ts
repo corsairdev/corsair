@@ -34,6 +34,8 @@ function responseOf(output?: Record<string, unknown>): unknown {
 				output.$ref
 			],
 		);
+	if ((output?.properties as Record<string, unknown> | undefined)?.stock)
+		return [];
 	if (output?.type === 'array') return [];
 	if (output?.type === 'number' || output?.type === 'integer') return 0;
 	if (output?.type === 'string') return 'ok';
@@ -116,6 +118,52 @@ describe('PayPal Point of Sale contract', () => {
 				'lastPurchaseHash',
 			),
 		).toBe(cursor);
+	});
+
+	it('exposes the same-route inventory cursor and sends selected products as a raw array', async () => {
+		const fetchMock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json([], {
+					headers: {
+						Link: `<https://inventory.izettle.com/v3/stock?cursor=${variant}&limit=100>; rel="next"`,
+					},
+				}),
+			)
+			.mockResolvedValueOnce(Response.json([]));
+		const c = createCorsair({ plugins: [zettle({ accessToken: mockKey })] });
+		await expect(
+			c.zettle.api.inventory.listStock({ limit: 100 }),
+		).resolves.toEqual({ stock: [], nextCursor: variant });
+		await expect(
+			c.zettle.api.inventory.getSelectedBalances({
+				inventoryUuid: variant,
+				productUuids: [product],
+			}),
+		).resolves.toEqual([]);
+		expect(fetchMock.mock.calls[1]?.[1]?.body).toBe(JSON.stringify([product]));
+	});
+
+	it('sends the product ETag and returns the updated product', async () => {
+		const fetchMock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ uuid: product, description: 'Updated' }),
+			);
+		const c = createCorsair({ plugins: [zettle({ accessToken: mockKey })] });
+		await expect(
+			c.zettle.api.products.update({
+				productUuid: product,
+				ifNoneMatch: '"previous"',
+				description: 'Updated',
+			}),
+		).resolves.toEqual({ uuid: product, description: 'Updated' });
+		const sent = fetchMock.mock.calls[0]?.[1];
+		expect(new Headers(sent?.headers).get('If-None-Match')).toBe('"previous"');
+		expect(JSON.parse(String(sent?.body))).toEqual({
+			uuid: product,
+			description: 'Updated',
+		});
 	});
 
 	it('returns the successful write status and masks the raw answer', async () => {

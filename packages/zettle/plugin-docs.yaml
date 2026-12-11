@@ -7,7 +7,7 @@ category: commerce
 description: "Manage products and inventory and read receipts, balance, and settlement data for PayPal Point of Sale."
 recommendedAuth: api_key
 overviewNote: |
-  The plugin covers PayPal Point of Sale commerce APIs. Set key to a personal assertion and clientId to the registered self-hosted app ID. Set accessToken to use a short-lived OAuth token instead. Product and inventory routes use the current merchant as self. To receive events, use self-hosted processWebhook with the signing key and organization UUID from Pusher. Store those values as webhook_signature and webhook_organization_id for a connected tenant. Pass webhookSecret and webhookOrganizationId for the default tenant.
+  The plugin covers PayPal Point of Sale commerce APIs. Set key to a personal assertion and clientId to the registered self-hosted app ID. Set accessToken to use a short-lived OAuth token instead. Product routes use the current merchant as self. Inventory uses API v3. Finance uses API v2. To receive events, use self-hosted processWebhook with the signing key and organization UUID from Pusher. Store those values as webhook_signature and webhook_organization_id for a connected tenant. Pass webhookSecret and webhookOrganizationId for the default tenant.
 examples:
   read:
     path: account.get
@@ -27,21 +27,21 @@ apiExamples:
   finance.listTransactions:
     args: {"accountTypeGroup": "LIQUID", "start": "2026-11-01T00:00:00Z", "end": "2026-12-01T00:00:00Z"}
   inventory.getLocationBalance:
-    args: {"locationUuid": "89ac1e4a-5f0f-11ec-bf63-0242ac130002"}
+    args: {"inventoryUuid": "89ac1e4a-5f0f-11ec-bf63-0242ac130002"}
   inventory.getProductBalance:
-    args: {"locationUuid": "89ac1e4a-5f0f-11ec-bf63-0242ac130002", "productUuid": "65314d7e-5f0f-11ec-bf63-0242ac130002"}
+    args: {"inventoryUuid": "89ac1e4a-5f0f-11ec-bf63-0242ac130002", "productUuid": "65314d7e-5f0f-11ec-bf63-0242ac130002"}
   inventory.getSelectedBalances:
-    args: {"locationType": "STORE", "productUuids": ["65314d7e-5f0f-11ec-bf63-0242ac130002"]}
-  inventory.getStoreBalance:
-    args: {}
+    args: {"inventoryUuid": "89ac1e4a-5f0f-11ec-bf63-0242ac130002", "productUuids": ["65314d7e-5f0f-11ec-bf63-0242ac130002"]}
   inventory.listLocations:
     args: {}
-  inventory.startTracking:
-    args: {"productUuid": "65314d7e-5f0f-11ec-bf63-0242ac130002"}
-  inventory.stopTracking:
-    args: {"productUuid": "65314d7e-5f0f-11ec-bf63-0242ac130002"}
+  inventory.listStock:
+    args: {"limit": 100}
+  inventory.listTrackedProducts:
+    args: {}
+  inventory.setTracking:
+    args: {"products": [{"productUuid": "65314d7e-5f0f-11ec-bf63-0242ac130002", "tracking": "enable"}]}
   inventory.updateBalance:
-    args: {"changes": [{"productUuid": "65314d7e-5f0f-11ec-bf63-0242ac130002", "variantUuid": "78194842-5f0f-11ec-bf63-0242ac130002", "fromLocationUuid": "89ac1e4a-5f0f-11ec-bf63-0242ac130002", "toLocationUuid": "92646e02-5f0f-11ec-bf63-0242ac130002", "change": 4}]}
+    args: {"movements": [{"productUuid": "65314d7e-5f0f-11ec-bf63-0242ac130002", "variantUuid": "78194842-5f0f-11ec-bf63-0242ac130002", "from": "89ac1e4a-5f0f-11ec-bf63-0242ac130002", "to": "92646e02-5f0f-11ec-bf63-0242ac130002", "change": 4}]}
   products.create:
     args: {"uuid": "65314d7e-5f0f-11ec-bf63-0242ac130002", "name": "Coffee Mug", "variants": [{"uuid": "78194842-5f0f-11ec-bf63-0242ac130002", "name": "Blue", "sku": "MUG-BLUE", "price": {"amount": 1500, "currencyId": "GBP"}}]}
   products.listCategories:

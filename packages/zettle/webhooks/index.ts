@@ -92,12 +92,14 @@ function register(eventName: string) {
 						error: 'Invalid Zettle signature',
 					};
 				}
+				const storedOrganization = await tryGetStoredKey(() =>
+					ctx.keys?.get_webhook_organization_id(),
+				);
 				const configuredOrganization =
-					ctx.tenantId === 'default' && ctx.options.webhookOrganizationId
+					storedOrganization ??
+					(ctx.tenantId === 'default'
 						? ctx.options.webhookOrganizationId
-						: await tryGetStoredKey(() =>
-								ctx.keys.get_webhook_organization_id(),
-							);
+						: undefined);
 				if (configuredOrganization !== payload.organizationUuid)
 					return { success: true };
 			}

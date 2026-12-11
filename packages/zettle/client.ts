@@ -13,6 +13,7 @@ export function baseForPath(path: string): string {
 	if (path.startsWith('/users/')) return ZETTLE_API_BASE;
 	if (path.startsWith('/purchases/') || path.startsWith('/purchase/'))
 		return 'https://purchase.izettle.com';
+	if (path.startsWith('/v3/')) return 'https://inventory.izettle.com';
 	if (path.startsWith('/v2/')) return 'https://finance.izettle.com';
 	if (path.startsWith('/organizations/self/subscriptions'))
 		return 'https://pusher.izettle.com';
@@ -35,7 +36,7 @@ const NO_DEK_ERROR_PATTERN = /no dek found/i;
  * and propagates.
  */
 export async function tryGetStoredKey(
-	getter: () => Promise<string | null | undefined>,
+	getter: () => Promise<string | null | undefined> | undefined,
 ): Promise<string | undefined> {
 	try {
 		const value = await getter();
@@ -79,6 +80,7 @@ export type ZettleRequest = {
 	/** A JSON value. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
+	stockPage?: boolean;
 };
 
 function requestUrl(base: string, request: ZettleRequest) {
@@ -144,13 +146,24 @@ export async function makeZettleRequest(
 				}
 			}
 		} catch (error) {
-			if (!response.ok) throw error;
+			if (
+				response.ok &&
+				(request.method === 'GET' ||
+					request.path.endsWith('/stock/{inventoryUuid}/products'))
+			)
+				throw error;
 		}
 		if (response.ok) {
 			const location = safeLocation(response.headers.get('Location'), base);
 			return {
 				status: response.status,
-				body: content,
+				body:
+					request.stockPage && Array.isArray(content)
+						? {
+								stock: content,
+								nextCursor: stockCursor(response.headers.get('Link'), url),
+							}
+						: content,
 				...(location ? { location } : {}),
 			};
 		}
@@ -184,6 +197,25 @@ export async function makeZettleRequest(
 			[],
 		);
 	}, ZETTLE_RATE_LIMIT_CONFIG);
+}
+
+function stockCursor(link: string | null, requestUrl: URL): string | undefined {
+	const href = link?.match(/<([^>]+)>\s*;\s*rel="?next"?(?:[,;\s]|$)/i)?.[1];
+	if (!href) return undefined;
+	try {
+		const next = new URL(href, requestUrl);
+		if (
+			next.origin !== requestUrl.origin ||
+			next.pathname !== requestUrl.pathname
+		)
+			return undefined;
+		const cursor = next.searchParams.get('cursor');
+		return cursor && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(cursor)
+			? cursor
+			: undefined;
+	} catch {
+		return undefined;
+	}
 }
 
 function safeLocation(header: string | null, base: string): string | undefined {

@@ -21,10 +21,10 @@ export const zettleEndpointsNested = {
 		getLocationBalance: op('inventory.getLocationBalance'),
 		getProductBalance: op('inventory.getProductBalance'),
 		getSelectedBalances: op('inventory.getSelectedBalances'),
-		getStoreBalance: op('inventory.getStoreBalance'),
 		listLocations: op('inventory.listLocations'),
-		startTracking: op('inventory.startTracking'),
-		stopTracking: op('inventory.stopTracking'),
+		listStock: op('inventory.listStock'),
+		listTrackedProducts: op('inventory.listTrackedProducts'),
+		setTracking: op('inventory.setTracking'),
 		updateBalance: op('inventory.updateBalance'),
 	},
 	products: {
@@ -56,10 +56,12 @@ export const zettleEndpointSchemas = {
 	'inventory.getSelectedBalances': zettleSchemaEntry(
 		'inventory.getSelectedBalances',
 	),
-	'inventory.getStoreBalance': zettleSchemaEntry('inventory.getStoreBalance'),
 	'inventory.listLocations': zettleSchemaEntry('inventory.listLocations'),
-	'inventory.startTracking': zettleSchemaEntry('inventory.startTracking'),
-	'inventory.stopTracking': zettleSchemaEntry('inventory.stopTracking'),
+	'inventory.listStock': zettleSchemaEntry('inventory.listStock'),
+	'inventory.listTrackedProducts': zettleSchemaEntry(
+		'inventory.listTrackedProducts',
+	),
+	'inventory.setTracking': zettleSchemaEntry('inventory.setTracking'),
 	'inventory.updateBalance': zettleSchemaEntry('inventory.updateBalance'),
 	'products.create': zettleSchemaEntry('products.create'),
 	'products.listCategories': zettleSchemaEntry('products.listCategories'),
@@ -94,39 +96,38 @@ export const zettleEndpointMeta = {
 	'inventory.getLocationBalance': {
 		riskLevel: 'read',
 		description:
-			'Read inventory balance and tracked variants at a specific location.',
+			'List stock in a specific inventory. Pass nextCursor from the response to fetch the next page.',
 	},
 	'inventory.getProductBalance': {
 		riskLevel: 'read',
 		description:
-			'Read one product’s variant balances at the selected inventory location.',
+			'Read one product’s variant balances in the selected inventory.',
 	},
 	'inventory.getSelectedBalances': {
 		riskLevel: 'read',
-		description:
-			'Read balances for specific products at a location. This call does not change stock.',
-	},
-	'inventory.getStoreBalance': {
-		riskLevel: 'read',
-		description: 'Get stock levels for the default store location.',
+		description: 'Read balances for specific products in an inventory.',
 	},
 	'inventory.listLocations': {
 		riskLevel: 'read',
-		description: 'List stock locations for the authenticated organization.',
+		description: 'List inventories for the authenticated organization.',
 	},
-	'inventory.startTracking': {
-		riskLevel: 'write',
+	'inventory.listStock': {
+		riskLevel: 'read',
 		description:
-			'Enable inventory tracking for a product and get the current store balance.',
+			'List stock in all inventories. Pass nextCursor from the response to fetch the next page.',
 	},
-	'inventory.stopTracking': {
+	'inventory.listTrackedProducts': {
+		riskLevel: 'read',
+		description: 'List product identifiers with inventory tracking enabled.',
+	},
+	'inventory.setTracking': {
 		riskLevel: 'destructive',
-		description: 'Disable inventory tracking for the specified product.',
+		description:
+			'Enable or disable inventory tracking for one or more products.',
 	},
 	'inventory.updateBalance': {
 		riskLevel: 'destructive',
-		description:
-			'Move stock between named locations and return inventory balances.',
+		description: 'Move stock between inventories.',
 	},
 	'products.create': {
 		riskLevel: 'write',
@@ -140,7 +141,7 @@ export const zettleEndpointMeta = {
 	'products.update': {
 		riskLevel: 'write',
 		description:
-			'Merge the supplied fields into a product. Null removes supported optional fields.',
+			'Merge the supplied fields into a product and return the updated product. Null removes supported optional fields.',
 	},
 	'purchases.get': {
 		riskLevel: 'read',

@@ -209,7 +209,7 @@
     {
       "id": "inventory.getLocationBalance",
       "method": "GET",
-      "path": "/organizations/self/inventory/locations/{locationUuid}",
+      "path": "/v3/stock/{inventoryUuid}",
       "tag": "Other",
       "summary": "inventory.getLocationBalance",
       "request": "none",
@@ -217,46 +217,45 @@
       "input": {
         "type": "object",
         "properties": {
-          "locationUuid": {
+          "inventoryUuid": {
             "type": "string",
             "description": "Identifier issued by or recorded in Zettle.",
             "format": "uuid",
             "x-corsair-in": "path"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
           }
         },
-        "required": ["locationUuid"]
+        "required": ["inventoryUuid"]
       },
       "output": {
         "type": "object",
-        "additionalProperties": true,
+        "additionalProperties": false,
         "properties": {
-          "locationUuid": {
-            "type": "string",
-            "description": "Identifier issued by or recorded in Zettle.",
-            "format": "uuid"
-          },
-          "trackedProducts": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Identifier issued by or recorded in Zettle.",
-              "format": "uuid"
-            }
-          },
-          "variants": {
+          "stock": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": true,
               "properties": {
-                "locationUuid": {
+                "organizationUuid": {
                   "type": "string",
                   "description": "Identifier issued by or recorded in Zettle.",
                   "format": "uuid"
                 },
-                "locationType": {
+                "inventoryUuid": {
                   "type": "string",
-                  "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
                 },
                 "productUuid": {
                   "type": "string",
@@ -269,29 +268,36 @@
                   "format": "uuid"
                 },
                 "balance": {
-                  "anyOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
+                  "type": "number"
+                },
+                "lowStockLevel": {
+                  "type": "number"
+                },
+                "lowStockAlert": {
+                  "type": "boolean"
+                },
+                "updated": {
+                  "type": "string"
+                },
+                "checksum": {
+                  "type": "string"
                 }
               }
             }
           },
-          "latest": {
-            "type": "integer",
-            "minimum": 0
+          "nextCursor": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
           }
-        }
+        },
+        "required": ["stock"]
       }
     },
     {
       "id": "inventory.getProductBalance",
       "method": "GET",
-      "path": "/organizations/self/inventory/locations/{locationUuid}/products/{productUuid}",
+      "path": "/v3/stock/{inventoryUuid}/products/{productUuid}",
       "tag": "Other",
       "summary": "inventory.getProductBalance",
       "request": "none",
@@ -299,7 +305,7 @@
       "input": {
         "type": "object",
         "properties": {
-          "locationUuid": {
+          "inventoryUuid": {
             "type": "string",
             "description": "Identifier issued by or recorded in Zettle.",
             "format": "uuid",
@@ -312,66 +318,49 @@
             "x-corsair-in": "path"
           }
         },
-        "required": ["locationUuid", "productUuid"]
+        "required": ["inventoryUuid", "productUuid"]
       },
       "output": {
-        "type": "object",
-        "additionalProperties": true,
-        "properties": {
-          "locationUuid": {
-            "type": "string",
-            "description": "Identifier issued by or recorded in Zettle.",
-            "format": "uuid"
-          },
-          "trackedProducts": {
-            "type": "array",
-            "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "organizationUuid": {
               "type": "string",
               "description": "Identifier issued by or recorded in Zettle.",
               "format": "uuid"
+            },
+            "inventoryUuid": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            },
+            "productUuid": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            },
+            "variantUuid": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            },
+            "balance": {
+              "type": "number"
+            },
+            "lowStockLevel": {
+              "type": "number"
+            },
+            "lowStockAlert": {
+              "type": "boolean"
+            },
+            "updated": {
+              "type": "string"
+            },
+            "checksum": {
+              "type": "string"
             }
-          },
-          "variants": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": true,
-              "properties": {
-                "locationUuid": {
-                  "type": "string",
-                  "description": "Identifier issued by or recorded in Zettle.",
-                  "format": "uuid"
-                },
-                "locationType": {
-                  "type": "string",
-                  "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
-                },
-                "productUuid": {
-                  "type": "string",
-                  "description": "Identifier issued by or recorded in Zettle.",
-                  "format": "uuid"
-                },
-                "variantUuid": {
-                  "type": "string",
-                  "description": "Identifier issued by or recorded in Zettle.",
-                  "format": "uuid"
-                },
-                "balance": {
-                  "anyOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "latest": {
-            "type": "integer",
-            "minimum": 0
           }
         }
       }
@@ -379,17 +368,20 @@
     {
       "id": "inventory.getSelectedBalances",
       "method": "POST",
-      "path": "/organizations/self/inventory/products",
+      "path": "/v3/stock/{inventoryUuid}/products",
       "tag": "Other",
       "summary": "inventory.getSelectedBalances",
       "request": "json",
       "response": "json",
+      "bodyField": "productUuids",
       "input": {
         "type": "object",
         "properties": {
-          "locationType": {
+          "inventoryUuid": {
             "type": "string",
-            "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid",
+            "x-corsair-in": "path"
           },
           "productUuids": {
             "type": "array",
@@ -398,144 +390,53 @@
               "description": "Identifier issued by or recorded in Zettle.",
               "format": "uuid"
             },
-            "minItems": 1
+            "minItems": 1,
+            "x-corsair-in": "rawBody"
           }
         },
-        "additionalProperties": false,
-        "required": ["locationType", "productUuids"]
+        "required": ["inventoryUuid", "productUuids"]
       },
       "output": {
-        "type": "object",
-        "additionalProperties": true,
-        "properties": {
-          "locationUuid": {
-            "type": "string",
-            "description": "Identifier issued by or recorded in Zettle.",
-            "format": "uuid"
-          },
-          "trackedProducts": {
-            "type": "array",
-            "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "organizationUuid": {
               "type": "string",
               "description": "Identifier issued by or recorded in Zettle.",
               "format": "uuid"
-            }
-          },
-          "variants": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": true,
-              "properties": {
-                "locationUuid": {
-                  "type": "string",
-                  "description": "Identifier issued by or recorded in Zettle.",
-                  "format": "uuid"
-                },
-                "locationType": {
-                  "type": "string",
-                  "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
-                },
-                "productUuid": {
-                  "type": "string",
-                  "description": "Identifier issued by or recorded in Zettle.",
-                  "format": "uuid"
-                },
-                "variantUuid": {
-                  "type": "string",
-                  "description": "Identifier issued by or recorded in Zettle.",
-                  "format": "uuid"
-                },
-                "balance": {
-                  "anyOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "latest": {
-            "type": "integer",
-            "minimum": 0
-          }
-        }
-      }
-    },
-    {
-      "id": "inventory.getStoreBalance",
-      "method": "GET",
-      "path": "/inventory",
-      "tag": "Other",
-      "summary": "inventory.getStoreBalance",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {}
-      },
-      "output": {
-        "type": "object",
-        "additionalProperties": true,
-        "properties": {
-          "locationUuid": {
-            "type": "string",
-            "description": "Identifier issued by or recorded in Zettle.",
-            "format": "uuid"
-          },
-          "trackedProducts": {
-            "type": "array",
-            "items": {
+            },
+            "inventoryUuid": {
               "type": "string",
               "description": "Identifier issued by or recorded in Zettle.",
               "format": "uuid"
+            },
+            "productUuid": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            },
+            "variantUuid": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            },
+            "balance": {
+              "type": "number"
+            },
+            "lowStockLevel": {
+              "type": "number"
+            },
+            "lowStockAlert": {
+              "type": "boolean"
+            },
+            "updated": {
+              "type": "string"
+            },
+            "checksum": {
+              "type": "string"
             }
-          },
-          "variants": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": true,
-              "properties": {
-                "locationUuid": {
-                  "type": "string",
-                  "description": "Identifier issued by or recorded in Zettle.",
-                  "format": "uuid"
-                },
-                "locationType": {
-                  "type": "string",
-                  "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
-                },
-                "productUuid": {
-                  "type": "string",
-                  "description": "Identifier issued by or recorded in Zettle.",
-                  "format": "uuid"
-                },
-                "variantUuid": {
-                  "type": "string",
-                  "description": "Identifier issued by or recorded in Zettle.",
-                  "format": "uuid"
-                },
-                "balance": {
-                  "anyOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "latest": {
-            "type": "integer",
-            "minimum": 0
           }
         }
       }
@@ -543,7 +444,7 @@
     {
       "id": "inventory.listLocations",
       "method": "GET",
-      "path": "/organizations/self/locations",
+      "path": "/v3/inventories",
       "tag": "Other",
       "summary": "inventory.listLocations",
       "request": "none",
@@ -558,73 +459,71 @@
           "type": "object",
           "additionalProperties": true,
           "properties": {
-            "uuid": {
+            "inventoryUuid": {
               "type": "string",
               "description": "Identifier issued by or recorded in Zettle.",
               "format": "uuid"
             },
-            "type": {
+            "inventoryType": {
               "type": "string",
               "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
             },
             "name": {
               "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "defaultInventory": {
+              "type": "boolean"
             }
           }
         }
       }
     },
     {
-      "id": "inventory.startTracking",
-      "method": "POST",
-      "path": "/organizations/self/inventory",
+      "id": "inventory.listStock",
+      "method": "GET",
+      "path": "/v3/stock",
       "tag": "Other",
-      "summary": "inventory.startTracking",
-      "request": "json",
+      "summary": "inventory.listStock",
+      "request": "none",
       "response": "json",
       "input": {
         "type": "object",
         "properties": {
-          "productUuid": {
+          "cursor": {
             "type": "string",
             "description": "Identifier issued by or recorded in Zettle.",
-            "format": "uuid"
+            "format": "uuid",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
           }
-        },
-        "additionalProperties": false,
-        "required": ["productUuid"]
+        }
       },
       "output": {
         "type": "object",
-        "additionalProperties": true,
+        "additionalProperties": false,
         "properties": {
-          "locationUuid": {
-            "type": "string",
-            "description": "Identifier issued by or recorded in Zettle.",
-            "format": "uuid"
-          },
-          "trackedProducts": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Identifier issued by or recorded in Zettle.",
-              "format": "uuid"
-            }
-          },
-          "variants": {
+          "stock": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": true,
               "properties": {
-                "locationUuid": {
+                "organizationUuid": {
                   "type": "string",
                   "description": "Identifier issued by or recorded in Zettle.",
                   "format": "uuid"
                 },
-                "locationType": {
+                "inventoryUuid": {
                   "type": "string",
-                  "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
                 },
                 "productUuid": {
                   "type": "string",
@@ -637,58 +536,102 @@
                   "format": "uuid"
                 },
                 "balance": {
-                  "anyOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
+                  "type": "number"
+                },
+                "lowStockLevel": {
+                  "type": "number"
+                },
+                "lowStockAlert": {
+                  "type": "boolean"
+                },
+                "updated": {
+                  "type": "string"
+                },
+                "checksum": {
+                  "type": "string"
                 }
               }
             }
           },
-          "latest": {
-            "type": "integer",
-            "minimum": 0
+          "nextCursor": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
           }
+        },
+        "required": ["stock"]
+      }
+    },
+    {
+      "id": "inventory.listTrackedProducts",
+      "method": "GET",
+      "path": "/v3/products",
+      "tag": "Other",
+      "summary": "inventory.listTrackedProducts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "Identifier issued by or recorded in Zettle.",
+          "format": "uuid"
         }
       }
     },
     {
-      "id": "inventory.stopTracking",
-      "method": "DELETE",
-      "path": "/organizations/self/inventory/products/{productUuid}",
+      "id": "inventory.setTracking",
+      "method": "POST",
+      "path": "/v3/products",
       "tag": "Other",
-      "summary": "inventory.stopTracking",
-      "request": "none",
+      "summary": "inventory.setTracking",
+      "request": "json",
       "response": "empty",
+      "bodyField": "products",
       "input": {
         "type": "object",
         "properties": {
-          "productUuid": {
-            "type": "string",
-            "description": "Identifier issued by or recorded in Zettle.",
-            "format": "uuid",
-            "x-corsair-in": "path"
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "productUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "tracking": {
+                  "type": "string",
+                  "enum": ["enable", "disable"]
+                }
+              },
+              "required": ["productUuid", "tracking"]
+            },
+            "minItems": 1,
+            "x-corsair-in": "rawBody"
           }
         },
-        "required": ["productUuid"]
+        "required": ["products"]
       }
     },
     {
       "id": "inventory.updateBalance",
-      "method": "PUT",
-      "path": "/organizations/self/inventory",
+      "method": "POST",
+      "path": "/v3/movements",
       "tag": "Other",
       "summary": "inventory.updateBalance",
       "request": "json",
-      "response": "json",
+      "response": "empty",
       "input": {
         "type": "object",
         "properties": {
-          "changes": {
+          "movements": {
             "type": "array",
             "items": {
               "type": "object",
@@ -704,104 +647,29 @@
                   "description": "Identifier issued by or recorded in Zettle.",
                   "format": "uuid"
                 },
-                "fromLocationUuid": {
+                "from": {
                   "type": "string",
                   "description": "Identifier issued by or recorded in Zettle.",
                   "format": "uuid"
                 },
-                "toLocationUuid": {
+                "to": {
                   "type": "string",
                   "description": "Identifier issued by or recorded in Zettle.",
                   "format": "uuid"
                 },
                 "change": {
-                  "type": "number"
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMinimum": true
                 }
               },
-              "required": [
-                "productUuid",
-                "variantUuid",
-                "fromLocationUuid",
-                "toLocationUuid",
-                "change"
-              ]
+              "required": ["productUuid", "variantUuid", "from", "to", "change"]
             },
             "minItems": 1
-          },
-          "returnBalanceForLocationUuid": {
-            "type": "string",
-            "description": "Identifier issued by or recorded in Zettle.",
-            "format": "uuid"
-          },
-          "externalUuid": {
-            "type": "string",
-            "description": "Identifier issued by or recorded in Zettle.",
-            "format": "uuid"
           }
         },
         "additionalProperties": false,
-        "required": ["changes"]
-      },
-      "output": {
-        "type": "object",
-        "additionalProperties": true,
-        "properties": {
-          "locationUuid": {
-            "type": "string",
-            "description": "Identifier issued by or recorded in Zettle.",
-            "format": "uuid"
-          },
-          "trackedProducts": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Identifier issued by or recorded in Zettle.",
-              "format": "uuid"
-            }
-          },
-          "variants": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": true,
-              "properties": {
-                "locationUuid": {
-                  "type": "string",
-                  "description": "Identifier issued by or recorded in Zettle.",
-                  "format": "uuid"
-                },
-                "locationType": {
-                  "type": "string",
-                  "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
-                },
-                "productUuid": {
-                  "type": "string",
-                  "description": "Identifier issued by or recorded in Zettle.",
-                  "format": "uuid"
-                },
-                "variantUuid": {
-                  "type": "string",
-                  "description": "Identifier issued by or recorded in Zettle.",
-                  "format": "uuid"
-                },
-                "balance": {
-                  "anyOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "latest": {
-            "type": "integer",
-            "minimum": 0
-          }
-        }
+        "required": ["movements"]
       }
     },
     {
@@ -1018,7 +886,7 @@
       "tag": "Other",
       "summary": "products.update",
       "request": "json",
-      "response": "empty",
+      "response": "json",
       "input": {
         "type": "object",
         "properties": {
@@ -1027,6 +895,13 @@
             "description": "Identifier issued by or recorded in Zettle.",
             "format": "uuid",
             "x-corsair-in": "path"
+          },
+          "ifNoneMatch": {
+            "type": "string",
+            "description": "Only update when the product ETag does not match.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "If-None-Match",
+            "x-corsair-name": "If-None-Match"
           },
           "name": {
             "type": "string"
@@ -1181,6 +1056,32 @@
         },
         "additionalProperties": false,
         "required": ["productUuid"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {}
+            }
+          }
+        }
       }
     },
     {

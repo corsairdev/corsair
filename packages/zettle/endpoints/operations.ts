@@ -155,6 +155,8 @@ export function createZettleOperation<Id extends ZettleOperationId>(
 			pathParameters,
 			query,
 			headers,
+			stockPage:
+				id === 'inventory.listStock' || id === 'inventory.getLocationBalance',
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
@@ -165,6 +167,7 @@ export function createZettleOperation<Id extends ZettleOperationId>(
 		}
 		if (id === 'products.update') {
 			headers['Content-Type'] = 'application/merge-patch+json';
+			body.uuid = pathParameters.productUuid;
 		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
@@ -183,7 +186,10 @@ export function createZettleOperation<Id extends ZettleOperationId>(
 			};
 		}
 		if (!parsed.success || response === undefined) {
-			if (response === undefined || operation.method !== 'GET') {
+			if (
+				operation.method !== 'GET' &&
+				id !== 'inventory.getSelectedBalances'
+			) {
 				return {
 					success: true,
 					status: result.status,

@@ -18,6 +18,7 @@ import {
 	zettleEndpointSchemas,
 	zettleEndpointsNested,
 } from './endpoints/catalog';
+import type { ZettleAcknowledgement } from './endpoints/operations';
 import type {
 	ZettleEndpointInputs,
 	ZettleEndpointOutputs,
@@ -43,6 +44,7 @@ export type ZettlePluginOptions = {
 	/** POS organization UUID associated with the default tenant webhook secret. */
 	webhookOrganizationId?: string;
 	hooks?: InternalZettlePlugin['hooks'];
+	webhookHooks?: InternalZettlePlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof zettleEndpointsNested>;
 };
@@ -72,7 +74,7 @@ export type ZettleEndpoints = {
 	[Id in keyof ZettleEndpointOutputs]: CorsairEndpoint<
 		ZettleContext,
 		ZettleEndpointInputs[Id],
-		ZettleEndpointOutputs[Id]
+		ZettleEndpointOutputs[Id] | ZettleAcknowledgement
 	>;
 };
 
@@ -115,6 +117,7 @@ export function zettle<const T extends ZettlePluginOptions>(
 		schema: ZettleSchema,
 		options: options,
 		hooks: options.hooks,
+		webhookHooks: options.webhookHooks,
 		endpoints: zettleEndpointsNested,
 		webhooks: zettleWebhooks,
 		webhookSchemas: zettleWebhookSchemas,
@@ -146,26 +149,28 @@ export function zettle<const T extends ZettlePluginOptions>(
 		keyBuilder: async (ctx: ZettleKeyBuilderContext, source) => {
 			const useOptions = ctx.tenantId === 'default';
 			if (source === 'webhook') {
-				const secret =
-					useOptions && options.webhookSecret
-						? options.webhookSecret
-						: await tryGetStoredKey(() => ctx.keys.get_webhook_signature());
-				return secret ?? '';
+				const secret = await tryGetStoredKey(() =>
+					ctx.keys?.get_webhook_signature(),
+				);
+				return secret ?? (useOptions ? options.webhookSecret : undefined) ?? '';
+			}
+			const storedToken = await tryGetStoredKey(() =>
+				ctx.keys?.get_access_token(),
+			);
+			if (storedToken) return storedToken;
+			const [assertion, clientId] = await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_api_key()),
+				tryGetStoredKey(() => ctx.keys?.get_client_id()),
+			]);
+			if (assertion || clientId) {
+				if (!assertion || !clientId)
+					throw new AuthMissingError('zettle', 'api_key');
+				return getAccessToken(ctx.tenantId, clientId, assertion);
 			}
 			if (useOptions && options.accessToken) return options.accessToken;
 			if (useOptions && options.key && options.clientId)
 				return getAccessToken(ctx.tenantId, options.clientId, options.key);
-			const storedToken = await tryGetStoredKey(() =>
-				ctx.keys.get_access_token(),
-			);
-			if (storedToken) return storedToken;
-			const [assertion, clientId] = await Promise.all([
-				tryGetStoredKey(() => ctx.keys.get_api_key()),
-				tryGetStoredKey(() => ctx.keys.get_client_id()),
-			]);
-			if (!assertion || !clientId)
-				throw new AuthMissingError('zettle', 'api_key');
-			return getAccessToken(ctx.tenantId, clientId, assertion);
+			throw new AuthMissingError('zettle', 'api_key');
 		},
 	} satisfies InternalZettlePlugin;
 }

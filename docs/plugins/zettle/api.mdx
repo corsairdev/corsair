@@ -154,19 +154,21 @@ await corsair.zettle.api.finance.listTransactions({ accountTypeGroup: 'LIQUID', 
 
 `inventory.getLocationBalance`
 
-Read inventory balance and tracked variants at a specific location.
+List stock in a specific inventory. Pass nextCursor from the response to fetch the next page.
 
 **Risk:** `read`
 
 ```ts
-await corsair.zettle.api.inventory.getLocationBalance({ locationUuid: '89ac1e4a-5f0f-11ec-bf63-0242ac130002' });
+await corsair.zettle.api.inventory.getLocationBalance({ inventoryUuid: '89ac1e4a-5f0f-11ec-bf63-0242ac130002' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `locationUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+| `inventoryUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+| `cursor` | `string` | No | Identifier issued by or recorded in Zettle. |
+| `limit` | `number` | No | — |
 
 
 
@@ -174,21 +176,23 @@ await corsair.zettle.api.inventory.getLocationBalance({ locationUuid: '89ac1e4a-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `locationUuid` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
-| `trackedProducts` | `string[] \| null` | No | — |
-| `variants` | `object[] \| null` | No | — |
-| `latest` | `number \| null` | No | — |
+| `stock` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
 
 <AccordionGroup>
-<Accordion title="variants full type">
+<Accordion title="stock full type">
 
 ```text
 {
-  locationUuid?: string | null,
-  locationType?: string | null,
+  organizationUuid?: string | null,
+  inventoryUuid?: string | null,
   productUuid?: string | null,
   variantUuid?: string | null,
-  balance?: number | string | null
+  balance?: number | null,
+  lowStockLevel?: number | null,
+  lowStockAlert?: boolean | null,
+  updated?: string | null,
+  checksum?: string | null
 }[] | null
 ```
 </Accordion>
@@ -202,47 +206,43 @@ await corsair.zettle.api.inventory.getLocationBalance({ locationUuid: '89ac1e4a-
 
 `inventory.getProductBalance`
 
-Read one product’s variant balances at the selected inventory location.
+Read one product’s variant balances in the selected inventory.
 
 **Risk:** `read`
 
 ```ts
-await corsair.zettle.api.inventory.getProductBalance({ locationUuid: '89ac1e4a-5f0f-11ec-bf63-0242ac130002', productUuid: '65314d7e-5f0f-11ec-bf63-0242ac130002' });
+await corsair.zettle.api.inventory.getProductBalance({ inventoryUuid: '89ac1e4a-5f0f-11ec-bf63-0242ac130002', productUuid: '65314d7e-5f0f-11ec-bf63-0242ac130002' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `locationUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+| `inventoryUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
 | `productUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `locationUuid` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
-| `trackedProducts` | `string[] \| null` | No | — |
-| `variants` | `object[] \| null` | No | — |
-| `latest` | `number \| null` | No | — |
+**Output:** `object[]`
 
 <AccordionGroup>
-<Accordion title="variants full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  locationUuid?: string | null,
-  locationType?: string | null,
+  organizationUuid?: string | null,
+  inventoryUuid?: string | null,
   productUuid?: string | null,
   variantUuid?: string | null,
-  balance?: number | string | null
-}[] | null
+  balance?: number | null,
+  lowStockLevel?: number | null,
+  lowStockAlert?: boolean | null,
+  updated?: string | null,
+  checksum?: string | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -251,13 +251,13 @@ await corsair.zettle.api.inventory.getProductBalance({ locationUuid: '89ac1e4a-5
 
 `inventory.getSelectedBalances`
 
-Read balances for specific products at a location. This call does not change stock.
+Read balances for specific products in an inventory.
 
 **Risk:** `read`
 
 ```ts
 await corsair.zettle.api.inventory.getSelectedBalances({
-	locationType: 'STORE',
+	inventoryUuid: '89ac1e4a-5f0f-11ec-bf63-0242ac130002',
 	productUuids: ['65314d7e-5f0f-11ec-bf63-0242ac130002'],
 });
 ```
@@ -266,78 +266,31 @@ await corsair.zettle.api.inventory.getSelectedBalances({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `locationType` | `STORE \| SOLD \| BIN \| SUPPLIER` | Yes | — |
+| `inventoryUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
 | `productUuids` | `string[]` | Yes | — |
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `locationUuid` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
-| `trackedProducts` | `string[] \| null` | No | — |
-| `variants` | `object[] \| null` | No | — |
-| `latest` | `number \| null` | No | — |
+**Output:** `object[]`
 
 <AccordionGroup>
-<Accordion title="variants full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  locationUuid?: string | null,
-  locationType?: string | null,
+  organizationUuid?: string | null,
+  inventoryUuid?: string | null,
   productUuid?: string | null,
   variantUuid?: string | null,
-  balance?: number | string | null
-}[] | null
+  balance?: number | null,
+  lowStockLevel?: number | null,
+  lowStockAlert?: boolean | null,
+  updated?: string | null,
+  checksum?: string | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
-
-
-
----
-
-### getStoreBalance
-
-`inventory.getStoreBalance`
-
-Get stock levels for the default store location.
-
-**Risk:** `read`
-
-```ts
-await corsair.zettle.api.inventory.getStoreBalance({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `locationUuid` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
-| `trackedProducts` | `string[] \| null` | No | — |
-| `variants` | `object[] \| null` | No | — |
-| `latest` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="variants full type">
-
-```text
-{
-  locationUuid?: string | null,
-  locationType?: string | null,
-  productUuid?: string | null,
-  variantUuid?: string | null,
-  balance?: number | string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
 
 
 ---
@@ -346,7 +299,7 @@ await corsair.zettle.api.inventory.getStoreBalance({});
 
 `inventory.listLocations`
 
-List stock locations for the authenticated organization.
+List inventories for the authenticated organization.
 
 **Risk:** `read`
 
@@ -364,9 +317,11 @@ await corsair.zettle.api.inventory.listLocations({});
 
 ```text
 {
-  uuid?: string | null,
-  type?: string | null,
-  name?: string | null
+  inventoryUuid?: string | null,
+  inventoryType?: string | null,
+  name?: string | null,
+  description?: string | null,
+  defaultInventory?: boolean | null
 }[]
 ```
 </Accordion>
@@ -375,23 +330,24 @@ await corsair.zettle.api.inventory.listLocations({});
 
 ---
 
-### startTracking
+### listStock
 
-`inventory.startTracking`
+`inventory.listStock`
 
-Enable inventory tracking for a product and get the current store balance.
+List stock in all inventories. Pass nextCursor from the response to fetch the next page.
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
-await corsair.zettle.api.inventory.startTracking({ productUuid: '65314d7e-5f0f-11ec-bf63-0242ac130002' });
+await corsair.zettle.api.inventory.listStock({ limit: 100 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `productUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+| `cursor` | `string` | No | Identifier issued by or recorded in Zettle. |
+| `limit` | `number` | No | — |
 
 
 
@@ -399,21 +355,23 @@ await corsair.zettle.api.inventory.startTracking({ productUuid: '65314d7e-5f0f-1
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `locationUuid` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
-| `trackedProducts` | `string[] \| null` | No | — |
-| `variants` | `object[] \| null` | No | — |
-| `latest` | `number \| null` | No | — |
+| `stock` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
 
 <AccordionGroup>
-<Accordion title="variants full type">
+<Accordion title="stock full type">
 
 ```text
 {
-  locationUuid?: string | null,
-  locationType?: string | null,
+  organizationUuid?: string | null,
+  inventoryUuid?: string | null,
   productUuid?: string | null,
   variantUuid?: string | null,
-  balance?: number | string | null
+  balance?: number | null,
+  lowStockLevel?: number | null,
+  lowStockAlert?: boolean | null,
+  updated?: string | null,
+  checksum?: string | null
 }[] | null
 ```
 </Accordion>
@@ -423,23 +381,57 @@ await corsair.zettle.api.inventory.startTracking({ productUuid: '65314d7e-5f0f-1
 
 ---
 
-### stopTracking
+### listTrackedProducts
 
-`inventory.stopTracking`
+`inventory.listTrackedProducts`
 
-Disable inventory tracking for the specified product.
+List product identifiers with inventory tracking enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.inventory.listTrackedProducts({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+### setTracking
+
+`inventory.setTracking`
+
+Enable or disable inventory tracking for one or more products.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.zettle.api.inventory.stopTracking({ productUuid: '65314d7e-5f0f-11ec-bf63-0242ac130002' });
+await corsair.zettle.api.inventory.setTracking({
+	products: [{ productUuid: '65314d7e-5f0f-11ec-bf63-0242ac130002', tracking: 'enable' }],
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `productUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  productUuid: string,
+  tracking: enable | disable
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -457,17 +449,17 @@ await corsair.zettle.api.inventory.stopTracking({ productUuid: '65314d7e-5f0f-11
 
 `inventory.updateBalance`
 
-Move stock between named locations and return inventory balances.
+Move stock between inventories.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.zettle.api.inventory.updateBalance({
-	changes: [{
+	movements: [{
 		productUuid: '65314d7e-5f0f-11ec-bf63-0242ac130002',
 		variantUuid: '78194842-5f0f-11ec-bf63-0242ac130002',
-		fromLocationUuid: '89ac1e4a-5f0f-11ec-bf63-0242ac130002',
-		toLocationUuid: '92646e02-5f0f-11ec-bf63-0242ac130002',
+		from: '89ac1e4a-5f0f-11ec-bf63-0242ac130002',
+		to: '92646e02-5f0f-11ec-bf63-0242ac130002',
 		change: 4,
 	}],
 });
@@ -477,19 +469,17 @@ await corsair.zettle.api.inventory.updateBalance({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `changes` | `object[]` | Yes | — |
-| `returnBalanceForLocationUuid` | `string` | No | Identifier issued by or recorded in Zettle. |
-| `externalUuid` | `string` | No | Identifier issued by or recorded in Zettle. |
+| `movements` | `object[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="changes full type">
+<Accordion title="movements full type">
 
 ```text
 {
   productUuid: string,
   variantUuid: string,
-  fromLocationUuid: string,
-  toLocationUuid: string,
+  from: string,
+  to: string,
   change: number
 }[]
 ```
@@ -502,25 +492,7 @@ await corsair.zettle.api.inventory.updateBalance({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `locationUuid` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
-| `trackedProducts` | `string[] \| null` | No | — |
-| `variants` | `object[] \| null` | No | — |
-| `latest` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="variants full type">
-
-```text
-{
-  locationUuid?: string | null,
-  locationType?: string | null,
-  productUuid?: string | null,
-  variantUuid?: string | null,
-  balance?: number | string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
+| `success` | `true` | Yes | Zettle accepted the call; it answered with no body. |
 
 
 
@@ -676,7 +648,7 @@ await corsair.zettle.api.products.listCategories({});
 
 `products.update`
 
-Merge the supplied fields into a product. Null removes supported optional fields.
+Merge the supplied fields into a product and return the updated product. Null removes supported optional fields.
 
 **Risk:** `write`
 
@@ -689,6 +661,7 @@ await corsair.zettle.api.products.update({ productUuid: '65314d7e-5f0f-11ec-bf63
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `productUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+| `ifNoneMatch` | `string` | No | Only update when the product ETag does not match. |
 | `name` | `string` | No | — |
 | `description` | `string \| null` | No | — |
 | `presentation` | `object` | No | — |
@@ -764,7 +737,20 @@ await corsair.zettle.api.products.update({ productUuid: '65314d7e-5f0f-11ec-bf63
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `true` | Yes | Zettle accepted the call; it answered with no body. |
+| `uuid` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 

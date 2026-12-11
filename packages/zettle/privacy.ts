@@ -1,5 +1,5 @@
 const privateField =
-	/(?:signingKey|signing_key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|cardNumber|cardPan|cvv|cvc|contactEmail|receiptEmail|bankAccountNumber)$/i;
+	/(?:signingKey|signing_key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|cardNumber|cardPan|cvv|cvc|contactEmail|receiptEmail|bankAccountNumber|gpsCoordinates|latitude|longitude)$/i;
 
 export function protectZettleOutput(
 	value: unknown,
@@ -8,10 +8,9 @@ export function protectZettleOutput(
 ): unknown {
 	if (depth > 64) return '[REDACTED]';
 	if (typeof value === 'string') {
-		const text =
-			accessToken && /[\p{L}\p{N}]/u.test(accessToken)
-				? value.split(accessToken).join('[REDACTED]')
-				: value;
+		const text = accessToken
+			? value.split(accessToken).join('[REDACTED]')
+			: value;
 		return text.replace(
 			/("(?:signingKey|signing_key|access_token|refresh_token|password|client_secret)"\s*:\s*)"[^"]*"/gi,
 			'$1"[REDACTED]"',
