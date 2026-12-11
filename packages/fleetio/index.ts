@@ -162,21 +162,32 @@ export function fleetio<const T extends FleetioPluginOptions>(
 				return secret ? JSON.stringify([id ?? null, secret]) : '';
 			}
 			const useLocal = ctx.tenantId === 'default';
+			const storedAccount =
+				ctx.keys && (await storedKey(() => ctx.keys.get_account_token()));
 			const account =
-				(useLocal ? options.accountToken : undefined) ??
-				(await storedKey(() => ctx.keys.get_account_token()));
+				storedAccount || (useLocal ? options.accountToken : undefined);
 			if (!account?.trim()) throw new AuthMissingError('fleetio', ctx.authType);
-			const scheme = ctx.authType === 'oauth_2' ? 'Bearer' : 'Token';
-			const key = useLocal ? options.key : undefined;
-			if (key !== undefined || ctx.authType === 'api_key') {
-				const token =
-					key ??
-					(ctx.authType === 'api_key'
+			const scheme = options.authType === 'oauth_2' ? 'Bearer' : 'Token';
+			const local = useLocal ? options.key : undefined;
+			if (options.authType === 'api_key') {
+				const stored =
+					ctx.keys && ctx.authType === 'api_key'
 						? await storedKey(() => ctx.keys.get_api_key())
-						: undefined);
-				if (!token?.trim()) throw new AuthMissingError('fleetio', ctx.authType);
+						: undefined;
+				const token = stored || local;
+				if (!token?.trim()) throw new AuthMissingError('fleetio', 'api_key');
 				return JSON.stringify([scheme, token, account]);
 			}
+			if (local?.trim()) {
+				const stored =
+					ctx.keys && ctx.authType === 'oauth_2'
+						? await storedKey(() => ctx.keys.get_access_token())
+						: undefined;
+				const token = stored || local;
+				return JSON.stringify([scheme, token, account]);
+			}
+			if (!ctx.keys || ctx.authType !== 'oauth_2')
+				throw new AuthMissingError('fleetio', 'oauth_2');
 			const token = await getOAuthAccessToken(ctx, {
 				plugin: 'fleetio',
 				tokenUrl: TOKEN_URL,

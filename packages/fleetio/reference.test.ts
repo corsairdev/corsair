@@ -229,3 +229,38 @@ it('preserves template-defined fields on custom object writes', async () => {
 		custom_object,
 	});
 });
+
+it('uses configured credentials with an empty database and prefers saved credentials', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'fleetio');
+		const account = createCorsair({
+			plugins: [fleetio({ key: TOKEN, accountToken: ACCOUNT })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		}).fleetio;
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => new Response(null, { status: 204 }));
+		await account.api.vehicles.list({});
+		await account.keys.issue_new_dek();
+		await expect(account.keys.get_api_key()).resolves.toBeNull();
+		await account.api.vehicles.list({});
+		await account.keys.set_api_key('mock-stored-credential');
+		await account.keys.set_account_token('mock-stored-secondary-credential');
+		await account.api.vehicles.list({});
+		expect(fetch).toHaveBeenCalledTimes(3);
+		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+			([, init]) => new Headers(init?.headers),
+		);
+		expect(uninitialized?.get('Authorization')).toBe(`Token ${TOKEN}`);
+		expect(fallback?.get('Authorization')).toBe(`Token ${TOKEN}`);
+		expect(saved?.get('Authorization')).toBe('Token mock-stored-credential');
+		expect(fallback?.get('Account-Token')).toBe(ACCOUNT);
+		expect(saved?.get('Account-Token')).toBe(
+			'mock-stored-secondary-credential',
+		);
+	} finally {
+		db.cleanup();
+	}
+});
