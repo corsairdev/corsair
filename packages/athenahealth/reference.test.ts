@@ -16,7 +16,7 @@ import reference from './reference-fixtures.json';
 const token = 'mock-athenahealth-token';
 const ctx = {
 	key: JSON.stringify(['preview', 195900, token]),
-	options: { webhookSecret: 'mock-webhook-key' },
+	options: { webhookSecret: ' mock-webhook-key ' },
 } as AthenahealthContext;
 const preview = 'https://api.preview.platform.athenahealth.com';
 const tokenResponse = (key = token) =>
@@ -258,7 +258,11 @@ it('masks nested security identifiers and the raw successful fallback', async ()
 				{
 					patientid: '201',
 					ssn: 'fixture-ssn',
-					nested: { guarantorssn: 'fixture-guarantor' },
+					nested: {
+						guarantorssn: 'fixture-guarantor',
+						insurancepolicyholderssn: '000000000',
+						insurancepolicyholderlastname: 'Fixture',
+					},
 				},
 			]),
 		)
@@ -269,7 +273,9 @@ it('masks nested security identifiers and the raw successful fallback', async ()
 		);
 	await expect(
 		createAthenahealthOperation('patients.get')(ctx, { patientId: 201 }),
-	).resolves.toEqual([{ patientid: '201', nested: {} }]);
+	).resolves.toEqual([
+		{ patientid: '201', nested: { insurancepolicyholderlastname: 'Fixture' } },
+	]);
 	await expect(
 		createAthenahealthOperation('appointments.book')(ctx, {
 			appointmentId: 101,

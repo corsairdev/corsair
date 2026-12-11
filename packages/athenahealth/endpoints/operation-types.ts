@@ -1569,8 +1569,7 @@ export type AthenahealthOperationOutputs = {
 					insurancepolicyholdermiddlename?: string | null;
 					/** The sex of the insurance policy holder. Except for self-pay, required for new policies. */
 					insurancepolicyholdersex?: string | null;
-					/** The SSN of the insurance policy holder. If set, it should be either 9 digits or masked 9 chars(* followed by digits). */
-					insurancepolicyholderssn?: string | null;
+
 					/** The state of the insurance policy holder. */
 					insurancepolicyholderstate?: string | null;
 					/** The suffix of the insurance policy holder. */
@@ -1940,8 +1939,7 @@ export type AthenahealthOperationOutputs = {
 					insurancepolicyholdermiddlename?: string | null;
 					/** The sex of the insurance policy holder. Except for self-pay, required for new policies. */
 					insurancepolicyholdersex?: string | null;
-					/** The SSN of the insurance policy holder. If set, it should be either 9 digits or masked 9 chars(* followed by digits). */
-					insurancepolicyholderssn?: string | null;
+
 					/** The state of the insurance policy holder. */
 					insurancepolicyholderstate?: string | null;
 					/** The suffix of the insurance policy holder. */
@@ -2344,8 +2342,7 @@ export type AthenahealthOperationOutputs = {
 						insurancepolicyholdermiddlename?: string | null;
 						/** The sex of the insurance policy holder. Except for self-pay, required for new policies. */
 						insurancepolicyholdersex?: string | null;
-						/** The SSN of the insurance policy holder. If set, it should be either 9 digits or masked 9 chars(* followed by digits). */
-						insurancepolicyholderssn?: string | null;
+
 						/** The state of the insurance policy holder. */
 						insurancepolicyholderstate?: string | null;
 						/** The suffix of the insurance policy holder. */
@@ -2746,8 +2743,7 @@ export type AthenahealthOperationOutputs = {
 						insurancepolicyholdermiddlename?: string | null;
 						/** The sex of the insurance policy holder. Except for self-pay, required for new policies. */
 						insurancepolicyholdersex?: string | null;
-						/** The SSN of the insurance policy holder. If set, it should be either 9 digits or masked 9 chars(* followed by digits). */
-						insurancepolicyholderssn?: string | null;
+
 						/** The state of the insurance policy holder. */
 						insurancepolicyholderstate?: string | null;
 						/** The suffix of the insurance policy holder. */
@@ -3148,8 +3144,7 @@ export type AthenahealthOperationOutputs = {
 						insurancepolicyholdermiddlename?: string | null;
 						/** The sex of the insurance policy holder. Except for self-pay, required for new policies. */
 						insurancepolicyholdersex?: string | null;
-						/** The SSN of the insurance policy holder. If set, it should be either 9 digits or masked 9 chars(* followed by digits). */
-						insurancepolicyholderssn?: string | null;
+
 						/** The state of the insurance policy holder. */
 						insurancepolicyholderstate?: string | null;
 						/** The suffix of the insurance policy holder. */
@@ -4079,8 +4074,7 @@ export type AthenahealthOperationOutputs = {
 					insurancepolicyholdermiddlename?: string | null;
 					/** The sex of the insurance policy holder. Except for self-pay, required for new policies. */
 					insurancepolicyholdersex?: string | null;
-					/** The SSN of the insurance policy holder. If set, it should be either 9 digits or masked 9 chars(* followed by digits). */
-					insurancepolicyholderssn?: string | null;
+
 					/** The state of the insurance policy holder. */
 					insurancepolicyholderstate?: string | null;
 					/** The suffix of the insurance policy holder. */
@@ -4606,8 +4600,7 @@ export type AthenahealthOperationOutputs = {
 						insurancepolicyholdermiddlename?: string | null;
 						/** The sex of the insurance policy holder. Except for self-pay, required for new policies. */
 						insurancepolicyholdersex?: string | null;
-						/** The SSN of the insurance policy holder. If set, it should be either 9 digits or masked 9 chars(* followed by digits). */
-						insurancepolicyholderssn?: string | null;
+
 						/** The state of the insurance policy holder. */
 						insurancepolicyholderstate?: string | null;
 						/** The suffix of the insurance policy holder. */
@@ -4966,8 +4959,7 @@ export type AthenahealthOperationOutputs = {
 					insurancepolicyholdermiddlename?: string | null;
 					/** The sex of the insurance policy holder. Except for self-pay, required for new policies. */
 					insurancepolicyholdersex?: string | null;
-					/** The SSN of the insurance policy holder. If set, it should be either 9 digits or masked 9 chars(* followed by digits). */
-					insurancepolicyholderssn?: string | null;
+
 					/** The state of the insurance policy holder. */
 					insurancepolicyholderstate?: string | null;
 					/** The suffix of the insurance policy holder. */

@@ -156,7 +156,7 @@ export function athenahealth<const T extends AthenahealthPluginOptions>(
 					(await storedKey(() => ctx.keys?.get_webhook_signature())) ??
 					local?.webhookSecret ??
 					''
-				);
+				).trim();
 			}
 			const [
 				savedClientId,

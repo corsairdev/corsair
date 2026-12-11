@@ -104,7 +104,7 @@ it('uses saved secrets, handles batched references and refuses cross-tenant repl
 		for (const tenant of ['default', 'other']) {
 			const keys = corsair.withTenant(tenant).athenahealth.keys;
 			await keys.issue_new_dek();
-			await keys.set_webhook_signature(`mock-${tenant}-saved`);
+			await keys.set_webhook_signature(` mock-${tenant}-saved `);
 			await expect(
 				processWebhook(
 					corsair,

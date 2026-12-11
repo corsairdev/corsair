@@ -30,6 +30,7 @@ export function asRecord(value: unknown): Record<string, unknown> {
 const SENSITIVE_OUTPUT = new Set([
 	'ssn',
 	'guarantorssn',
+	'insurancepolicyholderssn',
 	'socialsecuritynumber',
 	'driverslicensenumber',
 	'passportnumber',

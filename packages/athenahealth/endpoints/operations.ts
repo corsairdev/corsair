@@ -73,6 +73,7 @@ export function createAthenahealthOperation<Id extends AthenahealthOperationId>(
 			collectEcho(value, schema, name, echoes);
 			if (location === 'path') {
 				path = path.replace(`{${wire}}`, encodeURIComponent(String(value)));
+				if (id === 'subscriptions.update' && wire === 'id') body.id = value;
 			} else if (location === 'query') {
 				query.append(wire, formValue(value));
 			} else body[wire] = value;
@@ -101,11 +102,12 @@ export function createAthenahealthOperation<Id extends AthenahealthOperationId>(
 			payload = JSON.stringify(body);
 		}
 		if (subscriptionWrite) {
-			const secret =
+			const secret = (
 				(await storedKey(() => ctx.keys?.get_webhook_signature())) ??
 				((ctx.tenantId ?? 'default') === 'default'
 					? ctx.options.webhookSecret
-					: undefined);
+					: undefined)
+			)?.trim();
 			if (!secret)
 				throw new Error(
 					'Set a webhook signing secret on this athenahealth connection',
