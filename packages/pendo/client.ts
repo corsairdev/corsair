@@ -118,7 +118,7 @@ async function requestCredentials(ctx: PendoContext, ingestion: boolean) {
 	const optionKey = isDefault(ctx) ? ctx.options.trackEventSecret : undefined;
 	const optionOrigin = isDefault(ctx) ? ctx.options.apiOrigin : undefined;
 	const key = ingestion ? (storedKey ?? optionKey) : ctx.key;
-	const origin = storedKey ? storedOrigin : optionOrigin;
+	const origin = storedOrigin ?? optionOrigin;
 	return { key, apiOrigin: validatePendoOrigin(origin ?? PENDO_API_BASE) };
 }
 
