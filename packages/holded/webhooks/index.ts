@@ -3,7 +3,7 @@ import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
 import { tryGetStoredKey } from '../client';
 import type { HoldedContext } from '../index';
-import { protectHoldedOutput } from '../privacy';
+import { protectHoldedWebhookOutput } from '../privacy';
 
 const resource = z.looseObject({ id: z.string().min(1) });
 const stock = z.looseObject({
@@ -89,7 +89,10 @@ function register(event: string, description: string) {
 				}
 			}
 			const parsed = payload.safeParse(
-				protectHoldedOutput(request.payload, event.startsWith('contact.')),
+				protectHoldedWebhookOutput(
+					request.payload,
+					event.startsWith('contact.'),
+				),
 			);
 			if (!parsed.success)
 				return {

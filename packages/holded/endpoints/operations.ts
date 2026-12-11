@@ -4,7 +4,7 @@ import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { HoldedRequest } from '../client';
 import { HOLDED_UPLOAD_MAX_BYTES, makeHoldedRequest } from '../client';
 import type { HoldedContext } from '../index';
-import { protectHoldedOutput } from '../privacy';
+import { protectHoldedBookingForm, protectHoldedOutput } from '../privacy';
 import type { HoldedOperationDefinition } from './manifest';
 import {
 	getHoldedInputSchema,
@@ -321,10 +321,12 @@ export function createHoldedOperation<Id extends HoldedOperationId>(
 		const sanitized =
 			typeof received === 'string'
 				? undefined
-				: protectHoldedOutput(
-						received,
-						id.startsWith('contacts.') || id.startsWith('partners.'),
-					);
+				: id === 'bookings.getBookingLocationSlots'
+					? protectHoldedBookingForm(received)
+					: protectHoldedOutput(
+							received,
+							id.startsWith('contacts.') || id.startsWith('partners.'),
+						);
 		const completed = {
 			success: true as const,
 			status,
