@@ -1,0 +1,707 @@
+{
+  "id": "onesignal",
+  "displayName": "OneSignal",
+  "description": "Send notifications and manage users, devices, and segments in OneSignal.",
+  "npmPackageName": "@corsair-dev/onesignal",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 15,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "onesignal.api.activities.start",
+      "shortPath": "activities.start",
+      "description": "Start an iOS Live Activity",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "activity_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "activity_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contents",
+            "optional": false,
+            "type": "{ en: string }",
+            "description": "Push body; `en` is required"
+          },
+          {
+            "key": "headings",
+            "optional": false,
+            "type": "{ en: string }",
+            "description": "Push title; `en` is required"
+          },
+          {
+            "key": "event_attributes",
+            "optional": false,
+            "type": "Record<string, any>",
+            "description": "Static data that initializes the activity"
+          },
+          {
+            "key": "event_updates",
+            "optional": false,
+            "type": "Record<string, any>",
+            "description": "Dynamic data the activity displays"
+          },
+          {
+            "key": "include_subscription_ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.aliases.delete",
+      "shortPath": "aliases.delete",
+      "description": "Delete one alias from a user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "alias_label",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "alias_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "alias_label_to_delete",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.apps.get",
+      "shortPath": "apps.get",
+      "description": "Read an app name and player count",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "players",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.devices.delete",
+      "shortPath": "devices.delete",
+      "description": "Delete a device record",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "player_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.devices.get",
+      "shortPath": "devices.get",
+      "description": "Read one device without its push token",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "player_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "device_type",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "invalid_identifier",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.devices.list",
+      "shortPath": "devices.list",
+      "description": "List devices without their push tokens",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "players",
+            "optional": false,
+            "type": "{ id?: string, device_type?: number, invalid_identifier?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.devices.update",
+      "shortPath": "devices.update",
+      "description": "Update language, tags, or subscription state",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "player_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "external_user_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notification_types",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.identity.get",
+      "shortPath": "identity.get",
+      "description": "Read the aliases stored for a user",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "alias_label",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "alias_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.messages.eligible",
+      "shortPath": "messages.eligible",
+      "description": "Count in-app messages a subscription can show",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "subscription_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.notifications.create",
+      "shortPath": "notifications.create",
+      "description": "Send a push, email, or SMS notification",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "contents",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "headings",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "included_segments",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "include_aliases",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "target_channel",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.notifications.list",
+      "shortPath": "notifications.list",
+      "description": "List notification ids and delivery counts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ id?: string, successful?: number, failed?: number, queued_at?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.segments.list",
+      "shortPath": "segments.list",
+      "description": "List segment ids and names",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "segments",
+            "optional": false,
+            "type": "{ id?: string, name?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.subscriptions.update",
+      "shortPath": "subscriptions.update",
+      "description": "Enable or disable a subscription",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "subscription_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Subscription type, e.g. Email, SMS or iOSPush"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string",
+            "description": "Push token, email address or phone number of the subscription"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false marks it unsubscribed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Create a reusable message template",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contents",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "onesignal.api.users.create",
+      "shortPath": "users.create",
+      "description": "Create a user and optional subscriptions",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string",
+            "description": "OneSignal app id"
+          },
+          {
+            "key": "identity",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ language?: string, country?: string, timezone_id?: string, tags?: Record<string, string> }"
+          },
+          {
+            "key": "subscriptions",
+            "optional": true,
+            "type": "{ type: string, token?: string, enabled?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
