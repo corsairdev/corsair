@@ -1,0 +1,370 @@
+---
+title: "Paycor API: Legal Entity Work Locations"
+sidebarTitle: "Legal Entity Work Locations"
+description: "Paycor API reference for Legal Entity Work Locations: 5 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`legalEntityWorkLocations.create`
+
+The newly created work location will take up to 10 minutes to propagate through the system. Data Access: Create Legal Entity Work Location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.legalEntityWorkLocations.create({
+	legalEntityId: 501123,
+	name: 'Temp WL.',
+	storeId: '18',
+	isFmlaEligible: true,
+	addresses: [{
+		type: 'Physical',
+		streetLine1: '5555 Test Road',
+		streetLine2: 'Building 1',
+		state: 'OH',
+		city: 'Cincinnati',
+		country: 'USA',
+		zipCode: '55555',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | — |
+| `addressData` | `boolean` | No | Use Physical Address as mailing address? |
+| `name` | `string` | Yes | Name of the work location. |
+| `storeId` | `string \| null` | No | Unique identifier of the work location store. StoreId is used for clients with WOTC Service only, defaults to Worklocation name if not provided. |
+| `isFmlaEligible` | `boolean \| null` | No | Flag which determines if work location is FMLA eligible (Family and Medical Leave Act). |
+| `addresses` | `object[]` | Yes | A list of work location's addresses. |
+| `phoneNumbers` | `object[] \| null` | No | A list of the work location's phone numbers. |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  type: Physical | Mailing,
+  streetLine1: string,
+  streetLine2?: string | null,
+  state: string,
+  city: string,
+  country: string,
+  zipCode: string
+}[]
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  type?: Voice | Fax | null,
+  phoneNumber?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`legalEntityWorkLocations.delete`
+
+Delete Legal Entity Work Location.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paycor.api.legalEntityWorkLocations.delete({ legalEntityId: 501123, workLocationId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to delete Work Location |
+| `workLocationId` | `string` | Yes | ID of the Work Location |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`legalEntityWorkLocations.get`
+
+View Legal Entity Work Location.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityWorkLocations.get({ legalEntityId: 501123, workLocationId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the work location |
+| `workLocationId` | `string` | Yes | ID of the Work Location |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null | null,
+  addresses?: {
+    streetLine1?: string | null | null,
+    streetLine2?: string | null | null,
+    suite?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    county?: string | null | null,
+    zipCode?: string | null | null,
+    type?: string | null
+  }[] | null | null,
+  phones?: {
+    countryCode?: string | null | null,
+    areaCode?: string | null | null,
+    phoneNumber?: string | null | null,
+    type?: string | null,
+    subscriberNumber?: string | null | null
+  }[] | null | null,
+  locationNumber?: string | null | null,
+  storeId?: string | null | null,
+  isFmlaEligible?: boolean | null | null,
+  payrollCustomValues?: Record<string, string> | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`legalEntityWorkLocations.list`
+
+View Legal Entity Work Locations. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityWorkLocations.list({ legalEntityId: 501123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the work locations |
+| `continuationToken` | `string \| null` | No | Token to get the next set of work locations |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    id?: string | null,
+    name?: string | null | null,
+    addresses?: {
+      streetLine1?: string | null | null,
+      streetLine2?: string | null | null,
+      suite?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      county?: string | null | null,
+      zipCode?: string | null | null,
+      type?: string | null
+    }[] | null | null,
+    phones?: {
+      countryCode?: string | null | null,
+      areaCode?: string | null | null,
+      phoneNumber?: string | null | null,
+      type?: string | null,
+      subscriberNumber?: string | null | null
+    }[] | null | null,
+    locationNumber?: string | null | null,
+    storeId?: string | null | null,
+    isFmlaEligible?: boolean | null | null,
+    payrollCustomValues?: Record<string, string> | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`legalEntityWorkLocations.update`
+
+Update Legal Entity Work Location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.legalEntityWorkLocations.update({
+	legalEntityId: 501123,
+	id: '164f5405-d32c-4612-8a11-20491516e557',
+	timeZone: '12',
+	isFmlaEligible: false,
+	isDefault: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the work locations |
+| `id` | `string` | Yes | Unique identifier of the work location in Paycor's system. Generated by Paycor. |
+| `addresses` | `object[] \| null` | No | A list of work location's addresses. |
+| `phoneNumbers` | `object[] \| null` | No | A list of the work location's phone numbers. |
+| `timeZone` | `string \| null` | No | Time zone. |
+| `isFmlaEligible` | `boolean \| null` | No | Is FmlaEligible. |
+| `isDefault` | `boolean \| null` | No | Is default |
+| `payrollCustomValues` | `object[] \| null` | No | A list of the work location's custom fields values. |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  type: Physical | Mailing,
+  streetLine1?: string | null,
+  streetLine2?: string | null,
+  state?: string | null,
+  city?: string | null,
+  country?: string | null,
+  zipCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  type?: Voice | Fax | null,
+  phoneNumber?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payrollCustomValues full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,309 @@
+---
+title: "Paycor API: Employee Earnings"
+sidebarTitle: "Employee Earnings"
+description: "Paycor API reference for Employee Earnings: 4 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employeeEarnings.create`
+
+Add Employee Earning.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeeEarnings.create({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	code: 'BonusDis',
+	frequency: 'LastPayPeriod',
+	sequenceNumber: 3,
+	includeInPay: 'AddtlPayOnly',
+	onHold: false,
+	calculateUntil: '2020-11-01T00:00:00Z',
+	amountData: [{
+		rate: 55.55,
+		amount: 5555.55,
+		factor: 1,
+		effectiveStartDate: '2019-12-01T00:00:00Z',
+		effectiveEndDate: '2020-11-01T00:00:00Z',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of an Employee for whom you want to add an Earning |
+| `code` | `string` | Yes | Descriptive earning identifier which appears on paychecks. Only set at the legal entity or tenant level. |
+| `frequency` | `EveryPayPeriod \| FirstPayPeriodOfMonth \| SecondPayPeriodOfMonth \| ThirdPayPeriodOfMonth \| FourthPayPeriodOfMonth \| EveryNotThirdNotFifth \| FirstAndThirdPayPeriod \| SecondAndFourthPayPeriod \| LastPayPeriod \| SpecialOccurrence \| FirstAndSecondPayPeriod` | No | Enumeration of valid Pay Frequency values. |
+| `sequenceNumber` | `number \| null` | No | Order earnings are calculated based on sequence values. This is needed so earnings dependent on other earnings are calculated in the proper sequence. |
+| `includeInPay` | `AddtlPayOnly \| AllPay \| RegularOnly` | No | Enumeration of valid IncludeInPay values indicating which pay run to include an Earning or Deduction. |
+| `onHold` | `boolean` | No | Whether the employee earning should included in a paycheck. This is specified by the 'Calculate' checkbox in the Paycor UI. |
+| `calculateUntil` | `string \| null` | No | This earning will not calculate if the date entered is prior to the period start date for the payrun or the Caluclate property is not set to True Format: YYYY-MM-DDTHH:MM:SSZ (ISO-8601 standard) |
+| `amountData` | `object[]` | Yes | List of the employee's earning rates, factors and amounts of type EmployeeEarningAmount. |
+
+<AccordionGroup>
+<Accordion title="amountData full type">
+
+```text
+{
+  rate?: number | null,
+  amount?: number | null,
+  factor?: number | null,
+  effectiveStartDate: string,
+  effectiveEndDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`employeeEarnings.get`
+
+View Employee Earning Information.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeEarnings.get({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300', employeeEarningId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of an Employee for whom you want to get the Earning |
+| `employeeEarningId` | `string` | Yes | ID of an Employee Earning you want to get |
+| `include` | `(All \| AmountData)[] \| null` | No | Options to include more data: All, AmountData Data Access required AmountData = View Employee Earning Amounts |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  code?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  frequency?: string | null,
+  sequenceNumber?: number | null | null,
+  includeInPay?: string | null,
+  onHold?: boolean | null,
+  effectiveStartDate?: string | null | null,
+  effectiveEndDate?: string | null | null,
+  amountData?: {
+    rate?: number | null | null,
+    amount?: number | null | null,
+    factor?: number | null | null,
+    effectiveStartDate?: string | null,
+    effectiveEndDate?: string | null | null
+  }[] | null | null,
+  employee?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  legalEntityEarning?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`employeeEarnings.list`
+
+View Employee Earnings Information. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeEarnings.list({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of an Employee for whom you want to get the Earnings |
+| `include` | `(All \| AmountData)[] \| null` | No | Options to include more data: All, AmountData Data Access required AmountData = View Employee Earnings Amounts |
+| `continuationToken` | `string \| null` | No | Token to get the next set of Employee Earnings |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    id?: string | null,
+    code?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    frequency?: string | null,
+    sequenceNumber?: number | null | null,
+    includeInPay?: string | null,
+    onHold?: boolean | null,
+    effectiveStartDate?: string | null | null,
+    effectiveEndDate?: string | null | null,
+    amountData?: {
+      rate?: number | null | null,
+      amount?: number | null | null,
+      factor?: number | null | null,
+      effectiveStartDate?: string | null,
+      effectiveEndDate?: string | null | null
+    }[] | null | null,
+    employee?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null,
+    legalEntityEarning?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`employeeEarnings.update`
+
+Update Employee Earning.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeeEarnings.update({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	id: '89610735-e570-0000-0000-000066000000',
+	code: 'BonusDis',
+	frequency: 'LastPayPeriod',
+	sequenceNumber: 3,
+	includeInPay: 'AddtlPayOnly',
+	onHold: false,
+	calculateUntil: '2020-11-01T00:00:00Z',
+	amountData: [{
+		rate: 55.55,
+		amount: 5555.55,
+		factor: 1,
+		effectiveStartDate: '2019-12-01T00:00:00Z',
+		effectiveEndDate: '2020-11-01T00:00:00Z',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of an Employee that has the Earning you wish to update |
+| `id` | `string` | Yes | The unique identifier of this employee earning generated in Paycor's system. |
+| `code` | `string` | Yes | Descriptive earning identifier which appears on paychecks. Only set at the legal entity or tenant level. |
+| `frequency` | `EveryPayPeriod \| FirstPayPeriodOfMonth \| SecondPayPeriodOfMonth \| ThirdPayPeriodOfMonth \| FourthPayPeriodOfMonth \| EveryNotThirdNotFifth \| FirstAndThirdPayPeriod \| SecondAndFourthPayPeriod \| LastPayPeriod \| SpecialOccurrence \| FirstAndSecondPayPeriod` | Yes | Enumeration of valid Pay Frequency values. |
+| `sequenceNumber` | `number \| null` | No | Order earnings are calculated based on sequence values. This is needed so earnings dependent on other earnings are calculated in the proper sequence. |
+| `includeInPay` | `AddtlPayOnly \| AllPay \| RegularOnly` | Yes | Enumeration of valid IncludeInPay values indicating which pay run to include an Earning or Deduction. |
+| `onHold` | `boolean` | Yes | Whether the employee earning should included in a paycheck. This is specified by the 'Calculate' checkbox in the Paycor UI. |
+| `calculateUntil` | `string \| null` | No | This earning will not calculate if the date entered is prior to the period start date for the payrun or the Caluclate property is not set to True Format: YYYY-MM-DDTHH:MM:SSZ (ISO-8601 standard) |
+| `amountData` | `object[]` | Yes | List of the employee's earning rates, factors and amounts of type EmployeeEarningAmount. |
+
+<AccordionGroup>
+<Accordion title="amountData full type">
+
+```text
+{
+  rate?: number | null,
+  amount?: number | null,
+  factor?: number | null,
+  effectiveStartDate: string,
+  effectiveEndDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

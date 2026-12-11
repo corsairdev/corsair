@@ -1,0 +1,65 @@
+---
+title: "QuickBooks Time API: Deleted Timesheets"
+sidebarTitle: "Deleted Timesheets"
+description: "QuickBooks Time API reference for Deleted Timesheets: 1 `tsheets.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`deletedTimesheets.list`
+
+Gets deleted timesheets records. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.deletedTimesheets.list({ modified_since: '2026-04-15T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | `YYYY-MM-DD` formatted date. Beginning date for the report data (based off the date the timesheets were created for). |
+| `end_date` | `string` | No | `YYYY-MM-DD` formatted date. Ending date for the report data (based off the date the timesheets were created for). |
+| `ids` | `number[]` | No | Timesheet ids. This can be a single id, an array of ids, or a comma-separated string of ids. '' by default. |
+| `modified_since` | `string` | No | Only timesheets deleted since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `modified_before` | `string` | No | Only timesheets deleted before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `group_ids` | `number[]` | No | This can be a single id, an array of ids, or a comma-separated string of ids. If present, only timesheets associated with the specified group(s) will be returned. '' by default. |
+| `user_ids` | `number[]` | No | This can be a single id, an array of ids, or a comma-separated string of ids. If present, only timesheets associated with the specified user(s) will be returned. '' by default. |
+| `username` | `string` | No | If present, only timesheets associated with the specified username will be returned. Overrides `user_ids` and `group_ids`. '' by default. |
+| `jobcode_ids` | `number[]` | No | This can be a single id, an array of ids, or a comma-separated string of ids. If present, only timesheets recorded against the specified jobcode(s) and any children will be returned. '' by default. |
+| `jobcode_type` | `regular \| pto \| paid_break \| unpaid_break \| all` | No | 'regular', 'pto', 'paid_break', 'unpaid_break', or 'all'. Default is 'all'. Only timesheets linked to a jobcode of the given type are returned. |
+| `type` | `manual \| regular \| both` | No | 'manual', 'regular', or 'both'. 'both' is the default. |
+| `order_results_by` | `fname \| lname \| username \| date` | No | 'fname', 'lname', 'username', or 'date'. 'date' is the default. All are secondarily sorted by 'date', unless 'date' is the choice, in which case 'date' is the only field the timesheets are sorted by. |
+| `order_results_reverse` | `boolean` | No | 1 or 0. If set to 1, then results are returned in reverse order by whatever they're sorted on. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. Default is 1. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

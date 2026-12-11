@@ -384,6 +384,7 @@ export const BaseProviders = [
 	'exist',
 	'extractaai',
 	'facebook',
+	'factorial',
 	'fal',
 	'faraday',
 	'fathom',
@@ -539,6 +540,7 @@ export const BaseProviders = [
 	'hubplanner',
 	'hubrise',
 	'hubspot',
+	'hubstaff',
 	'huggingface',
 	'humanitix',
 	'hunterio',
@@ -793,6 +795,7 @@ export const BaseProviders = [
 	'parsio',
 	'passcreator',
 	'passslot',
+	'paycor',
 	'payfit',
 	'payhere',
 	'payhip',
@@ -1104,6 +1107,7 @@ export const BaseProviders = [
 	'tripadvisor',
 	'trustpilot',
 	'truvera',
+	'tsheets',
 	'tumblr',
 	'turbotpipes',
 	'turso',
@@ -1603,6 +1607,7 @@ export const ProviderDisplayNames = {
 	exist: 'Exist',
 	extractaai: 'Extracta.ai',
 	facebook: 'Facebook',
+	factorial: 'Factorial',
 	fal: 'fal',
 	faraday: 'Faraday',
 	fathom: 'Fathom',
@@ -1758,6 +1763,7 @@ export const ProviderDisplayNames = {
 	hubplanner: 'Hub Planner',
 	hubrise: 'HubRise',
 	hubspot: 'HubSpot',
+	hubstaff: 'Hubstaff',
 	huggingface: 'Hugging Face',
 	humanitix: 'Humanitix',
 	hunterio: 'Hunter.io',
@@ -2012,6 +2018,7 @@ export const ProviderDisplayNames = {
 	parsio: 'Parsio',
 	passcreator: 'Passcreator',
 	passslot: 'PassSlot',
+	paycor: 'Paycor',
 	payfit: 'PayFit',
 	payhere: 'Payhere',
 	payhip: 'Payhip',
@@ -2323,6 +2330,7 @@ export const ProviderDisplayNames = {
 	tripadvisor: 'Tripadvisor',
 	trustpilot: 'Trustpilot',
 	truvera: 'Truvera',
+	tsheets: 'QuickBooks Time',
 	tumblr: 'Tumblr',
 	turbotpipes: 'Turbot Pipes',
 	turso: 'Turso',
@@ -2829,6 +2837,7 @@ export type AllProviders =
 	| 'exist'
 	| 'extractaai'
 	| 'facebook'
+	| 'factorial'
 	| 'fal'
 	| 'faraday'
 	| 'fathom'
@@ -2984,6 +2993,7 @@ export type AllProviders =
 	| 'hubplanner'
 	| 'hubrise'
 	| 'hubspot'
+	| 'hubstaff'
 	| 'huggingface'
 	| 'humanitix'
 	| 'hunterio'
@@ -3238,6 +3248,7 @@ export type AllProviders =
 	| 'parsio'
 	| 'passcreator'
 	| 'passslot'
+	| 'paycor'
 	| 'payfit'
 	| 'payhere'
 	| 'payhip'
@@ -3549,6 +3560,7 @@ export type AllProviders =
 	| 'tripadvisor'
 	| 'trustpilot'
 	| 'truvera'
+	| 'tsheets'
 	| 'tumblr'
 	| 'turbotpipes'
 	| 'turso'
