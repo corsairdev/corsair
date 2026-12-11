@@ -1,0 +1,308 @@
+---
+title: "CentralStationCRM API: Tasks"
+sidebarTitle: "Tasks"
+description: "CentralStationCRM API reference for Tasks: 5 `centralstationcrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CentralStationCRM API reference](/plugins/centralstationcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Creates a task in the connected CentralStationCRM account.
+
+**Risk:** `write`
+
+```ts
+await corsair.centralstationcrm.api.tasks.create({
+	task: { user_id: 42, name: 'ask for recommendation' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includes` | `string` | No | possible includes are: user, comments separated by space. Deprecated: the 'all' value returns very large responses for large result sets. Request only the includes you need instead. |
+| `methods` | `string` | No | Possible option: responsible_user_natural_name |
+| `reference_for_webhooks` | `string` | No | Correlation value echoed in webhooks triggered by this change. |
+| `task` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  user_id: number,
+  attachable_id?: number | null,
+  attachable_type?: string | null,
+  task_list_id?: number | null,
+  badge?: string,
+  name: string,
+  precise_time?: string,
+  finished?: boolean,
+  fuzzy?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  user_id?: number | null,
+  attachable_id?: number | null | null,
+  attachable_type?: string | null | null,
+  task_list_id?: number | null | null,
+  badge?: string | null,
+  name?: string | null,
+  precise_time?: string | null,
+  finished?: boolean | null,
+  fuzzy?: boolean | null,
+  id?: number | null,
+  account_id?: number | null,
+  created_by_user_id?: number | null | null,
+  updated_by_user_id?: number | null | null,
+  comments_count?: number | null,
+  responsible_user_natural_name?: string | null,
+  comments?: {
+    attachable_type?: string | null,
+    attachable_id?: string | null,
+    user_id?: number | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Destroy a task in the connected CentralStationCRM account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.centralstationcrm.api.tasks.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reference_for_webhooks` | `string` | No | Correlation value echoed in webhooks triggered by this change. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CentralStationCRM accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Retrieves a task in the connected CentralStationCRM account.
+
+**Risk:** `read`
+
+```ts
+await corsair.centralstationcrm.api.tasks.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includes` | `string` | No | possible includes are: user, comments separated by space. Deprecated: the 'all' value returns very large responses for large result sets. Request only the includes you need instead. |
+| `methods` | `string` | No | Possible option: responsible_user_natural_name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  user_id?: number | null,
+  attachable_id?: number | null | null,
+  attachable_type?: string | null | null,
+  task_list_id?: number | null | null,
+  badge?: string | null,
+  name?: string | null,
+  precise_time?: string | null,
+  finished?: boolean | null,
+  fuzzy?: boolean | null,
+  id?: number | null,
+  account_id?: number | null,
+  created_by_user_id?: number | null | null,
+  updated_by_user_id?: number | null | null,
+  comments_count?: number | null,
+  responsible_user_natural_name?: string | null,
+  comments?: {
+    attachable_type?: string | null,
+    attachable_id?: string | null,
+    user_id?: number | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Retrieves all tasks of the account with the specified pagination and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.centralstationcrm.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `string` | No | Ordering of records using one of the following order options: `id-asc`, `id-desc` |
+| `perpage` | `number` | No | Elements per page, maximum of 250 |
+| `page` | `number` | No | Retrieve records of the given page |
+| `includes` | `string` | No | possible includes are: user, comments separated by space. Deprecated: the 'all' value returns very large responses for large result sets. Request only the includes you need instead. |
+| `methods` | `string` | No | Possible option: responsible_user_natural_name |
+| `state` | `string` | No | Optionally submit `open` or `closed` to return only those tasks |
+| `before` | `string` | No | Optionally submit a date formatted `YYYY-MM-DD` to return only tasks before this date |
+| `after` | `string` | No | Optionally submit a date formatted `YYYY-MM-DD` to return only tasks after this date |
+| `user_id` | `string` | No | optional parameter to filter by a users ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  task?: {
+    user_id?: number | null,
+    attachable_id?: number | null | null,
+    attachable_type?: string | null | null,
+    task_list_id?: number | null | null,
+    badge?: string | null,
+    name?: string | null,
+    precise_time?: string | null,
+    finished?: boolean | null,
+    fuzzy?: boolean | null,
+    id?: number | null,
+    account_id?: number | null,
+    created_by_user_id?: number | null | null,
+    updated_by_user_id?: number | null | null,
+    comments_count?: number | null,
+    responsible_user_natural_name?: string | null,
+    comments?: {
+      attachable_type?: string | null,
+      attachable_id?: string | null,
+      user_id?: number | null,
+      name?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tasks.update`
+
+Update a task in the connected CentralStationCRM account.
+
+**Risk:** `write`
+
+```ts
+await corsair.centralstationcrm.api.tasks.update({
+	id: '42',
+	task: { user_id: 42, name: 'ask for recommendation' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reference_for_webhooks` | `string` | No | Correlation value echoed in webhooks triggered by this change. |
+| `task` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  user_id: number,
+  attachable_id?: number | null,
+  attachable_type?: string | null,
+  task_list_id?: number | null,
+  badge?: string,
+  name: string,
+  precise_time?: string,
+  finished?: boolean,
+  fuzzy?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CentralStationCRM accepted the call; it answered with no body. |
+
+
+
+---

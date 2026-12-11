@@ -1,0 +1,519 @@
+---
+title: "Vincere API: Users"
+sidebarTitle: "Users"
+description: "Vincere API reference for Users: 11 `vincere.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vincere API reference](/plugins/vincere/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activities.create
+
+`users.activities.create`
+
+Search activities linked to a User. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.users.activities.create({
+	assignee_id: 9999,
+	completed: true,
+	text: 'string',
+	creator_id: 9999,
+	include_meeting: true,
+	include_task: true,
+	index: 0,
+	due_date_from: '2019-04-05T00:00:00.000Z',
+	due_date_to: '2020-04-05T00:00:00.000Z',
+	from_date: '2019-04-05T00:00:00.000Z',
+	to_date: '2020-04-05T00:00:00.000Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignee_id` | `number \| null` | Yes | ID of an user in Vincere |
+| `completed` | `boolean \| null` | No | If the value is true, the task or meeting must be completed. If the value is false, the task or meeting must not be completed yet |
+| `text` | `string \| null` | No | The text that is contained (case-insensitive) in the field content or subject of the activity |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+| `include_meeting` | `boolean \| null` | No | True or false |
+| `include_task` | `boolean \| null` | No | True or false |
+| `index` | `number \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `due_date_from` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `due_date_to` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `from_date` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `to_date` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  action_id?: number | null | null,
+  activity_type?: string | null | null,
+  assignee?: {
+    email?: string | null | null,
+    full_name?: string | null | null,
+    id?: number | null | null
+  } | null,
+  candidate_first_name?: string | null | null,
+  candidate_last_name?: string | null | null,
+  candidate_middle_name?: string | null | null,
+  categories?: {
+    background_color?: string | null | null,
+    id?: number | null | null,
+    label_name?: string | null | null,
+    text_color?: string | null | null
+  }[] | null,
+  company_name?: string | null | null,
+  completed?: boolean | null | null,
+  contact_first_name?: string | null | null,
+  contact_last_name?: string | null | null,
+  contact_middle_name?: string | null | null,
+  content?: string | null | null,
+  creator?: {
+    email?: string | null | null,
+    full_name?: string | null | null,
+    id?: number | null | null
+  } | null,
+  due_date_start?: string | null | null,
+  due_date_end?: string | null | null,
+  id?: number | null | null,
+  insert_timestamp?: string | null | null,
+  job_title?: string | null | null,
+  main_candidate_id?: number | null | null,
+  main_company_id?: number | null | null,
+  main_contact_id?: number | null | null,
+  main_entity_type?: string | null | null,
+  main_position_id?: number | null | null,
+  subject?: string | null | null,
+  attachment_count?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approvers.list
+
+`users.approvers.list`
+
+All approvers for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.users.approvers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null | null,
+  id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exists.list
+
+`users.exists.list`
+
+Check if a user exists for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.users.exists.list({ email: 'member@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email of user |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## list
+
+`users.list`
+
+A user by email for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.users.list({ email: 'member@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email of user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies). |
+| `date_format` | `string \| null \| null` | No | yyyy-MM-dd |
+| `deactivated` | `boolean \| null \| null` | No | True or false |
+| `display_language` | `string \| null \| null` | No | Supported languages in system. |
+| `email` | `string \| null \| null` | No | Email |
+| `email_is_integrated` | `boolean \| null \| null` | No | True or false |
+| `full_name` | `string \| null \| null` | No | The user's fullname |
+| `id` | `number \| null \| null` | No | ID of an user in Vincere |
+| `insert_timestamp` | `string \| null \| null` | No | The date when user is created. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `last_updated_timestamp` | `string \| null \| null` | No | The last update on user's information. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `permission` | `(string \| null)[] \| null` | No | — |
+| `responsibility` | `(string \| null)[] \| null` | No | — |
+| `timezone` | `string \| null \| null` | No | This is timezone name |
+| `user_location` | `string \| null \| null` | No | Location name |
+| `job_title` | `string \| null \| null` | No | Job Title |
+| `photo_url` | `string \| null \| null` | No | URL where the photo is stored. THE FILE CONTENT MUST BE LESS THAN 800KB. |
+
+
+
+---
+
+## me.list
+
+`users.me.list`
+
+Current user for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.users.me.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null \| null` | No | Email |
+| `full_name` | `string \| null \| null` | No | Name |
+| `id` | `number \| null \| null` | No | ID of an user in Vincere |
+
+
+
+---
+
+## photo.create
+
+`users.photo.create`
+
+Upload new user photo for the connected Vincere tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.users.photo.create({ id: 1, file_name: 'ipsum.docx', base_64_content: 'TG9yZW0gaXBzdW0gZG9sb3Igc2l0IGFtZXQsIGNvbnNlY3RldHVyIGFkaXBpc2NpbmcgZWxpdC4gSW4gZWxlbWVudHVtLCBudW5jIHZpdGFlIHNjZWxlcmlzcXVlIG1hdHRpcywgcmlzdXMgdHVycGlzIGJpYmVuZHVtIGV4LCBzZWQgbGFjaW5pYSBwdXJ1cyBtZXR1cyBpZCBzYXBpZW4uIEZ1c2NlIG1vbGxpcyBjb25zZXF1YXQgbGFjdXMgdmVoaWN1bGEgdWxsYW1jb3JwZXIuIER1aXMgbmVjIG51bmMgZGlhbS4gUHJhZXNlbnQgY29uZGltZW50dW0gbWV0dXMgaWQgcmhvbmN1cyB0ZW1wdXMuIFNlZCBmYXVjaWJ1cyB0ZWxsdXMgZXQgYXVndWUgdml2ZXJyYSBpYWN1bGlzLiBTdXNwZW5kaXNzZSBxdWlzIGxhb3JlZXQgb3JjaSwgbmVjIHRyaXN0aXF1ZSBxdWFtLiBQcmFlc2VudCBpZCBlc3QgbG9ib3J0aXMsIHJ1dHJ1bSBsaWJlcm8gYSwgcmhvbmN1cyB1cm5hLiBFdGlhbSBsb2JvcnRpcyBsaWJlcm8gdmVsIGlwc3VtIHNlbXBlciwgZXUgcG9ydHRpdG9yIGp1c3RvIGNvbnZhbGxpcy4gRG9uZWMgYXQgbWF0dGlzIG1hdXJpcywgdml0YWUgbWFsZXN1YWRhIHF1YW0uIE51bGxhbSBuZXF1ZSByaXN1cywgYXVjdG9yIG5lYyBsYW9yZWV0IGV0LCBmaW5pYnVzIGluIG1hdXJpcy4gTmFtIHZlc3RpYnVsdW0gc2VtcGVyIG5pc2ksIHV0IHJ1dHJ1bSB0b3J0b3IgaGVuZHJlcml0IGVnZXQuIEluIGxhY3VzIGVsaXQsIGlhY3VsaXMgbmVjIGVyb3MgYSwgY29uc2VjdGV0dXIgY29tbW9kbyBuaXNpLiBTZWQgZXJhdCBudWxsYSwgY3Vyc3VzIGV1IHNjZWxlcmlzcXVlIHZpdGFlLCBpYWN1bGlzIHZpdGFlIHRvcnRvci4=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | description |
+| `file_name` | `string \| null` | Yes | Name of the document. |
+| `url` | `string \| null` | No | URL where the document is stored. THE FILE CONTENT MUST BE LESS THAN 10MB. |
+| `base_64_content` | `string \| null` | No | Content of the document encoded with base64 encoding |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| null \| null` | No | ID of an user in Vincere |
+| `photo_url` | `string \| null \| null` | No | URL where the photo is stored. THE FILE CONTENT MUST BE LESS THAN 800KB. |
+
+
+
+---
+
+## search.search
+
+`users.search.search`
+
+Return a list of user records matched with the search criterias.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.users.search.search({ matrix_vars: 'fl=id,name;sort=id desc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matrix_vars` | `string` | Yes | Matrix variables:&lt;br&gt; Example: &lt;code&gt;fl=id,job_title,full_name;mlt.fl=full_name,job_title;sort=id desc,created_date asc&lt;/code&gt;&lt;br&gt; * &lt;code&gt;fl&lt;/code&gt;: Returned fields. Example: &lt;code&gt;fl=id,job_title,full_name&lt;/code&gt; * &lt;code&gt;mlt.fl&lt;/code&gt;: More-Like-This search fields. Example: &lt;code&gt;mlt.fl=job_title,full_name&lt;/code&gt; * &lt;code&gt;sort&lt;/code&gt;: Sorting fields. Example: &lt;code&gt;sort=id desc,created_date asc&lt;/code&gt; Field list. &lt;mark&gt;Only the fields that have value will be return&lt;/mark&gt;. Returned field \| Description \| sortable ------------ \| ----------- \| ----------- &lt;code&gt;id&lt;/code&gt; \| ID of user \| yes &lt;code&gt;job_title&lt;/code&gt; \| Job title \| yes &lt;code&gt;email&lt;/code&gt; \| Email address \| yes &lt;code&gt;full_name&lt;/code&gt; \| Full name \| yes &lt;code&gt;first_name&lt;/code&gt; \| First name \| yes &lt;code&gt;last_name&lt;/code&gt; \| Last name \| yes &lt;code&gt;photo&lt;/code&gt; \| URL of the photo of the user \| no &lt;code&gt;insert_timestamp&lt;/code&gt; \| The creation date of the user \| no &lt;code&gt;last_updated_timestamp&lt;/code&gt; \| The updated date of the user \| no &lt;code&gt;phone&lt;/code&gt; \| Phone number \| yes &lt;code&gt;phone_ext&lt;/code&gt; \| Phone extension \| yes &lt;code&gt;entity&lt;/code&gt; \| Entity of the user \| yes &lt;code&gt;functional_expertises&lt;/code&gt; \| Functional expertises of the user \| no &lt;code&gt;industries&lt;/code&gt; \| Industries of the user \| no &lt;code&gt;brands&lt;/code&gt; \| Brands of the user \| no &lt;code&gt;teams&lt;/code&gt; \| Teams of the user \| no &lt;code&gt;locations&lt;/code&gt; \| Locations of the user \| no &lt;code&gt;divisions&lt;/code&gt; \| Divisions of the user \| no &lt;code&gt;primary_brand&lt;/code&gt; \| Primary brand of the user \| no &lt;code&gt;res_director&lt;/code&gt; \| 1 if the user is have responsibility director and 0 if it is not \| no &lt;code&gt;res_manager&lt;/code&gt; \| 1 if the user is have responsibility consultant and 0 if it is not \| no &lt;code&gt;res_consultant&lt;/code&gt; \| 1 if the user is have responsibility consultant and 0 if it is not \| no &lt;code&gt;res_researcher&lt;/code&gt; \| 1 if the user is have responsibility researcher and 0 if it is not \| no &lt;code&gt;res_system_admin&lt;/code&gt; \| 1 if the user is have responsibility system_admin and 0 if it is not \| no &lt;code&gt;deactivated&lt;/code&gt; \| 1 if the user is inactive and 0 if it is active \| no &lt;code&gt;deleted_timestamp&lt;/code&gt; \| The deleted_timestamp date of the user \| no &lt;code&gt;deleted&lt;/code&gt; \| 1 if the user is deleted and 0 if it is not \| no &lt;code&gt;display_language&lt;/code&gt; \| Default language setting of the user \| no &lt;code&gt;timezone&lt;/code&gt; \| The timezone settings of the user \| yes &lt;code&gt;email_is_integrated&lt;/code&gt; \| 1 if the user is integrated and 0 if it is not \| no &lt;code&gt;user_location&lt;/code&gt; \| Address location of the user \| yes &lt;code&gt;branches&lt;/code&gt; \| Branches of the user \| no |
+| `q` | `string` | No | Search query.&lt;br&gt; * Single search term: &lt;code&gt;q=&#123;search field&#125;:&#123;search value&#125;#&lt;/code&gt;&lt;br&gt; * Multiple search terms: &lt;code&gt;q=&#123;search field 1&#125;:&#123;search value 1&#125;# AND (&#123;search field 2&#125;:&#123;search value 2&#125;# OR &#123;...&#125;:&#123;...&#125;#)&lt;/code&gt;&lt;br&gt; Example: &lt;br&gt; * RAW: &lt;code&gt;q=job_title:developer# AND (email:singd# OR last_update:[2023-01-01T00:00:00.000Z TO NOW]#)&lt;/code&gt; * ENCODED: &lt;code&gt;q=job_title%3Adeveloper%23%20AND%20(email%3Asingd%23%20OR%20last_update%3A%5B2023-01-01T00%3A00%3A00.000Z%20TO%20NOW%5D%23)&lt;/code&gt;&lt;br&gt; Search type:&lt;br&gt; Search type \| Description \| Example ------------ \| ----------- \| ----------- text \| Search a text. Two mode: &lt;ul&gt;&lt;li&gt;Exact: &lt;code&gt;"search value"&lt;/code&gt;&lt;/li&gt;&lt;li&gt;Containing: &lt;code&gt;search value&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt; \| &lt;ul&gt;&lt;li&gt;Exact: &lt;code&gt;q=name:"david"#&lt;/code&gt;&lt;/li&gt;&lt;li&gt;Containing: &lt;code&gt;q=name:david#&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt; value \| Same as &lt;code&gt;text&lt;/code&gt; type, but you need to use value_search defined in reference section. \| &lt;code&gt;q=id:23124#&lt;/code&gt; range \| Used for number type. Static value: ALL & NOW \| &lt;code&gt;q=current_salary:[2300 TO 3000]#&lt;/code&gt; date_time_range \| Used for date or datetime type. Static value: ALL & NOW \| &lt;ul&gt;&lt;li&gt;Date: &lt;code&gt;q=last_update:[2023-01-01 TO NOW]#&lt;/code&gt;&lt;/li&gt;&lt;li&gt;Datetime: &lt;code&gt;q=last_update:[2023-01-01T00:00:00.000Z TO NOW]#&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt; radius \| Used for searching location \| &lt;code&gt;q=location_radius:d=5,unit=km,lat=30.5587915,lng=-96.24604569999997#&lt;/code&gt; Field list:&lt;br&gt; Search field \| Description \| Search type ------------ \| ----------- \| ----------- &lt;code&gt;id&lt;/code&gt; \| ID of company \| value &lt;code&gt;industries&lt;/code&gt; \| The industries where user is assigned to. Note: Require the list of values of Industry. GET /def/industries \| value &lt;code&gt;functional_expertises&lt;/code&gt; \| The functional_expertises where user is assigned to. Note: Require the list of values of Functional Expertises. GET /def/fe \| value &lt;code&gt;text&lt;/code&gt; \| Common search fields (user's full name, email, job title) \| text &lt;code&gt;last_update&lt;/code&gt; \| Last update date\| date_time_range &lt;code&gt;created_date&lt;/code&gt; \| Created date\| date_time_range &lt;code&gt;email&lt;/code&gt; \| User's email address \| text &lt;code&gt;entity&lt;/code&gt; \| User's entity \| text &lt;code&gt;deactivated&lt;/code&gt; \| The status of the user. Set 1 if you want to search the boolean deactivated users. \| value &lt;code&gt;deleted&lt;/code&gt; \| Set 1 if the user is deleted and 0 if it is not \| value &lt;code&gt;full_name&lt;/code&gt; \| User's full name \| text &lt;code&gt;brands&lt;/code&gt; \| The brands where user is assigned to. Note: Require the list of values of Brand. GET /def/brands \| value &lt;code&gt;teams&lt;/code&gt; \| The teams where user is assigned to. Note: Require the list of values of Team. GET /def/teams \| value &lt;code&gt;locations&lt;/code&gt; \| The locations where user is assigned to. Note: Require the list of values of Location. GET /def/locations \| value &lt;code&gt;divisions&lt;/code&gt; \| The divisions where user is assigned to. Note: Require the list of values of Division. GET /def/divisions \| value &lt;code&gt;primary_brand&lt;/code&gt; \| The primary brands where user is assigned to. Note: Require the list of values of Brand. GET /def/brands \| value &lt;code&gt;res_director&lt;/code&gt; \| The responsibilities where user is assigned to. Set 1 if you want to search the boolean director users \| value &lt;code&gt;res_manager&lt;/code&gt; \| The responsibilities where user is assigned to. Set 1 if you want to search the boolean manager users \| value &lt;code&gt;res_consultant&lt;/code&gt; \| The responsibilities where user is assigned to. Set 1 if you want to search the boolean consultant users \| value &lt;code&gt;res_researcher&lt;/code&gt; \| The responsibilities where user is assigned to. Set 1 if you want to search the boolean researcher users \| value &lt;code&gt;res_system_admin&lt;/code&gt; \| The responsibilities where user is assigned to. Set 1 if you want to search the boolean system admin users \| value &lt;code&gt;phone_ext&lt;/code&gt; \| Phone extension \| text &lt;code&gt;branches&lt;/code&gt; \| The branches where user is assigned to. [Please reference the list of values of Branch](#operation/getDefBranches) \| value |
+| `fq` | `string` | No | Filter query.&lt;br&gt; Example: &lt;br&gt; * RAW: &lt;code&gt;q=job_title:developer# AND (email:singd# OR last_update:[2023-01-01T00:00:00.000Z TO NOW]#)&lt;/code&gt; * ENCODED: &lt;code&gt;q=job_title%3Adeveloper%23%20AND%20(email%3Asingd%23%20OR%20last_update%3A%5B2023-01-01T00%3A00%3A00.000Z%20TO%20NOW%5D%23)&lt;/code&gt;&lt;br&gt; Field list: The same as &lt;code&gt;q&lt;/code&gt; field list. |
+| `start` | `number` | No | From the set of matched results, return record numbers start from. Default to 0 |
+| `limit` | `number` | No | Limit on the number of records to return. Default to 25, max limit is 100. |
+| `language` | `string` | No | Supported languages in system. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string \| null \| null` | No | Entity of objects |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  start?: number | null,
+  total?: number | null,
+  items?: {
+    display_language?: string | null | null,
+    functional_expertises?: {
+      value?: string | null | null,
+      description?: string | null | null,
+      value_search?: string | null | null
+    }[] | null,
+    timezone?: string | null | null,
+    res_consultant?: number | null | null,
+    res_researcher?: number | null | null,
+    deactivated?: number | null | null,
+    email_is_integrated?: number | null | null,
+    divisions?: {
+      value?: string | null | null,
+      description?: string | null | null,
+      value_search?: string | null | null
+    }[] | null,
+    res_system_admin?: number | null | null,
+    last_updated_timestamp?: string | null | null,
+    id?: number | null | null,
+    first_name?: string | null | null,
+    email?: string | null | null,
+    brands?: {
+      value?: string | null | null,
+      description?: string | null | null,
+      value_search?: string | null | null
+    }[] | null,
+    teams?: {
+      value?: string | null | null,
+      description?: string | null | null,
+      value_search?: string | null | null
+    }[] | null,
+    insert_timestamp?: string | null | null,
+    res_director?: number | null | null,
+    last_name?: string | null | null,
+    res_manager?: number | null | null,
+    deleted?: number | null | null,
+    full_name?: string | null | null,
+    industries?: {
+      value?: string | null | null,
+      description?: string | null | null,
+      value_search?: string | null | null
+    }[] | null,
+    primary_brand?: {
+      value?: string | null | null,
+      description?: string | null | null,
+      value_search?: string | null | null
+    } | null,
+    locations?: {
+      value?: string | null | null,
+      description?: string | null | null,
+      value_search?: string | null | null
+    }[] | null,
+    user_location?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summaries.list
+
+`users.summaries.list`
+
+Get users whose name contains a word start with the given value.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.users.summaries.list({ search_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_name` | `string` | Yes | User name |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null,
+  time_zone?: string | null | null,
+  date_format?: string | null | null,
+  phone?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## summaries.listActive
+
+`users.summaries.listActive`
+
+Get all active users with their summary information.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.users.summaries.listActive({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## summaries.listAdministrator
+
+`users.summaries.listAdministrator`
+
+Get all administrator users with their summary information.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.users.summaries.listAdministrator({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## summaries.listAll
+
+`users.summaries.listAll`
+
+Get all users with their summary information.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.users.summaries.listAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

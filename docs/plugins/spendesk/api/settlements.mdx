@@ -1,0 +1,170 @@
+---
+title: "Spendesk API: Settlements"
+sidebarTitle: "Settlements"
+description: "Spendesk API reference for Settlements: 2 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`settlements.list`
+
+Allowed Scopes: `settlement:read` Returns settlements. For more information about settlements, see this guide. Settlements data are cached for up to 24 hours. A successful `PUT /v1/settlements/state` clears the cached settlement reads, so the next call is fresh; state changes from accounting exports or made in Spendesk can take up to 24 hours to appear. This endpoint uses page-based pagination. Use `page` and `pageSize` to retrieve additional results. The maximum `pageSize` is 30. Continue fetching while `page * pageSize < meta.pagination.total`. To filter by settlement status, use `state` (for example, `/v1/settlements?page=1&pageSize=30&state=created`). Settlements expose allocation links through `allocations[].payableId`. For accounting export use cases that require payable line amounts, retrieve the related payable and read `lineItems[].financial.netAmount`. Amounts are expressed in the smallest unit of the currency. ### External IDs Pass `include=externalIds` to embed, on each entry of `allocations[]`, the IDs that allocation has in external systems (ERPs), such as the ERP payment reference. It is opt-in because it costs an additional lookup; without it the field is absent. IDs are recorded per allocation, because settlements are exported per allocation. Only exported allocations carry an ID, and allocations exported before external IDs were recorded may have none. Some integrations record no settlement ID at all (Xero bank fees, QuickBooks settlements, native DATEV settlements and wallet loads), and Xero already-paid settlements carry the literal ID `unknown`. `source` reads `public_api` only for IDs written with provider `PublicApi`; an ID written through the API under another provider (e.g. pennylane) reads back as `native_integration`. `allocations[]` still holds at most one entry per `payableId` exactly as without `include`: the IDs of collapsed allocations are merged onto the entry that is kept, its amount is unchanged. Pass `externalIds` (exploded, up to 50, exact match) to return only settlements with at least one allocation carrying one of those IDs, optionally restricted to one external system with `provider`. It is combined with every other filter using AND; an ID no settlement carries returns an empty page. External IDs are cached for up to 24 hours; a successful `POST /v1/experimental/external-references` clears them, IDs recorded by an accounting export can take that long to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.settlements.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Page size |
+| `exportedAfter` | `string` | No | The date and time the settlement first got exported to accounting, with timezone offset (use `Z` for UTC). |
+| `exportedBefore` | `string` | No | The date and time before which the settlement was first exported to accounting, with timezone offset (use `Z` for UTC). |
+| `paidFrom` | `(externalAccount \| spendeskAccount)[]` | No | Payment account used for the settlement. Card settlements are always `spendeskAccount`; `externalAccount` matches only wire transfers emitted from an external bank account. |
+| `ids` | `string[]` | No | An array of settlement IDs, exploded `(ids=1&ids=2)`. |
+| `state` | `(created \| exported \| failedToExport)[]` | No | — |
+| `types` | `(payment \| refund \| advance \| cashReturn \| chargeback \| reimbursement)[]` | No | Filter settlements by type. |
+| `clearedFrom` | `string \| string` | No | — |
+| `clearedTo` | `string \| string` | No | — |
+| `supplierId` | `string` | No | The ID of the supplier to filter settlements by. |
+| `transactionDescription` | `string` | No | Filter settlements by transaction description. |
+| `externalIds` | `string[]` | No | Return only settlements with at least one allocation carrying one of these IDs in an external system (ERP), exact match, exploded `(externalIds=A&externalIds=B)`. Resolved against the external-reference registry, so settlements without an exported allocation ID are excluded. Combined with every other filter, including `ids`, using AND. From 1 to 50 per request. Rejected with a 400 when the IDs match more than 100 settlements before the other filters apply; narrow with `provider`, `ids` or more specific IDs (date and state filters do not reduce that count). The placeholder values `unknown` and `invoiceAlreadyPaid` are rejected with a 400. |
+| `provider` | `string` | No | Restrict the `externalIds` filter to one external system (e.g. Netsuite, pennylane). Ignored without that filter, and it does not narrow the `externalIds` include, which returns the IDs from every system (read `provider` on each entry). |
+| `include` | `externalIds[]` | No | Extra data to embed in the response. `externalIds` adds `allocations[].externalIds` and costs one additional lookup per request, so it is opt-in. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    allocations?: {
+      amount?: number | null,
+      currency?: string | null,
+      externalIds?: {
+        externalId?: string | null,
+        provider?: string | null | null,
+        source?: string | null | null,
+        timestamp?: string | null
+      }[] | null,
+      payableId?: string | null
+    }[] | null,
+    amount?: number | null,
+    billingAmount?: number | null,
+    billingCurrency?: string | null,
+    billingExchangeRate?: number | null,
+    clearedAt?: string | null,
+    currency?: string | null,
+    exportedAt?: string | {
+    } | null | null,
+    id?: string | null,
+    medium?: string | null,
+    paidFrom?: string | null,
+    state?: string | null,
+    statusUpdatedAt?: string | {
+    } | null | null,
+    transactionDescription?: string | null,
+    type?: string | null,
+    version?: number | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      page?: number | null,
+      pageSize?: number | null,
+      total?: number | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateState
+
+`settlements.updateState`
+
+Allowed Scopes: `experimental:accounting:update` Mark multiple settlements as manually exported after their accounting entries were created outside Spendesk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.settlements.updateState({
+	settlements: [{ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', version: 1, state: 'exported' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `settlements` | `object[]` | Yes | Settlements to update |
+
+<AccordionGroup>
+<Accordion title="settlements full type">
+
+```text
+{
+  id: string,
+  state: exported,
+  version: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  updatedSettlements?: {
+    id?: string | null,
+    outcome?: string | null
+  }[] | null
+} | {
+  updatedSettlements?: (
+    {
+      id?: string | null,
+      outcome?: string | null
+    } | {
+      id?: string | null,
+      outcome?: string | null,
+      reason?: string | null
+    }
+  )[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

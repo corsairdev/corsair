@@ -101,7 +101,8 @@ it.each([undefined, { autofill: undefined, triggers: undefined }])(
 					meta: { credits: 2, fields: [], enrichment_records: 0 },
 				}),
 			);
-		await records.create({ object: 'person', data, meta });
+		// JavaScript callers may send explicit undefined in the meta map.
+		await records.create({ object: 'person', data, meta: meta as never });
 		expect(mock.mock.calls[0]?.[0]).toBe(route + '/objects/person/records');
 		expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual({
 			data,

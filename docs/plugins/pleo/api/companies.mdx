@@ -1,0 +1,205 @@
+---
+title: "Pleo API: Companies"
+sidebarTitle: "Companies"
+description: "Pleo API reference for Companies: 3 `pleo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`companies.get`
+
+Search for a specific company by company ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.companies.get({ companyId: '123e4567-e89b-12d3-a456-426614174006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Enter the company ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    address?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      country?: string | null,
+      locality?: string | null,
+      postalCode?: string | null,
+      region?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    organizationId?: string | null,
+    registrationNumber?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBalance
+
+`companies.getBalance`
+
+Fetches the current balance of all accounts for a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.companies.getBalance({ companyId: '123e4567-e89b-12d3-a456-426614174006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Identifier of the company for which the balance is being fetched |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accounts?: {
+      balance?: {
+        available?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        current?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        overdraftLimit?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        pendingDebits?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        usedOverdraft?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      id?: string | null,
+      isPrimary?: boolean | null
+    }[] | null,
+    companyId?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`companies.list`
+
+Use this endpoint to search for companies associated with a specific organisation.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.companies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | Enter the organisation ID of the companies you are searching for. Ensure that the access token used for authentication has the correct permissions to search for companies in the given organisation. |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    address?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      country?: string | null,
+      locality?: string | null,
+      postalCode?: string | null,
+      region?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    organizationId?: string | null,
+    registrationNumber?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

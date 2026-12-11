@@ -1,0 +1,258 @@
+---
+title: "Pleo API: Tag Groups"
+sidebarTitle: "Tag Groups"
+description: "Pleo API reference for Tag Groups: 5 `pleo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tagGroups.create`
+
+Create a new tag group in Pleo.
+
+**Risk:** `write`
+
+```ts
+await corsair.pleo.api.tagGroups.create({ archived: true, code: 'cost-centre', name: 'Cost Centre' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | No | Unique identifier of the company the tag group will be associated with. |
+| `archived` | `boolean` | Yes | Boolean flag used to determine whether the tag group is archived. |
+| `code` | `string` | Yes | Code used in the external ERP/accounting system to identify the tag group. |
+| `metadata` | `Record<string, string>` | No | Place to store additional information about the tag group. |
+| `name` | `string` | Yes | User readable name of the tag group. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    id?: string | null,
+    metadata?: Record<string, string> | null,
+    name?: string | null,
+    totalTagsCount?: number | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`tagGroups.delete`
+
+Delete a tag group by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.tagGroups.delete({ groupId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique identifier of the tag group to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pleo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`tagGroups.get`
+
+Retrieve details of a tag group by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.tagGroups.get({ groupId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique identifier of the tag group to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    id?: string | null,
+    metadata?: Record<string, string> | null,
+    name?: string | null,
+    totalTagsCount?: number | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tagGroups.list`
+
+either the `company_id` or the `organization_id` query parameter MUST be provided. If you supply both, the `company_id` will be used. If you supply neither, the request will fail. If you supply the `company_id`, the response will contain only the tag groups for that company. If you supply the `organization_id`, the response will contain the tag groups for all companies in the organization. If you supply the `company_id` and the `organization_id`, the response will contain only the tag groups for the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.tagGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | No | Enter the company ID whose tag groups you are searching for. Required if organization_id is not provided. If you enter both company_id and organization_id, the company_id is used to filter the tag groups. |
+| `organization_id` | `string` | No | Enter the organization ID whose tag groups you are searching for. Required if company_id is not provided. If you enter both company_id and organization_id, the company_id is used to filter the tag groups. |
+| `include_archived` | `boolean` | No | — |
+| `include_tags_count` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    id?: string | null,
+    metadata?: Record<string, string> | null,
+    name?: string | null,
+    totalTagsCount?: number | null,
+    updatedAt?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tagGroups.update`
+
+Modify details of a tag group by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.tagGroups.update({
+	groupId: '123e4567-e89b-12d3-a456-426614174000',
+	archived: true,
+	code: 'cost-centre',
+	metadata: {},
+	name: 'Cost Centre',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique identifier of the tag group to update. |
+| `archived` | `boolean` | Yes | Boolean flag used to determine whether the tag group is archived. |
+| `code` | `string` | Yes | Code used in the external ERP/accounting system to identify the tag group. |
+| `metadata` | `Record<string, string>` | Yes | Place to store additional information about the tag group. |
+| `name` | `string` | Yes | User readable name of the tag group. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    id?: string | null,
+    metadata?: Record<string, string> | null,
+    name?: string | null,
+    totalTagsCount?: number | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
