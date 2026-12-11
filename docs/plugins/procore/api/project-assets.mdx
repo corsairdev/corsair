@@ -1,0 +1,1131 @@
+---
+title: "Procore API: Project Assets"
+sidebarTitle: "Project Assets"
+description: "Procore API reference for Project Assets: 8 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectAssets.create`
+
+Create Asset. Creates a new project asset with the provided details.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectAssets.create({
+	company_id: '8',
+	project_id: '6778',
+	asset_status_id: '781424',
+	asset_type_id: '789886',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `asset_type_id` | `string` | Yes | Asset type ID (primary key of the asset type). Must have Is Asset enabled for that type. |
+| `asset_name` | `string` | No | Name of the asset. |
+| `asset_status_id` | `string` | Yes | Asset status ID. |
+| `asset_code` | `string` | No | Unique identifier for the asset (also referred to as asset_code in API). Must be unique at company level (case-insensitive). Optional when an active naming rule exists—the ID (code) will be auto-generated. |
+| `description` | `string` | No | Description of the asset |
+| `location_id` | `string` | No | Location ID where the asset is located (only applicable for project asset) |
+| `trade_id` | `string` | No | Trade ID associated with the asset |
+| `latitude` | `number` | No | Latitude must be provided together with longitude, or both must be omitted.(only applicable for project asset) |
+| `longitude` | `number` | No | Longitude must be provided together with latitude, or both must be omitted.(only applicable for project asset) |
+| `profile_image_id` | `string` | No | Profile image FAS ID |
+| `parent_asset_id` | `string` | No | Parent asset ID. Optional. When provided, creates a parent-child relationship. The parent must exist, belong to the same company, and be in the same asset type hierarchy. |
+| `custom_fields` | `object` | No | Custom fields map. Key: 'custom\\_field\\_&#123;id&#125;'. Supported types: STRING (text), RICH_TEXT (HTML), BOOLEAN, DECIMAL, DATETIME (ISO 8601), LOV_ENTRY (&#123;id, name&#125;), LOV_ENTRIES ([&#123;id, name&#125;]). Field definitions available via Fieldset API. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    asset_name?: string | number | null,
+    asset_code?: string | number | null,
+    asset_status?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    description?: string | number | null,
+    asset_type?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    location?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    trade?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    modified_at?: string | number | null,
+    created_at?: string | number | null,
+    modified_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    created_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    custom_fields?: Record<string, {
+    }> | null,
+    profile_image_id?: string | number | null,
+    notes?: Record<string, string | number> | null,
+    profile_image_url?: string | number | null,
+    scene_bim_object_info?: {
+      scene_id?: string | number | null,
+      procore_object_id?: string | number | null,
+      object_id?: string | number | null,
+      procore_instance_id?: string | number | null
+    } | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    scope?: string | null,
+    attachment_count?: number | string | null,
+    project?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    parent_asset?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      asset_code?: string | number | null
+    } | null,
+    parent_asset_code?: string | number | null,
+    punch_list?: number | string | null,
+    observations?: number | string | null,
+    inspections?: number | string | null,
+    inspection_items?: number | string | null,
+    rfi?: number | string | null,
+    submittals?: number | string | null,
+    incidents?: number | string | null,
+    linkable?: boolean | null,
+    has_children?: boolean | null,
+    children_count?: number | string | null
+  } | null
+} | {
+  data?: {
+  } | null,
+  warnings?: {
+    field_name?: string | number | null,
+    current_value?: string | number | null,
+    default_value?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  conditional_warnings?: {
+    severity?: string | null,
+    category?: string | null,
+    field?: string | number | null,
+    field_label?: string | number | null,
+    message?: string | number | null,
+    rule_type?: string | null,
+    condition_summary?: string | number | null
+  }[] | null,
+  requires_acknowledgment?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`projectAssets.delete`
+
+Delete Asset. Deletes a project asset and all its associated attachments, related items and change history. If the asset has descendants in the asset hierarchy, the caller must opt in with ?cascade=true; otherwise the request fails with HTTP 409 and the response body lists the blocking descendants so the UI can prompt for confirmation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectAssets.delete({ company_id: '8', project_id: '6778', asset_id: '85328' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `asset_id` | `string` | Yes | Unique identifier for the asset |
+| `cascade` | `boolean` | No | When true, also delete every descendant asset in the subtree atomically. Defaults to false; required when the asset has children. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projectAssets.get`
+
+Show Asset. Returns Asset Details by given Company, Project & Asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectAssets.get({ company_id: '8', project_id: '6778', asset_id: '85328' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `asset_id` | `string` | Yes | Unique identifier for the asset |
+| `wrap_custom_fields` | `boolean` | No | When true, wraps each custom field value as &#123;"value": ...&#125; and renames "name" to "label" inside LOV objects. |
+| `custom_field_format` | `string` | No | Custom field encoding. 'standard' (default) uses the existing published 200 schema; 'mobile' returns a bounded subset (AssetMobileResponse) with each custom field as &#123;data_type, value&#125; and (on update) accepts id-only / array-of-ids references and ""/[] to clear. The documented 200 schema stays SingleAssetResponse so existing clients are unchanged. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    asset_name?: string | number | null,
+    asset_code?: string | number | null,
+    asset_status?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    description?: string | number | null,
+    asset_type?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    location?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    trade?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    modified_at?: string | number | null,
+    created_at?: string | number | null,
+    modified_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    created_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    custom_fields?: Record<string, {
+    }> | null,
+    profile_image_id?: string | number | null,
+    notes?: Record<string, string | number> | null,
+    profile_image_url?: string | number | null,
+    scene_bim_object_info?: {
+      scene_id?: string | number | null,
+      procore_object_id?: string | number | null,
+      object_id?: string | number | null,
+      procore_instance_id?: string | number | null
+    } | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    scope?: string | null,
+    attachment_count?: number | string | null,
+    project?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    parent_asset?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      asset_code?: string | number | null
+    } | null,
+    parent_asset_code?: string | number | null,
+    punch_list?: number | string | null,
+    observations?: number | string | null,
+    inspections?: number | string | null,
+    inspection_items?: number | string | null,
+    rfi?: number | string | null,
+    submittals?: number | string | null,
+    incidents?: number | string | null,
+    linkable?: boolean | null,
+    has_children?: boolean | null,
+    children_count?: number | string | null
+  } | null
+} | {
+  data?: {
+    id?: string | number | null,
+    asset_name?: string | number | null,
+    asset_code?: string | number | null,
+    asset_status?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    description?: string | number | null,
+    asset_type?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    location?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    attachment_count?: number | string | null,
+    trade?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    modified_at?: string | number | null,
+    created_at?: string | number | null,
+    modified_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    created_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    custom_fields?: Record<string, {
+      data_type?: string | number | null,
+      value?: {
+      } | null
+    }> | null,
+    profile_image_id?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    scope?: string | null,
+    has_children?: boolean | null,
+    parent_asset?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      asset_code?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByCode
+
+`projectAssets.getByCode`
+
+Show Asset by Code. Returns Asset Details by given Project & Asset Code (case-insensitive)
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectAssets.getByCode({ company_id: '8', project_id: '6778', asset_code: '567335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `asset_code` | `string` | Yes | Asset ID / asset code identifier (case-insensitive) |
+| `wrap_custom_fields` | `boolean` | No | When true, wraps each custom field value as &#123;"value": ...&#125; and renames "name" to "label" inside LOV objects. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  asset_name?: string | number | null,
+  asset_code?: string | number | null,
+  asset_status?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    metadata?: Record<string, {
+    }> | null
+  } | null,
+  description?: string | number | null,
+  asset_type?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    metadata?: Record<string, {
+    }> | null
+  } | null,
+  location?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    metadata?: Record<string, {
+    }> | null
+  } | null,
+  trade?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    metadata?: Record<string, {
+    }> | null
+  } | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  modified_at?: string | number | null,
+  created_at?: string | number | null,
+  modified_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  created_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  custom_fields?: Record<string, {
+  }> | null,
+  profile_image_id?: string | number | null,
+  notes?: Record<string, string | number> | null,
+  profile_image_url?: string | number | null,
+  scene_bim_object_info?: {
+    scene_id?: string | number | null,
+    procore_object_id?: string | number | null,
+    object_id?: string | number | null,
+    procore_instance_id?: string | number | null
+  } | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  scope?: string | null,
+  attachment_count?: number | string | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  parent_asset?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    asset_code?: string | number | null
+  } | null,
+  parent_asset_code?: string | number | null,
+  punch_list?: number | string | null,
+  observations?: number | string | null,
+  inspections?: number | string | null,
+  inspection_items?: number | string | null,
+  rfi?: number | string | null,
+  submittals?: number | string | null,
+  incidents?: number | string | null,
+  linkable?: boolean | null,
+  has_children?: boolean | null,
+  children_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkSubToParent
+
+`projectAssets.linkSubToParent`
+
+Link Sub-Assets to a Parent Asset. Links one or more existing assets as sub-assets of the parent asset identified by asset_id within the given project. All-or-nothing: any hierarchy rule violation rejects the whole call with HTTP 422. When the parent's ancestor chain is not in the children's project and cascadeAncestors is false (default), the call is rejected with HTTP 409; retry with cascadeAncestors=true to pull the ancestors into the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectAssets.linkSubToParent({
+	company_id: '8',
+	project_id: '6778',
+	asset_id: '85328',
+	asset_ids: ['01J0ABCXYZ123456789ABCDEF0', '01J0ABCXYZ123456789ABCDEF1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `asset_id` | `string` | Yes | Unique identifier for the parent asset |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `asset_ids` | `string[]` | No | Asset ids to link as sub-assets of the parent asset. Must contain at least one id and no more than 500 ids. |
+| `cascade_ancestors` | `boolean` | No | If true, transparently pull the parent's ancestor chain into the children's project when the chain is not already there. If false (default), the request returns 409 listing the ancestors that need pulling in so the UI can prompt for confirmation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  linked_count?: number | string | null,
+  linked_asset_ids?: (string | number)[] | null,
+  message?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projectAssets.list`
+
+List Assets. Returns List of Assets by given Company and Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectAssets.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `search` | `string` | No | Search query. Searches across: asset_id (asset_code), asset_name, description, created_by (user name), modified_by (user name), asset_type (name), asset_status (name), trade (name), and custom field values. |
+| `view` | `ids \| compact \| normal \| extended` | No | The view type |
+| `include_profile_image` | `boolean` | No | Include profile image URLs in response. Profile image URLs are included in all views when this parameter is true. |
+| `include_bim_info` | `boolean` | No | Include BIM scene and object information in response. BIM info is included when this parameter is true. |
+| `wrap_custom_fields` | `boolean` | No | When true, wraps each custom field value as &#123;"value": ...&#125; and renames "name" to "label" inside LOV objects. |
+| `can_link_with` | `string` | No | When provided with normal or extended view, each asset includes a 'linkable' boolean indicating whether it can be linked with the specified item type. Supported values: PublicDomainApi::BimModelContext. |
+| `sort` | `created_at \| modified_at \| asset_name \| asset_code \| asset_type \| asset_status \| trade` | No | Sorting criteria in minus-based order format. Default sort order is ascending. Multiple sort criteria can be provided in CSV format, for example: sort=asset_name,-modified_at. |
+| `page` | `number` | No | One-based page index (1..N) |
+| `per_page` | `number` | No | The size of the page to be returned |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string,
+  asset_type_id?: string,
+  created_at?: string,
+  modified_at?: string,
+  asset_status_id?: string,
+  location_id?: string,
+  trade_id?: string,
+  scene_id?: string,
+  bim_object_id?: string,
+  asset_code?: string,
+  custom_field_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: (string | number)[] | null
+} | {
+  data?: {
+    id?: string | number | null,
+    asset_name?: string | number | null,
+    asset_code?: string | number | null,
+    asset_status?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    description?: string | number | null,
+    asset_type?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    location?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    profile_image_url?: string | number | null,
+    parent_asset?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      asset_code?: string | number | null
+    } | null,
+    parent_asset_code?: string | number | null
+  }[] | null
+} | {
+  data?: {
+    id?: string | number | null,
+    asset_name?: string | number | null,
+    asset_code?: string | number | null,
+    asset_status?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    description?: string | number | null,
+    asset_type?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    location?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    trade?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    modified_at?: string | number | null,
+    created_at?: string | number | null,
+    modified_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    created_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    custom_fields?: Record<string, {
+    }> | null,
+    profile_image_id?: string | number | null,
+    notes?: Record<string, string | number> | null,
+    profile_image_url?: string | number | null,
+    scene_bim_object_info?: {
+      scene_id?: string | number | null,
+      procore_object_id?: string | number | null,
+      object_id?: string | number | null,
+      procore_instance_id?: string | number | null
+    } | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    scope?: string | null,
+    attachment_count?: number | string | null,
+    project?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    parent_asset?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      asset_code?: string | number | null
+    } | null,
+    parent_asset_code?: string | number | null,
+    punch_list?: number | string | null,
+    observations?: number | string | null,
+    inspections?: number | string | null,
+    inspection_items?: number | string | null,
+    rfi?: number | string | null,
+    submittals?: number | string | null,
+    incidents?: number | string | null,
+    linkable?: boolean | null,
+    has_children?: boolean | null,
+    children_count?: number | string | null
+  }[] | null
+} | {
+  data?: {
+    id?: string | number | null,
+    asset_name?: string | number | null,
+    asset_code?: string | number | null,
+    asset_status?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    description?: string | number | null,
+    asset_type?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    location?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    trade?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    modified_at?: string | number | null,
+    created_at?: string | number | null,
+    modified_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    created_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    custom_fields?: Record<string, {
+    }> | null,
+    profile_image_id?: string | number | null,
+    notes?: Record<string, string | number> | null,
+    profile_image_url?: string | number | null,
+    scene_bim_object_info?: {
+      scene_id?: string | number | null,
+      procore_object_id?: string | number | null,
+      object_id?: string | number | null,
+      procore_instance_id?: string | number | null
+    } | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    scope?: string | null,
+    attachment_count?: number | string | null,
+    project?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    parent_asset?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      asset_code?: string | number | null
+    } | null,
+    parent_asset_code?: string | number | null,
+    punch_list?: number | string | null,
+    observations?: number | string | null,
+    inspections?: number | string | null,
+    inspection_items?: number | string | null,
+    rfi?: number | string | null,
+    submittals?: number | string | null,
+    incidents?: number | string | null,
+    linkable?: boolean | null,
+    has_children?: boolean | null,
+    children_count?: number | string | null,
+    attachments?: {
+      id?: string | number | null,
+      file_name?: string | number | null,
+      attachment_file_id?: string | number | null,
+      attachment_type?: string | number | null,
+      created_by?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        email?: string | number | null
+      } | null,
+      created_at?: string | number | null,
+      attachment_source?: string | null,
+      asset_type_id?: string | number | null,
+      attachment_level?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewDeletion
+
+`projectAssets.previewDeletion`
+
+Preview Asset Deletion. Returns the impact of deleting the given project asset, including the count and lightweight projections of every descendant in the subtree. Read-only — no rows are modified. The UI uses this to render the confirmation copy required by hierarchy v2.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectAssets.previewDeletion({ company_id: '8', project_id: '6778', asset_id: '85328' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `asset_id` | `string` | Yes | Unique identifier for the asset whose deletion is being previewed. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset_id?: string | number | null,
+  descendant_count?: number | string | null,
+  total_impacted?: number | string | null,
+  descendants?: {
+    id?: string | number | null,
+    asset_code?: string | number | null,
+    name?: string | number | null,
+    depth?: number | string | null,
+    scope?: string | null
+  }[] | null
+} | {
+  asset_id?: string | number | null,
+  descendant_count?: number | string | null,
+  total_impacted?: number | string | null,
+  descendants?: {
+    id?: string | number | null,
+    asset_code?: string | number | null,
+    name?: string | number | null,
+    depth?: number | string | null,
+    scope?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectAssets.update`
+
+Update Asset. Updates the project asset model based on keys in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectAssets.update({
+	asset_id: '85328',
+	company_id: '8',
+	project_id: '6778',
+	notes: { note: '{"asset_status":"Reason for status change","project_assignment":"Assignment note"}' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string` | Yes | Unique identifier for the asset |
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `acknowledge_warnings` | `boolean` | No | When true, acknowledges field-default warnings and applies default values for read-only fields whose current value differs from the configured default. |
+| `wrap_custom_fields` | `boolean` | No | When true, wraps each custom field value as &#123;"value": ...&#125; and renames "name" to "label" inside LOV objects. |
+| `custom_field_format` | `string` | No | Custom field encoding. 'standard' (default) uses the existing published 200 schema; 'mobile' returns a bounded subset (AssetMobileResponse) with each custom field as &#123;data_type, value&#125; and (on update) accepts id-only / array-of-ids references and ""/[] to clear. The documented 200 schema stays SingleAssetResponse so existing clients are unchanged. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `asset_type_id` | `string` | No | Asset type ID. Must have Is Asset enabled for that type. If asset type is changed, all custom fields will be reset and only the ones provided in this request will be set. |
+| `asset_name` | `string` | No | Name of the asset |
+| `asset_status_id` | `string` | No | Asset status ID |
+| `notes` | `Record<string, string>` | No | Notes by context. Keys are context identifiers; value is the note text. Supported keys: "asset_status" (stored only when status is changed in this request), "project_assignment" (stored when provided). Enables adding notes for multiple contexts in one call. |
+| `asset_code` | `string` | No | Unique identifier for the asset (also referred to as asset_code in API) |
+| `description` | `string \| null` | No | Description of the asset. Pass null to clear the value. |
+| `location_id` | `string \| null` | No | Location ID. Pass null to clear the value. |
+| `trade_id` | `string \| null` | No | Trade ID. Pass null to clear the value. |
+| `latitude` | `number \| null` | No | Latitude must be provided together with longitude, or both must be omitted. Pass null to clear. |
+| `longitude` | `number \| null` | No | Longitude must be provided together with latitude, or both must be omitted. Pass null to clear. |
+| `parent_asset_id` | `string \| null` | No | Parent asset ID. Pass null to remove parent (make standalone). The parent must exist, belong to the same company, and be in the same asset type hierarchy. |
+| `cascade_ancestors` | `boolean` | No | When the new parent (or any of its ancestors) is at company scope or on a different project than the child, opt in to cascade-pull those ancestors into the child's project. Defaults to false (returns HTTP 409 with the offending ancestor list, identical to the assignProjectToAssets cascade-required body). Has no effect when parentAssetId is absent, when removing a parent, or when the child is company-scoped. Cross-project sibling-orphan blockers remain rejected even when this flag is true. |
+| `profile_image_id` | `string \| null` | No | Profile image FAS ID. Pass null to clear the value. |
+| `custom_fields` | `object \| null` | No | Custom fields map with merge semantics. Key: 'custom\\_field\\_&#123;id&#125;'. Only fields included in this map will be updated - absent fields remain unchanged. To remove a specific field, set its value to null. To clear ALL custom fields, pass null for the entire customFields object. Supported types: STRING (text), RICH_TEXT (HTML), BOOLEAN, DECIMAL, DATETIME (ISO 8601), LOV_ENTRY (&#123;id, name&#125;), LOV_ENTRIES ([&#123;id, name&#125;]). Field definitions available via Fieldset API. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    asset_name?: string | number | null,
+    asset_code?: string | number | null,
+    asset_status?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    description?: string | number | null,
+    asset_type?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    location?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    trade?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    modified_at?: string | number | null,
+    created_at?: string | number | null,
+    modified_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    created_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    custom_fields?: Record<string, {
+    }> | null,
+    profile_image_id?: string | number | null,
+    notes?: Record<string, string | number> | null,
+    profile_image_url?: string | number | null,
+    scene_bim_object_info?: {
+      scene_id?: string | number | null,
+      procore_object_id?: string | number | null,
+      object_id?: string | number | null,
+      procore_instance_id?: string | number | null
+    } | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    scope?: string | null,
+    attachment_count?: number | string | null,
+    project?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    parent_asset?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      asset_code?: string | number | null
+    } | null,
+    parent_asset_code?: string | number | null,
+    punch_list?: number | string | null,
+    observations?: number | string | null,
+    inspections?: number | string | null,
+    inspection_items?: number | string | null,
+    rfi?: number | string | null,
+    submittals?: number | string | null,
+    incidents?: number | string | null,
+    linkable?: boolean | null,
+    has_children?: boolean | null,
+    children_count?: number | string | null
+  } | null
+} | {
+  data?: {
+  } | null,
+  warnings?: {
+    field_name?: string | number | null,
+    current_value?: string | number | null,
+    default_value?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  conditional_warnings?: {
+    severity?: string | null,
+    category?: string | null,
+    field?: string | number | null,
+    field_label?: string | number | null,
+    message?: string | number | null,
+    rule_type?: string | null,
+    condition_summary?: string | number | null
+  }[] | null,
+  requires_acknowledgment?: boolean | null
+} | {
+  data?: {
+    id?: string | number | null,
+    asset_name?: string | number | null,
+    asset_code?: string | number | null,
+    asset_status?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    description?: string | number | null,
+    asset_type?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    location?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    attachment_count?: number | string | null,
+    trade?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      metadata?: Record<string, {
+      }> | null
+    } | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    modified_at?: string | number | null,
+    created_at?: string | number | null,
+    modified_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    created_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    custom_fields?: Record<string, {
+      data_type?: string | number | null,
+      value?: {
+      } | null
+    }> | null,
+    profile_image_id?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    scope?: string | null,
+    has_children?: boolean | null,
+    parent_asset?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      asset_code?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

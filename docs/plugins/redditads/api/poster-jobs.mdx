@@ -1,0 +1,120 @@
+---
+title: "Reddit Ads API: Poster Jobs"
+sidebarTitle: "Poster Jobs"
+description: "Reddit Ads API reference for Poster Jobs: 2 `redditads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`posterJobs.create`
+
+Start an asynchronous poster generation job from an externally hosted video URL. Poll `posterJobs.get` for the status and results. Note: Create is not idempotent—retries after ambiguous client timeouts may create additional jobs.
+
+**Risk:** `write`
+
+```ts
+await corsair.redditads.api.posterJobs.create({
+	data: { source_url: 'https://example.com/video.mp4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | Input for poster generation jobs. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  source_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`posterJobs.get`
+
+Retrieve the status and results of a poster generation job made with `posterJobs.create`. Poll while `status` is `PROCESSING`. Poster outputs are available when `status` is `SUCCESS`; failures are reported as `FAILED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.posterJobs.get({ id: '0198f3a7-5c39-7e26-88df-6d7ae24faf14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The poster generation job ID returned by create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Poster generation job state selected by `status`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+} | {
+  id?: string | null,
+  status?: string | null,
+  posters?: {
+    url?: string | null
+  }[] | null
+} | {
+  id?: string | null,
+  status?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

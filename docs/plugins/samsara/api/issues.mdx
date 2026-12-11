@@ -1,0 +1,400 @@
+---
+title: "Samsara API: Issues"
+sidebarTitle: "Issues"
+description: "Samsara API reference for Issues: 4 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`issues.create`
+
+Create a single issue. Creates a new issue associated with an asset, with optional media attachments uploaded inline as base64. Rate limit: 100 requests/min. Token scope: Write Issues (Forms).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.issues.create({
+	asset: { id: 'hertzAssetId:HZ-100423' },
+	title: 'Front bumper scratch',
+	description: '8cm scratch detected on front bumper',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | Asset the issue is associated with. |
+| `assignedTo` | `object` | No | Issue assignee. |
+| `description` | `string` | No | Description of the issue. |
+| `dueDate` | `string` | No | Due date of the issue. UTC timestamp in RFC 3339 format. |
+| `externalIds` | `Record<string, string>` | No | A map of external ids |
+| `media` | `object[]` | No | Media items to attach to the issue. |
+| `priority` | `low \| medium \| high` | No | Priority of the issue. Valid values: `low`, `medium`, `high` |
+| `status` | `open \| inProgress \| resolved \| dismissed` | No | Status of the issue. Defaults to `open` when omitted. Valid values: `open`, `inProgress`, `resolved`, `dismissed` |
+| `title` | `string` | Yes | Title of the issue. |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="assignedTo full type">
+
+```text
+{
+  id: string,
+  type: user
+}
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  base64Payload: string,
+  mediaType: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Issue response object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    entryType?: string | null,
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignedTo?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null,
+  createdAtTime?: string | number | null,
+  description?: string | number | null,
+  dueDate?: string | number | null,
+  externalIds?: Record<string, string | number> | null,
+  id?: string | number | null,
+  issueSource?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null,
+  mediaList?: {
+    id?: string | number | null,
+    processingStatus?: string | null,
+    url?: string | number | null,
+    urlExpiresAt?: string | number | null
+  }[] | null,
+  priority?: string | null,
+  status?: string | null,
+  submittedAtTime?: string | number | null,
+  submittedBy?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null,
+  title?: string | number | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`issues.get`
+
+Get a list of specified issues. Returns all issues data for the specified IDs. Rate limit: 5 requests/sec. Token scope: Read Issues (Forms).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.issues.get({
+	ids: ['495335'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | A comma-separated list containing up to 100 issue IDs to filter on. Can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the issue. |
+| `include` | `string[]` | No | A comma separated list of additional fields to include on requested objects. Valid values: `externalIds` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of issues. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    entryType?: string | null,
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignedTo?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null,
+  createdAtTime?: string | number | null,
+  description?: string | number | null,
+  dueDate?: string | number | null,
+  externalIds?: Record<string, string | number> | null,
+  id?: string | number | null,
+  issueSource?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null,
+  mediaList?: {
+    id?: string | number | null,
+    processingStatus?: string | null,
+    url?: string | number | null,
+    urlExpiresAt?: string | number | null
+  }[] | null,
+  priority?: string | null,
+  status?: string | null,
+  submittedAtTime?: string | number | null,
+  submittedBy?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null,
+  title?: string | number | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStream
+
+`issues.getStream`
+
+Get a stream of filtered issues. Returns all issues data that has been created or modified for your organization based on the time parameters passed in. Results are paginated and are sorted by last modified date. If you include an endTime, the endpoint will return data up until that point (exclusive). If you don’t include an endTime, you can continue to poll the API real-time with the pagination cursor that gets returned on every call. Rate limit: 5 requests/sec. Token scope: Read Issues (Forms).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.issues.getStream({ startTime: 'Issue startTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. Value is compared against `updatedAtTime`. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. Value is compared against `updatedAtTime`. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `status` | `string[]` | No | A comma-separated list containing status values to filter issues on. Valid values: `open`, `inProgress`, `resolved`, `dismissed` |
+| `assetIds` | `string[]` | No | A comma-separated list containing up to 50 asset IDs to filter issues on. Each value can be a Samsara asset ID, an [external ID](https://developers.samsara.com/docs/external-ids) (`key:value` format), or the literal `untracked` to include issues with untracked assets. |
+| `assetExternalIds` | `string[]` | No | A comma-separated list containing up to 50 asset [external IDs](https://developers.samsara.com/docs/external-ids) (`key:value` format) to filter issues on. |
+| `include` | `string[]` | No | A comma separated list of additional fields to include on requested objects. Valid values: `externalIds` |
+| `assignedToRouteStopIds` | `string[]` | No | A comma-separated list containing up to 50 route stop IDs to filter data on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of issues. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    entryType?: string | null,
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignedTo?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null,
+  createdAtTime?: string | number | null,
+  description?: string | number | null,
+  dueDate?: string | number | null,
+  externalIds?: Record<string, string | number> | null,
+  id?: string | number | null,
+  issueSource?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null,
+  mediaList?: {
+    id?: string | number | null,
+    processingStatus?: string | null,
+    url?: string | number | null,
+    urlExpiresAt?: string | number | null
+  }[] | null,
+  priority?: string | null,
+  status?: string | null,
+  submittedAtTime?: string | number | null,
+  submittedBy?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null,
+  title?: string | number | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`issues.update`
+
+Update a single issue. Updates an instance of an issue. Rate limit: 100 requests/min. Token scope: Write Issues (Forms).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.issues.update({ id: '9814a1fa-f0c6-408b-bf85-51dc3bc71ac7', description: '8cm scratch detected on front bumper' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedTo` | `object` | No | Issue assignee update object |
+| `description` | `string` | No | Description of the issue. |
+| `dueDate` | `string` | No | Due date of the issue. UTC timestamp in RFC 3339 format. |
+| `externalIds` | `Record<string, string>` | No | A map of external ids |
+| `id` | `string` | Yes | ID of the issue. Can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the issue. |
+| `media` | `object[]` | No | Media items to append to the issue. |
+| `priority` | `low \| medium \| high` | No | Priority of the issue. Valid values: `low`, `medium`, `high` |
+| `status` | `open \| inProgress \| resolved \| dismissed` | No | Status of the issue. Valid values: `open`, `inProgress`, `resolved`, `dismissed` |
+| `title` | `string` | No | Title of the issue. |
+
+<AccordionGroup>
+<Accordion title="assignedTo full type">
+
+```text
+{
+  id: string,
+  type: user
+}
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  base64Payload: string,
+  mediaType: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Issue response object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    entryType?: string | null,
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignedTo?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null,
+  createdAtTime?: string | number | null,
+  description?: string | number | null,
+  dueDate?: string | number | null,
+  externalIds?: Record<string, string | number> | null,
+  id?: string | number | null,
+  issueSource?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null,
+  mediaList?: {
+    id?: string | number | null,
+    processingStatus?: string | null,
+    url?: string | number | null,
+    urlExpiresAt?: string | number | null
+  }[] | null,
+  priority?: string | null,
+  status?: string | null,
+  submittedAtTime?: string | number | null,
+  submittedBy?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null,
+  title?: string | number | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

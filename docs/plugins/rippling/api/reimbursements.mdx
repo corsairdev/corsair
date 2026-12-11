@@ -1,0 +1,3120 @@
+---
+title: "Rippling API: Reimbursements"
+sidebarTitle: "Reimbursements"
+description: "Rippling API reference for Reimbursements: 6 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadFile
+
+`reimbursements.downloadFile`
+
+Reads the reimbursement and returns its receipt, or one of its other attachments with `attachment_index`. For a PDF receipt Rippling keeps an image of its first page; the original PDF is not returned. The plugin downloads the file from the link Rippling answers with and returns the file, never the link. Rippling scope: reimbursements.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.reimbursements.downloadFile({ id: '7a36884f8bda35c791ea1d83', attachment_index: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to return |
+| `attachment_index` | `number` | No | Which file of `attachments`, from 0 (the first). Omit it for the receipt. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`reimbursements.get`
+
+Retrieve a specific reimbursement. Expandable fields: `worker`, `vendor`, `mileage_rate`, `per_diem_rate`. File links are left out of the answer; reimbursements.downloadFile returns the receipt or an attachment. Rippling scope: reimbursements.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.reimbursements.get({ id: '7a36884f8bda35c791ea1d83' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to return |
+| `expand` | `(worker \| worker.user \| worker.manager \| worker.legal_entity \| worker.employment_type \| worker.compensation \| worker.department \| worker.teams \| worker.level \| worker.job_function \| worker.custom_fields \| worker.business_partners \| vendor \| mileage_rate \| per_diem_rate)[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `worker_id` | `string \| null \| null` | No | ID of the worker who made the transaction. Use it with `/workers/{id}/`. |
+| `worker` | `object \| null` | No | Worker details. Expand with `reimbursements.read` and `workers.read`. Expandable field |
+| `company_amount` | `object \| null` | No | Amount in the company's headquarters currency. The `value` is a decimal string. |
+| `merchant_amount` | `object \| null` | No | Amount charged by the merchant, in the merchant currency. The `value` is a decimal string. |
+| `accounting_date` | `string \| null \| null` | No | Date the transaction is booked in the accounting system, as an ISO 8601 date (YYYY-MM-DD). |
+| `gl_sync_state` | `string \| null \| null` | No | State of the sync to the accounting system. `NOT_FINALIZED`: not ready for accounting review. `FOR_REVIEW`: ready for accounting review. `PENDING_SYNC`: sync is in progress. `SYNCED`: synced to the accounting system. `ERROR`: sync failed. `DO_NOT_SYNC`: marked to be excluded from sync. `EXPORTED`: exported for accounting. `NOT_SYNCABLE`: this record cannot be synced. `AUTO_SYNC`: ready to be synced automatically. Null when no sync state is set. |
+| `approval_status` | `string \| null \| null` | No | Approval status of the transaction. `DRAFT`: not submitted for approval. `PENDING`: awaiting required information or submission before approval. `REQUESTED`: submitted and awaiting approval. `APPROVED`: approved. `REJECTED`: rejected. `FINALIZED`: finalized for payment. `ACTIONED`: payment or reimbursement completed. `CANCELLED`: cancelled. `FAILED`: payment failed. Null for card authorizations. |
+| `entity_id` | `string \| null \| null` | No | ID of the legal entity the transaction belongs to. Use it with `/company-legal-entities/{id}/`. |
+| `vendor` | `object \| null` | No | Vendor details. Expand with `reimbursements.read` and `finance-vendors.read`. Expandable field |
+| `gl_vendor` | `object \| null` | No | Vendor in the connected accounting system. |
+| `memo` | `string \| null \| null` | No | Memo entered on the transaction. |
+| `attachments` | `object[] \| null` | No | Other attached files, including filenames and recorded upload metadata. |
+| `line_items` | `object[] \| null` | No | Category splits of the transaction amount. Updates replace the entire list. |
+| `vendor_id` | `string \| null \| null` | No | ID of the Finance vendor. Use it with `/finance-vendors/{id}/`. |
+| `transaction_date` | `string \| null \| null` | No | When the purchase or authorization happened, as an ISO 8601 date-time in UTC. |
+| `receipt` | `object \| null` | No | Receipt file and its filename. |
+| `transaction_type` | `string \| null \| null` | No | `REIMBURSEMENT`: an expense the worker paid and the company pays back. `MILEAGE_REIMBURSEMENT`: payback for distance driven. `PER_DIEM_REIMBURSEMENT`: payback for a daily travel allowance. This decides which mileage or per diem fields are set. |
+| `payout_amount` | `object \| null` | No | Amount credited to the worker. The `value` is a decimal string. |
+| `payout_method` | `string \| null \| null` | No | How the worker is paid. `NOT_SET`: no payout run is assigned. `US_PAYROLL`: assigned to a US payroll run. `GLOBAL_PAYROLL`: assigned to a global payroll run. `DIRECT_DEPOSIT`: assigned to a direct deposit run. `EOR`: assigned to an employer-of-record payroll run. `MANUAL`: marked paid outside a run. If a payout method override is set, it is returned. |
+| `payout_date` | `string \| null \| null` | No | Date the worker is paid, as an ISO 8601 date (YYYY-MM-DD). Null before a run is assigned. |
+| `distance` | `number \| null \| null` | No | Trip length in mileage_rate.units. Null except on mileage reimbursements. |
+| `mileage_rate_id` | `string \| null \| null` | No | ID of the company mileage rate. Null except on mileage reimbursements. Resolve it with `expand=mileage_rate` on this reimbursement using `reimbursements.read`; there is no standalone rate lookup endpoint. |
+| `mileage_rate` | `object \| null` | No | Company mileage rate. Include with `expand=mileage_rate` using `reimbursements.read`. Expandable field |
+| `start_location` | `object \| null` | No | Start of a mileage trip. Null except on mileage reimbursements. |
+| `end_location` | `object \| null` | No | End of a mileage trip. Null except on mileage reimbursements. |
+| `waypoints` | `object[] \| null` | No | List of intermediate stops during the trip, for mileage reimbursements. Null except on mileage reimbursements. |
+| `trip_start_date` | `string \| null \| null` | No | Per diem trip start date, as an ISO 8601 date (YYYY-MM-DD). Null except on per diem reimbursements. |
+| `trip_end_date` | `string \| null \| null` | No | Per diem trip end date, as an ISO 8601 date (YYYY-MM-DD). Null except on per diem reimbursements. |
+| `per_diem_rate_id` | `string \| null \| null` | No | ID of the per diem rate. Null except on per diem reimbursements. Resolve it with `expand=per_diem_rate` on this reimbursement using `reimbursements.read`; there is no standalone rate lookup endpoint. |
+| `per_diem_rate` | `object \| null` | No | Per diem rate for the trip. Include with `expand=per_diem_rate` using `reimbursements.read`. Expandable field |
+| `per_diem_line_items` | `object[] \| null` | No | Per diem sub-rate rows. Null except on per diem reimbursements. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="worker full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  user_id?: string | null | null,
+  user?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    active?: boolean | null | null,
+    username?: string | null | null,
+    name?: {
+      formatted?: string | null | null,
+      given_name?: string | null | null,
+      middle_name?: string | null | null,
+      family_name?: string | null | null,
+      preferred_given_name?: string | null | null,
+      preferred_family_name?: string | null | null
+    } | null | null,
+    display_name?: string | null | null,
+    emails?: {
+      value?: string | null | null,
+      type?: string | null | null,
+      display?: string | null | null
+    }[] | null | null,
+    phone_numbers?: {
+      value?: string | null | null,
+      type?: string | null | null,
+      display?: string | null | null
+    }[] | null | null,
+    addresses?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    }[] | null | null,
+    photos?: {
+      value?: string | null | null,
+      type?: string | null | null
+    }[] | null | null,
+    preferred_language?: string | null | null,
+    locale?: string | null | null,
+    timezone?: string | null | null,
+    number?: string | null | null
+  } | null | null,
+  is_manager?: boolean | null | null,
+  manager_id?: string | null | null,
+  manager?: any | null | null,
+  legal_entity_id?: string | null | null,
+  legal_entity?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    country?: {
+      code?: string | null
+    } | null | null,
+    legal_name?: string | null | null,
+    entity_level?: string | null | null,
+    registration_date?: string | null | null,
+    mailing_address?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null,
+    physical_address?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    management_type?: string | null | null,
+    company_id?: string | null | null,
+    company?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      parent_legal_entity_id?: string | null | null,
+      parent_legal_entity?: any | null | null,
+      legal_entities_id?: string[] | null | null,
+      legal_entities?: any[] | null | null,
+      physical_address?: {
+        type?: string | null | null,
+        formatted?: string | null | null,
+        street_address?: string | null | null,
+        locality?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      } | null | null,
+      primary_email?: string | null | null,
+      legal_name?: string | null | null,
+      doing_business_as_name?: string | null | null,
+      phone?: string | null | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  country?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  number?: number | null | null,
+  work_email?: string | null | null,
+  personal_email?: string | null | null,
+  status?: string | null | null,
+  location?: {
+    type?: string | null | null,
+    work_location_id?: string | null | null
+  } | null | null,
+  employment_type_id?: string | null | null,
+  employment_type?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    label?: string | null | null,
+    name?: string | null | null,
+    type?: string | null | null,
+    compensation_time_period?: string | null | null,
+    amount_worked?: string | null | null
+  } | null | null,
+  gender?: string | null | null,
+  date_of_birth?: string | null | null,
+  race?: string | null | null,
+  ethnicity?: string | null | null,
+  citizenship?: string | null | null,
+  compensation_id?: string | null | null,
+  compensation?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    worker_id?: string | null | null,
+    worker?: any | null | null,
+    annual_compensation?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    annual_salary_equivalent?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    hourly_wage?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    monthly_compensation?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    on_target_commission?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    relocation_reimbursement?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    signing_bonus?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    target_annual_bonus?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    weekly_compensation?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    target_annual_bonus_percent?: number | null | null,
+    bonus_schedule?: string | null | null,
+    payment_type?: string | null | null,
+    payment_terms?: string | null | null,
+    salary_effective_date?: string | null | null
+  } | null | null,
+  overtime_exemption?: string | null | null,
+  department_id?: string | null | null,
+  department?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    reference_code?: string | null | null,
+    department_hierarchy_id?: string[] | null | null,
+    department_hierarchy?: any[] | null | null,
+    has_pending_change?: boolean | null | null
+  } | null | null,
+  teams_id?: string[] | null | null,
+  teams?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    name?: string | null | null
+  }[] | null | null,
+  title?: string | null | null,
+  title_effective_date?: string | null | null,
+  level_id?: string | null | null,
+  level?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    global_level?: number | null | null,
+    description?: string | null | null,
+    scope_of_responsibilities?: string | null | null,
+    experience_requirements?: string | null | null,
+    rank?: number | null | null,
+    track_id?: string | null | null,
+    track?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      is_default?: boolean | null | null,
+      order?: number | null | null,
+      start_global_level?: number | null | null
+    } | null | null
+  } | null | null,
+  job_function_id?: string | null | null,
+  job_function?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null
+  } | null | null,
+  termination_details?: {
+    type?: string | null | null,
+    reason?: string | null | null
+  } | null | null,
+  pay_schedule_id?: string | null | null,
+  work_schedule?: Record<string, {
+    hours?: number | null
+  }> | null | null,
+  compensation_grade?: {
+    id?: string | null,
+    label?: string | null | null
+  } | null | null,
+  original_start_date?: string | null | null,
+  custom_fields?: {
+  }[] | null | null,
+  country_fields?: {
+    us?: {
+    } | null | null,
+    ca?: {
+    } | null | null,
+    nz?: {
+    } | null | null
+  } | null | null,
+  business_partners_id?: string[] | null | null,
+  business_partners?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    business_partner_group_id?: string | null,
+    business_partner_group?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      domain?: string | null | null,
+      default_business_partner_id?: string | null | null,
+      default_business_partner?: any | null | null
+    } | null | null,
+    worker_id?: string | null | null,
+    worker?: any | null | null,
+    client_group_id?: string | null | null,
+    client_group?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      display_name?: string | null | null,
+      name?: string | null | null,
+      app_owner_id?: string | null | null,
+      group_type?: string | null | null,
+      sub_group_type?: string | null | null,
+      read_only?: boolean | null | null,
+      description?: string | null | null,
+      parent?: string | null | null,
+      mutually_exclusive_key?: string | null | null,
+      cumulatively_exhaustive_default?: boolean | null | null,
+      include_terminated?: boolean | null | null,
+      allow_non_employees?: boolean | null | null,
+      can_override_role_states?: boolean | null | null,
+      priority?: number | null | null,
+      is_invisible?: boolean | null | null,
+      ignore_prov_group_matching?: boolean | null | null
+    } | null | null,
+    client_group_member_count?: number | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="company_amount full type">
+
+```text
+{
+  currency_type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="merchant_amount full type">
+
+```text
+{
+  currency_type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  logo?: string | null | null,
+  is_archived?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="gl_vendor full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null | null,
+  gl_vendor_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  file_name?: string | null | null,
+  uploaded_at?: string | null | null,
+  uploaded_by_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  gl_customer?: string | null | null,
+  gl_billable?: string | null | null,
+  dimension_choices?: Record<string, {
+    value?: string | null | null,
+    label?: string | null | null,
+    dimension_name?: string | null | null
+  }> | null | null,
+  memo?: string | null | null,
+  gl_amortization_template?: {
+    gl_object_id?: string | null | null,
+    accounting_integration_id?: string | null | null,
+    name?: string | null | null,
+    gl_object_type?: string | null | null
+  } | null | null,
+  amortized?: boolean | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  prepaid_account?: {
+    account_id?: string | null | null,
+    name?: string | null | null,
+    code?: string | null | null,
+    type?: string | null | null,
+    required_custom_dimensions?: string[] | null,
+    requires_department?: boolean | null,
+    requires_work_location?: boolean | null
+  } | null | null,
+  gl_amortization_schedule?: {
+    gl_object_id?: string | null | null,
+    accounting_integration_id?: string | null | null,
+    name?: string | null | null,
+    gl_object_type?: string | null | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    total_amount?: number | null | null,
+    total_amortized_amount?: number | null | null,
+    amortization_period?: number | null | null,
+    status?: string | null | null
+  } | null | null,
+  gl_tax_code?: string | null | null,
+  id?: string | null | null,
+  category_id?: string | null | null,
+  category_name?: string | null | null,
+  amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  tax_amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="receipt full type">
+
+```text
+{
+  file_name?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payout_amount full type">
+
+```text
+{
+  currency_type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="mileage_rate full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  rate?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  units?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  country?: string | null | null,
+  half_cent?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="start_location full type">
+
+```text
+{
+  address?: string | null | null,
+  coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="end_location full type">
+
+```text
+{
+  address?: string | null | null,
+  coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="waypoints full type">
+
+```text
+{
+  address?: string | null | null,
+  coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="per_diem_rate full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  destination_name?: string | null | null,
+  country?: string | null | null,
+  currency?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  is_current?: boolean | null | null,
+  is_archived?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="per_diem_line_items full type">
+
+```text
+{
+  sub_rate_id?: string | null | null,
+  sub_rate_type?: string | null | null,
+  label?: string | null | null,
+  amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  count?: number | null | null,
+  line_type?: string | null | null,
+  calculated_amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reimbursements.list`
+
+A list of reimbursements. File links are left out of the answer; reimbursements.downloadFile returns the receipt or an attachment. Rippling scope: reimbursements.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.reimbursements.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter expression in Rippling's syntax: `field eq 'value'`, with `ne`, `gt`, `ge`, `lt`, `le`, `in ('a','b')` and `and`/`or` (dates as `YYYY-MM-DDTHH:MM:SS`, at most 64 nodes). Fields: worker_id, entity_id, vendor_id, transaction_date, transaction_type. |
+| `expand` | `(worker \| worker.user \| worker.manager \| worker.legal_entity \| worker.employment_type \| worker.compensation \| worker.department \| worker.teams \| worker.level \| worker.job_function \| worker.custom_fields \| worker.business_partners \| vendor \| mileage_rate \| per_diem_rate)[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+| `order_by` | `(id \| id asc \| id desc \| created_at \| created_at asc \| created_at desc \| updated_at \| updated_at asc \| updated_at desc \| transaction_date \| transaction_date asc \| transaction_date desc)[]` | No | Sorts results by the listed fields. Append `asc` or `desc` to set the direction. When omitted, the endpoint's default ordering applies. |
+| `limit` | `number` | No | The maximum number of results to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | A list of redacted fields. |
+| `results` | `object[] \| null` | No | — |
+| `next_link` | `string \| null \| null` | No | A link to the next page of responses, or null if there are no more pages. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  worker_id?: string | null | null,
+  worker?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    user_id?: string | null | null,
+    user?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      active?: boolean | null | null,
+      username?: string | null | null,
+      name?: {
+        formatted?: string | null | null,
+        given_name?: string | null | null,
+        middle_name?: string | null | null,
+        family_name?: string | null | null,
+        preferred_given_name?: string | null | null,
+        preferred_family_name?: string | null | null
+      } | null | null,
+      display_name?: string | null | null,
+      emails?: {
+        value?: string | null | null,
+        type?: string | null | null,
+        display?: string | null | null
+      }[] | null | null,
+      phone_numbers?: {
+        value?: string | null | null,
+        type?: string | null | null,
+        display?: string | null | null
+      }[] | null | null,
+      addresses?: {
+        type?: string | null | null,
+        formatted?: string | null | null,
+        street_address?: string | null | null,
+        locality?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      }[] | null | null,
+      photos?: {
+        value?: string | null | null,
+        type?: string | null | null
+      }[] | null | null,
+      preferred_language?: string | null | null,
+      locale?: string | null | null,
+      timezone?: string | null | null,
+      number?: string | null | null
+    } | null | null,
+    is_manager?: boolean | null | null,
+    manager_id?: string | null | null,
+    manager?: any | null | null,
+    legal_entity_id?: string | null | null,
+    legal_entity?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      country?: {
+        code?: string | null
+      } | null | null,
+      legal_name?: string | null | null,
+      entity_level?: string | null | null,
+      registration_date?: string | null | null,
+      mailing_address?: {
+        type?: string | null | null,
+        formatted?: string | null | null,
+        street_address?: string | null | null,
+        locality?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      } | null | null,
+      physical_address?: {
+        type?: string | null | null,
+        formatted?: string | null | null,
+        street_address?: string | null | null,
+        locality?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      } | null | null,
+      parent_id?: string | null | null,
+      parent?: any | null | null,
+      management_type?: string | null | null,
+      company_id?: string | null | null,
+      company?: {
+        id?: string | null | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        parent_legal_entity_id?: string | null | null,
+        parent_legal_entity?: any | null | null,
+        legal_entities_id?: string[] | null | null,
+        legal_entities?: any[] | null | null,
+        physical_address?: {
+          type?: string | null | null,
+          formatted?: string | null | null,
+          street_address?: string | null | null,
+          locality?: string | null | null,
+          region?: string | null | null,
+          postal_code?: string | null | null,
+          country?: string | null | null
+        } | null | null,
+        primary_email?: string | null | null,
+        legal_name?: string | null | null,
+        doing_business_as_name?: string | null | null,
+        phone?: string | null | null,
+        name?: string | null
+      } | null | null
+    } | null | null,
+    country?: string | null | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    number?: number | null | null,
+    work_email?: string | null | null,
+    personal_email?: string | null | null,
+    status?: string | null | null,
+    location?: {
+      type?: string | null | null,
+      work_location_id?: string | null | null
+    } | null | null,
+    employment_type_id?: string | null | null,
+    employment_type?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      label?: string | null | null,
+      name?: string | null | null,
+      type?: string | null | null,
+      compensation_time_period?: string | null | null,
+      amount_worked?: string | null | null
+    } | null | null,
+    gender?: string | null | null,
+    date_of_birth?: string | null | null,
+    race?: string | null | null,
+    ethnicity?: string | null | null,
+    citizenship?: string | null | null,
+    compensation_id?: string | null | null,
+    compensation?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      worker_id?: string | null | null,
+      worker?: any | null | null,
+      annual_compensation?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      annual_salary_equivalent?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      hourly_wage?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      monthly_compensation?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      on_target_commission?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      relocation_reimbursement?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      signing_bonus?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      target_annual_bonus?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      weekly_compensation?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      target_annual_bonus_percent?: number | null | null,
+      bonus_schedule?: string | null | null,
+      payment_type?: string | null | null,
+      payment_terms?: string | null | null,
+      salary_effective_date?: string | null | null
+    } | null | null,
+    overtime_exemption?: string | null | null,
+    department_id?: string | null | null,
+    department?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      parent_id?: string | null | null,
+      parent?: any | null | null,
+      reference_code?: string | null | null,
+      department_hierarchy_id?: string[] | null | null,
+      department_hierarchy?: any[] | null | null,
+      has_pending_change?: boolean | null | null
+    } | null | null,
+    teams_id?: string[] | null | null,
+    teams?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      parent_id?: string | null | null,
+      parent?: any | null | null,
+      name?: string | null | null
+    }[] | null | null,
+    title?: string | null | null,
+    title_effective_date?: string | null | null,
+    level_id?: string | null | null,
+    level?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      parent_id?: string | null | null,
+      parent?: any | null | null,
+      global_level?: number | null | null,
+      description?: string | null | null,
+      scope_of_responsibilities?: string | null | null,
+      experience_requirements?: string | null | null,
+      rank?: number | null | null,
+      track_id?: string | null | null,
+      track?: {
+        id?: string | null | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        name?: string | null | null,
+        is_default?: boolean | null | null,
+        order?: number | null | null,
+        start_global_level?: number | null | null
+      } | null | null
+    } | null | null,
+    job_function_id?: string | null | null,
+    job_function?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null
+    } | null | null,
+    termination_details?: {
+      type?: string | null | null,
+      reason?: string | null | null
+    } | null | null,
+    pay_schedule_id?: string | null | null,
+    work_schedule?: Record<string, {
+      hours?: number | null
+    }> | null | null,
+    compensation_grade?: {
+      id?: string | null,
+      label?: string | null | null
+    } | null | null,
+    original_start_date?: string | null | null,
+    custom_fields?: {
+    }[] | null | null,
+    country_fields?: {
+      us?: {
+      } | null | null,
+      ca?: {
+      } | null | null,
+      nz?: {
+      } | null | null
+    } | null | null,
+    business_partners_id?: string[] | null | null,
+    business_partners?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      business_partner_group_id?: string | null,
+      business_partner_group?: {
+        id?: string | null | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        name?: string | null | null,
+        domain?: string | null | null,
+        default_business_partner_id?: string | null | null,
+        default_business_partner?: any | null | null
+      } | null | null,
+      worker_id?: string | null | null,
+      worker?: any | null | null,
+      client_group_id?: string | null | null,
+      client_group?: {
+        id?: string | null | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        display_name?: string | null | null,
+        name?: string | null | null,
+        app_owner_id?: string | null | null,
+        group_type?: string | null | null,
+        sub_group_type?: string | null | null,
+        read_only?: boolean | null | null,
+        description?: string | null | null,
+        parent?: string | null | null,
+        mutually_exclusive_key?: string | null | null,
+        cumulatively_exhaustive_default?: boolean | null | null,
+        include_terminated?: boolean | null | null,
+        allow_non_employees?: boolean | null | null,
+        can_override_role_states?: boolean | null | null,
+        priority?: number | null | null,
+        is_invisible?: boolean | null | null,
+        ignore_prov_group_matching?: boolean | null | null
+      } | null | null,
+      client_group_member_count?: number | null | null
+    }[] | null | null
+  } | null | null,
+  company_amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  merchant_amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  accounting_date?: string | null | null,
+  gl_sync_state?: string | null | null,
+  approval_status?: string | null | null,
+  entity_id?: string | null | null,
+  vendor?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    logo?: string | null | null,
+    is_archived?: boolean | null | null
+  } | null | null,
+  gl_vendor?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    gl_vendor_id?: string | null | null
+  } | null | null,
+  memo?: string | null | null,
+  attachments?: {
+    file_name?: string | null | null,
+    uploaded_at?: string | null | null,
+    uploaded_by_id?: string | null | null
+  }[] | null | null,
+  line_items?: {
+    gl_customer?: string | null | null,
+    gl_billable?: string | null | null,
+    dimension_choices?: Record<string, {
+      value?: string | null | null,
+      label?: string | null | null,
+      dimension_name?: string | null | null
+    }> | null | null,
+    memo?: string | null | null,
+    gl_amortization_template?: {
+      gl_object_id?: string | null | null,
+      accounting_integration_id?: string | null | null,
+      name?: string | null | null,
+      gl_object_type?: string | null | null
+    } | null | null,
+    amortized?: boolean | null | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    prepaid_account?: {
+      account_id?: string | null | null,
+      name?: string | null | null,
+      code?: string | null | null,
+      type?: string | null | null,
+      required_custom_dimensions?: string[] | null,
+      requires_department?: boolean | null,
+      requires_work_location?: boolean | null
+    } | null | null,
+    gl_amortization_schedule?: {
+      gl_object_id?: string | null | null,
+      accounting_integration_id?: string | null | null,
+      name?: string | null | null,
+      gl_object_type?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      total_amount?: number | null | null,
+      total_amortized_amount?: number | null | null,
+      amortization_period?: number | null | null,
+      status?: string | null | null
+    } | null | null,
+    gl_tax_code?: string | null | null,
+    id?: string | null | null,
+    category_id?: string | null | null,
+    category_name?: string | null | null,
+    amount?: {
+      currency_type?: string | null,
+      value?: string | null
+    } | null | null,
+    tax_amount?: {
+      currency_type?: string | null,
+      value?: string | null
+    } | null | null
+  }[] | null | null,
+  vendor_id?: string | null | null,
+  transaction_date?: string | null | null,
+  receipt?: {
+    file_name?: string | null | null
+  } | null | null,
+  transaction_type?: string | null | null,
+  payout_amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  payout_method?: string | null | null,
+  payout_date?: string | null | null,
+  distance?: number | null | null,
+  mileage_rate_id?: string | null | null,
+  mileage_rate?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    rate?: {
+      currency_type?: string | null,
+      value?: string | null
+    } | null | null,
+    units?: string | null | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    country?: string | null | null,
+    half_cent?: boolean | null | null
+  } | null | null,
+  start_location?: {
+    address?: string | null | null,
+    coordinates?: {
+      latitude?: number | null | null,
+      longitude?: number | null | null
+    } | null | null
+  } | null | null,
+  end_location?: {
+    address?: string | null | null,
+    coordinates?: {
+      latitude?: number | null | null,
+      longitude?: number | null | null
+    } | null | null
+  } | null | null,
+  waypoints?: {
+    address?: string | null | null,
+    coordinates?: {
+      latitude?: number | null | null,
+      longitude?: number | null | null
+    } | null | null
+  }[] | null | null,
+  trip_start_date?: string | null | null,
+  trip_end_date?: string | null | null,
+  per_diem_rate_id?: string | null | null,
+  per_diem_rate?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    destination_name?: string | null | null,
+    country?: string | null | null,
+    currency?: string | null | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    is_current?: boolean | null | null,
+    is_archived?: boolean | null | null
+  } | null | null,
+  per_diem_line_items?: {
+    sub_rate_id?: string | null | null,
+    sub_rate_type?: string | null | null,
+    label?: string | null | null,
+    amount?: {
+      currency_type?: string | null,
+      value?: string | null
+    } | null | null,
+    count?: number | null | null,
+    line_type?: string | null | null,
+    calculated_amount?: {
+      currency_type?: string | null,
+      value?: string | null
+    } | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`reimbursements.update`
+
+Replace a reimbursement's line items. Supplying `line_items` replaces the entire list: unlisted lines are deleted, omitted or null optional fields on supplied lines are cleared. `amount` and `tax_amount` are decimal strings in the merchant currency; GET responses return them as SpendCurrency objects. Line item `amount` values must sum to the reimbursement's merchant amount. Line items on per-diem reimbursements cannot be updated. Mileage reimbursements must have exactly one line item. `line_items` replaces every line: lines not sent are deleted, so the call is rated destructive. File links are left out of the answer; reimbursements.downloadFile returns the receipt or an attachment. Rippling scope: reimbursements.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.reimbursements.update({
+	id: '7a36884f8bda35c791ea1d83',
+	line_items: [{
+		id: 'db25e438723d4ae63808bfb1',
+		category_id: '9cda1acd6099b5869090b739',
+		amount: '42.75',
+		memo: 'Taxi to client site',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to patch |
+| `line_items` | `object[]` | No | Category splits of the transaction amount. Updates replace the entire list. `amount` and `tax_amount` are decimal strings in the merchant currency. The sum of `amount` values must match the transaction's merchant amount. |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  gl_customer?: string | null,
+  gl_billable?: BILLABLE | NOT_BILLABLE | null,
+  dimension_choices?: Record<string, string>,
+  memo?: string | null,
+  gl_amortization_template?: {
+    gl_object_id?: string | null,
+    accounting_integration_id?: string | null,
+    name?: string | null
+  } | null,
+  amortized?: boolean | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  prepaid_account?: {
+    account_id?: string | null,
+    name?: string | null,
+    type?: RECEIVABLE | PAYABLE | EXPENSE | BANK | null
+  } | null,
+  gl_tax_code?: string | null,
+  id?: string | null,
+  category_id: string | null,
+  amount: string | null,
+  tax_amount?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `worker_id` | `string \| null \| null` | No | ID of the worker who made the transaction. Use it with `/workers/{id}/`. |
+| `worker` | `object \| null` | No | Worker details. Expand with `reimbursements.read` and `workers.read`. Expandable field |
+| `company_amount` | `object \| null` | No | Amount in the company's headquarters currency. The `value` is a decimal string. |
+| `merchant_amount` | `object \| null` | No | Amount charged by the merchant, in the merchant currency. The `value` is a decimal string. |
+| `accounting_date` | `string \| null \| null` | No | Date the transaction is booked in the accounting system, as an ISO 8601 date (YYYY-MM-DD). |
+| `gl_sync_state` | `string \| null \| null` | No | State of the sync to the accounting system. `NOT_FINALIZED`: not ready for accounting review. `FOR_REVIEW`: ready for accounting review. `PENDING_SYNC`: sync is in progress. `SYNCED`: synced to the accounting system. `ERROR`: sync failed. `DO_NOT_SYNC`: marked to be excluded from sync. `EXPORTED`: exported for accounting. `NOT_SYNCABLE`: this record cannot be synced. `AUTO_SYNC`: ready to be synced automatically. Null when no sync state is set. |
+| `approval_status` | `string \| null \| null` | No | Approval status of the transaction. `DRAFT`: not submitted for approval. `PENDING`: awaiting required information or submission before approval. `REQUESTED`: submitted and awaiting approval. `APPROVED`: approved. `REJECTED`: rejected. `FINALIZED`: finalized for payment. `ACTIONED`: payment or reimbursement completed. `CANCELLED`: cancelled. `FAILED`: payment failed. Null for card authorizations. |
+| `entity_id` | `string \| null \| null` | No | ID of the legal entity the transaction belongs to. Use it with `/company-legal-entities/{id}/`. |
+| `vendor` | `object \| null` | No | Vendor details. Expand with `reimbursements.read` and `finance-vendors.read`. Expandable field |
+| `gl_vendor` | `object \| null` | No | Vendor in the connected accounting system. |
+| `memo` | `string \| null \| null` | No | Memo entered on the transaction. |
+| `attachments` | `object[] \| null` | No | Other attached files, including filenames and recorded upload metadata. |
+| `line_items` | `object[] \| null` | No | Category splits of the transaction amount. Updates replace the entire list. |
+| `vendor_id` | `string \| null \| null` | No | ID of the Finance vendor. Use it with `/finance-vendors/{id}/`. |
+| `transaction_date` | `string \| null \| null` | No | When the purchase or authorization happened, as an ISO 8601 date-time in UTC. |
+| `receipt` | `object \| null` | No | Receipt file and its filename. |
+| `transaction_type` | `string \| null \| null` | No | `REIMBURSEMENT`: an expense the worker paid and the company pays back. `MILEAGE_REIMBURSEMENT`: payback for distance driven. `PER_DIEM_REIMBURSEMENT`: payback for a daily travel allowance. This decides which mileage or per diem fields are set. |
+| `payout_amount` | `object \| null` | No | Amount credited to the worker. The `value` is a decimal string. |
+| `payout_method` | `string \| null \| null` | No | How the worker is paid. `NOT_SET`: no payout run is assigned. `US_PAYROLL`: assigned to a US payroll run. `GLOBAL_PAYROLL`: assigned to a global payroll run. `DIRECT_DEPOSIT`: assigned to a direct deposit run. `EOR`: assigned to an employer-of-record payroll run. `MANUAL`: marked paid outside a run. If a payout method override is set, it is returned. |
+| `payout_date` | `string \| null \| null` | No | Date the worker is paid, as an ISO 8601 date (YYYY-MM-DD). Null before a run is assigned. |
+| `distance` | `number \| null \| null` | No | Trip length in mileage_rate.units. Null except on mileage reimbursements. |
+| `mileage_rate_id` | `string \| null \| null` | No | ID of the company mileage rate. Null except on mileage reimbursements. Resolve it with `expand=mileage_rate` on this reimbursement using `reimbursements.read`; there is no standalone rate lookup endpoint. |
+| `mileage_rate` | `object \| null` | No | Company mileage rate. Include with `expand=mileage_rate` using `reimbursements.read`. Expandable field |
+| `start_location` | `object \| null` | No | Start of a mileage trip. Null except on mileage reimbursements. |
+| `end_location` | `object \| null` | No | End of a mileage trip. Null except on mileage reimbursements. |
+| `waypoints` | `object[] \| null` | No | List of intermediate stops during the trip, for mileage reimbursements. Null except on mileage reimbursements. |
+| `trip_start_date` | `string \| null \| null` | No | Per diem trip start date, as an ISO 8601 date (YYYY-MM-DD). Null except on per diem reimbursements. |
+| `trip_end_date` | `string \| null \| null` | No | Per diem trip end date, as an ISO 8601 date (YYYY-MM-DD). Null except on per diem reimbursements. |
+| `per_diem_rate_id` | `string \| null \| null` | No | ID of the per diem rate. Null except on per diem reimbursements. Resolve it with `expand=per_diem_rate` on this reimbursement using `reimbursements.read`; there is no standalone rate lookup endpoint. |
+| `per_diem_rate` | `object \| null` | No | Per diem rate for the trip. Include with `expand=per_diem_rate` using `reimbursements.read`. Expandable field |
+| `per_diem_line_items` | `object[] \| null` | No | Per diem sub-rate rows. Null except on per diem reimbursements. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="worker full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  user_id?: string | null | null,
+  user?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    active?: boolean | null | null,
+    username?: string | null | null,
+    name?: {
+      formatted?: string | null | null,
+      given_name?: string | null | null,
+      middle_name?: string | null | null,
+      family_name?: string | null | null,
+      preferred_given_name?: string | null | null,
+      preferred_family_name?: string | null | null
+    } | null | null,
+    display_name?: string | null | null,
+    emails?: {
+      value?: string | null | null,
+      type?: string | null | null,
+      display?: string | null | null
+    }[] | null | null,
+    phone_numbers?: {
+      value?: string | null | null,
+      type?: string | null | null,
+      display?: string | null | null
+    }[] | null | null,
+    addresses?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    }[] | null | null,
+    photos?: {
+      value?: string | null | null,
+      type?: string | null | null
+    }[] | null | null,
+    preferred_language?: string | null | null,
+    locale?: string | null | null,
+    timezone?: string | null | null,
+    number?: string | null | null
+  } | null | null,
+  is_manager?: boolean | null | null,
+  manager_id?: string | null | null,
+  manager?: any | null | null,
+  legal_entity_id?: string | null | null,
+  legal_entity?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    country?: {
+      code?: string | null
+    } | null | null,
+    legal_name?: string | null | null,
+    entity_level?: string | null | null,
+    registration_date?: string | null | null,
+    mailing_address?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null,
+    physical_address?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    management_type?: string | null | null,
+    company_id?: string | null | null,
+    company?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      parent_legal_entity_id?: string | null | null,
+      parent_legal_entity?: any | null | null,
+      legal_entities_id?: string[] | null | null,
+      legal_entities?: any[] | null | null,
+      physical_address?: {
+        type?: string | null | null,
+        formatted?: string | null | null,
+        street_address?: string | null | null,
+        locality?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      } | null | null,
+      primary_email?: string | null | null,
+      legal_name?: string | null | null,
+      doing_business_as_name?: string | null | null,
+      phone?: string | null | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  country?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  number?: number | null | null,
+  work_email?: string | null | null,
+  personal_email?: string | null | null,
+  status?: string | null | null,
+  location?: {
+    type?: string | null | null,
+    work_location_id?: string | null | null
+  } | null | null,
+  employment_type_id?: string | null | null,
+  employment_type?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    label?: string | null | null,
+    name?: string | null | null,
+    type?: string | null | null,
+    compensation_time_period?: string | null | null,
+    amount_worked?: string | null | null
+  } | null | null,
+  gender?: string | null | null,
+  date_of_birth?: string | null | null,
+  race?: string | null | null,
+  ethnicity?: string | null | null,
+  citizenship?: string | null | null,
+  compensation_id?: string | null | null,
+  compensation?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    worker_id?: string | null | null,
+    worker?: any | null | null,
+    annual_compensation?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    annual_salary_equivalent?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    hourly_wage?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    monthly_compensation?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    on_target_commission?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    relocation_reimbursement?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    signing_bonus?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    target_annual_bonus?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    weekly_compensation?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    target_annual_bonus_percent?: number | null | null,
+    bonus_schedule?: string | null | null,
+    payment_type?: string | null | null,
+    payment_terms?: string | null | null,
+    salary_effective_date?: string | null | null
+  } | null | null,
+  overtime_exemption?: string | null | null,
+  department_id?: string | null | null,
+  department?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    reference_code?: string | null | null,
+    department_hierarchy_id?: string[] | null | null,
+    department_hierarchy?: any[] | null | null,
+    has_pending_change?: boolean | null | null
+  } | null | null,
+  teams_id?: string[] | null | null,
+  teams?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    name?: string | null | null
+  }[] | null | null,
+  title?: string | null | null,
+  title_effective_date?: string | null | null,
+  level_id?: string | null | null,
+  level?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    global_level?: number | null | null,
+    description?: string | null | null,
+    scope_of_responsibilities?: string | null | null,
+    experience_requirements?: string | null | null,
+    rank?: number | null | null,
+    track_id?: string | null | null,
+    track?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      is_default?: boolean | null | null,
+      order?: number | null | null,
+      start_global_level?: number | null | null
+    } | null | null
+  } | null | null,
+  job_function_id?: string | null | null,
+  job_function?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null
+  } | null | null,
+  termination_details?: {
+    type?: string | null | null,
+    reason?: string | null | null
+  } | null | null,
+  pay_schedule_id?: string | null | null,
+  work_schedule?: Record<string, {
+    hours?: number | null
+  }> | null | null,
+  compensation_grade?: {
+    id?: string | null,
+    label?: string | null | null
+  } | null | null,
+  original_start_date?: string | null | null,
+  custom_fields?: {
+  }[] | null | null,
+  country_fields?: {
+    us?: {
+    } | null | null,
+    ca?: {
+    } | null | null,
+    nz?: {
+    } | null | null
+  } | null | null,
+  business_partners_id?: string[] | null | null,
+  business_partners?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    business_partner_group_id?: string | null,
+    business_partner_group?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      domain?: string | null | null,
+      default_business_partner_id?: string | null | null,
+      default_business_partner?: any | null | null
+    } | null | null,
+    worker_id?: string | null | null,
+    worker?: any | null | null,
+    client_group_id?: string | null | null,
+    client_group?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      display_name?: string | null | null,
+      name?: string | null | null,
+      app_owner_id?: string | null | null,
+      group_type?: string | null | null,
+      sub_group_type?: string | null | null,
+      read_only?: boolean | null | null,
+      description?: string | null | null,
+      parent?: string | null | null,
+      mutually_exclusive_key?: string | null | null,
+      cumulatively_exhaustive_default?: boolean | null | null,
+      include_terminated?: boolean | null | null,
+      allow_non_employees?: boolean | null | null,
+      can_override_role_states?: boolean | null | null,
+      priority?: number | null | null,
+      is_invisible?: boolean | null | null,
+      ignore_prov_group_matching?: boolean | null | null
+    } | null | null,
+    client_group_member_count?: number | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="company_amount full type">
+
+```text
+{
+  currency_type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="merchant_amount full type">
+
+```text
+{
+  currency_type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  logo?: string | null | null,
+  is_archived?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="gl_vendor full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null | null,
+  gl_vendor_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  file_name?: string | null | null,
+  uploaded_at?: string | null | null,
+  uploaded_by_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  gl_customer?: string | null | null,
+  gl_billable?: string | null | null,
+  dimension_choices?: Record<string, {
+    value?: string | null | null,
+    label?: string | null | null,
+    dimension_name?: string | null | null
+  }> | null | null,
+  memo?: string | null | null,
+  gl_amortization_template?: {
+    gl_object_id?: string | null | null,
+    accounting_integration_id?: string | null | null,
+    name?: string | null | null,
+    gl_object_type?: string | null | null
+  } | null | null,
+  amortized?: boolean | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  prepaid_account?: {
+    account_id?: string | null | null,
+    name?: string | null | null,
+    code?: string | null | null,
+    type?: string | null | null,
+    required_custom_dimensions?: string[] | null,
+    requires_department?: boolean | null,
+    requires_work_location?: boolean | null
+  } | null | null,
+  gl_amortization_schedule?: {
+    gl_object_id?: string | null | null,
+    accounting_integration_id?: string | null | null,
+    name?: string | null | null,
+    gl_object_type?: string | null | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    total_amount?: number | null | null,
+    total_amortized_amount?: number | null | null,
+    amortization_period?: number | null | null,
+    status?: string | null | null
+  } | null | null,
+  gl_tax_code?: string | null | null,
+  id?: string | null | null,
+  category_id?: string | null | null,
+  category_name?: string | null | null,
+  amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  tax_amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="receipt full type">
+
+```text
+{
+  file_name?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payout_amount full type">
+
+```text
+{
+  currency_type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="mileage_rate full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  rate?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  units?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  country?: string | null | null,
+  half_cent?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="start_location full type">
+
+```text
+{
+  address?: string | null | null,
+  coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="end_location full type">
+
+```text
+{
+  address?: string | null | null,
+  coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="waypoints full type">
+
+```text
+{
+  address?: string | null | null,
+  coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="per_diem_rate full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  destination_name?: string | null | null,
+  country?: string | null | null,
+  currency?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  is_current?: boolean | null | null,
+  is_archived?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="per_diem_line_items full type">
+
+```text
+{
+  sub_rate_id?: string | null | null,
+  sub_rate_type?: string | null | null,
+  label?: string | null | null,
+  amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  count?: number | null | null,
+  line_type?: string | null | null,
+  calculated_amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadAttachment
+
+`reimbursements.uploadAttachment`
+
+Send the file as `multipart/form-data` in a `file` field. It is stored and appended to the reimbursement's attachments in a single request. Existing attachments are kept. As in Rippling, attachments can still be added after the reimbursement is paid out, finalized, or failed. Attachments are supporting documents, separate from the receipt. Rippling doesn't read their contents or fill in reimbursement fields from them. Attachments can only be removed in Rippling. Uploading the same file again returns the reimbursement without adding another copy, so a request can be retried after a timeout. This applies to files previously attached by this API; older attachments are not deduplicated. File links are left out of the answer; reimbursements.downloadFile returns the receipt or an attachment. Rippling scope: reimbursements.read-write.
+
+**Risk:** `write`
+
+```ts
+await corsair.rippling.api.reimbursements.uploadAttachment({
+	id: '7a36884f8bda35c791ea1d83',
+	file: { base64: 'JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+PgplbmRvYmoKJSVFT0YK', filename: 'mileage-log.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the resource. |
+| `file` | `string \| object \| custom` | Yes | The file to attach, up to 10 MB. Any type except executables and scripts. The type is detected from the file's contents. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `worker_id` | `string \| null \| null` | No | ID of the worker who made the transaction. Use it with `/workers/{id}/`. |
+| `worker` | `object \| null` | No | Worker details. Expand with `reimbursements.read` and `workers.read`. Expandable field |
+| `company_amount` | `object \| null` | No | Amount in the company's headquarters currency. The `value` is a decimal string. |
+| `merchant_amount` | `object \| null` | No | Amount charged by the merchant, in the merchant currency. The `value` is a decimal string. |
+| `accounting_date` | `string \| null \| null` | No | Date the transaction is booked in the accounting system, as an ISO 8601 date (YYYY-MM-DD). |
+| `gl_sync_state` | `string \| null \| null` | No | State of the sync to the accounting system. `NOT_FINALIZED`: not ready for accounting review. `FOR_REVIEW`: ready for accounting review. `PENDING_SYNC`: sync is in progress. `SYNCED`: synced to the accounting system. `ERROR`: sync failed. `DO_NOT_SYNC`: marked to be excluded from sync. `EXPORTED`: exported for accounting. `NOT_SYNCABLE`: this record cannot be synced. `AUTO_SYNC`: ready to be synced automatically. Null when no sync state is set. |
+| `approval_status` | `string \| null \| null` | No | Approval status of the transaction. `DRAFT`: not submitted for approval. `PENDING`: awaiting required information or submission before approval. `REQUESTED`: submitted and awaiting approval. `APPROVED`: approved. `REJECTED`: rejected. `FINALIZED`: finalized for payment. `ACTIONED`: payment or reimbursement completed. `CANCELLED`: cancelled. `FAILED`: payment failed. Null for card authorizations. |
+| `entity_id` | `string \| null \| null` | No | ID of the legal entity the transaction belongs to. Use it with `/company-legal-entities/{id}/`. |
+| `vendor` | `object \| null` | No | Vendor details. Expand with `reimbursements.read` and `finance-vendors.read`. Expandable field |
+| `gl_vendor` | `object \| null` | No | Vendor in the connected accounting system. |
+| `memo` | `string \| null \| null` | No | Memo entered on the transaction. |
+| `attachments` | `object[] \| null` | No | Other attached files, including filenames and recorded upload metadata. |
+| `line_items` | `object[] \| null` | No | Category splits of the transaction amount. Updates replace the entire list. |
+| `vendor_id` | `string \| null \| null` | No | ID of the Finance vendor. Use it with `/finance-vendors/{id}/`. |
+| `transaction_date` | `string \| null \| null` | No | When the purchase or authorization happened, as an ISO 8601 date-time in UTC. |
+| `receipt` | `object \| null` | No | Receipt file and its filename. |
+| `transaction_type` | `string \| null \| null` | No | `REIMBURSEMENT`: an expense the worker paid and the company pays back. `MILEAGE_REIMBURSEMENT`: payback for distance driven. `PER_DIEM_REIMBURSEMENT`: payback for a daily travel allowance. This decides which mileage or per diem fields are set. |
+| `payout_amount` | `object \| null` | No | Amount credited to the worker. The `value` is a decimal string. |
+| `payout_method` | `string \| null \| null` | No | How the worker is paid. `NOT_SET`: no payout run is assigned. `US_PAYROLL`: assigned to a US payroll run. `GLOBAL_PAYROLL`: assigned to a global payroll run. `DIRECT_DEPOSIT`: assigned to a direct deposit run. `EOR`: assigned to an employer-of-record payroll run. `MANUAL`: marked paid outside a run. If a payout method override is set, it is returned. |
+| `payout_date` | `string \| null \| null` | No | Date the worker is paid, as an ISO 8601 date (YYYY-MM-DD). Null before a run is assigned. |
+| `distance` | `number \| null \| null` | No | Trip length in mileage_rate.units. Null except on mileage reimbursements. |
+| `mileage_rate_id` | `string \| null \| null` | No | ID of the company mileage rate. Null except on mileage reimbursements. Resolve it with `expand=mileage_rate` on this reimbursement using `reimbursements.read`; there is no standalone rate lookup endpoint. |
+| `mileage_rate` | `object \| null` | No | Company mileage rate. Include with `expand=mileage_rate` using `reimbursements.read`. Expandable field |
+| `start_location` | `object \| null` | No | Start of a mileage trip. Null except on mileage reimbursements. |
+| `end_location` | `object \| null` | No | End of a mileage trip. Null except on mileage reimbursements. |
+| `waypoints` | `object[] \| null` | No | List of intermediate stops during the trip, for mileage reimbursements. Null except on mileage reimbursements. |
+| `trip_start_date` | `string \| null \| null` | No | Per diem trip start date, as an ISO 8601 date (YYYY-MM-DD). Null except on per diem reimbursements. |
+| `trip_end_date` | `string \| null \| null` | No | Per diem trip end date, as an ISO 8601 date (YYYY-MM-DD). Null except on per diem reimbursements. |
+| `per_diem_rate_id` | `string \| null \| null` | No | ID of the per diem rate. Null except on per diem reimbursements. Resolve it with `expand=per_diem_rate` on this reimbursement using `reimbursements.read`; there is no standalone rate lookup endpoint. |
+| `per_diem_rate` | `object \| null` | No | Per diem rate for the trip. Include with `expand=per_diem_rate` using `reimbursements.read`. Expandable field |
+| `per_diem_line_items` | `object[] \| null` | No | Per diem sub-rate rows. Null except on per diem reimbursements. |
+
+<AccordionGroup>
+<Accordion title="worker full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  user_id?: string | null | null,
+  user?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    active?: boolean | null | null,
+    username?: string | null | null,
+    name?: {
+      formatted?: string | null | null,
+      given_name?: string | null | null,
+      middle_name?: string | null | null,
+      family_name?: string | null | null,
+      preferred_given_name?: string | null | null,
+      preferred_family_name?: string | null | null
+    } | null | null,
+    display_name?: string | null | null,
+    emails?: {
+      value?: string | null | null,
+      type?: string | null | null,
+      display?: string | null | null
+    }[] | null | null,
+    phone_numbers?: {
+      value?: string | null | null,
+      type?: string | null | null,
+      display?: string | null | null
+    }[] | null | null,
+    addresses?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    }[] | null | null,
+    photos?: {
+      value?: string | null | null,
+      type?: string | null | null
+    }[] | null | null,
+    preferred_language?: string | null | null,
+    locale?: string | null | null,
+    timezone?: string | null | null,
+    number?: string | null | null
+  } | null | null,
+  is_manager?: boolean | null | null,
+  manager_id?: string | null | null,
+  manager?: any | null | null,
+  legal_entity_id?: string | null | null,
+  legal_entity?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    country?: {
+      code?: string | null
+    } | null | null,
+    legal_name?: string | null | null,
+    entity_level?: string | null | null,
+    registration_date?: string | null | null,
+    mailing_address?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null,
+    physical_address?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    management_type?: string | null | null,
+    company_id?: string | null | null,
+    company?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      parent_legal_entity_id?: string | null | null,
+      parent_legal_entity?: any | null | null,
+      legal_entities_id?: string[] | null | null,
+      legal_entities?: any[] | null | null,
+      physical_address?: {
+        type?: string | null | null,
+        formatted?: string | null | null,
+        street_address?: string | null | null,
+        locality?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      } | null | null,
+      primary_email?: string | null | null,
+      legal_name?: string | null | null,
+      doing_business_as_name?: string | null | null,
+      phone?: string | null | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  country?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  number?: number | null | null,
+  work_email?: string | null | null,
+  personal_email?: string | null | null,
+  status?: string | null | null,
+  location?: {
+    type?: string | null | null,
+    work_location_id?: string | null | null
+  } | null | null,
+  employment_type_id?: string | null | null,
+  employment_type?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    label?: string | null | null,
+    name?: string | null | null,
+    type?: string | null | null,
+    compensation_time_period?: string | null | null,
+    amount_worked?: string | null | null
+  } | null | null,
+  gender?: string | null | null,
+  date_of_birth?: string | null | null,
+  race?: string | null | null,
+  ethnicity?: string | null | null,
+  citizenship?: string | null | null,
+  compensation_id?: string | null | null,
+  compensation?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    worker_id?: string | null | null,
+    worker?: any | null | null,
+    annual_compensation?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    annual_salary_equivalent?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    hourly_wage?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    monthly_compensation?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    on_target_commission?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    relocation_reimbursement?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    signing_bonus?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    target_annual_bonus?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    weekly_compensation?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    target_annual_bonus_percent?: number | null | null,
+    bonus_schedule?: string | null | null,
+    payment_type?: string | null | null,
+    payment_terms?: string | null | null,
+    salary_effective_date?: string | null | null
+  } | null | null,
+  overtime_exemption?: string | null | null,
+  department_id?: string | null | null,
+  department?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    reference_code?: string | null | null,
+    department_hierarchy_id?: string[] | null | null,
+    department_hierarchy?: any[] | null | null,
+    has_pending_change?: boolean | null | null
+  } | null | null,
+  teams_id?: string[] | null | null,
+  teams?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    name?: string | null | null
+  }[] | null | null,
+  title?: string | null | null,
+  title_effective_date?: string | null | null,
+  level_id?: string | null | null,
+  level?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    global_level?: number | null | null,
+    description?: string | null | null,
+    scope_of_responsibilities?: string | null | null,
+    experience_requirements?: string | null | null,
+    rank?: number | null | null,
+    track_id?: string | null | null,
+    track?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      is_default?: boolean | null | null,
+      order?: number | null | null,
+      start_global_level?: number | null | null
+    } | null | null
+  } | null | null,
+  job_function_id?: string | null | null,
+  job_function?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null
+  } | null | null,
+  termination_details?: {
+    type?: string | null | null,
+    reason?: string | null | null
+  } | null | null,
+  pay_schedule_id?: string | null | null,
+  work_schedule?: Record<string, {
+    hours?: number | null
+  }> | null | null,
+  compensation_grade?: {
+    id?: string | null,
+    label?: string | null | null
+  } | null | null,
+  original_start_date?: string | null | null,
+  custom_fields?: {
+  }[] | null | null,
+  country_fields?: {
+    us?: {
+    } | null | null,
+    ca?: {
+    } | null | null,
+    nz?: {
+    } | null | null
+  } | null | null,
+  business_partners_id?: string[] | null | null,
+  business_partners?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    business_partner_group_id?: string | null,
+    business_partner_group?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      domain?: string | null | null,
+      default_business_partner_id?: string | null | null,
+      default_business_partner?: any | null | null
+    } | null | null,
+    worker_id?: string | null | null,
+    worker?: any | null | null,
+    client_group_id?: string | null | null,
+    client_group?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      display_name?: string | null | null,
+      name?: string | null | null,
+      app_owner_id?: string | null | null,
+      group_type?: string | null | null,
+      sub_group_type?: string | null | null,
+      read_only?: boolean | null | null,
+      description?: string | null | null,
+      parent?: string | null | null,
+      mutually_exclusive_key?: string | null | null,
+      cumulatively_exhaustive_default?: boolean | null | null,
+      include_terminated?: boolean | null | null,
+      allow_non_employees?: boolean | null | null,
+      can_override_role_states?: boolean | null | null,
+      priority?: number | null | null,
+      is_invisible?: boolean | null | null,
+      ignore_prov_group_matching?: boolean | null | null
+    } | null | null,
+    client_group_member_count?: number | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="company_amount full type">
+
+```text
+{
+  currency_type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="merchant_amount full type">
+
+```text
+{
+  currency_type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  logo?: string | null | null,
+  is_archived?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="gl_vendor full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null | null,
+  gl_vendor_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  file_name?: string | null | null,
+  uploaded_at?: string | null | null,
+  uploaded_by_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  gl_customer?: string | null | null,
+  gl_billable?: string | null | null,
+  dimension_choices?: Record<string, {
+    value?: string | null | null,
+    label?: string | null | null,
+    dimension_name?: string | null | null
+  }> | null | null,
+  memo?: string | null | null,
+  gl_amortization_template?: {
+    gl_object_id?: string | null | null,
+    accounting_integration_id?: string | null | null,
+    name?: string | null | null,
+    gl_object_type?: string | null | null
+  } | null | null,
+  amortized?: boolean | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  prepaid_account?: {
+    account_id?: string | null | null,
+    name?: string | null | null,
+    code?: string | null | null,
+    type?: string | null | null,
+    required_custom_dimensions?: string[] | null,
+    requires_department?: boolean | null,
+    requires_work_location?: boolean | null
+  } | null | null,
+  gl_amortization_schedule?: {
+    gl_object_id?: string | null | null,
+    accounting_integration_id?: string | null | null,
+    name?: string | null | null,
+    gl_object_type?: string | null | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    total_amount?: number | null | null,
+    total_amortized_amount?: number | null | null,
+    amortization_period?: number | null | null,
+    status?: string | null | null
+  } | null | null,
+  gl_tax_code?: string | null | null,
+  id?: string | null | null,
+  category_id?: string | null | null,
+  category_name?: string | null | null,
+  amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  tax_amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="receipt full type">
+
+```text
+{
+  file_name?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payout_amount full type">
+
+```text
+{
+  currency_type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="mileage_rate full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  rate?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  units?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  country?: string | null | null,
+  half_cent?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="start_location full type">
+
+```text
+{
+  address?: string | null | null,
+  coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="end_location full type">
+
+```text
+{
+  address?: string | null | null,
+  coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="waypoints full type">
+
+```text
+{
+  address?: string | null | null,
+  coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="per_diem_rate full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  destination_name?: string | null | null,
+  country?: string | null | null,
+  currency?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  is_current?: boolean | null | null,
+  is_archived?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="per_diem_line_items full type">
+
+```text
+{
+  sub_rate_id?: string | null | null,
+  sub_rate_type?: string | null | null,
+  label?: string | null | null,
+  amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  count?: number | null | null,
+  line_type?: string | null | null,
+  calculated_amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadReceipt
+
+`reimbursements.uploadReceipt`
+
+Send the receipt file as `multipart/form-data` in a `file` field. It is stored and attached in a single request, replacing the existing receipt, so a retried request does not add a second receipt. Reimbursements that are paid out, finalized, or failed cannot be changed. The receipt is attached without scanning or populating reimbursement fields from its contents. Returns the updated reimbursement in the same shape as reimbursements.get, with the new receipt in `receipt`. For a PDF, `receipt` is an image of its first page; the original PDF is not returned yet. The upload replaces the existing receipt, so the call is rated destructive. File links are left out of the answer; reimbursements.downloadFile returns the receipt or an attachment. Rippling scope: reimbursements.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.reimbursements.uploadReceipt({
+	id: '7a36884f8bda35c791ea1d83',
+	file: { base64: 'JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+PgplbmRvYmoKJSVFT0YK', filename: 'taxi-receipt.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the resource. |
+| `file` | `string \| object \| custom` | Yes | The receipt file: PDF, JPEG, PNG, or BMP, up to 10 MB. The type is detected from the file's contents. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `worker_id` | `string \| null \| null` | No | ID of the worker who made the transaction. Use it with `/workers/{id}/`. |
+| `worker` | `object \| null` | No | Worker details. Expand with `reimbursements.read` and `workers.read`. Expandable field |
+| `company_amount` | `object \| null` | No | Amount in the company's headquarters currency. The `value` is a decimal string. |
+| `merchant_amount` | `object \| null` | No | Amount charged by the merchant, in the merchant currency. The `value` is a decimal string. |
+| `accounting_date` | `string \| null \| null` | No | Date the transaction is booked in the accounting system, as an ISO 8601 date (YYYY-MM-DD). |
+| `gl_sync_state` | `string \| null \| null` | No | State of the sync to the accounting system. `NOT_FINALIZED`: not ready for accounting review. `FOR_REVIEW`: ready for accounting review. `PENDING_SYNC`: sync is in progress. `SYNCED`: synced to the accounting system. `ERROR`: sync failed. `DO_NOT_SYNC`: marked to be excluded from sync. `EXPORTED`: exported for accounting. `NOT_SYNCABLE`: this record cannot be synced. `AUTO_SYNC`: ready to be synced automatically. Null when no sync state is set. |
+| `approval_status` | `string \| null \| null` | No | Approval status of the transaction. `DRAFT`: not submitted for approval. `PENDING`: awaiting required information or submission before approval. `REQUESTED`: submitted and awaiting approval. `APPROVED`: approved. `REJECTED`: rejected. `FINALIZED`: finalized for payment. `ACTIONED`: payment or reimbursement completed. `CANCELLED`: cancelled. `FAILED`: payment failed. Null for card authorizations. |
+| `entity_id` | `string \| null \| null` | No | ID of the legal entity the transaction belongs to. Use it with `/company-legal-entities/{id}/`. |
+| `vendor` | `object \| null` | No | Vendor details. Expand with `reimbursements.read` and `finance-vendors.read`. Expandable field |
+| `gl_vendor` | `object \| null` | No | Vendor in the connected accounting system. |
+| `memo` | `string \| null \| null` | No | Memo entered on the transaction. |
+| `attachments` | `object[] \| null` | No | Other attached files, including filenames and recorded upload metadata. |
+| `line_items` | `object[] \| null` | No | Category splits of the transaction amount. Updates replace the entire list. |
+| `vendor_id` | `string \| null \| null` | No | ID of the Finance vendor. Use it with `/finance-vendors/{id}/`. |
+| `transaction_date` | `string \| null \| null` | No | When the purchase or authorization happened, as an ISO 8601 date-time in UTC. |
+| `receipt` | `object \| null` | No | Receipt file and its filename. |
+| `transaction_type` | `string \| null \| null` | No | `REIMBURSEMENT`: an expense the worker paid and the company pays back. `MILEAGE_REIMBURSEMENT`: payback for distance driven. `PER_DIEM_REIMBURSEMENT`: payback for a daily travel allowance. This decides which mileage or per diem fields are set. |
+| `payout_amount` | `object \| null` | No | Amount credited to the worker. The `value` is a decimal string. |
+| `payout_method` | `string \| null \| null` | No | How the worker is paid. `NOT_SET`: no payout run is assigned. `US_PAYROLL`: assigned to a US payroll run. `GLOBAL_PAYROLL`: assigned to a global payroll run. `DIRECT_DEPOSIT`: assigned to a direct deposit run. `EOR`: assigned to an employer-of-record payroll run. `MANUAL`: marked paid outside a run. If a payout method override is set, it is returned. |
+| `payout_date` | `string \| null \| null` | No | Date the worker is paid, as an ISO 8601 date (YYYY-MM-DD). Null before a run is assigned. |
+| `distance` | `number \| null \| null` | No | Trip length in mileage_rate.units. Null except on mileage reimbursements. |
+| `mileage_rate_id` | `string \| null \| null` | No | ID of the company mileage rate. Null except on mileage reimbursements. Resolve it with `expand=mileage_rate` on this reimbursement using `reimbursements.read`; there is no standalone rate lookup endpoint. |
+| `mileage_rate` | `object \| null` | No | Company mileage rate. Include with `expand=mileage_rate` using `reimbursements.read`. Expandable field |
+| `start_location` | `object \| null` | No | Start of a mileage trip. Null except on mileage reimbursements. |
+| `end_location` | `object \| null` | No | End of a mileage trip. Null except on mileage reimbursements. |
+| `waypoints` | `object[] \| null` | No | List of intermediate stops during the trip, for mileage reimbursements. Null except on mileage reimbursements. |
+| `trip_start_date` | `string \| null \| null` | No | Per diem trip start date, as an ISO 8601 date (YYYY-MM-DD). Null except on per diem reimbursements. |
+| `trip_end_date` | `string \| null \| null` | No | Per diem trip end date, as an ISO 8601 date (YYYY-MM-DD). Null except on per diem reimbursements. |
+| `per_diem_rate_id` | `string \| null \| null` | No | ID of the per diem rate. Null except on per diem reimbursements. Resolve it with `expand=per_diem_rate` on this reimbursement using `reimbursements.read`; there is no standalone rate lookup endpoint. |
+| `per_diem_rate` | `object \| null` | No | Per diem rate for the trip. Include with `expand=per_diem_rate` using `reimbursements.read`. Expandable field |
+| `per_diem_line_items` | `object[] \| null` | No | Per diem sub-rate rows. Null except on per diem reimbursements. |
+
+<AccordionGroup>
+<Accordion title="worker full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  user_id?: string | null | null,
+  user?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    active?: boolean | null | null,
+    username?: string | null | null,
+    name?: {
+      formatted?: string | null | null,
+      given_name?: string | null | null,
+      middle_name?: string | null | null,
+      family_name?: string | null | null,
+      preferred_given_name?: string | null | null,
+      preferred_family_name?: string | null | null
+    } | null | null,
+    display_name?: string | null | null,
+    emails?: {
+      value?: string | null | null,
+      type?: string | null | null,
+      display?: string | null | null
+    }[] | null | null,
+    phone_numbers?: {
+      value?: string | null | null,
+      type?: string | null | null,
+      display?: string | null | null
+    }[] | null | null,
+    addresses?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    }[] | null | null,
+    photos?: {
+      value?: string | null | null,
+      type?: string | null | null
+    }[] | null | null,
+    preferred_language?: string | null | null,
+    locale?: string | null | null,
+    timezone?: string | null | null,
+    number?: string | null | null
+  } | null | null,
+  is_manager?: boolean | null | null,
+  manager_id?: string | null | null,
+  manager?: any | null | null,
+  legal_entity_id?: string | null | null,
+  legal_entity?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    country?: {
+      code?: string | null
+    } | null | null,
+    legal_name?: string | null | null,
+    entity_level?: string | null | null,
+    registration_date?: string | null | null,
+    mailing_address?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null,
+    physical_address?: {
+      type?: string | null | null,
+      formatted?: string | null | null,
+      street_address?: string | null | null,
+      locality?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    management_type?: string | null | null,
+    company_id?: string | null | null,
+    company?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      parent_legal_entity_id?: string | null | null,
+      parent_legal_entity?: any | null | null,
+      legal_entities_id?: string[] | null | null,
+      legal_entities?: any[] | null | null,
+      physical_address?: {
+        type?: string | null | null,
+        formatted?: string | null | null,
+        street_address?: string | null | null,
+        locality?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      } | null | null,
+      primary_email?: string | null | null,
+      legal_name?: string | null | null,
+      doing_business_as_name?: string | null | null,
+      phone?: string | null | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  country?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  number?: number | null | null,
+  work_email?: string | null | null,
+  personal_email?: string | null | null,
+  status?: string | null | null,
+  location?: {
+    type?: string | null | null,
+    work_location_id?: string | null | null
+  } | null | null,
+  employment_type_id?: string | null | null,
+  employment_type?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    label?: string | null | null,
+    name?: string | null | null,
+    type?: string | null | null,
+    compensation_time_period?: string | null | null,
+    amount_worked?: string | null | null
+  } | null | null,
+  gender?: string | null | null,
+  date_of_birth?: string | null | null,
+  race?: string | null | null,
+  ethnicity?: string | null | null,
+  citizenship?: string | null | null,
+  compensation_id?: string | null | null,
+  compensation?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    worker_id?: string | null | null,
+    worker?: any | null | null,
+    annual_compensation?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    annual_salary_equivalent?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    hourly_wage?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    monthly_compensation?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    on_target_commission?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    relocation_reimbursement?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    signing_bonus?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    target_annual_bonus?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    weekly_compensation?: {
+      currency_type?: string | null,
+      value?: number | null
+    } | null | null,
+    target_annual_bonus_percent?: number | null | null,
+    bonus_schedule?: string | null | null,
+    payment_type?: string | null | null,
+    payment_terms?: string | null | null,
+    salary_effective_date?: string | null | null
+  } | null | null,
+  overtime_exemption?: string | null | null,
+  department_id?: string | null | null,
+  department?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    reference_code?: string | null | null,
+    department_hierarchy_id?: string[] | null | null,
+    department_hierarchy?: any[] | null | null,
+    has_pending_change?: boolean | null | null
+  } | null | null,
+  teams_id?: string[] | null | null,
+  teams?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    name?: string | null | null
+  }[] | null | null,
+  title?: string | null | null,
+  title_effective_date?: string | null | null,
+  level_id?: string | null | null,
+  level?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    parent?: any | null | null,
+    global_level?: number | null | null,
+    description?: string | null | null,
+    scope_of_responsibilities?: string | null | null,
+    experience_requirements?: string | null | null,
+    rank?: number | null | null,
+    track_id?: string | null | null,
+    track?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      is_default?: boolean | null | null,
+      order?: number | null | null,
+      start_global_level?: number | null | null
+    } | null | null
+  } | null | null,
+  job_function_id?: string | null | null,
+  job_function?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null
+  } | null | null,
+  termination_details?: {
+    type?: string | null | null,
+    reason?: string | null | null
+  } | null | null,
+  pay_schedule_id?: string | null | null,
+  work_schedule?: Record<string, {
+    hours?: number | null
+  }> | null | null,
+  compensation_grade?: {
+    id?: string | null,
+    label?: string | null | null
+  } | null | null,
+  original_start_date?: string | null | null,
+  custom_fields?: {
+  }[] | null | null,
+  country_fields?: {
+    us?: {
+    } | null | null,
+    ca?: {
+    } | null | null,
+    nz?: {
+    } | null | null
+  } | null | null,
+  business_partners_id?: string[] | null | null,
+  business_partners?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    business_partner_group_id?: string | null,
+    business_partner_group?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      domain?: string | null | null,
+      default_business_partner_id?: string | null | null,
+      default_business_partner?: any | null | null
+    } | null | null,
+    worker_id?: string | null | null,
+    worker?: any | null | null,
+    client_group_id?: string | null | null,
+    client_group?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      display_name?: string | null | null,
+      name?: string | null | null,
+      app_owner_id?: string | null | null,
+      group_type?: string | null | null,
+      sub_group_type?: string | null | null,
+      read_only?: boolean | null | null,
+      description?: string | null | null,
+      parent?: string | null | null,
+      mutually_exclusive_key?: string | null | null,
+      cumulatively_exhaustive_default?: boolean | null | null,
+      include_terminated?: boolean | null | null,
+      allow_non_employees?: boolean | null | null,
+      can_override_role_states?: boolean | null | null,
+      priority?: number | null | null,
+      is_invisible?: boolean | null | null,
+      ignore_prov_group_matching?: boolean | null | null
+    } | null | null,
+    client_group_member_count?: number | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="company_amount full type">
+
+```text
+{
+  currency_type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="merchant_amount full type">
+
+```text
+{
+  currency_type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  logo?: string | null | null,
+  is_archived?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="gl_vendor full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null | null,
+  gl_vendor_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  file_name?: string | null | null,
+  uploaded_at?: string | null | null,
+  uploaded_by_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  gl_customer?: string | null | null,
+  gl_billable?: string | null | null,
+  dimension_choices?: Record<string, {
+    value?: string | null | null,
+    label?: string | null | null,
+    dimension_name?: string | null | null
+  }> | null | null,
+  memo?: string | null | null,
+  gl_amortization_template?: {
+    gl_object_id?: string | null | null,
+    accounting_integration_id?: string | null | null,
+    name?: string | null | null,
+    gl_object_type?: string | null | null
+  } | null | null,
+  amortized?: boolean | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  prepaid_account?: {
+    account_id?: string | null | null,
+    name?: string | null | null,
+    code?: string | null | null,
+    type?: string | null | null,
+    required_custom_dimensions?: string[] | null,
+    requires_department?: boolean | null,
+    requires_work_location?: boolean | null
+  } | null | null,
+  gl_amortization_schedule?: {
+    gl_object_id?: string | null | null,
+    accounting_integration_id?: string | null | null,
+    name?: string | null | null,
+    gl_object_type?: string | null | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    total_amount?: number | null | null,
+    total_amortized_amount?: number | null | null,
+    amortization_period?: number | null | null,
+    status?: string | null | null
+  } | null | null,
+  gl_tax_code?: string | null | null,
+  id?: string | null | null,
+  category_id?: string | null | null,
+  category_name?: string | null | null,
+  amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  tax_amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="receipt full type">
+
+```text
+{
+  file_name?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payout_amount full type">
+
+```text
+{
+  currency_type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="mileage_rate full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  rate?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  units?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  country?: string | null | null,
+  half_cent?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="start_location full type">
+
+```text
+{
+  address?: string | null | null,
+  coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="end_location full type">
+
+```text
+{
+  address?: string | null | null,
+  coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="waypoints full type">
+
+```text
+{
+  address?: string | null | null,
+  coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="per_diem_rate full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  destination_name?: string | null | null,
+  country?: string | null | null,
+  currency?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  is_current?: boolean | null | null,
+  is_archived?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="per_diem_line_items full type">
+
+```text
+{
+  sub_rate_id?: string | null | null,
+  sub_rate_type?: string | null | null,
+  label?: string | null | null,
+  amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null,
+  count?: number | null | null,
+  line_type?: string | null | null,
+  calculated_amount?: {
+    currency_type?: string | null,
+    value?: string | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

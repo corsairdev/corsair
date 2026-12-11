@@ -1,0 +1,1184 @@
+---
+title: "CometAPI API: Kling Videos"
+sidebarTitle: "Kling Videos"
+description: "CometAPI API reference for Kling Videos: 18 `cometapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSelection
+
+`klingVideos.addSelection`
+
+Place normalized point coordinates on a chosen frame within the current session. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.addSelection({
+	session_id: '<session_id>',
+	frame_index: 1,
+	points: [{ x: 0.5, y: 0.5 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | Selection session id returned by init-selection. Follow-up calls must use the same account and exact session id. |
+| `frame_index` | `number` | Yes | Frame number Supports adding up to 10 marked frames, meaning video selections can be marked based on a maximum of 10 frames. Only 1 frame can be marked at a time. |
+| `points` | `object[]` | Yes | Click coordinates, represented by x and y. Value range: [0,1], expressed as a percentage; [0,1] represents the top-left corner of the frame. Supports adding multiple marked points simultaneously, with a maximum of 10 points per frame. |
+
+<AccordionGroup>
+<Accordion title="points full type">
+
+```text
+{
+  x?: number,
+  y?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## animateAvatar
+
+`klingVideos.animateAvatar`
+
+Submit one avatar image and exactly one audio source. Poll the returned task id through the generic Kling query route. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.animateAvatar({
+	image: 'https://your-image-host/avatar.jpg',
+	prompt: 'The speaker talks naturally to camera',
+	sound_file: 'https://your-audio-host/speech.wav',
+	mode: 'std',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string` | Yes | Avatar image URL or base64 image string. Use an image that meets Kling pixel requirements; very small thumbnails are rejected. |
+| `prompt` | `string` | Yes | Prompt describing the desired avatar performance. |
+| `audio_id` | `string` | No | Audio id from a prior Kling audio task. |
+| `sound_file` | `string` | No | Public audio URL when you provide your own audio. |
+| `task_id` | `string` | No | Optional prior task id associated with the referenced audio asset. |
+| `mode` | `std \| pro` | No | Generation mode. Use `std` or `pro`; omitted requests use `std`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_info?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applyEffects
+
+`klingVideos.applyEffects`
+
+Submit an `effect_scene` plus a provider-specific `input` object. `callback_url` and `external_task_id` are optional. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.applyEffects({
+	effect_scene: 'hug',
+	input: {
+		mode: 'std',
+		images: ['https://your-image-host/person-a.jpg', 'https://your-image-host/person-b.jpg'],
+		duration: '5',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `effect_scene` | `string` | Yes | Kling preset effect scene. Single-image effects use `input.image`; two-person interaction effects use `input.images` with exactly two images. |
+| `input` | `object` | Yes | Effect-specific input payload. Single-image scenes require `image` and `duration`; two-person interaction scenes require exactly two `images` and `duration`. |
+| `callback_url` | `string` | No | Webhook URL for task status notifications. The server sends a callback when the task status changes. |
+| `external_task_id` | `string` | No | Optional user-defined task ID for your own tracking. Does not replace the system-generated task ID. Must be unique per account. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  model_name?: string,
+  mode?: std | pro,
+  image?: string,
+  images?: string[],
+  duration?: 5 | 10
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Error code; specific error code definition |
+| `message` | `string \| null` | No | Error message |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_info?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clearSelection
+
+`klingVideos.clearSelection`
+
+Clear all active selections in a Kling video editing session. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.clearSelection({ session_id: '<session_id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | Session id returned by the video initialization endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response code. `0` means the request succeeded. |
+| `message` | `string \| null` | No | Response message. |
+| `data` | `object \| null` | No | Route-specific response payload when present. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## controlMotion
+
+`klingVideos.controlMotion`
+
+Submit a character image and a reference motion video. The response contains a task ID that you can use for status queries. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.controlMotion({
+	model_name: 'kling-v3',
+	image_url: 'https://your-image-host.example.com/character.png',
+	video_url: 'https://your-video-host.example.com/reference-motion.mp4',
+	prompt: 'Studio scene.',
+	keep_original_sound: 'no',
+	character_orientation: 'video',
+	mode: 'std',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `kling-v2-6 \| kling-v3` | No | Model ID for this compatible Motion Control request. Omit this field to use `kling-v2-6`. The `kling-v3` value keeps this compatible request shape; it does not select the separate Kling 3.0 path-version contract. |
+| `image_url` | `string` | Yes | Character image as a public URL or a raw Base64 string. Send raw Base64 without a `data:image/...;base64,` prefix; data-URI input is outside the compatible contract. Supported formats are JPG, JPEG, and PNG. The image must be 10 MB or smaller. Its width and height must each be from 300 through 65,536 pixels, and its aspect ratio must be between 1:2.5 and 2.5:1. |
+| `video_url` | `string` | Yes | Public reference motion video URL. Use an MP4 or MOV file that is 100 MB or smaller. The short edge must be at least 340 pixels, and the long edge must not exceed 3850 pixels. The video must be at least 3 seconds long. The maximum duration depends on `character_orientation`. |
+| `prompt` | `string` | No | Optional text field in the compatible request structure. Maximum 2500 characters. |
+| `keep_original_sound` | `yes \| no` | No | Compatible string enum. Accepted values are `yes` and `no`. Omitted requests use `yes`. |
+| `character_orientation` | `image \| video` | Yes | Required compatible string enum. With `image`, the reference video can be 3 to 10 seconds long. With `video`, the reference video can be 3 to 30 seconds long. |
+| `mode` | `std \| pro` | No | Both compatible models accept `std` and `pro`. Omitted requests use `std`. |
+| `callback_url` | `string \| ""` | No | Optional callback field in the compatible structure. Provide a URI, or omit the field or send an empty string when no callback URI is configured. |
+| `external_task_id` | `string` | No | Optional ID for correlation in your application. The value must be unique for your account. Store the returned `task_id` for CometAPI status queries. |
+| `element_list` | `object[]` | No | Optional compatible Element structure. Provide at most one object, and combine this field only with `character_orientation: video`. |
+| `watermark_info` | `object` | No | Optional compatible watermark structure. |
+
+<AccordionGroup>
+<Accordion title="element_list full type">
+
+```text
+{
+  element_id: number
+}[]
+```
+</Accordion>
+
+<Accordion title="watermark_info full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response code. A value of 0 indicates that the request was accepted. |
+| `message` | `string \| null` | No | Response message. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_status_msg?: string | null,
+  task_info?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSelection
+
+`klingVideos.deleteSelection`
+
+Remove the specified selection from a Kling video editing session. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.deleteSelection({
+	session_id: '<session_id>',
+	frame_index: 1,
+	points: [{ x: 0.5, y: 0.5 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | Selection session id returned by init-selection. Follow-up calls must use the same account and exact session id. |
+| `frame_index` | `number` | Yes | Frame index where the selected point set applies. |
+| `points` | `object[]` | Yes | Points to delete from the current selection. |
+
+<AccordionGroup>
+<Accordion title="points full type">
+
+```text
+{
+  x: number,
+  y: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response code. `0` means the request succeeded. |
+| `message` | `string \| null` | No | Response message. |
+| `data` | `object \| null` | No | Route-specific response payload when present. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editElements
+
+`klingVideos.editElements`
+
+Send the `session_id`, `edit_mode`, and final edit prompt after the selection area has already been prepared. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.editElements({
+	session_id: '<session_id>',
+	edit_mode: 'removal',
+	prompt: 'Delete the selected object from <<<video_1>>>',
+	mode: 'std',
+	duration: '5',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | Selection session id returned by init-selection. Follow-up calls must use the same account and exact session id. |
+| `edit_mode` | `addition \| swap \| removal` | Yes | Editing operation for the selected video region. Use `addition` to add an element, `swap` to replace a selected element, or `removal` to remove it. |
+| `prompt` | `string` | Yes | Instruction describing the desired edit. Reference the source video as `<<<video_1>>>` and any reference image as `<<<image_1>>>`. |
+| `model_name` | `kling-v1-6` | No | Kling model variant for the final edit task. Omit to use `kling-v1-6`. |
+| `image_list` | `object[]` | No | Image references used by `addition` and `swap` tasks. Omit this field for `removal` tasks. |
+| `negative_prompt` | `string` | No | Elements to avoid in the edited result. |
+| `mode` | `std \| pro` | No | Generation mode. Use `std` or `pro`. |
+| `duration` | `string` | No | Requested output duration in seconds. |
+| `callback_url` | `string` | No | Webhook URL to receive task status updates. |
+| `external_task_id` | `string` | No | Custom task id for your own tracking. Must be unique per account. |
+
+<AccordionGroup>
+<Accordion title="image_list full type">
+
+```text
+{
+  image: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## extend
+
+`klingVideos.extend`
+
+Extend an existing Kling video and return the new task. The model charges per generation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.extend({
+	task_id: '<parent_task_id>',
+	video_id: '<video_id>',
+	prompt: 'Continue with the same calm morning atmosphere',
+	cfg_scale: 0.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Parent Kling task id for the extension-compatible video being extended. |
+| `video_id` | `string` | Yes | Video id from a parent task result. The source video must be extension-compatible; unsupported videos return HTTP 400. |
+| `prompt` | `string` | No | Text prompt describing the desired motion for the extended segment. Maximum 500 characters. |
+| `callback_url` | `string` | No | Webhook URL to receive task status updates when the task completes. |
+| `negative_prompt` | `string` | No | Elements to avoid in the extension. |
+| `cfg_scale` | `number` | No | Prompt adherence strength for the extension. Range: 0-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Error code; specifically define the error code |
+| `message` | `string \| null` | No | error message |
+| `request_id` | `string \| null` | No | Request ID, system-generated, for tracking requests, troubleshooting issues |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_status_msg?: string | null,
+  task_info?: {
+    parent_video?: {
+      id?: string | null,
+      url?: string | null,
+      duration?: string | null
+    } | null
+  } | null,
+  task_result?: {
+    videos?: {
+      id?: string | null,
+      url?: string | null,
+      duration?: string | null
+    }[] | null
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateFromImage
+
+`klingVideos.generateFromImage`
+
+Submit one source image and receive a task id for later polling. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.generateFromImage({
+	image: 'https://your-image-host/source.jpg',
+	prompt: 'A cinematic slow push-in on the subject',
+	model_name: 'kling-v3',
+	mode: 'pro',
+	duration: '5',
+	sound: 'off',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | No | Text prompt describing the desired motion. Maximum 500 characters. |
+| `negative_prompt` | `string` | No | Elements to exclude from the video. Maximum 200 characters. |
+| `image` | `string` | Yes | Source image URL or base64 image string. Use an image that meets Kling pixel requirements; very small thumbnails are rejected. For base64 input, send the encoded image string as the field value. |
+| `callback_url` | `string` | No | Webhook URL to receive task status updates when the task completes. |
+| `mode` | `std \| pro` | No | Generation mode. `std` for standard (faster), `pro` for professional (higher quality). |
+| `model_name` | `kling-v1 \| kling-v1-5 \| kling-v1-6 \| kling-v2-master \| kling-v2-1 \| kling-v2-1-master \| kling-v2-5-turbo \| kling-v2-6 \| kling-v3` | No | Model ID for this image-to-video request. Use `kling-v3` for new requests. Use Omni model IDs only with the Omni Video endpoint. |
+| `image_tail` | `string` | No | Tail-frame reference image as a Base64 string or public URL. Same format requirements as `image`. Controls the last frame of the generated video. |
+| `cfg_scale` | `number` | No | Prompt adherence strength. Higher values follow the prompt more closely. Range: 0–1. |
+| `duration` | `5 \| 10` | No | Output video length in seconds. Use `5` or `10`; omit to use `5`. |
+| `static_mask` | `string` | No | Static brush mask image as a Base64 string or public URL. White areas are frozen in place during video generation. Must match the aspect ratio and resolution of the input image. |
+| `dynamic_masks` | `object[]` | No | Optional motion masks. Each entry contains a mask image and an ordered trajectory list. |
+| `external_task_id` | `string` | No | Custom task id for your own tracking. Does not replace the system-generated task id but can be used to query tasks. Must be unique per user. |
+| `sound` | `on \| off` | No | Optional generated-audio switch for models that support video sound. Use `on` or `off`, or omit the field for the model default. |
+
+<AccordionGroup>
+<Accordion title="dynamic_masks full type">
+
+```text
+{
+  mask: string,
+  trajectories: {
+    x: number,
+    y: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Error code; specifically define the error code |
+| `message` | `string \| null` | No | error message |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_status_msg?: string | null,
+  task_info?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateFromImages
+
+`klingVideos.generateFromImages`
+
+Submit 1 to 4 images and an optional motion prompt and receive a task id for later polling. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.generateFromImages({
+	image_list: [{ image: 'https://your-image-host/first-frame.jpg' }, { image: 'https://your-image-host/second-frame.jpg' }],
+	prompt: 'A smooth transition between the two reference moments',
+	mode: 'std',
+	duration: '5',
+	aspect_ratio: '1:1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `kling-v1-6` | No | Kling model variant for multi-image video. Omit to use `kling-v1-6`. |
+| `image_list` | `object[]` | Yes | Input image references. Provide 1 to 4 items that meet Kling pixel requirements; very small thumbnails are rejected. |
+| `prompt` | `string` | No | Text prompt describing the desired motion and scene. |
+| `negative_prompt` | `string` | No | Elements to avoid in the generated video. |
+| `mode` | `std \| pro` | No | Generation mode. Use `std` or `pro`; omitted requests use `std`. |
+| `duration` | `5 \| 10` | No | Output video length in seconds. Use `5` or `10`; omitted requests use `5`. |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1` | No | Requested frame aspect ratio when the model needs an explicit frame shape. |
+| `callback_url` | `string` | No | Webhook URL to receive task status updates. |
+| `external_task_id` | `string` | No | Custom task id for your own tracking. Must be unique per account. |
+
+<AccordionGroup>
+<Accordion title="image_list full type">
+
+```text
+{
+  image: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Error code; specifically define the error code |
+| `message` | `string \| null` | No | error message |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_status_msg?: string | null,
+  task_info?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateFromText
+
+`klingVideos.generateFromText`
+
+Generate a Kling video from a text prompt and return a task ID for polling. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.generateFromText({
+	prompt: 'A small ceramic cup on a wooden table, steam rising in soft morning light',
+	model_name: 'kling-v3',
+	mode: 'std',
+	duration: '5',
+	sound: 'off',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | Text prompt describing the video to generate. Maximum 500 characters. |
+| `negative_prompt` | `string` | No | Elements to exclude from the video. Maximum 200 characters. |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1` | No | Aspect ratio request. Typical rendered sizes are 1280x720 for 16:9, 720x1280 for 9:16, and 960x960 for 1:1. This endpoint does not expose an exact size field. |
+| `callback_url` | `string` | No | Webhook URL to receive task status updates when the task completes. |
+| `model_name` | `kling-v1 \| kling-v1-6 \| kling-v2-master \| kling-v2-1-master \| kling-v2-5-turbo \| kling-v2-6 \| kling-v3` | No | Model ID for this text-to-video request. Use an ordinary Kling video model ID; use Omni model IDs only with the Omni Video endpoint. |
+| `cfg_scale` | `number` | No | Prompt adherence strength. Higher values follow the prompt more closely. Range: 0–1. |
+| `mode` | `std \| pro` | No | Generation mode. `std` for standard (faster), `pro` for professional (higher quality). The default is `std`. |
+| `duration` | `5 \| 10` | No | Output video length in seconds. Use `5` or `10`; omit to use `5`. |
+| `camera_control` | `object` | No | Camera motion preset or manual configuration. Omit for automatic camera movement. |
+| `external_task_id` | `string` | No | Custom task id for your own tracking. Does not replace the system-generated task id but can be used to query tasks. Must be unique per user. |
+| `sound` | `on \| off` | No | Optional generated-audio switch for models that support video sound. Use `on` or `off`, or omit the field for the model default. |
+
+<AccordionGroup>
+<Accordion title="camera_control full type">
+
+```text
+{
+  type?: simple | down_back | forward_up | right_turn_forward | left_turn_forward,
+  config?: {
+    horizontal?: number,
+    vertical?: number,
+    pan?: number,
+    tilt?: number,
+    roll?: number,
+    zoom?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Error code; specifically define the error code |
+| `message` | `string \| null` | No | error message |
+| `request_id` | `string \| null` | No | Request ID, system-generated, for tracking requests, troubleshooting issues |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateOmni
+
+`klingVideos.generateOmni`
+
+Start a Kling Omni video task and return its task ID for polling. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.generateOmni({
+	model_name: 'kling-v3-omni',
+	prompt: 'A paper boat drifts across a calm pond at sunrise.',
+	mode: 'std',
+	aspect_ratio: '16:9',
+	duration: '5',
+	sound: 'off',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `string` | No | Optional model ID for this Kling Omni video request. Omit this field to use the route default. |
+| `prompt` | `string` | Yes | Text prompt describing the desired video. Maximum length is 2,500 characters. When you send `image_list`, reference the image with `<<<image_1>>>`. |
+| `image_list` | `object[]` | No | Optional first-frame image reference for image-referenced Omni generation. |
+| `sound` | `on \| off` | No | Whether to generate audio with the video. Use `on` or `off`. |
+| `mode` | `std \| pro` | No | Generation mode. Use `std` for standard generation or `pro` when the selected model supports the higher-quality mode. |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1` | No | Aspect ratio request for beta Kling Omni generation. The endpoint does not expose an exact size field; a 16:9 text-to-video request can render as 1920x1080. |
+| `duration` | `5 \| 10` | No | Requested output length for text-to-video and first-frame image-reference workflows. Use `5` or `10` as a string. |
+| `watermark_info` | `object` | No | Watermark options. When `enabled` is `true`, the task can return watermarked result URLs in addition to original result URLs. |
+| `callback_url` | `string` | No | Webhook URL for task status notifications. The server sends a callback when the task status changes. |
+| `external_task_id` | `string` | No | Optional user-defined task ID for your own tracking. Does not replace the system-generated task ID. Must be unique per account. |
+
+<AccordionGroup>
+<Accordion title="image_list full type">
+
+```text
+{
+  image_url: string,
+  type: first_frame
+}[]
+```
+</Accordion>
+
+<Accordion title="watermark_info full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response code. `0` means the task request was accepted. |
+| `message` | `string \| null` | No | Response message. |
+| `request_id` | `string \| null` | No | Request identifier returned by CometAPI when present. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_info?: {
+    external_task_id?: string | null | null
+  } | null,
+  task_status_msg?: string | null | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOmni
+
+`klingVideos.getOmni`
+
+Get a Kling Omni video task and its results by task ID. The result may contain provider download URLs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.getOmni({ task_id: 'task_01jpx7vwk8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Task id returned by the Omni Video endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Kling response code. 0 indicates the query was accepted. |
+| `message` | `string \| null` | No | Kling response message. |
+| `request_id` | `string \| null` | No | Identifier for this query request. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_status_msg?: string | null,
+  task_info?: {
+  } | null,
+  task_result?: {
+    videos?: {
+      id?: string | null,
+      url?: string | null,
+      duration?: string | null,
+      watermark_url?: string | null
+    }[] | null
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  final_unit_deduction?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## identifyFace
+
+`klingVideos.identifyFace`
+
+Use Kling Lip-Sync API (POST /kling/v1/videos/identify-face) to detect faces in a video and drive accurate lip-sync video generation workflows. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.identifyFace({ video_url: 'https://your-video-host/source.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string` | No | Kling video id from a completed task. Send either video_id or video_url. |
+| `video_url` | `string` | No | Public MP4 or MOV URL. Send either video_id or video_url. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id?: string | null,
+  face_data?: {
+    face_id?: string | null,
+    face_image?: string | null,
+    start_time?: number | null,
+    end_time?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## initializeSelection
+
+`klingVideos.initializeSelection`
+
+Send exactly one source: either `video_id` from a completed Kling video task, or `video_url` for an already-hosted video. The response opens the session used by later selection-editing calls. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.initializeSelection({ video_id: '<video_id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string` | No | Kling video id from a completed task. Send exactly one of video_id or video_url. |
+| `video_url` | `string` | No | Public MP4 or MOV URL. Send exactly one of video_id or video_url. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewSelection
+
+`klingVideos.previewSelection`
+
+Preview the selected areas in a Kling video editing session. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.previewSelection({ session_id: '<session_id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | Session id returned by the video initialization endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response code. `0` means the request succeeded. |
+| `message` | `string \| null` | No | Response message. |
+| `data` | `object \| null` | No | Route-specific response payload when present. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recognizeImage
+
+`klingVideos.recognizeImage`
+
+Submit one image and receive recognition flags such as head, face, cloth, or object segmentation presence. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.recognizeImage({ image: 'https://your-image-host/portrait.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string` | Yes | Image to analyze. Accepts an image URL or raw Base64 string (no `data:` prefix). Supported formats: JPG, JPEG, PNG. Max 10 MB, minimum 300 px per side, aspect ratio between 1:2.5 and 2.5:1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_result?: {
+    images?: {
+      type?: string | null,
+      is_contain?: boolean | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncLips
+
+`klingVideos.syncLips`
+
+Submit the `session_id` returned by face identification plus one or more `face_choose` mappings that connect target faces to audio segments. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingVideos.syncLips({
+	session_id: '<session_id>',
+	face_choose: [{
+		face_id: '<face_id>',
+		sound_file: 'https://your-audio-host/speech.wav',
+		sound_start_time: '0',
+		sound_end_time: '2000',
+		sound_insert_time: '0',
+		sound_volume: 1,
+		original_sound_volume: 0,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | Session id returned by identify-face. |
+| `face_choose` | `object[]` | Yes | One or more face/audio mappings to synthesize. |
+| `callback_url` | `string` | No | Webhook URL to receive task status updates. |
+| `external_task_id` | `string` | No | Custom task id for your own tracking. Must be unique per account. |
+
+<AccordionGroup>
+<Accordion title="face_choose full type">
+
+```text
+{
+  face_id: string,
+  audio_id?: string,
+  sound_file?: string,
+  sound_start_time?: string,
+  sound_end_time?: string,
+  sound_insert_time?: string,
+  sound_volume?: number,
+  original_sound_volume?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

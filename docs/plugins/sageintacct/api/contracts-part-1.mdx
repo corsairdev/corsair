@@ -1,0 +1,6317 @@
+---
+title: "Sage Intacct API: Contracts, part 1 of 3"
+sidebarTitle: "Contracts (1/3)"
+description: "Sage Intacct API reference for Contracts, part 1 of 3: 66 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `contracts.cancelContract` to `contracts.getContractRenewalTemplate`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelContract
+
+`contracts.cancelContract`
+
+Cancel a contract. Cancels a contract. This action changes the contract state to `canceled` and unwinds all system-created journal entries related to the contract.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.cancelContract({
+	key: '1026',
+	cancelDate: '2025-06-09',
+	cancelLines: [{
+		contractLineNo: 1,
+		createAdjustments: false,
+		includeUsage: false,
+		cancelExpenseSchedule: true,
+		autoGeneratePercentComplete: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the contract. |
+| `cancelDate` | `string \| number` | Yes | Effective cancellation date for the contract. |
+| `cancelLines` | `object[]` | No | Contract lines to cancel. Omit this list to cancel all cancellable lines. |
+
+<AccordionGroup>
+<Accordion title="cancelLines full type">
+
+```text
+{
+  contractLineNo: number | string,
+  cancelExpenseSchedule?: boolean | true | false,
+  createAdjustments?: boolean | true | false,
+  includeUsage?: boolean | true | false,
+  autoGeneratePercentComplete?: boolean | true | false
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    state?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clearAllMeaContract
+
+`contracts.clearAllMeaContract`
+
+Clear all MEA allocations. Clears all multiple element arrangement (MEA) allocations. This action resets the applicable revenue schedules to the amounts that existed prior to all MEA allocations. The contract status remains `inProgress` when MEA allocations are cleared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.clearAllMeaContract({ key: '895' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the contract. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    state?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clearLastActiveMeaContract
+
+`contracts.clearLastActiveMeaContract`
+
+Clear last active MEA allocation. Clears the last active multiple element arrangement (MEA) allocation. This action resets the applicable revenue schedules to the amounts that existed prior to the MEA allocation. The contract status remains `inProgress` when an MEA allocation is cleared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.clearLastActiveMeaContract({ key: '895' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the contract. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    state?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createBillingPriceList
+
+`contracts.createBillingPriceList`
+
+Create a billing price list. Creates a new billing price list.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createBillingPriceList({ id: 'PL-SoftwarePackage', description: 'Billing price list for software packages.', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the billing price list. The `id` cannot be changed after the billing price list is created. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number \| null` | No | Provides additional context about the billing price list. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createBillingPriceListEntry
+
+`contracts.createBillingPriceListEntry`
+
+Create a billing price list entry. Creates a new billing price list entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createBillingPriceListEntry({
+	status: 'active',
+	billingPriceList: { key: '1' },
+	item: { id: 'Software Services' },
+	currency: { txnCurrency: 'USD' },
+	priceType: 'tiered',
+	flatAmountFrequency: 'useBillingTemplate',
+	variableUnitDivisor: '1',
+	usageQuantityResetPeriod: 'afterEachRenewal',
+	isQuantityRecurring: false,
+	tieredPricingType: 'volume',
+	lines: [{
+		startDate: '2025-01-01',
+		flatAmount: '5900.00',
+		variableUnitRate: '1',
+		includedUnits: '1000',
+		tiers: [{ beginQuantity: '0', tierRate: '49' }, { beginQuantity: '10001', tierRate: '129' }, { beginQuantity: '30000', tierRate: '150' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `webURL` | `any` | No | Set by Intacct; left out when sent. |
+| `billingPriceList` | `object` | Yes | Billing price list to which this entry belongs. |
+| `currency` | `object` | No | — |
+| `priceType` | `range \| tiered \| null` | Yes | Indicates whether the item is priced using `range` or `tiered` pricing:<br /><br />* `range` - Pricing for items sold in large quantities, such as those measured in CPM. Pricing is set by quantity groups (thousands, hundreds, dozens, etc.), for example, ad clicks priced with an amount of 20.00 per 1000.      <br />* `tiered` - Use for items priced in tiers, where the unit price changes at defined quantity levels. Specify the pricing method with `tieredPricingType`. Each `billing-price-list-entry-line-tier` object defines the starting quantity and price for its tier. |
+| `flatAmountFrequency` | `oneTime \| useBillingTemplate \| includeWithEveryInvoice \| null` | No | Indicates how often the `flatAmount` from a `billing-price-list-entry-line` should be invoiced during the contract term.<br /><br />* `oneTime` - Invoice the flat amount only once. <br />* `useBillingTemplate` - Divide the flat amount into more than one invoice.<br />* `includeWithEveryInvoice` - Include the flat amount with every invoice, used for evergreen contract lines. |
+| `usageQuantityResetPeriod` | `afterEachRenewal \| afterEachInvoice \| null` | No | Indicates when the usage quantity should be reset to `0` to restart the pricing structure.<br /><br />* `afterEachRenewal` - Resets at the beginning of each contract renewal term.<br />* `afterEachInvoice` - Resets every time an invoice is generated. This is the default for quantity-based evergreen contract lines and cannot be changed. |
+| `roundingType` | `standard \| roundUp \| roundDown \| null` | No | Indicates how the total usage is rounded after the total usage quantity is divided by the `variableUnitDivisor`. Applies on if `priceType` is set to `range`.<br /><br />* `standard` - Any quantity between 1001 to 1499, round down to 1000, and any between 1500 to 1999, round up to 2000.<br />* `roundUp` - Any quantity between 1001 and 1999, round up to 2000.<br />* `round` - Any quantity between 1001 and 1999, round down to 1000. |
+| `isQuantityRecurring` | `boolean \| true \| false` | No | Indicates whether the quantity is recurring. |
+| `variableUnitDivisor` | `string \| number` | Yes | Specifies the divisor applied to usage quantities for all lines to determine pricing ranges. Applies only if `priceType` is set to `range`. |
+| `tieredPricingType` | `volume \| step \| absolute` | No | Tiered pricing type. Applies only if `priceType` is set to `tiered`.<br /><br />* `volume` - Total quantity is priced at the rate in the tier in which the quantity falls.<br />* `step` - Item is priced at the successive tiers in which the quantity falls.<br />* `absolute` - Set a specific amount to charge when the quantity falls within a tier. |
+| `version` | `any` | No | Set by Intacct; left out when sent. |
+| `item` | `object` | Yes | References the item associated with this price list entry. |
+| `lines` | `object[]` | No | References an array of lines associated with this billing prices list entry. |
+| `audit` | `object` | No | — |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+
+<AccordionGroup>
+<Accordion title="billingPriceList full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  exchangeRateDate?: string | number,
+  exchangeRateTypeId?: string | number,
+  exchangeRate?: number | string,
+  baseCurrency?: string | number,
+  txnCurrency?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  startDate?: string | number,
+  flatAmount?: string | number,
+  variableUnitRate?: string | number | null,
+  includedUnits?: string | number | null,
+  memo?: string | number | null,
+  billingPriceListEntry?: any,
+  tiers?: {
+    key?: any,
+    id?: any,
+    href?: any,
+    beginQuantity?: string | number,
+    tierRate?: string | number,
+    billingPriceListEntryLine?: {
+      key?: string | number,
+      id?: any,
+      href?: any
+    },
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdBy?: any,
+      modifiedBy?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    ia::operation?: delete
+  }[],
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createBillingPriceListEntryLineTier
+
+`contracts.createBillingPriceListEntryLineTier`
+
+Create a billing price list entry line tier. Creates a new billing price list entry line tier.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createBillingPriceListEntryLineTier({
+	billingPriceListEntryLine: { key: '4' },
+	beginQuantity: '0',
+	tierRate: '860',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `beginQuantity` | `string \| number` | Yes | Specifies the starting usage quantity for the pricing tier. Use `0` for the first tier. |
+| `tierRate` | `string \| number` | Yes | Specifies the price per quantity for the tier. |
+| `billingPriceListEntryLine` | `object` | No | References the billing price list entry line associated with the billing price list entry line tier. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="billingPriceListEntryLine full type">
+
+```text
+{
+  key?: string | number,
+  id?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createBillingTemplate
+
+`contracts.createBillingTemplate`
+
+Create a billing template. Creates a new billing template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createBillingTemplate({
+	id: '202AN4PER_QUARTERLY',
+	description: 'Custom percent billing beginning of 3,6,9,12 periods',
+	status: 'active',
+	method: 'predefinedPercentages',
+	source: 'estimatedHours',
+	isStepBilling: false,
+	lines: [{ periodOffset: '3', percentToBill: '5', stepPercent: null }, { periodOffset: '6', percentToBill: '25', stepPercent: null }, { periodOffset: '9', percentToBill: '45', stepPercent: null }, { periodOffset: '12', percentToBill: '25', stepPercent: null }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the billing template. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Provides additional context about the billing template. |
+| `method` | `predefinedPercentages \| projectPercentComplete \| taskPercentComplete` | No | Defines the billing method that for the contract duration:<br /><br />  * `predefinedPercentages` - Billing is scheduled according to a predefined table that maps each billing period to the corresponding percentage of the flat/fixed amount to be billed for that period.<br />  * `projectPercentComplete` - Billing for a fixed-fee project is determined by project progress. Percentage completion is calculated either from the ratio of approved hours to total source hours or from a user-defined percentage.<br />  * `taskPercentComplete` - Billing for a task related to a fixed-fee project is determined by task progress. Percentage completion is calculated either from the ratio of approved hours to total source hours or from a user-defined percentage. For example, you could use task percent complete templates for milestone billing. |
+| `source` | `estimatedHours \| observedPercentCompleted \| budgetedHours \| plannedHours \| null` | No | Specifies the data source that determines the percentage of completeness for the project or task.<br /><br /><br /><br /><br /><br />  * `estimatedHours` - Divides the total estimated hours for the project or task by the number of approved hours (actual hours).<br />  * `observedPercentCompleted` - Uses the appropriate percent complete value entered by the user on the project or task.<br />  * `budgetedHours` - Divides the total budgeted hours for the project by the number of approved hours (actual hours). Applies only to projects.<br />  * `plannedHours` - Divides the total planned hours for the project or task by the number of approved hours (actual hours). |
+| `isStepBilling` | `boolean \| true \| false` | No | Indicates whether to define billing thresholds to determine the percentage of the flat/fixed amount to invoice. |
+| `lines` | `object[]` | No | References an array of lines associated with the billing template. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  periodOffset?: string | number,
+  percentToBill?: string | number,
+  stepPercent?: string | number | null,
+  contractBillingTemplate?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  status?: active | inactive,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createComplianceChecklistTask
+
+`contracts.createComplianceChecklistTask`
+
+Create a compliance checklist task. Creates a new compliance checklist task.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createComplianceChecklistTask({
+	contractComplianceTask: { id: '2' },
+	completionDate: '2026-01-15',
+	isSignedOff: false,
+	contractKey: 1,
+	comment: 'Completed monthly compliance review for vendor agreements - ASC 606.',
+	completedBy: { id: 'rkincaid' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `completionDate` | `string \| number \| null` | No | Specifies the date when the compliance checklist task was completed. |
+| `isSignedOff` | `boolean \| true \| false` | No | Indicates whether the compliance checklist task has been signed off as completed. |
+| `comment` | `string \| number \| null` | No | Provides a brief descriptive comment about the completion of the compliance checklist task, such as observations or notes from the reviewer. |
+| `contractKey` | `number \| string` | Yes | Specifies the contract key associated with the compliance checklist task. |
+| `contractComplianceTask` | `object` | Yes | References the contract compliance task associated with this checklist task. |
+| `completedBy` | `object` | No | References the employee who completed the compliance checklist task. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contractComplianceTask full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  name?: any,
+  description?: any,
+  taskNumber?: any,
+  status?: any
+}
+```
+</Accordion>
+
+<Accordion title="completedBy full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any,
+  primaryContact?: {
+    lastName?: string | number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createComplianceNote
+
+`contracts.createComplianceNote`
+
+Create a compliance note. Creates a new compliance note.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createComplianceNote({
+	note: 'Monthly compliance review completed with no issues.',
+	isPublic: true,
+	contractKey: 1,
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `note` | `string \| number` | Yes | Provides additional contextual information for a compliance note. |
+| `isPublic` | `boolean \| true \| false` | No | Indicates whether the note is visible to all users with access to the contract or only to the creator. |
+| `contractKey` | `number \| string` | Yes | Specifies the contract key associated with the compliance note. |
+| `lastUpdatedBy` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createComplianceTask
+
+`contracts.createComplianceTask`
+
+Create a compliance task. Creates a new compliance task.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createComplianceTask({
+	name: 'Monthly compliance review - vendor agreements - ASC 606 - February 2026',
+	description: 'Review of vendor agreements for monthly compliance as detailed in contract ASC 606.',
+	taskNumber: 12,
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name of the compliance task. |
+| `description` | `string \| number \| null` | No | Provides a brief contextual description of the compliance task. |
+| `taskNumber` | `number \| string \| null` | No | Specifies the numerical position of the task in the checklist. If `null`, Sage Intacct assigns the next available number. Updating the task number causes all remaining tasks in the checklist to be re-sequenced. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createContract
+
+`contracts.createContract`
+
+Create a contract. Creates a new contract. If document sequencing is not enabled for contracts, `id` is required. If it is enabled, `id` is optional unless you want to override the system-generated `id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createContract({
+	id: 'ProjectTime_Completed_Flows34_45_4',
+	startDate: '2025-01-01',
+	endDate: '2025-12-31',
+	name: 'ProjectTime_Completed_Flows',
+	dimensions: {
+		customer: { key: '6' },
+		location: { key: '1' },
+		department: { key: '11' },
+	},
+	currency: { baseCurrency: 'USD', txnCurrency: 'USD', exchangeRateType: 'Intacct Daily Rate' },
+	paymentTerm: { key: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the contract. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `webURL` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name of the contract. |
+| `parent` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number \| null` | No | Provides a brief description for the contract. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `state` | `draft \| inProgress \| renewed \| canceled \| notRenewed` | No | Indicates the current state of the contract.<br /><br />  * `draft` - The contract is saved, but not posted. A `draft` contract is not included in the General Ledger.<br />  * `inProgress` - The contract is active and posted. It remains in this state until renewed, cancelled or ended without renewal.<br />  * `canceled` - All revenue, expense and billing schedules for all associated contract lines have been canceled.<br />  * `notRenewed` - The `termed` contract completed its term and was not renewed.<br />  * `renewed` - The `termed` contract has been renewed. |
+| `application` | `contracts \| orderEntry` | No | Specifies how the contract is used and the associated application area.<br /><br /><br /><br /><br /><br />  * `contracts` - Standard contract used for billing and revenue recognition, available in the Contracts application which supports subscription billing and revenue management.<br />  * `orderEntry` - Tracking-only contracts used for reporting or analysis, available in both the Contracts and Order Entry applications and can be used as a dimension.<br /><br />For more information, read about the types of contracts tracked (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Types_of_contracts_supported) in the Sage Intacct Help Center. |
+| `startDate` | `string \| number` | Yes | Indicates the date the contract begins. Once a contract line has been posted, the start date cannot be changed. For evergreen contracts (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Evergreen_quick_reference), the start date also determines the start of each recurring billing period. The billing frequency on the contract line (monthly, quarterly, or annually) defines the length of each period. |
+| `endDate` | `string \| number` | Yes | Indicates the date the contract ends, determining the timing of the renewal process. Required for `termed` contracts. |
+| `contacts` | `object` | No | Provides details for the contacts associated with the contract. |
+| `cancellationDate` | `string \| number \| null` | No | Indicates the date the contract cancellation takes effect. This marks the end of all billing, revenue, and expense schedules associated with the contract. |
+| `billingFrequency` | `monthly \| quarterly \| annually \| null` | No | Specifies how often the customer is billed under the contract and determines the interval for generating billing schedules. |
+| `paymentTerm` | `object` | Yes | References the Accounts Receivable (AR) payment term for the contract. |
+| `billingPriceList` | `object` | No | References the price list used to determine billing rates for all contract lines, ensuring consistent pricing across the contract. |
+| `meaPriceList` | `object` | No | Specifies the multiple element arrangement (MEA) allocation price list for a `termed` contract. (Contract Advanced Revenue Recognition subscription) |
+| `holdBilling` | `boolean \| true \| false \| null` | No | Indicates whether to hold the billing schedule for a `termed` contract. When `true`, invoices are not generated from the billing schedule. |
+| `holdRevenue` | `boolean \| true \| false \| null` | No | Indicates whether to hold the revenue schedule for a contract. When `true`, revenue cannot be posted from the revenue schedule. |
+| `holdExpense` | `boolean \| true \| false \| null` | No | Indicates whether to hold the expense schedule for a contract. When `true`, expenses are not posted from the revenue schedule. |
+| `currency` | `object` | No | Provides details about the currencies used in contracts for multi-currency companies. |
+| `isRenewable` | `boolean \| true \| false` | No | Indicates whether the `termed` contract can be renewed. |
+| `renewedContract` | `any` | No | Set by Intacct; left out when sent. |
+| `renewal` | `object` | No | This field is deprecated. Use the `renewalTemplate` field instead. |
+| `renewalTemplate` | `object` | No | References the contract renewal template used to generate renewal contracts, when `isRenewable` is set to `true`. |
+| `billInAdvanceLength` | `number \| string \| null` | No | Specifies the number of time periods in advance of the contract that billing occurs. Overrides the bill-in-advance settings for the customer.<br /><br />For more information, read about bill-in-advance settings (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Bill_contracts_in_advance) in the Sage Intacct Help Center. |
+| `billInAdvancePeriod` | `days \| months \| null` | No | Specifies the time unit by which billing occurs in advance of the contract. Required if bill-in-advance settings are enabled for renewals. |
+| `contractType` | `object` | No | Specifies the contract type used to group and categorize the contract for reporting and tracking. |
+| `deferEstimatedTimeBasedRevenueBy` | `project \| projectAndItem \| projectAndTask \| null` | No | Defines how estimated time-based revenue is deferred based on timesheet hours recorded against time-and-materials projects for `termed` contracts, when the company is set to defer revenue for time and materials projects.<br /><br /><br /><br /><br /><br /> * `project` - Links all timesheet hours to the project. A contract can only include one `inProgress` contract line for each project.<br /> * `projectAndItem` - Timesheet hours are linked to both a specific project and item. Each combination of project and item must be unique across contract lines in the project.<br /> * `projectAndTask` - Links timesheet hours to both a specific task and project. Each task/project combination must be unique across contract lines in the project.<br /><br />For more information, read about deferring estimated time-based revenue (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=TOC_estimated_time_based_recognition) in the Sage Intacct Help Center. |
+| `contractTotalAmount` | `any` | No | Set by Intacct; left out when sent. |
+| `billedAmount` | `any` | No | Set by Intacct; left out when sent. |
+| `attachment` | `object` | No | Supporting files related to the contract, such as signed agreements or terms. |
+| `postMemo` | `string \| number \| null` | No | Provides additional comments or notes related to the posting of the contract. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `dimensions` | `object` | No | — |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  shipTo?: {
+    key?: string | number,
+    id?: string | number,
+    email1?: any,
+    email2?: any,
+    href?: any
+  },
+  billTo?: {
+    key?: string | number,
+    id?: string | number,
+    email1?: any,
+    email2?: any,
+    href?: any
+  },
+  additionalContact?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    email1?: any,
+    email2?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="paymentTerm full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="billingPriceList full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="meaPriceList full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  exchangeRateType?: string | number,
+  baseCurrency?: string | number,
+  txnCurrency?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="renewal full type">
+
+```text
+{
+  template?: string | number | null,
+  contractTermType?: termed | evergreen,
+  termLength?: number | string | null,
+  termPeriod?: years | months | days,
+  triggerDate?: string | number | null,
+  date?: string | number | null,
+  billInAdvanceLength?: number | string | null,
+  billInAdvancePeriod?: days | months | null
+}
+```
+</Accordion>
+
+<Accordion title="renewalTemplate full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number | null,
+  href?: any,
+  contractTermType?: termed | evergreen,
+  termLength?: number | string | null,
+  termPeriod?: years | months | days,
+  triggerDate?: any,
+  renewalDate?: any,
+  billInAdvanceLengthRenewal?: number | string | null,
+  billInAdvancePeriodRenewal?: days | months | null
+}
+```
+</Accordion>
+
+<Accordion title="contractType full type">
+
+```text
+{
+  key?: string | number | null,
+  name?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  location?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  department?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  task?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  customer?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createContractGroup
+
+`contracts.createContractGroup`
+
+Create a contract group. Creates a new contract group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createContractGroup({
+	id: 'CG-NA-RENEW-2026-001',
+	name: 'Enterprise SaaS Annual Renewals - North America',
+	description: 'Contains active enterprise SaaS contracts in North America that are due for annual renewal in the current fiscal year.',
+	groupType: 'all',
+	memberFilter: {
+		object: 'contracts/contract',
+		filterExpression: 'and',
+		filters: [{
+			$eq: { id: 'CONT-128' },
+		}],
+		orderBy: [{ id: 'asc' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the contract group. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Name of the contract group. |
+| `description` | `string \| number` | No | Provides a brief contextual description of the contract group and its intended use. |
+| `groupType` | `all \| specific` | No | Indicates the group membership type for the contract group, which determines how contracts are included in the group:<br /><br />* `specific` - Includes specific contracts as `groupMembers`. Use `memberFilter` to further filter the selected contracts if needed.<br />* `all` - Includes all contracts that match the `memberFilter` criteria. |
+| `memberFilter` | `object` | No | References a collection of filters that determine contract group membership. When `groupType` is `all`, the filter selects all matching contracts. When `groupType` is `specific`, the filter is applied to the contracts listed in `groupMembers`. |
+| `groupMembers` | `object[]` | No | References the contracts included in the group when `groupType` is `specific`, along with their sort order. If `memberFilter` is provided, the filter is applied to this listed set. |
+| `isDimensionStructure` | `boolean \| true \| false` | No | Indicates whether a dimension structure is created from the group. If `true`, the group can be added to the rows or columns of a financial report. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="memberFilter full type">
+
+```text
+{
+  object?: string | number,
+  filters?: (
+    {
+      $eq?: {
+        id?: any,
+        name?: any,
+        measurements.area?: any,
+        status?: any,
+        billable?: any,
+        projectId?: any
+      }
+    } | {
+      $ne?: Record<string, string | number | null | number | string | null | number | string | null | boolean | true | false>
+    } | {
+      $lt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $lte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $gt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $gte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $in?: {
+        projectStatus.id?: any
+      }
+    } | {
+      $notIn?: Record<string, (string | number | number | string | number | string | boolean | true | false)[]>
+    } | {
+      $contains?: {
+        id?: any
+      }
+    } | {
+      $notContains?: Record<string, string | number | number | string | number | string>
+    } | {
+      $startsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notStartsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $endsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notEndsWith?: Record<string, string | number | number | string | number | string>
+    }
+  )[],
+  filterExpression?: string | number,
+  orderBy?: {
+    id?: any,
+    name?: any
+  }[],
+  size?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="groupMembers full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any,
+  sortOrder?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createContractLine
+
+`contracts.createContractLine`
+
+Create a contract line. Creates a new contract line.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createContractLine({
+	contract: { key: '2001' },
+	item: { key: '221' },
+	dimensions: {
+		location: { key: '1' },
+	},
+	startDate: '2025-02-01',
+	endDate: '2025-11-30',
+	billing: {
+		quantity: '12',
+		rate: '12',
+		multiplier: '1',
+		discount: '0',
+		method: 'fixedPrice',
+		amountFrequency: 'includeWithEveryInvoice',
+		frequency: 'monthly',
+		flatFixedAmount: '144',
+		baseFlatFixedAmount: '144',
+	},
+	changeType: 'newMRR',
+	revenue: {
+		journal1: {
+			revenueTemplate: { key: '3' },
+		},
+	},
+	postingDate: '2025-01-01',
+	historical: {
+		isHistorical: true,
+		billedAmount: '105',
+		recognizedAmount: '106',
+		asOfDate: '2025-02-01',
+		offsetGLAccount: { id: '1000' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `webURL` | `any` | No | Set by Intacct; left out when sent. |
+| `state` | `draft \| inProgress \| renewalOnly \| canceled \| notRenewed \| completed \| revalued \| closed \| renewalForecast` | No | Indicates the current state of the contract line:  <br /><br />- `draft` - The contract line was saved as a preliminary version. A `draft` contract line iss not included in the General Ledger.<br />- `inProgress` - The contract line was posted and is considered in effect. A contract line keeps this state unless it ends without being renewed or is canceled or revalued.<br />- `canceled` - All contract schedules (revenue, expense, and billing) were canceled for this contract line.<br />- ` closed` - For `evergreen` contract lines, indicates that the recurring billing period is closed. If all recurring billing periods are closed, the contract line ends.<br />- `notRenewed` - The contract line was not renewed.<br />- `renewalOnly` - Includes the contract line in the next renewal and does not affect the accounting for the current contract. This can also be considered a `draft` state. <br />- `revalued` - For `projectTime` contract lines, indicates that the Revalue estimation function was used to either close out or revise the remaining un-billed balances for the project.<br />- `completed` - All revenue for this contract line has been recognized.<br />- `renewalForecast` - Generates renewal forecast data (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Renewal_forecasts) for reporting only when a contract line is set to renew or is recurring and its status is `inProgress` on `renewalOnly`. This data does not affect the General Ledger. |
+| `lineNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `recurringBillingPeriod` | `any` | No | Set by Intacct; left out when sent. |
+| `startDate` | `string \| number` | No | Specifies the contract line start date. |
+| `endDate` | `string \| number` | No | Specifies the end date for the contract line. |
+| `cancelationDate` | `any` | No | Set by Intacct; left out when sent. |
+| `changeType` | `newMRR \| addOnMRR \| renewalUpgrade \| renewalDowngrade \| churnMRR \| downgrade \| null` | No | Indicates the type of change applied to the contract line:  <br /><br />- `newMRR` - Revenue associated with this contract line will be tracked as New MRR. <br />- `addOnMRR` - Revenue associated with this contract line will be tracked as Add-on MRR.<br />- `renewalUpgrade` - For renewed contracts, revenue associated with this contract line will be tracked as Renewal upgrade. Also applies when the contract line item was renewed.<br />- `renewalDowngrade` - For renewed contracts, the contract line item is not renewed or the renewed flat/fixed amount is less than the original contract.<br />- `churnMRR` - The contract line was part of a contract where all MRR contract lines were canceled.<br />- `downgrade` - All contract schedules were canceled for the MRR contract line. Other MRR contract lines in the contract are still `inProgress`.<br /><br />For `termed` contracts where the contract line item (not Kit) is eligible for tracking as monthly recurring revenue in companies subscribed to the Software Digital Board Book (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=TOC_software_dbb). |
+| `itemDescription` | `string \| number \| null` | No | Specifies a detailed description of the item. |
+| `priceCalculationMemo` | `any` | No | Set by Intacct; left out when sent. |
+| `deliveryStatus` | `delivered \| undelivered` | No | For `termed` contracts, indicates the current status of the delivery, either `delivered` or `undelivered`. |
+| `deliveryDate` | `any` | No | Set by Intacct; left out when sent. |
+| `postingDate` | `string \| number` | No | Specifies the date the contract line is posted to the General Ledger. For `termed` contracts, defaults to the contract line start date minus any bill-in-advance period. For `evergreen` contracts, defaults to the contract line start date and is not editable. |
+| `lineType` | `any` | No | Set by Intacct; left out when sent. |
+| `memo` | `string \| number \| null` | No | Provides notes or contextual information for the contract line. |
+| `shipToSource` | `contractValue \| userSpecifiedValue` | No | Indicates the ship-to contact associated with the contract line:  <br /><br />  - `contractValue` - Uses the ship-to contact from the contract header. If the header's ship-to contact is updated, all contract lines with this source value are updated to match.<br />  - `userSpecifiedValue` - Indicates a user-specified contact, these details are retained if the header's ship-to contact changes. Contract lines with this source value are not updated when the header contact changes. |
+| `billToSource` | `contractValue \| userSpecifiedValue` | No | Indicates the bill-to contact associated with the contract line:  <br /><br />  - `contractValue` - Uses the bill-to contact from the contract header. If the header's bill-to contact is updated, all contract lines with this source value are updated to match.<br />  - `userSpecifiedValue` - Indicates a user-specified contact, these details are retained if the header's bill-to contact changes. Contract lines with this source value  are not updated when the header contact changes. |
+| `revenueDeferralStatus` | `deferRevenueUntilItemIsDelivered \| deferRevenueUntilAllItemsAreDelivered` | No | For `termed` contracts, specifies the revenue recognition deferral status:  <br /><br />  - `deferRevenueUntilItemIsDelivered` - The revenue schedule for the contract line will not start until `deliveryStatus` for this contract line is `delivered`.<br />  - `deferRevenueUntilAllItemsAreDelivered` - The revenue schedule for this contract line will not start until `deliveryStatus` for all contract lines in the contract are `delivered`. |
+| `isRecurring` | `boolean \| true \| false` | No | For `evergreen` contracts, indicates whether the contract line will automatically renew after each recurring billing period ends or when indicated by the evergreen template. |
+| `currency` | `object` | No | For multi-currency companies, specifies the currencies for the contract line. |
+| `billing` | `object` | Yes | Billing information for the contract line. |
+| `expense` | `object` | No | For `termed` contracts, references the expense schedule associated with the contract line. |
+| `revenue` | `object` | No | References the revenue schedule associated with the contract line. |
+| `renewal` | `object` | No | For `termed` contracts, specifies renewal details for the contract line. |
+| `historical` | `object` | No | — |
+| `contacts` | `any` | No | Set by Intacct; left out when sent. |
+| `contract` | `object` | Yes | Reference to the owning contract for the contract line. |
+| `item` | `object` | Yes | Reference to an item associated with the contract line. Items are goods, services, or kits that you purchase from vendors or sell to customers. |
+| `renewalTriggerDate` | `any` | No | Set by Intacct; left out when sent. |
+| `lineRenewalDate` | `any` | No | Set by Intacct; left out when sent. |
+| `customRenewalAmounts` | `object[]` | No | Custom renewal pricing overrides for the contract line. |
+| `parent` | `any` | No | Set by Intacct; left out when sent. |
+| `dimensions` | `object` | Yes | — |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  exchangeRateDate?: string | number | null,
+  exchangeRate?: string | number,
+  baseCurrency?: any,
+  txnCurrency?: any
+}
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  amountFrequency?: oneTime | useBillingTemplate | includeWithEveryInvoice | null,
+  template?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    method?: any,
+    href?: any
+  },
+  schedule?: any,
+  method?: fixedPrice | quantityBased | projectT&M | projectTime | projectMaterials | null,
+  usageQuantityReset?: afterEachRenewal | afterEachInvoice | null,
+  isUsageQuantityRecurring?: boolean | true | false | null,
+  committedQuantityEndAction?: billUnusedQuantity | cancelUnusedQuantity | doNothing | null,
+  committedQuantityExcess?: billOverage | doNotAllowOverage | doNothing | null,
+  quantityType?: variable | committed | null,
+  durationInPeriods?: any,
+  proratePartialPeriods?: boolean | true | false,
+  frequency?: monthly | quarterly | annually | null,
+  startDate?: string | number,
+  endDate?: string | number,
+  holdDate?: any,
+  resumeDate?: any,
+  memo?: string | number | null,
+  quantity?: string | number | null,
+  rate?: string | number | null,
+  multiplier?: string | number | null,
+  discount?: string | number,
+  flatFixedAmount?: string | number,
+  baseFlatFixedAmount?: any,
+  totalFlatFixedAmount?: any,
+  totalBaseFlatFixedAmount?: any
+}
+```
+</Accordion>
+
+<Accordion title="expense full type">
+
+```text
+{
+  holdDate?: any,
+  resumeDate?: any,
+  memo?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="revenue full type">
+
+```text
+{
+  journal1?: {
+    glJournal?: any,
+    revenueTemplate?: {
+      key?: string | number | null,
+      id?: string | number,
+      recognitionMethod?: any,
+      href?: any
+    },
+    revenueSchedule?: any,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  },
+  journal2?: {
+    glJournal?: any,
+    revenueTemplate?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      recognitionMethod?: any,
+      href?: any
+    },
+    revenueSchedule?: any,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  },
+  totalQuantity?: string | number | null,
+  resumeDate?: any,
+  holdDate?: any,
+  memo?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="renewal full type">
+
+```text
+{
+  renew?: boolean | true | false,
+  billingTemplate?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="historical full type">
+
+```text
+{
+  isHistorical?: boolean | true | false,
+  billedAmount?: string | number,
+  recognizedAmount?: string | number,
+  asOfDate?: string | number,
+  offsetGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="contract full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  endDate?: any,
+  termType?: any,
+  state?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="customRenewalAmounts full type">
+
+```text
+{
+  key?: string | number | null,
+  renewalNumber?: any,
+  overrideAmount?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  location?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  department?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  task?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  customer?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createContractMeaAllocation
+
+`contracts.createContractMeaAllocation`
+
+Create an MEA allocation. Creates a new MEA allocation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.createContractMeaAllocation({
+	contract: { id: 'CN-00001' },
+	id: 'MEA4',
+	description: 'MEA4',
+	effectiveDate: '2026-01-01',
+	applyToJournal1: true,
+	applyToJournal2: false,
+	adjustmentType: 'oneTime',
+	allocationDetails: [{ contractLineNumber: 1, bundleNumber: 1 }, { contractLineNumber: 2, bundleNumber: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the MEA allocation. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | Yes | Provides a brief contextual description of the MEA allocation. |
+| `applyToJournal1` | `boolean \| true \| false` | Yes | Indicates whether to apply the MEA allocation to Journal 1, defined when configuring the contract. |
+| `applyToJournal2` | `boolean \| true \| false` | Yes | Indicates whether to apply the MEA allocation to Journal 2, defined when configuring the contract. |
+| `effectiveDate` | `string \| number` | Yes | Specifies the date on which the MEA allocation becomes effective. |
+| `adjustmentType` | `oneTime \| distributed` | No | Specifies the type of adjustment to make to the revenue recognition schedule for the contract lines included in the MEA allocation. |
+| `treatmentOfOpenRevenue` | `postOpenEntries \| rescheduleOpenEntries` | No | Indicates how to treat open revenue on contract lines included in the MEA allocation, either:<br /><br />* `postOpenEntries` - Post the revenue on the scheduled posting date.<br />* `rescheduleOpenEntries` - Change the scheduled posting date to equal the MEA effective date. |
+| `fairValuePriceEffectiveAsOf` | `any` | No | Set by Intacct; left out when sent. |
+| `contract` | `object` | Yes | References the contract associated with the MEA allocation. |
+| `allocationDetails` | `object[]` | No | References a collection of MEA allocation details, which provide the breakdown of how revenue is allocated to each contract line included in the MEA allocation. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contract full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="allocationDetails full type">
+
+```text
+{
+  bundleNumber?: number | string,
+  contractLineNumber?: number | string,
+  meaPercent?: any,
+  meaAmount?: string | number,
+  meaBaseAmount?: any,
+  rate?: any,
+  quantity?: any,
+  multiplier?: any,
+  totalFlatAmount?: any,
+  totalFlatBaseAmount?: any,
+  fairValueUnitPrice?: any,
+  extendedFairValuePrice?: any,
+  computationMemo?: any,
+  flatAmount?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createContractRenewalTemplate
+
+`contracts.createContractRenewalTemplate`
+
+Create a contract renewal template. Creates a new contract renewal template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createContractRenewalTemplate({
+	name: 'CNRenewal12Months',
+	description: 'Standard 12-month contract renewal',
+	defaultTerm: { length: 12, period: 'months' },
+	pricing: { type: 'sameAsOriginal' },
+	status: 'active',
+	recurrenceOptions: { daysBeforeAfter: 1, beforeOrAfterDateOfRenewal: 'before' },
+	renewalNotifications: {
+		customerEmail: { enableNotification: false },
+		internalEmail: { enableNotification: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name of the renewal template. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | Yes | Description of the contract renewal template. |
+| `defaultTerm` | `object` | No | The default term applied to the renewed contract. |
+| `pricing` | `object` | No | Pricing option for the renewed contract. |
+| `recurrenceOptions` | `object` | No | — |
+| `renewalNotifications` | `object` | No | Email notification configuration for contract renewal. |
+| `salesforceOpportunity` | `object` | No | Salesforce opportunity properties. Applies only to companies subscribed to Sage Intacct Advanced CRM Integration. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="defaultTerm full type">
+
+```text
+{
+  length?: number | string,
+  period?: years | months | days
+}
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  type?: sameAsOriginal | useBillingPriceList | markupOrMarkdown | custom,
+  markup?: percentageMarkup | percentageDiscount | actualMarkup | actualDiscount,
+  markupValue?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="recurrenceOptions full type">
+
+```text
+{
+  daysBeforeAfter?: number | string,
+  beforeOrAfterDateOfRenewal?: before | after
+}
+```
+</Accordion>
+
+<Accordion title="renewalNotifications full type">
+
+```text
+{
+  customerEmail?: {
+    enableNotification?: boolean | true | false,
+    daysBeforeAfter?: number | string,
+    beforeOrAfterContractRenewal?: before | after,
+    emailTemplate?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    }
+  },
+  internalEmail?: {
+    enableNotification?: boolean | true | false,
+    daysBeforeAfter?: number | string,
+    beforeOrAfterContractRenewal?: before | after,
+    emailTemplate?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="salesforceOpportunity full type">
+
+```text
+{
+  enableSalesforceOpportunity?: boolean | true | false,
+  beforeOrAfterContractRenewal?: before | after,
+  daysBeforeAfter?: string | number,
+  renewalName?: string | number,
+  inheritProductsFromParent?: boolean | true | false,
+  stageOfOpportunity?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createContractType
+
+`contracts.createContractType`
+
+Create a contract type. Creates a new contract type.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createContractType({ id: 'Auto-renewal', description: 'Parent type for automatic renewal contracts', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the contract type. |
+| `description` | `string \| number \| null` | No | Description for the contract type. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `webURL` | `any` | No | Set by Intacct; left out when sent. |
+| `parent` | `object` | No | References the parent contract type to which the current contract type belongs. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createContractUsage
+
+`contracts.createContractUsage`
+
+Create contract usage object. Creates a new contract usage object.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createContractUsage({
+	contractLine: { key: '1' },
+	usageDate: '2025-04-01',
+	quantity: '3003.99',
+	usageType: 'revenue',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `contract` | `object` | No | References the contract associated with the contract usage object. |
+| `contractLine` | `object` | Yes | References the contract line associated with the contract usage object. |
+| `usageDate` | `string \| number` | Yes | Specifies the usage date (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Adding_Editing_and_Viewing_a_Contract_usage) associated with the contract usage object. This may represent when the usage was added, when it occurred, or, for recurring usage, when the usage becomes billable. Contract usage objects must be added in chronological order from oldest to newest. |
+| `quantity` | `number \| string` | Yes | Specifies the quantity of the item used for the contract usage object. |
+| `item` | `object` | No | Indicates the item associated with the contract usage object. |
+| `usageType` | `billingVariable \| revenue \| canceled \| trackedRevenue \| billingCommitted \| trackedVariable \| billingOverage` | No | Specifies the usage type for the contract line: <br /><br />  - `billingCommitted` - For committed quantity billing (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Committed_quantity_usage), the usage quantity is billed at the committed rate and counts towards the committed quantity.<br />  - `billingOverage` - For committed quantity billing, the committed quantity is fully consumed, overage billing is allowed, and the usage quantity is billed at the applicable billing price list rate.<br />  - `billingVariable` - For variable quantity billing (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Variable_quantity_billing), the usage quantity is billed at the applicable billing price list rate.<br />  - `revenue` - For quantity-based revenue recognition (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Qty_based_revenue_recognition) that may also use committed quantity billing.<br />  - `trackedRevenue` - For quantity-based revenue recognition where the revenue quantity is fully consumed, the contract line may also use committed quantity billing and if `committedQuantityExcess` is set to `doNothing`, the usage cannot be recognized or billed.<br />  - `trackedVariable` - For quantity-based revenue recognition where the revenue quantity is fully consumed, and `committedQuantityExcess` is set to `doNothing`, the usage cannot be billed.<br />  - `canceled` - The contract usage object has been canceled and cannot be recognized or billed. |
+| `documentId` | `any` | No | Set by Intacct; left out when sent. |
+| `revenueSchedule` | `any` | No | Set by Intacct; left out when sent. |
+| `revenueScheduleLine` | `any` | No | Set by Intacct; left out when sent. |
+| `revenue2Schedule` | `any` | No | Set by Intacct; left out when sent. |
+| `revenue2ScheduleLine` | `any` | No | Set by Intacct; left out when sent. |
+| `contractUsageBilling` | `object` | No | Specifies the billable usage for the contract line. |
+| `customer` | `any` | No | Set by Intacct; left out when sent. |
+| `servicePeriodStartDate` | `string \| number \| null` | No | Indicates the beginning of the timeframe in which services are provided or consumed for this contract usage object. |
+| `servicePeriodEndDate` | `string \| number \| null` | No | Indicates the end of the timeframe in which services are provided or consumed for this contract usage object. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contract full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="contractLine full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  lineNumber?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="contractUsageBilling full type">
+
+```text
+{
+  billedDate?: string | number | null,
+  recurringUsageDate?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createEvergreenTemplate
+
+`contracts.createEvergreenTemplate`
+
+Create an evergreen template. Creates a new evergreen template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createEvergreenTemplate({
+	id: 'SubInv',
+	description: 'Subscription Invoice RevRec Creation Same as original price',
+	pricing: { type: 'sameAsOriginal', markup: 'percentageMarkup', markupValue: 'null' },
+	status: 'active',
+	recurrenceOptions: { daysBeforeAfter: 1, beforeOrAfterDateOfRenewal: 'before' },
+	emailNotifications: {
+		customer: {
+			sendToCustomer: true,
+			afterNumberOfRecurrences: 1,
+			customerEmailTemplate: { id: '1' },
+		},
+		internal: {
+			sendToInternal: true,
+			afterNumberOfRecurrences: 10,
+			internalEmailTemplate: { id: '1' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the evergreen template. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | Yes | Provides a brief description of the evergreen template. |
+| `pricing` | `object` | No | — |
+| `recurrenceOptions` | `object` | No | — |
+| `emailNotifications` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+
+<AccordionGroup>
+<Accordion title="pricing full type">
+
+```text
+{
+  type?: sameAsOriginal | defaultPricing | markupOrMarkdown | custom,
+  markup?: percentageMarkup | percentageDiscount | actualMarkup | actualDiscount,
+  markupValue?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="recurrenceOptions full type">
+
+```text
+{
+  daysBeforeAfter?: number | string,
+  beforeOrAfterDateOfRenewal?: before | after
+}
+```
+</Accordion>
+
+<Accordion title="emailNotifications full type">
+
+```text
+{
+  customer?: {
+    sendToCustomer?: boolean | true | false,
+    afterNumberOfRecurrences?: number | string,
+    customerEmailTemplate?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    }
+  },
+  internal?: {
+    sendToInternal?: boolean | true | false,
+    afterNumberOfRecurrences?: number | string,
+    internalEmailTemplate?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createExpense
+
+`contracts.createExpense`
+
+Create an expense. Creates a new expense.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createExpense({
+	contract: { key: '1' },
+	item: { key: '1' },
+	dimensions: {
+		location: { key: '1' },
+	},
+	templates: {
+		expenseJournal1: {
+			expenseTemplate: { key: '1' },
+			startDate: '2025-01-15',
+			endDate: '2025-03-31',
+		},
+	},
+	txnAmount: '8.25',
+	baseAmount: '8.25',
+	postingDate: '2025-01-15',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `txnAmount` | `string \| number` | Yes | Specifies the total amount that will be recognized over the recognition term. The amount is expressed in the transaction currency. Sage Intacct automatically rounds the expense amount to 2 decimal places. |
+| `baseAmount` | `string \| number` | No | Specifies the expense amount in the base currency. For multi-currency companies, the transaction currency for the expense may be different from the base currency of the company. |
+| `currency` | `object` | No | Specifies the currencies used for the expense. For multi-currency companies, the transaction currency for the expense may be different from the base currency of the company. |
+| `lineNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `postingDate` | `string \| number` | Yes | Indicates the date the expense was posted to the General Ledger (GL). |
+| `cancelationDate` | `any` | No | Set by Intacct; left out when sent. |
+| `state` | `any` | No | Set by Intacct; left out when sent. |
+| `expenseType` | `any` | No | Set by Intacct; left out when sent. |
+| `calculatedExpensePostingType` | `any` | No | Set by Intacct; left out when sent. |
+| `calculatedExpense2PostingType` | `any` | No | Set by Intacct; left out when sent. |
+| `memo` | `any` | No | Set by Intacct; left out when sent. |
+| `contract` | `object` | Yes | References the contract to which the expense is linked, ensuring the expense is processed according to the terms of the contract. |
+| `contractLine` | `object` | No | References the specific line in the contract to which the expense is linked. |
+| `templates` | `object` | No | Provides details of predefined expense journal templates that determine how expenses are posted to the General Ledger (GL) based on the contract terms. |
+| `deferredExpenseGLAccount` | `any` | No | Set by Intacct; left out when sent. |
+| `expenseAccrualGLAccount` | `any` | No | Set by Intacct; left out when sent. |
+| `recognizedExpenseGLAccount` | `any` | No | Set by Intacct; left out when sent. |
+| `item` | `object` | Yes | Reference to an item. |
+| `dimensions` | `object` | Yes | — |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  exchangeRateDate?: string | number,
+  exchangeRate?: string | number,
+  baseCurrency?: any,
+  txnCurrency?: any
+}
+```
+</Accordion>
+
+<Accordion title="contract full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number,
+  status?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="contractLine full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  state?: any,
+  lineNumber?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="templates full type">
+
+```text
+{
+  expenseJournal1?: {
+    postingType?: any,
+    postingConversionDate?: any,
+    glJournal?: any,
+    expenseTemplate?: {
+      defaultPostingType?: any,
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    schedule?: any,
+    startDate?: string | number,
+    endDate?: string | number
+  },
+  expenseJournal2?: {
+    postingType?: any,
+    postingConversionDate?: any,
+    glJournal?: any,
+    expenseTemplate?: {
+      id?: string | number,
+      defaultPostingType?: any,
+      key?: string | number,
+      href?: any
+    },
+    schedule?: {
+      key?: string | number,
+      status?: any,
+      href?: any
+    },
+    startDate?: string | number,
+    endDate?: string | number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  location?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  department?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  task?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  customer?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createExpenseTemplate
+
+`contracts.createExpenseTemplate`
+
+Create an expense template. Creates an expense template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createExpenseTemplate({
+	id: 'EXPSTRAIGHTLINE_MAN1',
+	description: 'Expenses straight-line amortization monthly manual.',
+	defaultPostingType: 'manual',
+	amortizationSchedulePeriod: 'monthly',
+	amortizationMethod: 'straightLine',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the expense template. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Provides a brief contextual description of the expense template. |
+| `amortizationSchedulePeriod` | `monthly \| quarterly \| semiAnnually \| annually` | No | Specifies the amortization schedule period for the expense template, which determines how often the expense will be recognized over the contract term. |
+| `postingDay` | `any` | No | Set by Intacct; left out when sent. |
+| `amortizationMethod` | `straightLine \| dailyRate \| predefinedPercentages` | No | Determines the amortization method used to recognize expenses for contracts using this template. The amortization method determines how the expense amount is allocated over the expense recognition term.<br /><br />* `straightLine` - Allocates the expense amount evenly over the expense recognition term.<br />* `dailyRate` - Expenses are allocated based on a daily rate. <br />* `predefinedPercentages` - Allocates the expense amount based on custom percentages defined for each period in the expense recognition term.<br /><br />For more information, read about expense templates (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Expense_templates) in the Sage Intacct Help Center. |
+| `defaultPostingType` | `automatic \| manual` | No | Specifies the method by which journal entries will be posted for contracts using this expense template. Depending on the posting type selected, journal entries will either be posted automatically by Intacct on each scheduled posting date or manually by the user when required. |
+| `lines` | `object[]` | No | References a collection of expense template lines associated with the expense template. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  periodOffset?: string | number,
+  percentToRecognize?: string | number,
+  contractExpenseTemplate?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  status?: active | inactive,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMeaCategory
+
+`contracts.createMeaCategory`
+
+Create an MEA category. Creates a new MEA category.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createMeaCategory({ id: 'Software-License-ERP-1', description: 'Fair value category for software licenses ERP', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the MEA category. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Description of the MEA category. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMeaPriceList
+
+`contracts.createMeaPriceList`
+
+Create an MEA price list. Creates a new MEA price list.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createMeaPriceList({ status: 'active', id: 'CONMEA_FVPriceBand_Amount_USD_1', description: 'MEA NearestBoundary PriceBand Amount' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the MEA price list. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Description of the MEA price list. |
+| `isDefault` | `boolean \| true \| false` | No | Indicates whether this MEA price list is the default. Set to `true` if it is the default price list. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMeaPriceListEntry
+
+`contracts.createMeaPriceListEntry`
+
+Create an MEA price list entry. Creates a new MEA price list entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createMeaPriceListEntry({
+	status: 'active',
+	meaPriceList: { key: '7' },
+	item: { key: '211' },
+	currency: { txnCurrency: 'CAD' },
+	priceType: 'amount',
+	usePriceRange: false,
+	priceRangeVarianceType: null,
+	priceRuleOutsideRange: null,
+	lines: [{
+		startDate: '2024-01-01',
+		amountOrPercent: '100.00',
+		markUp: '0',
+		markDown: '0',
+		upperLimit: '0',
+		lowerLimit: '0',
+		memo: 'ERP Implementation_Memo',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `webURL` | `any` | No | Set by Intacct; left out when sent. |
+| `meaPriceList` | `object` | Yes | References the MEA price list to which this entry belongs. |
+| `fairValueCategory` | `object` | No | References the fair value category to use to determine estimated standalone selling price. |
+| `item` | `object` | Yes | References the item relating to this price list entry. |
+| `currency` | `object` | Yes | — |
+| `priceType` | `amount \| percent \| priceRange \| noFairValue` | No | Indicates how the item is priced. |
+| `calculatePercentageBasedOn` | `extendedFairValuePrice \| extendedContractLinePrice \| null` | No | Indicates how the percentage is calculated. Applies only if `priceType` is set to `percent`. |
+| `usePriceRange` | `boolean \| true \| false` | No | Indicates whether to use price range as the pricing method. Set to `true` to use the `priceRange`. |
+| `priceRangeVarianceType` | `amount \| percent \| null` | No | Indicates how the price range variances are entered. Applies only if `priceType` is set to `priceRange`. |
+| `priceRuleOutsideRange` | `fairValue \| nearestBoundary \| null` | No | Indicates the price rule to use when outside the price range. Applies only if `priceType` is set to `priceRange`. |
+| `version` | `any` | No | Set by Intacct; left out when sent. |
+| `lines` | `object[]` | No | References a collection of lines associated with the MEA price list entry. |
+| `audit` | `object` | No | — |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+
+<AccordionGroup>
+<Accordion title="meaPriceList full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="fairValueCategory full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  exchangeRateDate?: string | number,
+  exchangeRateTypeId?: string | number,
+  exchangeRate?: number | string,
+  baseCurrency?: string | number,
+  txnCurrency?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  meaPriceListEntry?: any,
+  startDate?: string | number,
+  amountOrPercent?: string | number,
+  markDown?: string | number,
+  markUp?: string | number,
+  lowerLimit?: string | number,
+  upperLimit?: string | number,
+  memo?: string | number | null,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRevenueTemplate
+
+`contracts.createRevenueTemplate`
+
+Create a revenue template. Creates a new revenue template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.contracts.createRevenueTemplate({
+	id: 'PREDEFINED QUARTERLY',
+	description: 'QUARTERLY RECOGNITION',
+	schedulePeriod: 'monthly',
+	recognitionMethod: 'predefinedPercentages',
+	recognitionSource: 'estimatedHours',
+	stepRevenue: false,
+	revenueAdjustmentOption: null,
+	defaultPostingType: 'manual',
+	status: 'active',
+	isSystemGenerated: false,
+	recognitionPercentages: [{ monthsOffset: 0, thresholdPercent: '60', percentToRecognize: '20' }, { monthsOffset: 3, thresholdPercent: '40', percentToRecognize: '40' }, { monthsOffset: 5, thresholdPercent: '25', percentToRecognize: '25' }, { monthsOffset: 7, thresholdPercent: '15', percentToRecognize: '15' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the revenue template. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Provides additional context about the revenue template. |
+| `schedulePeriod` | `monthly \| quarterly \| semiAnnually \| annually` | No | Specifies the frequency of revenue recognition over the contract duration, determines how often revenue is allocated and posted: <br /><br />  - `monthly` - Revenue is recognized every month.  <br />  - `quarterly` - Revenue is recognized every three months.  <br />  - `semiAnnually` - Revenue is recognized every six months.  <br />  - `annually` - Revenue is recognized once a year. |
+| `recognitionMethod` | `straightLine \| dailyRate \| quantityBased \| predefinedPercentages \| projectPercentComplete \| taskPercentComplete \| recognizeRevenueOnInvoice` | No | Defines how revenue is recognized over the contract duration:  <br /><br />  - `straightLine` - Allocates revenue evenly over time, calculating partial amounts first before distributing the remaining revenue evenly across the rest of the schedule.  <br />  - `dailyRate` - Revenue is allocated using a daily recognition rate.  <br />  - `quantityBased` - Allocates revenue when a usage record is associated with the contract line.  <br />  - `predefinedPercentages` - Revenue is allocated using a table that assigns a specific percentage of the fixed amount to each recognition period.  <br />  - `projectPercentComplete` - Recognizes revenue proportionally based on project progress, calculated from approved hours compared to scheduled hours or a specified progress percentage.  <br />  - `taskPercentComplete` - Revenue is recognized based on each task's completion percentage, calculated from approved hours compared to scheduled hours or a specified progress percentage.  <br />  - `recognizeRevenueOnInvoice` - Recognizes the full revenue amount when the contract line is invoiced, without deferral, revenue schedule, or separate posting required.<br /><br />For more information, read about recognition methods (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Recognition_methods) and in the Sage Intacct Help Center. |
+| `recognitionSource` | `estimatedHours \| observedPercentCompleted \| budgetedHours \| plannedHours \| null` | No | Specifies the data used to determine the percent complete for a project or task:<br /><br />  - `estimatedHours` - Percent complete is determined by dividing approved (actual) hours by the total estimated hours for the project or task.  <br />  - `observedPercentCompleted` - Applies the latest percentage complete value with an as-of-date that is equal to or earlier than the invoice date, based on the project or task.  <br />  - `budgetedHours` - Percent complete is calculated by dividing approved (actual) hours by the total budgeted hours for the project.  <br />  - `plannedHours` - Calculates percent complete as approved (actual) hours divided by planned hours for the project or task.<br /><br />You cannot update `recognitionSource` if the revenue template is linked to a contract line. Applies only if `recognitionMethod` is set to `projectPercentComplete` or `taskPercentComplete`. |
+| `stepRevenue` | `boolean \| true \| false` | No | Indicates whether the revenue template uses recognition thresholds. Applies only when `recognitionMethod` is set to `projectPercentComplete` or `taskPercentComplete`. |
+| `defaultPostingType` | `automatic \| manual` | No | Specifies whether revenue is posted automatically by the system or requires manual posting:<br /><br />  - `automatic` - Revenue journal entries are automatically posted on each scheduled posting date.  <br />  - `manual` - When set to manual, revenue journal entries must be posted manually. |
+| `revenueAdjustmentOption` | `oneTime \| distributed \| walkForward \| null` | No | Specifies how revenue adjustments are handled when schedule before a contract line's delivery date or before the date the schedule resumes: <br /><br />  - `oneTime` - Sets all prior revenue scheduled before the delivery or resume date to occur on that date.  <br />  - `distributed` - Starts the revenue schedule from the delivery or resume date and evenly spreads the revenue across the remaining term to catch up for missed periods.  <br />  - `walkForward` - Regenerates the revenue schedule from the delivery or resume date and extends the end date by the number of days shifted. Partial periods are prorated, but full period amounts remain unchanged.  <br /><br />Applies when using event-based recognition (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Set_up_event_driven_recognition_Contracts) or resuming a schedule from hold, and only if `recognitionMethod` is set to `dailyRate` or `straightLine`. |
+| `recognitionPercentages` | `object[]` | No | Defines the percentage of the total revenue amount to be recognized in each period. <br /><br />Applies only if:<br />  - `recognitionMethod` is set to `predefinedPercentages` or<br />  - `projectPercentComplete`, or <br />  - `recognitionMethod` is set to `taskPercentComplete` and `stepRevenue` is set to `true`. |
+| `isSystemGenerated` | `boolean \| true \| false` | No | Indicates if the revenue template is system generated. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="recognitionPercentages full type">
+
+```text
+{
+  monthsOffset?: number | string | null,
+  percentToRecognize?: string | number,
+  thresholdPercent?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteBillingPriceList
+
+`contracts.deleteBillingPriceList`
+
+Delete a billing price list. Deletes a billing price list. You can delete a billing price list if it has not been used by any contracts. Deleted price lists cannot be recovered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteBillingPriceList({ key: '24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the billing price list. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteBillingPriceListEntry
+
+`contracts.deleteBillingPriceListEntry`
+
+Delete a/an billing price list entry. Deletes a billing price list entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteBillingPriceListEntry({ key: '425' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the billing price list entry. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteBillingPriceListEntryLine
+
+`contracts.deleteBillingPriceListEntryLine`
+
+Delete a billing price list entry line. Deletes a billing price list entry line.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteBillingPriceListEntryLine({ key: '10295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the billing price list entry line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteBillingPriceListEntryLineTier
+
+`contracts.deleteBillingPriceListEntryLineTier`
+
+Delete a billing price list entry line tier. Deletes a billing price list entry line tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteBillingPriceListEntryLineTier({ key: '32195' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for a billing price list entry line tier. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteBillingTemplate
+
+`contracts.deleteBillingTemplate`
+
+Delete a billing template. Deletes a billing template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteBillingTemplate({ key: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the billing template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteComplianceChecklistTask
+
+`contracts.deleteComplianceChecklistTask`
+
+Delete a compliance checklist task. Deletes a compliance checklist task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteComplianceChecklistTask({ key: '125' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the compliance checklist task. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteComplianceNote
+
+`contracts.deleteComplianceNote`
+
+Delete a compliance note. Deletes a compliance note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteComplianceNote({ key: '126' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the compliance note. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteComplianceTask
+
+`contracts.deleteComplianceTask`
+
+Delete a compliance task. Deletes a compliance task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteComplianceTask({ key: '156' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the compliance task. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteContract
+
+`contracts.deleteContract`
+
+Delete a contract. Deletes a contract (if there are no related records). You can delete a contract only if there are no related records, such as contract lines, expense lines or other associated records. If related records exist, your must delete them before deleting the contract.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteContract({ key: '24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the contract. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteContractGroup
+
+`contracts.deleteContractGroup`
+
+Delete a contract group. Deletes a contract group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteContractGroup({ key: '235' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the contract group. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteContractLine
+
+`contracts.deleteContractLine`
+
+Delete a contract line. Deletes a contract line.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteContractLine({ key: '134' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the contract line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteContractRenewalTemplate
+
+`contracts.deleteContractRenewalTemplate`
+
+Delete a contract renewal template. Deletes a contract renewal template. A template cannot be deleted if it is associated with active contracts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteContractRenewalTemplate({ key: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the contract renewal template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteContractType
+
+`contracts.deleteContractType`
+
+Delete a contract type. Deletes a contract type. You cannot delete a contract type that is currently assigned to any contracts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteContractType({ key: '1546' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the contract type. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteContractUsage
+
+`contracts.deleteContractUsage`
+
+Delete contract usage. Delete a contract usage. See the Intacct Help for restrictions on deleting contract usage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteContractUsage({ key: '4532' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the contract usage object. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteEvergreenTemplate
+
+`contracts.deleteEvergreenTemplate`
+
+Delete an evergreen template. Deletes an evergreen template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteEvergreenTemplate({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the evergreen template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteExpense
+
+`contracts.deleteExpense`
+
+Delete an expense. Deletes an expense.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteExpense({ key: '17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the expense. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteExpenseTemplate
+
+`contracts.deleteExpenseTemplate`
+
+Delete an expense template. Deletes an expense template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteExpenseTemplate({ key: '136' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the expense template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMeaCategory
+
+`contracts.deleteMeaCategory`
+
+Delete an MEA category. Deletes an MEA category.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteMeaCategory({ key: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for an MEA category. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMeaPriceList
+
+`contracts.deleteMeaPriceList`
+
+Delete an MEA price list. Deletes an MEA price list. You can delete an MEA price list if it has not been used by any contracts. Deleted price lists cannot be recovered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteMeaPriceList({ key: '61' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the MEA price list. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMeaPriceListEntry
+
+`contracts.deleteMeaPriceListEntry`
+
+Delete an MEA price list entry. Deletes an MEA price list entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteMeaPriceListEntry({ key: '521' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for an MEA price list entry. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMeaPriceListEntryLine
+
+`contracts.deleteMeaPriceListEntryLine`
+
+Delete an MEA price list entry line. Deletes an MEA price list entry line.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteMeaPriceListEntryLine({ key: '574' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for an MEA price list entry line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteRevenueTemplate
+
+`contracts.deleteRevenueTemplate`
+
+Delete a revenue template. Deletes a revenue template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deleteRevenueTemplate({ key: '25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the revenue template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deliverContractLine
+
+`contracts.deliverContractLine`
+
+Deliver a contract line. Delivering a contract line will change the `state` from `undelivered` to `delivered`. For more information, read about delivering contract lines in the Sage Intacct Help Center.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.deliverContractLine({ key: '895', deliveryDate: '2025-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the contract line. |
+| `deliveryDate` | `string \| number` | Yes | Indicates the delivery date for the contract line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    state?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## expireContract
+
+`contracts.expireContract`
+
+Expire a contract. Expires a contract. If a contract completes its term without being renewed, Sage Intacct changes the contract state from `inProgress` to `notRenewed`. You cannot make changes to a contract that is `notRenewed`, but you can continue to generate invoices and recognize revenue and expenses as applicable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.contracts.expireContract({ key: '895' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the contract. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    state?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBillingPriceList
+
+`contracts.getBillingPriceList`
+
+Get a billing price list. Returns detailed information for a specified billing price list.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getBillingPriceList({ key: '24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the billing price list. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    description?: string | number | boolean | null | null,
+    status?: string | number | boolean | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBillingPriceListEntry
+
+`contracts.getBillingPriceListEntry`
+
+Get a billing price list entry. Returns detailed information for a specified billing price list entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getBillingPriceListEntry({ key: '425' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the billing price list entry. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    webURL?: string | number | boolean | null,
+    billingPriceList?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    currency?: {
+      exchangeRateDate?: string | number | boolean | null,
+      exchangeRateTypeId?: string | number | boolean | null,
+      exchangeRate?: number | string | null,
+      baseCurrency?: string | number | boolean | null,
+      txnCurrency?: string | number | boolean | null
+    } | null,
+    priceType?: string | number | boolean | null | null,
+    flatAmountFrequency?: string | number | boolean | null | null,
+    usageQuantityResetPeriod?: string | number | boolean | null | null,
+    roundingType?: string | number | boolean | null | null,
+    isQuantityRecurring?: boolean | string | null,
+    variableUnitDivisor?: string | number | boolean | null,
+    tieredPricingType?: string | number | boolean | null,
+    version?: string | number | boolean | null | null,
+    item?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    lines?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null,
+      startDate?: string | number | boolean | null,
+      flatAmount?: string | number | boolean | null,
+      variableUnitRate?: string | number | boolean | null | null,
+      includedUnits?: string | number | boolean | null | null,
+      memo?: string | number | boolean | null | null,
+      billingPriceListEntry?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      tiers?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        href?: string | number | boolean | null,
+        beginQuantity?: string | number | boolean | null,
+        tierRate?: string | number | boolean | null,
+        billingPriceListEntryLine?: {
+          key?: string | number | boolean | null,
+          id?: string | number | boolean | null,
+          href?: string | number | boolean | null
+        } | null,
+        audit?: {
+          createdDateTime?: string | number | boolean | null,
+          modifiedDateTime?: string | number | boolean | null,
+          createdBy?: string | number | boolean | null | null,
+          modifiedBy?: string | number | boolean | null | null,
+          createdByUser?: {
+            key?: string | number | boolean | null | null,
+            id?: string | number | boolean | null | null,
+            href?: string | number | boolean | null
+          } | null,
+          modifiedByUser?: {
+            key?: string | number | boolean | null | null,
+            id?: string | number | boolean | null | null,
+            href?: string | number | boolean | null
+          } | null
+        } | null,
+        ia::operation?: string | number | boolean | null
+      }[] | null,
+      audit?: {
+        createdDateTime?: string | number | boolean | null,
+        modifiedDateTime?: string | number | boolean | null,
+        createdBy?: string | number | boolean | null | null,
+        modifiedBy?: string | number | boolean | null | null,
+        createdByUser?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null,
+        modifiedByUser?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null
+      } | null,
+      ia::operation?: string | number | boolean | null
+    }[] | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    status?: string | number | boolean | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBillingPriceListEntryLine
+
+`contracts.getBillingPriceListEntryLine`
+
+Get a billing price list entry line. Returns detailed information for a specified billing price list entry line.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getBillingPriceListEntryLine({ key: '10295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the billing price list entry line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    startDate?: string | number | boolean | null,
+    flatAmount?: string | number | boolean | null,
+    variableUnitRate?: string | number | boolean | null | null,
+    includedUnits?: string | number | boolean | null | null,
+    memo?: string | number | boolean | null | null,
+    billingPriceListEntry?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    tiers?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null,
+      beginQuantity?: string | number | boolean | null,
+      tierRate?: string | number | boolean | null,
+      billingPriceListEntryLine?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      audit?: {
+        createdDateTime?: string | number | boolean | null,
+        modifiedDateTime?: string | number | boolean | null,
+        createdBy?: string | number | boolean | null | null,
+        modifiedBy?: string | number | boolean | null | null,
+        createdByUser?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null,
+        modifiedByUser?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null
+      } | null,
+      ia::operation?: string | number | boolean | null
+    }[] | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBillingPriceListEntryLineTier
+
+`contracts.getBillingPriceListEntryLineTier`
+
+Get a billing price list entry line tier. Returns detailed information for a specified billing price list entry line tier.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getBillingPriceListEntryLineTier({ key: '32195' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for a billing price list entry line tier. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    beginQuantity?: string | number | boolean | null,
+    tierRate?: string | number | boolean | null,
+    billingPriceListEntryLine?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBillingSchedule
+
+`contracts.getBillingSchedule`
+
+Get a billing schedule. Returns detailed information for a specified billing schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getBillingSchedule({ key: '1843' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for a billing schedule. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: (string | number | boolean)& (string | number | boolean) | null,
+    id?: (string | number | boolean)& (string | number | boolean) | null,
+    href?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    lines?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null,
+      scheduledBillingDate?: string | number | boolean | null,
+      billed?: boolean | string | null,
+      billedQuantity?: string | number | boolean | null | null,
+      actualBillingDate?: string | number | boolean | null | null,
+      actualBaseAmount?: string | number | boolean | null | null,
+      actualExchangeRate?: string | number | boolean | null | null,
+      sourceHours?: string | number | boolean | null | null,
+      approvedHours?: string | number | boolean | null | null,
+      documentId?: string | number | boolean | null | null,
+      computationMemo?: string | number | boolean | null | null,
+      servicePeriodStartDate?: string | number | boolean | null | null,
+      servicePeriodEndDate?: string | number | boolean | null | null,
+      linkedBillingScheduleLine?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      contractBillingSchedule?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      contractUsage?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      scheduledOperationKey?: string | number | boolean | null | null,
+      state?: string | number | boolean | null,
+      scheduledAmount?: string | number | boolean | null,
+      scheduledBaseAmount?: string | number | boolean | null,
+      scheduledExchangeRate?: string | number | boolean | null,
+      isHistorical?: boolean | string | null,
+      audit?: {
+        createdDateTime?: string | number | boolean | null,
+        modifiedDateTime?: string | number | boolean | null,
+        createdBy?: string | number | boolean | null | null,
+        modifiedBy?: string | number | boolean | null | null,
+        createdByUser?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null,
+        modifiedByUser?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null
+      } | null,
+      ia::operation?: string | number | boolean | null
+    }[] | null,
+    estimateRevaluationDate?: string | number | boolean | null | null,
+    cancellationDate?: string | number | boolean | null | null,
+    contract?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    contractLine?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBillingScheduleLine
+
+`contracts.getBillingScheduleLine`
+
+Get a billing schedule line. Returns detailed information for a particular billing schedule line.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getBillingScheduleLine({ key: '349' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the billing schedule line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    scheduledBillingDate?: string | number | boolean | null,
+    billed?: boolean | string | null,
+    billedQuantity?: string | number | boolean | null | null,
+    actualBillingDate?: string | number | boolean | null | null,
+    actualBaseAmount?: string | number | boolean | null | null,
+    actualExchangeRate?: string | number | boolean | null | null,
+    sourceHours?: string | number | boolean | null | null,
+    approvedHours?: string | number | boolean | null | null,
+    documentId?: string | number | boolean | null | null,
+    computationMemo?: string | number | boolean | null | null,
+    servicePeriodStartDate?: string | number | boolean | null | null,
+    servicePeriodEndDate?: string | number | boolean | null | null,
+    linkedBillingScheduleLine?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    contractBillingSchedule?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    contractUsage?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    scheduledOperationKey?: string | number | boolean | null | null,
+    state?: string | number | boolean | null,
+    scheduledAmount?: string | number | boolean | null,
+    scheduledBaseAmount?: string | number | boolean | null,
+    scheduledExchangeRate?: string | number | boolean | null,
+    isHistorical?: boolean | string | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBillingTemplate
+
+`contracts.getBillingTemplate`
+
+Get a billing template. Returns detailed information for a specified billing template.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getBillingTemplate({ key: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the billing template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    method?: string | number | boolean | null,
+    source?: string | number | boolean | null | null,
+    isStepBilling?: boolean | string | null,
+    lines?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null,
+      periodOffset?: string | number | boolean | null,
+      percentToBill?: string | number | boolean | null,
+      stepPercent?: string | number | boolean | null | null,
+      contractBillingTemplate?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      status?: string | number | boolean | null,
+      audit?: {
+        createdDateTime?: string | number | boolean | null,
+        modifiedDateTime?: string | number | boolean | null,
+        createdBy?: string | number | boolean | null | null,
+        modifiedBy?: string | number | boolean | null | null,
+        createdByUser?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null,
+        modifiedByUser?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null
+      } | null,
+      ia::operation?: string | number | boolean | null
+    }[] | null,
+    status?: string | number | boolean | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBillingTemplateLine
+
+`contracts.getBillingTemplateLine`
+
+Get a billing template line. Returns detailed information for a specified billing template line.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getBillingTemplateLine({ key: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the billing template line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    periodOffset?: string | number | boolean | null,
+    percentToBill?: string | number | boolean | null,
+    stepPercent?: string | number | boolean | null | null,
+    contractBillingTemplate?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    status?: string | number | boolean | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBulkActionRunSummary
+
+`contracts.getBulkActionRunSummary`
+
+Get a bulk action run summary. Returns detailed information for a particular bulk action run summary.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getBulkActionRunSummary({ key: '23' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the bulk action run summary. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    executionMode?: string | number | boolean | null,
+    location?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    entity?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    runCount?: {
+      queued?: number | string | null,
+      inProgress?: number | string | null,
+      success?: number | string | null,
+      failure?: number | string | null,
+      total?: number | string | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdByUser?: any | null,
+      modifiedByUser?: any | null
+    } | null,
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    bulkActionRunType?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getComplianceChecklistTask
+
+`contracts.getComplianceChecklistTask`
+
+Get a compliance checklist task. Returns detailed information for a specified compliance checklist task.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getComplianceChecklistTask({ key: '125' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the compliance checklist task. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    completionDate?: string | number | boolean | null | null,
+    isSignedOff?: boolean | string | null,
+    comment?: string | number | boolean | null | null,
+    contractKey?: number | string | null,
+    contractComplianceTask?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      description?: string | number | boolean | null | null,
+      taskNumber?: number | string | null | null,
+      status?: string | number | boolean | null
+    } | null,
+    completedBy?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null,
+      primaryContact?: {
+        lastName?: string | number | boolean | null | null
+      } | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getComplianceNote
+
+`contracts.getComplianceNote`
+
+Get a compliance note. Returns detailed information for a specified compliance note.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getComplianceNote({ key: '126' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the compliance note. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    note?: string | number | boolean | null,
+    isPublic?: boolean | string | null,
+    contractKey?: number | string | null,
+    lastUpdatedBy?: {
+      id?: string | number | boolean | null,
+      key?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    status?: string | number | boolean | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getComplianceTask
+
+`contracts.getComplianceTask`
+
+Get a compliance task. Returns detailed information for a specified compliance task.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getComplianceTask({ key: '156' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the compliance task. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    description?: string | number | boolean | null | null,
+    taskNumber?: number | string | null | null,
+    status?: string | number | boolean | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContract
+
+`contracts.getContract`
+
+Get a contract. Returns detailed information for a specified contract.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getContract({ key: '24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the contract. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    webURL?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    parent?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    description?: string | number | boolean | null | null,
+    status?: string | number | boolean | null,
+    state?: string | number | boolean | null,
+    application?: string | number | boolean | null,
+    startDate?: string | number | boolean | null,
+    endDate?: string | number | boolean | null,
+    contacts?: {
+      shipTo?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        email1?: string | number | boolean | null,
+        email2?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      billTo?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        email1?: string | number | boolean | null,
+        email2?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      additionalContact?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        email1?: string | number | boolean | null | null,
+        email2?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    cancellationDate?: string | number | boolean | null | null,
+    billingFrequency?: string | number | boolean | null | null,
+    paymentTerm?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    billingPriceList?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    meaPriceList?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    holdBilling?: boolean | string | null | null,
+    holdRevenue?: boolean | string | null | null,
+    holdExpense?: boolean | string | null | null,
+    currency?: {
+      exchangeRateType?: string | number | boolean | null,
+      baseCurrency?: string | number | boolean | null,
+      txnCurrency?: string | number | boolean | null
+    } | null,
+    isRenewable?: boolean | string | null,
+    renewedContract?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    renewal?: {
+      template?: string | number | boolean | null | null,
+      contractTermType?: string | number | boolean | null,
+      termLength?: number | string | null | null,
+      termPeriod?: string | number | boolean | null,
+      triggerDate?: string | number | boolean | null | null,
+      date?: string | number | boolean | null | null,
+      billInAdvanceLength?: number | string | null | null,
+      billInAdvancePeriod?: string | number | boolean | null | null
+    } | null,
+    renewalTemplate?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null,
+      contractTermType?: string | number | boolean | null,
+      termLength?: number | string | null | null,
+      termPeriod?: string | number | boolean | null,
+      triggerDate?: string | number | boolean | null | null,
+      renewalDate?: string | number | boolean | null | null,
+      billInAdvanceLengthRenewal?: number | string | null | null,
+      billInAdvancePeriodRenewal?: string | number | boolean | null | null
+    } | null,
+    billInAdvanceLength?: number | string | null | null,
+    billInAdvancePeriod?: string | number | boolean | null | null,
+    contractType?: {
+      key?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    deferEstimatedTimeBasedRevenueBy?: string | number | boolean | null | null,
+    contractTotalAmount?: string | number | boolean | null,
+    billedAmount?: string | number | boolean | null,
+    attachment?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    postMemo?: string | number | boolean | null | null,
+    entity?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    dimensions?: {
+      location?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        name?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      department?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      class?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      task?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      vendor?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      customer?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        name?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      project?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      employee?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContractGroup
+
+`contracts.getContractGroup`
+
+Get a contract group. Returns detailed information for a specified contract group.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getContractGroup({ key: '235' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the contract group. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    groupType?: string | number | boolean | null,
+    memberFilter?: {
+      object?: string | number | boolean | null,
+      filters?: (
+        {
+          $eq?: {
+            id?: any | null,
+            name?: any | null,
+            measurements.area?: any | null,
+            status?: any | null,
+            billable?: any | null,
+            projectId?: any | null
+          } | null
+        } | {
+          $ne?: Record<string, string | number | boolean | null | number | string | null | number | string | null | boolean | string> | null
+        } | {
+          $lt?: Record<string, string | number | boolean | number | string | number | string> | null
+        } | {
+          $lte?: Record<string, string | number | boolean | number | string | number | string | boolean | string> | null
+        } | {
+          $gt?: Record<string, string | number | boolean | number | string | number | string> | null
+        } | {
+          $gte?: Record<string, string | number | boolean | number | string | number | string | boolean | string> | null
+        } | {
+          $in?: {
+            projectStatus.id?: any | null
+          } | null
+        } | {
+          $notIn?: Record<string, (string | number | boolean | number | string | number | string | boolean | string)[]> | null
+        } | {
+          $contains?: {
+            id?: any | null
+          } | null
+        } | {
+          $notContains?: Record<string, string | number | boolean | number | string | number | string> | null
+        } | {
+          $startsWith?: Record<string, string | number | boolean | number | string | number | string> | null
+        } | {
+          $notStartsWith?: Record<string, string | number | boolean | number | string | number | string> | null
+        } | {
+          $endsWith?: Record<string, string | number | boolean | number | string | number | string> | null
+        } | {
+          $notEndsWith?: Record<string, string | number | boolean | number | string | number | string> | null
+        }
+      )[] | null,
+      filterExpression?: string | number | boolean | null,
+      orderBy?: {
+        id?: any | null,
+        name?: any | null
+      }[] | null,
+      size?: number | string | null
+    } | null,
+    groupMembers?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null,
+      sortOrder?: string | number | boolean | null
+    }[] | null,
+    isDimensionStructure?: boolean | string | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    entity?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContractGroupMember
+
+`contracts.getContractGroupMember`
+
+Get a contract group member. Returns detailed information for a specified contract group member.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getContractGroupMember({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | system-assigned unique key for the contract group member. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    contractGroup?: {
+      id?: string | number | boolean | null,
+      key?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    sortOrder?: string | number | boolean | null,
+    contract?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContractLine
+
+`contracts.getContractLine`
+
+Get a contract line. Returns detailed information for a specified contract line.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getContractLine({ key: '134' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the contract line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    webURL?: string | number | boolean | null,
+    state?: string | number | boolean | null,
+    lineNumber?: string | number | boolean | null,
+    recurringBillingPeriod?: number | string | null | null,
+    startDate?: string | number | boolean | null,
+    endDate?: string | number | boolean | null,
+    cancelationDate?: string | number | boolean | null | null,
+    changeType?: string | number | boolean | null | null,
+    itemDescription?: string | number | boolean | null | null,
+    priceCalculationMemo?: string | number | boolean | null | null,
+    deliveryStatus?: string | number | boolean | null,
+    deliveryDate?: string | number | boolean | null,
+    postingDate?: string | number | boolean | null,
+    lineType?: string | number | boolean | null,
+    memo?: string | number | boolean | null | null,
+    shipToSource?: string | number | boolean | null,
+    billToSource?: string | number | boolean | null,
+    revenueDeferralStatus?: string | number | boolean | null,
+    isRecurring?: boolean | string | null,
+    currency?: {
+      exchangeRateDate?: string | number | boolean | null | null,
+      exchangeRate?: string | number | boolean | null,
+      baseCurrency?: string | number | boolean | null,
+      txnCurrency?: string | number | boolean | null
+    } | null,
+    billing?: {
+      amountFrequency?: string | number | boolean | null | null,
+      template?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        method?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      schedule?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        status?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      method?: string | number | boolean | null | null,
+      usageQuantityReset?: string | number | boolean | null | null,
+      isUsageQuantityRecurring?: boolean | string | null | null,
+      committedQuantityEndAction?: string | number | boolean | null | null,
+      committedQuantityExcess?: string | number | boolean | null | null,
+      quantityType?: string | number | boolean | null | null,
+      durationInPeriods?: string | number | boolean | null,
+      proratePartialPeriods?: boolean | string | null,
+      frequency?: string | number | boolean | null | null,
+      startDate?: string | number | boolean | null,
+      endDate?: string | number | boolean | null,
+      holdDate?: string | number | boolean | null | null,
+      resumeDate?: string | number | boolean | null | null,
+      memo?: string | number | boolean | null | null,
+      quantity?: string | number | boolean | null | null,
+      rate?: string | number | boolean | null | null,
+      multiplier?: string | number | boolean | null | null,
+      discount?: string | number | boolean | null,
+      flatFixedAmount?: string | number | boolean | null,
+      baseFlatFixedAmount?: string | number | boolean | null,
+      totalFlatFixedAmount?: string | number | boolean | null,
+      totalBaseFlatFixedAmount?: string | number | boolean | null
+    } | null,
+    expense?: {
+      holdDate?: string | number | boolean | null,
+      resumeDate?: string | number | boolean | null,
+      memo?: string | number | boolean | null | null
+    } | null,
+    revenue?: {
+      journal1?: {
+        glJournal?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          name?: string | number | boolean | null,
+          href?: string | number | boolean | null
+        } | null,
+        revenueTemplate?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null,
+          recognitionMethod?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null,
+        revenueSchedule?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          status?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+          href?: string | number | boolean | null
+        } | null,
+        startDate?: string | number | boolean | null | null,
+        endDate?: string | number | boolean | null | null
+      } | null,
+      journal2?: {
+        glJournal?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          name?: string | number | boolean | null,
+          href?: string | number | boolean | null
+        } | null,
+        revenueTemplate?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          recognitionMethod?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null,
+        revenueSchedule?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          status?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+          href?: string | number | boolean | null
+        } | null,
+        startDate?: string | number | boolean | null | null,
+        endDate?: string | number | boolean | null | null
+      } | null,
+      totalQuantity?: string | number | boolean | null | null,
+      resumeDate?: string | number | boolean | null,
+      holdDate?: string | number | boolean | null,
+      memo?: string | number | boolean | null | null
+    } | null,
+    renewal?: {
+      renew?: boolean | string | null,
+      billingTemplate?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    historical?: {
+      isHistorical?: boolean | string | null,
+      billedAmount?: string | number | boolean | null,
+      recognizedAmount?: string | number | boolean | null,
+      asOfDate?: string | number | boolean | null,
+      offsetGLAccount?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        name?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    contacts?: {
+      shipTo?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      billTo?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    contract?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      endDate?: string | number | boolean | null,
+      termType?: string | number | boolean | null,
+      state?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    item?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    renewalTriggerDate?: string | number | boolean | null | null,
+    lineRenewalDate?: string | number | boolean | null | null,
+    customRenewalAmounts?: {
+      key?: string | number | boolean | null | null,
+      renewalNumber?: number | string | null,
+      overrideAmount?: string | number | boolean | null | null
+    }[] | null,
+    parent?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      lineNumber?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    dimensions?: {
+      location?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        name?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      department?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      class?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      task?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      vendor?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      customer?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        name?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      project?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      employee?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContractMeaAllocation
+
+`contracts.getContractMeaAllocation`
+
+Get an MEA allocation. Returns detailed information for a specified MEA allocation.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getContractMeaAllocation({ key: '23' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the MEA allocation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    applyToJournal1?: boolean | string | null,
+    applyToJournal2?: boolean | string | null,
+    effectiveDate?: string | number | boolean | null,
+    adjustmentType?: string | number | boolean | null,
+    treatmentOfOpenRevenue?: string | number | boolean | null,
+    fairValuePriceEffectiveAsOf?: string | number | boolean | null,
+    contract?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    allocationDetails?: {
+      bundleNumber?: number | string | null,
+      contractLineNumber?: number | string | null,
+      meaPercent?: string | number | boolean | null,
+      meaAmount?: string | number | boolean | null,
+      meaBaseAmount?: string | number | boolean | null,
+      rate?: string | number | boolean | null | null,
+      quantity?: string | number | boolean | null | null,
+      multiplier?: string | number | boolean | null,
+      totalFlatAmount?: string | number | boolean | null,
+      totalFlatBaseAmount?: string | number | boolean | null,
+      fairValueUnitPrice?: string | number | boolean | null,
+      extendedFairValuePrice?: string | number | boolean | null,
+      computationMemo?: string | number | boolean | null,
+      flatAmount?: string | number | boolean | null
+    }[] | null,
+    status?: string | number | boolean | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContractRenewalTemplate
+
+`contracts.getContractRenewalTemplate`
+
+Get a contract renewal template. Returns detailed information for a specified contract renewal template.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.contracts.getContractRenewalTemplate({ key: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the contract renewal template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    defaultTerm?: {
+      length?: number | string | null,
+      period?: string | number | boolean | null
+    } | null,
+    pricing?: {
+      type?: string | number | boolean | null,
+      markup?: string | number | boolean | null,
+      markupValue?: string | number | boolean | null | null
+    } | null,
+    recurrenceOptions?: {
+      daysBeforeAfter?: number | string | null,
+      beforeOrAfterDateOfRenewal?: string | number | boolean | null
+    } | null,
+    renewalNotifications?: {
+      customerEmail?: {
+        enableNotification?: boolean | string | null,
+        daysBeforeAfter?: number | string | null,
+        beforeOrAfterContractRenewal?: string | number | boolean | null,
+        emailTemplate?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null
+      } | null,
+      internalEmail?: {
+        enableNotification?: boolean | string | null,
+        daysBeforeAfter?: number | string | null,
+        beforeOrAfterContractRenewal?: string | number | boolean | null,
+        emailTemplate?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null
+      } | null
+    } | null,
+    salesforceOpportunity?: {
+      enableSalesforceOpportunity?: boolean | string | null,
+      beforeOrAfterContractRenewal?: string | number | boolean | null,
+      daysBeforeAfter?: string | number | boolean | null,
+      renewalName?: string | number | boolean | null,
+      inheritProductsFromParent?: boolean | string | null,
+      stageOfOpportunity?: string | number | boolean | null
+    } | null,
+    status?: string | number | boolean | null,
+    entity?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,278 @@
+---
+title: "Procore API: Schedule"
+sidebarTitle: "Schedule"
+description: "Procore API reference for Schedule: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMetadata
+
+`schedule.getMetadata`
+
+Get Schedule Metadata. Returns metadata about this Project's Schedule, including information about the Schedule integration configuration for the current project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.schedule.getMetadata({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_features` | `object \| null` | No | — |
+| `last_calendar_view` | `string \| number \| null` | No | — |
+| `schedule_present` | `boolean \| null` | No | — |
+| `schedule_processing` | `boolean \| null` | No | — |
+| `schedule_crud_beta_agreement` | `object \| null` | No | — |
+| `schedule_tasks_last_updated_at` | `string \| number \| null \| null` | No | — |
+| `schedule_tasks_edited_manually` | `boolean \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `data_date` | `string \| number \| null \| null` | No | — |
+| `lookahead_data_date` | `string \| number \| null \| null` | No | — |
+| `number_of_pending_requested_changes` | `number \| string \| null` | No | — |
+| `uploaded_at` | `string \| number \| null \| null` | No | — |
+| `office` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="active_features full type">
+
+```text
+{
+  schedule_activity_feed?: boolean | null,
+  schedule_gantt_crud?: boolean | null,
+  schedule_task_comments?: boolean | null,
+  schedule_task_details?: boolean | null,
+  schedule_linked_items?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule_crud_beta_agreement full type">
+
+```text
+{
+  signed?: boolean | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  key?: string | null | null,
+  p6_id?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="office full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  address?: string | number | null | null,
+  city?: string | number | null | null,
+  state_code?: string | number | null | null,
+  country_code?: string | number | null,
+  zip?: string | number | null | null,
+  phone?: string | number | null | null,
+  fax?: string | number | null | null,
+  division?: string | number | null | null,
+  logo?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | string | null,
+  country_code?: string | number | null,
+  country_name?: string | number | null,
+  state_code?: string | number | null | null,
+  state_name?: string | number | null | null,
+  county?: string | number | null | null,
+  city?: string | number | null | null,
+  address?: string | number | null | null,
+  zip?: string | number | null | null,
+  phone?: string | number | null | null,
+  fax?: string | number | null | null,
+  time_zone?: string | number | null,
+  time_zone_name?: string | number | null,
+  logo_url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetadata
+
+`schedule.updateMetadata`
+
+Update Schedule Metadata. Updates the Schedule integration type for a project. Schedule Types | Type | Key | |------------------------------------------------------|-------------------------------| | File-based schedule integration via web browser | "Microsoft Project" | | File-based schedule integration via Procore Drive | "Microsoft Project 2010" | | File-based schedule integration via Procore Documents| "Microsoft Project Documents" | | Primavera P6 database integration via Procore Drive | "Primavera P6" | Note that the schedule types listed as "Microsoft Project", "Microsoft Project 2010", and "Microsoft Project Documents" are functionally identical.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.schedule.updateMetadata({
+	project_id: 6778,
+	body_project_id: 6778,
+	type: { key: 'Primavera P6' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `body_project_id` | `number` | Yes | The ID of the Project the Schedule Type belongs to |
+| `type` | `object` | Yes | The schedule integration type to set for the project. |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  key?: Microsoft Project | Microsoft Project 2010 | Microsoft Project Documents | Primavera P6,
+  p6_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_features` | `object \| null` | No | — |
+| `last_calendar_view` | `string \| number \| null` | No | — |
+| `schedule_present` | `boolean \| null` | No | — |
+| `schedule_processing` | `boolean \| null` | No | — |
+| `schedule_crud_beta_agreement` | `object \| null` | No | — |
+| `schedule_tasks_last_updated_at` | `string \| number \| null \| null` | No | — |
+| `schedule_tasks_edited_manually` | `boolean \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `data_date` | `string \| number \| null \| null` | No | — |
+| `lookahead_data_date` | `string \| number \| null \| null` | No | — |
+| `number_of_pending_requested_changes` | `number \| string \| null` | No | — |
+| `uploaded_at` | `string \| number \| null \| null` | No | — |
+| `office` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="active_features full type">
+
+```text
+{
+  schedule_activity_feed?: boolean | null,
+  schedule_gantt_crud?: boolean | null,
+  schedule_task_comments?: boolean | null,
+  schedule_task_details?: boolean | null,
+  schedule_linked_items?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule_crud_beta_agreement full type">
+
+```text
+{
+  signed?: boolean | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  key?: string | null | null,
+  p6_id?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="office full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  address?: string | number | null | null,
+  city?: string | number | null | null,
+  state_code?: string | number | null | null,
+  country_code?: string | number | null,
+  zip?: string | number | null | null,
+  phone?: string | number | null | null,
+  fax?: string | number | null | null,
+  division?: string | number | null | null,
+  logo?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | string | null,
+  country_code?: string | number | null,
+  country_name?: string | number | null,
+  state_code?: string | number | null | null,
+  state_name?: string | number | null | null,
+  county?: string | number | null | null,
+  city?: string | number | null | null,
+  address?: string | number | null | null,
+  zip?: string | number | null | null,
+  phone?: string | number | null | null,
+  fax?: string | number | null | null,
+  time_zone?: string | number | null,
+  time_zone_name?: string | number | null,
+  logo_url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

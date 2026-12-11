@@ -1,0 +1,1363 @@
+---
+title: "Amazon Selling Partner API: Merchant Fulfillment"
+sidebarTitle: "Merchant Fulfillment"
+description: "Amazon Selling Partner API reference for Merchant Fulfillment: 5 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelShipment
+
+`merchantFulfillment.cancelShipment`
+
+Cancel the shipment indicated by the specified shipment identifier. Restricted data (merchantFulfillment API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Cancels the purchased label. Amazon allows cancelShipment 1 call a second (burst 1).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.merchantFulfillment.cancelShipment({ shipmentId: 'be7a0a53-00c3-4f6f-a63a-639f76ee9253' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The Amazon-defined shipment identifier for the shipment to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `cancelShipment` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `cancelShipment` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  ShipmentId?: string | null,
+  AmazonOrderId?: string | null,
+  SellerOrderId?: string | null,
+  ItemList?: {
+    OrderItemId?: string | null,
+    Quantity?: number | null,
+    ItemWeight?: {
+      Value?: number | null,
+      Unit?: string | null
+    } | null,
+    ItemDescription?: string | null,
+    TransparencyCodeList?: string[] | null,
+    ItemLevelSellerInputsList?: {
+      AdditionalInputFieldName?: string | null,
+      AdditionalSellerInput?: {
+        DataType?: string | null,
+        ValueAsString?: string | null,
+        ValueAsBoolean?: boolean | null,
+        ValueAsInteger?: number | null,
+        ValueAsTimestamp?: string | null,
+        ValueAsAddress?: {
+          Name?: string | null,
+          AddressLine1?: string | null,
+          AddressLine2?: string | null,
+          AddressLine3?: string | null,
+          DistrictOrCounty?: string | null,
+          Email?: string | null,
+          City?: string | null,
+          StateOrProvinceCode?: string | null,
+          PostalCode?: string | null,
+          CountryCode?: string | null,
+          Phone?: string | null
+        } | null,
+        ValueAsWeight?: {
+          Value?: number | null,
+          Unit?: string | null
+        } | null,
+        ValueAsDimension?: {
+          value?: number | null,
+          unit?: string | null
+        } | null,
+        ValueAsCurrency?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      } | null
+    }[] | null,
+    LiquidVolume?: {
+      Unit?: string | null,
+      Value?: number | null
+    } | null,
+    IsHazmat?: boolean | null,
+    DangerousGoodsDetails?: {
+      UnitedNationsRegulatoryId?: string | null,
+      TransportationRegulatoryClass?: string | null,
+      PackingGroup?: string | null,
+      PackingInstruction?: string | null
+    } | null
+  }[] | null,
+  ShipFromAddress?: {
+    Name?: string | null,
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    AddressLine3?: string | null,
+    DistrictOrCounty?: string | null,
+    Email?: string | null,
+    City?: string | null,
+    StateOrProvinceCode?: string | null,
+    PostalCode?: string | null,
+    CountryCode?: string | null,
+    Phone?: string | null
+  } | null,
+  ShipToAddress?: {
+    Name?: string | null,
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    AddressLine3?: string | null,
+    DistrictOrCounty?: string | null,
+    Email?: string | null,
+    City?: string | null,
+    StateOrProvinceCode?: string | null,
+    PostalCode?: string | null,
+    CountryCode?: string | null,
+    Phone?: string | null
+  } | null,
+  PackageDimensions?: {
+    Length?: number | null,
+    Width?: number | null,
+    Height?: number | null,
+    Unit?: string | null,
+    PredefinedPackageDimensions?: string | null
+  } | null,
+  Weight?: {
+    Value?: number | null,
+    Unit?: string | null
+  } | null,
+  Insurance?: {
+    CurrencyCode?: string | null,
+    Amount?: number | null
+  } | null,
+  ShippingService?: {
+    ShippingServiceName?: string | null,
+    CarrierName?: string | null,
+    ShippingServiceId?: string | null,
+    ShippingServiceOfferId?: string | null,
+    ShipDate?: string | null,
+    EarliestEstimatedDeliveryDate?: string | null,
+    LatestEstimatedDeliveryDate?: string | null,
+    Rate?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    RateWithAdjustments?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    AdjustmentItemList?: {
+      RateItemID?: string | null,
+      RateItemType?: string | null,
+      RateItemCharge?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      RateItemNameLocalization?: string | null
+    }[] | null,
+    ShippingServiceOptions?: {
+      DeliveryExperience?: string | null,
+      DeclaredValue?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      CarrierWillPickUp?: boolean | null,
+      CarrierWillPickUpOption?: string | null,
+      LabelFormat?: string | null
+    } | null,
+    AvailableShippingServiceOptions?: {
+      AvailableCarrierWillPickUpOptions?: {
+        CarrierWillPickUpOption?: string | null,
+        Charge?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      }[] | null,
+      AvailableDeliveryExperienceOptions?: {
+        DeliveryExperienceOption?: string | null,
+        Charge?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      }[] | null
+    } | null,
+    AvailableLabelFormats?: string[] | null,
+    AvailableFormatOptionsForLabel?: {
+      IncludePackingSlipWithLabel?: boolean | null,
+      LabelFormat?: string | null
+    }[] | null,
+    RequiresAdditionalSellerInputs?: boolean | null,
+    Benefits?: {
+      IncludedBenefits?: string[] | null,
+      ExcludedBenefits?: {
+        Benefit?: string | null,
+        ReasonCodes?: string[] | null
+      }[] | null
+    } | null
+  } | null,
+  Label?: {
+    CustomTextForLabel?: string | null,
+    Dimensions?: {
+      Length?: number | null,
+      Width?: number | null,
+      Unit?: string | null
+    } | null,
+    FileContents?: {
+      Contents?: string | null,
+      FileType?: string | null,
+      Checksum?: string | null
+    } | null,
+    LabelFormat?: string | null,
+    StandardIdForLabel?: string | null
+  } | null,
+  Status?: string | null,
+  TrackingId?: string | null,
+  CreatedDate?: string | null,
+  LastUpdatedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createShipment
+
+`merchantFulfillment.createShipment`
+
+Create a shipment with the information provided. Body: ShipmentRequestDetails (required), ShippingServiceId (required), ShippingServiceOfferId, HazmatType, LabelFormatOption, ShipmentLevelSellerInputsList. Restricted data (merchantFulfillment API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Buys the shipping label (Merchant Fulfillment) and charges the seller. Amazon allows createShipment 2 calls a second (burst 2).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.merchantFulfillment.createShipment({
+	ShipmentRequestDetails: {
+		AmazonOrderId: '903-5563053-5647845',
+		ItemList: [{ OrderItemId: '52986411826454', Quantity: 1 }],
+		ShipFromAddress: {
+			Name: 'John Doe',
+			AddressLine1: '300 Turnbull Ave',
+			Email: 'jdoeasdfllkj@yahoo.com',
+			City: 'Detroit',
+			StateOrProvinceCode: 'MI',
+			PostalCode: '48123',
+			CountryCode: 'US',
+			Phone: '7132341234',
+		},
+		PackageDimensions: {
+			Length: 10.25,
+			Width: 10.25,
+			Height: 10.25,
+			Unit: 'inches',
+		},
+		Weight: { Value: 10.25, Unit: 'oz' },
+		ShippingServiceOptions: { DeliveryExperience: 'NoTracking', CarrierWillPickUp: false, CarrierWillPickUpOption: 'ShipperWillDropOff' },
+	},
+	ShippingServiceId: 'UPS_PTP_2ND_DAY_AIR',
+	ShippingServiceOfferId: 'WHgxtyn6qjGGaCzOCog1azF5HLHje5Pz3Lc2Fmt5eKoZAReW8oJ1SMumuBS8lA/Hjuglhyiu0+KRLvyJxFV0PB9YFMDhygs3VyTL0WGYkGxiuRkmuEvpqldUn9rrkWVodqnR4vx2VtXvtER/Ju6RqYoddJZGy6RS2KLzzhQ2NclN0NYXMZVqpOe5RsRBddXaGuJr7oza3M52+JzChocAHzcurIhCRynpbxfmNLzZMQEbgnpGLzuaoSMzfxg90/NaXFR/Ou01du/uKd5AbfMW/AxAKP9ht6Oi9lDHq6WkGqvjkVLW0/jj/fBgblIwcs+t',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ShipmentRequestDetails` | `object` | Yes | Shipment information required to create a shipment. |
+| `ShippingServiceId` | `string` | Yes | An Amazon-defined shipping service identifier. |
+| `ShippingServiceOfferId` | `string` | No | Identifies a shipping service order made by a carrier. |
+| `HazmatType` | `None \| LQHazmat` | No | Hazardous materials options for a package. Consult the terms and conditions for each carrier for more information about hazardous materials. |
+| `LabelFormatOption` | `object` | No | Whether to include a packing slip. |
+| `ShipmentLevelSellerInputsList` | `object[]` | No | A list of additional seller inputs required to ship this shipment. |
+
+<AccordionGroup>
+<Accordion title="ShipmentRequestDetails full type">
+
+```text
+{
+  AmazonOrderId: string,
+  SellerOrderId?: string,
+  ItemList: {
+    OrderItemId: string,
+    Quantity: number,
+    ItemWeight?: {
+      Value: number,
+      Unit: oz | g
+    },
+    ItemDescription?: string,
+    TransparencyCodeList?: string[],
+    ItemLevelSellerInputsList?: {
+      AdditionalInputFieldName: string,
+      AdditionalSellerInput: {
+        DataType?: string,
+        ValueAsString?: string,
+        ValueAsBoolean?: boolean,
+        ValueAsInteger?: number,
+        ValueAsTimestamp?: string,
+        ValueAsAddress?: {
+          Name: string,
+          AddressLine1: string,
+          AddressLine2?: string,
+          AddressLine3?: string,
+          DistrictOrCounty?: string,
+          Email: string,
+          City: string,
+          StateOrProvinceCode?: string,
+          PostalCode: string,
+          CountryCode: string,
+          Phone: string
+        },
+        ValueAsWeight?: {
+          Value: number,
+          Unit: oz | g
+        },
+        ValueAsDimension?: {
+          value?: number,
+          unit?: inches | centimeters
+        },
+        ValueAsCurrency?: {
+          CurrencyCode: string,
+          Amount: number
+        }
+      }
+    }[],
+    LiquidVolume?: {
+      Unit: ML | L | FL_OZ | GAL | PT | QT | C,
+      Value: number
+    },
+    IsHazmat?: boolean,
+    DangerousGoodsDetails?: {
+      UnitedNationsRegulatoryId?: string,
+      TransportationRegulatoryClass?: string,
+      PackingGroup?: I | II | III,
+      PackingInstruction?: PI965_SECTION_IA | PI965_SECTION_IB | PI965_SECTION_II | PI966_SECTION_I | PI966_SECTION_II | PI967_SECTION_I | PI967_SECTION_II | PI968_SECTION_IA | PI968_SECTION_IB | PI969_SECTION_I | PI969_SECTION_II | PI970_SECTION_I | PI970_SECTION_II
+    }
+  }[],
+  ShipFromAddress: {
+    Name: string,
+    AddressLine1: string,
+    AddressLine2?: string,
+    AddressLine3?: string,
+    DistrictOrCounty?: string,
+    Email: string,
+    City: string,
+    StateOrProvinceCode?: string,
+    PostalCode: string,
+    CountryCode: string,
+    Phone: string
+  },
+  PackageDimensions: {
+    Length?: number,
+    Width?: number,
+    Height?: number,
+    Unit?: inches | centimeters,
+    PredefinedPackageDimensions?: FedEx_Box_10kg | FedEx_Box_25kg | FedEx_Box_Extra_Large_1 | FedEx_Box_Extra_Large_2 | FedEx_Box_Large_1 | FedEx_Box_Large_2 | FedEx_Box_Medium_1 | FedEx_Box_Medium_2 | FedEx_Box_Small_1 | FedEx_Box_Small_2 | FedEx_Envelope | FedEx_Padded_Pak | FedEx_Pak_1 | FedEx_Pak_2 | FedEx_Tube | FedEx_XL_Pak | UPS_Box_10kg | UPS_Box_25kg | UPS_Express_Box | UPS_Express_Box_Large | UPS_Express_Box_Medium | UPS_Express_Box_Small | UPS_Express_Envelope | UPS_Express_Hard_Pak | UPS_Express_Legal_Envelope | UPS_Express_Pak | UPS_Express_Tube | UPS_Laboratory_Pak | UPS_Pad_Pak | UPS_Pallet | USPS_Card | USPS_Flat | USPS_FlatRateCardboardEnvelope | USPS_FlatRateEnvelope | USPS_FlatRateGiftCardEnvelope | USPS_FlatRateLegalEnvelope | USPS_FlatRatePaddedEnvelope | USPS_FlatRateWindowEnvelope | USPS_LargeFlatRateBoardGameBox | USPS_LargeFlatRateBox | USPS_Letter | USPS_MediumFlatRateBox1 | USPS_MediumFlatRateBox2 | USPS_RegionalRateBoxA1 | USPS_RegionalRateBoxA2 | USPS_RegionalRateBoxB1 | USPS_RegionalRateBoxB2 | USPS_RegionalRateBoxC | USPS_SmallFlatRateBox | USPS_SmallFlatRateEnvelope
+  },
+  Weight: {
+    Value: number,
+    Unit: oz | g
+  },
+  MustArriveByDate?: string,
+  ShipDate?: string,
+  ShippingServiceOptions: {
+    DeliveryExperience: DeliveryConfirmationWithAdultSignature | DeliveryConfirmationWithSignature | DeliveryConfirmationWithoutSignature | NoTracking | DeliveryConfirmationWithIdentityCheck | DeliveryConfirmationWithNameVerification,
+    DeclaredValue?: {
+      CurrencyCode: string,
+      Amount: number
+    },
+    CarrierWillPickUp: boolean,
+    CarrierWillPickUpOption?: CarrierWillPickUp | ShipperWillDropOff | NoPreference,
+    LabelFormat?: PDF | PNG | ZPL203 | ZPL300 | ShippingServiceDefault
+  },
+  LabelCustomization?: {
+    CustomTextForLabel?: string,
+    StandardIdForLabel?: AmazonOrderId
+  }
+}
+```
+</Accordion>
+
+<Accordion title="LabelFormatOption full type">
+
+```text
+{
+  IncludePackingSlipWithLabel?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="ShipmentLevelSellerInputsList full type">
+
+```text
+{
+  AdditionalInputFieldName: string,
+  AdditionalSellerInput: {
+    DataType?: string,
+    ValueAsString?: string,
+    ValueAsBoolean?: boolean,
+    ValueAsInteger?: number,
+    ValueAsTimestamp?: string,
+    ValueAsAddress?: {
+      Name: string,
+      AddressLine1: string,
+      AddressLine2?: string,
+      AddressLine3?: string,
+      DistrictOrCounty?: string,
+      Email: string,
+      City: string,
+      StateOrProvinceCode?: string,
+      PostalCode: string,
+      CountryCode: string,
+      Phone: string
+    },
+    ValueAsWeight?: {
+      Value: number,
+      Unit: oz | g
+    },
+    ValueAsDimension?: {
+      value?: number,
+      unit?: inches | centimeters
+    },
+    ValueAsCurrency?: {
+      CurrencyCode: string,
+      Amount: number
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | Shipment information. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `createShipment` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  ShipmentId?: string | null,
+  AmazonOrderId?: string | null,
+  SellerOrderId?: string | null,
+  ItemList?: {
+    OrderItemId?: string | null,
+    Quantity?: number | null,
+    ItemWeight?: {
+      Value?: number | null,
+      Unit?: string | null
+    } | null,
+    ItemDescription?: string | null,
+    TransparencyCodeList?: string[] | null,
+    ItemLevelSellerInputsList?: {
+      AdditionalInputFieldName?: string | null,
+      AdditionalSellerInput?: {
+        DataType?: string | null,
+        ValueAsString?: string | null,
+        ValueAsBoolean?: boolean | null,
+        ValueAsInteger?: number | null,
+        ValueAsTimestamp?: string | null,
+        ValueAsAddress?: {
+          Name?: string | null,
+          AddressLine1?: string | null,
+          AddressLine2?: string | null,
+          AddressLine3?: string | null,
+          DistrictOrCounty?: string | null,
+          Email?: string | null,
+          City?: string | null,
+          StateOrProvinceCode?: string | null,
+          PostalCode?: string | null,
+          CountryCode?: string | null,
+          Phone?: string | null
+        } | null,
+        ValueAsWeight?: {
+          Value?: number | null,
+          Unit?: string | null
+        } | null,
+        ValueAsDimension?: {
+          value?: number | null,
+          unit?: string | null
+        } | null,
+        ValueAsCurrency?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      } | null
+    }[] | null,
+    LiquidVolume?: {
+      Unit?: string | null,
+      Value?: number | null
+    } | null,
+    IsHazmat?: boolean | null,
+    DangerousGoodsDetails?: {
+      UnitedNationsRegulatoryId?: string | null,
+      TransportationRegulatoryClass?: string | null,
+      PackingGroup?: string | null,
+      PackingInstruction?: string | null
+    } | null
+  }[] | null,
+  ShipFromAddress?: {
+    Name?: string | null,
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    AddressLine3?: string | null,
+    DistrictOrCounty?: string | null,
+    Email?: string | null,
+    City?: string | null,
+    StateOrProvinceCode?: string | null,
+    PostalCode?: string | null,
+    CountryCode?: string | null,
+    Phone?: string | null
+  } | null,
+  ShipToAddress?: {
+    Name?: string | null,
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    AddressLine3?: string | null,
+    DistrictOrCounty?: string | null,
+    Email?: string | null,
+    City?: string | null,
+    StateOrProvinceCode?: string | null,
+    PostalCode?: string | null,
+    CountryCode?: string | null,
+    Phone?: string | null
+  } | null,
+  PackageDimensions?: {
+    Length?: number | null,
+    Width?: number | null,
+    Height?: number | null,
+    Unit?: string | null,
+    PredefinedPackageDimensions?: string | null
+  } | null,
+  Weight?: {
+    Value?: number | null,
+    Unit?: string | null
+  } | null,
+  Insurance?: {
+    CurrencyCode?: string | null,
+    Amount?: number | null
+  } | null,
+  ShippingService?: {
+    ShippingServiceName?: string | null,
+    CarrierName?: string | null,
+    ShippingServiceId?: string | null,
+    ShippingServiceOfferId?: string | null,
+    ShipDate?: string | null,
+    EarliestEstimatedDeliveryDate?: string | null,
+    LatestEstimatedDeliveryDate?: string | null,
+    Rate?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    RateWithAdjustments?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    AdjustmentItemList?: {
+      RateItemID?: string | null,
+      RateItemType?: string | null,
+      RateItemCharge?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      RateItemNameLocalization?: string | null
+    }[] | null,
+    ShippingServiceOptions?: {
+      DeliveryExperience?: string | null,
+      DeclaredValue?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      CarrierWillPickUp?: boolean | null,
+      CarrierWillPickUpOption?: string | null,
+      LabelFormat?: string | null
+    } | null,
+    AvailableShippingServiceOptions?: {
+      AvailableCarrierWillPickUpOptions?: {
+        CarrierWillPickUpOption?: string | null,
+        Charge?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      }[] | null,
+      AvailableDeliveryExperienceOptions?: {
+        DeliveryExperienceOption?: string | null,
+        Charge?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      }[] | null
+    } | null,
+    AvailableLabelFormats?: string[] | null,
+    AvailableFormatOptionsForLabel?: {
+      IncludePackingSlipWithLabel?: boolean | null,
+      LabelFormat?: string | null
+    }[] | null,
+    RequiresAdditionalSellerInputs?: boolean | null,
+    Benefits?: {
+      IncludedBenefits?: string[] | null,
+      ExcludedBenefits?: {
+        Benefit?: string | null,
+        ReasonCodes?: string[] | null
+      }[] | null
+    } | null
+  } | null,
+  Label?: {
+    CustomTextForLabel?: string | null,
+    Dimensions?: {
+      Length?: number | null,
+      Width?: number | null,
+      Unit?: string | null
+    } | null,
+    FileContents?: {
+      Contents?: string | null,
+      FileType?: string | null,
+      Checksum?: string | null
+    } | null,
+    LabelFormat?: string | null,
+    StandardIdForLabel?: string | null
+  } | null,
+  Status?: string | null,
+  TrackingId?: string | null,
+  CreatedDate?: string | null,
+  LastUpdatedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdditionalSellerInputs
+
+`merchantFulfillment.getAdditionalSellerInputs`
+
+Gets a list of additional seller inputs required for a ship method. This is generally used for international shipping. Body: ShippingServiceId (required), ShipFromAddress (required), OrderId (required). Amazon allows getAdditionalSellerInputs 1 call a second (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.merchantFulfillment.getAdditionalSellerInputs({
+	ShippingServiceId: 'UPS_PTP_GND',
+	ShipFromAddress: {
+		Name: 'John Doe',
+		AddressLine1: '300 Turnbull Ave',
+		Email: 'jdoeasdfllkj@yahoo.com',
+		City: 'Detroit',
+		StateOrProvinceCode: 'MI',
+		PostalCode: '48123',
+		CountryCode: 'US',
+		Phone: '7132341234',
+	},
+	OrderId: '903-5563053-5647845',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ShippingServiceId` | `string` | Yes | An Amazon-defined shipping service identifier. |
+| `ShipFromAddress` | `object` | Yes | The address from which to ship. |
+| `OrderId` | `string` | Yes | An Amazon-defined order identifier. |
+
+<AccordionGroup>
+<Accordion title="ShipFromAddress full type">
+
+```text
+{
+  Name: string,
+  AddressLine1: string,
+  AddressLine2?: string,
+  AddressLine3?: string,
+  DistrictOrCounty?: string,
+  Email: string,
+  City: string,
+  StateOrProvinceCode?: string,
+  PostalCode: string,
+  CountryCode: string,
+  Phone: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getAdditionalSellerInputs` operation. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  ShipmentLevelFields?: {
+    AdditionalInputFieldName?: string | null,
+    SellerInputDefinition?: {
+      IsRequired?: boolean | null,
+      DataType?: string | null,
+      Constraints?: {
+        ValidationRegEx?: string | null,
+        ValidationString?: string | null
+      }[] | null,
+      InputDisplayText?: string | null,
+      InputTarget?: string | null,
+      StoredValue?: {
+        DataType?: string | null,
+        ValueAsString?: string | null,
+        ValueAsBoolean?: boolean | null,
+        ValueAsInteger?: number | null,
+        ValueAsTimestamp?: string | null,
+        ValueAsAddress?: {
+          Name?: string | null,
+          AddressLine1?: string | null,
+          AddressLine2?: string | null,
+          AddressLine3?: string | null,
+          DistrictOrCounty?: string | null,
+          Email?: string | null,
+          City?: string | null,
+          StateOrProvinceCode?: string | null,
+          PostalCode?: string | null,
+          CountryCode?: string | null,
+          Phone?: string | null
+        } | null,
+        ValueAsWeight?: {
+          Value?: number | null,
+          Unit?: string | null
+        } | null,
+        ValueAsDimension?: {
+          value?: number | null,
+          unit?: string | null
+        } | null,
+        ValueAsCurrency?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      } | null,
+      RestrictedSetValues?: string[] | null
+    } | null
+  }[] | null,
+  ItemLevelFieldsList?: {
+    Asin?: string | null,
+    AdditionalInputs?: {
+      AdditionalInputFieldName?: string | null,
+      SellerInputDefinition?: {
+        IsRequired?: boolean | null,
+        DataType?: string | null,
+        Constraints?: {
+          ValidationRegEx?: string | null,
+          ValidationString?: string | null
+        }[] | null,
+        InputDisplayText?: string | null,
+        InputTarget?: string | null,
+        StoredValue?: {
+          DataType?: string | null,
+          ValueAsString?: string | null,
+          ValueAsBoolean?: boolean | null,
+          ValueAsInteger?: number | null,
+          ValueAsTimestamp?: string | null,
+          ValueAsAddress?: {
+            Name?: string | null,
+            AddressLine1?: string | null,
+            AddressLine2?: string | null,
+            AddressLine3?: string | null,
+            DistrictOrCounty?: string | null,
+            Email?: string | null,
+            City?: string | null,
+            StateOrProvinceCode?: string | null,
+            PostalCode?: string | null,
+            CountryCode?: string | null,
+            Phone?: string | null
+          } | null,
+          ValueAsWeight?: {
+            Value?: number | null,
+            Unit?: string | null
+          } | null,
+          ValueAsDimension?: {
+            value?: number | null,
+            unit?: string | null
+          } | null,
+          ValueAsCurrency?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null
+        } | null,
+        RestrictedSetValues?: string[] | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEligibleShipmentServices
+
+`merchantFulfillment.getEligibleShipmentServices`
+
+Returns a list of shipping service offers that satisfy the specified shipment request details. Body: ShipmentRequestDetails (required), ShippingOfferingFilter. Amazon allows getEligibleShipmentServices 6 calls a second (burst 12).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.merchantFulfillment.getEligibleShipmentServices({
+	ShipmentRequestDetails: {
+		AmazonOrderId: '903-5563053-5647845',
+		ItemList: [{ OrderItemId: '52986411826454', Quantity: 1 }],
+		ShipFromAddress: {
+			Name: 'John Doe',
+			AddressLine1: '300 Turnbull Ave',
+			Email: 'jdoeasdfllkj@yahoo.com',
+			City: 'Detroit',
+			StateOrProvinceCode: 'MI',
+			PostalCode: '48123',
+			CountryCode: 'US',
+			Phone: '7132341234',
+		},
+		PackageDimensions: {
+			Length: 10.25,
+			Width: 10.25,
+			Height: 10.25,
+			Unit: 'inches',
+		},
+		Weight: { Value: 10.25, Unit: 'oz' },
+		ShippingServiceOptions: { DeliveryExperience: 'NoTracking', CarrierWillPickUp: false, CarrierWillPickUpOption: 'ShipperWillDropOff' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ShipmentRequestDetails` | `object` | Yes | Shipment information required for requesting shipping service offers. |
+| `ShippingOfferingFilter` | `object` | No | Filter for use when requesting eligible shipping services. |
+
+<AccordionGroup>
+<Accordion title="ShipmentRequestDetails full type">
+
+```text
+{
+  AmazonOrderId: string,
+  SellerOrderId?: string,
+  ItemList: {
+    OrderItemId: string,
+    Quantity: number,
+    ItemWeight?: {
+      Value: number,
+      Unit: oz | g
+    },
+    ItemDescription?: string,
+    TransparencyCodeList?: string[],
+    ItemLevelSellerInputsList?: {
+      AdditionalInputFieldName: string,
+      AdditionalSellerInput: {
+        DataType?: string,
+        ValueAsString?: string,
+        ValueAsBoolean?: boolean,
+        ValueAsInteger?: number,
+        ValueAsTimestamp?: string,
+        ValueAsAddress?: {
+          Name: string,
+          AddressLine1: string,
+          AddressLine2?: string,
+          AddressLine3?: string,
+          DistrictOrCounty?: string,
+          Email: string,
+          City: string,
+          StateOrProvinceCode?: string,
+          PostalCode: string,
+          CountryCode: string,
+          Phone: string
+        },
+        ValueAsWeight?: {
+          Value: number,
+          Unit: oz | g
+        },
+        ValueAsDimension?: {
+          value?: number,
+          unit?: inches | centimeters
+        },
+        ValueAsCurrency?: {
+          CurrencyCode: string,
+          Amount: number
+        }
+      }
+    }[],
+    LiquidVolume?: {
+      Unit: ML | L | FL_OZ | GAL | PT | QT | C,
+      Value: number
+    },
+    IsHazmat?: boolean,
+    DangerousGoodsDetails?: {
+      UnitedNationsRegulatoryId?: string,
+      TransportationRegulatoryClass?: string,
+      PackingGroup?: I | II | III,
+      PackingInstruction?: PI965_SECTION_IA | PI965_SECTION_IB | PI965_SECTION_II | PI966_SECTION_I | PI966_SECTION_II | PI967_SECTION_I | PI967_SECTION_II | PI968_SECTION_IA | PI968_SECTION_IB | PI969_SECTION_I | PI969_SECTION_II | PI970_SECTION_I | PI970_SECTION_II
+    }
+  }[],
+  ShipFromAddress: {
+    Name: string,
+    AddressLine1: string,
+    AddressLine2?: string,
+    AddressLine3?: string,
+    DistrictOrCounty?: string,
+    Email: string,
+    City: string,
+    StateOrProvinceCode?: string,
+    PostalCode: string,
+    CountryCode: string,
+    Phone: string
+  },
+  PackageDimensions: {
+    Length?: number,
+    Width?: number,
+    Height?: number,
+    Unit?: inches | centimeters,
+    PredefinedPackageDimensions?: FedEx_Box_10kg | FedEx_Box_25kg | FedEx_Box_Extra_Large_1 | FedEx_Box_Extra_Large_2 | FedEx_Box_Large_1 | FedEx_Box_Large_2 | FedEx_Box_Medium_1 | FedEx_Box_Medium_2 | FedEx_Box_Small_1 | FedEx_Box_Small_2 | FedEx_Envelope | FedEx_Padded_Pak | FedEx_Pak_1 | FedEx_Pak_2 | FedEx_Tube | FedEx_XL_Pak | UPS_Box_10kg | UPS_Box_25kg | UPS_Express_Box | UPS_Express_Box_Large | UPS_Express_Box_Medium | UPS_Express_Box_Small | UPS_Express_Envelope | UPS_Express_Hard_Pak | UPS_Express_Legal_Envelope | UPS_Express_Pak | UPS_Express_Tube | UPS_Laboratory_Pak | UPS_Pad_Pak | UPS_Pallet | USPS_Card | USPS_Flat | USPS_FlatRateCardboardEnvelope | USPS_FlatRateEnvelope | USPS_FlatRateGiftCardEnvelope | USPS_FlatRateLegalEnvelope | USPS_FlatRatePaddedEnvelope | USPS_FlatRateWindowEnvelope | USPS_LargeFlatRateBoardGameBox | USPS_LargeFlatRateBox | USPS_Letter | USPS_MediumFlatRateBox1 | USPS_MediumFlatRateBox2 | USPS_RegionalRateBoxA1 | USPS_RegionalRateBoxA2 | USPS_RegionalRateBoxB1 | USPS_RegionalRateBoxB2 | USPS_RegionalRateBoxC | USPS_SmallFlatRateBox | USPS_SmallFlatRateEnvelope
+  },
+  Weight: {
+    Value: number,
+    Unit: oz | g
+  },
+  MustArriveByDate?: string,
+  ShipDate?: string,
+  ShippingServiceOptions: {
+    DeliveryExperience: DeliveryConfirmationWithAdultSignature | DeliveryConfirmationWithSignature | DeliveryConfirmationWithoutSignature | NoTracking | DeliveryConfirmationWithIdentityCheck | DeliveryConfirmationWithNameVerification,
+    DeclaredValue?: {
+      CurrencyCode: string,
+      Amount: number
+    },
+    CarrierWillPickUp: boolean,
+    CarrierWillPickUpOption?: CarrierWillPickUp | ShipperWillDropOff | NoPreference,
+    LabelFormat?: PDF | PNG | ZPL203 | ZPL300 | ShippingServiceDefault
+  },
+  LabelCustomization?: {
+    CustomTextForLabel?: string,
+    StandardIdForLabel?: AmazonOrderId
+  }
+}
+```
+</Accordion>
+
+<Accordion title="ShippingOfferingFilter full type">
+
+```text
+{
+  IncludePackingSlipWithLabel?: boolean,
+  IncludeComplexShippingOptions?: boolean,
+  CarrierWillPickUp?: CarrierWillPickUp | ShipperWillDropOff | NoPreference,
+  DeliveryExperience?: DeliveryConfirmationWithAdultSignature | DeliveryConfirmationWithSignature | DeliveryConfirmationWithoutSignature | NoTracking | NoPreference | DeliveryConfirmationWithIdentityCheck | DeliveryConfirmationWithNameVerification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getEligibleShipmentServices` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during this operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  ShippingServiceList?: {
+    ShippingServiceName?: string | null,
+    CarrierName?: string | null,
+    ShippingServiceId?: string | null,
+    ShippingServiceOfferId?: string | null,
+    ShipDate?: string | null,
+    EarliestEstimatedDeliveryDate?: string | null,
+    LatestEstimatedDeliveryDate?: string | null,
+    Rate?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    RateWithAdjustments?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    AdjustmentItemList?: {
+      RateItemID?: string | null,
+      RateItemType?: string | null,
+      RateItemCharge?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      RateItemNameLocalization?: string | null
+    }[] | null,
+    ShippingServiceOptions?: {
+      DeliveryExperience?: string | null,
+      DeclaredValue?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      CarrierWillPickUp?: boolean | null,
+      CarrierWillPickUpOption?: string | null,
+      LabelFormat?: string | null
+    } | null,
+    AvailableShippingServiceOptions?: {
+      AvailableCarrierWillPickUpOptions?: {
+        CarrierWillPickUpOption?: string | null,
+        Charge?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      }[] | null,
+      AvailableDeliveryExperienceOptions?: {
+        DeliveryExperienceOption?: string | null,
+        Charge?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      }[] | null
+    } | null,
+    AvailableLabelFormats?: string[] | null,
+    AvailableFormatOptionsForLabel?: {
+      IncludePackingSlipWithLabel?: boolean | null,
+      LabelFormat?: string | null
+    }[] | null,
+    RequiresAdditionalSellerInputs?: boolean | null,
+    Benefits?: {
+      IncludedBenefits?: string[] | null,
+      ExcludedBenefits?: {
+        Benefit?: string | null,
+        ReasonCodes?: string[] | null
+      }[] | null
+    } | null
+  }[] | null,
+  RejectedShippingServiceList?: {
+    CarrierName?: string | null,
+    ShippingServiceName?: string | null,
+    ShippingServiceId?: string | null,
+    RejectionReasonCode?: string | null,
+    RejectionReasonMessage?: string | null
+  }[] | null,
+  TemporarilyUnavailableCarrierList?: {
+    CarrierName?: string | null
+  }[] | null,
+  TermsAndConditionsNotAcceptedCarrierList?: {
+    CarrierName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipment
+
+`merchantFulfillment.getShipment`
+
+Returns the shipment information for an existing shipment. Restricted data (merchantFulfillment API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Amazon allows getShipment 1 call a second (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.merchantFulfillment.getShipment({ shipmentId: 'be7a0a53-00c3-4f6f-a63a-639f76ee9253' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The Amazon-defined shipment identifier for the shipment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getShipment` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during this operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  ShipmentId?: string | null,
+  AmazonOrderId?: string | null,
+  SellerOrderId?: string | null,
+  ItemList?: {
+    OrderItemId?: string | null,
+    Quantity?: number | null,
+    ItemWeight?: {
+      Value?: number | null,
+      Unit?: string | null
+    } | null,
+    ItemDescription?: string | null,
+    TransparencyCodeList?: string[] | null,
+    ItemLevelSellerInputsList?: {
+      AdditionalInputFieldName?: string | null,
+      AdditionalSellerInput?: {
+        DataType?: string | null,
+        ValueAsString?: string | null,
+        ValueAsBoolean?: boolean | null,
+        ValueAsInteger?: number | null,
+        ValueAsTimestamp?: string | null,
+        ValueAsAddress?: {
+          Name?: string | null,
+          AddressLine1?: string | null,
+          AddressLine2?: string | null,
+          AddressLine3?: string | null,
+          DistrictOrCounty?: string | null,
+          Email?: string | null,
+          City?: string | null,
+          StateOrProvinceCode?: string | null,
+          PostalCode?: string | null,
+          CountryCode?: string | null,
+          Phone?: string | null
+        } | null,
+        ValueAsWeight?: {
+          Value?: number | null,
+          Unit?: string | null
+        } | null,
+        ValueAsDimension?: {
+          value?: number | null,
+          unit?: string | null
+        } | null,
+        ValueAsCurrency?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      } | null
+    }[] | null,
+    LiquidVolume?: {
+      Unit?: string | null,
+      Value?: number | null
+    } | null,
+    IsHazmat?: boolean | null,
+    DangerousGoodsDetails?: {
+      UnitedNationsRegulatoryId?: string | null,
+      TransportationRegulatoryClass?: string | null,
+      PackingGroup?: string | null,
+      PackingInstruction?: string | null
+    } | null
+  }[] | null,
+  ShipFromAddress?: {
+    Name?: string | null,
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    AddressLine3?: string | null,
+    DistrictOrCounty?: string | null,
+    Email?: string | null,
+    City?: string | null,
+    StateOrProvinceCode?: string | null,
+    PostalCode?: string | null,
+    CountryCode?: string | null,
+    Phone?: string | null
+  } | null,
+  ShipToAddress?: {
+    Name?: string | null,
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    AddressLine3?: string | null,
+    DistrictOrCounty?: string | null,
+    Email?: string | null,
+    City?: string | null,
+    StateOrProvinceCode?: string | null,
+    PostalCode?: string | null,
+    CountryCode?: string | null,
+    Phone?: string | null
+  } | null,
+  PackageDimensions?: {
+    Length?: number | null,
+    Width?: number | null,
+    Height?: number | null,
+    Unit?: string | null,
+    PredefinedPackageDimensions?: string | null
+  } | null,
+  Weight?: {
+    Value?: number | null,
+    Unit?: string | null
+  } | null,
+  Insurance?: {
+    CurrencyCode?: string | null,
+    Amount?: number | null
+  } | null,
+  ShippingService?: {
+    ShippingServiceName?: string | null,
+    CarrierName?: string | null,
+    ShippingServiceId?: string | null,
+    ShippingServiceOfferId?: string | null,
+    ShipDate?: string | null,
+    EarliestEstimatedDeliveryDate?: string | null,
+    LatestEstimatedDeliveryDate?: string | null,
+    Rate?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    RateWithAdjustments?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    AdjustmentItemList?: {
+      RateItemID?: string | null,
+      RateItemType?: string | null,
+      RateItemCharge?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      RateItemNameLocalization?: string | null
+    }[] | null,
+    ShippingServiceOptions?: {
+      DeliveryExperience?: string | null,
+      DeclaredValue?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      CarrierWillPickUp?: boolean | null,
+      CarrierWillPickUpOption?: string | null,
+      LabelFormat?: string | null
+    } | null,
+    AvailableShippingServiceOptions?: {
+      AvailableCarrierWillPickUpOptions?: {
+        CarrierWillPickUpOption?: string | null,
+        Charge?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      }[] | null,
+      AvailableDeliveryExperienceOptions?: {
+        DeliveryExperienceOption?: string | null,
+        Charge?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      }[] | null
+    } | null,
+    AvailableLabelFormats?: string[] | null,
+    AvailableFormatOptionsForLabel?: {
+      IncludePackingSlipWithLabel?: boolean | null,
+      LabelFormat?: string | null
+    }[] | null,
+    RequiresAdditionalSellerInputs?: boolean | null,
+    Benefits?: {
+      IncludedBenefits?: string[] | null,
+      ExcludedBenefits?: {
+        Benefit?: string | null,
+        ReasonCodes?: string[] | null
+      }[] | null
+    } | null
+  } | null,
+  Label?: {
+    CustomTextForLabel?: string | null,
+    Dimensions?: {
+      Length?: number | null,
+      Width?: number | null,
+      Unit?: string | null
+    } | null,
+    FileContents?: {
+      Contents?: string | null,
+      FileType?: string | null,
+      Checksum?: string | null
+    } | null,
+    LabelFormat?: string | null,
+    StandardIdForLabel?: string | null
+  } | null,
+  Status?: string | null,
+  TrackingId?: string | null,
+  CreatedDate?: string | null,
+  LastUpdatedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

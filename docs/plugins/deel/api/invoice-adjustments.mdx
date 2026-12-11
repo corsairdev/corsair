@@ -1,0 +1,570 @@
+---
+title: "Deel API: Invoice Adjustments"
+sidebarTitle: "Invoice Adjustments"
+description: "Deel API reference for Invoice Adjustments: 8 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoiceAdjustments.create`
+
+Creates an invoice adjustment — such as a bonus, commission, VAT percentage, or deduction — against a contract. Pass the `recurring` query parameter to apply the adjustment automatically to future invoices. Deel scopes: invoice-adjustments:write, worker:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.invoiceAdjustments.create({
+	data: {
+		type: 'bonus',
+		amount: 1,
+		contract_id: '3kx9m2p',
+		description: 'Conference ticket, React Summit 2026',
+		date_submitted: '2026-04-09',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring` | `string` | No | Add this invoice adjustment as recurring |
+| `data` | `object` | Yes | Payload attributes required to create one invoice adjustment with optional approval, preset, and grouping metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: bonus | commission | deduction | expense | other | overtime | time_off | vat,
+  amount: number,
+  group_key?: string | null,
+  contract_id: string,
+  description: string,
+  date_submitted: string,
+  paymentCycleId?: string | null,
+  is_auto_approved?: boolean,
+  hourly_report_preset_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Container object with identifiers, status, and creation metadata for the newly created invoice adjustment. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null | null,
+  created?: boolean | null,
+  created_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invoiceAdjustments.delete`
+
+Removes an invoice adjustment that is still new, pending, approved or declined, and it cannot be undone through the API. Use `invoiceAdjustments.update` instead if you only need to change the adjustment. Deel scope: invoice-adjustments:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.invoiceAdjustments.delete({ id: '238d7155-c535-51b8-8eaa-63cd807e1b3c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Invoice adjustment id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadAttachment
+
+`invoiceAdjustments.downloadAttachment`
+
+Reads the invoice adjustment and returns its attached file. Deel answers with a time-limited link; the plugin downloads the file and returns it, never the link. Deel scopes: invoice-adjustments:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.invoiceAdjustments.downloadAttachment({ id: '238d7155-c535-51b8-8eaa-63cd807e1b3c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of an existing invoice |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`invoiceAdjustments.get`
+
+Returns the full details of one invoice adjustment when you already know its id. Use `invoiceAdjustments.list` to discover adjustments across contracts, or `invoiceAdjustments.listForContract` to browse a single contract. The attachment's `download_url` (a signed link that expires within minutes) is left out of the answer; invoiceAdjustments.downloadAttachment returns the file itself. Deel scopes: invoice-adjustments:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.invoiceAdjustments.get({ id: '238d7155-c535-51b8-8eaa-63cd807e1b3c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of an existing invoice |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  type?: string | null,
+  scale?: string | null | null,
+  status?: string | null | null,
+  contract?: {
+    id?: string | null,
+    type?: string | null,
+    title?: string | null
+  } | null,
+  quantity?: number | null | null,
+  approvers?: {
+    email?: string | null,
+    approved?: boolean | null,
+    full_name?: string | null
+  }[] | null,
+  worksheet?: {
+    days?: number | null,
+    hours?: number | null,
+    weeks?: number | null,
+    minutes?: number | null
+  } | null | null,
+  attachment?: {
+    key?: string | null,
+    filename?: string | null
+  } | null | null,
+  created_at?: string | null,
+  invoice_id?: number | null | null,
+  description?: string | null,
+  reported_by?: {
+    id?: string | number | null,
+    full_name?: string | null
+  } | null,
+  reviewed_by?: {
+    id?: string | number | null,
+    remarks?: string | null,
+    full_name?: string | null,
+    reviewed_at?: string | null
+  } | null | null,
+  custom_scale?: string | null | null,
+  total_amount?: string | null,
+  currency_code?: string | null | null,
+  payment_cycle?: {
+    end_date?: string | null | null,
+    start_date?: string | null | null
+  } | null,
+  date_submitted?: string | null | null,
+  invoice_public_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoiceAdjustments.list`
+
+Lists invoice adjustments across contracts, so you can find them without knowing the contract in advance. Use `invoiceAdjustments.listForContract` when you only need one contract, or `invoiceAdjustments.get` when you already know the adjustment id. The attachments' `download_url` (a signed link that expires within minutes) is left out of the answer; invoiceAdjustments.downloadAttachment returns the file itself. Deel scope: invoice-adjustments:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.invoiceAdjustments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | No | Id of an Deel contract. |
+| `contract_types` | `(ongoing_time_based \| pay_as_you_go_time_based \| payg_milestones \| payg_tasks)[]` | No | types of contracts to filter |
+| `types` | `(accrued_holiday \| additional_fee \| allowance \| bonus \| commission \| deduction \| deposit \| deposit_refund \| employer_cost \| expense \| health_allowance \| health_benefit \| health_insurance_fee \| legal_fee \| management_fee \| milestone \| offcycle \| other \| overtime \| pension \| pro_rata \| setup_fee \| severance \| shield_service \| signing_bonus \| signing_bonus_employer_cost \| refund \| task \| time_off \| vat \| withholding_tax \| work)[]` | No | types of invoice adjustments to filter |
+| `statuses` | `(approved \| declined \| new \| not_payable \| paid \| pending \| processing)[]` | No | statuses of invoice adjustment to filter |
+| `invoice_id` | `string` | No | ID of an existing invoice |
+| `reporter_id` | `string` | No | ID of an existing profile |
+| `date_from` | `string` | No | To get invoice adjustments submitted on or after given start date (inclusive). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31. |
+| `date_to` | `string` | No | To get invoice adjustments submitted before given end date (excludes records submitted on this date). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31. |
+| `limit` | `string` | No | Return a page of results with given number of records; NOTE: technically ALL query parameters are strings or array of strings |
+| `offset` | `string` | No | Return a page of results after given index of row; NOTE: technically ALL query parameters are strings or array of strings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of invoice adjustments returned for the request. |
+| `page` | `object \| null` | No | Pagination metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  type?: string | null,
+  scale?: string | null | null,
+  status?: string | null | null,
+  contract?: {
+    id?: string | null,
+    type?: string | null,
+    title?: string | null
+  } | null,
+  quantity?: number | null | null,
+  worksheet?: {
+    days?: number | null,
+    hours?: number | null,
+    weeks?: number | null,
+    minutes?: number | null
+  } | null | null,
+  attachment?: {
+    key?: string | null,
+    filename?: string | null
+  } | null | null,
+  created_at?: string | null,
+  invoice_id?: number | null | null,
+  description?: string | null | null,
+  reported_by?: {
+    id?: string | number | null,
+    full_name?: string | null
+  } | null,
+  reviewed_by?: {
+    id?: string | number | null,
+    remarks?: string | null | null,
+    full_name?: string | null,
+    reviewed_at?: string | null | null
+  } | null | null,
+  custom_scale?: string | null | null,
+  total_amount?: string | null,
+  currency_code?: string | null | null,
+  payment_cycle?: {
+    end_date?: string | null | null,
+    start_date?: string | null | null
+  } | null,
+  date_submitted?: string | null | null,
+  hourlyReportPreset?: {
+    id?: string | null,
+    rate?: number | null | null,
+    title?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  offset?: number | null,
+  total_rows?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForContract
+
+`invoiceAdjustments.listForContract`
+
+Retrieves invoice line items (adjustments) associated with a given contract_id, with support for filtering by contract type, adjustment type, status, invoice, reporter, and submission date range. Deel scope: invoice-adjustments:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.invoiceAdjustments.listForContract({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel contract id. |
+| `contract_types` | `(ongoing_time_based \| milestones \| time_based \| pay_as_you_go_time_based \| commission \| payg_milestones \| payg_tasks \| eor \| unknown \| employee \| global_payroll \| shield_msa \| hris_direct_employee \| peo)[]` | No | types of contracts to filter |
+| `types` | `(accrued_holiday \| additional_fee \| allowance \| bonus \| commission \| deduction \| deposit \| deposit_refund \| employer_cost \| expense \| health_allowance \| health_benefit \| health_insurance_fee \| legal_fee \| management_fee \| milestone \| offcycle \| other \| overtime \| pension \| pro_rata \| setup_fee \| severance \| shield_service \| signing_bonus \| signing_bonus_employer_cost \| refund \| task \| time_off \| vat \| withholding_tax \| work)[]` | No | types of invoice adjustments to filter |
+| `statuses` | `(approved \| declined \| not_payable \| paid \| pending \| processing)[]` | No | statuses of invoice adjustment to filter |
+| `invoice_id` | `string` | No | ID of an existing invoice |
+| `reporter_id` | `string` | No | ID of an existing profile |
+| `date_from` | `string` | No | To get invoice adjustments submitted on or after given start date (inclusive). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31. |
+| `date_to` | `string` | No | To get invoice adjustments submitted before given end date (excludes records submitted on this date). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31. |
+| `limit` | `string` | No | Return a page of results with given number of records; NOTE: technically ALL query parameters are strings or array of strings |
+| `offset` | `string` | No | Return a page of results after given index of row; NOTE: technically ALL query parameters are strings or array of strings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | Pagination metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  type?: string | null,
+  scale?: string | null | null,
+  status?: string | null | null,
+  contract?: {
+    id?: string | null,
+    type?: string | null,
+    title?: string | null
+  } | null,
+  quantity?: number | null | null,
+  worksheet?: {
+    days?: number | null,
+    hours?: number | null,
+    weeks?: number | null,
+    minutes?: number | null
+  } | null | null,
+  attachment?: {
+    key?: string | null,
+    filename?: string | null
+  } | null | null,
+  created_at?: string | null,
+  invoice_id?: number | null | null,
+  description?: string | null,
+  reported_by?: {
+    id?: string | number | null,
+    full_name?: string | null
+  } | null,
+  reviewed_by?: {
+    id?: string | number | null,
+    remarks?: string | null,
+    full_name?: string | null,
+    reviewed_at?: string | null
+  } | null | null,
+  custom_scale?: string | null | null,
+  total_amount?: string | null,
+  currency_code?: string | null,
+  payment_cycle?: {
+    end_date?: string | null | null,
+    start_date?: string | null | null
+  } | null,
+  date_submitted?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  offset?: number | null,
+  total_rows?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## review
+
+`invoiceAdjustments.review`
+
+Records an approve or decline decision on a single invoice adjustment, as opposed to editing its fields. Depending on the organization approval configuration, the review may be processed asynchronously, so the adjustment status may not change immediately. Deel scope: invoice-adjustments:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.invoiceAdjustments.review({
+	id: '238d7155-c535-51b8-8eaa-63cd807e1b3c',
+	data: { status: 'approved' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of an existing invoice adjustment. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  status: approved | declined
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoiceAdjustments.update`
+
+Updates an existing invoice adjustment in place. Use it when an adjustment needs correcting instead of deleting it and creating a new one. VAT adjustments cannot be edited and must be deleted and created again, and work adjustments can be edited only on ongoing time-based or pay-as-you-go time-based contracts, since other contracts manage them through timesheets. Deel scopes: invoice-adjustments:write, worker:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.invoiceAdjustments.update({
+	id: '238d7155-c535-51b8-8eaa-63cd807e1b3c',
+	data: { amount: 412.5, description: 'Conference ticket and travel, React Summit 2026' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Invoice adjustment id. |
+| `data` | `object` | Yes | Details of adjustment to update |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title?: string,
+  amount?: number,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

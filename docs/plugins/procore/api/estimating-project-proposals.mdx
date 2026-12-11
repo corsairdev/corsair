@@ -1,0 +1,1068 @@
+---
+title: "Procore API: Estimating Project Proposals"
+sidebarTitle: "Estimating Project Proposals"
+description: "Procore API reference for Estimating Project Proposals: 13 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createIn
+
+`estimatingProjectProposals.createIn`
+
+Create a proposal in the project. Project-level: takes the project id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.estimatingProjectProposals.createIn({
+	company_id: '8',
+	project_id: '6778',
+	name: 'Estimating project proposal A',
+	type: 'ESTIMATE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+| `notes` | `string \| null` | No | The notes of the proposal. |
+| `scope_of_work` | `string \| null` | No | The scope of work of the proposal. |
+| `inclusions` | `string[] \| null` | No | The inclusions of the proposal. |
+| `exclusions` | `string[] \| null` | No | The exclusions of the proposal. |
+| `name` | `string` | Yes | — |
+| `type` | `ESTIMATE \| CHANGE_ORDER` | Yes | The type of the proposal to create. This field is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  notes?: string | number | null | null,
+  scope_of_work?: string | number | null | null,
+  inclusions?: (string | number)[] | null | null,
+  exclusions?: (string | number)[] | null | null,
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  quote_nr?: number | string | null,
+  order?: number | string | null,
+  include_in_primary_estimate?: boolean | null,
+  is_primary?: boolean | null,
+  type?: string | null,
+  total?: number | string | null,
+  is_procore_bid_form_alternate?: boolean | null,
+  procore_change_event_id?: string | number | null | null,
+  updated_at?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLineItemsLineItemGroups
+
+`estimatingProjectProposals.createLineItemsLineItemGroups`
+
+Create line items and line item groups in bulk to the Project. Project-level: takes the project id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.estimatingProjectProposals.createLineItemsLineItemGroups({
+	company_id: '8',
+	project_id: '6778',
+	groups: [{ name: 'Estimating project proposal A' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  multiplier?: number,
+  name: string,
+  pricing_override?: {
+    unit_material_cost?: number,
+    material_margin?: number | null,
+    unit_labor?: number,
+    labor_factor?: number | null,
+    unit_labor_rate?: number | null,
+    unit_labor_cost?: number,
+    is_untaxed?: boolean,
+    labor_margin?: number | null
+  } | null,
+  notes?: string | null,
+  order?: number,
+  layers?: {
+    name?: string | null,
+    group_id?: string | null,
+    cost_item?: {
+      type?: PART | ASSEMBLY | CUSTOM | EQUIPMENT | SUBCONTRACTOR | TRAVEL | LABOR,
+      name?: string | null,
+      description?: string | null,
+      unit_cost?: number,
+      unit_labor?: number,
+      labor_time_unit?: MINUTES | HOURS | DAYS | WEEKS | MONTHS,
+      unit_labor_cost?: number,
+      manufacturer?: string | null,
+      catalog_number?: string | null,
+      url?: string | null,
+      supplier?: string | null,
+      waste?: number | null,
+      material_waste?: number | null,
+      item_margin?: number | null,
+      labor_margin?: number | null,
+      unit_labor_rate?: number | null,
+      is_untaxed?: boolean,
+      unit?: EA | FT | SQ_FT | CU_FT | GAL | LB | YD | SQ_YD | CU_YD | SQUARE | NONE | MINUTES | HOURS | DAYS | TON | WEEKS | MONTHS | LUMP_SUM,
+      notes?: string | null,
+      id?: string | null,
+      color?: string | null,
+      symbol_id?: string | null,
+      delivery_unit?: number | null,
+      catalog_id?: string | null,
+      parts?: {
+        type?: PART | ASSEMBLY | CUSTOM | EQUIPMENT | SUBCONTRACTOR | TRAVEL | LABOR,
+        name?: string | null,
+        description?: string | null,
+        unit_cost?: number,
+        unit_labor?: number,
+        labor_time_unit?: MINUTES | HOURS | DAYS | WEEKS | MONTHS,
+        unit_labor_cost?: number,
+        manufacturer?: string | null,
+        catalog_number?: string | null,
+        url?: string | null,
+        supplier?: string | null,
+        waste?: number | null,
+        material_waste?: number | null,
+        item_margin?: number | null,
+        labor_margin?: number | null,
+        unit_labor_rate?: number | null,
+        is_untaxed?: boolean,
+        unit?: EA | FT | SQ_FT | CU_FT | GAL | LB | YD | SQ_YD | CU_YD | SQUARE | NONE | MINUTES | HOURS | DAYS | TON | WEEKS | MONTHS | LUMP_SUM,
+        notes?: string | null,
+        multiplier?: number,
+        multiplier_string?: string | null,
+        dynamic_type?: string | null
+      }[] | null
+    } | null,
+    labor_factor?: number | null,
+    quantity?: number,
+    tag?: string | null,
+    id?: string | null,
+    type?: UNKNOWN | COUNT | DESIGN | LINEAR | LINEAR_WITH_DROP | LINEAR_AVG_WITH_DROP | LINEAR_EACH | AREA | VERTICAL_AREA | NONE,
+    takeoff_quantity?: number,
+    item_cost?: number,
+    item_sales?: number,
+    labor_cost?: number,
+    labor_sales?: number,
+    profit?: number,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## createMarkupOn
+
+`estimatingProjectProposals.createMarkupOn`
+
+Create a markup on a proposal. Returns 201 with the created markup. An ITERATIVE markup always compounds all preceding markups; compound_all is set implicitly and compound_with is not allowed. Only one ITERATIVE markup can exist per proposal, and it must be POST_TAX. LEGACY_OVERHEAD and LEGACY_DISCOUNT must be PRE_TAX; creating one re-enables and updates the existing disabled legacy markup when present. Creating a LEGACY_OVERHEAD sets an existing LEGACY_DISCOUNT's compound_with to the overhead, and vice versa. Only markups from the same stage, except ITERATIVE, can be referenced in compound_with. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.estimatingProjectProposals.createMarkupOn({
+	proposal_id: '184219',
+	company_id: '8',
+	project_id: '6778',
+	name: 'Estimating project proposal A',
+	value: 1,
+	value_type: 'LUMP_SUM',
+	stage: 'PRE_TAX',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+| `name` | `string` | Yes | The display name of the markup. Required. Must be unique among the proposal's markups (case-insensitive). |
+| `value` | `number` | Yes | The numeric value of the markup (percentage or lump sum amount). Required. |
+| `value_type` | `LUMP_SUM \| PERCENT \| ITERATIVE \| LEGACY_OVERHEAD \| LEGACY_DISCOUNT` | Yes | The type of the markup value. Required. |
+| `stage` | `PRE_TAX \| POST_TAX` | Yes | The calculation stage of the markup. Required. ITERATIVE markups require POST_TAX; LEGACY_OVERHEAD and LEGACY_DISCOUNT require PRE_TAX. |
+| `compound_all` | `boolean` | No | Whether this markup compounds with all preceding markups in the same stage. Always set for ITERATIVE markups. Cannot be combined with compound_with. |
+| `compound_with` | `string[] \| null` | No | The IDs of existing markups this markup compounds with. Only markups from the same stage, except ITERATIVE, can be referenced. |
+| `tax_mapping` | `MATERIAL \| LABOR \| EQUIPMENT \| SUBCONTRACTOR \| TRAVEL \| null` | No | The cost category used in a markup application criteria filter. |
+| `application_criteria` | `object[] \| null` | No | The flat list of conditions controlling which line items this markup applies to. Conditions are combined with logical AND. |
+
+<AccordionGroup>
+<Accordion title="application_criteria full type">
+
+```text
+{
+  operator: EXCLUDE | INCLUDE,
+  property: COST_CATEGORY | COST_CODE | COST_TYPE | CATALOG_ITEM_TYPE | SUB_JOB | TAG | GROUP_OR_LAYER,
+  category?: (MATERIAL | LABOR | EQUIPMENT | SUBCONTRACTOR | TRAVEL)[] | null,
+  cost_code?: string[] | null,
+  cost_type?: string[] | null,
+  catalog_item_type?: (PART | ASSEMBLY | CUSTOM | EQUIPMENT | SUBCONTRACTOR | TRAVEL | LABOR)[] | null,
+  sub_job?: string[] | null,
+  tag?: string[] | null,
+  line_item_group_id?: string[] | null,
+  line_item_id?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  value?: number | string | null,
+  value_type?: string | null,
+  stage?: string | null,
+  compound_all?: boolean | null,
+  compound_with?: (string | number)[] | null | null,
+  tax_mapping?: string | null | null,
+  application_criteria?: {
+    operator?: string | null,
+    property?: string | null,
+    category?: string[] | null | null,
+    cost_code?: (string | number)[] | null | null,
+    cost_type?: (string | number)[] | null | null,
+    catalog_item_type?: string[] | null | null,
+    sub_job?: (string | number)[] | null | null,
+    tag?: (string | number)[] | null | null,
+    line_item_group_id?: (string | number)[] | null | null,
+    line_item_id?: (string | number)[] | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFrom
+
+`estimatingProjectProposals.deleteFrom`
+
+Delete a proposal from the project. Project-level: takes the project id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.estimatingProjectProposals.deleteFrom({ proposal_id: '184219', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMarkupFrom
+
+`estimatingProjectProposals.deleteMarkupFrom`
+
+Delete a markup from a proposal. Returns 204. Use markup_id from GET Estimate Summary markups[].id. Normal markups are removed from the summary. Legacy Overhead and Discount stay in place with status: Disabled and value: 0 so a later create can re-enable the same row. The deleted id is stripped from other markups' compound_with. Procore marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.estimatingProjectProposals.deleteMarkupFrom({
+	proposal_id: '184219',
+	markup_id: '448016',
+	company_id: '8',
+	project_id: '6778',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `markup_id` | `string` | Yes | Markup Id from a markup's id on GET Estimate Summary (markups) |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getById
+
+`estimatingProjectProposals.getById`
+
+Retrieve a project proposal by Id. Project-level: takes the project id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.estimatingProjectProposals.getById({ proposal_id: '184219', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  notes?: string | number | null | null,
+  scope_of_work?: string | number | null | null,
+  inclusions?: (string | number)[] | null | null,
+  exclusions?: (string | number)[] | null | null,
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  quote_nr?: number | string | null,
+  order?: number | string | null,
+  include_in_primary_estimate?: boolean | null,
+  is_primary?: boolean | null,
+  type?: string | null,
+  total?: number | string | null,
+  is_procore_bid_form_alternate?: boolean | null,
+  procore_change_event_id?: string | number | null | null,
+  updated_at?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEstimateSummaryFor
+
+`estimatingProjectProposals.getEstimateSummaryFor`
+
+Retrieve the Estimate Summary for a proposal. margin is always stored as margin, not markup. Convert markup to margin with margin = 100 * markup / (100 + markup) (25% markup = 20% margin). Each item in markups includes an id that can be used as markup_id on the markup endpoints. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.estimatingProjectProposals.getEstimateSummaryFor({ proposal_id: '184219', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null \| object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  waste?: {
+    material?: number | string | null,
+    labor?: number | string | null,
+    equipment?: number | string | null,
+    subcontractor?: number | string | null,
+    travel?: number | string | null
+  } | null | null,
+  margin?: {
+    material?: number | string | null,
+    labor?: number | string | null,
+    equipment?: number | string | null,
+    subcontractor?: number | string | null,
+    travel?: number | string | null
+  } | null | null,
+  labor_cost?: number | string | null,
+  labor_factor?: number | string | null,
+  tax?: {
+    material?: number | string | null,
+    labor?: number | string | null,
+    equipment?: number | string | null,
+    subcontractor?: number | string | null,
+    travel?: number | string | null
+  } | null | null,
+  markups?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    value?: number | string | null,
+    value_type?: string | null,
+    stage?: string | null,
+    compound_all?: boolean | null,
+    compound_with?: (string | number)[] | null | null,
+    tax_mapping?: string | null | null,
+    application_criteria?: {
+      operator?: string | null,
+      property?: string | null,
+      category?: string[] | null | null,
+      cost_code?: (string | number)[] | null | null,
+      cost_type?: (string | number)[] | null | null,
+      catalog_item_type?: string[] | null | null,
+      sub_job?: (string | number)[] | null | null,
+      tag?: (string | number)[] | null | null,
+      line_item_group_id?: (string | number)[] | null | null,
+      line_item_id?: (string | number)[] | null | null
+    }[] | null | null
+  }[] | null | null
+} | null | (
+  {
+    waste?: {
+      material?: number | string | null,
+      labor?: number | string | null,
+      equipment?: number | string | null,
+      subcontractor?: number | string | null,
+      travel?: number | string | null
+    } | null | null,
+    margin?: {
+      material?: number | string | null,
+      labor?: number | string | null,
+      equipment?: number | string | null,
+      subcontractor?: number | string | null,
+      travel?: number | string | null
+    } | null | null,
+    labor_cost?: number | string | null,
+    labor_factor?: number | string | null,
+    tax?: {
+      material?: number | string | null,
+      labor?: number | string | null,
+      equipment?: number | string | null,
+      subcontractor?: number | string | null,
+      travel?: number | string | null
+    } | null | null,
+    markups?: {
+      id?: string | number | null | null,
+      name?: string | number | null | null,
+      value?: number | string | null,
+      value_type?: string | null,
+      stage?: string | null,
+      compound_all?: boolean | null,
+      compound_with?: (string | number)[] | null | null,
+      tax_mapping?: string | null | null,
+      application_criteria?: {
+        operator?: string | null,
+        property?: string | null,
+        category?: string[] | null | null,
+        cost_code?: (string | number)[] | null | null,
+        cost_type?: (string | number)[] | null | null,
+        catalog_item_type?: string[] | null | null,
+        sub_job?: (string | number)[] | null | null,
+        tag?: (string | number)[] | null | null,
+        line_item_group_id?: (string | number)[] | null | null,
+        line_item_id?: (string | number)[] | null | null
+      }[] | null | null
+    }[] | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMarkup
+
+`estimatingProjectProposals.getMarkup`
+
+Retrieve a markup of a proposal. Project-level: takes the project id. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.estimatingProjectProposals.getMarkup({
+	proposal_id: '184219',
+	markup_id: '448016',
+	company_id: '8',
+	project_id: '6778',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `markup_id` | `string` | Yes | Markup Id from a markup's id on GET Estimate Summary (markups) |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  value?: number | string | null,
+  value_type?: string | null,
+  stage?: string | null,
+  compound_all?: boolean | null,
+  compound_with?: (string | number)[] | null | null,
+  tax_mapping?: string | null | null,
+  application_criteria?: {
+    operator?: string | null,
+    property?: string | null,
+    category?: string[] | null | null,
+    cost_code?: (string | number)[] | null | null,
+    cost_type?: (string | number)[] | null | null,
+    catalog_item_type?: string[] | null | null,
+    sub_job?: (string | number)[] | null | null,
+    tag?: (string | number)[] | null | null,
+    line_item_group_id?: (string | number)[] | null | null,
+    line_item_id?: (string | number)[] | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`estimatingProjectProposals.list`
+
+Retrieve all project proposals. Project-level: takes the project id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.estimatingProjectProposals.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Items per page |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    notes?: string | number | null | null,
+    scope_of_work?: string | number | null | null,
+    inclusions?: (string | number)[] | null | null,
+    exclusions?: (string | number)[] | null | null,
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    quote_nr?: number | string | null,
+    order?: number | string | null,
+    include_in_primary_estimate?: boolean | null,
+    is_primary?: boolean | null,
+    type?: string | null,
+    total?: number | string | null,
+    is_procore_bid_form_alternate?: boolean | null,
+    procore_change_event_id?: string | number | null | null,
+    updated_at?: string | number | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMarkupsFor
+
+`estimatingProjectProposals.listMarkupsFor`
+
+Retrieve all markups for a proposal. Project-level: takes the project id. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.estimatingProjectProposals.listMarkupsFor({ proposal_id: '184219', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Items per page |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    value?: number | string | null,
+    value_type?: string | null,
+    stage?: string | null,
+    compound_all?: boolean | null,
+    compound_with?: (string | number)[] | null | null,
+    tax_mapping?: string | null | null,
+    application_criteria?: {
+      operator?: string | null,
+      property?: string | null,
+      category?: string[] | null | null,
+      cost_code?: (string | number)[] | null | null,
+      cost_type?: (string | number)[] | null | null,
+      catalog_item_type?: string[] | null | null,
+      sub_job?: (string | number)[] | null | null,
+      tag?: (string | number)[] | null | null,
+      line_item_group_id?: (string | number)[] | null | null,
+      line_item_id?: (string | number)[] | null | null
+    }[] | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`estimatingProjectProposals.update`
+
+Update a proposal of the project. Project-level: takes the project id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.estimatingProjectProposals.update({
+	proposal_id: '184219',
+	company_id: '8',
+	project_id: '6778',
+	name: 'Estimating project proposal A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+| `name` | `string` | No | The new name of the proposal, if the name should be updated. |
+| `type` | `string` | No | The new type of the proposal, if the type should be updated. |
+| `notes` | `string` | No | The updated notes for the proposal, if the notes should be changed. |
+| `scope_of_work` | `string` | No | The updated scope of work for the proposal, if it should be changed. |
+| `inclusions` | `string[]` | No | The updated list of inclusions for the proposal, if they should be changed. |
+| `exclusions` | `string[]` | No | The updated list of exclusions for the proposal, if they should be changed. |
+| `include_in_primary_estimate` | `boolean` | No | Indicates whether the proposal should be included in the primary estimate, if this flag should be updated. |
+| `is_primary` | `boolean` | No | Indicates whether the proposal should become primary. Only one primary proposal can exist in a project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  notes?: string | number | null | null,
+  scope_of_work?: string | number | null | null,
+  inclusions?: (string | number)[] | null | null,
+  exclusions?: (string | number)[] | null | null,
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  quote_nr?: number | string | null,
+  order?: number | string | null,
+  include_in_primary_estimate?: boolean | null,
+  is_primary?: boolean | null,
+  type?: string | null,
+  total?: number | string | null,
+  is_procore_bid_form_alternate?: boolean | null,
+  procore_change_event_id?: string | number | null | null,
+  updated_at?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEstimateSummaryFor
+
+`estimatingProjectProposals.updateEstimateSummaryFor`
+
+Update the Estimate Summary for a proposal. Partial JSON merge-patch. Examples: `{ "labor_factor": 1.15 }`, `{ "tax": { "labor": 8.25 } }`, `{ "margin": { "material": 12 } }`. margin is stored as margin, not markup. Convert markup with margin = 100 * markup / (100 + markup) (25% markup = 20% margin). markups is read-only on this resource; create, update, or delete markups via the dedicated markup endpoints. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.estimatingProjectProposals.updateEstimateSummaryFor({
+	proposal_id: '184219',
+	company_id: '8',
+	project_id: '6778',
+	waste: { material: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+| `waste` | `object` | No | Waste percentages by cost category. Only provided categories are updated. |
+| `margin` | `object` | No | Profit percentages by cost category. Only provided categories are updated. Values are stored as margin (not markup). Company margin locks are honored by the server. To convert a markup percentage to margin: margin = 100 * markup / (100 + markup). Example: send 20 to store a 25% markup. |
+| `labor_cost` | `number` | No | The labor rate or cost. |
+| `labor_factor` | `number` | No | The labor difficulty factor. |
+| `tax` | `object` | No | Tax percentages by cost category. Only provided categories are updated. |
+
+<AccordionGroup>
+<Accordion title="waste full type">
+
+```text
+{
+  material?: number,
+  labor?: number,
+  equipment?: number,
+  subcontractor?: number,
+  travel?: number
+}
+```
+</Accordion>
+
+<Accordion title="margin full type">
+
+```text
+{
+  material?: number,
+  labor?: number,
+  equipment?: number,
+  subcontractor?: number,
+  travel?: number
+}
+```
+</Accordion>
+
+<Accordion title="tax full type">
+
+```text
+{
+  material?: number,
+  labor?: number,
+  equipment?: number,
+  subcontractor?: number,
+  travel?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  waste?: {
+    material?: number | string | null,
+    labor?: number | string | null,
+    equipment?: number | string | null,
+    subcontractor?: number | string | null,
+    travel?: number | string | null
+  } | null | null,
+  margin?: {
+    material?: number | string | null,
+    labor?: number | string | null,
+    equipment?: number | string | null,
+    subcontractor?: number | string | null,
+    travel?: number | string | null
+  } | null | null,
+  labor_cost?: number | string | null,
+  labor_factor?: number | string | null,
+  tax?: {
+    material?: number | string | null,
+    labor?: number | string | null,
+    equipment?: number | string | null,
+    subcontractor?: number | string | null,
+    travel?: number | string | null
+  } | null | null,
+  markups?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    value?: number | string | null,
+    value_type?: string | null,
+    stage?: string | null,
+    compound_all?: boolean | null,
+    compound_with?: (string | number)[] | null | null,
+    tax_mapping?: string | null | null,
+    application_criteria?: {
+      operator?: string | null,
+      property?: string | null,
+      category?: string[] | null | null,
+      cost_code?: (string | number)[] | null | null,
+      cost_type?: (string | number)[] | null | null,
+      catalog_item_type?: string[] | null | null,
+      sub_job?: (string | number)[] | null | null,
+      tag?: (string | number)[] | null | null,
+      line_item_group_id?: (string | number)[] | null | null,
+      line_item_id?: (string | number)[] | null | null
+    }[] | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMarkup
+
+`estimatingProjectProposals.updateMarkup`
+
+Update a markup of a proposal. Partial JSON merge-patch. Examples: `{ "name": "Bond" }`, `{ "value": 12.5 }`, `{ "tax_mapping": null }`. application_criteria and compound_with replace the stored list when sent. Legacy Overhead and Discount cannot change value_type, and a normal markup cannot become a legacy type. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.estimatingProjectProposals.updateMarkup({
+	proposal_id: '184219',
+	markup_id: '448016',
+	company_id: '8',
+	project_id: '6778',
+	name: 'Estimating project proposal A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `markup_id` | `string` | Yes | Markup Id from a markup's id on GET Estimate Summary (markups) |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+| `name` | `string` | No | The display name of the markup. Trimmed; must be unique case-insensitively on the proposal. |
+| `value` | `number` | No | The numeric value of the markup (percentage or lump sum amount). |
+| `value_type` | `string` | No | The type of the markup value. Cannot be changed for legacy overhead or discount. |
+| `stage` | `string` | No | The calculation stage of the markup. Changing stage re-validates compounding. |
+| `compound_all` | `boolean` | No | Whether this markup compounds with all preceding markups in the same stage. |
+| `compound_with` | `string[] \| null` | No | The IDs of specific markups this markup compounds with. Same-stage, prior, non-iterative only. Omit to leave unchanged. |
+| `tax_mapping` | `string` | No | The tax mapping category. Null means All. |
+| `application_criteria` | `object[] \| null` | No | Replace-all flat AND list of include/exclude conditions. Omit to leave unchanged. |
+
+<AccordionGroup>
+<Accordion title="application_criteria full type">
+
+```text
+{
+  operator: EXCLUDE | INCLUDE,
+  property: COST_CATEGORY | COST_CODE | COST_TYPE | CATALOG_ITEM_TYPE | SUB_JOB | TAG | GROUP_OR_LAYER,
+  category?: (MATERIAL | LABOR | EQUIPMENT | SUBCONTRACTOR | TRAVEL)[] | null,
+  cost_code?: string[] | null,
+  cost_type?: string[] | null,
+  catalog_item_type?: (PART | ASSEMBLY | CUSTOM | EQUIPMENT | SUBCONTRACTOR | TRAVEL | LABOR)[] | null,
+  sub_job?: string[] | null,
+  tag?: string[] | null,
+  line_item_group_id?: string[] | null,
+  line_item_id?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  value?: number | string | null,
+  value_type?: string | null,
+  stage?: string | null,
+  compound_all?: boolean | null,
+  compound_with?: (string | number)[] | null | null,
+  tax_mapping?: string | null | null,
+  application_criteria?: {
+    operator?: string | null,
+    property?: string | null,
+    category?: string[] | null | null,
+    cost_code?: (string | number)[] | null | null,
+    cost_type?: (string | number)[] | null | null,
+    catalog_item_type?: string[] | null | null,
+    sub_job?: (string | number)[] | null | null,
+    tag?: (string | number)[] | null | null,
+    line_item_group_id?: (string | number)[] | null | null,
+    line_item_id?: (string | number)[] | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

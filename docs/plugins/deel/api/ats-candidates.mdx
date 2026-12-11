@@ -1,0 +1,577 @@
+---
+title: "Deel API: Ats Candidates"
+sidebarTitle: "Ats Candidates"
+description: "Deel API reference for Ats Candidates: 7 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`atsCandidates.addNote`
+
+Adds a note to a candidate — the candidate-level counterpart to the application-notes endpoint. Use this when feedback applies to the candidate overall rather than to a single application; the note then stays visible across all of that candidate's applications. Deel scopes: ats:write, worker:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.atsCandidates.addNote({
+	candidate_id: 'c7a5bf97-dc21-54e9-86cb-1ba791289007',
+	data: { richtext_content: '<p>Prefers a start date after 1 June.</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | Id of the candidate which the note will be added |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  richtext_content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created candidate note |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`atsCandidates.create`
+
+Creates a candidate, and optionally applies them to a job and saves a note in the same request, so nothing is left half-created. To apply an existing candidate to a job use `atsApplications.create`; to change one use `atsCandidates.update`, and to add a CV to one use `atsCandidates.uploadCv`. Deel scopes: ats:write, worker:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.atsCandidates.create({
+	data: {
+		first_name: 'Priya',
+		last_name: 'Raman',
+		email: 'priya.raman@example.com',
+		job_id: '35a269cf-0ad3-5833-b4ba-f0dc21e8128e',
+		country_code: 'IN',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  city?: string | null,
+  note?: string,
+  email?: string,
+  job_id?: string,
+  cv_text?: string,
+  pic_url?: string | null,
+  last_name?: string,
+  first_name?: string,
+  country_code?: string | null,
+  phone_number?: string | null,
+  origin_source_slug?: string,
+  linkedin_profile_url?: string | null,
+  job_employment_type_id?: string,
+  should_reject_linkedin_duplicates?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  city?: string | null | null,
+  email?: string | null,
+  source?: string | null | null,
+  pic_url?: string | null | null,
+  last_name?: string | null,
+  created_at?: string | null,
+  first_name?: string | null,
+  numeric_id?: number | null,
+  updated_at?: string | null,
+  imported_id?: string | null | null,
+  country_code?: string | null | null,
+  phone_number?: string | null | null,
+  anonymized_at?: string | null | null,
+  import_session_id?: string | null | null,
+  origin_source_slug?: string | null | null,
+  final_archivation_at?: string | null | null,
+  linkedin_profile_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`atsCandidates.get`
+
+Retrieve the complete detail for a single candidate in one call rather than fetching each part separately. The applications included are limited to the jobs the authenticated caller is permitted to see, so the set returned can vary by caller. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsCandidates.get({ candidate_id: 'c7a5bf97-dc21-54e9-86cb-1ba791289007' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | Unique identifier of the candidate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Candidate detail. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  city?: string | null | null,
+  email?: string | null,
+  pic_url?: string | null | null,
+  last_name?: string | null,
+  created_at?: string | null,
+  first_name?: string | null,
+  numeric_id?: number | null,
+  updated_at?: string | null,
+  attachments?: {
+    id?: string | null,
+    file_name?: string | null,
+    ai_summary?: string | null | null,
+    created_at?: string | null | null,
+    file_content_type?: string | null,
+    attachment_type_slug?: string | null
+  }[] | null,
+  imported_id?: string | null | null,
+  applications?: {
+    id?: string | null,
+    job?: {
+      id?: string | null,
+      title?: string | null,
+      status?: string | null
+    } | null,
+    hired_at?: string | null | null,
+    created_at?: string | null,
+    numeric_id?: number | null,
+    updated_at?: string | null,
+    archivation_reason_id?: string | null | null,
+    moved_to_current_stage_at?: string | null,
+    current_application_interview_plan_stage?: {
+      id?: string | null,
+      interview_plan_stage?: {
+        id?: string | null,
+        name?: string | null,
+        position_number?: number | null,
+        default_type_slug?: string | null | null,
+        category_type_slug?: string | null
+      } | null | null
+    } | null | null
+  }[] | null,
+  country_code?: string | null | null,
+  phone_number?: string | null | null,
+  anonymized_at?: string | null | null,
+  candidate_tags?: {
+    id?: string | null,
+    tag?: {
+      id?: string | null,
+      label?: string | null
+    } | null
+  }[] | null,
+  import_session_id?: string | null | null,
+  origin_source_slug?: string | null | null,
+  final_archivation_at?: string | null | null,
+  linkedin_profile_url?: string | null | null,
+  referred_by_hris_organization_user_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`atsCandidates.list`
+
+Lists the candidates of the organization that the caller may see. Use it to find a candidate before reading or updating them, or to keep an external system in sync by fetching only the candidates changed since its last run. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsCandidates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor for pagination |
+| `limit` | `number` | No | Maximum number of records returned in one response |
+| `search` | `string` | No | Search text for filtering candidates |
+| `job_ids` | `string[]` | No | Filter candidates by job IDs |
+| `department_ids` | `string[]` | No | Filter candidates by department IDs |
+| `tag_ids` | `string[]` | No | Filter candidates by tag IDs |
+| `current_stage_category_type_slugs` | `string[]` | No | Filter candidates by current stage category type slugs |
+| `current_stage_default_type_slugs` | `string[]` | No | Filter candidates by current stage default type slugs |
+| `updated_after` | `string` | No | Filter applications updated after this timestamp (ISO 8601 format) |
+| `source_slugs` | `string[]` | No | Return only candidates with an application from one of these sources, or with no application and an origin source among them (slugs from the application sources endpoint). |
+| `team_ids` | `string[]` | No | Return only candidates with at least one application to a job of one of these teams. |
+| `locations` | `string[]` | No | Return only candidates located in one of these places. Each value is an ISO 3166-1 alpha-2 country code (GB) or a country code and city separated by a colon (GB:London); a city is never matched without its country. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of candidates |
+| `has_more` | `boolean \| null` | No | Indicates if there are more items to fetch |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page of results |
+| `total_count` | `number \| null` | No | Total number of candidates |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  city?: string | null | null,
+  email?: string | null,
+  source?: string | null | null,
+  pic_url?: string | null | null,
+  last_name?: string | null,
+  created_at?: string | null,
+  first_name?: string | null,
+  numeric_id?: number | null,
+  updated_at?: string | null,
+  imported_id?: string | null | null,
+  applications?: {
+    id?: string | null | null,
+    job?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    created_at?: string | null,
+    current_application_interview_plan_stage?: {
+      id?: string | null,
+      created_at?: string | null,
+      application_id?: string | null,
+      interview_plan_stage?: {
+        id?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        stage_order?: number | null,
+        default_type_slug?: string | null | null,
+        interview_plan_id?: string | null,
+        category_type_slug?: string | null
+      } | null | null,
+      interview_plan_stage_id?: string | null
+    } | null | null
+  }[] | null,
+  country_code?: string | null | null,
+  phone_number?: string | null | null,
+  anonymized_at?: string | null | null,
+  candidate_tags?: {
+    id?: string | null,
+    tag?: {
+      id?: string | null,
+      label?: string | null
+    } | null | null,
+    tag_id?: string | null,
+    candidate_id?: string | null
+  }[] | null | null,
+  import_session_id?: string | null | null,
+  origin_source_slug?: string | null | null,
+  final_archivation_at?: string | null | null,
+  linkedin_profile_url?: string | null | null,
+  total_applications_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTags
+
+`atsCandidates.setTags`
+
+Replaces the full set of tags on a candidate, removing any tag that is not sent. Use it to sync a candidate's labels from another system after finding tag ids with `atsTags.list` or creating them with `atsTags.setBulk`. This action is reversible: removed tags can be set again with this same endpoint. The call replaces every tag on the candidate, so it is rated destructive. Deel scopes: ats:write, worker:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.atsCandidates.setTags({
+	candidate_id: 'c7a5bf97-dc21-54e9-86cb-1ba791289007',
+	data: {
+		tag_ids: ['19ab1b98-d17c-5c2b-999d-dc5a121cec1a'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | The unique identifier of the candidate. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tag_ids: string[],
+  expected_tag_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of created candidate-tag associations. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  tag_id?: string | null,
+  created_at?: string | null,
+  candidate_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`atsCandidates.update`
+
+Updates an existing candidate and leaves any detail that is not sent unchanged. Use it to keep a candidate's profile current or to correct how they were sourced, for example to mark them as sourced internally. Deel scopes: ats:write, worker:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.atsCandidates.update({
+	candidate_id: 'c7a5bf97-dc21-54e9-86cb-1ba791289007',
+	data: { city: 'Bengaluru', country_code: 'IN' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | Unique identifier of the candidate to update |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  city?: string | null,
+  email?: string,
+  pic_url?: string,
+  last_name?: string,
+  first_name?: string,
+  country_code?: string | null,
+  phone_number?: string,
+  origin_source_slug?: string,
+  expected_updated_at?: string,
+  linkedin_profile_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  city?: string | null | null,
+  email?: string | null,
+  source?: string | null | null,
+  pic_url?: string | null | null,
+  last_name?: string | null,
+  created_at?: string | null,
+  first_name?: string | null,
+  numeric_id?: number | null,
+  updated_at?: string | null,
+  imported_id?: string | null | null,
+  country_code?: string | null | null,
+  phone_number?: string | null | null,
+  anonymized_at?: string | null | null,
+  import_session_id?: string | null | null,
+  origin_source_slug?: string | null | null,
+  final_archivation_at?: string | null | null,
+  linkedin_profile_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadCv
+
+`atsCandidates.uploadCv`
+
+Upload a CV file for an existing candidate. Use this endpoint after creating a candidate to attach their resume or CV document. This stores the file as the candidate's primary CV attachment for later retrieval and processing. Deel scopes: ats:write, worker:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.atsCandidates.uploadCv({
+	candidate_id: 'c7a5bf97-dc21-54e9-86cb-1ba791289007',
+	data: {
+		cv: { base64: 'JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+PgplbmRvYmoKJSVFT0YK', filename: 'priya-raman-cv.pdf', contentType: 'application/pdf' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | Unique identifier of the candidate to attach the file to |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cv: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  attachable_id?: string | null,
+  file_content_type?: string | null | null,
+  attachable_type_slug?: string | null,
+  attachment_type_slug?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

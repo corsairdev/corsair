@@ -1,0 +1,209 @@
+---
+title: "Samsara API: Maintenance, part 2 of 2"
+sidebarTitle: "Maintenance (2/2)"
+description: "Samsara API reference for Maintenance, part 2 of 2: 1 `samsara.api.*` operation with input and output types."
+---
+
+<Info>
+This part has `maintenance.updateWarrantyClaim` to `maintenance.updateWarrantyClaim`. Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updateWarrantyClaim
+
+`maintenance.updateWarrantyClaim`
+
+Update a warranty claim. Updates an existing warranty claim for the organization. Rate limit: 5 requests/sec. Token scope: Write Warranties (Work Orders).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.maintenance.updateWarrantyClaim({ id: '495335', assetId: '281474976710656' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the WarrantyClaim record. |
+| `assetId` | `string` | No | ID of the asset the claim is filed for. Immutable once set. |
+| `cause` | `string` | No | The cause of the 3 Cs - the root cause found. |
+| `claimEngineHours` | `number` | No | Engine hours at the time of repair. |
+| `claimOdometerMeters` | `number` | No | Asset odometer reading at the time of repair. Measured in meters. |
+| `claimStatus` | `unknown \| created \| submitted \| inReview \| approved \| rejected \| resubmitted \| reimbursed` | No | Current status of the claim. Valid values: `unknown`, `created`, `submitted`, `inReview`, `approved`, `rejected`, `resubmitted`, `reimbursed` |
+| `componentInstanceIds` | `string[]` | No | IDs of asset component instances covered by this claim. |
+| `concern` | `string` | No | The concern of the 3 Cs - what was reported. |
+| `correction` | `string` | No | The correction of the 3 Cs - the work performed. |
+| `externalIds` | `object[]` | No | Customer-supplied external identifiers for the warranty claim, interchangeable with id in filters. Only included in the response when includeExternalIds is set. |
+| `labor` | `object[]` | No | Labor being claimed. |
+| `linkedWarrantyId` | `string` | No | ID of the warranty this claim is filed against. |
+| `linkedWorkOrderIds` | `string[]` | No | IDs of the work orders associated with this claim. |
+| `mediaItemIds` | `string[]` | No | IDs of media items attached to the claim. |
+| `otherCost` | `object` | No | Money object |
+| `parts` | `object[]` | No | Parts being claimed. |
+| `reimbursedAtTime` | `string` | No | When reimbursement was received. |
+| `reimbursements` | `object[]` | No | Reimbursement amounts, optionally linked to a work order. |
+| `repairCompletedAtTime` | `string` | No | When the repair was completed. |
+| `resolutionAtTime` | `string` | No | When the claim was resolved. |
+| `submittedAtTime` | `string` | No | When the claim was submitted to the vendor. |
+| `warrantyVendorId` | `string` | No | ID of the vendor handling the claim. |
+
+<AccordionGroup>
+<Accordion title="externalIds full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="labor full type">
+
+```text
+{
+  cost?: {
+    amount: string,
+    currency: string
+  },
+  description?: string,
+  serviceTaskId?: string,
+  sourceWorkOrderId?: string,
+  vmrsCode?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="otherCost full type">
+
+```text
+{
+  amount: string,
+  currency: string
+}
+```
+</Accordion>
+
+<Accordion title="parts full type">
+
+```text
+{
+  cost?: {
+    amount: string,
+    currency: string
+  },
+  description?: string,
+  partDefinitionId: string,
+  partId?: string,
+  quantity?: number,
+  serviceTaskId?: string,
+  sourceWorkOrderId?: string,
+  vmrsCode?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reimbursements full type">
+
+```text
+{
+  reimbursement?: {
+    amount: string,
+    currency: string
+  },
+  workOrderId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | WarrantyClaim object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    id?: string | number | null
+  } | null,
+  cause?: string | number | null,
+  claimEngineHours?: number | string | null,
+  claimOdometerMeters?: number | string | null,
+  claimStatus?: string | null,
+  componentInstanceIds?: (string | number)[] | null,
+  concern?: string | number | null,
+  correction?: string | number | null,
+  createdAtTime?: string | number | null,
+  externalIds?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  id?: string | number | null,
+  labor?: {
+    cost?: {
+      amount?: string | number | null,
+      currency?: string | number | null
+    } | null,
+    description?: string | number | null,
+    serviceTaskId?: string | number | null,
+    sourceWorkOrderId?: string | number | null,
+    vmrsCode?: string | number | null
+  }[] | null,
+  linkedWarranty?: {
+    id?: string | number | null
+  } | null,
+  linkedWorkOrderIds?: (string | number)[] | null,
+  mediaItemIds?: (string | number)[] | null,
+  otherCost?: {
+    amount?: string | number | null,
+    currency?: string | number | null
+  } | null,
+  parts?: {
+    cost?: {
+      amount?: string | number | null,
+      currency?: string | number | null
+    } | null,
+    description?: string | number | null,
+    partDefinitionId?: string | number | null,
+    partId?: string | number | null,
+    quantity?: number | string | null,
+    serviceTaskId?: string | number | null,
+    sourceWorkOrderId?: string | number | null,
+    vmrsCode?: string | number | null
+  }[] | null,
+  reimbursedAtTime?: string | number | null,
+  reimbursements?: {
+    reimbursement?: {
+      amount?: string | number | null,
+      currency?: string | number | null
+    } | null,
+    workOrderId?: string | number | null
+  }[] | null,
+  repairCompletedAtTime?: string | number | null,
+  resolutionAtTime?: string | number | null,
+  statusHistory?: {
+    happenedAtTime?: string | number | null,
+    status?: string | null,
+    userId?: string | number | null
+  }[] | null,
+  submittedAtTime?: string | number | null,
+  updatedAtTime?: string | number | null,
+  warrantyVendor?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
