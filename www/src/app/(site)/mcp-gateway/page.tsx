@@ -141,7 +141,7 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'Does a gateway save tokens?',
-		a: 'In our test it did. We asked 116 real work questions through Corsair and through plain MCP servers. Corsair used 43% fewer tokens, gave the right answer 87% of the time against 78%, and made 3.0 tool calls on average against 7.1. We did not measure speed.',
+		a: 'In our internal benchmark it did. We asked 116 real work questions through Corsair and through plain MCP servers. Corsair used 43% fewer tokens, gave the right answer 87% of the time against 78%, and made 3.0 tool calls on average against 7.1.',
 	},
 	{
 		q: 'Is Corsair self-hosted or hosted?',
@@ -228,9 +228,8 @@ export default function McpGatewayPage() {
 					))}
 				</CardGrid>
 				<Body className="mt-6">
-					How we measured: 116 real work questions, each asked through Corsair
-					and through plain MCP servers (bench, 2026-12-10). We did not measure
-					speed.
+					How we measured: an internal benchmark of 116 real work questions,
+					each asked through Corsair and through plain MCP servers (2026-12-10).
 				</Body>
 			</Section>
 
