@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { CirclebackRequest } from '../client';
 import {
+	baseUrlOf,
 	makeCirclebackRequest,
 	nextLinkCursor,
 	transcriptRetryAfter,
@@ -93,7 +94,7 @@ export function queryValue(value: unknown, join?: string): unknown {
 }
 
 /** The longest next-page token passed back; anything longer is not one. */
-const MAX_CURSOR_LENGTH = 8192;
+const MAX_TRANSCRIPT_CURSOR_LENGTH = 200;
 
 /**
  * The next-page token from a paging header: null when the header is missing
@@ -109,7 +110,10 @@ export function nextCursorFrom(
 	if (raw === null) return null;
 	const value = raw.trim();
 	if (value.length === 0) return null;
-	if (value.length > MAX_CURSOR_LENGTH || !/^[\x21-\x7E]+$/.test(value)) {
+	if (
+		value.length > MAX_TRANSCRIPT_CURSOR_LENGTH ||
+		!/^[\x21-\x7E]+$/.test(value)
+	) {
 		throw new Error(
 			`Circleback ${id} sent a ${header} header that is not a token`,
 		);
@@ -198,8 +202,12 @@ export function createCirclebackOperation<Id extends CirclebackOperationId>(
 					[paging.items]: response,
 					nextCursor:
 						paging.header === 'Link'
-							? nextLinkCursor(cursorHeader ?? null, operation.path)
-							: (cursorHeader ?? null),
+							? nextLinkCursor(
+									cursorHeader ?? null,
+									operation.path,
+									baseUrlOf(ctx),
+								)
+							: nextCursorFrom(id, paging.header, cursorHeader ?? null),
 					...(id === 'meetings.getTranscript'
 						? { retryAfterSeconds: transcriptRetryAfter(responseHeaders) }
 						: {}),

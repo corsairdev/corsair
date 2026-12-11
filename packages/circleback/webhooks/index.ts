@@ -15,28 +15,45 @@ const payload = z.looseObject({
 	attendees: z.array(
 		z.object({ name: z.string().nullable(), email: z.string().nullable() }),
 	),
-	notes: z.string(),
-	actionItems: z.array(
-		z.looseObject({
-			id: z.number(),
-			title: z.string(),
-			description: z.string(),
-			status: z.enum(['PENDING', 'DONE']),
-		}),
-	),
-	transcript: z.array(
-		z.looseObject({
-			speaker: z.string(),
-			text: z.string(),
-			timestamp: z.number(),
-		}),
-	),
-	insights: z.record(
-		z.string(),
-		z.array(
-			z.looseObject({ insight: z.union([z.string(), z.looseObject({})]) }),
-		),
-	),
+	notes: z.string().optional(),
+	actionItems: z
+		.array(
+			z.looseObject({
+				id: z.number(),
+				title: z.string(),
+				description: z.string(),
+				assignee: z
+					.looseObject({
+						name: z.string().nullable(),
+						email: z.string().nullable(),
+					})
+					.nullable()
+					.optional(),
+				status: z.enum(['PENDING', 'DONE']),
+			}),
+		)
+		.optional(),
+	transcript: z
+		.array(
+			z.looseObject({
+				speaker: z.string(),
+				text: z.string(),
+				timestamp: z.number(),
+			}),
+		)
+		.optional(),
+	insights: z
+		.record(
+			z.string(),
+			z.array(
+				z.looseObject({
+					insight: z.union([z.string(), z.looseObject({})]),
+					speaker: z.string().nullable().optional(),
+					timestamp: z.number().nullable().optional(),
+				}),
+			),
+		)
+		.optional(),
 });
 
 function parse(body: unknown): unknown {

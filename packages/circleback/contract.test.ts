@@ -69,6 +69,63 @@ it('returns transcript poll metadata until the final transcript is available', a
 	expect(String(mock.mock.calls[1]?.[0])).toContain('?cursor=live-1');
 });
 
+it('extracts the cursor from a next link at the configured proxy', async () => {
+	const baseUrl = 'https://proxy.example/circleback';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json([], {
+			headers: {
+				Link: `<${baseUrl}/meetings?cursor=A%2BB%3D>; rel="next"`,
+			},
+		}),
+	);
+	const corsair = createCorsair({ plugins: [circleback({ key, baseUrl })] });
+	await expect(corsair.circleback.api.meetings.list({})).resolves.toEqual({
+		items: [],
+		nextCursor: 'A+B=',
+	});
+});
+
+it.each(['', 'x'.repeat(201)])(
+	'handles a blank or oversized transcript cursor',
+	async (cursor) => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json([], {
+				headers: { 'Circleback-Transcript-Cursor': cursor },
+			}),
+		);
+		const corsair = createCorsair({ plugins: [circleback({ key })] });
+		const result = corsair.circleback.api.meetings.getTranscript({
+			meetingId: 'test-meeting',
+		});
+		if (cursor === '') {
+			await expect(result).resolves.toMatchObject({ nextCursor: null });
+		} else {
+			await expect(result).rejects.toThrow('header that is not a token');
+		}
+	},
+);
+
+it('keeps validation locations and redacts a phone number in a provider error', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				detail: [
+					{
+						loc: ['body', 'name', { toString: null }],
+						msg: 'Contact 4155550100',
+					},
+				],
+			},
+			{ status: 422 },
+		),
+	);
+	const corsair = createCorsair({ plugins: [circleback({ key })] });
+	await expect(corsair.circleback.api.meetings.list({})).rejects.toMatchObject({
+		status: 422,
+		message: 'Circleback 422: name: Contact [REDACTED]',
+	});
+});
+
 it('reads the account key and keeps inline credentials scoped to default', async () => {
 	const db = createTestDatabase();
 	try {
@@ -125,6 +182,38 @@ function delivery(signingSecret: string) {
 		},
 	};
 }
+
+it('runs the after hook for a signed notes-only callback', async () => {
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			circleback({
+				webhookSecret: secret,
+				webhookHooks: { events: { meeting: { after } } },
+			}),
+		],
+	});
+	const { transcript, ...notesOnly } = meeting;
+	expect(transcript).toHaveLength(1);
+	const body = JSON.stringify(notesOnly);
+	const headers = {
+		'X-Signature': createHmac('sha256', secret).update(body).digest('hex'),
+	};
+	await expect(processWebhook(corsair, headers, body)).resolves.toMatchObject({
+		response: { success: true },
+		body: notesOnly,
+	});
+	await expect(
+		processWebhook(corsair, headers, body + '\n'),
+	).resolves.toMatchObject({
+		response: { success: false, statusCode: 401 },
+	});
+	expect(after).toHaveBeenCalledTimes(1);
+	expect(after.mock.calls[0]?.[1]).toMatchObject({
+		success: true,
+		data: notesOnly,
+	});
+});
 
 it('verifies raw webhook bytes and rejects a changed body or reused default key', async () => {
 	const corsair = createCorsair({

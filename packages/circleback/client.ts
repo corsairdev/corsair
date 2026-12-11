@@ -162,9 +162,14 @@ export async function makeCirclebackRequest(
 				options.timeoutMs ?? CIRCLEBACK_DEFAULT_TIMEOUT_MS,
 			),
 		});
-		const text = await response.text();
+		const text = await response.text().catch((error: unknown) => {
+			if (!response.ok) return '';
+			throw error;
+		});
 		let result: unknown = text || undefined;
-		if (text) {
+		if (!response.ok && text.length > MAX_ERROR_TEXT_LENGTH) {
+			result = REDACTED;
+		} else if (text) {
 			try {
 				result = JSON.parse(text);
 			} catch {
@@ -209,22 +214,26 @@ export async function makeCirclebackRequest(
 export function nextLinkCursor(
 	link: string | null,
 	requestPath: string,
+	base: string = CIRCLEBACK_API_BASE,
 ): string | null {
-	const origin = new URL(CIRCLEBACK_API_BASE);
+	const requestUrl = new URL(base + requestPath);
+	const canonicalUrl = new URL(CIRCLEBACK_API_BASE + requestPath);
 	for (const match of (link ?? '').matchAll(/<([^<>]+)>((?:\s*;[^,<>]*)*)/g)) {
 		if (
 			!/(?:^|;)\s*rel\s*=\s*(?:"next"|next)(?=\s*(?:;|$))/i.test(match[2] ?? '')
 		)
 			continue;
 		try {
-			const target = new URL(match[1] ?? '', origin.origin);
+			const target = new URL(match[1] ?? '', requestUrl);
 			if (
-				target.origin === origin.origin &&
 				!target.username &&
 				!target.password &&
-				target.pathname === origin.pathname + requestPath
+				[requestUrl, canonicalUrl].some(
+					(url) =>
+						target.origin === url.origin && target.pathname === url.pathname,
+				)
 			) {
-				return target.searchParams.get('cursor');
+				return target.searchParams.get('cursor') || null;
 			}
 		} catch {
 			// Ignore invalid vendor Link targets.
@@ -301,6 +310,8 @@ function replacementKey(
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
+const MAX_ERROR_TEXT_LENGTH = 16_384;
+const MAX_ERROR_SENT_STRINGS = 256;
 
 /**
  * Email addresses, found as core's pattern (async-core/redact.ts) finds them
@@ -342,7 +353,7 @@ function withoutEmailAddresses(text: string): string {
 
 /** International (`+34 666 666 666`, `+14155550100`) and North American (`(415) 555-0100`) numbers. */
 const PHONE =
-	/\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])/g;
+	/\+\d[\d ().-]{5,18}\d|(?<![\w])(?:\d{10}|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4})(?![\w])/g;
 
 /**
  * Emails and phone numbers in an error body are people's data even when this
@@ -391,9 +402,15 @@ export function withoutRequestData(
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
+	const body =
+		sent.length > MAX_ERROR_SENT_STRINGS
+			? REDACTED
+			: scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
-	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
+	const scrubbedStatus =
+		sent.length > MAX_ERROR_SENT_STRINGS
+			? ''
+			: scrubContacts(scrubSent(error.statusText, sent));
 	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
 	const message = circlebackErrorMessage(error.status, statusText, body);
 	return new ApiError(
@@ -423,6 +440,16 @@ export function withoutRequestData(
 }
 
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
+function validationLocation(parts: unknown[], skipBody = false): string {
+	return parts
+		.filter(
+			(part) =>
+				(typeof part === 'string' && (!skipBody || part !== 'body')) ||
+				(typeof part === 'number' && Number.isFinite(part)),
+		)
+		.join('.');
+}
+
 function textOf(value: unknown): string | undefined {
 	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
 	if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
@@ -439,11 +466,11 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? validationLocation(entry.loc, true)
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? validationLocation(entry.path)
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -739,12 +766,16 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result: Record<string, unknown> = Object.create(null);
+		let renamed = 0;
+		for (const [field, child] of Object.entries(value)) {
+			const name =
+				scrubSent(field, sent, depth + 1) === field
+					? field
+					: replacementKey(result, value, () => renamed++);
+			result[name] = scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }

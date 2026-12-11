@@ -200,7 +200,7 @@ export const circlebackEndpointMeta = {
 	'meetings.update': {
 		riskLevel: 'destructive',
 		description:
-			"Updates a meeting's name, notes, private notes, tags, or folders. Each field you provide replaces its current value, and fields you leave out stay the same. To add to notes, tags, or folders, get the meeting first and include what's already there. Returns the meeting.",
+			"Updates a meeting's name, notes, private notes, tags, or folders. Each provided field replaces its current value. Pass the complete folder list or omit folderIds to preserve existing membership. Returns the meeting.",
 	},
 	'people.get': {
 		riskLevel: 'read',

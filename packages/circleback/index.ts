@@ -40,6 +40,7 @@ export type CirclebackPluginOptions = {
 	 */
 	baseUrl?: string;
 	hooks?: InternalCirclebackPlugin['hooks'];
+	webhookHooks?: InternalCirclebackPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof circlebackEndpointsNested>;
 };
@@ -114,6 +115,7 @@ export function circleback<const T extends CirclebackPluginOptions>(
 		schema: CirclebackSchema,
 		options: options,
 		hooks: options.hooks,
+		webhookHooks: options.webhookHooks,
 		endpoints: circlebackEndpointsNested,
 		webhooks: circlebackWebhooks,
 		webhookSchemas: circlebackWebhookSchemas,
