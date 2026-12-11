@@ -1,0 +1,733 @@
+---
+title: "Zernio API: Accounts"
+sidebarTitle: "Accounts"
+description: "Zernio API reference for Accounts: 5 `zernio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zernio API reference](/plugins/zernio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`accounts.get`
+
+Returns one connected account, in the same shape as an item of `GET /v1/accounts`.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.accounts.get({ accountId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  _id?: string | null,
+  platform?: string | null,
+  profileId?: string | {
+    _id?: string | null,
+    userId?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: string | null,
+    timezone?: string | null | null,
+    externalId?: string | null | null,
+    contentRetention?: string | null,
+    effectiveContentRetention?: string | null,
+    maxOutboundCallsPerHour?: number | null | null,
+    maxDailyCallSpendUsd?: number | null | null,
+    maxForwardedMinutesPerDay?: number | null | null,
+    isDefault?: boolean | null,
+    isOverLimit?: boolean | null,
+    accountCount?: number | null,
+    createdAt?: string | null
+  } | null,
+  username?: string | null,
+  displayName?: string | null,
+  capabilities?: {
+    sync?: {
+      mode?: string | null,
+      typicalDelaySeconds?: number | null
+    } | null,
+    sentItems?: {
+      mode?: string | null,
+      typicalDelaySeconds?: number | null
+    } | null,
+    drafts?: {
+      supported?: boolean | null,
+      clientEditsVisible?: boolean | null,
+      versioned?: boolean | null
+    } | null,
+    forward?: {
+      native?: boolean | null,
+      asAttachment?: boolean | null
+    } | null,
+    sendAs?: {
+      list?: string | null,
+      sharedMailboxes?: boolean | null
+    } | null,
+    signatures?: {
+      provider?: string | null,
+      zernio?: boolean | null
+    } | null,
+    labels?: {
+      model?: string | null
+    } | null,
+    bounces?: {
+      detection?: boolean | null
+    } | null,
+    scheduledSend?: {
+      holdAsDraft?: boolean | null
+    } | null,
+    tracking?: boolean | null
+  } | null,
+  platformUserId?: string | null,
+  scopeAreas?: string[] | null | null,
+  oauthAppId?: string | null | null,
+  tiktokAccountType?: string | null,
+  profilePicture?: string | null | null,
+  profileUrl?: string | null,
+  isActive?: boolean | null,
+  needsReconnection?: boolean | null,
+  followersCount?: number | null,
+  followersLastUpdated?: string | null,
+  parentAccountId?: string | null | null,
+  enabled?: boolean | null,
+  metaAdsSyncEnabled?: boolean | null,
+  managedByZernio?: boolean | null,
+  rateLimitedUntil?: string | null | null,
+  metadata?: {
+  } | null,
+  inboundActivity?: {
+    firstMessageAt?: string | null | null,
+    lastMessageAt?: string | null | null,
+    firstCommentAt?: string | null | null,
+    lastCommentAt?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHealth
+
+`accounts.getHealth`
+
+Returns detailed health info for a specific account including token status, permissions, and recommendations.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.accounts.getHealth({ accountId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | The account ID to check |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `integrationLane` | `string \| null` | No | TikTok only. The TikTok integration the account is connected through: business (TikTok for Business, Accounts API) or developer (the original integration). Absent on other platforms. |
+| `sendCap` | `object \| null` | No | Google and Microsoft only: today's outbound mail allowance for the mailbox. |
+| `push` | `string \| null` | No | Google and Microsoft only: state of the provider change-notification subscriptions behind `message.received` and `calendar.event.*`. `pending` means a granted area has no live subscription yet (retried every 6 hours), `failed` that renewals keep failing (reconnect the account). |
+| `mailbox` | `object \| null` | No | Present while the email area cannot work. `status` is also `warning`, with the reason in `issues`. - `no_mailbox` (Microsoft): the login has no Exchange Online mailbox (no Exchange license, inactive, soft-deleted or on-premises). Mail and calendar requests answer 412 `mailbox_not_available`; files are not affected. Cleared once the mailbox works again. - `gmail_not_enabled` (Google): Gmail answered that it is not enabled for the account (its mail is hosted elsewhere). Mail requests answer 412 `invalid_resource_state` and no `message.received` webhooks are sent; calendar, files and contacts are not affected. Kept until the account reconnects. |
+| `sentItemsSync` | `string \| null` | No | Microsoft only: how mail sent from the user's own mail client reaches `message.sent`. `poll` while Microsoft will not give Zernio a working Sent Items subscription for this mailbox (read every 5 minutes), `push` otherwise. |
+| `username` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Overall health status |
+| `tokenStatus` | `object \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `issues` | `string[] \| null` | No | List of issues found |
+| `recommendations` | `string[] \| null` | No | Actionable recommendations to fix issues |
+| `ownerUserId` | `string \| null` | No | User id of the profile owner, not necessarily the team member who connected the account. |
+| `disconnectReason` | `string \| null \| null` | No | Why the connection is broken or its token refresh is failing, from the most recent current cause. Null when the connection is healthy, including when the account is unhealthy for another reason (analytics, messaging restriction, missing analytics scopes, Meta phone status), or when no cause is stored. |
+| `disconnectionType` | `string \| null \| null` | No | intentional: deliberately disconnected by the user or by Zernio (for example a plan downgrade), not a token failure. unintentional: token expired or revoked, or an auth failure. Null when disconnectReason is null. |
+| `unhealthySince` | `string \| null \| null` | No | When the earliest current stored cause was recorded (the start of the outage); for an intentional disconnect, when it was disconnected. Null when the connection is healthy, including when the account is unhealthy for another reason (analytics, messaging restriction, missing analytics scopes, Meta phone status), or when unknown. |
+| `providerError` | `object \| null` | No | Google and Microsoft: what the token endpoint answered when it refused to renew the account, recorded when the refusal disconnected it. Null in account health when the account is connected or the cause is something else. |
+| `analyticsSync` | `object \| null` | No | Absent on platforms without analytics sync. failing: several consecutive sync attempts failed. stalled: a sync was requested over 6 hours ago and never completed. never_synced: no sync has completed yet. Failing and stalled raise the account status to at least warning. |
+| `analyticsOff` | `object \| null` | No | X only: why no analytics sync runs for the account, so its numbers stay as of the last read (one read is made when the account connects). |
+| `inboundActivity` | `object \| null` | No | Present on WhatsApp, Instagram and Facebook accounts. An active WhatsApp number with no inbound message or comment 24 hours after its latest connect gets an entry in issues, which never changes status. Null for accounts connected before tracking shipped, until their first inbound event or next connect. |
+| `publishingRestriction` | `object \| null` | No | Set when the last 3 finished publishes failed with the same account-level error (suspended, restricted, a verification check, an expired login). The next successful publish or a reconnect clears it. While set, status is at least `warning`. Null when the account publishes normally. |
+| `messagingRestriction` | `object \| null` | No | Observed from Meta's own errors on our sends, not a live probe. It lags reality by one message in each direction. - **Facebook/Instagram:** error subcodes 2534122, 1893063, 2534029. Set on the first refused send, cleared when a later send succeeds. - **WhatsApp:** Cloud API error codes 131042 (payment or eligibility issue), 131031 (Business Account restricted or disabled) and 368 (policy block). Set when a send or delivery status fails with one, cleared when a later message is delivered. After subcode 1893063 (Meta refusing the Page's messages), comment automation DMs are held and one is retried at `pausedUntil`: 30 minutes, doubling per refused retry up to 4 hours. Held DMs stay pending and are sent once Meta accepts again, within the 7-day private-reply window. |
+| `coexistenceHistorySync` | `object \| null` | No | WhatsApp accounts only. Null when no request ran for the current connection, and on numbers that are not in coexistence. |
+| `platformConnection` | `object \| null` | No | WhatsApp accounts only. Live probe of the Meta link behind the channel, performed at request time (the same read as GET /v1/whatsapp/number-info). |
+| `lineWebhook` | `object \| null` | No | LINE accounts only. Live read of the channel's webhook settings at LINE, performed at request time. Absent while the account is inactive or needs reconnecting. |
+
+<AccordionGroup>
+<Accordion title="sendCap full type">
+
+```text
+{
+  limit?: number | null,
+  baseLimit?: number | null,
+  doubled?: boolean | null,
+  doublesAt?: string | null | null,
+  used?: number | null,
+  resetsAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mailbox full type">
+
+```text
+{
+  status?: string | null,
+  reason?: string | null,
+  message?: string | null,
+  detectedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tokenStatus full type">
+
+```text
+{
+  valid?: boolean | null,
+  expiresAt?: string | null,
+  expiresIn?: string | null,
+  needsRefresh?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  posting?: {
+    scope?: string | null,
+    granted?: boolean | null,
+    required?: boolean | null
+  }[] | null,
+  analytics?: {
+    scope?: string | null,
+    granted?: boolean | null,
+    required?: boolean | null
+  }[] | null,
+  optional?: {
+    scope?: string | null,
+    granted?: boolean | null,
+    required?: boolean | null
+  }[] | null,
+  canPost?: boolean | null,
+  canFetchAnalytics?: boolean | null,
+  analyticsSupported?: boolean | null,
+  missingRequired?: string[] | null,
+  scopeAreas?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="providerError full type">
+
+```text
+{
+  code?: string | null,
+  error?: string | null,
+  message?: string | null | null,
+  errorCodes?: number[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="analyticsSync full type">
+
+```text
+{
+  status?: string | null,
+  lastSyncedAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analyticsOff full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inboundActivity full type">
+
+```text
+{
+  firstMessageAt?: string | null | null,
+  lastMessageAt?: string | null | null,
+  firstCommentAt?: string | null | null,
+  lastCommentAt?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="publishingRestriction full type">
+
+```text
+{
+  reason?: string | null,
+  message?: string | null,
+  since?: string | null,
+  lastFailedAt?: string | null,
+  blocksPublishNow?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="messagingRestriction full type">
+
+```text
+{
+  code?: number | null | null,
+  subcode?: number | null | null,
+  message?: string | null | null,
+  firstSeenAt?: string | null,
+  lastSeenAt?: string | null,
+  pausedUntil?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="coexistenceHistorySync full type">
+
+```text
+{
+  status?: string | null,
+  requestId?: string | null | null,
+  refusedAt?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="platformConnection full type">
+
+```text
+{
+  status?: string | null,
+  checkedAt?: string | null,
+  phoneStatus?: string | null | null,
+  metaError?: {
+    code?: number | null,
+    subcode?: number | null,
+    message?: string | null
+  } | null | null,
+  inboundWebhookSubscribed?: boolean | null | null,
+  movedToAnotherProvider?: boolean | null,
+  canSendMessage?: string | null | null,
+  messagingBlockers?: {
+    entityType?: string | null | null,
+    canSendMessage?: string | null,
+    code?: number | null | null,
+    description?: string | null,
+    possibleSolution?: string | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lineWebhook full type">
+
+```text
+{
+  active?: boolean | null | null,
+  destination?: string | null | null,
+  checkedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+Returns connected accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | No | Filter accounts by profile ID. Must be a valid ObjectId. |
+| `platform` | `string` | No | Filter accounts by platform (e.g. "instagram", "twitter"). |
+| `status` | `connected \| disconnected` | No | Filter accounts by connection status. `connected` returns healthy accounts; `disconnected` returns accounts that need reconnection (per the same reconnection check surfaced in the dashboard). Omit to return accounts in any status. When combined with page/limit, pagination totals reflect the filtered result set. |
+| `search` | `string` | No | Case-insensitive match on the account username, display name or platform user id. A 24-character hexadecimal value is read as an account id and matches only that exact account. Combine with page/limit to paginate the matches. |
+| `category` | `social \| ads \| communication \| blogs \| crm \| analytics` | No | Only accounts of this kind. ads = ad accounts (Meta, Google, LinkedIn, Pinterest, TikTok, X, OpenAI, Reddit, Microsoft), communication = WhatsApp, Telegram, Discord, Slack, iMessage, LINE and WeChat, blogs = Shopify and WordPress, crm = HubSpot and Salesforce, analytics = Google Analytics, Search Console, Stripe, Tag Manager and Axon, social = every other platform. |
+| `sort` | `account \| platform \| profile \| status \| connected` | No | Sort an offset-paginated listing (page and limit) by account name, platform, profile name, status (accounts needing a reconnect first when ascending) or connection date. Ties keep the default order: platform, then newest first. |
+| `order` | `asc \| desc` | No | Direction for `sort`. |
+| `includeOverLimit` | `boolean` | No | When true, includes accounts from over-limit profiles. |
+| `excludeHidden` | `boolean` | No | When true, leaves out accounts the dashboard does not show as connections: - posting accounts with `enabled: false` (ads accounts are always kept, whatever their `enabled` value); - the internal `sms` and `phone` accounts behind each phone number. Applied before pagination, so page totals and `statusCounts` count only the remaining accounts. Sandbox accounts added by `includeSandbox` are appended after this filter. Accepts `true` or `false` in any letter case; any other value returns 400. |
+| `platforms` | `string` | No | Comma-separated platforms (up to 50) to list together, the several-platform form of `platform`. Applied before pagination. |
+| `adAccountRows` | `boolean` | No | When true, lists every ads account row, one per ad account. By default an API key or OAuth app sees each ads login once per profile and platform, as the single ads connection it had before rows per ad account: its oldest row. Only changes the result once ads are connected as one row per ad account; until then the two shapes are the same. Applied before pagination. Accepts `true` or `false` in any letter case; any other value returns 400. |
+| `includeCreatorAccounts` | `boolean` | No | When true, also lists the accounts creators connected to your creator campaigns. They sit on creator profiles, which `GET /v1/profiles` does not list, and are left out by default. Asking for one creator profile by `profileId` lists its accounts either way. Applied before pagination. Accepts `true` or `false` in any letter case; any other value returns 400. |
+| `includeSandbox` | `boolean` | No | When true, appends the shared WhatsApp sandbox account and the iMessage sandbox account to the list when they are active, honouring `platform` but no other filter. Ignored on a paginated request (page, limit or cursor) and together with `perProfile`. Accepts `true` or `false` in any letter case; any other value returns 400. |
+| `includeStatusCounts` | `boolean` | No | When true, the response carries `statusCounts`: how many accounts match every other filter of the request (with `status` lifted) in total and how many of those need a reconnection. Accepts `true` or `false` in any letter case; any other value returns 400. |
+| `page` | `number` | No | Page number (1-based) for offset paging. Requires limit; omit page, limit and cursor for an unpaged listing (at most 500 accounts for an API key or OAuth app). |
+| `limit` | `number` | No | Page size. With page, an offset page; alone or with cursor, a cursor page. |
+| `cursor` | `string` | No | Opaque cursor from a previous response's `pagination.nextCursor`; returns the next page of `limit` accounts (500 when limit is omitted). A cursor we cannot parse returns 400. Cannot be combined with page. |
+| `profileIds` | `string` | No | Comma-separated profile IDs (up to 50) to preview, together with perProfile. The response then also carries `profileTotals`. |
+| `perProfile` | `number` | No | Return a preview of each profile in profileIds: the newest account of every platform it has, topped up to at least N. Requires profileIds; cannot be combined with page, limit or cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[] \| null` | No | — |
+| `hasAnalyticsAccess` | `boolean \| null` | No | Whether user has analytics access |
+| `pagination` | `object \| null` | No | Present on a paginated request: `{ page, limit, total, pages }` with page and limit, `{ limit, nextCursor }` with cursor paging (limit alone or cursor). Also `{ limit, nextCursor }` on an unpaged API request cut at 500 accounts. |
+| `warning` | `string \| null` | No | Only when an unpaged API request was cut at 500 accounts: how to list the rest with cursor paging. |
+| `profileTotals` | `Record<string, number> \| null` | No | Only with profileIds and perProfile. Accounts matching the filters per profile ID; a profile with none is absent. |
+| `statusCounts` | `object \| null` | No | Only with includeStatusCounts=true. Counts over every filter of the request except status. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  _id?: string | null,
+  platform?: string | null,
+  profileId?: string | {
+    _id?: string | null,
+    userId?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: string | null,
+    timezone?: string | null | null,
+    externalId?: string | null | null,
+    contentRetention?: string | null,
+    effectiveContentRetention?: string | null,
+    maxOutboundCallsPerHour?: number | null | null,
+    maxDailyCallSpendUsd?: number | null | null,
+    maxForwardedMinutesPerDay?: number | null | null,
+    isDefault?: boolean | null,
+    isOverLimit?: boolean | null,
+    accountCount?: number | null,
+    createdAt?: string | null
+  } | null,
+  username?: string | null,
+  displayName?: string | null,
+  capabilities?: {
+    sync?: {
+      mode?: string | null,
+      typicalDelaySeconds?: number | null
+    } | null,
+    sentItems?: {
+      mode?: string | null,
+      typicalDelaySeconds?: number | null
+    } | null,
+    drafts?: {
+      supported?: boolean | null,
+      clientEditsVisible?: boolean | null,
+      versioned?: boolean | null
+    } | null,
+    forward?: {
+      native?: boolean | null,
+      asAttachment?: boolean | null
+    } | null,
+    sendAs?: {
+      list?: string | null,
+      sharedMailboxes?: boolean | null
+    } | null,
+    signatures?: {
+      provider?: string | null,
+      zernio?: boolean | null
+    } | null,
+    labels?: {
+      model?: string | null
+    } | null,
+    bounces?: {
+      detection?: boolean | null
+    } | null,
+    scheduledSend?: {
+      holdAsDraft?: boolean | null
+    } | null,
+    tracking?: boolean | null
+  } | null,
+  platformUserId?: string | null,
+  scopeAreas?: string[] | null | null,
+  oauthAppId?: string | null | null,
+  tiktokAccountType?: string | null,
+  profilePicture?: string | null | null,
+  profileUrl?: string | null,
+  isActive?: boolean | null,
+  needsReconnection?: boolean | null,
+  followersCount?: number | null,
+  followersLastUpdated?: string | null,
+  parentAccountId?: string | null | null,
+  enabled?: boolean | null,
+  metaAdsSyncEnabled?: boolean | null,
+  managedByZernio?: boolean | null,
+  rateLimitedUntil?: string | null | null,
+  metadata?: {
+  } | null,
+  inboundActivity?: {
+    firstMessageAt?: string | null | null,
+    lastMessageAt?: string | null | null,
+    firstCommentAt?: string | null | null,
+    lastCommentAt?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  pages?: number | null
+} | {
+  limit?: number | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusCounts full type">
+
+```text
+{
+  all?: number | null,
+  disconnected?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHealth
+
+`accounts.listHealth`
+
+Returns health status of all connected accounts including token validity, permissions, and issues needing attention.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.accounts.listHealth({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | No | Filter by profile ID |
+| `platform` | `facebook \| instagram \| linkedin \| twitter \| tiktok \| youtube \| threads \| pinterest \| reddit \| bluesky \| googlebusiness \| telegram \| snapchat \| discord \| slack \| whatsapp \| shopify \| wordpress \| wix \| linkedinads \| metaads \| pinterestads \| tiktokads \| xads \| googleads \| openaiads \| redditads \| microsoftads \| whopads \| applovinads \| snapchatads \| taboolaads \| outbrainads \| criteoads \| spotifyads \| quoraads \| nextdoorads \| adrollads \| klaviyo \| attentive \| mailchimp \| customendpoint \| impact \| awin \| hubspot \| salesforce \| gohighlevel \| webflow \| googleanalytics \| line \| wechat \| googletagmanager \| googlesearchconsole \| stripe \| paddle \| chargebee \| campaignmanager360 \| tradedeskads \| tradedeskdsp \| amazonads` | No | Filter by platform |
+| `status` | `healthy \| warning \| error` | No | Filter by health status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  total?: number | null,
+  healthy?: number | null,
+  warning?: number | null,
+  error?: number | null,
+  needsReconnect?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="accounts full type">
+
+```text
+{
+  accountId?: string | null,
+  platform?: string | null,
+  username?: string | null,
+  displayName?: string | null,
+  profileId?: string | null,
+  status?: string | null,
+  canPost?: boolean | null,
+  canFetchAnalytics?: boolean | null,
+  analyticsSupported?: boolean | null,
+  scopeAreas?: Record<string, string> | null,
+  tokenValid?: boolean | null,
+  tokenExpiresAt?: string | null,
+  needsReconnect?: boolean | null,
+  issues?: string[] | null,
+  ownerUserId?: string | null,
+  disconnectReason?: string | null | null,
+  disconnectionType?: string | null | null,
+  unhealthySince?: string | null | null,
+  providerError?: {
+    code?: string | null,
+    error?: string | null,
+    message?: string | null | null,
+    errorCodes?: number[] | null
+  } | null | null,
+  analyticsSync?: {
+    status?: string | null,
+    lastSyncedAt?: string | null | null
+  } | null,
+  analyticsOff?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  inboundActivity?: {
+    firstMessageAt?: string | null | null,
+    lastMessageAt?: string | null | null,
+    firstCommentAt?: string | null | null,
+    lastCommentAt?: string | null | null
+  } | null | null,
+  coexistenceHistorySync?: {
+    status?: string | null,
+    requestId?: string | null | null,
+    refusedAt?: string | null | null
+  } | null | null,
+  publishingRestriction?: {
+    reason?: string | null,
+    message?: string | null,
+    since?: string | null,
+    lastFailedAt?: string | null,
+    blocksPublishNow?: boolean | null
+  } | null | null,
+  messagingRestriction?: {
+    code?: number | null | null,
+    subcode?: number | null | null,
+    message?: string | null | null,
+    firstSeenAt?: string | null,
+    lastSeenAt?: string | null,
+    pausedUntil?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPosts
+
+`accounts.listPosts`
+
+Returns the most recent posts that exist on the platform for a connected account, newest first, read live from the platform API.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.accounts.listPosts({ accountId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `limit` | `number` | No | Page size. Values above the maximum return 400 rather than being clamped. |
+| `cursor` | `string` | No | `pagination.nextCursor` of the previous page, sent back unchanged. An unreadable cursor returns 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `posts` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `lastUpdated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string | null,
+  platform?: string | null,
+  message?: string | null,
+  createdTime?: string | null,
+  permalink?: string | null,
+  picture?: string | null,
+  mediaType?: string | null,
+  commentCount?: number | null,
+  likeCount?: number | null,
+  reactionCount?: number | null,
+  shareCount?: number | null,
+  cid?: string | null,
+  subreddit?: string | null,
+  title?: string | null,
+  description?: string | null,
+  link?: string | null,
+  boardId?: string | null,
+  boardOwnerUsername?: string | null,
+  isOwner?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasMore?: boolean | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

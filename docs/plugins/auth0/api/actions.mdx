@@ -1,0 +1,2904 @@
+---
+title: "Auth0 API: Actions"
+sidebarTitle: "Actions"
+description: "Auth0 API reference for Actions: 24 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`actions.create`
+
+Create an action (POST /actions/actions).
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.actions.create({
+	name: 'customer-support',
+	supported_triggers: [{ id: 'post-login' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of an action. |
+| `supported_triggers` | `object[]` | Yes | The list of triggers that this action supports. At this time, an action can only target a single trigger at a time. |
+| `code` | `string` | No | The source code of the action. |
+| `dependencies` | `object[]` | No | The list of third party npm modules, and their versions, that this action depends on. |
+| `runtime` | `string` | No | The Node runtime. For example: `node22`, defaults to `node22` |
+| `secrets` | `object[]` | No | The list of secrets that are included in an action or a version of an action. |
+| `modules` | `object[]` | No | The list of action modules and their versions used by this action. |
+| `deploy` | `boolean` | No | True if the action should be deployed after creation. |
+
+<AccordionGroup>
+<Accordion title="supported_triggers full type">
+
+```text
+{
+  id: post-login | credentials-exchange | pre-user-registration | post-user-registration | post-change-password | send-phone-message | custom-phone-provider | custom-email-provider | password-reset-post-challenge | custom-token-exchange | event-stream | password-hash-migration | login-post-identifier | signup-post-identifier | post-credential-validation,
+  version?: string,
+  status?: string,
+  runtimes?: string[],
+  default_runtime?: string,
+  compatible_triggers?: {
+    id: post-login | credentials-exchange | pre-user-registration | post-user-registration | post-change-password | send-phone-message | custom-phone-provider | custom-email-provider | password-reset-post-challenge | custom-token-exchange | event-stream | password-hash-migration | login-post-identifier | signup-post-identifier | post-credential-validation,
+    version: string
+  }[],
+  binding_policy?: trigger-bound | entity-bound
+}[]
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string,
+  version?: string,
+  registry_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="modules full type">
+
+```text
+{
+  module_id?: string,
+  module_name?: string,
+  module_version_id?: string,
+  module_version_number?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the action. |
+| `name` | `string \| null` | No | The name of an action. |
+| `supported_triggers` | `object[] \| null` | No | The list of triggers that this action supports. At this time, an action can only target a single trigger at a time. |
+| `all_changes_deployed` | `boolean \| null` | No | True if all of an Action's contents have been deployed. |
+| `created_at` | `string \| null` | No | The time when this action was created. |
+| `updated_at` | `string \| null` | No | The time when this action was updated. |
+| `code` | `string \| null` | No | The source code of the action. |
+| `dependencies` | `object[] \| null` | No | The list of third party npm modules, and their versions, that this action depends on. |
+| `runtime` | `string \| null` | No | The Node runtime. For example: `node22`, defaults to `node22` |
+| `secrets` | `object[] \| null` | No | The list of secrets that are included in an action or a version of an action. |
+| `deployed_version` | `object \| null` | No | The version of the action that is currently deployed. |
+| `installed_integration_id` | `string \| null` | No | installed_integration_id is the fk reference to the InstalledIntegration entity. |
+| `integration` | `object \| null` | No | Integration defines a self contained functioning unit which partners publish. A partner may create one or many of these integrations. |
+| `status` | `string \| null` | No | The build status of this action. |
+| `built_at` | `string \| null` | No | The time when this action was built successfully. |
+| `deploy` | `boolean \| null` | No | True if the action should be deployed after creation. |
+| `modules` | `object[] \| null` | No | The list of action modules and their versions used by this action. |
+
+<AccordionGroup>
+<Accordion title="supported_triggers full type">
+
+```text
+{
+  id?: string | null,
+  version?: string | null,
+  status?: string | null,
+  runtimes?: string[] | null,
+  default_runtime?: string | null,
+  compatible_triggers?: {
+    id?: string | null,
+    version?: string | null
+  }[] | null,
+  binding_policy?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null,
+  registry_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deployed_version full type">
+
+```text
+{
+  id?: string | null,
+  action_id?: string | null,
+  code?: string | null,
+  dependencies?: {
+    name?: string | null,
+    version?: string | null,
+    registry_url?: string | null
+  }[] | null,
+  deployed?: boolean | null,
+  runtime?: string | null,
+  secrets?: {
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  status?: string | null,
+  number?: number | null,
+  errors?: {
+    id?: string | null,
+    msg?: string | null,
+    url?: string | null
+  }[] | null,
+  action?: {
+    id?: string | null,
+    name?: string | null,
+    supported_triggers?: {
+      id?: string | null,
+      version?: string | null,
+      status?: string | null,
+      runtimes?: string[] | null,
+      default_runtime?: string | null,
+      compatible_triggers?: {
+        id?: string | null,
+        version?: string | null
+      }[] | null,
+      binding_policy?: string | null
+    }[] | null,
+    all_changes_deployed?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  built_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  supported_triggers?: {
+    id?: string | null,
+    version?: string | null,
+    status?: string | null,
+    runtimes?: string[] | null,
+    default_runtime?: string | null,
+    compatible_triggers?: {
+      id?: string | null,
+      version?: string | null
+    }[] | null,
+    binding_policy?: string | null
+  }[] | null,
+  modules?: {
+    module_id?: string | null,
+    module_name?: string | null,
+    module_version_id?: string | null,
+    module_version_number?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  id?: string | null,
+  catalog_id?: string | null,
+  url_slug?: string | null,
+  partner_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  short_description?: string | null,
+  logo?: string | null,
+  feature_type?: string | null,
+  terms_of_use_url?: string | null,
+  privacy_policy_url?: string | null,
+  public_support_link?: string | null,
+  current_release?: {
+    id?: string | null,
+    trigger?: {
+      id?: string | null,
+      version?: string | null,
+      status?: string | null,
+      runtimes?: string[] | null,
+      default_runtime?: string | null,
+      compatible_triggers?: {
+        id?: string | null,
+        version?: string | null
+      }[] | null,
+      binding_policy?: string | null
+    } | null,
+    semver?: {
+      major?: number | null,
+      minor?: number | null
+    } | null,
+    required_secrets?: {
+      type?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      optional?: boolean | null,
+      label?: string | null,
+      description?: string | null,
+      default_value?: string | null,
+      placeholder?: string | null,
+      options?: {
+        value?: string | null,
+        label?: string | null
+      }[] | null
+    }[] | null,
+    required_configuration?: {
+      type?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      optional?: boolean | null,
+      label?: string | null,
+      description?: string | null,
+      default_value?: string | null,
+      placeholder?: string | null,
+      options?: {
+        value?: string | null,
+        label?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="modules full type">
+
+```text
+{
+  module_id?: string | null,
+  module_name?: string | null,
+  module_version_id?: string | null,
+  module_version_number?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`actions.delete`
+
+Delete an action (DELETE /actions/actions/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.actions.delete({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the action to delete. |
+| `force` | `boolean` | No | Force action deletion detaching bindings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## deploy
+
+`actions.deploy`
+
+Deploy an action (POST /actions/actions/&#123;id&#125;/deploy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.actions.deploy({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of an action. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique id of an action version. |
+| `action_id` | `string \| null` | No | The id of the action to which this version belongs. |
+| `code` | `string \| null` | No | The source code of this specific version of the action. |
+| `dependencies` | `object[] \| null` | No | The list of third party npm modules, and their versions, that this specific version depends on. |
+| `deployed` | `boolean \| null` | No | Indicates if this specific version is the currently one deployed. |
+| `runtime` | `string \| null` | No | The Node runtime. For example: `node22` |
+| `secrets` | `object[] \| null` | No | The list of secrets that are included in an action or a version of an action. |
+| `status` | `string \| null` | No | The build status of this specific version. |
+| `number` | `number \| null` | No | The index of this version in list of versions for the action. |
+| `errors` | `object[] \| null` | No | Any errors that occurred while the version was being built. |
+| `action` | `object \| null` | No | The action to which this version belongs. |
+| `built_at` | `string \| null` | No | The time when this version was built successfully. |
+| `created_at` | `string \| null` | No | The time when this version was created. |
+| `updated_at` | `string \| null` | No | The time when a version was updated. Versions are never updated externally. Only Auth0 will update an action version as it is being built. |
+| `supported_triggers` | `object[] \| null` | No | The list of triggers that this version supports. At this time, a version can only target a single trigger at a time. |
+| `modules` | `object[] \| null` | No | The list of action modules and their versions used by this action version. |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null,
+  registry_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  msg?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="action full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  supported_triggers?: {
+    id?: string | null,
+    version?: string | null,
+    status?: string | null,
+    runtimes?: string[] | null,
+    default_runtime?: string | null,
+    compatible_triggers?: {
+      id?: string | null,
+      version?: string | null
+    }[] | null,
+    binding_policy?: string | null
+  }[] | null,
+  all_changes_deployed?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="supported_triggers full type">
+
+```text
+{
+  id?: string | null,
+  version?: string | null,
+  status?: string | null,
+  runtimes?: string[] | null,
+  default_runtime?: string | null,
+  compatible_triggers?: {
+    id?: string | null,
+    version?: string | null
+  }[] | null,
+  binding_policy?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="modules full type">
+
+```text
+{
+  module_id?: string | null,
+  module_name?: string | null,
+  module_version_id?: string | null,
+  module_version_number?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## executions.get
+
+`actions.executions.get`
+
+Get an execution (GET /actions/executions/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.executions.get({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the execution to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID identifies this specific execution simulation. These IDs would resemble real executions in production. |
+| `trigger_id` | `string \| null` | No | An actions extensibility point. |
+| `status` | `string \| null` | No | The overall status of an execution. |
+| `results` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | The time that the execution was started. |
+| `updated_at` | `string \| null` | No | The time that the exeution finished executing. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  action_name?: string | null,
+  error?: {
+    id?: string | null,
+    msg?: string | null,
+    url?: string | null
+  } | null,
+  started_at?: string | null,
+  ended_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`actions.get`
+
+Get an action (GET /actions/actions/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.get({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the action to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the action. |
+| `name` | `string \| null` | No | The name of an action. |
+| `supported_triggers` | `object[] \| null` | No | The list of triggers that this action supports. At this time, an action can only target a single trigger at a time. |
+| `all_changes_deployed` | `boolean \| null` | No | True if all of an Action's contents have been deployed. |
+| `created_at` | `string \| null` | No | The time when this action was created. |
+| `updated_at` | `string \| null` | No | The time when this action was updated. |
+| `code` | `string \| null` | No | The source code of the action. |
+| `dependencies` | `object[] \| null` | No | The list of third party npm modules, and their versions, that this action depends on. |
+| `runtime` | `string \| null` | No | The Node runtime. For example: `node22`, defaults to `node22` |
+| `secrets` | `object[] \| null` | No | The list of secrets that are included in an action or a version of an action. |
+| `deployed_version` | `object \| null` | No | The version of the action that is currently deployed. |
+| `installed_integration_id` | `string \| null` | No | installed_integration_id is the fk reference to the InstalledIntegration entity. |
+| `integration` | `object \| null` | No | Integration defines a self contained functioning unit which partners publish. A partner may create one or many of these integrations. |
+| `status` | `string \| null` | No | The build status of this action. |
+| `built_at` | `string \| null` | No | The time when this action was built successfully. |
+| `deploy` | `boolean \| null` | No | True if the action should be deployed after creation. |
+| `modules` | `object[] \| null` | No | The list of action modules and their versions used by this action. |
+
+<AccordionGroup>
+<Accordion title="supported_triggers full type">
+
+```text
+{
+  id?: string | null,
+  version?: string | null,
+  status?: string | null,
+  runtimes?: string[] | null,
+  default_runtime?: string | null,
+  compatible_triggers?: {
+    id?: string | null,
+    version?: string | null
+  }[] | null,
+  binding_policy?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null,
+  registry_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deployed_version full type">
+
+```text
+{
+  id?: string | null,
+  action_id?: string | null,
+  code?: string | null,
+  dependencies?: {
+    name?: string | null,
+    version?: string | null,
+    registry_url?: string | null
+  }[] | null,
+  deployed?: boolean | null,
+  runtime?: string | null,
+  secrets?: {
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  status?: string | null,
+  number?: number | null,
+  errors?: {
+    id?: string | null,
+    msg?: string | null,
+    url?: string | null
+  }[] | null,
+  action?: {
+    id?: string | null,
+    name?: string | null,
+    supported_triggers?: {
+      id?: string | null,
+      version?: string | null,
+      status?: string | null,
+      runtimes?: string[] | null,
+      default_runtime?: string | null,
+      compatible_triggers?: {
+        id?: string | null,
+        version?: string | null
+      }[] | null,
+      binding_policy?: string | null
+    }[] | null,
+    all_changes_deployed?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  built_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  supported_triggers?: {
+    id?: string | null,
+    version?: string | null,
+    status?: string | null,
+    runtimes?: string[] | null,
+    default_runtime?: string | null,
+    compatible_triggers?: {
+      id?: string | null,
+      version?: string | null
+    }[] | null,
+    binding_policy?: string | null
+  }[] | null,
+  modules?: {
+    module_id?: string | null,
+    module_name?: string | null,
+    module_version_id?: string | null,
+    module_version_number?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  id?: string | null,
+  catalog_id?: string | null,
+  url_slug?: string | null,
+  partner_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  short_description?: string | null,
+  logo?: string | null,
+  feature_type?: string | null,
+  terms_of_use_url?: string | null,
+  privacy_policy_url?: string | null,
+  public_support_link?: string | null,
+  current_release?: {
+    id?: string | null,
+    trigger?: {
+      id?: string | null,
+      version?: string | null,
+      status?: string | null,
+      runtimes?: string[] | null,
+      default_runtime?: string | null,
+      compatible_triggers?: {
+        id?: string | null,
+        version?: string | null
+      }[] | null,
+      binding_policy?: string | null
+    } | null,
+    semver?: {
+      major?: number | null,
+      minor?: number | null
+    } | null,
+    required_secrets?: {
+      type?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      optional?: boolean | null,
+      label?: string | null,
+      description?: string | null,
+      default_value?: string | null,
+      placeholder?: string | null,
+      options?: {
+        value?: string | null,
+        label?: string | null
+      }[] | null
+    }[] | null,
+    required_configuration?: {
+      type?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      optional?: boolean | null,
+      label?: string | null,
+      description?: string | null,
+      default_value?: string | null,
+      placeholder?: string | null,
+      options?: {
+        value?: string | null,
+        label?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="modules full type">
+
+```text
+{
+  module_id?: string | null,
+  module_name?: string | null,
+  module_version_id?: string | null,
+  module_version_number?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`actions.list`
+
+Get actions (GET /actions/actions).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerId` | `post-login \| credentials-exchange \| pre-user-registration \| post-user-registration \| post-change-password \| send-phone-message \| custom-phone-provider \| custom-email-provider \| password-reset-post-challenge \| custom-token-exchange \| event-stream \| password-hash-migration \| login-post-identifier \| signup-post-identifier \| post-credential-validation` | No | An actions extensibility point. |
+| `actionName` | `string` | No | The name of the action to retrieve. |
+| `deployed` | `boolean` | No | Optional filter to only retrieve actions that are deployed. |
+| `page` | `number` | No | Use this field to request a specific page of the list results. |
+| `per_page` | `number` | No | The maximum number of results to be returned by the server in single response. 20 by default |
+| `installed` | `boolean` | No | Optional. When true, return only installed actions. When false, return only custom actions. Returns all actions by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total result count. |
+| `page` | `number \| null` | No | Page index of the results being returned. First page is 0. |
+| `per_page` | `number \| null` | No | Number of results per page. |
+| `actions` | `object[] \| null` | No | The list of actions. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  supported_triggers?: {
+    id?: string | null,
+    version?: string | null,
+    status?: string | null,
+    runtimes?: string[] | null,
+    default_runtime?: string | null,
+    compatible_triggers?: {
+      id?: string | null,
+      version?: string | null
+    }[] | null,
+    binding_policy?: string | null
+  }[] | null,
+  all_changes_deployed?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  code?: string | null,
+  dependencies?: {
+    name?: string | null,
+    version?: string | null,
+    registry_url?: string | null
+  }[] | null,
+  runtime?: string | null,
+  secrets?: {
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  deployed_version?: {
+    id?: string | null,
+    action_id?: string | null,
+    code?: string | null,
+    dependencies?: {
+      name?: string | null,
+      version?: string | null,
+      registry_url?: string | null
+    }[] | null,
+    deployed?: boolean | null,
+    runtime?: string | null,
+    secrets?: {
+      name?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    status?: string | null,
+    number?: number | null,
+    errors?: {
+      id?: string | null,
+      msg?: string | null,
+      url?: string | null
+    }[] | null,
+    action?: {
+      id?: string | null,
+      name?: string | null,
+      supported_triggers?: {
+        id?: string | null,
+        version?: string | null,
+        status?: string | null,
+        runtimes?: string[] | null,
+        default_runtime?: string | null,
+        compatible_triggers?: {
+          id?: string | null,
+          version?: string | null
+        }[] | null,
+        binding_policy?: string | null
+      }[] | null,
+      all_changes_deployed?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    built_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    supported_triggers?: {
+      id?: string | null,
+      version?: string | null,
+      status?: string | null,
+      runtimes?: string[] | null,
+      default_runtime?: string | null,
+      compatible_triggers?: {
+        id?: string | null,
+        version?: string | null
+      }[] | null,
+      binding_policy?: string | null
+    }[] | null,
+    modules?: {
+      module_id?: string | null,
+      module_name?: string | null,
+      module_version_id?: string | null,
+      module_version_number?: number | null
+    }[] | null
+  } | null,
+  installed_integration_id?: string | null,
+  integration?: {
+    id?: string | null,
+    catalog_id?: string | null,
+    url_slug?: string | null,
+    partner_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    short_description?: string | null,
+    logo?: string | null,
+    feature_type?: string | null,
+    terms_of_use_url?: string | null,
+    privacy_policy_url?: string | null,
+    public_support_link?: string | null,
+    current_release?: {
+      id?: string | null,
+      trigger?: {
+        id?: string | null,
+        version?: string | null,
+        status?: string | null,
+        runtimes?: string[] | null,
+        default_runtime?: string | null,
+        compatible_triggers?: {
+          id?: string | null,
+          version?: string | null
+        }[] | null,
+        binding_policy?: string | null
+      } | null,
+      semver?: {
+        major?: number | null,
+        minor?: number | null
+      } | null,
+      required_secrets?: {
+        type?: string | null,
+        name?: string | null,
+        required?: boolean | null,
+        optional?: boolean | null,
+        label?: string | null,
+        description?: string | null,
+        default_value?: string | null,
+        placeholder?: string | null,
+        options?: {
+          value?: string | null,
+          label?: string | null
+        }[] | null
+      }[] | null,
+      required_configuration?: {
+        type?: string | null,
+        name?: string | null,
+        required?: boolean | null,
+        optional?: boolean | null,
+        label?: string | null,
+        description?: string | null,
+        default_value?: string | null,
+        placeholder?: string | null,
+        options?: {
+          value?: string | null,
+          label?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  status?: string | null,
+  built_at?: string | null,
+  deploy?: boolean | null,
+  modules?: {
+    module_id?: string | null,
+    module_name?: string | null,
+    module_version_id?: string | null,
+    module_version_number?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moduleActions.list
+
+`actions.moduleActions.list`
+
+List all actions using an Actions Module. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.moduleActions.list({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the module. |
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[] \| null` | No | A list of action references. |
+| `total` | `number \| null` | No | The total number of actions using this module. |
+| `page` | `number \| null` | No | The page index of the returned results. |
+| `per_page` | `number \| null` | No | The number of results requested per page. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  action_id?: string | null,
+  action_name?: string | null,
+  module_version_id?: string | null,
+  module_version_number?: number | null,
+  supported_triggers?: {
+    id?: string | null,
+    version?: string | null,
+    status?: string | null,
+    runtimes?: string[] | null,
+    default_runtime?: string | null,
+    compatible_triggers?: {
+      id?: string | null,
+      version?: string | null
+    }[] | null,
+    binding_policy?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modules.create
+
+`actions.modules.create`
+
+Create a new Actions Module. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.actions.modules.create({ name: 'customer-support', code: 'exports.onExecutePostLogin = async (event, api) => { api.idToken.setCustomClaim("https://support.mycompany.org/workspace", event.tenant.id); };' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the action module. |
+| `code` | `string` | Yes | The source code of the action module. |
+| `secrets` | `object[]` | No | The secrets to associate with the action module. |
+| `dependencies` | `object[]` | No | The npm dependencies of the action module. |
+| `api_version` | `string` | No | The API version of the module. |
+| `publish` | `boolean` | No | Whether to publish the module immediately after creation. |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  name: string,
+  version: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the module. |
+| `name` | `string \| null` | No | The name of the module. |
+| `code` | `string \| null` | No | The source code from the module's draft version. |
+| `dependencies` | `object[] \| null` | No | The npm dependencies from the module's draft version. |
+| `secrets` | `object[] \| null` | No | The secrets from the module's draft version (names and timestamps only, values never returned). |
+| `actions_using_module_total` | `number \| null` | No | The number of deployed actions using this module. |
+| `all_changes_published` | `boolean \| null` | No | Whether all draft changes have been published as a version. |
+| `latest_version_number` | `number \| null` | No | The version number of the latest published version. Omitted if no versions have been published. |
+| `created_at` | `string \| null` | No | Timestamp when the module was created. |
+| `updated_at` | `string \| null` | No | Timestamp when the module was last updated. |
+| `latest_version` | `object \| null` | No | The latest published version as a reference object. Omitted if no versions have been published. |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latest_version full type">
+
+```text
+{
+  id?: string | null,
+  version_number?: number | null,
+  code?: string | null,
+  dependencies?: {
+    name?: string | null,
+    version?: string | null
+  }[] | null,
+  secrets?: {
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modules.delete
+
+`actions.modules.delete`
+
+Delete a specific Actions Module by ID. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.actions.modules.delete({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the Actions Module to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## modules.get
+
+`actions.modules.get`
+
+Get a specific Actions Module by ID. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.modules.get({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the action module to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the module. |
+| `name` | `string \| null` | No | The name of the module. |
+| `code` | `string \| null` | No | The source code from the module's draft version. |
+| `dependencies` | `object[] \| null` | No | The npm dependencies from the module's draft version. |
+| `secrets` | `object[] \| null` | No | The secrets from the module's draft version (names and timestamps only, values never returned). |
+| `actions_using_module_total` | `number \| null` | No | The number of deployed actions using this module. |
+| `all_changes_published` | `boolean \| null` | No | Whether all draft changes have been published as a version. |
+| `latest_version_number` | `number \| null` | No | The version number of the latest published version. Omitted if no versions have been published. |
+| `created_at` | `string \| null` | No | Timestamp when the module was created. |
+| `updated_at` | `string \| null` | No | Timestamp when the module was last updated. |
+| `latest_version` | `object \| null` | No | The latest published version as a reference object. Omitted if no versions have been published. |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latest_version full type">
+
+```text
+{
+  id?: string | null,
+  version_number?: number | null,
+  code?: string | null,
+  dependencies?: {
+    name?: string | null,
+    version?: string | null
+  }[] | null,
+  secrets?: {
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modules.list
+
+`actions.modules.list`
+
+List Actions Modules. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.modules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Paging is disabled if parameter not sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modules` | `object[] \| null` | No | A list of ActionsModule objects. |
+| `total` | `number \| null` | No | The total number of modules in the tenant. |
+| `page` | `number \| null` | No | The page index of the returned results. |
+| `per_page` | `number \| null` | No | The number of results requested per page. |
+
+<AccordionGroup>
+<Accordion title="modules full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  dependencies?: {
+    name?: string | null,
+    version?: string | null
+  }[] | null,
+  secrets?: {
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  actions_using_module_total?: number | null,
+  all_changes_published?: boolean | null,
+  latest_version_number?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modules.rollback
+
+`actions.modules.rollback`
+
+Rollback an Actions Module to a previous version. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.actions.modules.rollback({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6', module_version_id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the module to roll back. |
+| `module_version_id` | `string` | Yes | The unique ID of the module version to roll back to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the module. |
+| `name` | `string \| null` | No | The name of the module. |
+| `code` | `string \| null` | No | The source code from the module's draft version. |
+| `dependencies` | `object[] \| null` | No | The npm dependencies from the module's draft version. |
+| `secrets` | `object[] \| null` | No | The secrets from the module's draft version (names and timestamps only, values never returned). |
+| `actions_using_module_total` | `number \| null` | No | The number of deployed actions using this module. |
+| `all_changes_published` | `boolean \| null` | No | Whether all draft changes have been published as a version. |
+| `latest_version_number` | `number \| null` | No | The version number of the latest published version. Omitted if no versions have been published. |
+| `created_at` | `string \| null` | No | Timestamp when the module was created. |
+| `updated_at` | `string \| null` | No | Timestamp when the module was last updated. |
+| `latest_version` | `object \| null` | No | The latest published version as a reference object. Omitted if no versions have been published. |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latest_version full type">
+
+```text
+{
+  id?: string | null,
+  version_number?: number | null,
+  code?: string | null,
+  dependencies?: {
+    name?: string | null,
+    version?: string | null
+  }[] | null,
+  secrets?: {
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modules.update
+
+`actions.modules.update`
+
+Update a specific Actions Module. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.actions.modules.update({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the action module to update. |
+| `code` | `string` | No | The source code of the action module. |
+| `secrets` | `object[]` | No | The secrets to associate with the action module. |
+| `dependencies` | `object[]` | No | The npm dependencies of the action module. |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  name: string,
+  version: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the module. |
+| `name` | `string \| null` | No | The name of the module. |
+| `code` | `string \| null` | No | The source code from the module's draft version. |
+| `dependencies` | `object[] \| null` | No | The npm dependencies from the module's draft version. |
+| `secrets` | `object[] \| null` | No | The secrets from the module's draft version (names and timestamps only, values never returned). |
+| `actions_using_module_total` | `number \| null` | No | The number of deployed actions using this module. |
+| `all_changes_published` | `boolean \| null` | No | Whether all draft changes have been published as a version. |
+| `latest_version_number` | `number \| null` | No | The version number of the latest published version. Omitted if no versions have been published. |
+| `created_at` | `string \| null` | No | Timestamp when the module was created. |
+| `updated_at` | `string \| null` | No | Timestamp when the module was last updated. |
+| `latest_version` | `object \| null` | No | The latest published version as a reference object. Omitted if no versions have been published. |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latest_version full type">
+
+```text
+{
+  id?: string | null,
+  version_number?: number | null,
+  code?: string | null,
+  dependencies?: {
+    name?: string | null,
+    version?: string | null
+  }[] | null,
+  secrets?: {
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modulesVersions.create
+
+`actions.modulesVersions.create`
+
+Create a new version of an Actions Module. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.actions.modulesVersions.create({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the action module to create a version for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID for this version. |
+| `module_id` | `string \| null` | No | The ID of the parent module. |
+| `version_number` | `number \| null` | No | The sequential version number. |
+| `code` | `string \| null` | No | The exact source code that was published with this version. |
+| `secrets` | `object[] \| null` | No | Secrets available to this version (name and updated_at only, values never returned). |
+| `dependencies` | `object[] \| null` | No | Dependencies locked to this version. |
+| `created_at` | `string \| null` | No | The timestamp when this version was created. |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modulesVersions.get
+
+`actions.modulesVersions.get`
+
+Get a specific version of an Actions Module. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.modulesVersions.get({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6', versionId: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the module. |
+| `versionId` | `string` | Yes | The unique ID of the module version to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID for this version. |
+| `module_id` | `string \| null` | No | The ID of the parent module. |
+| `version_number` | `number \| null` | No | The sequential version number. |
+| `code` | `string \| null` | No | The exact source code that was published with this version. |
+| `secrets` | `object[] \| null` | No | Secrets available to this version (name and updated_at only, values never returned). |
+| `dependencies` | `object[] \| null` | No | Dependencies locked to this version. |
+| `created_at` | `string \| null` | No | The timestamp when this version was created. |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modulesVersions.list
+
+`actions.modulesVersions.list`
+
+List all versions of an Actions Module. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.modulesVersions.list({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the module. |
+| `page` | `number` | No | Use this field to request a specific page of the list results. |
+| `per_page` | `number` | No | The maximum number of results to be returned by the server in a single response. 20 by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[] \| null` | No | A list of ActionsModuleVersion objects. |
+| `total` | `number \| null` | No | The total number of versions for this module. |
+| `page` | `number \| null` | No | The page index of the returned results. |
+| `per_page` | `number \| null` | No | The number of results requested per page. |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  id?: string | null,
+  module_id?: string | null,
+  version_number?: number | null,
+  code?: string | null,
+  secrets?: {
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  dependencies?: {
+    name?: string | null,
+    version?: string | null
+  }[] | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`actions.test`
+
+Test an Action (POST /actions/actions/&#123;id&#125;/test).
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.actions.test({
+	id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6',
+	payload: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the action to test. |
+| `payload` | `object` | Yes | The payload for the action. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The resulting payload after an action was executed. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggers.get
+
+`actions.triggers.get`
+
+Get triggers (GET /actions/triggers).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.triggers.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: string | null,
+  version?: string | null,
+  status?: string | null,
+  runtimes?: string[] | null,
+  default_runtime?: string | null,
+  compatible_triggers?: {
+    id?: string | null,
+    version?: string | null
+  }[] | null,
+  binding_policy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggersBindings.list
+
+`actions.triggersBindings.list`
+
+Get trigger bindings.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.triggersBindings.list({ triggerId: 'post-login' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerId` | `post-login \| credentials-exchange \| pre-user-registration \| post-user-registration \| post-change-password \| send-phone-message \| custom-phone-provider \| custom-email-provider \| password-reset-post-challenge \| custom-token-exchange \| event-stream \| password-hash-migration \| login-post-identifier \| signup-post-identifier \| post-credential-validation` | Yes | An actions extensibility point. |
+| `page` | `number` | No | Use this field to request a specific page of the list results. |
+| `per_page` | `number` | No | The maximum number of results to be returned in a single request. 20 by default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total result count. |
+| `page` | `number \| null` | No | Page index of the results being returned. First page is 0. |
+| `per_page` | `number \| null` | No | Number of results per page. |
+| `bindings` | `object[] \| null` | No | The list of actions that are bound to this trigger in the order in which they will be executed. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  id?: string | null,
+  trigger_id?: string | null,
+  display_name?: string | null,
+  action?: {
+    id?: string | null,
+    name?: string | null,
+    supported_triggers?: {
+      id?: string | null,
+      version?: string | null,
+      status?: string | null,
+      runtimes?: string[] | null,
+      default_runtime?: string | null,
+      compatible_triggers?: {
+        id?: string | null,
+        version?: string | null
+      }[] | null,
+      binding_policy?: string | null
+    }[] | null,
+    all_changes_deployed?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    code?: string | null,
+    dependencies?: {
+      name?: string | null,
+      version?: string | null,
+      registry_url?: string | null
+    }[] | null,
+    runtime?: string | null,
+    secrets?: {
+      name?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    deployed_version?: {
+      id?: string | null,
+      action_id?: string | null,
+      code?: string | null,
+      dependencies?: {
+        name?: string | null,
+        version?: string | null,
+        registry_url?: string | null
+      }[] | null,
+      deployed?: boolean | null,
+      runtime?: string | null,
+      secrets?: {
+        name?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      status?: string | null,
+      number?: number | null,
+      errors?: {
+        id?: string | null,
+        msg?: string | null,
+        url?: string | null
+      }[] | null,
+      action?: {
+        id?: string | null,
+        name?: string | null,
+        supported_triggers?: {
+          id?: string | null,
+          version?: string | null,
+          status?: string | null,
+          runtimes?: string[] | null,
+          default_runtime?: string | null,
+          compatible_triggers?: {
+            id?: string | null,
+            version?: string | null
+          }[] | null,
+          binding_policy?: string | null
+        }[] | null,
+        all_changes_deployed?: boolean | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      } | null,
+      built_at?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      supported_triggers?: {
+        id?: string | null,
+        version?: string | null,
+        status?: string | null,
+        runtimes?: string[] | null,
+        default_runtime?: string | null,
+        compatible_triggers?: {
+          id?: string | null,
+          version?: string | null
+        }[] | null,
+        binding_policy?: string | null
+      }[] | null,
+      modules?: {
+        module_id?: string | null,
+        module_name?: string | null,
+        module_version_id?: string | null,
+        module_version_number?: number | null
+      }[] | null
+    } | null,
+    installed_integration_id?: string | null,
+    integration?: {
+      id?: string | null,
+      catalog_id?: string | null,
+      url_slug?: string | null,
+      partner_id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      short_description?: string | null,
+      logo?: string | null,
+      feature_type?: string | null,
+      terms_of_use_url?: string | null,
+      privacy_policy_url?: string | null,
+      public_support_link?: string | null,
+      current_release?: {
+        id?: string | null,
+        trigger?: {
+          id?: string | null,
+          version?: string | null,
+          status?: string | null,
+          runtimes?: string[] | null,
+          default_runtime?: string | null,
+          compatible_triggers?: {
+            id?: string | null,
+            version?: string | null
+          }[] | null,
+          binding_policy?: string | null
+        } | null,
+        semver?: {
+          major?: number | null,
+          minor?: number | null
+        } | null,
+        required_secrets?: {
+          type?: string | null,
+          name?: string | null,
+          required?: boolean | null,
+          optional?: boolean | null,
+          label?: string | null,
+          description?: string | null,
+          default_value?: string | null,
+          placeholder?: string | null,
+          options?: {
+            value?: string | null,
+            label?: string | null
+          }[] | null
+        }[] | null,
+        required_configuration?: {
+          type?: string | null,
+          name?: string | null,
+          required?: boolean | null,
+          optional?: boolean | null,
+          label?: string | null,
+          description?: string | null,
+          default_value?: string | null,
+          placeholder?: string | null,
+          options?: {
+            value?: string | null,
+            label?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    status?: string | null,
+    built_at?: string | null,
+    deploy?: boolean | null,
+    modules?: {
+      module_id?: string | null,
+      module_name?: string | null,
+      module_version_id?: string | null,
+      module_version_number?: number | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggersBindings.update
+
+`actions.triggersBindings.update`
+
+Update trigger bindings.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.actions.triggersBindings.update({ triggerId: 'post-login' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerId` | `post-login \| credentials-exchange \| pre-user-registration \| post-user-registration \| post-change-password \| send-phone-message \| custom-phone-provider \| custom-email-provider \| password-reset-post-challenge \| custom-token-exchange \| event-stream \| password-hash-migration \| login-post-identifier \| signup-post-identifier \| post-credential-validation` | Yes | An actions extensibility point. |
+| `bindings` | `object[]` | No | The actions that will be bound to this trigger. The order in which they are included will be the order in which they are executed. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  ref: {
+    type?: binding_id | action_id | action_name,
+    value?: string
+  },
+  display_name?: string,
+  secrets?: {
+    name?: string,
+    value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bindings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  id?: string | null,
+  trigger_id?: string | null,
+  display_name?: string | null,
+  action?: {
+    id?: string | null,
+    name?: string | null,
+    supported_triggers?: {
+      id?: string | null,
+      version?: string | null,
+      status?: string | null,
+      runtimes?: string[] | null,
+      default_runtime?: string | null,
+      compatible_triggers?: {
+        id?: string | null,
+        version?: string | null
+      }[] | null,
+      binding_policy?: string | null
+    }[] | null,
+    all_changes_deployed?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    code?: string | null,
+    dependencies?: {
+      name?: string | null,
+      version?: string | null,
+      registry_url?: string | null
+    }[] | null,
+    runtime?: string | null,
+    secrets?: {
+      name?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    deployed_version?: {
+      id?: string | null,
+      action_id?: string | null,
+      code?: string | null,
+      dependencies?: {
+        name?: string | null,
+        version?: string | null,
+        registry_url?: string | null
+      }[] | null,
+      deployed?: boolean | null,
+      runtime?: string | null,
+      secrets?: {
+        name?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      status?: string | null,
+      number?: number | null,
+      errors?: {
+        id?: string | null,
+        msg?: string | null,
+        url?: string | null
+      }[] | null,
+      action?: {
+        id?: string | null,
+        name?: string | null,
+        supported_triggers?: {
+          id?: string | null,
+          version?: string | null,
+          status?: string | null,
+          runtimes?: string[] | null,
+          default_runtime?: string | null,
+          compatible_triggers?: {
+            id?: string | null,
+            version?: string | null
+          }[] | null,
+          binding_policy?: string | null
+        }[] | null,
+        all_changes_deployed?: boolean | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      } | null,
+      built_at?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      supported_triggers?: {
+        id?: string | null,
+        version?: string | null,
+        status?: string | null,
+        runtimes?: string[] | null,
+        default_runtime?: string | null,
+        compatible_triggers?: {
+          id?: string | null,
+          version?: string | null
+        }[] | null,
+        binding_policy?: string | null
+      }[] | null,
+      modules?: {
+        module_id?: string | null,
+        module_name?: string | null,
+        module_version_id?: string | null,
+        module_version_number?: number | null
+      }[] | null
+    } | null,
+    installed_integration_id?: string | null,
+    integration?: {
+      id?: string | null,
+      catalog_id?: string | null,
+      url_slug?: string | null,
+      partner_id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      short_description?: string | null,
+      logo?: string | null,
+      feature_type?: string | null,
+      terms_of_use_url?: string | null,
+      privacy_policy_url?: string | null,
+      public_support_link?: string | null,
+      current_release?: {
+        id?: string | null,
+        trigger?: {
+          id?: string | null,
+          version?: string | null,
+          status?: string | null,
+          runtimes?: string[] | null,
+          default_runtime?: string | null,
+          compatible_triggers?: {
+            id?: string | null,
+            version?: string | null
+          }[] | null,
+          binding_policy?: string | null
+        } | null,
+        semver?: {
+          major?: number | null,
+          minor?: number | null
+        } | null,
+        required_secrets?: {
+          type?: string | null,
+          name?: string | null,
+          required?: boolean | null,
+          optional?: boolean | null,
+          label?: string | null,
+          description?: string | null,
+          default_value?: string | null,
+          placeholder?: string | null,
+          options?: {
+            value?: string | null,
+            label?: string | null
+          }[] | null
+        }[] | null,
+        required_configuration?: {
+          type?: string | null,
+          name?: string | null,
+          required?: boolean | null,
+          optional?: boolean | null,
+          label?: string | null,
+          description?: string | null,
+          default_value?: string | null,
+          placeholder?: string | null,
+          options?: {
+            value?: string | null,
+            label?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    status?: string | null,
+    built_at?: string | null,
+    deploy?: boolean | null,
+    modules?: {
+      module_id?: string | null,
+      module_name?: string | null,
+      module_version_id?: string | null,
+      module_version_number?: number | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`actions.update`
+
+Update an action (PATCH /actions/actions/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.actions.update({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the action to update. |
+| `name` | `string` | No | The name of an action. |
+| `supported_triggers` | `object[]` | No | The list of triggers that this action supports. At this time, an action can only target a single trigger at a time. |
+| `code` | `string` | No | The source code of the action. |
+| `dependencies` | `object[]` | No | The list of third party npm modules, and their versions, that this action depends on. |
+| `runtime` | `string` | No | The Node runtime. For example: `node22`, defaults to `node22` |
+| `secrets` | `object[]` | No | The list of secrets that are included in an action or a version of an action. |
+| `modules` | `object[]` | No | The list of action modules and their versions used by this action. |
+
+<AccordionGroup>
+<Accordion title="supported_triggers full type">
+
+```text
+{
+  id: post-login | credentials-exchange | pre-user-registration | post-user-registration | post-change-password | send-phone-message | custom-phone-provider | custom-email-provider | password-reset-post-challenge | custom-token-exchange | event-stream | password-hash-migration | login-post-identifier | signup-post-identifier | post-credential-validation,
+  version?: string,
+  status?: string,
+  runtimes?: string[],
+  default_runtime?: string,
+  compatible_triggers?: {
+    id: post-login | credentials-exchange | pre-user-registration | post-user-registration | post-change-password | send-phone-message | custom-phone-provider | custom-email-provider | password-reset-post-challenge | custom-token-exchange | event-stream | password-hash-migration | login-post-identifier | signup-post-identifier | post-credential-validation,
+    version: string
+  }[],
+  binding_policy?: trigger-bound | entity-bound
+}[]
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string,
+  version?: string,
+  registry_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="modules full type">
+
+```text
+{
+  module_id?: string,
+  module_name?: string,
+  module_version_id?: string,
+  module_version_number?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the action. |
+| `name` | `string \| null` | No | The name of an action. |
+| `supported_triggers` | `object[] \| null` | No | The list of triggers that this action supports. At this time, an action can only target a single trigger at a time. |
+| `all_changes_deployed` | `boolean \| null` | No | True if all of an Action's contents have been deployed. |
+| `created_at` | `string \| null` | No | The time when this action was created. |
+| `updated_at` | `string \| null` | No | The time when this action was updated. |
+| `code` | `string \| null` | No | The source code of the action. |
+| `dependencies` | `object[] \| null` | No | The list of third party npm modules, and their versions, that this action depends on. |
+| `runtime` | `string \| null` | No | The Node runtime. For example: `node22`, defaults to `node22` |
+| `secrets` | `object[] \| null` | No | The list of secrets that are included in an action or a version of an action. |
+| `deployed_version` | `object \| null` | No | The version of the action that is currently deployed. |
+| `installed_integration_id` | `string \| null` | No | installed_integration_id is the fk reference to the InstalledIntegration entity. |
+| `integration` | `object \| null` | No | Integration defines a self contained functioning unit which partners publish. A partner may create one or many of these integrations. |
+| `status` | `string \| null` | No | The build status of this action. |
+| `built_at` | `string \| null` | No | The time when this action was built successfully. |
+| `deploy` | `boolean \| null` | No | True if the action should be deployed after creation. |
+| `modules` | `object[] \| null` | No | The list of action modules and their versions used by this action. |
+
+<AccordionGroup>
+<Accordion title="supported_triggers full type">
+
+```text
+{
+  id?: string | null,
+  version?: string | null,
+  status?: string | null,
+  runtimes?: string[] | null,
+  default_runtime?: string | null,
+  compatible_triggers?: {
+    id?: string | null,
+    version?: string | null
+  }[] | null,
+  binding_policy?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null,
+  registry_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deployed_version full type">
+
+```text
+{
+  id?: string | null,
+  action_id?: string | null,
+  code?: string | null,
+  dependencies?: {
+    name?: string | null,
+    version?: string | null,
+    registry_url?: string | null
+  }[] | null,
+  deployed?: boolean | null,
+  runtime?: string | null,
+  secrets?: {
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  status?: string | null,
+  number?: number | null,
+  errors?: {
+    id?: string | null,
+    msg?: string | null,
+    url?: string | null
+  }[] | null,
+  action?: {
+    id?: string | null,
+    name?: string | null,
+    supported_triggers?: {
+      id?: string | null,
+      version?: string | null,
+      status?: string | null,
+      runtimes?: string[] | null,
+      default_runtime?: string | null,
+      compatible_triggers?: {
+        id?: string | null,
+        version?: string | null
+      }[] | null,
+      binding_policy?: string | null
+    }[] | null,
+    all_changes_deployed?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  built_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  supported_triggers?: {
+    id?: string | null,
+    version?: string | null,
+    status?: string | null,
+    runtimes?: string[] | null,
+    default_runtime?: string | null,
+    compatible_triggers?: {
+      id?: string | null,
+      version?: string | null
+    }[] | null,
+    binding_policy?: string | null
+  }[] | null,
+  modules?: {
+    module_id?: string | null,
+    module_name?: string | null,
+    module_version_id?: string | null,
+    module_version_number?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  id?: string | null,
+  catalog_id?: string | null,
+  url_slug?: string | null,
+  partner_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  short_description?: string | null,
+  logo?: string | null,
+  feature_type?: string | null,
+  terms_of_use_url?: string | null,
+  privacy_policy_url?: string | null,
+  public_support_link?: string | null,
+  current_release?: {
+    id?: string | null,
+    trigger?: {
+      id?: string | null,
+      version?: string | null,
+      status?: string | null,
+      runtimes?: string[] | null,
+      default_runtime?: string | null,
+      compatible_triggers?: {
+        id?: string | null,
+        version?: string | null
+      }[] | null,
+      binding_policy?: string | null
+    } | null,
+    semver?: {
+      major?: number | null,
+      minor?: number | null
+    } | null,
+    required_secrets?: {
+      type?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      optional?: boolean | null,
+      label?: string | null,
+      description?: string | null,
+      default_value?: string | null,
+      placeholder?: string | null,
+      options?: {
+        value?: string | null,
+        label?: string | null
+      }[] | null
+    }[] | null,
+    required_configuration?: {
+      type?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      optional?: boolean | null,
+      label?: string | null,
+      description?: string | null,
+      default_value?: string | null,
+      placeholder?: string | null,
+      options?: {
+        value?: string | null,
+        label?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="modules full type">
+
+```text
+{
+  module_id?: string | null,
+  module_name?: string | null,
+  module_version_id?: string | null,
+  module_version_number?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.deploy
+
+`actions.versions.deploy`
+
+Roll back to a previous action version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.actions.versions.deploy({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6', actionId: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of an action version. |
+| `actionId` | `string` | Yes | The ID of an action. |
+| `update_draft` | `boolean` | No | True if the draft of the action should be updated with the reverted version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique id of an action version. |
+| `action_id` | `string \| null` | No | The id of the action to which this version belongs. |
+| `code` | `string \| null` | No | The source code of this specific version of the action. |
+| `dependencies` | `object[] \| null` | No | The list of third party npm modules, and their versions, that this specific version depends on. |
+| `deployed` | `boolean \| null` | No | Indicates if this specific version is the currently one deployed. |
+| `runtime` | `string \| null` | No | The Node runtime. For example: `node22` |
+| `secrets` | `object[] \| null` | No | The list of secrets that are included in an action or a version of an action. |
+| `status` | `string \| null` | No | The build status of this specific version. |
+| `number` | `number \| null` | No | The index of this version in list of versions for the action. |
+| `errors` | `object[] \| null` | No | Any errors that occurred while the version was being built. |
+| `action` | `object \| null` | No | The action to which this version belongs. |
+| `built_at` | `string \| null` | No | The time when this version was built successfully. |
+| `created_at` | `string \| null` | No | The time when this version was created. |
+| `updated_at` | `string \| null` | No | The time when a version was updated. Versions are never updated externally. Only Auth0 will update an action version as it is being built. |
+| `supported_triggers` | `object[] \| null` | No | The list of triggers that this version supports. At this time, a version can only target a single trigger at a time. |
+| `modules` | `object[] \| null` | No | The list of action modules and their versions used by this action version. |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null,
+  registry_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  msg?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="action full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  supported_triggers?: {
+    id?: string | null,
+    version?: string | null,
+    status?: string | null,
+    runtimes?: string[] | null,
+    default_runtime?: string | null,
+    compatible_triggers?: {
+      id?: string | null,
+      version?: string | null
+    }[] | null,
+    binding_policy?: string | null
+  }[] | null,
+  all_changes_deployed?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="supported_triggers full type">
+
+```text
+{
+  id?: string | null,
+  version?: string | null,
+  status?: string | null,
+  runtimes?: string[] | null,
+  default_runtime?: string | null,
+  compatible_triggers?: {
+    id?: string | null,
+    version?: string | null
+  }[] | null,
+  binding_policy?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="modules full type">
+
+```text
+{
+  module_id?: string | null,
+  module_name?: string | null,
+  module_version_id?: string | null,
+  module_version_number?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.get
+
+`actions.versions.get`
+
+Get a specific version of an action.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.versions.get({ actionId: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6', id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | The ID of the action. |
+| `id` | `string` | Yes | The ID of the action version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique id of an action version. |
+| `action_id` | `string \| null` | No | The id of the action to which this version belongs. |
+| `code` | `string \| null` | No | The source code of this specific version of the action. |
+| `dependencies` | `object[] \| null` | No | The list of third party npm modules, and their versions, that this specific version depends on. |
+| `deployed` | `boolean \| null` | No | Indicates if this specific version is the currently one deployed. |
+| `runtime` | `string \| null` | No | The Node runtime. For example: `node22` |
+| `secrets` | `object[] \| null` | No | The list of secrets that are included in an action or a version of an action. |
+| `status` | `string \| null` | No | The build status of this specific version. |
+| `number` | `number \| null` | No | The index of this version in list of versions for the action. |
+| `errors` | `object[] \| null` | No | Any errors that occurred while the version was being built. |
+| `action` | `object \| null` | No | The action to which this version belongs. |
+| `built_at` | `string \| null` | No | The time when this version was built successfully. |
+| `created_at` | `string \| null` | No | The time when this version was created. |
+| `updated_at` | `string \| null` | No | The time when a version was updated. Versions are never updated externally. Only Auth0 will update an action version as it is being built. |
+| `supported_triggers` | `object[] \| null` | No | The list of triggers that this version supports. At this time, a version can only target a single trigger at a time. |
+| `modules` | `object[] \| null` | No | The list of action modules and their versions used by this action version. |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null,
+  registry_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  name?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  msg?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="action full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  supported_triggers?: {
+    id?: string | null,
+    version?: string | null,
+    status?: string | null,
+    runtimes?: string[] | null,
+    default_runtime?: string | null,
+    compatible_triggers?: {
+      id?: string | null,
+      version?: string | null
+    }[] | null,
+    binding_policy?: string | null
+  }[] | null,
+  all_changes_deployed?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="supported_triggers full type">
+
+```text
+{
+  id?: string | null,
+  version?: string | null,
+  status?: string | null,
+  runtimes?: string[] | null,
+  default_runtime?: string | null,
+  compatible_triggers?: {
+    id?: string | null,
+    version?: string | null
+  }[] | null,
+  binding_policy?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="modules full type">
+
+```text
+{
+  module_id?: string | null,
+  module_name?: string | null,
+  module_version_id?: string | null,
+  module_version_number?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.list
+
+`actions.versions.list`
+
+Get an action's versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.versions.list({ actionId: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | The ID of the action. |
+| `page` | `number` | No | Use this field to request a specific page of the list results. |
+| `per_page` | `number` | No | This field specify the maximum number of results to be returned by the server. 20 by default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total result count. |
+| `page` | `number \| null` | No | Page index of the results being returned. First page is 0. |
+| `per_page` | `number \| null` | No | Number of results per page. |
+| `versions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  id?: string | null,
+  action_id?: string | null,
+  code?: string | null,
+  dependencies?: {
+    name?: string | null,
+    version?: string | null,
+    registry_url?: string | null
+  }[] | null,
+  deployed?: boolean | null,
+  runtime?: string | null,
+  secrets?: {
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  status?: string | null,
+  number?: number | null,
+  errors?: {
+    id?: string | null,
+    msg?: string | null,
+    url?: string | null
+  }[] | null,
+  action?: {
+    id?: string | null,
+    name?: string | null,
+    supported_triggers?: {
+      id?: string | null,
+      version?: string | null,
+      status?: string | null,
+      runtimes?: string[] | null,
+      default_runtime?: string | null,
+      compatible_triggers?: {
+        id?: string | null,
+        version?: string | null
+      }[] | null,
+      binding_policy?: string | null
+    }[] | null,
+    all_changes_deployed?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  built_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  supported_triggers?: {
+    id?: string | null,
+    version?: string | null,
+    status?: string | null,
+    runtimes?: string[] | null,
+    default_runtime?: string | null,
+    compatible_triggers?: {
+      id?: string | null,
+      version?: string | null
+    }[] | null,
+    binding_policy?: string | null
+  }[] | null,
+  modules?: {
+    module_id?: string | null,
+    module_name?: string | null,
+    module_version_id?: string | null,
+    module_version_number?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

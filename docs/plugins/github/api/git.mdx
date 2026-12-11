@@ -1,0 +1,826 @@
+---
+title: "GitHub API: Git"
+sidebarTitle: "Git"
+description: "GitHub API reference for Git: 13 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBlob
+
+`git.createBlob`
+
+Create a blob. GitHub App permission: contents (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.git.createBlob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `content` | `string` | Yes | The new blob's content. |
+| `encoding` | `string` | No | The encoding used for `content`. Currently, `"utf-8"` and `"base64"` are supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `sha` | `string \| null` | No | — |
+
+
+
+---
+
+## createCommit
+
+`git.createCommit`
+
+Create a commit. Creates a new Git [commit object](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects). GitHub App permission: contents (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.git.createCommit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `message` | `string` | Yes | The commit message |
+| `tree` | `string` | Yes | The SHA of the tree object this commit points to |
+| `parents` | `string[]` | No | The full SHAs of the commits that were the parents of this commit. If omitted or empty, the commit will be written as a root commit. For a single parent, an array of one SHA should be provided; for a merge commit, an array of more than one should be provided. |
+| `author` | `object` | No | Information about the author of the commit. By default, the `author` will be the authenticated user and the current date. See the `author` and `committer` object below for details. |
+| `committer` | `object` | No | Information about the person who is making the commit. By default, `committer` will use the information set in `author`. See the `author` and `committer` object below for details. |
+| `signature` | `string` | No | The [PGP signature](https://en.wikipedia.org/wiki/Pretty_Good_Privacy) of the commit. GitHub adds the signature to the `gpgsig` header of the created commit. For a commit signature to be verifiable by Git or GitHub, it must be an ASCII-armored detached PGP signature over the string commit as it would be written to the object database. To pass a `signature` parameter, you need to first manually create a valid PGP signature, which can be complicated. You may find it easier to [use the command line](https://git-scm.com/book/id/v2/Git-Tools-Signing-Your-Work) to create signed commits. |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  name: string,
+  email: string,
+  date?: string
+}
+```
+</Accordion>
+
+<Accordion title="committer full type">
+
+```text
+{
+  name?: string,
+  email?: string,
+  date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sha` | `string \| null` | No | SHA for the commit |
+| `node_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `author` | `object \| null` | No | Identifying information for the git-user |
+| `committer` | `object \| null` | No | Identifying information for the git-user |
+| `message` | `string \| null` | No | Message describing the purpose of the commit |
+| `tree` | `object \| null` | No | — |
+| `parents` | `object[] \| null` | No | — |
+| `verification` | `object \| null` | No | — |
+| `html_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  date?: string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="committer full type">
+
+```text
+{
+  date?: string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tree full type">
+
+```text
+{
+  sha?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parents full type">
+
+```text
+(
+  {
+    sha?: string | null,
+    url?: string | null,
+    html_url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  verified?: boolean | null,
+  reason?: string | null,
+  signature?: string | null | null,
+  payload?: string | null | null,
+  verified_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRef
+
+`git.createRef`
+
+Create a reference. Creates a reference for your repository. You are unable to create new references for empty repositories, even if the commit object ID used exists. Empty repositories are repositories without branches. GitHub App permission: contents (write), workflows (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.git.createRef({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `ref` | `string` | Yes | The name of the fully qualified reference (ie: `refs/heads/master`). If it doesn't start with 'refs' and have at least two slashes, it will be rejected. |
+| `sha` | `string` | Yes | The SHA1 value for this reference. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref` | `string \| null` | No | — |
+| `node_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `object` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  type?: string | null,
+  sha?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTag
+
+`git.createTag`
+
+Create a tag object. Note that creating a tag object does not create the reference that makes a tag in Git. If you want to create an annotated tag in Git, you have to do this call to create the tag object, and then [create](https://docs.github.com/rest/git/refs#create-a-reference) the `refs/tags/[tag]` reference. GitHub App permission: contents (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.git.createTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `tag` | `string` | Yes | The tag's name. This is typically a version (e.g., "v0.0.1"). |
+| `message` | `string` | Yes | The tag message. |
+| `object` | `string` | Yes | The SHA of the git object this is tagging. |
+| `type` | `commit \| tree \| blob` | Yes | The type of the object we're tagging. Normally this is a `commit` but it can also be a `tree` or a `blob`. |
+| `tagger` | `object` | No | An object with information about the individual creating the tag. |
+
+<AccordionGroup>
+<Accordion title="tagger full type">
+
+```text
+{
+  name: string,
+  email: string,
+  date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_id` | `string \| null` | No | — |
+| `tag` | `string \| null` | No | Name of the tag |
+| `sha` | `string \| null` | No | — |
+| `url` | `string \| null` | No | URL for the tag |
+| `message` | `string \| null` | No | Message describing the purpose of the tag |
+| `tagger` | `object \| null` | No | — |
+| `object` | `object \| null` | No | — |
+| `verification` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tagger full type">
+
+```text
+{
+  date?: string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="object full type">
+
+```text
+{
+  sha?: string | null,
+  type?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  verified?: boolean | null,
+  reason?: string | null,
+  payload?: string | null | null,
+  signature?: string | null | null,
+  verified_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTree
+
+`git.createTree`
+
+Create a tree. The tree creation API accepts nested entries. If you specify both a tree and a nested path modifying that tree, this endpoint will overwrite the contents of the tree with the new path contents, and create a new tree structure. GitHub App permission: contents (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.git.createTree({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `tree` | `object[]` | Yes | Objects (of `path`, `mode`, `type`, and `sha`) specifying a tree structure. |
+| `base_tree` | `string` | No | The SHA1 of an existing Git tree object which will be used as the base for the new tree. If provided, a new Git tree object will be created from entries in the Git tree object pointed to by `base_tree` and entries defined in the `tree` parameter. Entries defined in the `tree` parameter will overwrite items from `base_tree` with the same `path`. If you're creating new changes on a branch, then normally you'd set `base_tree` to the SHA1 of the Git tree object of the current latest commit on the branch you're working on. If not provided, GitHub will create a new Git tree object from only the... |
+
+<AccordionGroup>
+<Accordion title="tree full type">
+
+```text
+{
+  path?: string,
+  mode?: 100644 | 100755 | 120000 | 160000 | 040000,
+  type?: blob | tree | commit,
+  sha?: string | null,
+  content?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sha` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+| `tree` | `object[] \| null` | No | Objects specifying a tree structure |
+
+<AccordionGroup>
+<Accordion title="tree full type">
+
+```text
+(
+  {
+    path?: string | null,
+    mode?: string | null,
+    type?: string | null,
+    sha?: string | null,
+    size?: number | null,
+    url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRef
+
+`git.deleteRef`
+
+Delete a reference. Deletes the provided reference. GitHub App permission: contents (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.git.deleteRef({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `ref` | `string` | Yes | The Git reference. For more information, see "[Git References](https://git-scm.com/book/en/v2/Git-Internals-Git-References)" in the Git documentation. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getBlob
+
+`git.getBlob`
+
+Get a blob. The `content` in the response will always be Base64 encoded. GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.git.getBlob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `file_sha` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | — |
+| `encoding` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `sha` | `string \| null` | No | — |
+| `size` | `number \| null \| null` | No | — |
+| `node_id` | `string \| null` | No | — |
+| `highlighted_content` | `string \| null` | No | — |
+
+
+
+---
+
+## getCommit
+
+`git.getCommit`
+
+Get a commit object. Gets a Git [commit object](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects). GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.git.getCommit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `commit_sha` | `string` | Yes | The SHA of the commit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sha` | `string \| null` | No | SHA for the commit |
+| `node_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `author` | `object \| null` | No | Identifying information for the git-user |
+| `committer` | `object \| null` | No | Identifying information for the git-user |
+| `message` | `string \| null` | No | Message describing the purpose of the commit |
+| `tree` | `object \| null` | No | — |
+| `parents` | `object[] \| null` | No | — |
+| `verification` | `object \| null` | No | — |
+| `html_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  date?: string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="committer full type">
+
+```text
+{
+  date?: string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tree full type">
+
+```text
+{
+  sha?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parents full type">
+
+```text
+(
+  {
+    sha?: string | null,
+    url?: string | null,
+    html_url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  verified?: boolean | null,
+  reason?: string | null,
+  signature?: string | null | null,
+  payload?: string | null | null,
+  verified_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRef
+
+`git.getRef`
+
+Get a reference. Returns a single reference from your Git database. The `:ref` in the URL must be formatted as `heads/` for branches and `tags/` for tags. If the `:ref` doesn't match an existing ref, a `404` is returned. GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.git.getRef({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `ref` | `string` | Yes | The Git reference. For more information, see "[Git References](https://git-scm.com/book/en/v2/Git-Internals-Git-References)" in the Git documentation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref` | `string \| null` | No | — |
+| `node_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `object` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  type?: string | null,
+  sha?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTag
+
+`git.getTag`
+
+Get a tag. **Signature verification object** GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.git.getTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `tag_sha` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_id` | `string \| null` | No | — |
+| `tag` | `string \| null` | No | Name of the tag |
+| `sha` | `string \| null` | No | — |
+| `url` | `string \| null` | No | URL for the tag |
+| `message` | `string \| null` | No | Message describing the purpose of the tag |
+| `tagger` | `object \| null` | No | — |
+| `object` | `object \| null` | No | — |
+| `verification` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tagger full type">
+
+```text
+{
+  date?: string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="object full type">
+
+```text
+{
+  sha?: string | null,
+  type?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  verified?: boolean | null,
+  reason?: string | null,
+  payload?: string | null | null,
+  signature?: string | null | null,
+  verified_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTree
+
+`git.getTree`
+
+Get a tree. Returns a single tree using the SHA1 value or ref name for that tree. GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.git.getTree({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `tree_sha` | `string` | Yes | The SHA1 value or ref (branch or tag) name of the tree. |
+| `recursive` | `string` | No | Setting this parameter to any value returns the objects or subtrees referenced by the tree specified in `:tree_sha`. For example, setting `recursive` to any of the following will enable returning objects or subtrees: `0`, `1`, `"true"`, and `"false"`. Omit this parameter to prevent recursively returning objects or subtrees. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sha` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+| `tree` | `object[] \| null` | No | Objects specifying a tree structure |
+
+<AccordionGroup>
+<Accordion title="tree full type">
+
+```text
+(
+  {
+    path?: string | null,
+    mode?: string | null,
+    type?: string | null,
+    sha?: string | null,
+    size?: number | null,
+    url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMatchingRefs
+
+`git.listMatchingRefs`
+
+List matching references. Returns an array of references from your Git database that match the supplied name. The `:ref` in the URL must be formatted as `heads/` for branches and `tags/` for tags. If the `:ref` doesn't exist in the repository, but existing refs start with `:ref`, they will be returned as an array. GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.git.listMatchingRefs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `ref` | `string` | Yes | The Git reference. For more information, see "[Git References](https://git-scm.com/book/en/v2/Git-Internals-Git-References)" in the Git documentation. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    ref?: string | null,
+    node_id?: string | null,
+    url?: string | null,
+    object?: {
+      type?: string | null,
+      sha?: string | null,
+      url?: string | null
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRef
+
+`git.updateRef`
+
+Update a reference. Updates the provided reference to point to a new SHA. For more information, see "[Git References](https://git-scm.com/book/en/v2/Git-Internals-Git-References)" in the Git documentation. GitHub App permission: contents (write), workflows (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.git.updateRef({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `ref` | `string` | Yes | The Git reference. For more information, see "[Git References](https://git-scm.com/book/en/v2/Git-Internals-Git-References)" in the Git documentation. |
+| `sha` | `string` | Yes | The SHA1 value to set this reference to |
+| `force` | `boolean` | No | Indicates whether to force the update or to make sure the update is a fast-forward update. Leaving this out or setting it to `false` will make sure you're not overwriting work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref` | `string \| null` | No | — |
+| `node_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `object` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  type?: string | null,
+  sha?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

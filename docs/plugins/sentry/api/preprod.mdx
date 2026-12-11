@@ -1,0 +1,1424 @@
+---
+title: "Sentry API: Preprod"
+sidebarTitle: "Preprod"
+description: "Sentry API reference for Preprod: 15 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assembleArtifact
+
+`preprod.assembleArtifact`
+
+Assemble a Mobile Build. Assemble previously uploaded chunks into a mobile build, such as an APK, AAB or XCArchive, and queue it for size analysis. Upload the build file's chunks with the chunk upload endpoint first. Token scopes (any one): org:ci, project:admin, project:releases, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.preprod.assembleArtifact({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `checksum` | `string` | Yes | SHA-1 checksum of the whole build file. |
+| `chunks` | `string[]` | Yes | SHA-1 checksums of the file's chunks, in order. Upload missing chunks with the chunk upload endpoint first. |
+| `build_configuration` | `string` | No | Name of the build configuration, such as `Release` or `Debug`. |
+| `release_notes` | `string` | No | Release notes to show with the build. |
+| `install_groups` | `string[]` | No | Install groups that can install the build. |
+| `head_sha` | `string` | No | SHA of the commit the build was made from. |
+| `base_sha` | `string` | No | SHA of the commit to compare against, such as the merge base of a pull request. Requires `head_sha`. |
+| `provider` | `string` | No | VCS provider of the repository, such as `github`. |
+| `head_repo_name` | `string` | No | Name of the repository the build was made from, such as `owner/repo`. |
+| `base_repo_name` | `string` | No | Name of the repository of the base commit, such as `owner/repo`. |
+| `head_ref` | `string` | No | Branch or ref the build was made from, such as `feature/xyz`. |
+| `base_ref` | `string` | No | Branch or ref of the base commit, such as `main`. |
+| `pr_number` | `number` | No | Number of the pull request the build belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | State of the build file: not_found if chunks are missing or none were sent, created once the build is queued for assembly |
+| `missingChunks` | `(string \| null)[] \| null` | No | Checksums of the chunks the server doesn't have yet |
+| `artifactUrl` | `string \| null` | No | URL of the build in Sentry. Only set when the state is created |
+
+
+
+---
+
+## deleteSnapshot
+
+`preprod.deleteSnapshot`
+
+Delete a Snapshot. Delete a snapshot and all associated data (images, comparisons, metrics). This is a permanent, irreversible operation. The snapshot and its images will no longer be accessible after deletion. This endpoint requires a bearer token with `project:write` access. Token scopes (any one): project:admin, project:releases.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.preprod.deleteSnapshot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `snapshot_id` | `string` | Yes | The ID of the snapshot to delete. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getInstallDetails
+
+`preprod.getInstallDetails`
+
+Retrieve install info for a given artifact. Retrieve install info for a given artifact. Returns distribution and installation details for a specific preprod artifact, including whether the artifact is installable, the install URL, download count, and iOS-specific code signing information. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.preprod.getInstallDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `artifact_id` | `string` | Yes | The ID of the build artifact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildId` | `string \| null` | No | ID of the build |
+| `state` | `UPLOADING \| UPLOADED \| PROCESSED \| FAILED \| string \| null` | No | State of the build |
+| `appInfo` | `object \| null` | No | App details of the build |
+| `gitInfo` | `object \| null` | No | Version control details of the build. Null when the build has none |
+| `platform` | `string \| null \| null` | No | Platform of the build, in uppercase |
+| `projectId` | `string \| null` | No | ID of the project the build belongs to |
+| `projectSlug` | `string \| null` | No | Slug of the project the build belongs to |
+| `buildConfiguration` | `string \| null \| null` | No | Name of the build configuration, such as Release |
+| `isInstallable` | `boolean \| null` | No | Whether the build can be installed |
+| `installUrl` | `string \| null \| null` | No | URL to install the build. Null when the build isn't installable |
+| `installUrlExpiresAt` | `string \| null \| null` | No | When installUrl expires (ISO 8601) |
+| `downloadCount` | `number \| null` | No | Number of times the build was downloaded |
+| `releaseNotes` | `string \| null \| null` | No | Release notes uploaded with the build |
+| `installGroups` | `(string \| null)[] \| null \| null` | No | Install groups the build belongs to |
+| `isCodeSignatureValid` | `boolean \| null \| null` | No | Whether the build's code signature is valid. Only set for Apple builds |
+| `profileName` | `string \| null \| null` | No | Name of the provisioning profile. Only set for Apple builds |
+| `codesigningType` | `string \| null \| null` | No | Code signing type, such as development or app-store. Only set for Apple builds |
+
+<AccordionGroup>
+<Accordion title="appInfo full type">
+
+```text
+{
+  appId?: string | null | null,
+  name?: string | null | null,
+  version?: string | null | null,
+  buildNumber?: number | null | null,
+  artifactType?: XCARCHIVE | AAB | APK | string | null | null | null,
+  dateAdded?: string | null | null,
+  dateBuilt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gitInfo full type">
+
+```text
+{
+  headSha?: string | null | null,
+  baseSha?: string | null | null,
+  provider?: string | null | null,
+  headRepoName?: string | null | null,
+  baseRepoName?: string | null | null,
+  headRef?: string | null | null,
+  baseRef?: string | null | null,
+  prNumber?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLatestBaseSnapshot
+
+`preprod.getLatestBaseSnapshot`
+
+Retrieve latest base Snapshot. Retrieve the most recent base snapshot for a given app. A base snapshot is one uploaded without a `base_sha` (i.e., a snapshot from a base branch like `main`). Use the optional `branch` and `project` parameters to narrow the search. The response includes the full image list with download URLs. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.preprod.getLatestBaseSnapshot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `app_id` | `string` | Yes | App identifier to match. |
+| `branch` | `string` | No | Git branch name to filter on. |
+| `project` | `number \| string` | No | Project ID or slug to scope the lookup. |
+| `compact_metadata` | `string` | No | Set to '1' or 'true' to strip image metadata to display_name, image_file_name, group, description, and image_url only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `head_artifact_id` | `string \| null` | No | ID of the build the snapshot belongs to |
+| `project_id` | `string \| null` | No | ID of the project |
+| `project_slug` | `string \| null` | No | Slug of the project |
+| `app_id` | `string \| null \| null` | No | App identifier of the build |
+| `image_count` | `number \| null` | No | Number of images in the snapshot |
+| `images` | `object[] \| null` | No | Images in the snapshot |
+| `diff_threshold` | `number \| null \| null` | No | Fraction of changed pixels, from 0 to 1, above which an image counts as changed. Images can override it |
+| `date_added` | `string \| null` | No | When the build was uploaded (ISO 8601) |
+| `vcs_info` | `object \| null` | No | Version control details of the build |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+(
+  {
+    key?: string | null,
+    display_name?: string | null | null,
+    group?: string | null | null,
+    image_file_name?: string | null,
+    width?: number | null,
+    height?: number | null,
+    canvas_theme?: light | dark | string | null | null | null,
+    image_url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="vcs_info full type">
+
+```text
+{
+  head_sha?: string | null | null,
+  base_sha?: string | null | null,
+  head_ref?: string | null | null,
+  base_ref?: string | null | null,
+  head_repo_name?: string | null | null,
+  pr_number?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLatestInstallableBuild
+
+`preprod.getLatestInstallableBuild`
+
+Get the latest installable build for a project. Get the latest installable build for a project. Returns the latest installable build matching filter criteria. When buildVersion is provided, also returns the current build and whether an update is available. Token scopes (any one): project:admin, project:distribution, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.preprod.getLatestInstallableBuild({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `appId` | `string` | Yes | App identifier (exact match). |
+| `platform` | `apple \| android` | Yes | Platform: "apple" or "android". * `apple` - Apple * `android` - Android |
+| `buildVersion` | `string` | No | Current build version. When provided, enables check-for-updates mode. |
+| `buildNumber` | `number \| string` | No | Current build number. Accepts a plain integer (e.g. 42) or a version string of two or more period-separated integers (e.g. 1.2.3), each up to 6 digits. Groups beyond the third are dropped. Either this or mainBinaryIdentifier must be provided when buildVersion is set. |
+| `mainBinaryIdentifier` | `string` | No | UUID of the main binary (e.g. Mach-O UUID for Apple builds). Either this or buildNumber must be provided when buildVersion is set. |
+| `buildConfiguration` | `string` | No | Filter by build configuration name (exact match). |
+| `codesigningType` | `string` | No | Filter by code signing type. |
+| `installGroups` | `string[] \| string` | No | Filter by install group name (repeatable for multiple groups). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latestArtifact` | `object \| null` | No | Latest installable build that matches the filters. Null when there's none |
+| `currentArtifact` | `object \| null` | No | Build that matches the given buildVersion. Null when buildVersion isn't given or no build matches |
+
+<AccordionGroup>
+<Accordion title="latestArtifact full type">
+
+```text
+{
+  buildId?: string | null,
+  state?: UPLOADING | UPLOADED | PROCESSED | FAILED | string | null,
+  appInfo?: {
+    appId?: string | null | null,
+    name?: string | null | null,
+    version?: string | null | null,
+    buildNumber?: number | null | null,
+    artifactType?: XCARCHIVE | AAB | APK | string | null | null | null,
+    dateAdded?: string | null | null,
+    dateBuilt?: string | null | null
+  } | null,
+  gitInfo?: {
+    headSha?: string | null | null,
+    baseSha?: string | null | null,
+    provider?: string | null | null,
+    headRepoName?: string | null | null,
+    baseRepoName?: string | null | null,
+    headRef?: string | null | null,
+    baseRef?: string | null | null,
+    prNumber?: number | null | null
+  } | null | null,
+  platform?: string | null | null,
+  projectId?: string | null,
+  projectSlug?: string | null,
+  buildConfiguration?: string | null | null,
+  isInstallable?: boolean | null,
+  installUrl?: string | null | null,
+  installUrlExpiresAt?: string | null | null,
+  downloadCount?: number | null,
+  releaseNotes?: string | null | null,
+  installGroups?: (string | null)[] | null | null,
+  isCodeSignatureValid?: boolean | null | null,
+  profileName?: string | null | null,
+  codesigningType?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="currentArtifact full type">
+
+```text
+{
+  buildId?: string | null,
+  state?: UPLOADING | UPLOADED | PROCESSED | FAILED | string | null,
+  appInfo?: {
+    appId?: string | null | null,
+    name?: string | null | null,
+    version?: string | null | null,
+    buildNumber?: number | null | null,
+    artifactType?: XCARCHIVE | AAB | APK | string | null | null | null,
+    dateAdded?: string | null | null,
+    dateBuilt?: string | null | null
+  } | null,
+  gitInfo?: {
+    headSha?: string | null | null,
+    baseSha?: string | null | null,
+    provider?: string | null | null,
+    headRepoName?: string | null | null,
+    baseRepoName?: string | null | null,
+    headRef?: string | null | null,
+    baseRef?: string | null | null,
+    prNumber?: number | null | null
+  } | null | null,
+  platform?: string | null | null,
+  projectId?: string | null,
+  projectSlug?: string | null,
+  buildConfiguration?: string | null | null,
+  isInstallable?: boolean | null,
+  installUrl?: string | null | null,
+  installUrlExpiresAt?: string | null | null,
+  downloadCount?: number | null,
+  releaseNotes?: string | null | null,
+  installGroups?: (string | null)[] | null | null,
+  isCodeSignatureValid?: boolean | null | null,
+  profileName?: string | null | null,
+  codesigningType?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSizeAnalysis
+
+`preprod.getSizeAnalysis`
+
+Retrieve Size Analysis results for a given artifact. Retrieve size analysis results for a given artifact. Returns size metrics including download size, install size, and optional insights. When a base artifact exists (either from commit comparison or via the `baseArtifactId` parameter), comparison data showing size differences is included. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.preprod.getSizeAnalysis({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `artifact_id` | `string` | Yes | The ID of the build artifact. |
+| `baseArtifactId` | `string` | No | Optional ID of the base artifact to compare against. If not provided, uses the default base head artifact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildId` | `string \| null` | No | ID of the build |
+| `state` | `PENDING \| PROCESSING \| COMPLETED \| FAILED \| NOT_RAN \| string \| null` | No | State of the size analysis |
+| `appInfo` | `object \| null` | No | App details of the build |
+| `gitInfo` | `object \| null` | No | Version control details of the build. Null when the build has none |
+| `errorCode` | `string \| null \| null` | No | Error code when the size analysis failed or didn't run |
+| `errorMessage` | `string \| null \| null` | No | Error message when the size analysis failed or didn't run |
+| `downloadSize` | `number \| null \| null` | No | Download size of the build in bytes. Only set when the analysis completed |
+| `installSize` | `number \| null \| null` | No | Install size of the build in bytes. Only set when the analysis completed |
+| `analysisDuration` | `number \| null \| null` | No | How long the analysis took, in seconds. Only set when the analysis completed |
+| `analysisVersion` | `string \| null \| null` | No | Version of the analyzer that produced the results |
+| `baseBuildId` | `string \| null \| null` | No | ID of the base build the build is compared against. Null when there's no comparison |
+| `baseAppInfo` | `object \| null` | No | App details of the base build. Null when there's no comparison |
+| `insights` | `object \| null` | No | Suggestions for reducing the build's size. Null when there are none |
+| `appComponents` | `object[] \| null` | No | Components of the build, such as watch apps or dynamic features, with their sizes |
+| `comparisons` | `object[] \| null` | No | Size comparisons against the base build, one per component. Null when there's no base build |
+
+<AccordionGroup>
+<Accordion title="appInfo full type">
+
+```text
+{
+  appId?: string | null | null,
+  name?: string | null | null,
+  version?: string | null | null,
+  buildNumber?: number | null | null,
+  artifactType?: XCARCHIVE | AAB | APK | string | null | null | null,
+  dateAdded?: string | null | null,
+  dateBuilt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gitInfo full type">
+
+```text
+{
+  headSha?: string | null | null,
+  baseSha?: string | null | null,
+  provider?: string | null | null,
+  headRepoName?: string | null | null,
+  baseRepoName?: string | null | null,
+  headRef?: string | null | null,
+  baseRef?: string | null | null,
+  prNumber?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="baseAppInfo full type">
+
+```text
+{
+  appId?: string | null | null,
+  name?: string | null | null,
+  version?: string | null | null,
+  buildNumber?: number | null | null,
+  artifactType?: XCARCHIVE | AAB | APK | string | null | null | null,
+  dateAdded?: string | null | null,
+  dateBuilt?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="insights full type">
+
+```text
+{
+  platform?: android | string | null,
+  duplicateFiles?: {
+    totalSavings?: number | null,
+    groups?: (
+      {
+        name?: string | null,
+        files?: (
+          {
+            filePath?: string | null,
+            totalSavings?: number | null
+          } | null
+        )[] | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  webpOptimization?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  largeImages?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  largeVideos?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  largeAudio?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  hermesDebugInfo?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  multipleNativeLibraryArchs?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null
+} | {
+  platform?: apple | string | null,
+  duplicateFiles?: {
+    totalSavings?: number | null,
+    groups?: (
+      {
+        name?: string | null,
+        files?: (
+          {
+            filePath?: string | null,
+            totalSavings?: number | null
+          } | null
+        )[] | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  largeImages?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  largeAudios?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  largeVideos?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  stripBinary?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        debugSectionsSavings?: number | null,
+        symbolTableSavings?: number | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null,
+    totalDebugSectionsSavings?: number | null,
+    totalSymbolTableSavings?: number | null
+  } | null | null,
+  localizedStringsMinify?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  smallFiles?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  looseImages?: {
+    totalSavings?: number | null,
+    groups?: (
+      {
+        name?: string | null,
+        files?: (
+          {
+            filePath?: string | null,
+            totalSavings?: number | null
+          } | null
+        )[] | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  hermesDebugInfo?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  imageOptimization?: {
+    totalSavings?: number | null,
+    optimizableFiles?: (
+      {
+        filePath?: string | null,
+        currentSize?: number | null,
+        minifySavings?: number | null,
+        minifiedSize?: number | null | null,
+        conversionSavings?: number | null,
+        heicSize?: number | null | null,
+        idiom?: string | null | null,
+        colorspace?: string | null | null
+      } | null
+    )[] | null
+  } | null | null,
+  mainBinaryExportedSymbols?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  unnecessaryFiles?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  audioCompression?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null
+      } | null
+    )[] | null
+  } | null | null,
+  videoCompression?: {
+    totalSavings?: number | null,
+    files?: (
+      {
+        filePath?: string | null,
+        totalSavings?: number | null,
+        recommendedCodec?: string | null
+      } | null
+    )[] | null
+  } | null | null,
+  alternateIconsOptimization?: {
+    totalSavings?: number | null,
+    optimizableFiles?: (
+      {
+        filePath?: string | null,
+        currentSize?: number | null,
+        minifySavings?: number | null,
+        minifiedSize?: number | null | null,
+        conversionSavings?: number | null,
+        heicSize?: number | null | null,
+        idiom?: string | null | null,
+        colorspace?: string | null | null
+      } | null
+    )[] | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="appComponents full type">
+
+```text
+(
+  {
+    componentType?: MAIN_ARTIFACT | WATCH_ARTIFACT | ANDROID_DYNAMIC_FEATURE | APP_CLIP_ARTIFACT | string | null,
+    name?: string | null,
+    appId?: string | null,
+    path?: string | null,
+    downloadSize?: number | null,
+    installSize?: number | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="comparisons full type">
+
+```text
+(
+  {
+    metricsArtifactType?: MAIN_ARTIFACT | WATCH_ARTIFACT | ANDROID_DYNAMIC_FEATURE | APP_CLIP_ARTIFACT | string | null,
+    identifier?: string | null | null,
+    state?: PENDING | PROCESSING | SUCCESS | FAILED | string | null,
+    errorCode?: string | null | null,
+    errorMessage?: string | null | null,
+    sizeMetricDiff?: {
+      metricsArtifactType?: MAIN_ARTIFACT | WATCH_ARTIFACT | ANDROID_DYNAMIC_FEATURE | APP_CLIP_ARTIFACT | string | null,
+      identifier?: string | null | null,
+      headInstallSize?: number | null,
+      headDownloadSize?: number | null,
+      baseInstallSize?: number | null,
+      baseDownloadSize?: number | null
+    } | null | null,
+    diffItems?: (
+      {
+        sizeDiff?: number | null,
+        headSize?: number | null | null,
+        baseSize?: number | null | null,
+        path?: string | null,
+        itemType?: string | null | null,
+        type?: added | removed | increased | decreased | string | null,
+        diffItems?: (
+          {
+          } | null
+        )[] | null | null
+      } | null
+    )[] | null | null,
+    insightDiffItems?: (
+      {
+        insightType?: string | null,
+        status?: new | resolved | unresolved | string | null,
+        totalSavingsChange?: number | null,
+        fileDiffs?: (
+          {
+            sizeDiff?: number | null,
+            headSize?: number | null | null,
+            baseSize?: number | null | null,
+            path?: string | null,
+            itemType?: string | null | null,
+            type?: added | removed | increased | decreased | string | null,
+            diffItems?: (
+              {
+              } | null
+            )[] | null | null
+          } | null
+        )[] | null,
+        groupDiffs?: (
+          {
+            sizeDiff?: number | null,
+            headSize?: number | null | null,
+            baseSize?: number | null | null,
+            path?: string | null,
+            itemType?: string | null | null,
+            type?: added | removed | increased | decreased | string | null,
+            diffItems?: (
+              {
+              } | null
+            )[] | null | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSizeAnalysisStatusCheckRules
+
+`preprod.getSizeAnalysisStatusCheckRules`
+
+Retrieve Size Analysis status check rules for a project. Retrieve the current Size Analysis status check rules configured for a project. Use this endpoint after receiving a `size_analysis.completed` webhook when you want external CI to evaluate the same Size Analysis status check thresholds that Sentry uses. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.preprod.getSizeAnalysisStatusCheckRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether size status checks are enabled for the project |
+| `rules` | `object[] \| null` | No | Rules that make the size status check fail |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+(
+  {
+    id?: string | null,
+    metric?: install_size | download_size | string | null,
+    measurement?: absolute | absolute_diff | relative_diff | string | null,
+    value?: string | null,
+    filterQuery?: string | null,
+    filters?: (
+      {
+        key?: app_id | build_configuration_name | git_head_ref | platform_name | string | null,
+        conditions?: (
+          {
+            operator?: contains | endsWith | equals | in | matches | notContains | notEndsWith | notEquals | notIn | notMatches | notStartsWith | startsWith | string | null,
+            values?: (string | null)[] | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null | null,
+    artifactType?: main_artifact | watch_artifact | android_dynamic_feature_artifact | app_clip_artifact | all_artifacts | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSnapshot
+
+`preprod.getSnapshot`
+
+Retrieve Snapshot details. Retrieve full details for a snapshot, including categorized image lists and comparison status. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.preprod.getSnapshot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `snapshot_id` | `string` | Yes | The ID of the snapshot. |
+| `compact_metadata` | `string` | No | Set to '1' or 'true' to strip image metadata to display_name, image_file_name, group, and description only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `head_artifact_id` | `string \| null` | No | ID of the build the snapshot belongs to |
+| `base_artifact_id` | `string \| null \| null` | No | ID of the base build the snapshot is compared against |
+| `project_id` | `string \| null` | No | ID of the project |
+| `comparison_type` | `string \| null` | No | How the snapshot is compared: diff when a comparison exists, waiting_for_base when the build has a base commit but no comparison yet, or solo otherwise |
+| `state` | `string \| null` | No | State of the build: UPLOADING, UPLOADED, PROCESSED or FAILED |
+| `vcs_info` | `object \| null` | No | Version control details of the build |
+| `app_id` | `string \| null \| null` | No | App identifier of the build |
+| `is_selective` | `boolean \| null` | No | Whether the upload contained only a subset of the app's images |
+| `images` | `object[] \| null` | No | All images in the snapshot. Empty when comparison_type is diff |
+| `image_count` | `number \| null` | No | Number of images in the snapshot |
+| `added` | `object[] \| null` | No | Images in the head snapshot but not the base |
+| `added_count` | `number \| null` | No | Number of added images |
+| `removed` | `object[] \| null` | No | Images in the base snapshot but not the head |
+| `removed_count` | `number \| null` | No | Number of removed images |
+| `renamed` | `object[] \| null` | No | Images whose file name changed but whose content didn't |
+| `renamed_count` | `number \| null` | No | Number of renamed images |
+| `changed` | `object[] \| null` | No | Images whose changed pixels exceed the diff threshold, sorted by most changed first |
+| `changed_count` | `number \| null` | No | Number of changed images |
+| `unchanged` | `object[] \| null` | No | Images that match the base snapshot |
+| `unchanged_count` | `number \| null` | No | Number of unchanged images |
+| `errored` | `object[] \| null` | No | Images that couldn't be compared |
+| `errored_count` | `number \| null` | No | Number of errored images |
+| `skipped` | `object[] \| null` | No | Base images that a selective upload didn't include |
+| `skipped_count` | `number \| null` | No | Number of skipped images |
+| `diff_threshold` | `number \| null \| null` | No | Fraction of changed pixels, from 0 to 1, above which an image counts as changed. Images can override it |
+| `comparison_state` | `string \| null \| null` | No | State of the latest comparison: pending, processing, success, failed, waiting_for_base or no_base_build |
+| `approval_status` | `string \| null \| null` | No | Approval status of the latest comparison: approved, auto_approved or requires_approval |
+| `comparison_error_message` | `string \| null \| null` | No | Error message when the latest comparison failed |
+| `approvers` | `object[] \| null` | No | People who approved the snapshot changes |
+
+<AccordionGroup>
+<Accordion title="vcs_info full type">
+
+```text
+{
+  head_sha?: string | null | null,
+  base_sha?: string | null | null,
+  provider?: string | null | null,
+  head_repo_name?: string | null | null,
+  base_repo_name?: string | null | null,
+  head_ref?: string | null | null,
+  base_ref?: string | null | null,
+  pr_number?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+(
+  {
+    key?: string | null,
+    display_name?: string | null | null,
+    group?: string | null | null,
+    image_file_name?: string | null,
+    width?: number | null,
+    height?: number | null,
+    canvas_theme?: light | dark | string | null | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="added full type">
+
+```text
+(
+  {
+    key?: string | null,
+    display_name?: string | null | null,
+    group?: string | null | null,
+    image_file_name?: string | null,
+    width?: number | null,
+    height?: number | null,
+    canvas_theme?: light | dark | string | null | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="removed full type">
+
+```text
+(
+  {
+    key?: string | null,
+    display_name?: string | null | null,
+    group?: string | null | null,
+    image_file_name?: string | null,
+    width?: number | null,
+    height?: number | null,
+    canvas_theme?: light | dark | string | null | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="renamed full type">
+
+```text
+(
+  {
+    base_image?: {
+      key?: string | null,
+      display_name?: string | null | null,
+      group?: string | null | null,
+      image_file_name?: string | null,
+      width?: number | null,
+      height?: number | null,
+      canvas_theme?: light | dark | string | null | null | null
+    } | null,
+    head_image?: {
+      key?: string | null,
+      display_name?: string | null | null,
+      group?: string | null | null,
+      image_file_name?: string | null,
+      width?: number | null,
+      height?: number | null,
+      canvas_theme?: light | dark | string | null | null | null
+    } | null,
+    diff_image_key?: string | null | null,
+    diff?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="changed full type">
+
+```text
+(
+  {
+    base_image?: {
+      key?: string | null,
+      display_name?: string | null | null,
+      group?: string | null | null,
+      image_file_name?: string | null,
+      width?: number | null,
+      height?: number | null,
+      canvas_theme?: light | dark | string | null | null | null
+    } | null,
+    head_image?: {
+      key?: string | null,
+      display_name?: string | null | null,
+      group?: string | null | null,
+      image_file_name?: string | null,
+      width?: number | null,
+      height?: number | null,
+      canvas_theme?: light | dark | string | null | null | null
+    } | null,
+    diff_image_key?: string | null | null,
+    diff?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="unchanged full type">
+
+```text
+(
+  {
+    key?: string | null,
+    display_name?: string | null | null,
+    group?: string | null | null,
+    image_file_name?: string | null,
+    width?: number | null,
+    height?: number | null,
+    canvas_theme?: light | dark | string | null | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="errored full type">
+
+```text
+(
+  {
+    base_image?: {
+      key?: string | null,
+      display_name?: string | null | null,
+      group?: string | null | null,
+      image_file_name?: string | null,
+      width?: number | null,
+      height?: number | null,
+      canvas_theme?: light | dark | string | null | null | null
+    } | null,
+    head_image?: {
+      key?: string | null,
+      display_name?: string | null | null,
+      group?: string | null | null,
+      image_file_name?: string | null,
+      width?: number | null,
+      height?: number | null,
+      canvas_theme?: light | dark | string | null | null | null
+    } | null,
+    diff_image_key?: string | null | null,
+    diff?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="skipped full type">
+
+```text
+(
+  {
+    key?: string | null,
+    display_name?: string | null | null,
+    group?: string | null | null,
+    image_file_name?: string | null,
+    width?: number | null,
+    height?: number | null,
+    canvas_theme?: light | dark | string | null | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+(
+  {
+    id?: string | null | null,
+    name?: string | null | null,
+    email?: string | null | null,
+    username?: string | null | null,
+    avatar_url?: string | null | null,
+    approved_at?: string | null | null,
+    source?: sentry | github | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSnapshotArchiveStatus
+
+`preprod.getSnapshotArchiveStatus`
+
+Retrieve a Snapshot Archive's Status. Check whether the zip archive of a snapshot's images is ready to download. Start building the archive with a POST to this endpoint. Returns 404 when the snapshot doesn't exist, the requester can't access its project, or it has no image manifest. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.preprod.getSnapshotArchiveStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `snapshot_id` | `string` | Yes | The ID of the snapshot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ready` | `boolean \| null` | No | Whether the archive of the snapshot's images is built and ready |
+
+
+
+---
+
+## getSnapshotImage
+
+`preprod.getSnapshotImage`
+
+Retrieve Snapshot image detail. Retrieve detailed information for a single image within a snapshot. The `image_identifier` can be either the image filename or its content hash. The response includes head and base image metadata, comparison status, diff image URL, diff percentage, and previous filename for renames. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.preprod.getSnapshotImage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `snapshot_id` | `string` | Yes | The ID of the snapshot. |
+| `image_identifier` | `string` | Yes | The image filename or content hash. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_file_name` | `string \| null` | No | File name of the image |
+| `comparison_status` | `string \| null \| null` | No | Comparison result for the image: added, removed, changed, unchanged, renamed, errored or skipped. Null when there is no comparison |
+| `head_image` | `object \| null` | No | Image in the head snapshot. Null when the image was removed |
+| `base_image` | `object \| null` | No | Image in the base snapshot |
+| `diff_image_url` | `string \| null \| null` | No | API URL to download the diff mask image. Only set for changed images |
+| `diff_percentage` | `number \| null \| null` | No | Fraction of pixels that changed, from 0 to 1. Only set for changed images |
+| `previous_image_file_name` | `string \| null \| null` | No | Previous file name of the image. Only set for renamed images |
+
+<AccordionGroup>
+<Accordion title="head_image full type">
+
+```text
+{
+  key?: string | null,
+  display_name?: string | null | null,
+  group?: string | null | null,
+  image_file_name?: string | null,
+  width?: number | null,
+  height?: number | null,
+  canvas_theme?: light | dark | string | null | null | null,
+  diff_threshold?: number | null | null,
+  description?: string | null | null,
+  tags?: {
+  } | null | null,
+  image_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="base_image full type">
+
+```text
+{
+  key?: string | null,
+  display_name?: string | null | null,
+  group?: string | null | null,
+  image_file_name?: string | null,
+  width?: number | null,
+  height?: number | null,
+  canvas_theme?: light | dark | string | null | null | null,
+  diff_threshold?: number | null | null,
+  description?: string | null | null,
+  tags?: {
+  } | null | null,
+  image_url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSnapshotStatusCheckRules
+
+`preprod.getSnapshotStatusCheckRules`
+
+Retrieve Snapshot status check rules for a project. Retrieve the current Snapshot status check rules configured for a project. Use this endpoint when external CI needs to evaluate the same Snapshot change-type rules that Sentry uses. The endpoint returns the current project configuration, not a historical snapshot from when a build was processed. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.preprod.getSnapshotStatusCheckRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether snapshot status checks are enabled for the project |
+| `rules` | `object \| null` | No | Which snapshot changes make the status check fail |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  failOnAdded?: boolean | null,
+  failOnRemoved?: boolean | null,
+  failOnChanged?: boolean | null,
+  failOnRenamed?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## skipSizeAnalysisStatusCheck
+
+`preprod.skipSizeAnalysisStatusCheck`
+
+Create a skipped Size Analysis status check. Create a neutral status check for a commit that intentionally skips an artifact upload. The repository must be connected to the project's organization through an active repository integration. The same Sentry auth token configured for build uploads can also be used for this endpoint. Token scopes (any one): org:ci, project:admin, project:releases, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.preprod.skipSizeAnalysisStatusCheck({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `sha` | `string` | Yes | The full 40-character lowercase commit SHA. |
+| `repository` | `string` | Yes | The repository name in `owner/name` format. |
+| `provider` | `github \| github_enterprise` | Yes | The repository integration provider. * `github` * `github_enterprise` |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## skipSnapshotStatusCheck
+
+`preprod.skipSnapshotStatusCheck`
+
+Create a skipped Snapshot status check. Create a neutral status check for a commit that intentionally skips an artifact upload. The repository must be connected to the project's organization through an active repository integration. The same Sentry auth token configured for build uploads can also be used for this endpoint. Token scopes (any one): org:ci, project:admin, project:releases, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.preprod.skipSnapshotStatusCheck({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `sha` | `string` | Yes | The full 40-character lowercase commit SHA. |
+| `repository` | `string` | Yes | The repository name in `owner/name` format. |
+| `provider` | `github \| github_enterprise` | Yes | The repository integration provider. * `github` * `github_enterprise` |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## startSnapshotArchive
+
+`preprod.startSnapshotArchive`
+
+Build a Snapshot Archive. Start building a zip archive of a snapshot's images and its manifest. The archive is built in the background, and the requesting user gets an email with a download link when it's ready. Poll the GET method of this endpoint to see when it's ready. Each request starts another build and sends another email. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:ci, project:admin, project:releases, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.preprod.startSnapshotArchive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `snapshot_id` | `string` | Yes | The ID of the snapshot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `detail` | `string \| null` | No | Message saying that the archive is being built |
+
+
+
+---
+
+## uploadSnapshot
+
+`preprod.uploadSnapshot`
+
+Upload a Snapshot. Upload a new snapshot with image metadata. The request body is a JSON object containing `app_id` (required), `images` (required, a mapping of filenames to image metadata objects), and optional VCS fields (`head_sha`, `base_sha`, `provider`, `head_repo_name`, `head_ref`, `base_repo_name`, `base_ref`, `pr_number`). Token scopes (any one): org:ci, project:admin, project:releases, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.preprod.uploadSnapshot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `app_id` | `string` | Yes | ID of the app the snapshot belongs to, such as `com.example.app`. |
+| `images` | `object` | Yes | Metadata of the snapshot's images, keyed by image file name. |
+| `diff_threshold` | `number` | No | Fraction of changed pixels, from 0 up to but not including 1, above which an image counts as changed. Images can override it. |
+| `selective` | `boolean` | No | Whether the snapshot holds only some of the app's images. Requires `base_sha`. |
+| `all_image_file_names` | `string[]` | No | File names of all the app's images, including the ones a selective snapshot leaves out. Requires `selective`, and must include every key of `images`. |
+| `head_sha` | `string` | No | SHA of the commit the build was made from. |
+| `base_sha` | `string` | No | SHA of the commit to compare against, such as the merge base of a pull request. Requires `head_sha`. |
+| `provider` | `string` | No | VCS provider of the repository, such as `github`. |
+| `head_repo_name` | `string` | No | Name of the repository the build was made from, such as `owner/repo`. |
+| `base_repo_name` | `string` | No | Name of the repository of the base commit, such as `owner/repo`. |
+| `head_ref` | `string` | No | Branch or ref the build was made from, such as `feature/xyz`. |
+| `base_ref` | `string` | No | Branch or ref of the base commit, such as `main`. |
+| `pr_number` | `number` | No | Number of the pull request the build belongs to. |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artifactId` | `string \| null` | No | ID of the build created for the snapshot |
+| `snapshotMetricsId` | `string \| null` | No | ID of the snapshot |
+| `imageCount` | `number \| null` | No | Number of images in the snapshot |
+| `snapshotUrl` | `string \| null` | No | URL of the snapshot in Sentry |
+
+
+
+---
+

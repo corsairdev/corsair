@@ -1,0 +1,306 @@
+---
+title: "Codemagic API: Previews"
+sidebarTitle: "Previews"
+description: "Codemagic API reference for Previews: 6 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`previews.get`
+
+Returns an app preview: platform, app, build, artifact, creation, expiry, once stopped when it was deleted, and the streaming_public_key that opens a running preview's stream (rated destructive, like previews.share).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.previews.get({ preview_id: '65a2b3c4d5e6f70012a8b9c0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  streaming_public_key?: string | null,
+  platform?: string | null,
+  app?: {
+    id?: string | null,
+    name?: string | null,
+    icon_url?: string | null | null
+  } | null,
+  build?: {
+    id?: string | null,
+    release_notes?: {
+      language?: string | null,
+      text?: string | null
+    }[] | null,
+    labels?: string[] | null
+  } | null,
+  artifact?: {
+    name?: string | null,
+    path?: string | null,
+    version_code?: string | null | null,
+    version_name?: string | null | null
+  } | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  deleted_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShared
+
+`previews.getShared`
+
+Returns a shared app preview by the shared_preview_id previews.share returns. Codemagic answers it without a token; the plugin still needs a stored API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.previews.getShared({ shared_preview_id: '65a2b3c4d5e6f70012a8b9d7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shared_preview_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  shared_preview_id?: string | null,
+  streaming_public_key?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`previews.list`
+
+Lists a team's app previews: platform, app, build, artifact, creation and expiry, and the streaming_public_key that opens a running preview's stream (rated destructive, like previews.share); pages with page and page_size.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.previews.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  streaming_public_key?: string | null,
+  platform?: string | null,
+  app?: {
+    id?: string | null,
+    name?: string | null,
+    icon_url?: string | null | null
+  } | null,
+  build?: {
+    id?: string | null,
+    release_notes?: {
+      language?: string | null,
+      text?: string | null
+    }[] | null,
+    labels?: string[] | null
+  } | null,
+  artifact?: {
+    name?: string | null,
+    path?: string | null,
+    version_code?: string | null | null,
+    version_name?: string | null | null
+  } | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  deleted_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share
+
+`previews.share`
+
+Shares an app preview: the answer has shared_preview_id, which previews.getShared takes. Anyone with the shared preview can use the running app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.previews.share({ preview_id: '65a2b3c4d5e6f70012a8b9c0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  shared_preview_id?: string | null,
+  streaming_public_key?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`previews.start`
+
+Starts an app preview of a build: the app runs on a cloud simulator or emulator you can open in a browser. Previews use build minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.previews.start({ build_id: '6575b2d1e4f9a80012d3c6a7', artifact_path: 'build/app/outputs/flutter-apk/app-release.apk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_id` | `string` | Yes | — |
+| `artifact_path` | `string` | Yes | Path of the build artifact to preview. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`previews.stop`
+
+Stops an app preview and releases its simulator or emulator; shared links to it stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.previews.stop({ preview_id: '65a2b3c4d5e6f70012a8b9c0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,298 @@
+---
+title: "FreeAgent API: Payroll"
+sidebarTitle: "Payroll"
+description: "FreeAgent API reference for Payroll: 4 `freeagent.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreeAgent API reference](/plugins/freeagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`payroll.get`
+
+Get a payroll period and its payslips
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.payroll.get({ year: '2026', period: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `string` | Yes | — |
+| `period` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  url?: string,
+  period?: number,
+  frequency?: string,
+  dated_on?: string,
+  status?: unfiled | pending | rejected | partially_filed | filed,
+  employment_allowance_claimed?: boolean,
+  employment_allowance_amount?: string | number,
+  construction_industry_scheme_deduction?: string | number,
+  created_at?: string,
+  updated_at?: string,
+  payslips?: {
+    user?: string,
+    tax_code?: string,
+    dated_on?: string,
+    basic_pay?: string | number,
+    tax_deducted?: string | number,
+    employee_ni?: string | number,
+    employer_ni?: string | number,
+    other_deductions?: string | number,
+    student_loan_deduction?: string | number,
+    postgrad_loan_deduction?: string | number,
+    overtime?: string | number,
+    commission?: string | number,
+    bonus?: string | number,
+    allowance?: string | number,
+    statutory_sick_pay?: string | number,
+    statutory_maternity_pay?: string | number,
+    statutory_paternity_pay?: string | number,
+    statutory_adoption_pay?: string | number,
+    statutory_parental_bereavement_pay?: string | number,
+    statutory_neonatal_care_pay?: string | number,
+    absence_payments?: string | number,
+    other_payments?: string | number,
+    employee_pension?: string | number,
+    employer_pension?: string | number,
+    employee_pension_percentage?: string | number,
+    employer_pension_percentage?: string | number,
+    attachments?: string | number,
+    payroll_giving?: string | number,
+    ni_calc_type?: string,
+    frequency?: string,
+    additional_statutory_paternity_pay?: string | number,
+    deductions_subject_to_nic_but_not_paye?: string | number,
+    other_deductions_from_net_pay?: string | number,
+    employee_pension_not_under_net_pay?: string | number,
+    other_salary_sacrifice_deductions?: string | number,
+    employee_pension_salary_sacrifice?: string | number,
+    pension_earnings_amount?: string | number,
+    ni_letter?: string,
+    deduct_student_loan?: boolean,
+    student_loan_deductions_plan?: string,
+    deduct_postgrad_loan?: boolean,
+    week_1_month_1_basis?: boolean,
+    deduction_free_pay?: string | number,
+    hours_worked?: string | number,
+    leaving_payslip?: boolean,
+    created_at?: string,
+    updated_at?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payroll.list`
+
+List payroll periods and payment details for a tax year
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.payroll.list({ year: '2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periods` | `object[]` | Yes | — |
+| `payments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="periods full type">
+
+```text
+{
+  url?: string,
+  period?: number,
+  frequency?: string,
+  dated_on?: string,
+  status?: unfiled | pending | rejected | partially_filed | filed,
+  employment_allowance_claimed?: boolean,
+  employment_allowance_amount?: string | number,
+  construction_industry_scheme_deduction?: string | number,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  due_on: string,
+  amount_due: string | number,
+  status?: unpaid | paid | marked_as_paid
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markPaymentAsPaid
+
+`payroll.markPaymentAsPaid`
+
+Mark a payroll payment as paid
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.payroll.markPaymentAsPaid({ year: '2026', payment_date: '2025-05-22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `string` | Yes | — |
+| `payment_date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periods` | `object[]` | Yes | — |
+| `payments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="periods full type">
+
+```text
+{
+  url?: string,
+  period?: number,
+  frequency?: string,
+  dated_on?: string,
+  status?: unfiled | pending | rejected | partially_filed | filed,
+  employment_allowance_claimed?: boolean,
+  employment_allowance_amount?: string | number,
+  construction_industry_scheme_deduction?: string | number,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  due_on: string,
+  amount_due: string | number,
+  status?: unpaid | paid | marked_as_paid
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markPaymentAsUnpaid
+
+`payroll.markPaymentAsUnpaid`
+
+Mark a payroll payment as unpaid using the published GET method
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.payroll.markPaymentAsUnpaid({ year: '2026', payment_date: '2025-05-22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `string` | Yes | — |
+| `payment_date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periods` | `object[]` | Yes | — |
+| `payments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="periods full type">
+
+```text
+{
+  url?: string,
+  period?: number,
+  frequency?: string,
+  dated_on?: string,
+  status?: unfiled | pending | rejected | partially_filed | filed,
+  employment_allowance_claimed?: boolean,
+  employment_allowance_amount?: string | number,
+  construction_industry_scheme_deduction?: string | number,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  due_on: string,
+  amount_due: string | number,
+  status?: unpaid | paid | marked_as_paid
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,289 @@
+---
+title: "BILL API: Receivable Payments"
+sidebarTitle: "Receivable Payments"
+description: "BILL API reference for Receivable Payments: 3 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## charge
+
+`receivablePayments.charge`
+
+Charge a customer for one or more invoices. Charging a customer follows a set of rules. * **Customer authorization**: The customer `authorizedToCharge` field must be set as `true` for you to charge the customer for invoices. Set charge customer authorization with `POST /v3/customers/{customerId}/charge-authorization`. * **Customer bank account**: A customer bank account is required for you to charge a customer. Create a customer bank account with `POST /v3/customers/{customerId}/bank-accounts`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.receivablePayments.charge({
+	customerId: '0cu01AFKYWQCKHRT0b55',
+	fundingAccount: { id: 'cba01QZKWRXTLPJM2u6a', type: 'BANK_ACCOUNT' },
+	description: 'Invoice 202602 customer payment',
+	paymentDate: '2026-12-15',
+	invoicePayments: [{ invoiceId: '00e01QJHIBCVGJIV2q1k', amount: 100 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `fundingAccount` | `object` | Yes | Customer funding account information |
+| `description` | `string` | No | Invoice payment description. This value is included in the check memo or in the bank descriptor for electronic payments. |
+| `paymentDate` | `string` | No | Received payment date. Funds are withdrawn from the customer bank account on this date.This value is in the `yyyy-MM-dd` format. |
+| `invoicePayments` | `object[]` | Yes | List of invoices to be paid |
+
+<AccordionGroup>
+<Accordion title="fundingAccount full type">
+
+```text
+{
+  id: string,
+  type: BANK_ACCOUNT
+}
+```
+</Accordion>
+
+<Accordion title="invoicePayments full type">
+
+```text
+{
+  invoiceId: string,
+  amount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the received payment. The value begins with `0rp`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `invoicePayments` | `object[] \| null` | No | List of invoice payments |
+| `description` | `string \| null` | No | Invoice payment description. This value is included in the check memo or in the bank descriptor for electronic payments. |
+| `paymentDate` | `string \| null` | No | Received payment date. Funds are withdrawn from the customer bank account on this date. |
+| `fundingAccount` | `object \| null` | No | Customer funding account information |
+| `receivablesAccount` | `object \| null` | No | Received payment funding account information |
+| `amount` | `number \| null` | No | Received payment amount. For a payment in an international currency (not USD), this value is in the local currency. |
+| `unappliedAmount` | `number \| null` | No | Unapplied received payment amount. This value is available for an overpayment, double payment, or customer payment not currently linked to an invoice. |
+| `convenienceFeeAmount` | `number \| null` | No | Convenience fee charged to the customer |
+| `receivablesType` | `string \| null` | No | Received payment disbursement type. |
+| `status` | `string \| null` | No | Received payment status. |
+| `referenceNumber` | `string \| null` | No | Received payment reference number |
+| `onlinePayment` | `boolean \| null` | No | Information about how the received payment is recorded. * `true`: The payment is received with BILL * `false`: The payment is received outside BILL, and then recorded in BILL |
+| `createdTime` | `string \| null` | No | Received payment created date and time |
+| `updatedTime` | `string \| null` | No | Received payment updated date and time |
+
+<AccordionGroup>
+<Accordion title="invoicePayments full type">
+
+```text
+{
+  invoiceId?: string | null,
+  amount?: number | null,
+  paymentDate?: string | null,
+  status?: string | null,
+  receivedPaymentId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fundingAccount full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  bankName?: string | null,
+  accountNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receivablesAccount full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  bankName?: string | null,
+  accountNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`receivablePayments.get`
+
+Get details about an existing received payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.receivablePayments.get({ receivedPaymentId: '0rp01KZQWRXTLPJM7n3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receivedPaymentId` | `string` | Yes | BILL-generated ID of the received payment. The value begins with `0rp`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the received payment. The value begins with `0rp`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `invoicePayments` | `object[] \| null` | No | List of invoice payments |
+| `description` | `string \| null` | No | Invoice payment description. This value is included in the check memo or in the bank descriptor for electronic payments. |
+| `paymentDate` | `string \| null` | No | Received payment date. Funds are withdrawn from the customer bank account on this date. |
+| `fundingAccount` | `object \| null` | No | Customer funding account information |
+| `receivablesAccount` | `object \| null` | No | Received payment funding account information |
+| `amount` | `number \| null` | No | Received payment amount. For a payment in an international currency (not USD), this value is in the local currency. |
+| `unappliedAmount` | `number \| null` | No | Unapplied received payment amount. This value is available for an overpayment, double payment, or customer payment not currently linked to an invoice. |
+| `convenienceFeeAmount` | `number \| null` | No | Convenience fee charged to the customer |
+| `receivablesType` | `string \| null` | No | Received payment disbursement type. |
+| `status` | `string \| null` | No | Received payment status. |
+| `referenceNumber` | `string \| null` | No | Received payment reference number |
+| `onlinePayment` | `boolean \| null` | No | Information about how the received payment is recorded. * `true`: The payment is received with BILL * `false`: The payment is received outside BILL, and then recorded in BILL |
+| `createdTime` | `string \| null` | No | Received payment created date and time |
+| `updatedTime` | `string \| null` | No | Received payment updated date and time |
+
+<AccordionGroup>
+<Accordion title="invoicePayments full type">
+
+```text
+{
+  invoiceId?: string | null,
+  amount?: number | null,
+  paymentDate?: string | null,
+  status?: string | null,
+  receivedPaymentId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fundingAccount full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  bankName?: string | null,
+  accountNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receivablesAccount full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  bankName?: string | null,
+  accountNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`receivablePayments.list`
+
+Get a list of received payment objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.receivablePayments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | Total number of receivable payments matching the list request filters, across all pages of results. |
+| `totalAmount` | `number \| null` | No | Sum of all receivable payment amounts matching the list request filters, in the organization's base currency. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  customerId?: string | null,
+  invoicePayments?: {
+    invoiceId?: string | null,
+    amount?: number | null,
+    paymentDate?: string | null,
+    status?: string | null,
+    receivedPaymentId?: string | null
+  }[] | null,
+  description?: string | null,
+  paymentDate?: string | null,
+  fundingAccount?: {
+    id?: string | null,
+    type?: string | null,
+    bankName?: string | null,
+    accountNumber?: string | null
+  } | null,
+  receivablesAccount?: {
+    id?: string | null,
+    type?: string | null,
+    bankName?: string | null,
+    accountNumber?: string | null
+  } | null,
+  amount?: number | null,
+  unappliedAmount?: number | null,
+  convenienceFeeAmount?: number | null,
+  receivablesType?: string | null,
+  status?: string | null,
+  referenceNumber?: string | null,
+  onlinePayment?: boolean | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

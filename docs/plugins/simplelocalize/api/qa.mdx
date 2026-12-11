@@ -1,0 +1,167 @@
+---
+title: "SimpleLocalize API: Qa"
+sidebarTitle: "Qa"
+description: "SimpleLocalize API reference for Qa: 3 `simplelocalize.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SimpleLocalize API reference](/plugins/simplelocalize/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countIssues
+
+`qa.countIssues`
+
+Counts the project's open QA issues by language, check type and severity.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.qa.countIssues({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  groups?: {
+    languageKey?: string | null,
+    type?: string | null,
+    severity?: string | null,
+    issues?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTranslationsWithIssues
+
+`qa.listTranslationsWithIssues`
+
+Lists translations with open QA issues, most severe first: key, namespace, language, text, check type, severity and how often the issue was found. Filter by language, check type or severity. Customer-specific translations are left out. Paged with page (from 0) and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.qa.listTranslationsWithIssues({ language: 'de', size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | — |
+| `type` | `CAPITALIZATION \| PUNCTUATION \| WHITESPACE \| LENGTH \| LINEBREAK \| VARIABLE \| HTML \| UNICODE \| REPETITION \| LINK \| EMAIL \| ICU_MESSAGE_FORMAT \| MEANING \| GLOSSARY \| JSON` | No | — |
+| `severity` | `HINT \| LOW \| MEDIUM \| HIGH` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pageDetails` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  namespace?: string | null,
+  language?: string | null,
+  text?: string | null,
+  type?: string | null,
+  severity?: string | null,
+  issues?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageDetails full type">
+
+```text
+{
+  totalElements?: number | null,
+  totalPages?: number | null,
+  currentPage?: number | null,
+  hasNext?: boolean | null,
+  first?: boolean | null,
+  last?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runChecks
+
+`qa.runChecks`
+
+Starts a job that runs QA checks over the whole project (placeholders, glossary terms, length, spelling and more); follow it with jobs.get (its jobId).
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.qa.runChecks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | null,
+  progress?: number | null,
+  status?: string | null,
+  type?: string | null,
+  source?: string | null,
+  message?: string | null,
+  createdAt?: string | null,
+  metadata?: Record<string, string> | null,
+  errorDetails?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1197 @@
+---
+title: "eBay API: Orders"
+sidebarTitle: "Orders"
+description: "eBay API reference for Orders: 6 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createShippingFulfillment
+
+`orders.createShippingFulfillment`
+
+orders.createShippingFulfillment. eBay POST /sell/fulfillment/v1/order/&#123;orderId&#125;/shipping_fulfillment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.orders.createShippingFulfillment({ orderId: 'd05aa454-a0ff-50f4-a1ff-91fbf24a7b5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | This path parameter is used to specify the unique identifier of the order associated with the shipping fulfillment being created.&lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/fulfillment/resources/order/methods/getOrders" target="_blank "&gt;getOrders&lt;/a&gt; method to retrieve order IDs. |
+| `lineItems` | `object[]` | No | This array contains a list of or more line items and the quantity that will be shipped in the same package. |
+| `shippedDate` | `string` | No | This is the actual date and time that the fulfillment package was shipped. This timestamp is in ISO 8601 format, which uses the 24-hour Universal Coordinated Time (UTC) clock. The seller should use the actual date/time that the package was shipped, but if this field is omitted, it will default to the current date/time.&lt;br&gt;&lt;br&gt;&lt;b&gt;Format:&lt;/b&gt; &lt;code&gt;[YYYY]-[MM]-[DD]T[hh]:[mm]:[ss].[sss]Z&lt;/code&gt; &lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;2015-08-04T19:09:02.768Z&lt;/code&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Default:&lt;/b&gt; The current date and time. |
+| `shippingCarrierCode` | `string` | No | The unique identifier of the shipping carrier being used to ship the line item(s). Technically, the &lt;strong&gt;shippingCarrierCode&lt;/strong&gt; and &lt;strong&gt;trackingNumber&lt;/strong&gt; fields are optional, but generally these fields will be provided if the shipping carrier and tracking number are known. &lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; Use the Trading API's &lt;a href="https://developer.ebay.com/devzone/XML/docs/Reference/eBay/GeteBayDetails.html " target="_blank"&gt;GeteBayDetails&lt;/a&gt; call to retrieve the latest shipping carrier enumeration values. When making the &lt;a href="https://developer.ebay.com/devzone/XML/docs/Reference/eBay/GeteBayDetails.html " target="_blank"&gt;GeteBayDetails&lt;/a&gt; call, include the &lt;strong&gt;DetailName&lt;/strong&gt; field in the request payload and set its value to &lt;code&gt;ShippingCarrierDetails&lt;/code&gt;. Each valid shipping carrier enumeration value is returned in a &lt;strong&gt;ShippingCarrierDetails.ShippingCarrier&lt;/strong&gt; field in the response payload.&lt;/span&gt; |
+| `trackingNumber` | `string` | No | The tracking number provided by the shipping carrier for this fulfillment. The seller should be careful that this tracking number is accurate since the buyer will use this tracking number to track shipment, and eBay has no way to verify the accuracy of this number.&lt;br&gt;&lt;br&gt;This field and the &lt;b&gt;shippingCarrierCode&lt;/b&gt; field are mutually dependent. If you include one, you must also include the other.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; If you include &lt;b&gt;trackingNumber&lt;/b&gt; (and &lt;b&gt;shippingCarrierCode&lt;/b&gt;) in the request, the resulting fulfillment's ID (returned in the HTTP location response header) is the tracking number. If you do not include shipment tracking information, the resulting fulfillment ID will default to an arbitrary number such as &lt;code&gt;999&lt;/code&gt;.&lt;/span&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; Only alphanumeric characters are supported for shipment tracking numbers. Spaces, hyphens, and all other special characters are not supported. Do not include a space in the tracking number even if a space appears in the tracking number on the shipping label.&lt;/span&gt; |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  lineItemId?: string,
+  quantity?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null \| null` | No | URL of the created eBay resource. |
+
+
+
+---
+
+## get
+
+`orders.get`
+
+orders.get. eBay GET /sell/fulfillment/v1/order/&#123;orderId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.orders.get({ orderId: 'd05aa454-a0ff-50f4-a1ff-91fbf24a7b5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldGroups` | `string` | No | This parameter lets you control what is returned in the response.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; The only presently supported value is &lt;code&gt;TAX_BREAKDOWN&lt;/code&gt;. This field group adds addition fields to the response that return a breakdown of taxes and fees.&lt;/span&gt; |
+| `orderId` | `string` | Yes | This path parameter is used to specify the unique identifier of the order being retrieved.&lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/fulfillment/resources/order/methods/getOrders" target="_blank "&gt;getOrders&lt;/a&gt; method to retrieve order IDs. Order ID values are also shown in My eBay/Seller Hub.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; &lt;b&gt;getOrders&lt;/b&gt; can return orders up to two years old. Do not provide the &lt;b&gt;orderId&lt;/b&gt; for an order created more than two years in the past.&lt;/span&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buyer` | `object \| null` | No | This type contains information about the order's buyer. |
+| `buyerCheckoutNotes` | `string \| null` | No | This field contains any comments that the buyer left for the seller about the order during checkout process. This field is only returned if a buyer left comments at checkout time. |
+| `cancelStatus` | `object \| null` | No | This type contains information about any requests that have been made to cancel an order. |
+| `creationDate` | `string \| null` | No | The date and time that the order was created. This timestamp is in ISO 8601 format, which uses the 24-hour Universal Coordinated Time (UTC) clock. &lt;br&gt;&lt;br&gt;&lt;b&gt;Format:&lt;/b&gt; &lt;code&gt;[YYYY]-[MM]-[DD]T[hh]:[mm]:[ss].[sss]Z&lt;/code&gt; &lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;2015-08-04T19:09:02.768Z&lt;/code&gt; |
+| `ebayCollectAndRemitTax` | `boolean \| null` | No | This field is only returned if &lt;code&gt;true&lt;/code&gt;, and indicates that eBay will collect tax (US state-mandated sales tax, Federal and Provincial Sales Tax in Canada, 'Goods and Services' tax in Canada, Australia, and New Zealand, and VAT collected for UK and EU countries,) for at least one line item in the order, and remit the tax to the taxing authority of the buyer's residence. If this field is returned, the seller should search for one or more &lt;strong&gt;ebayCollectAndRemitTaxes&lt;/strong&gt; containers at the line item level to get more information about the type of tax and the amount. |
+| `fulfillmentHrefs` | `string[] \| null` | No | This array contains a list of one or more &lt;strong&gt;getShippingFulfillment&lt;/strong&gt; call URIs that can be used to retrieve shipping fulfillments that have been set up for the order. |
+| `fulfillmentStartInstructions` | `object[] \| null` | No | This container consists of a set of specifications for fulfilling the order, including the type of fulfillment, shipping carrier and service, shipping address, and estimated delivery window. These instructions are derived from the buyer's and seller's eBay account preferences, the listing parameters, and the buyer's checkout selections. The seller can use them as a starting point for packaging, addressing, and shipping the order.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; Although this container is presented as an array, it currently returns only one set of fulfillment specifications. Additional array members will be supported in future functionality.&lt;/span&gt; |
+| `lastModifiedDate` | `string \| null` | No | The date and time that the order was last modified. This timestamp is in ISO 8601 format, which uses the 24-hour Universal Coordinated Time (UTC) clock. &lt;br&gt;&lt;br&gt;&lt;b&gt;Format:&lt;/b&gt; &lt;code&gt;[YYYY]-[MM]-[DD]T[hh]:[mm]:[ss].[sss]Z&lt;/code&gt; &lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;2015-08-04T19:09:02.768Z&lt;/code&gt; |
+| `lineItems` | `object[] \| null` | No | This array contains the details for all line items that comprise the order. |
+| `orderFulfillmentStatus` | `string \| null` | No | The degree to which fulfillment of the order is complete. See the &lt;strong&gt;OrderFulfillmentStatus&lt;/strong&gt; type definition for more information about each possible fulfillment state. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/fulfillment/types/sel:OrderFulfillmentStatus'&gt;eBay API documentation&lt;/a&gt; |
+| `orderId` | `string \| null` | No | The unique identifier of the order. This field is always returned. |
+| `orderPaymentStatus` | `string \| null` | No | The enumeration value returned in this field indicates the current payment status of an order, or in case of a refund request, the current status of the refund. See the &lt;strong&gt;OrderPaymentStatusEnum&lt;/strong&gt; type definition for more information about each possible payment/refund state. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/fulfillment/types/sel:OrderPaymentStatusEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `paymentSummary` | `object \| null` | No | This type contains information about the various monetary exchanges that apply to the net balance due for the order. |
+| `pricingSummary` | `object \| null` | No | This type contains a summary of cumulative costs and charges for all line items of an order, including item price, price adjustments, sales taxes, delivery costs, and order discounts. |
+| `program` | `object \| null` | No | This type is returned for order line items eligible for the Authenticity Guarantee service and/or for order line items fulfilled by the eBay Fulfillment program or eBay shipping. |
+| `salesRecordReference` | `string \| null` | No | An eBay-generated identifier that is used to identify and manage orders through the Selling Manager and Selling Manager Pro tools. This order identifier can also be found on the Orders grid page and in the Sales Record pages in Seller Hub. A &lt;strong&gt;salesRecordReference&lt;/strong&gt; number is only generated and returned at the order level, and not at the order line item level.&lt;br&gt;&lt;br&gt; In cases where the seller does not have a Selling Manager or Selling Manager Pro subscription nor access to Seller Hub, this field may not be returned. |
+| `sellerId` | `string \| null` | No | The unique eBay user ID of the seller who sold the order. |
+| `totalFeeBasisAmount` | `object \| null` | No | This type defines the monetary value of an amount. It can provide the amount in both the currency used on the eBay site where an item is being offered and the conversion of that value into another currency, if applicable. |
+| `totalMarketplaceFee` | `object \| null` | No | This type defines the monetary value of an amount. It can provide the amount in both the currency used on the eBay site where an item is being offered and the conversion of that value into another currency, if applicable. |
+
+<AccordionGroup>
+<Accordion title="buyer full type">
+
+```text
+{
+  buyerRegistrationAddress?: {
+    companyName?: string | null,
+    contactAddress?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      city?: string | null,
+      countryCode?: string | null,
+      county?: string | null,
+      postalCode?: string | null,
+      stateOrProvince?: string | null
+    } | null,
+    email?: string | null,
+    fullName?: string | null,
+    primaryPhone?: {
+      phoneNumber?: string | null
+    } | null
+  } | null,
+  taxAddress?: {
+    city?: string | null,
+    countryCode?: string | null,
+    postalCode?: string | null,
+    stateOrProvince?: string | null
+  } | null,
+  taxIdentifier?: {
+    taxpayerId?: string | null,
+    taxIdentifierType?: string | null,
+    issuingCountry?: string | null
+  } | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cancelStatus full type">
+
+```text
+{
+  cancelledDate?: string | null,
+  cancelRequests?: {
+    cancelCompletedDate?: string | null,
+    cancelInitiator?: string | null,
+    cancelReason?: string | null,
+    cancelRequestedDate?: string | null,
+    cancelRequestId?: string | null,
+    cancelRequestState?: string | null
+  }[] | null,
+  cancelState?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fulfillmentStartInstructions full type">
+
+```text
+{
+  appointment?: {
+    appointmentEndTime?: string | null,
+    appointmentStartTime?: string | null,
+    appointmentStatus?: string | null,
+    appointmentType?: string | null,
+    appointmentWindow?: string | null,
+    serviceProviderAppointmentDate?: string | null
+  } | null,
+  ebaySupportedFulfillment?: boolean | null,
+  finalDestinationAddress?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    county?: string | null,
+    postalCode?: string | null,
+    stateOrProvince?: string | null
+  } | null,
+  fulfillmentInstructionsType?: string | null,
+  maxEstimatedDeliveryDate?: string | null,
+  minEstimatedDeliveryDate?: string | null,
+  pickupStep?: {
+    merchantLocationKey?: string | null
+  } | null,
+  shippingStep?: {
+    shippingCarrierCode?: string | null,
+    shippingServiceCode?: string | null,
+    shipTo?: {
+      companyName?: string | null,
+      contactAddress?: {
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        city?: string | null,
+        countryCode?: string | null,
+        county?: string | null,
+        postalCode?: string | null,
+        stateOrProvince?: string | null
+      } | null,
+      email?: string | null,
+      fullName?: string | null,
+      primaryPhone?: {
+        phoneNumber?: string | null
+      } | null
+    } | null,
+    shipToReferenceId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  appliedPromotions?: {
+    description?: string | null,
+    discountAmount?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    promotionId?: string | null
+  }[] | null,
+  compatibilityProperties?: {
+    propertyDisplayName?: string | null,
+    propertyName?: string | null,
+    propertyValue?: string | null
+  }[] | null,
+  deliveryCost?: {
+    discountAmount?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    handlingCost?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    importCharges?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    shippingCost?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    shippingIntermediationFee?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  discountedLineItemCost?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  ebayCollectAndRemitTaxes?: {
+    amount?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    ebayReference?: {
+      name?: string | null,
+      value?: string | null
+    } | null,
+    taxType?: string | null,
+    collectionMethod?: string | null
+  }[] | null,
+  ebayCollectedCharges?: {
+    ebayShipping?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    charges?: {
+      amount?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      chargeType?: string | null
+    }[] | null
+  } | null,
+  giftDetails?: {
+    message?: string | null,
+    recipientEmail?: string | null,
+    senderName?: string | null
+  } | null,
+  itemLocation?: {
+    countryCode?: string | null,
+    location?: string | null,
+    postalCode?: string | null
+  } | null,
+  legacyItemId?: string | null,
+  legacyVariationId?: string | null,
+  lineItemCost?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  lineItemFulfillmentInstructions?: {
+    guaranteedDelivery?: boolean | null,
+    maxEstimatedDeliveryDate?: string | null,
+    minEstimatedDeliveryDate?: string | null,
+    shipByDate?: string | null
+  } | null,
+  lineItemFulfillmentStatus?: string | null,
+  lineItemId?: string | null,
+  linkedOrderLineItems?: {
+    lineItemAspects?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    lineItemId?: string | null,
+    maxEstimatedDeliveryDate?: string | null,
+    minEstimatedDeliveryDate?: string | null,
+    orderId?: string | null,
+    sellerId?: string | null,
+    shipments?: {
+      shipmentTrackingNumber?: string | null,
+      shippingCarrierCode?: string | null
+    }[] | null,
+    title?: string | null
+  }[] | null,
+  listingMarketplaceId?: string | null,
+  properties?: {
+    buyerProtection?: boolean | null,
+    fromBestOffer?: boolean | null,
+    soldViaAdCampaign?: boolean | null
+  } | null,
+  purchaseMarketplaceId?: string | null,
+  quantity?: number | null,
+  refunds?: {
+    amount?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    refundDate?: string | null,
+    refundId?: string | null,
+    refundReferenceId?: string | null
+  }[] | null,
+  sku?: string | null,
+  soldFormat?: string | null,
+  taxes?: {
+    amount?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    taxType?: string | null
+  }[] | null,
+  title?: string | null,
+  total?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  variationAspects?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paymentSummary full type">
+
+```text
+{
+  payments?: {
+    amount?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    paymentDate?: string | null,
+    paymentHolds?: {
+      expectedReleaseDate?: string | null,
+      holdAmount?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      holdReason?: string | null,
+      holdState?: string | null,
+      releaseDate?: string | null,
+      sellerActionsToRelease?: {
+        sellerActionToRelease?: string | null
+      }[] | null
+    }[] | null,
+    paymentMethod?: string | null,
+    paymentReferenceId?: string | null,
+    paymentStatus?: string | null
+  }[] | null,
+  refunds?: {
+    amount?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    refundDate?: string | null,
+    refundId?: string | null,
+    refundReferenceId?: string | null,
+    refundStatus?: string | null
+  }[] | null,
+  totalDueSeller?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pricingSummary full type">
+
+```text
+{
+  adjustment?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  deliveryCost?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  deliveryDiscount?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  fee?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  priceDiscount?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  priceSubtotal?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  tax?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  total?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="program full type">
+
+```text
+{
+  authenticityVerification?: {
+    outcomeReason?: string | null,
+    status?: string | null
+  } | null,
+  ebayShipping?: {
+    shippingLabelProvidedBy?: string | null
+  } | null,
+  ebayVault?: {
+    fulfillmentType?: string | null
+  } | null,
+  ebayInternationalShipping?: {
+    returnsManagedBy?: string | null
+  } | null,
+  fulfillmentProgram?: {
+    fulfilledBy?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalFeeBasisAmount full type">
+
+```text
+{
+  convertedFromCurrency?: string | null,
+  convertedFromValue?: string | null,
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalMarketplaceFee full type">
+
+```text
+{
+  convertedFromCurrency?: string | null,
+  convertedFromValue?: string | null,
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShippingFulfillment
+
+`orders.getShippingFulfillment`
+
+orders.getShippingFulfillment. eBay GET /sell/fulfillment/v1/order/&#123;orderId&#125;/shipping_fulfillment/&#123;fulfillmentId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.orders.getShippingFulfillment({ fulfillmentId: 'ae04a73f-bff0-574b-80f3-620faa0774f1', orderId: 'd05aa454-a0ff-50f4-a1ff-91fbf24a7b5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentId` | `string` | Yes | This path parameter is used to specify the unique identifier of the shipping fulfillment being retrieved.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/fulfillment/resources/order/shipping_fulfillment/methods/getShippingFulfillments" target="_blank "&gt;getShippingFulfillments&lt;/a&gt; method to retrieved fulfillment IDs. |
+| `orderId` | `string` | Yes | This path parameter is used to specify the unique identifier of the order associated with the shipping fulfillment being retrieved.&lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/fulfillment/resources/order/methods/getOrders" target="_blank "&gt;getOrders&lt;/a&gt; method to retrieve order IDs. Order ID values are also shown in My eBay/Seller Hub. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentId` | `string \| null` | No | The unique identifier of the fulfillment; for example, &lt;code&gt;9405509699937003457459&lt;/code&gt;. This eBay-generated value is created with a successful &lt;b&gt;createShippingFulfillment&lt;/b&gt; call. |
+| `lineItems` | `object[] \| null` | No | This array contains a list of one or more line items (and purchased quantity) to which the fulfillment applies. |
+| `shipmentTrackingNumber` | `string \| null` | No | The tracking number provided by the shipping carrier for the package shipped in this fulfillment. This field is returned if available. |
+| `shippedDate` | `string \| null` | No | The date and time that the fulfillment package was shipped. This timestamp is in ISO 8601 format, which uses the 24-hour Universal Coordinated Time (UTC) clock. This field should only be returned if the package has been shipped.&lt;br&gt;&lt;br&gt;&lt;b&gt;Format:&lt;/b&gt; &lt;code&gt;[YYYY]-[MM]-[DD]T[hh]:[mm]:[ss].[sss]Z&lt;/code&gt; &lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;2015-08-04T19:09:02.768Z&lt;/code&gt; |
+| `shippingCarrierCode` | `string \| null` | No | The eBay code identifying the shipping carrier for this fulfillment. This field is returned if available. &lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; The Trading API's &lt;b&gt;ShippingCarrierCodeType&lt;/b&gt; enumeration type contains the most current list of eBay shipping carrier codes and the countries served by each carrier. See &lt;a href="https://developer.ebay.com/Devzone/XML/docs/Reference/eBay/types/ShippingCarrierCodeType.html " target="_blank"&gt;ShippingCarrierCodeType&lt;/a&gt;.&lt;/span&gt; |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  lineItemId?: string | null,
+  quantity?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShippingFulfillments
+
+`orders.getShippingFulfillments`
+
+orders.getShippingFulfillments. eBay GET /sell/fulfillment/v1/order/&#123;orderId&#125;/shipping_fulfillment.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.orders.getShippingFulfillments({ orderId: 'd05aa454-a0ff-50f4-a1ff-91fbf24a7b5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | This path parameter is used to specify the unique identifier of the order associated with the shipping fulfillments being retrieved.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/fulfillment/resources/order/methods/getOrders" target="_blank "&gt;getOrders&lt;/a&gt; method to retrieve order IDs. Order ID values are also shown in My eBay/Seller Hub. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillments` | `object[] \| null` | No | This array contains one or more fulfillments required for the order that was specified in method endpoint. |
+| `total` | `number \| null` | No | The total number of fulfillments in the specified order.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; If no fulfillments are found for the order, this field is returned with a value of &lt;code&gt;0&lt;/code&gt;.&lt;/span&gt; |
+| `warnings` | `object[] \| null` | No | This array is only returned if one or more errors or warnings occur with the call request. |
+
+<AccordionGroup>
+<Accordion title="fulfillments full type">
+
+```text
+{
+  fulfillmentId?: string | null,
+  lineItems?: {
+    lineItemId?: string | null,
+    quantity?: number | null
+  }[] | null,
+  shipmentTrackingNumber?: string | null,
+  shippedDate?: string | null,
+  shippingCarrierCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## issueRefund
+
+`orders.issueRefund`
+
+Issue Refund. eBay POST /sell/fulfillment/v1/order/&#123;order_id&#125;/issue_refund.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.orders.issueRefund({ order_id: 'd05aa454-a0ff-50f4-a1ff-91fbf24a7b5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | This path parameter is used to specify the unique identifier of the order associated with a refund.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/fulfillment/resources/order/methods/getOrders" target="_blank "&gt;getOrders&lt;/a&gt; method to retrieve order IDs. |
+| `reasonForRefund` | `string` | No | The enumeration value passed into this field indicates the reason for the refund. One of the defined enumeration values in the &lt;b&gt;ReasonForRefundEnum&lt;/b&gt; type must be used.&lt;br&gt;&lt;br&gt;This field is required, and it is highly recommended that sellers use the correct refund reason, especially in the case of a buyer-requested cancellation or 'buyer remorse' return to indicate that there was nothing wrong with the item(s) or with the shipment of the order.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; If issuing refunds for more than one order line item, keep in mind that the refund reason must be the same for each of the order line items. If the refund reason is different for one or more order line items in an order, the seller would need to make separate &lt;b&gt;issueRefund&lt;/b&gt; calls, one for each refund reason. &lt;/span&gt; For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/fulfillment/types/api:ReasonForRefundEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `comment` | `string` | No | This free-text field allows the seller to clarify why the refund is being issued to the buyer.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max Length&lt;/b&gt;: 100 |
+| `refundItems` | `object[]` | No | The &lt;b&gt;refundItems&lt;/b&gt; array is only required if the seller is issuing a refund for one or more individual order line items in a multiple line item order. Otherwise, the seller just uses the &lt;b&gt;orderLevelRefundAmount&lt;/b&gt; container to specify the amount of the refund for the entire order. |
+| `orderLevelRefundAmount` | `object` | No | This type defines the monetary value of the payment dispute, and the currency used. |
+
+<AccordionGroup>
+<Accordion title="refundItems full type">
+
+```text
+{
+  refundAmount?: {
+    currency?: string,
+    value?: string
+  },
+  lineItemId?: string,
+  legacyReference?: {
+    legacyItemId?: string,
+    legacyTransactionId?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="orderLevelRefundAmount full type">
+
+```text
+{
+  currency?: string,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refundId` | `string \| null` | No | The unique identifier of the order refund. This value is returned unless the refund operation fails (&lt;b&gt;refundStatus&lt;/b&gt; value shows &lt;code&gt;FAILED&lt;/code&gt;). This identifier can be used to track the status of the refund through a &lt;b&gt;getOrder&lt;/b&gt; or &lt;b&gt;getOrders&lt;/b&gt; call. For order-level refunds, check the &lt;b&gt;paymentSummary.refunds.refundId&lt;/b&gt; field in the &lt;b&gt;getOrder&lt;/b&gt;/&lt;b&gt;getOrders&lt;/b&gt; response, and for line item level refunds, check the &lt;b&gt;lineItems.refunds.refundId&lt;/b&gt; field(s) in the &lt;b&gt;getOrder&lt;/b&gt;/&lt;b&gt;getOrders&lt;/b&gt; response. |
+| `refundStatus` | `string \| null` | No | The value returned in this field indicates the success or failure of the refund operation. A successful &lt;b&gt;issueRefund&lt;/b&gt; operation should result in a value of &lt;code&gt;PENDING&lt;/code&gt;. A failed &lt;b&gt;issueRefund&lt;/b&gt; operation should result in a value of &lt;code&gt;FAILED&lt;/code&gt;, and an HTTP status code and/or and API error code may also get returned to possibly indicate the issue.&lt;br&gt;&lt;br&gt;The refunds issued through this method are processed asynchronously, so the refund will not show as 'Refunded' right away. A seller will have to make a subsequent &lt;a href="https://developer.ebay.com/api-docs/sell/fulfillment/resources/order/methods/getOrder" target="_blank"&gt;getOrder&lt;/a&gt; call to check the status of the refund. The status of an order refund can be found in the &lt;a href="https://developer.ebay.com/api-docs/sell/fulfillment/resources/order/methods/getOrder#response.paymentSummary.refunds.refundStatus" target="_blank"&gt;paymentSummary.refunds.refundStatus&lt;/a&gt; field of the &lt;a href="https://developer.ebay.com/api-docs/sell/fulfillment/resources/order/methods/getOrder" target="_blank"&gt;getOrder&lt;/a&gt; response. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/fulfillment/types/sel:RefundStatusEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+
+
+---
+
+## list
+
+`orders.list`
+
+orders.list. eBay GET /sell/fulfillment/v1/order.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldGroups` | `string` | No | This parameter lets you control what is returned in the response.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; The only presently supported value is &lt;code&gt;TAX_BREAKDOWN&lt;/code&gt;. This field group adds addition fields to the response that return a breakdown of taxes and fees.&lt;/span&gt; |
+| `filter` | `string` | No | One or more comma-separated criteria for narrowing down the collection of orders returned by this call. These criteria correspond to specific fields in the response payload. Multiple filter criteria combine to further restrict the results. &lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; &lt;b&gt;getOrders&lt;/b&gt; can return orders up to two years old. Do not set the &lt;code&gt;creationdate&lt;/code&gt; filter to a date beyond two years in the past.&lt;/span&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; If the &lt;b&gt;orderIds&lt;/b&gt; parameter is included in the request, the &lt;b&gt;filter&lt;/b&gt; parameter will be ignored.&lt;/span&gt;&lt;br&gt;The available criteria are as follows: &lt;dl&gt; &lt;dt&gt;&lt;code&gt;&lt;b&gt;creationdate&lt;/b&gt;&lt;/code&gt;&lt;/dt&gt; &lt;dd&gt;The time period during which qualifying orders were created (the &lt;b&gt;orders.creationDate&lt;/b&gt; field). In the URI, this is expressed as a starting timestamp, with or without an ending timestamp (in brackets). The timestamps are in ISO 8601 format, which uses the 24-hour Universal Coordinated Time (UTC) clock.For example: &lt;ul&gt; &lt;li&gt;&lt;code&gt;creationdate:[2016-02-21T08:25:43.511Z..]&lt;/code&gt; identifies orders created on or after the given timestamp.&lt;/li&gt; &lt;li&gt;&lt;code&gt;creationdate:[2016-02-21T08:25:43.511Z..2016-04-21T08:25:43.511Z]&lt;/code&gt; identifies orders created between the given timestamps, inclusive.&lt;/li&gt; &lt;/ul&gt; &lt;/dd&gt; &lt;dt&gt;&lt;code&gt;&lt;b&gt;lastmodifieddate&lt;/b&gt;&lt;/code&gt;&lt;/dt&gt; &lt;dd&gt;The time period during which qualifying orders were last modified (the &lt;b&gt;orders.modifiedDate&lt;/b&gt; field). In the URI, this is expressed as a starting timestamp, with or without an ending timestamp (in brackets). The timestamps are in ISO 8601 format, which uses the 24-hour Universal Coordinated Time (UTC) clock.For example: &lt;ul&gt; &lt;li&gt;&lt;code&gt;lastmodifieddate:[2016-05-15T08:25:43.511Z..]&lt;/code&gt; identifies orders modified on or after the given timestamp.&lt;/li&gt; &lt;li&gt;&lt;code&gt;lastmodifieddate:[2016-05-15T08:25:43.511Z..2016-05-31T08:25:43.511Z]&lt;/code&gt; identifies orders modified between the given timestamps, inclusive.&lt;/li&gt; &lt;/ul&gt; &lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; If &lt;b&gt;creationdate&lt;/b&gt; and &lt;b&gt;lastmodifieddate&lt;/b&gt; are both included, only &lt;b&gt;creationdate&lt;/b&gt; is used.&lt;/span&gt; &lt;br&gt;&lt;br&gt;&lt;/dd&gt; &lt;dt&gt;&lt;code&gt;&lt;b&gt;orderfulfillmentstatus&lt;/b&gt;&lt;/code&gt;&lt;/dt&gt; &lt;dd&gt;The degree to which qualifying orders have been shipped (the &lt;b&gt;orders.orderFulfillmentStatus&lt;/b&gt; field). In the URI, this is expressed as one of the following value combinations: &lt;ul&gt; &lt;li&gt;&lt;code&gt;orderfulfillmentstatus:&#123;NOT_STARTED\|IN_PROGRESS&#125;&lt;/code&gt; specifies orders for which no shipping fulfillments have been started, plus orders for which at least one shipping fulfillment has been started but not completed.&lt;/li&gt; &lt;li&gt;&lt;code&gt;orderfulfillmentstatus:&#123;FULFILLED\|IN_PROGRESS&#125;&lt;/code&gt; specifies orders for which all shipping fulfillments have been completed, plus orders for which at least one shipping fulfillment has been started but not completed.&lt;/li&gt; &lt;/ul&gt; &lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; The values &lt;code&gt;NOT_STARTED&lt;/code&gt;, &lt;code&gt;IN_PROGRESS&lt;/code&gt;, and &lt;code&gt;FULFILLED&lt;/code&gt; can be used in various combinations, but only the combinations shown here are currently supported.&lt;/span&gt; &lt;/dd&gt; &lt;/dl&gt; Here is an example of a &lt;b&gt;getOrders&lt;/b&gt; call using all of these filters: &lt;br&gt;&lt;br&gt; &lt;code&gt;GET https://api.ebay.com/sell/v1/order?&lt;br&gt;filter=&lt;b&gt;creationdate&lt;/b&gt;:%5B2016-03-21T08:25:43.511Z..2016-04-21T08:25:43.511Z%5D,&lt;br&gt;&lt;b&gt;lastmodifieddate&lt;/b&gt;:%5B2016-05-15T08:25:43.511Z..%5D,&lt;br&gt;&lt;b&gt;orderfulfillmentstatus&lt;/b&gt;:%7BNOT_STARTED%7CIN_PROGRESS%7D&lt;/code&gt; &lt;br&gt;&lt;br&gt; &lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; This call requires that certain special characters in the URI query string be percent-encoded: &lt;br&gt; &nbsp;&nbsp;&nbsp;&nbsp;&lt;code&gt;[&lt;/code&gt; = &lt;code&gt;%5B&lt;/code&gt; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;code&gt;]&lt;/code&gt; = &lt;code&gt;%5D&lt;/code&gt; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;code&gt;&#123;&lt;/code&gt; = &lt;code&gt;%7B&lt;/code&gt; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;code&gt;\|&lt;/code&gt; = &lt;code&gt;%7C&lt;/code&gt; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;code&gt;&#125;&lt;/code&gt; = &lt;code&gt;%7D&lt;/code&gt; &lt;br&gt; This query filter example uses these codes.&lt;/span&gt; For implementation help, refer to eBay API documentation at https://developer.ebay.com/api-docs/sell/fulfillment/types/api:FilterField |
+| `limit` | `string` | No | The number of orders to return per page of the result set. Use this parameter in conjunction with the &lt;b&gt;offset&lt;/b&gt; parameter to control the pagination of the output. &lt;br&gt;&lt;br&gt;For example, if &lt;b&gt;offset&lt;/b&gt; is set to &lt;code&gt;10&lt;/code&gt; and &lt;b&gt;limit&lt;/b&gt; is set to &lt;code&gt;10&lt;/code&gt;, the call retrieves orders 11 thru 20 from the result set. &lt;br&gt;&lt;br&gt; If a limit is not set, the &lt;b&gt;limit&lt;/b&gt; defaults to 50 and returns up to 50 orders. If a requested limit is more than 200, the call fails and returns an error.&lt;br &gt;&lt;br&gt; &lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; This feature employs a zero-based list, where the first item in the list has an offset of &lt;code&gt;0&lt;/code&gt;. If the &lt;b&gt;orderIds&lt;/b&gt; parameter is included in the request, this parameter will be ignored.&lt;/span&gt; &lt;br&gt;&lt;br&gt; &lt;b&gt;Maximum:&lt;/b&gt; &lt;code&gt;200&lt;/code&gt; &lt;br&gt; &lt;b&gt;Default:&lt;/b&gt; &lt;code&gt;50&lt;/code&gt; |
+| `offset` | `string` | No | Specifies the number of orders to skip in the result set before returning the first order in the paginated response. &lt;p&gt;Combine &lt;b&gt;offset&lt;/b&gt; with the &lt;b&gt;limit&lt;/b&gt; query parameter to control the items returned in the response. For example, if you supply an &lt;b&gt;offset&lt;/b&gt; of &lt;code&gt;0&lt;/code&gt; and a &lt;b&gt;limit&lt;/b&gt; of &lt;code&gt;10&lt;/code&gt;, the first page of the response contains the first 10 items from the complete list of items retrieved by the call. If &lt;b&gt;offset&lt;/b&gt; is &lt;code&gt;10&lt;/code&gt; and &lt;b&gt;limit&lt;/b&gt; is &lt;code&gt;20&lt;/code&gt;, the first page of the response contains items 11-30 from the complete result set.&lt;/p&gt; &lt;p&gt;&lt;b&gt;Default:&lt;/b&gt; 0&lt;/p&gt; |
+| `orderIds` | `string` | No | A comma-separated list of the unique identifiers of the orders to retrieve (maximum 50). If one or more order ID values are specified through the &lt;b&gt;orderIds&lt;/b&gt; query parameter, all other query parameters will be ignored.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; &lt;b&gt;getOrders&lt;/b&gt; can return orders up to two years old. Do not provide the &lt;b&gt;orderId&lt;/b&gt; for an order created more than two years in the past.&lt;/span&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | The URI of the &lt;b&gt;getOrders&lt;/b&gt; call request that produced the current page of the result set. |
+| `limit` | `number \| null` | No | The maximum number of orders returned per page of the result set. The &lt;strong&gt;limit&lt;/strong&gt; value can be passed in as a query parameter, or if omitted, its value defaults to &lt;code&gt;50&lt;/code&gt;. &lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; If this is the last or only page of the result set, the page may contain fewer orders than the &lt;strong&gt;limit&lt;/strong&gt; value. To determine the number of pages in a result set, divide the &lt;b&gt;total&lt;/b&gt; value (total number of orders matching input criteria) by this &lt;strong&gt;limit&lt;/strong&gt; value, and then round up to the next integer. For example, if the &lt;b&gt;total&lt;/b&gt; value was &lt;code&gt;120&lt;/code&gt; (120 total orders) and the &lt;strong&gt;limit&lt;/strong&gt; value was &lt;code&gt;50&lt;/code&gt; (show 50 orders per page), the total number of pages in the result set is three, so the seller would have to make three separate &lt;strong&gt;getOrders&lt;/strong&gt; calls to view all orders matching the input criteria. &lt;/span&gt;&lt;b&gt;Default:&lt;/b&gt; &lt;code&gt;50&lt;/code&gt; |
+| `next` | `string \| null` | No | The &lt;b&gt;getOrders&lt;/b&gt; call URI to use if you wish to view the next page of the result set. For example, the following URI returns records 41 thru 50 from the collection of orders: &lt;br&gt;&lt;br&gt;&lt;code&gt;&lt;i&gt;path&lt;/i&gt;/order?limit=10&offset=40 &lt;/code&gt;&lt;br&gt;&lt;br&gt;This field is only returned if there is a next page of results to view based on the current input criteria.&lt;br&gt; |
+| `offset` | `number \| null` | No | The number of results skipped in the result set before listing the first returned result. This value can be set in the request with the &lt;b&gt;offset&lt;/b&gt; query parameter. &lt;p class="tablenote"&gt;&lt;strong&gt;Note: &lt;/strong&gt;The items in a paginated result set use a zero-based list where the first item in the list has an offset of &lt;code&gt;0&lt;/code&gt;.&lt;/p&gt; |
+| `orders` | `object[] \| null` | No | This array contains one or more orders that are part of the current result set, that is controlled by the input criteria. The details of each order include information about the buyer, order history, shipping fulfillments, line items, costs, payments, and order fulfillment status. &lt;br&gt;&lt;br&gt;By default, orders are returned according to creation date (oldest to newest), but the order will vary according to any filter that is set in request. |
+| `prev` | `string \| null` | No | The &lt;b&gt;getOrders&lt;/b&gt; call URI for the previous result set. For example, the following URI returns orders 21 thru 30 from the collection of orders: &lt;br&gt;&lt;br&gt;&lt;code&gt;&lt;i&gt;path&lt;/i&gt;/order?limit=10&offset=20&lt;/code&gt;&lt;br&gt;&lt;br&gt;This field is only returned if there is a previous page of results to view based on the current input criteria. |
+| `total` | `number \| null` | No | The total number of orders in the results set based on the current input criteria.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; If no orders are found, this field is returned with a value of &lt;code&gt;0&lt;/code&gt;.&lt;/span&gt; |
+| `warnings` | `object[] \| null` | No | This array is returned if one or more errors or warnings occur with the call request. |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  buyer?: {
+    buyerRegistrationAddress?: {
+      companyName?: string | null,
+      contactAddress?: {
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        city?: string | null,
+        countryCode?: string | null,
+        county?: string | null,
+        postalCode?: string | null,
+        stateOrProvince?: string | null
+      } | null,
+      email?: string | null,
+      fullName?: string | null,
+      primaryPhone?: {
+        phoneNumber?: string | null
+      } | null
+    } | null,
+    taxAddress?: {
+      city?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null,
+      stateOrProvince?: string | null
+    } | null,
+    taxIdentifier?: {
+      taxpayerId?: string | null,
+      taxIdentifierType?: string | null,
+      issuingCountry?: string | null
+    } | null,
+    username?: string | null
+  } | null,
+  buyerCheckoutNotes?: string | null,
+  cancelStatus?: {
+    cancelledDate?: string | null,
+    cancelRequests?: {
+      cancelCompletedDate?: string | null,
+      cancelInitiator?: string | null,
+      cancelReason?: string | null,
+      cancelRequestedDate?: string | null,
+      cancelRequestId?: string | null,
+      cancelRequestState?: string | null
+    }[] | null,
+    cancelState?: string | null
+  } | null,
+  creationDate?: string | null,
+  ebayCollectAndRemitTax?: boolean | null,
+  fulfillmentHrefs?: string[] | null,
+  fulfillmentStartInstructions?: {
+    appointment?: {
+      appointmentEndTime?: string | null,
+      appointmentStartTime?: string | null,
+      appointmentStatus?: string | null,
+      appointmentType?: string | null,
+      appointmentWindow?: string | null,
+      serviceProviderAppointmentDate?: string | null
+    } | null,
+    ebaySupportedFulfillment?: boolean | null,
+    finalDestinationAddress?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      city?: string | null,
+      countryCode?: string | null,
+      county?: string | null,
+      postalCode?: string | null,
+      stateOrProvince?: string | null
+    } | null,
+    fulfillmentInstructionsType?: string | null,
+    maxEstimatedDeliveryDate?: string | null,
+    minEstimatedDeliveryDate?: string | null,
+    pickupStep?: {
+      merchantLocationKey?: string | null
+    } | null,
+    shippingStep?: {
+      shippingCarrierCode?: string | null,
+      shippingServiceCode?: string | null,
+      shipTo?: {
+        companyName?: string | null,
+        contactAddress?: {
+          addressLine1?: string | null,
+          addressLine2?: string | null,
+          city?: string | null,
+          countryCode?: string | null,
+          county?: string | null,
+          postalCode?: string | null,
+          stateOrProvince?: string | null
+        } | null,
+        email?: string | null,
+        fullName?: string | null,
+        primaryPhone?: {
+          phoneNumber?: string | null
+        } | null
+      } | null,
+      shipToReferenceId?: string | null
+    } | null
+  }[] | null,
+  lastModifiedDate?: string | null,
+  lineItems?: {
+    appliedPromotions?: {
+      description?: string | null,
+      discountAmount?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      promotionId?: string | null
+    }[] | null,
+    compatibilityProperties?: {
+      propertyDisplayName?: string | null,
+      propertyName?: string | null,
+      propertyValue?: string | null
+    }[] | null,
+    deliveryCost?: {
+      discountAmount?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      handlingCost?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      importCharges?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      shippingCost?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      shippingIntermediationFee?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    discountedLineItemCost?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    ebayCollectAndRemitTaxes?: {
+      amount?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      ebayReference?: {
+        name?: string | null,
+        value?: string | null
+      } | null,
+      taxType?: string | null,
+      collectionMethod?: string | null
+    }[] | null,
+    ebayCollectedCharges?: {
+      ebayShipping?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      charges?: {
+        amount?: {
+          convertedFromCurrency?: string | null,
+          convertedFromValue?: string | null,
+          currency?: string | null,
+          value?: string | null
+        } | null,
+        chargeType?: string | null
+      }[] | null
+    } | null,
+    giftDetails?: {
+      message?: string | null,
+      recipientEmail?: string | null,
+      senderName?: string | null
+    } | null,
+    itemLocation?: {
+      countryCode?: string | null,
+      location?: string | null,
+      postalCode?: string | null
+    } | null,
+    legacyItemId?: string | null,
+    legacyVariationId?: string | null,
+    lineItemCost?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    lineItemFulfillmentInstructions?: {
+      guaranteedDelivery?: boolean | null,
+      maxEstimatedDeliveryDate?: string | null,
+      minEstimatedDeliveryDate?: string | null,
+      shipByDate?: string | null
+    } | null,
+    lineItemFulfillmentStatus?: string | null,
+    lineItemId?: string | null,
+    linkedOrderLineItems?: {
+      lineItemAspects?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      lineItemId?: string | null,
+      maxEstimatedDeliveryDate?: string | null,
+      minEstimatedDeliveryDate?: string | null,
+      orderId?: string | null,
+      sellerId?: string | null,
+      shipments?: {
+        shipmentTrackingNumber?: string | null,
+        shippingCarrierCode?: string | null
+      }[] | null,
+      title?: string | null
+    }[] | null,
+    listingMarketplaceId?: string | null,
+    properties?: {
+      buyerProtection?: boolean | null,
+      fromBestOffer?: boolean | null,
+      soldViaAdCampaign?: boolean | null
+    } | null,
+    purchaseMarketplaceId?: string | null,
+    quantity?: number | null,
+    refunds?: {
+      amount?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      refundDate?: string | null,
+      refundId?: string | null,
+      refundReferenceId?: string | null
+    }[] | null,
+    sku?: string | null,
+    soldFormat?: string | null,
+    taxes?: {
+      amount?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      taxType?: string | null
+    }[] | null,
+    title?: string | null,
+    total?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    variationAspects?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  orderFulfillmentStatus?: string | null,
+  orderId?: string | null,
+  orderPaymentStatus?: string | null,
+  paymentSummary?: {
+    payments?: {
+      amount?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      paymentDate?: string | null,
+      paymentHolds?: {
+        expectedReleaseDate?: string | null,
+        holdAmount?: {
+          convertedFromCurrency?: string | null,
+          convertedFromValue?: string | null,
+          currency?: string | null,
+          value?: string | null
+        } | null,
+        holdReason?: string | null,
+        holdState?: string | null,
+        releaseDate?: string | null,
+        sellerActionsToRelease?: {
+          sellerActionToRelease?: string | null
+        }[] | null
+      }[] | null,
+      paymentMethod?: string | null,
+      paymentReferenceId?: string | null,
+      paymentStatus?: string | null
+    }[] | null,
+    refunds?: {
+      amount?: {
+        convertedFromCurrency?: string | null,
+        convertedFromValue?: string | null,
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      refundDate?: string | null,
+      refundId?: string | null,
+      refundReferenceId?: string | null,
+      refundStatus?: string | null
+    }[] | null,
+    totalDueSeller?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  pricingSummary?: {
+    adjustment?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    deliveryCost?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    deliveryDiscount?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    fee?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    priceDiscount?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    priceSubtotal?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    tax?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    total?: {
+      convertedFromCurrency?: string | null,
+      convertedFromValue?: string | null,
+      currency?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  program?: {
+    authenticityVerification?: {
+      outcomeReason?: string | null,
+      status?: string | null
+    } | null,
+    ebayShipping?: {
+      shippingLabelProvidedBy?: string | null
+    } | null,
+    ebayVault?: {
+      fulfillmentType?: string | null
+    } | null,
+    ebayInternationalShipping?: {
+      returnsManagedBy?: string | null
+    } | null,
+    fulfillmentProgram?: {
+      fulfilledBy?: string | null
+    } | null
+  } | null,
+  salesRecordReference?: string | null,
+  sellerId?: string | null,
+  totalFeeBasisAmount?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  totalMarketplaceFee?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    value?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

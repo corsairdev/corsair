@@ -1,0 +1,235 @@
+---
+title: "Modal API: Files"
+sidebarTitle: "Files"
+description: "Modal API reference for Files: 6 `modal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Modal API reference](/plugins/modal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`files.list`
+
+List the entries of a directory in a running sandbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.files.list({ sandboxId: 'sb-1', path: '/tmp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `path` | `string` | Yes | Absolute path inside the sandbox. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  name: string,
+  path: string,
+  type: string,
+  size: number,
+  mode: number,
+  permissions: string,
+  owner: string,
+  group: string,
+  modifiedTime: number,
+  symlinkTarget?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## makeDirectory
+
+`files.makeDirectory`
+
+Create a directory in a running sandbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.files.makeDirectory({ sandboxId: 'sb-1', path: '/tmp/x/y', createParents: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `path` | `string` | Yes | Absolute path inside the sandbox. |
+| `createParents` | `boolean` | No | Also create missing parent directories (like mkdir -p). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## read
+
+`files.read`
+
+Read a file from a running sandbox, as UTF-8 text or base64 for binary files.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.files.read({ sandboxId: 'sb-1', path: '/tmp/a.txt', encoding: 'base64' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `path` | `string` | Yes | Absolute path inside the sandbox. |
+| `encoding` | `utf8 \| base64` | No | "utf8" for text, "base64" for binary content. Defaults to "utf8". |
+| `maxBytes` | `number` | No | Fail instead of returning a file larger than this. Defaults to 5000000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `encoding` | `utf8 \| base64` | Yes | — |
+| `content` | `string` | Yes | — |
+| `size` | `number` | Yes | — |
+
+
+
+---
+
+## remove
+
+`files.remove`
+
+Delete a file or directory in a running sandbox (recursive for non-empty directories).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.modal.api.files.remove({ sandboxId: 'sb-1', path: '/tmp/x', recursive: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `path` | `string` | Yes | Absolute path inside the sandbox. |
+| `recursive` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## stat
+
+`files.stat`
+
+Type, size, owner, permissions and modified time of a path in a running sandbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.files.stat({ sandboxId: 'sb-1', path: '/tmp/a.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `path` | `string` | Yes | Absolute path inside the sandbox. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+| `type` | `string` | Yes | "file", "directory" or "symlink". |
+| `size` | `number` | Yes | — |
+| `mode` | `number` | Yes | — |
+| `permissions` | `string` | Yes | — |
+| `owner` | `string` | Yes | — |
+| `group` | `string` | Yes | — |
+| `modifiedTime` | `number` | Yes | Unix epoch seconds. |
+| `symlinkTarget` | `string \| null` | No | — |
+
+
+
+---
+
+## write
+
+`files.write`
+
+Write a file in a running sandbox, replacing it if it exists. Parent directories must exist (see files.makeDirectory).
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.files.write({ sandboxId: 'sb-1', path: '/tmp/a.txt', content: 'hé' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `path` | `string` | Yes | Absolute path inside the sandbox. |
+| `content` | `string` | Yes | File content, in the given encoding. |
+| `encoding` | `utf8 \| base64` | No | "utf8" for text, "base64" for binary content. Defaults to "utf8". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `bytesWritten` | `number` | Yes | — |
+
+
+
+---
+

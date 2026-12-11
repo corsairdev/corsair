@@ -1,0 +1,1015 @@
+---
+title: "incident.io API: Incidents"
+sidebarTitle: "Incidents"
+description: "incident.io API reference for Incidents: 6 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connectExternalIssue
+
+`incidents.connectExternalIssue`
+
+ConnectExternalIssue Incidents V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.incidents.connectExternalIssue({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	issue_template_id: '01GBA8J19SMXQWPJMX3P2ESCVG',
+	provider: 'asana',
+	url: 'https://app.asana.com/0/1201442953016174/1201442953016175',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the incident |
+| `issue_template_id` | `string` | Yes | ID of the incident ticket template to sync the issue with |
+| `provider` | `asana \| azure_devops \| click_up \| freshservice \| linear \| jira \| salesforce \| jira_server \| github \| gitlab \| service_now \| shortcut \| notion` | Yes | The issue tracker provider the issue belongs to. It must match the provider of the incident ticket template. |
+| `replace` | `boolean` | No | Whether to replace the incident's current external issue, if it has a different one |
+| `url` | `string` | Yes | URL of the issue in the issue tracker |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`incidents.create`
+
+Create Incidents V2 (POST /v2/incidents).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.incidents.create({
+	name: 'Our database is sad',
+	mode: 'test',
+	visibility: 'public',
+	severity_id: '01FH5TZRWMNAFB0DZ23FD1TV96',
+	idempotency_key: 'checkout-network-error-2026-12-08',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_entries` | `object[]` | No | Set the incident's custom fields to these values |
+| `idempotency_key` | `string` | Yes | Unique string used to de-duplicate incident create requests |
+| `incident_role_assignments` | `object[]` | No | Assign incident roles to these people |
+| `incident_status_id` | `string` | No | Incident status to assign to the incident |
+| `incident_timestamp_values` | `object[]` | No | Assign the incident's timestamps to these values |
+| `incident_type_id` | `string` | No | Incident type to create this incident as |
+| `mode` | `standard \| retrospective \| test \| tutorial` | No | Whether the incident is real, a test, a tutorial, or importing as a retrospective incident |
+| `name` | `string` | No | Explanation of the incident |
+| `retrospective_incident_options` | `object` | No | — |
+| `severity_id` | `string` | No | Severity to create incident as |
+| `slack_channel_name_override` | `string` | No | Name of the Slack channel to create for this incident |
+| `slack_team_id` | `string` | No | Slack Team to create the incident in |
+| `summary` | `string` | No | Detailed description of the incident |
+| `visibility` | `public \| private` | Yes | Whether the incident should be open to anyone in your Slack workspace (public), or invite-only (private). For more information on Private Incidents see our [docs](https://docs.incident.io/incidents/sensitive-incidents). |
+
+<AccordionGroup>
+<Accordion title="custom_field_entries full type">
+
+```text
+{
+  custom_field_id: string,
+  values: {
+    id?: string,
+    value_catalog_entry_id?: string,
+    value_link?: string,
+    value_numeric?: string,
+    value_option_id?: string,
+    value_text?: string,
+    value_timestamp?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="incident_role_assignments full type">
+
+```text
+{
+  assignee?: {
+    email?: string,
+    id?: string,
+    slack_user_id?: string
+  },
+  incident_role_id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="incident_timestamp_values full type">
+
+```text
+{
+  incident_timestamp_id: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="retrospective_incident_options full type">
+
+```text
+{
+  external_id?: number,
+  postmortem_document_url?: string,
+  slack_channel_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incident full type">
+
+```text
+{
+  call_url?: string | null,
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  custom_field_entries?: {
+    custom_field?: {
+      description?: string | null,
+      field_type?: string | null,
+      id?: string | null,
+      name?: string | null,
+      options?: {
+        custom_field_id?: string | null,
+        id?: string | null,
+        sort_key?: number | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    values?: {
+      value_catalog_entry?: {
+        aliases?: string[] | null,
+        external_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      value_link?: string | null,
+      value_numeric?: string | null,
+      value_option?: {
+        custom_field_id?: string | null,
+        id?: string | null,
+        sort_key?: number | null,
+        value?: string | null
+      } | null,
+      value_text?: string | null
+    }[] | null
+  }[] | null,
+  debriefs?: {
+    end_at?: string | null,
+    id?: string | null,
+    start_at?: string | null
+  }[] | null,
+  duration_metrics?: {
+    duration_metric?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    status?: string | null,
+    value_seconds?: number | null
+  }[] | null,
+  external_issue_reference?: {
+    issue_name?: string | null,
+    issue_permalink?: string | null,
+    provider?: string | null
+  } | null,
+  has_debrief?: boolean | null,
+  id?: string | null,
+  incident_role_assignments?: {
+    assignee?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    role?: {
+      created_at?: string | null,
+      description?: string | null,
+      id?: string | null,
+      instructions?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      role_type?: string | null,
+      shortform?: string | null,
+      updated_at?: string | null
+    } | null
+  }[] | null,
+  incident_status?: {
+    category?: string | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rank?: number | null,
+    updated_at?: string | null
+  } | null,
+  incident_timestamp_values?: {
+    incident_timestamp?: {
+      id?: string | null,
+      name?: string | null,
+      rank?: number | null
+    } | null,
+    value?: {
+      value?: string | null
+    } | null
+  }[] | null,
+  incident_type?: {
+    create_in_triage?: string | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    private_incidents_only?: boolean | null,
+    updated_at?: string | null
+  } | null,
+  last_activity_at?: string | null,
+  mode?: string | null,
+  ms_teams_channel_url?: string | null,
+  name?: string | null,
+  permalink?: string | null,
+  postmortem_document_ids?: string[] | null,
+  postmortem_document_url?: string | null,
+  reference?: string | null,
+  severity?: {
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rank?: number | null,
+    updated_at?: string | null
+  } | null,
+  slack_channel_id?: string | null,
+  slack_channel_name?: string | null,
+  slack_channel_url?: string | null,
+  slack_team_id?: string | null,
+  summary?: string | null,
+  team_ids?: string[] | null,
+  updated_at?: string | null,
+  visibility?: string | null,
+  workload_minutes_late?: number | null,
+  workload_minutes_sleeping?: number | null,
+  workload_minutes_total?: number | null,
+  workload_minutes_working?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edit
+
+`incidents.edit`
+
+Edit Incidents V2 (POST /v2/incidents/&#123;id&#125;/actions/edit).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.incidents.edit({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	incident: {},
+	notify_incident_channel: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the incident that you want to edit |
+| `incident` | `object` | Yes | — |
+| `notify_incident_channel` | `boolean` | Yes | Should we send Slack channel notifications to inform responders of this update? Note that this won't work if the Slack channel has already been archived. |
+
+<AccordionGroup>
+<Accordion title="incident full type">
+
+```text
+{
+  call_url?: string,
+  custom_field_entries?: {
+    custom_field_id: string,
+    values: {
+      id?: string,
+      value_catalog_entry_id?: string,
+      value_link?: string,
+      value_numeric?: string,
+      value_option_id?: string,
+      value_text?: string,
+      value_timestamp?: string
+    }[]
+  }[],
+  incident_role_assignments?: {
+    assignee?: {
+      email?: string,
+      id?: string,
+      slack_user_id?: string
+    },
+    incident_role_id: string
+  }[],
+  incident_status_id?: string,
+  incident_timestamp_values?: {
+    incident_timestamp_id: string,
+    value?: string
+  }[],
+  name?: string,
+  severity_id?: string,
+  slack_channel_name_override?: string,
+  summary?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incident full type">
+
+```text
+{
+  call_url?: string | null,
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  custom_field_entries?: {
+    custom_field?: {
+      description?: string | null,
+      field_type?: string | null,
+      id?: string | null,
+      name?: string | null,
+      options?: {
+        custom_field_id?: string | null,
+        id?: string | null,
+        sort_key?: number | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    values?: {
+      value_catalog_entry?: {
+        aliases?: string[] | null,
+        external_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      value_link?: string | null,
+      value_numeric?: string | null,
+      value_option?: {
+        custom_field_id?: string | null,
+        id?: string | null,
+        sort_key?: number | null,
+        value?: string | null
+      } | null,
+      value_text?: string | null
+    }[] | null
+  }[] | null,
+  debriefs?: {
+    end_at?: string | null,
+    id?: string | null,
+    start_at?: string | null
+  }[] | null,
+  duration_metrics?: {
+    duration_metric?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    status?: string | null,
+    value_seconds?: number | null
+  }[] | null,
+  external_issue_reference?: {
+    issue_name?: string | null,
+    issue_permalink?: string | null,
+    provider?: string | null
+  } | null,
+  has_debrief?: boolean | null,
+  id?: string | null,
+  incident_role_assignments?: {
+    assignee?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    role?: {
+      created_at?: string | null,
+      description?: string | null,
+      id?: string | null,
+      instructions?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      role_type?: string | null,
+      shortform?: string | null,
+      updated_at?: string | null
+    } | null
+  }[] | null,
+  incident_status?: {
+    category?: string | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rank?: number | null,
+    updated_at?: string | null
+  } | null,
+  incident_timestamp_values?: {
+    incident_timestamp?: {
+      id?: string | null,
+      name?: string | null,
+      rank?: number | null
+    } | null,
+    value?: {
+      value?: string | null
+    } | null
+  }[] | null,
+  incident_type?: {
+    create_in_triage?: string | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    private_incidents_only?: boolean | null,
+    updated_at?: string | null
+  } | null,
+  last_activity_at?: string | null,
+  mode?: string | null,
+  ms_teams_channel_url?: string | null,
+  name?: string | null,
+  permalink?: string | null,
+  postmortem_document_ids?: string[] | null,
+  postmortem_document_url?: string | null,
+  reference?: string | null,
+  severity?: {
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rank?: number | null,
+    updated_at?: string | null
+  } | null,
+  slack_channel_id?: string | null,
+  slack_channel_name?: string | null,
+  slack_channel_url?: string | null,
+  slack_team_id?: string | null,
+  summary?: string | null,
+  team_ids?: string[] | null,
+  updated_at?: string | null,
+  visibility?: string | null,
+  workload_minutes_late?: number | null,
+  workload_minutes_sleeping?: number | null,
+  workload_minutes_total?: number | null,
+  workload_minutes_working?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`incidents.get`
+
+Show Incidents V2 (GET /v2/incidents/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.incidents.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the incident |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incident full type">
+
+```text
+{
+  call_url?: string | null,
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  custom_field_entries?: {
+    custom_field?: {
+      description?: string | null,
+      field_type?: string | null,
+      id?: string | null,
+      name?: string | null,
+      options?: {
+        custom_field_id?: string | null,
+        id?: string | null,
+        sort_key?: number | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    values?: {
+      value_catalog_entry?: {
+        aliases?: string[] | null,
+        external_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      value_link?: string | null,
+      value_numeric?: string | null,
+      value_option?: {
+        custom_field_id?: string | null,
+        id?: string | null,
+        sort_key?: number | null,
+        value?: string | null
+      } | null,
+      value_text?: string | null
+    }[] | null
+  }[] | null,
+  debriefs?: {
+    end_at?: string | null,
+    id?: string | null,
+    start_at?: string | null
+  }[] | null,
+  duration_metrics?: {
+    duration_metric?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    status?: string | null,
+    value_seconds?: number | null
+  }[] | null,
+  external_issue_reference?: {
+    issue_name?: string | null,
+    issue_permalink?: string | null,
+    provider?: string | null
+  } | null,
+  has_debrief?: boolean | null,
+  id?: string | null,
+  incident_role_assignments?: {
+    assignee?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    role?: {
+      created_at?: string | null,
+      description?: string | null,
+      id?: string | null,
+      instructions?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      role_type?: string | null,
+      shortform?: string | null,
+      updated_at?: string | null
+    } | null
+  }[] | null,
+  incident_status?: {
+    category?: string | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rank?: number | null,
+    updated_at?: string | null
+  } | null,
+  incident_timestamp_values?: {
+    incident_timestamp?: {
+      id?: string | null,
+      name?: string | null,
+      rank?: number | null
+    } | null,
+    value?: {
+      value?: string | null
+    } | null
+  }[] | null,
+  incident_type?: {
+    create_in_triage?: string | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    private_incidents_only?: boolean | null,
+    updated_at?: string | null
+  } | null,
+  last_activity_at?: string | null,
+  mode?: string | null,
+  ms_teams_channel_url?: string | null,
+  name?: string | null,
+  permalink?: string | null,
+  postmortem_document_ids?: string[] | null,
+  postmortem_document_url?: string | null,
+  reference?: string | null,
+  severity?: {
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rank?: number | null,
+    updated_at?: string | null
+  } | null,
+  slack_channel_id?: string | null,
+  slack_channel_name?: string | null,
+  slack_channel_url?: string | null,
+  slack_team_id?: string | null,
+  summary?: string | null,
+  team_ids?: string[] | null,
+  updated_at?: string | null,
+  visibility?: string | null,
+  workload_minutes_late?: number | null,
+  workload_minutes_sleeping?: number | null,
+  workload_minutes_total?: number | null,
+  workload_minutes_working?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importPostmortemDocument
+
+`incidents.importPostmortemDocument`
+
+ImportPostmortemDocument Incidents V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.incidents.importPostmortemDocument({ id: '01FCNDV6P870EA6S7TK1DSYDG0', content: '## Summary\n\nA database migration caused increased latency...', title: 'Checkout requests failing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the incident |
+| `content` | `string` | Yes | The document content as GitHub-Flavored Markdown |
+| `title` | `string` | Yes | Title of the postmortem document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postmortem_document` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="postmortem_document full type">
+
+```text
+{
+  created_at?: string | null,
+  document_url?: string | null,
+  editors?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    role?: string | null,
+    slack_user_id?: string | null
+  }[] | null,
+  exported_urls?: string[] | null,
+  id?: string | null,
+  incident_id?: string | null,
+  status?: string | null,
+  title?: string | null,
+  type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`incidents.list`
+
+List Incidents V2 (GET /v2/incidents).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.incidents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | An incident's ID. This endpoint will return a list of incidents after this ID in relation to the API response order. |
+| `sort_by` | `created_at_newest_first \| created_at_oldest_first` | No | What order to return results in. |
+| `filter_mode` | `all \| any` | No | How to combine the filters: 'all' combines them with AND logic (all must match), 'any' combines them with OR logic (any can match). Defaults to 'all'. |
+| `status` | `Record<string, string[]>` | No | Filter on incident status. The accepted operators are 'one_of', or 'not_in'. |
+| `status_category` | `Record<string, string[]>` | No | Filter on the category of the incidents status. The accepted operators are 'one_of', or 'not_in'. |
+| `created_at` | `Record<string, string[]>` | No | Filter on incident created at timestamp. The accepted operators are 'gte', 'lte' and 'date_range'. |
+| `updated_at` | `Record<string, string[]>` | No | Filter on incident updated at timestamp. The accepted operators are 'gte', 'lte' and 'date_range'. |
+| `severity` | `Record<string, string[]>` | No | Filter on incident severity. The accepted operators are 'one_of', 'not_in', 'gte', 'lte'. |
+| `incident_type` | `Record<string, string[]>` | No | Filter on incident type. The accepted operators are 'one_of, or 'not_in'. |
+| `incident_role` | `Record<string, Record<string, string[]>>` | No | Filter on an incident role. Role ID should be sent, along with backlink attribute ID (if needed) followed by the operator and values. The accepted operators are 'one_of', 'is_blank'. |
+| `custom_field` | `Record<string, Record<string, string[]>>` | No | Filter on an incident custom field. Custom field ID should be sent, followed by the operator and values. Accepted operator will depend on the custom field type. |
+| `mode` | `Record<string, string[]>` | No | Filter on incident mode. The accepted operator is 'one_of'. If this is not provided, this value defaults to `{"one_of": ["standard", "retrospective"] }`, meaning that test and tutorial incidents are not included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incidents` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incidents full type">
+
+```text
+{
+  call_url?: string | null,
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  custom_field_entries?: {
+    custom_field?: {
+      description?: string | null,
+      field_type?: string | null,
+      id?: string | null,
+      name?: string | null,
+      options?: {
+        custom_field_id?: string | null,
+        id?: string | null,
+        sort_key?: number | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    values?: {
+      value_catalog_entry?: {
+        aliases?: string[] | null,
+        external_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      value_link?: string | null,
+      value_numeric?: string | null,
+      value_option?: {
+        custom_field_id?: string | null,
+        id?: string | null,
+        sort_key?: number | null,
+        value?: string | null
+      } | null,
+      value_text?: string | null
+    }[] | null
+  }[] | null,
+  debriefs?: {
+    end_at?: string | null,
+    id?: string | null,
+    start_at?: string | null
+  }[] | null,
+  duration_metrics?: {
+    duration_metric?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    status?: string | null,
+    value_seconds?: number | null
+  }[] | null,
+  external_issue_reference?: {
+    issue_name?: string | null,
+    issue_permalink?: string | null,
+    provider?: string | null
+  } | null,
+  has_debrief?: boolean | null,
+  id?: string | null,
+  incident_role_assignments?: {
+    assignee?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    role?: {
+      created_at?: string | null,
+      description?: string | null,
+      id?: string | null,
+      instructions?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      role_type?: string | null,
+      shortform?: string | null,
+      updated_at?: string | null
+    } | null
+  }[] | null,
+  incident_status?: {
+    category?: string | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rank?: number | null,
+    updated_at?: string | null
+  } | null,
+  incident_timestamp_values?: {
+    incident_timestamp?: {
+      id?: string | null,
+      name?: string | null,
+      rank?: number | null
+    } | null,
+    value?: {
+      value?: string | null
+    } | null
+  }[] | null,
+  incident_type?: {
+    create_in_triage?: string | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    private_incidents_only?: boolean | null,
+    updated_at?: string | null
+  } | null,
+  last_activity_at?: string | null,
+  mode?: string | null,
+  ms_teams_channel_url?: string | null,
+  name?: string | null,
+  permalink?: string | null,
+  postmortem_document_ids?: string[] | null,
+  postmortem_document_url?: string | null,
+  reference?: string | null,
+  severity?: {
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rank?: number | null,
+    updated_at?: string | null
+  } | null,
+  slack_channel_id?: string | null,
+  slack_channel_name?: string | null,
+  slack_channel_url?: string | null,
+  slack_team_id?: string | null,
+  summary?: string | null,
+  team_ids?: string[] | null,
+  updated_at?: string | null,
+  visibility?: string | null,
+  workload_minutes_late?: number | null,
+  workload_minutes_sleeping?: number | null,
+  workload_minutes_total?: number | null,
+  workload_minutes_working?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null,
+  total_record_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

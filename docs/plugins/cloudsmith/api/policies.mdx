@@ -1,0 +1,2197 @@
+---
+title: "Cloudsmith API: Policies"
+sidebarTitle: "Policies"
+description: "Cloudsmith API reference for Policies: 16 `cloudsmith.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## actions.create
+
+`policies.actions.create`
+
+Adds an action to a policy, run when the policy matches a package: block the package, set its state (such as quarantined) or add or remove tags, in order of precedence. Returns the action.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.policies.actions.create({
+	workspace: 'acme-corp',
+	policy: 'a1B2c3D4e5F6',
+	action_type: 'AddPackageTags',
+	tags: ['approved'],
+	precedence: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `string` | Yes | The `slug_perm` (identifier) of the Policy. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+| `action_type` | `string` | Yes | — |
+| `precedence` | `number` | No | The order in which this action occurs relative to other actions for the same policy. |
+| `package_state` | `AVAILABLE \| DELETED \| QUARANTINED \| HIDDEN` | No | * `AVAILABLE` - The package is available for download. * `DELETED` - The package is deleted. * `QUARANTINED` - The package is quarantined. * `HIDDEN` - The package is hidden. |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null
+} | {
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null,
+  package_state?: string | null
+} | {
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null,
+  tags?: string[] | null
+} | {
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null,
+  tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## actions.delete
+
+`policies.actions.delete`
+
+Deletes an action from a policy: when the policy matches a package from then on, it no longer takes that action.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.policies.actions.delete({ workspace: 'acme-corp', policy: 'a1B2c3D4e5F6', action: 'Pq7Rs2Tu9Vw4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string` | Yes | The `slug_perm` (identifier) of the Action. |
+| `policy` | `string` | Yes | The `slug_perm` (identifier) of the Policy. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## actions.get
+
+`policies.actions.get`
+
+Returns one action of a policy by its slug_perm: its type, precedence and settings (such as the tags it adds or the package state it sets).
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.policies.actions.get({ workspace: 'acme-corp', policy: 'a1B2c3D4e5F6', action: 'Pq7Rs2Tu9Vw4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string` | Yes | The `slug_perm` (identifier) of the Action. |
+| `policy` | `string` | Yes | The `slug_perm` (identifier) of the Policy. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null
+} | {
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null,
+  package_state?: string | null
+} | {
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null,
+  tags?: string[] | null
+} | {
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null,
+  tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## actions.list
+
+`policies.actions.list`
+
+Lists the actions of a policy (block, set package state, add or remove tags), each with its precedence. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.policies.actions.list({ policy: 'a1B2c3D4e5F6', workspace: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `policy` | `string` | Yes | The `slug_perm` (identifier) of the Policy. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    action_type?: string | null,
+    precedence?: number | null,
+    slug_perm?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    effect?: string | null
+  } | {
+    action_type?: string | null,
+    precedence?: number | null,
+    slug_perm?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    effect?: string | null,
+    package_state?: string | null
+  } | {
+    action_type?: string | null,
+    precedence?: number | null,
+    slug_perm?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    effect?: string | null,
+    tags?: string[] | null
+  } | {
+    action_type?: string | null,
+    precedence?: number | null,
+    slug_perm?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    effect?: string | null,
+    tags?: string[] | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## actions.replace
+
+`policies.actions.replace`
+
+Replaces an action of a policy (PUT): every field is sent again, and fields left out go back to their defaults. policies.actions.update changes only the fields given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.policies.actions.replace({
+	workspace: 'acme-corp',
+	policy: 'a1B2c3D4e5F6',
+	action: 'Pq7Rs2Tu9Vw4',
+	action_type: 'AddPackageTags',
+	tags: ['approved'],
+	precedence: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string` | Yes | The `slug_perm` (identifier) of the Action. |
+| `policy` | `string` | Yes | The `slug_perm` (identifier) of the Policy. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+| `action_type` | `string` | Yes | — |
+| `precedence` | `number` | No | The order in which this action occurs relative to other actions for the same policy. |
+| `package_state` | `AVAILABLE \| DELETED \| QUARANTINED \| HIDDEN` | No | * `AVAILABLE` - The package is available for download. * `DELETED` - The package is deleted. * `QUARANTINED` - The package is quarantined. * `HIDDEN` - The package is hidden. |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null
+} | {
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null,
+  package_state?: string | null
+} | {
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null,
+  tags?: string[] | null
+} | {
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null,
+  tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## actions.update
+
+`policies.actions.update`
+
+Changes the given fields of a policy action: its precedence or its settings (the tags it adds or removes, the package state it sets).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.policies.actions.update({
+	workspace: 'acme-corp',
+	policy: 'a1B2c3D4e5F6',
+	action: 'Pq7Rs2Tu9Vw4',
+	tags: ['approved', 'reviewed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string` | Yes | The `slug_perm` (identifier) of the Action. |
+| `policy` | `string` | Yes | The `slug_perm` (identifier) of the Policy. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+| `action_type` | `string` | No | — |
+| `precedence` | `number` | No | The order in which this action occurs relative to other actions for the same policy. |
+| `package_state` | `AVAILABLE \| DELETED \| QUARANTINED \| HIDDEN` | No | * `AVAILABLE` - The package is available for download. * `DELETED` - The package is deleted. * `QUARANTINED` - The package is quarantined. * `HIDDEN` - The package is hidden. |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null
+} | {
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null,
+  package_state?: string | null
+} | {
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null,
+  tags?: string[] | null
+} | {
+  action_type?: string | null,
+  precedence?: number | null,
+  slug_perm?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  effect?: string | null,
+  tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`policies.create`
+
+Creates a policy in the workspace: a name, the Rego source (rego), and optionally a description, precedence, whether it is enabled and whether it is terminal (stops lower-precedence policies). Add actions with policies.actions.create. Returns the policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.policies.create({ workspace: 'acme-corp', name: 'release-artifacts', rego: 'package cloudsmith\n\ndefault match := false' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+| `description` | `string \| null` | No | The description of the Policy. |
+| `name` | `string` | Yes | The name of the Policy. |
+| `rego` | `string` | Yes | The rego code which constitutes the Policy logic. |
+| `enabled` | `boolean` | No | If true, the policy is enabled. |
+| `is_terminal` | `boolean` | No | If true and the policy matches, no further policies are evaluated. |
+| `precedence` | `number` | No | The order in which this policy is evaluated relative to other policies. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The date and time the policy was created. |
+| `description` | `string \| null \| null` | No | The description of the Policy. |
+| `name` | `string \| null` | No | The name of the Policy. |
+| `rego` | `string \| null` | No | The rego code which constitutes the Policy logic. |
+| `enabled` | `boolean \| null` | No | If true, the policy is enabled. |
+| `is_terminal` | `boolean \| null` | No | If true and the policy matches, no further policies are evaluated. |
+| `read_only` | `boolean \| null` | No | Whether this policy is read-only (only specific variables can be updated). |
+| `slug_perm` | `string \| null` | No | The Policy identifier. |
+| `updated_at` | `string \| null` | No | The date and time the policy was updated. |
+| `version` | `number \| null` | No | The version of the rego code. |
+| `precedence` | `number \| null` | No | The order in which this policy is evaluated relative to other policies. |
+
+
+
+---
+
+## decisionLogs.get
+
+`policies.decisionLogs.get`
+
+Returns one policy decision log in full by its id: the policy input Cloudsmith evaluated for the package, the policy's output and the actions it ran.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.policies.decisionLogs.get({ decision_log_id: '01JF8X3Q9ZK2M4N6P8R0T2V4W6', workspace: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `decision_log_id` | `string` | Yes | — |
+| `fields` | `string` | No | Comma-separated fields to include in the response (e.g. `id,correlation_id,policy_output`). |
+| `workspace` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `correlation_id` | `string \| null` | No | — |
+| `policy` | `object \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+| `ended_at` | `string \| null` | No | — |
+| `policy_input` | `object \| null` | No | Serializer for policy input. |
+| `policy_output` | `any \| null` | No | — |
+| `actions` | `object[] \| null` | No | The actions configured against the policy. |
+| `parsed_actions` | `any \| null` | No | The actions which were invoked on this package. |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null | null,
+  name?: string | null,
+  rego?: string | null,
+  enabled?: boolean | null,
+  is_terminal?: boolean | null,
+  read_only?: boolean | null,
+  slug_perm?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  precedence?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policy_input full type">
+
+```text
+{
+  v0?: {
+    package?: {
+      format?: string & string | null,
+      architectures?: {
+        description?: string | null | null,
+        name?: string | null
+      }[] | null,
+      checksum_md5?: string | null,
+      checksum_sha1?: string | null,
+      checksum_sha256?: string | null,
+      checksum_sha512?: string | null,
+      description?: string | null | null,
+      distro?: {
+        name?: string | null,
+        slug?: string | null,
+        variants?: string | null | null
+      } | null,
+      distro_version?: {
+        name?: string | null,
+        slug?: string | null
+      } | null,
+      epoch?: number | null | null,
+      extension?: string | null,
+      filename?: string | null,
+      files?: {
+        checksum_md5?: string | null | null,
+        checksum_sha1?: string | null | null,
+        checksum_sha256?: string | null | null,
+        checksum_sha512?: string | null | null,
+        filename?: string | null,
+        is_primary?: boolean | null,
+        size?: number | null,
+        slug_perm?: string | null,
+        tag?: string | null | null
+      }[] | null,
+      indexed?: boolean | null,
+      is_local?: boolean | null,
+      last_downloaded_at?: string | null,
+      license?: {
+        raw_license?: string | null | null,
+        raw_license_file_path?: string | null | null,
+        raw_license_file_contents?: {
+          sha256?: string | null,
+          raw_text?: string | null
+        } | null,
+        license_url?: string | null | null,
+        oss_license?: {
+          full_name?: string | null,
+          license_text?: string | null,
+          license_url?: string | null | null,
+          osi_approved?: boolean | null,
+          spdx_identifier?: string | null,
+          spdx_license?: boolean | null,
+          spdx_template?: string | null | null,
+          spdx_details_url?: string | null | null,
+          is_deprecated?: boolean | null | null
+        } | null,
+        source?: string | null,
+        match?: string | null,
+        similarity?: number | null | null,
+        override?: string | null
+      } | null,
+      name?: string | null | null,
+      num_files?: number | null,
+      package_type?: string | null,
+      release?: string | null | null,
+      security_scan_completed_at?: string | null | null,
+      security_scan_started_at?: string | null | null,
+      security_scan_status?: string | null,
+      security_scan_status_updated_at?: string | null | null,
+      size?: number | null,
+      slug?: string | null,
+      slug_perm?: string | null,
+      subtype?: string | null,
+      summary?: string | null | null,
+      tags?: {
+        created_at?: string | null,
+        is_immutable?: boolean | null,
+        name?: string | null,
+        source?: string | null,
+        tag_type?: string | null
+      }[] | null,
+      uploaded_at?: string | null,
+      uploader?: {
+        email?: string | null | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        slug?: string | null,
+        slug_perm?: string | null,
+        teams?: {
+          slug?: string | null,
+          slug_perm?: string | null,
+          role?: string | null
+        }[] | null
+      } | null,
+      upstream_metadata?: {
+        published_at?: string | null | null
+      } | null | null,
+      version?: string | null | null
+    } | {
+      format?: string & string | null,
+      architectures?: {
+        description?: string | null | null,
+        name?: string | null
+      }[] | null,
+      card?: {
+        type?: string | null
+      } | {
+        type?: string | null,
+        base_model?: string[] | null | null,
+        datasets?: string[] | null | null,
+        eval_results?: {
+          task_type?: string | null,
+          dataset_type?: string | null,
+          dataset_name?: string | null,
+          metric_type?: string | null,
+          metric_value?: string | null,
+          task_name?: string | null | null,
+          dataset_config?: string | null | null,
+          dataset_split?: string | null | null,
+          dataset_revision?: string | null | null,
+          dataset_args?: Record<string, any> | null | null,
+          metric_name?: string | null | null,
+          metric_config?: string | null | null,
+          metric_args?: Record<string, any> | null | null,
+          verified?: boolean | null | null,
+          verify_token?: string | null | null,
+          source_name?: string | null | null,
+          source_url?: string | null | null
+        }[] | null | null,
+        extras?: Record<string, any> | null | null,
+        language?: string[] | null | null,
+        library_name?: string | null | null,
+        license?: string | null | null,
+        license_name?: string | null | null,
+        license_link?: string | null | null,
+        metrics?: string[] | null | null,
+        model_name?: string | null | null,
+        pipeline_tag?: string | null | null,
+        tags?: string[] | null | null
+      } | {
+        type?: string | null,
+        annotations_creators?: string[] | null | null,
+        config_names?: string[] | null | null,
+        extras?: Record<string, any> | null | null,
+        language?: string[] | null | null,
+        language_creators?: string[] | null | null,
+        license?: string[] | null | null,
+        multilinguality?: string[] | null | null,
+        paperswithcode_id?: string | null | null,
+        pretty_name?: string | null | null,
+        size_categories?: string[] | null | null,
+        source_datasets?: string[] | null | null,
+        task_categories?: string[] | null | null,
+        task_ids?: string[] | null | null,
+        train_eval_index?: any | null | null
+      } | null | null,
+      description?: string | null | null,
+      files?: {
+        created_at?: string | null,
+        file_extension?: string | null,
+        filename?: string | null | null,
+        oid?: string | null,
+        size?: number | null,
+        path?: string | null
+      }[] | null,
+      indexed?: boolean | null,
+      is_local?: boolean | null,
+      last_downloaded_at?: string | null,
+      license?: {
+        raw_license?: string | null | null,
+        raw_license_file_path?: string | null | null,
+        raw_license_file_contents?: {
+          sha256?: string | null,
+          raw_text?: string | null
+        } | null,
+        license_url?: string | null | null,
+        oss_license?: {
+          full_name?: string | null,
+          license_text?: string | null,
+          license_url?: string | null | null,
+          osi_approved?: boolean | null,
+          spdx_identifier?: string | null,
+          spdx_license?: boolean | null,
+          spdx_template?: string | null | null,
+          spdx_details_url?: string | null | null,
+          is_deprecated?: boolean | null | null
+        } | null,
+        source?: string | null,
+        match?: string | null,
+        similarity?: number | null | null,
+        override?: string | null
+      } | null,
+      name?: string | null | null,
+      num_files?: number | null,
+      package_type?: string | null,
+      security_scan_completed_at?: string | null | null,
+      security_scan_started_at?: string | null | null,
+      security_scan_status?: string | null,
+      security_scan_status_updated_at?: string | null | null,
+      size?: number | null,
+      slug?: string | null,
+      slug_perm?: string | null,
+      summary?: string | null | null,
+      tags?: {
+        created_at?: string | null,
+        is_immutable?: boolean | null,
+        name?: string | null,
+        source?: string | null,
+        tag_type?: string | null
+      }[] | null,
+      uploaded_at?: string | null,
+      uploader?: {
+        email?: string | null | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        slug?: string | null,
+        slug_perm?: string | null,
+        teams?: {
+          slug?: string | null,
+          slug_perm?: string | null,
+          role?: string | null
+        }[] | null
+      } | null,
+      upstream_metadata?: {
+        published_at?: string | null | null
+      } | null | null,
+      version?: string | null | null
+    } | {
+      format?: string & string | null,
+      architectures?: {
+        description?: string | null | null,
+        name?: string | null
+      }[] | null,
+      checksum_md5?: string | null,
+      checksum_sha1?: string | null,
+      checksum_sha256?: string | null,
+      checksum_sha512?: string | null,
+      description?: string | null | null,
+      distro?: {
+        name?: string | null,
+        slug?: string | null,
+        variants?: string | null | null
+      } | null,
+      distro_version?: {
+        name?: string | null,
+        slug?: string | null
+      } | null,
+      epoch?: number | null | null,
+      extension?: string | null,
+      filename?: string | null,
+      files?: {
+        checksum_md5?: string | null | null,
+        checksum_sha1?: string | null | null,
+        checksum_sha256?: string | null | null,
+        checksum_sha512?: string | null | null,
+        filename?: string | null,
+        is_primary?: boolean | null,
+        size?: number | null,
+        slug_perm?: string | null,
+        tag?: string | null | null
+      }[] | null,
+      group?: string | null | null,
+      indexed?: boolean | null,
+      is_local?: boolean | null,
+      last_downloaded_at?: string | null,
+      license?: {
+        raw_license?: string | null | null,
+        raw_license_file_path?: string | null | null,
+        raw_license_file_contents?: {
+          sha256?: string | null,
+          raw_text?: string | null
+        } | null,
+        license_url?: string | null | null,
+        oss_license?: {
+          full_name?: string | null,
+          license_text?: string | null,
+          license_url?: string | null | null,
+          osi_approved?: boolean | null,
+          spdx_identifier?: string | null,
+          spdx_license?: boolean | null,
+          spdx_template?: string | null | null,
+          spdx_details_url?: string | null | null,
+          is_deprecated?: boolean | null | null
+        } | null,
+        source?: string | null,
+        match?: string | null,
+        similarity?: number | null | null,
+        override?: string | null
+      } | null,
+      name?: string | null | null,
+      num_files?: number | null,
+      package_type?: string | null,
+      release?: string | null | null,
+      security_scan_completed_at?: string | null | null,
+      security_scan_started_at?: string | null | null,
+      security_scan_status?: string | null,
+      security_scan_status_updated_at?: string | null | null,
+      size?: number | null,
+      slug?: string | null,
+      slug_perm?: string | null,
+      subtype?: string | null | null,
+      summary?: string | null | null,
+      tags?: {
+        created_at?: string | null,
+        is_immutable?: boolean | null,
+        name?: string | null,
+        source?: string | null,
+        tag_type?: string | null
+      }[] | null,
+      uploaded_at?: string | null,
+      uploader?: {
+        email?: string | null | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        slug?: string | null,
+        slug_perm?: string | null,
+        teams?: {
+          slug?: string | null,
+          slug_perm?: string | null,
+          role?: string | null
+        }[] | null
+      } | null,
+      upstream_metadata?: {
+        published_at?: string | null | null
+      } | null | null,
+      version?: string | null | null
+    } | {
+      format?: string & string | null,
+      architectures?: {
+        description?: string | null | null,
+        name?: string | null
+      }[] | null,
+      checksum_md5?: string | null,
+      checksum_sha1?: string | null,
+      checksum_sha256?: string | null,
+      checksum_sha512?: string | null,
+      description?: string | null | null,
+      distro?: {
+        name?: string | null,
+        slug?: string | null,
+        variants?: string | null | null
+      } | null,
+      distro_version?: {
+        name?: string | null,
+        slug?: string | null
+      } | null,
+      epoch?: number | null | null,
+      extension?: string | null,
+      filename?: string | null,
+      files?: {
+        checksum_md5?: string | null | null,
+        checksum_sha1?: string | null | null,
+        checksum_sha256?: string | null | null,
+        checksum_sha512?: string | null | null,
+        filename?: string | null,
+        is_primary?: boolean | null,
+        size?: number | null,
+        slug_perm?: string | null,
+        tag?: string | null | null
+      }[] | null,
+      indexed?: boolean | null,
+      is_local?: boolean | null,
+      last_downloaded_at?: string | null,
+      license?: {
+        raw_license?: string | null | null,
+        raw_license_file_path?: string | null | null,
+        raw_license_file_contents?: {
+          sha256?: string | null,
+          raw_text?: string | null
+        } | null,
+        license_url?: string | null | null,
+        oss_license?: {
+          full_name?: string | null,
+          license_text?: string | null,
+          license_url?: string | null | null,
+          osi_approved?: boolean | null,
+          spdx_identifier?: string | null,
+          spdx_license?: boolean | null,
+          spdx_template?: string | null | null,
+          spdx_details_url?: string | null | null,
+          is_deprecated?: boolean | null | null
+        } | null,
+        source?: string | null,
+        match?: string | null,
+        similarity?: number | null | null,
+        override?: string | null
+      } | null,
+      name?: string | null | null,
+      num_files?: number | null,
+      package_type?: string | null,
+      plugin?: {
+        skills?: string[] | null,
+        agents?: string[] | null,
+        commands?: string[] | null,
+        output_styles?: string[] | null,
+        workflows?: string[] | null,
+        hooks?: boolean | null,
+        mcp_servers?: boolean | null,
+        lsp_servers?: boolean | null,
+        monitors?: boolean | null,
+        executables?: boolean | null
+      } | null | null,
+      release?: string | null | null,
+      security_scan_completed_at?: string | null | null,
+      security_scan_started_at?: string | null | null,
+      security_scan_status?: string | null,
+      security_scan_status_updated_at?: string | null | null,
+      size?: number | null,
+      slug?: string | null,
+      slug_perm?: string | null,
+      subtype?: string | null,
+      summary?: string | null | null,
+      tags?: {
+        created_at?: string | null,
+        is_immutable?: boolean | null,
+        name?: string | null,
+        source?: string | null,
+        tag_type?: string | null
+      }[] | null,
+      uploaded_at?: string | null,
+      uploader?: {
+        email?: string | null | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        slug?: string | null,
+        slug_perm?: string | null,
+        teams?: {
+          slug?: string | null,
+          slug_perm?: string | null,
+          role?: string | null
+        }[] | null
+      } | null,
+      upstream_metadata?: {
+        published_at?: string | null | null
+      } | null | null,
+      version?: string | null | null
+    } | null,
+    repository?: {
+      created_at?: string | null,
+      description?: string | null,
+      ecdsa_keys?: {
+        active?: boolean | null,
+        created_at?: string | null,
+        default?: boolean | null,
+        fingerprint_short?: string | null,
+        fingerprint?: string | null,
+        public_key?: string | null,
+        ssh_fingerprint?: string | null | null
+      }[] | null,
+      gpg_keys?: {
+        active?: boolean | null,
+        comment?: string | null,
+        created_at?: string | null,
+        default?: boolean | null,
+        fingerprint_short?: string | null,
+        fingerprint?: string | null,
+        public_key?: string | null
+      }[] | null,
+      name?: string | null,
+      open_source_license?: string | null | null,
+      repository_type?: string | null,
+      slug?: string | null,
+      slug_perm?: string | null,
+      storage_region?: string | null
+    } | null,
+    workspace?: {
+      created_at?: string | null,
+      country?: string | null | null,
+      location?: string | null | null,
+      name?: string | null,
+      slug?: string | null,
+      slug_perm?: string | null,
+      tagline?: string | null | null
+    } | null,
+    identity?: {
+      purl?: string | null,
+      namespace?: string | null,
+      name?: string | null,
+      version?: string | null | null,
+      qualifiers?: any | null,
+      subpath?: string | null | null,
+      format?: string | null,
+      checksum_md5?: string | null | null,
+      checksum_sha1?: string | null | null,
+      checksum_sha256?: string | null | null,
+      checksum_sha512?: string | null | null
+    } | null | null,
+    metadata?: {
+      content?: any | null,
+      source_kind?: string | null,
+      source_identity?: string | null
+    }[] | null,
+    upstream?: any | null | null,
+    osv?: {
+      affected?: {
+        database_specific?: any | null | null,
+        ecosystem_specific?: any | null | null,
+        package?: {
+          ecosystem?: string | null,
+          name?: string | null,
+          purl?: string | null | null
+        } | null | null,
+        ranges?: any | null | null,
+        severity?: {
+          type?: string | null,
+          score?: string | null,
+          numerical_score?: number | null | null,
+          source?: string | null
+        }[] | null | null,
+        versions?: string[] | null | null
+      }[] | null | null,
+      aliases?: string[] | null | null,
+      credits?: any | null | null,
+      database_specific?: any | null | null,
+      details?: string | null | null,
+      id?: string | null,
+      modified?: string | null,
+      published?: string | null | null,
+      references?: any | null | null,
+      related?: string[] | null | null,
+      schema_version?: string | null | null,
+      severity?: {
+        type?: string | null,
+        score?: string | null,
+        numerical_score?: number | null | null,
+        source?: string | null
+      }[] | null | null,
+      summary?: string | null | null,
+      upstream?: string[] | null | null,
+      withdrawn?: string | null | null
+    }[] | null,
+    security_scan?: any | null | null,
+    vulnerabilities?: {
+      cvss?: Record<string, {
+        V2Score?: number | null | null,
+        V2Vector?: string | null | null,
+        V3Score?: number | null | null,
+        V3Vector?: string | null | null
+      }> | null | null,
+      epss?: {
+        score?: number | null | null,
+        percentile?: number | null | null
+      } | null | null,
+      format?: string | null,
+      identifier?: string | null,
+      package_name?: string | null,
+      patched_versions?: string[] | null,
+      published_date?: string | null,
+      severity?: string | null,
+      source?: {
+        name?: string | null,
+        url?: string | null
+      } | null,
+      title?: string | null,
+      vulnerable_versions?: string[] | null
+    }[] | null,
+    model_security?: {
+      availability?: string | null,
+      scan_summary?: string | null,
+      scan_details?: {
+        path?: string | null,
+        status?: string | null,
+        updated_at?: string | null,
+        clamav?: {
+        } | null | null,
+        jfrog?: {
+        } | null | null,
+        protect_ai?: {
+        } | null | null,
+        pickle?: {
+        } | null | null
+      }[] | null,
+      source?: string | null
+    } | null | null,
+    sbom?: any | null | null
+  } | null,
+  preview?: {
+    package?: {
+      vulnerabilities?: {
+        groups?: Record<string, {
+          ids?: string[] | null,
+          epss?: {
+            score?: number | null,
+            percentile?: number | null,
+            modified?: string | null,
+            model_version?: string | null | null
+          } | null
+        }> | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    action_type?: string | null,
+    precedence?: number | null,
+    slug_perm?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    effect?: string | null
+  } | {
+    action_type?: string | null,
+    precedence?: number | null,
+    slug_perm?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    effect?: string | null,
+    package_state?: string | null
+  } | {
+    action_type?: string | null,
+    precedence?: number | null,
+    slug_perm?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    effect?: string | null,
+    tags?: string[] | null
+  } | {
+    action_type?: string | null,
+    precedence?: number | null,
+    slug_perm?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    effect?: string | null,
+    tags?: string[] | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decisionLogs.list
+
+`policies.decisionLogs.list`
+
+Lists policy decision logs created after created_after (or after_id, the exclusive lower bound for incremental reads): for each evaluation, the policy, the package and whether the policy matched. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.policies.decisionLogs.list({ created_after: '2026-12-01T00:00:00Z', workspace: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after_id` | `string` | No | Return only logs newer than this `id`. This operates as an exclusive lower bound, so passing the newest `id` from a previous response fetches everything added since without repeating it. Prefer this over `created_after` for incremental fetches: `created_after` resolves only to the millisecond, and logs from a single evaluation commonly share one. |
+| `correlation_id` | `string` | No | Filter by `correlation_id`. |
+| `created_after` | `string` | Yes | Filter by the datetime at which the log was created. This operates as an inclusive lower bound (greater than or equal to). |
+| `created_before` | `string` | No | Filter by the datetime at which the log was created. This operates as an exclusive upper bound (less than). |
+| `match` | `boolean \| null` | No | Filter by whether the policy matched the package. |
+| `package_format` | `(DEB \| RPM \| RUBY \| PYTHON \| MAVEN \| BOWER \| DOCKER \| RAW \| CHOCOLATEY \| NPM \| NUGET \| VAGRANT \| COMPOSER \| ALPINE \| HELM \| CONAN \| CARGO \| LUAROCKS \| CRAN \| GO \| DART \| COCOAPODS \| TERRAFORM \| P2 \| CONDA \| HEX \| SWIFT \| HUGGINGFACE \| GENERIC \| VSX \| MCP \| NIX \| SKILLS \| DEFAULT)[]` | No | Type of package formats by which to filter logs (e.g. Nuget, Cargo, Raw). Multiple formats can be provided e.g. `package_format=Nuget&package_format=Cargo`. |
+| `package_name` | `string` | No | Filter by package name. |
+| `package_slug_perm` | `string` | No | Filter by package identifier (`slug_perm`). |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `policy_slug_perm` | `string` | No | Filter by policy identifier (`slug_perm`). |
+| `repository_slug_perm` | `string` | No | Filter by repository identifier (`slug_perm`). |
+| `sort` | `string` | No | A comma-separated string of fields to sort by. Legal fields are: `id`. Descending order can be expressed by prepending `-` to a field name. |
+| `workspace` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  actions?: Record<string, any> | null,
+  correlation_id?: string | null,
+  ended_at?: string | null,
+  match?: boolean | null,
+  package_format?: string | null,
+  package_name?: string | null,
+  package_slug?: string | null,
+  package_slug_perm?: string | null,
+  package_version?: string | null,
+  policy_is_terminal?: boolean | null,
+  policy_name?: string | null,
+  policy_precedence?: number | null,
+  policy_slug_perm?: string | null,
+  policy_version?: number | null,
+  repository_name?: string | null,
+  repository_slug?: string | null,
+  repository_slug_perm?: string | null,
+  started_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`policies.delete`
+
+Deletes a policy and its actions: packages are no longer evaluated against it from then on.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.policies.delete({ policy: 'a1B2c3D4e5F6', workspace: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `string` | Yes | The `slug_perm` (identifier) of the Policy. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`policies.get`
+
+Returns one policy of the workspace with its Rego source, precedence, whether it is enabled and terminal, and its version.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.policies.get({ policy: 'a1B2c3D4e5F6', workspace: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `string` | Yes | The `slug_perm` (identifier) of the Policy. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The date and time the policy was created. |
+| `description` | `string \| null \| null` | No | The description of the Policy. |
+| `name` | `string \| null` | No | The name of the Policy. |
+| `rego` | `string \| null` | No | The rego code which constitutes the Policy logic. |
+| `enabled` | `boolean \| null` | No | If true, the policy is enabled. |
+| `is_terminal` | `boolean \| null` | No | If true and the policy matches, no further policies are evaluated. |
+| `read_only` | `boolean \| null` | No | Whether this policy is read-only (only specific variables can be updated). |
+| `slug_perm` | `string \| null` | No | The Policy identifier. |
+| `updated_at` | `string \| null` | No | The date and time the policy was updated. |
+| `version` | `number \| null` | No | The version of the rego code. |
+| `precedence` | `number \| null` | No | The order in which this policy is evaluated relative to other policies. |
+
+
+
+---
+
+## list
+
+`policies.list`
+
+Lists the workspace's policies (Rego rules evaluated against packages, such as on upload), with their precedence and whether they are enabled. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.policies.list({ workspace: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `query` | `string` | No | A search string to limit results by name. Legal fields are: `name`, `enabled`. Boolean operators may be used to construct intricate queries. Omitting boolean operators is interpreted as an implicit `AND`. |
+| `sort` | `string` | No | A comma-separated string of fields to sort by. Legal fields are: `created_at`, `enabled`, `name`, `precedence`, `version`, `updated_at`. Descending order can be expressed by prepending `-` to a field name. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null | null,
+  name?: string | null,
+  rego?: string | null,
+  enabled?: boolean | null,
+  is_terminal?: boolean | null,
+  read_only?: boolean | null,
+  slug_perm?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  precedence?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`policies.replace`
+
+Replaces a policy (PUT): name and Rego source are sent again, and optional fields left out go back to their defaults. policies.update changes only the fields given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.policies.replace({
+	policy: 'a1B2c3D4e5F6',
+	workspace: 'acme-corp',
+	name: 'release-artifacts',
+	rego: 'package cloudsmith\n\ndefault match := false',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `string` | Yes | The `slug_perm` (identifier) of the Policy. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+| `description` | `string \| null` | No | The description of the Policy. |
+| `name` | `string` | Yes | The name of the Policy. |
+| `rego` | `string` | Yes | The rego code which constitutes the Policy logic. |
+| `enabled` | `boolean` | No | If true, the policy is enabled. |
+| `is_terminal` | `boolean` | No | If true and the policy matches, no further policies are evaluated. |
+| `precedence` | `number` | No | The order in which this policy is evaluated relative to other policies. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The date and time the policy was created. |
+| `description` | `string \| null \| null` | No | The description of the Policy. |
+| `name` | `string \| null` | No | The name of the Policy. |
+| `rego` | `string \| null` | No | The rego code which constitutes the Policy logic. |
+| `enabled` | `boolean \| null` | No | If true, the policy is enabled. |
+| `is_terminal` | `boolean \| null` | No | If true and the policy matches, no further policies are evaluated. |
+| `read_only` | `boolean \| null` | No | Whether this policy is read-only (only specific variables can be updated). |
+| `slug_perm` | `string \| null` | No | The Policy identifier. |
+| `updated_at` | `string \| null` | No | The date and time the policy was updated. |
+| `version` | `number \| null` | No | The version of the rego code. |
+| `precedence` | `number \| null` | No | The order in which this policy is evaluated relative to other policies. |
+
+
+
+---
+
+## simulate
+
+`policies.simulate`
+
+Runs a policy against the workspace's packages (or those matching package_query_string) without taking its actions, and answers a preview decision log per package: what the policy saw and what it would do. Create the policy disabled first to try it safely. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.policies.simulate({ policy: 'a1B2c3D4e5F6', workspace: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package_query_string` | `string` | No | A [package search](https://help.cloudsmith.io/docs/search-packages) query by which to filter the packages being evaluated. |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `policy` | `string` | Yes | The `slug_perm` (identifier) of the Policy. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  correlation_id?: string | null,
+  policy?: {
+    created_at?: string | null,
+    description?: string | null | null,
+    name?: string | null,
+    rego?: string | null,
+    enabled?: boolean | null,
+    is_terminal?: boolean | null,
+    read_only?: boolean | null,
+    slug_perm?: string | null,
+    updated_at?: string | null,
+    version?: number | null,
+    precedence?: number | null
+  } | null,
+  started_at?: string | null,
+  ended_at?: string | null,
+  policy_input?: {
+    v0?: {
+      package?: {
+        format?: string & string | null,
+        architectures?: {
+          description?: string | null | null,
+          name?: string | null
+        }[] | null,
+        checksum_md5?: string | null,
+        checksum_sha1?: string | null,
+        checksum_sha256?: string | null,
+        checksum_sha512?: string | null,
+        description?: string | null | null,
+        distro?: {
+          name?: string | null,
+          slug?: string | null,
+          variants?: string | null | null
+        } | null,
+        distro_version?: {
+          name?: string | null,
+          slug?: string | null
+        } | null,
+        epoch?: number | null | null,
+        extension?: string | null,
+        filename?: string | null,
+        files?: {
+          checksum_md5?: string | null | null,
+          checksum_sha1?: string | null | null,
+          checksum_sha256?: string | null | null,
+          checksum_sha512?: string | null | null,
+          filename?: string | null,
+          is_primary?: boolean | null,
+          size?: number | null,
+          slug_perm?: string | null,
+          tag?: string | null | null
+        }[] | null,
+        indexed?: boolean | null,
+        is_local?: boolean | null,
+        last_downloaded_at?: string | null,
+        license?: {
+          raw_license?: string | null | null,
+          raw_license_file_path?: string | null | null,
+          raw_license_file_contents?: {
+            sha256?: string | null,
+            raw_text?: string | null
+          } | null,
+          license_url?: string | null | null,
+          oss_license?: {
+            full_name?: string | null,
+            license_text?: string | null,
+            license_url?: string | null | null,
+            osi_approved?: boolean | null,
+            spdx_identifier?: string | null,
+            spdx_license?: boolean | null,
+            spdx_template?: string | null | null,
+            spdx_details_url?: string | null | null,
+            is_deprecated?: boolean | null | null
+          } | null,
+          source?: string | null,
+          match?: string | null,
+          similarity?: number | null | null,
+          override?: string | null
+        } | null,
+        name?: string | null | null,
+        num_files?: number | null,
+        package_type?: string | null,
+        release?: string | null | null,
+        security_scan_completed_at?: string | null | null,
+        security_scan_started_at?: string | null | null,
+        security_scan_status?: string | null,
+        security_scan_status_updated_at?: string | null | null,
+        size?: number | null,
+        slug?: string | null,
+        slug_perm?: string | null,
+        subtype?: string | null,
+        summary?: string | null | null,
+        tags?: {
+          created_at?: string | null,
+          is_immutable?: boolean | null,
+          name?: string | null,
+          source?: string | null,
+          tag_type?: string | null
+        }[] | null,
+        uploaded_at?: string | null,
+        uploader?: {
+          email?: string | null | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          slug?: string | null,
+          slug_perm?: string | null,
+          teams?: {
+            slug?: string | null,
+            slug_perm?: string | null,
+            role?: string | null
+          }[] | null
+        } | null,
+        upstream_metadata?: {
+          published_at?: string | null | null
+        } | null | null,
+        version?: string | null | null
+      } | {
+        format?: string & string | null,
+        architectures?: {
+          description?: string | null | null,
+          name?: string | null
+        }[] | null,
+        card?: {
+          type?: string | null
+        } | {
+          type?: string | null,
+          base_model?: string[] | null | null,
+          datasets?: string[] | null | null,
+          eval_results?: {
+            task_type?: string | null,
+            dataset_type?: string | null,
+            dataset_name?: string | null,
+            metric_type?: string | null,
+            metric_value?: string | null,
+            task_name?: string | null | null,
+            dataset_config?: string | null | null,
+            dataset_split?: string | null | null,
+            dataset_revision?: string | null | null,
+            dataset_args?: Record<string, any> | null | null,
+            metric_name?: string | null | null,
+            metric_config?: string | null | null,
+            metric_args?: Record<string, any> | null | null,
+            verified?: boolean | null | null,
+            verify_token?: string | null | null,
+            source_name?: string | null | null,
+            source_url?: string | null | null
+          }[] | null | null,
+          extras?: Record<string, any> | null | null,
+          language?: string[] | null | null,
+          library_name?: string | null | null,
+          license?: string | null | null,
+          license_name?: string | null | null,
+          license_link?: string | null | null,
+          metrics?: string[] | null | null,
+          model_name?: string | null | null,
+          pipeline_tag?: string | null | null,
+          tags?: string[] | null | null
+        } | {
+          type?: string | null,
+          annotations_creators?: string[] | null | null,
+          config_names?: string[] | null | null,
+          extras?: Record<string, any> | null | null,
+          language?: string[] | null | null,
+          language_creators?: string[] | null | null,
+          license?: string[] | null | null,
+          multilinguality?: string[] | null | null,
+          paperswithcode_id?: string | null | null,
+          pretty_name?: string | null | null,
+          size_categories?: string[] | null | null,
+          source_datasets?: string[] | null | null,
+          task_categories?: string[] | null | null,
+          task_ids?: string[] | null | null,
+          train_eval_index?: any | null | null
+        } | null | null,
+        description?: string | null | null,
+        files?: {
+          created_at?: string | null,
+          file_extension?: string | null,
+          filename?: string | null | null,
+          oid?: string | null,
+          size?: number | null,
+          path?: string | null
+        }[] | null,
+        indexed?: boolean | null,
+        is_local?: boolean | null,
+        last_downloaded_at?: string | null,
+        license?: {
+          raw_license?: string | null | null,
+          raw_license_file_path?: string | null | null,
+          raw_license_file_contents?: {
+            sha256?: string | null,
+            raw_text?: string | null
+          } | null,
+          license_url?: string | null | null,
+          oss_license?: {
+            full_name?: string | null,
+            license_text?: string | null,
+            license_url?: string | null | null,
+            osi_approved?: boolean | null,
+            spdx_identifier?: string | null,
+            spdx_license?: boolean | null,
+            spdx_template?: string | null | null,
+            spdx_details_url?: string | null | null,
+            is_deprecated?: boolean | null | null
+          } | null,
+          source?: string | null,
+          match?: string | null,
+          similarity?: number | null | null,
+          override?: string | null
+        } | null,
+        name?: string | null | null,
+        num_files?: number | null,
+        package_type?: string | null,
+        security_scan_completed_at?: string | null | null,
+        security_scan_started_at?: string | null | null,
+        security_scan_status?: string | null,
+        security_scan_status_updated_at?: string | null | null,
+        size?: number | null,
+        slug?: string | null,
+        slug_perm?: string | null,
+        summary?: string | null | null,
+        tags?: {
+          created_at?: string | null,
+          is_immutable?: boolean | null,
+          name?: string | null,
+          source?: string | null,
+          tag_type?: string | null
+        }[] | null,
+        uploaded_at?: string | null,
+        uploader?: {
+          email?: string | null | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          slug?: string | null,
+          slug_perm?: string | null,
+          teams?: {
+            slug?: string | null,
+            slug_perm?: string | null,
+            role?: string | null
+          }[] | null
+        } | null,
+        upstream_metadata?: {
+          published_at?: string | null | null
+        } | null | null,
+        version?: string | null | null
+      } | {
+        format?: string & string | null,
+        architectures?: {
+          description?: string | null | null,
+          name?: string | null
+        }[] | null,
+        checksum_md5?: string | null,
+        checksum_sha1?: string | null,
+        checksum_sha256?: string | null,
+        checksum_sha512?: string | null,
+        description?: string | null | null,
+        distro?: {
+          name?: string | null,
+          slug?: string | null,
+          variants?: string | null | null
+        } | null,
+        distro_version?: {
+          name?: string | null,
+          slug?: string | null
+        } | null,
+        epoch?: number | null | null,
+        extension?: string | null,
+        filename?: string | null,
+        files?: {
+          checksum_md5?: string | null | null,
+          checksum_sha1?: string | null | null,
+          checksum_sha256?: string | null | null,
+          checksum_sha512?: string | null | null,
+          filename?: string | null,
+          is_primary?: boolean | null,
+          size?: number | null,
+          slug_perm?: string | null,
+          tag?: string | null | null
+        }[] | null,
+        group?: string | null | null,
+        indexed?: boolean | null,
+        is_local?: boolean | null,
+        last_downloaded_at?: string | null,
+        license?: {
+          raw_license?: string | null | null,
+          raw_license_file_path?: string | null | null,
+          raw_license_file_contents?: {
+            sha256?: string | null,
+            raw_text?: string | null
+          } | null,
+          license_url?: string | null | null,
+          oss_license?: {
+            full_name?: string | null,
+            license_text?: string | null,
+            license_url?: string | null | null,
+            osi_approved?: boolean | null,
+            spdx_identifier?: string | null,
+            spdx_license?: boolean | null,
+            spdx_template?: string | null | null,
+            spdx_details_url?: string | null | null,
+            is_deprecated?: boolean | null | null
+          } | null,
+          source?: string | null,
+          match?: string | null,
+          similarity?: number | null | null,
+          override?: string | null
+        } | null,
+        name?: string | null | null,
+        num_files?: number | null,
+        package_type?: string | null,
+        release?: string | null | null,
+        security_scan_completed_at?: string | null | null,
+        security_scan_started_at?: string | null | null,
+        security_scan_status?: string | null,
+        security_scan_status_updated_at?: string | null | null,
+        size?: number | null,
+        slug?: string | null,
+        slug_perm?: string | null,
+        subtype?: string | null | null,
+        summary?: string | null | null,
+        tags?: {
+          created_at?: string | null,
+          is_immutable?: boolean | null,
+          name?: string | null,
+          source?: string | null,
+          tag_type?: string | null
+        }[] | null,
+        uploaded_at?: string | null,
+        uploader?: {
+          email?: string | null | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          slug?: string | null,
+          slug_perm?: string | null,
+          teams?: {
+            slug?: string | null,
+            slug_perm?: string | null,
+            role?: string | null
+          }[] | null
+        } | null,
+        upstream_metadata?: {
+          published_at?: string | null | null
+        } | null | null,
+        version?: string | null | null
+      } | {
+        format?: string & string | null,
+        architectures?: {
+          description?: string | null | null,
+          name?: string | null
+        }[] | null,
+        checksum_md5?: string | null,
+        checksum_sha1?: string | null,
+        checksum_sha256?: string | null,
+        checksum_sha512?: string | null,
+        description?: string | null | null,
+        distro?: {
+          name?: string | null,
+          slug?: string | null,
+          variants?: string | null | null
+        } | null,
+        distro_version?: {
+          name?: string | null,
+          slug?: string | null
+        } | null,
+        epoch?: number | null | null,
+        extension?: string | null,
+        filename?: string | null,
+        files?: {
+          checksum_md5?: string | null | null,
+          checksum_sha1?: string | null | null,
+          checksum_sha256?: string | null | null,
+          checksum_sha512?: string | null | null,
+          filename?: string | null,
+          is_primary?: boolean | null,
+          size?: number | null,
+          slug_perm?: string | null,
+          tag?: string | null | null
+        }[] | null,
+        indexed?: boolean | null,
+        is_local?: boolean | null,
+        last_downloaded_at?: string | null,
+        license?: {
+          raw_license?: string | null | null,
+          raw_license_file_path?: string | null | null,
+          raw_license_file_contents?: {
+            sha256?: string | null,
+            raw_text?: string | null
+          } | null,
+          license_url?: string | null | null,
+          oss_license?: {
+            full_name?: string | null,
+            license_text?: string | null,
+            license_url?: string | null | null,
+            osi_approved?: boolean | null,
+            spdx_identifier?: string | null,
+            spdx_license?: boolean | null,
+            spdx_template?: string | null | null,
+            spdx_details_url?: string | null | null,
+            is_deprecated?: boolean | null | null
+          } | null,
+          source?: string | null,
+          match?: string | null,
+          similarity?: number | null | null,
+          override?: string | null
+        } | null,
+        name?: string | null | null,
+        num_files?: number | null,
+        package_type?: string | null,
+        plugin?: {
+          skills?: string[] | null,
+          agents?: string[] | null,
+          commands?: string[] | null,
+          output_styles?: string[] | null,
+          workflows?: string[] | null,
+          hooks?: boolean | null,
+          mcp_servers?: boolean | null,
+          lsp_servers?: boolean | null,
+          monitors?: boolean | null,
+          executables?: boolean | null
+        } | null | null,
+        release?: string | null | null,
+        security_scan_completed_at?: string | null | null,
+        security_scan_started_at?: string | null | null,
+        security_scan_status?: string | null,
+        security_scan_status_updated_at?: string | null | null,
+        size?: number | null,
+        slug?: string | null,
+        slug_perm?: string | null,
+        subtype?: string | null,
+        summary?: string | null | null,
+        tags?: {
+          created_at?: string | null,
+          is_immutable?: boolean | null,
+          name?: string | null,
+          source?: string | null,
+          tag_type?: string | null
+        }[] | null,
+        uploaded_at?: string | null,
+        uploader?: {
+          email?: string | null | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          slug?: string | null,
+          slug_perm?: string | null,
+          teams?: {
+            slug?: string | null,
+            slug_perm?: string | null,
+            role?: string | null
+          }[] | null
+        } | null,
+        upstream_metadata?: {
+          published_at?: string | null | null
+        } | null | null,
+        version?: string | null | null
+      } | null,
+      repository?: {
+        created_at?: string | null,
+        description?: string | null,
+        ecdsa_keys?: {
+          active?: boolean | null,
+          created_at?: string | null,
+          default?: boolean | null,
+          fingerprint_short?: string | null,
+          fingerprint?: string | null,
+          public_key?: string | null,
+          ssh_fingerprint?: string | null | null
+        }[] | null,
+        gpg_keys?: {
+          active?: boolean | null,
+          comment?: string | null,
+          created_at?: string | null,
+          default?: boolean | null,
+          fingerprint_short?: string | null,
+          fingerprint?: string | null,
+          public_key?: string | null
+        }[] | null,
+        name?: string | null,
+        open_source_license?: string | null | null,
+        repository_type?: string | null,
+        slug?: string | null,
+        slug_perm?: string | null,
+        storage_region?: string | null
+      } | null,
+      workspace?: {
+        created_at?: string | null,
+        country?: string | null | null,
+        location?: string | null | null,
+        name?: string | null,
+        slug?: string | null,
+        slug_perm?: string | null,
+        tagline?: string | null | null
+      } | null,
+      identity?: {
+        purl?: string | null,
+        namespace?: string | null,
+        name?: string | null,
+        version?: string | null | null,
+        qualifiers?: any | null,
+        subpath?: string | null | null,
+        format?: string | null,
+        checksum_md5?: string | null | null,
+        checksum_sha1?: string | null | null,
+        checksum_sha256?: string | null | null,
+        checksum_sha512?: string | null | null
+      } | null | null,
+      metadata?: {
+        content?: any | null,
+        source_kind?: string | null,
+        source_identity?: string | null
+      }[] | null,
+      upstream?: any | null | null,
+      osv?: {
+        affected?: {
+          database_specific?: any | null | null,
+          ecosystem_specific?: any | null | null,
+          package?: {
+            ecosystem?: string | null,
+            name?: string | null,
+            purl?: string | null | null
+          } | null | null,
+          ranges?: any | null | null,
+          severity?: {
+            type?: string | null,
+            score?: string | null,
+            numerical_score?: number | null | null,
+            source?: string | null
+          }[] | null | null,
+          versions?: string[] | null | null
+        }[] | null | null,
+        aliases?: string[] | null | null,
+        credits?: any | null | null,
+        database_specific?: any | null | null,
+        details?: string | null | null,
+        id?: string | null,
+        modified?: string | null,
+        published?: string | null | null,
+        references?: any | null | null,
+        related?: string[] | null | null,
+        schema_version?: string | null | null,
+        severity?: {
+          type?: string | null,
+          score?: string | null,
+          numerical_score?: number | null | null,
+          source?: string | null
+        }[] | null | null,
+        summary?: string | null | null,
+        upstream?: string[] | null | null,
+        withdrawn?: string | null | null
+      }[] | null,
+      security_scan?: any | null | null,
+      vulnerabilities?: {
+        cvss?: Record<string, {
+          V2Score?: number | null | null,
+          V2Vector?: string | null | null,
+          V3Score?: number | null | null,
+          V3Vector?: string | null | null
+        }> | null | null,
+        epss?: {
+          score?: number | null | null,
+          percentile?: number | null | null
+        } | null | null,
+        format?: string | null,
+        identifier?: string | null,
+        package_name?: string | null,
+        patched_versions?: string[] | null,
+        published_date?: string | null,
+        severity?: string | null,
+        source?: {
+          name?: string | null,
+          url?: string | null
+        } | null,
+        title?: string | null,
+        vulnerable_versions?: string[] | null
+      }[] | null,
+      model_security?: {
+        availability?: string | null,
+        scan_summary?: string | null,
+        scan_details?: {
+          path?: string | null,
+          status?: string | null,
+          updated_at?: string | null,
+          clamav?: {
+          } | null | null,
+          jfrog?: {
+          } | null | null,
+          protect_ai?: {
+          } | null | null,
+          pickle?: {
+          } | null | null
+        }[] | null,
+        source?: string | null
+      } | null | null,
+      sbom?: any | null | null
+    } | null,
+    preview?: {
+      package?: {
+        vulnerabilities?: {
+          groups?: Record<string, {
+            ids?: string[] | null,
+            epss?: {
+              score?: number | null,
+              percentile?: number | null,
+              modified?: string | null,
+              model_version?: string | null | null
+            } | null
+          }> | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  policy_output?: any | null,
+  actions?: (
+    {
+      action_type?: string | null,
+      precedence?: number | null,
+      slug_perm?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      effect?: string | null
+    } | {
+      action_type?: string | null,
+      precedence?: number | null,
+      slug_perm?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      effect?: string | null,
+      package_state?: string | null
+    } | {
+      action_type?: string | null,
+      precedence?: number | null,
+      slug_perm?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      effect?: string | null,
+      tags?: string[] | null
+    } | {
+      action_type?: string | null,
+      precedence?: number | null,
+      slug_perm?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      effect?: string | null,
+      tags?: string[] | null
+    }
+  )[] | null,
+  parsed_actions?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`policies.update`
+
+Changes the given fields of a policy: name, description, Rego source, precedence, whether it is enabled or whether it is terminal (no later policy is evaluated after it matches).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.policies.update({ policy: 'a1B2c3D4e5F6', workspace: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `string` | Yes | The `slug_perm` (identifier) of the Policy. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+| `description` | `string \| null` | No | The description of the Policy. |
+| `name` | `string` | No | The name of the Policy. |
+| `rego` | `string` | No | The rego code which constitutes the Policy logic. |
+| `enabled` | `boolean` | No | If true, the policy is enabled. |
+| `is_terminal` | `boolean` | No | If true and the policy matches, no further policies are evaluated. |
+| `precedence` | `number` | No | The order in which this policy is evaluated relative to other policies. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The date and time the policy was created. |
+| `description` | `string \| null \| null` | No | The description of the Policy. |
+| `name` | `string \| null` | No | The name of the Policy. |
+| `rego` | `string \| null` | No | The rego code which constitutes the Policy logic. |
+| `enabled` | `boolean \| null` | No | If true, the policy is enabled. |
+| `is_terminal` | `boolean \| null` | No | If true and the policy matches, no further policies are evaluated. |
+| `read_only` | `boolean \| null` | No | Whether this policy is read-only (only specific variables can be updated). |
+| `slug_perm` | `string \| null` | No | The Policy identifier. |
+| `updated_at` | `string \| null` | No | The date and time the policy was updated. |
+| `version` | `number \| null` | No | The version of the rego code. |
+| `precedence` | `number \| null` | No | The order in which this policy is evaluated relative to other policies. |
+
+
+
+---
+
+## validate
+
+`policies.validate`
+
+Check that a Rego policy compiles, without creating or updating anything. Use this to catch syntax and type errors while authoring a policy, before submitting it to the create or update endpoints, which apply the same check. Returns `is_valid`, plus a `findings` list describing each problem with a code, a message and, where known, the line it occurs on. A policy is valid when `findings` contains nothing of severity `error`. The submitted Rego is not stored.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.policies.validate({ workspace: 'acme-corp', rego: 'package cloudsmith\n\ndefault match := false' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+| `rego` | `string` | Yes | The Rego policy source to validate. Maximum 256 KB. Not persisted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_valid` | `boolean \| null` | No | True when no finding has severity 'error'. |
+| `findings` | `object[] \| null` | No | — |
+| `raw` | `string \| null` | No | Full raw OPA output; empty when the policy is valid. |
+
+<AccordionGroup>
+<Accordion title="findings full type">
+
+```text
+{
+  severity?: string | null,
+  code?: string | null,
+  message?: string | null,
+  line?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

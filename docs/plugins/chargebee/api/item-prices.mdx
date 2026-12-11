@@ -1,0 +1,1351 @@
+---
+title: "Chargebee API: Item Prices"
+sidebarTitle: "Item Prices"
+description: "Chargebee API reference for Item Prices: 8 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`itemPrices.create`
+
+Create an item price. This API creates an item price (a price point) for an item.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.itemPrices.create({ id: 'cust_8gsnbYfsMLds', item_id: 'example', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `id` | `string` | Yes | The identifier for the item price. It is unique and immutable. |
+| `name` | `string` | Yes | A unique display name for the item price in the Chargebee UI. If `external_name` is not provided, this is also used in customer-facing pages and documents such as [invoices](/docs/api/invoices) and [hosted pages](/docs/api/hosted_pages) . |
+| `description` | `string` | No | Description of the item price. |
+| `item_id` | `string` | Yes | The id of the item that the item price belongs to. |
+| `invoice_notes` | `string` | No | A customer-facing note added to all invoices associated with this API resource. This note becomes one among [all the notes](/docs/api/invoices/invoice-object#notes) displayed on the invoice PDF. |
+| `proration_type` | `site_default \| partial_term \| full_term` | No | Specifies how to manage charges or credits for the addon item price during a [subscription update](/docs/api/subscriptions/update-subscription-for-items) or [estimating](/docs/api/estimates/estimate-for-updating-a-subscription) a subscription update. * full_term - Charge the full price of the addon item price or give the full credit. Don't apply any proration. * site_default - Use the [site-wide proration setting](https://www.chargebee.com/docs/2.0/proration.html#proration-for-subscription-change) . * partial_term - Prorate the charges or credits for the rest of the current term. |
+| `external_name` | `string` | No | The name of the item price used in customer-facing pages and documents. These include [invoices](/docs/api/invoices) and [hosted pages](/docs/api/hosted_pages). If not provided, then `name` is used. |
+| `currency_code` | `string` | No | The currency code ([ISO 4217 format](https://www.chargebee.com/docs/supported-currencies.html) ) for the item price. Is required when multiple currencies have been enabled. |
+| `price_variant_id` | `string` | No | An immutable unique identifier of a [price variant](/docs/api/price_variants). |
+| `is_taxable` | `boolean` | No | Specifies whether taxes apply to this item price. This value is set and returned even if [Taxes](https://www.chargebee.com/docs/tax.html) have been disabled in Chargebee. However, the value is effective only while Taxes are enabled. |
+| `free_quantity` | `number` | No | Free quantity the subscriptions of this **plan** `item_price` will have. Only the quantity exceeding this value will be charged in the subscription. **Note:** * `free_quantity` is currently supported only for [plan](/docs/api/items/item-object#type) `item_price`. * `free_quantity` is not supported for the [Usage-Based Billing](https://www.chargebee.com/docs/2.0/understanding-usages.html) (UBB). All included or free quantities should be configured exclusively through [entitlements](/docs/api/entitlements) . |
+| `free_quantity_in_decimal` | `string` | No | The quantity of the item that is available free-of-charge, represented in decimal. When a subscription is created for this plan or when the plan of a subscription is changed to this one, only the quantity above this number is charged for. Applicable for quantity-based plans and only when [multi-decimal pricing](/docs/api/getting-started) is enabled. |
+| `metadata` | `object` | No | A collection of key-value pairs that provides extra information about the item price. **Note:** There's a character limit of 65,535. [Learn more](/docs/api/advanced-features#metadata) . |
+| `show_description_in_invoices` | `boolean` | No | Whether the item price's description should be shown on [invoice PDFs](/docs/api/invoices/retrieve-invoice-as-pdf). If this Boolean is changed, only invoices generated (or [regenerated](https://www.chargebee.com/docs/invoice-operations.html#actions-for-payment-due-not-paid-invoices_regenerate-invoice) ) after the change are affected; past invoices are not. |
+| `show_description_in_quotes` | `boolean` | No | Whether the item price's description should be shown on [quote PDFs](/docs/api/quotes/retrieve-quote-as-pdf). If this Boolean is changed, only quotes created after the change are affected; past quotes are not. |
+| `usage_accumulation_reset_frequency` | `never \| subscription_billing_frequency` | No | Specifies the frequency at which the usage counter needs to be reset. **Prerequisites** * Usage accumulation across the contract period must be enabled for the site before providing `usage_accumulation_reset_frequency`. **Constraints** * Applicable only to metered item prices that use the `tiered` pricing model. **Note:** Changes to the `usage_accumulation_reset_frequency` parameter are not allowed when the item price is already linked to a subscription. * never - Accumulates usage without ever resetting it. * subscription_billing_frequency - Accumulates usage until the subscription's billing frequency ends. |
+| `business_entity_id` | `string` | No | The unique ID of the [business entity](/docs/api/business_entities) for this `item_price`. This is applicable only when multiple business entities have been created for the site. When provided, the operation will read or write data associated with the specified business entity. If not provided, the resource will be created at the site level, and the `business_entity_id` will not be included in the API response. **Note** An alternative way of passing this parameter is by means of a [custom HTTP header](/docs/api/advanced-features#mbe-header-main). |
+| `pricing_model` | `flat_fee \| per_unit \| tiered \| volume \| stairstep` | No | The [pricing scheme](https://www.chargebee.com/docs/2.0/plans.html#pricing-models) for this item price. If subscriptions, invoices or [differential prices](/docs/api/differential_prices) exist for this item price, `pricing_model` cannot be changed. * tiered - There are quantity tiers for which per unit prices are set. Quantities are purchased from successive tiers. * per_unit - A fixed price per unit quantity. * flat_fee - A fixed price that is not quantity-based. * volume - The per unit price is based on the tier that the total quantity falls in. * stairstep - A quantity-based pricing scheme. The item is charged a fixed price based on the tier that the total quantity falls in. |
+| `price` | `number` | No | The cost of the item price when the pricing model is `flat_fee`. When the pricing model is `per_unit` , it is the price per unit quantity of the item. Not applicable for the other pricing models. The value is in the [minor unit of the currency](/docs/api/getting-started) . |
+| `price_in_decimal` | `string` | No | The price of the item when the pricing_model is `flat_fee`. When the pricing model is `per_unit` , it is the price per unit quantity of the item. Not applicable for the other pricing models. The value is in decimal and in major units of the currency. Also, this is only applicable when [multi-decimal pricing](/docs/api/getting-started) is enabled. |
+| `period_unit` | `day \| week \| month \| year` | No | The unit of time for `period`. If subscriptions or invoices exist for this item price, `period_unit` cannot be changed. The `period_unit` is mandatory when the item `type` is `plan` or `addon` . **Important:** The `period` + `period_unit` pair must match a *configured billing frequency* on your site. The API does not create new frequencies. To use a new frequency (for example, 3 months or 2 weeks), add it in the site settings first. Requests with non-configured combinations fail validation. * Monthly: `period=1`, `period_unit=month` (available by default) * Quarterly: `period=3`, `period_unit=month` (*enable 3-month frequency in settings*) * Weekly: `period=1`, `period_unit=week` (available by default) See [how billing periods apply](https://www.chargebee.com/docs/billing/2.0/subscriptions/addons-billingcycle) . * month - A period of 1 calendar month. * week - A period of 7 days. * year - A period of 1 calendar year. * day - A period of 24 hours. |
+| `period` | `number` | No | * When the item `type` is `plan`: The billing period of the plan in `period_unit`s. For example, create a 6 month plan by providing `period` as 6 and `period_unit` as month. * When item `type` is `addon`: The period of the addon in `period_unit`s. For example, create an addon with a 2 month `period` by providing period as 2 and `period_unit` as `month`. The period of an addon is the duration for which its `price` applies. When attached to a plan, the addon is billed for the billing period of the plan. [Learn more.](https://www.chargebee.com/docs/2.0/addons-billingcycle.html) If subscriptions or invoices exist for this item price, `period` cannot be changed. The `period` is mandatory when the item `type` is `plan` or `addon`. **Important:** The `period` value, together with `period_unit`, must equal one of your site's *configured billing frequencies* . If the combination does not exist, the request fails with an invalid billing period configuration error. Configure the frequency in site settings and retry. See [Addons and billing cycle](https://www.chargebee.com/docs/billing/2.0/subscriptions/addons-billingcycle). |
+| `trial_period_unit` | `day \| month` | No | The unit of time for `trial_period` . * month - A period of 1 calendar month. * day - A period of 24 hours. |
+| `trial_period` | `number` | No | The trial period of the plan in `trial_period_unit` s. You can also set [trial periods for addons](https://www.chargebee.com/docs/2.0/addons-trial.html) ; contact [Support](https://www.chargebee.com/docs/billing/2.0/kb/getting-started/how-to-contact-chargebees-support-team?utm_source=docs_api&utm_medium=content&utm_campaign=support) to enable that feature. |
+| `shipping_period` | `number` | No | Defines the shipping frequency. Example: to bill customer every 2 weeks, provide "2" here. |
+| `shipping_period_unit` | `day \| week \| month \| year` | No | Defines the shipping frequency in association with shipping period. * day - A period of 24 hours. * week - A period of 7 days. * year - A period of 1 calendar year. * month - A period of 1 calendar month. |
+| `billing_cycles` | `number` | No | The default number of billing cycles a subscription to the plan must run. Can be [overridden](/docs/api/subscriptions) for a subscription. Addons can also [have billing cycles](https://www.chargebee.com/docs/2.0/addons-billingcycle.html). Also, for addons, you can [override this](/docs/api/attached_items) while attaching it to a plan. However, if you provide the value while [applying the addon to a subscription](/docs/api/subscriptions/subscription-object#subscription_items_item_type), then that value takes still higher precedence. If subscriptions, invoices or [differential prices](/docs/api/differential_prices) exist for this item price, `billing_cycles` cannot be changed. **Note:** If you want to change the `billing_cycles` to unlimited renewals, enter an empty string. This value can only be updated if the `item_price` is not attached to a subscription or invoice. If no `billing_cycles` value is entered, then by default the value will be set as unlimited `billing_cycles` renewals. |
+| `trial_end_action` | `site_default \| activate_subscription \| cancel_subscription` | No | Applicable only when [End-of-trial Action](https://www.chargebee.com/docs/2.0/trial_periods_hidden.html#how-to-define-the-end-of-trial-actions-for-subscriptions) has been enabled for the site. Specifies the operation to be carried out for the subscription once the trial ends. Whenever the `item.type` is `plan` and a trial period is defined for this item price, this attribute (parameter) is returned (required). This can be overridden at the [subscription-level](/docs/api/subscriptions/subscription-object#trial_end_action) . * cancel_subscription - The subscription cancels. * activate_subscription - The subscription activates and charges are raised for non-metered items. * site_default - The action [configured for the site](https://www.chargebee.com/docs/2.0/trial_periods_hidden.html#how-to-define-the-end-of-trial-actions-for-subscriptions) at the time when the trial ends, takes effect. |
+| `tax_detail` | `object` | No | Parameters for tax_detail |
+| `accounting_detail` | `object` | No | Parameters for accounting_detail |
+| `tiers` | `object` | No | Parameters for tiers |
+| `tax_providers_fields` | `object` | No | Parameters for tax_providers_fields |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="tax_detail full type">
+
+```text
+{
+  tax_profile_id?: string,
+  avalara_tax_code?: string,
+  hsn_code?: string,
+  avalara_sale_type?: wholesale | retail | consumed | vendor_use,
+  avalara_transaction_type?: number,
+  avalara_service_type?: number,
+  taxjar_product_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="accounting_detail full type">
+
+```text
+{
+  sku?: string,
+  accounting_code?: string,
+  accounting_category1?: string,
+  accounting_category2?: string,
+  accounting_category3?: string,
+  accounting_category4?: string
+}
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  starting_unit?: number[],
+  ending_unit?: number[],
+  price?: number[],
+  starting_unit_in_decimal?: string[],
+  ending_unit_in_decimal?: string[],
+  price_in_decimal?: string[],
+  pricing_type?: (per_unit | flat_fee | package)[],
+  package_size?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="tax_providers_fields full type">
+
+```text
+{
+  provider_name: string[],
+  field_id: string[],
+  field_value: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_price` | `object \| null` | No | An item price is a price point for an item. It defines the currency, pricing model, price, billing period and other attributes for an [item](/docs/api/items). For example, consider a cloud storage service as an item. Then each of the following defines an item price: * The cloud storage sold at USD 10 per month. * The same service sold at AUD 100 per year. * The service sold at a monthly rate determined by the following [stairstep](https://www.chargebee.com/docs/2.0/plans.html#pricing-models) pricing model: * 1-10 users for EUR 10 * 11-25 users for EUR 20 * 26-50 users for EUR 45 * 51 and above for EUR 100 Types of item prices -------------------- The type of an item price corresponds to the [type of the item](/docs/api/items) that the item price belongs to. In other words, item prices can be of the following types: * Plan-item prices * Addon-item prices * Charge-item prices Billing periods for item prices ------------------------------- The **billing period** of an item price (applicable only to plan-item prices and addon-item prices) is the [`period`](/docs/api/item_prices/item-price-object#period) of the item price in [`period_unit`](/docs/api/item_prices/item-price-object#period_unit)s. * When [price variants](/docs/api/price_variants) are **not** enabled, an item can have only one item price for a given currency and billing period. * When price variants **are** enabled, an item can have multiple item prices for the same currency and billing period, as long as each has a distinct [`price_variant_id`](/docs/api/item_prices/item-price-object#price_variant_id). An item price created without a `price_variant_id` is treated as the default ("no variant"), and only one such default item price can exist for a given currency and billing period. |
+
+<AccordionGroup>
+<Accordion title="item_price full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  item_family_id?: string | null,
+  item_id?: string | null,
+  description?: string | null,
+  status?: string | null,
+  external_name?: string | null,
+  price_variant_id?: string | null,
+  price_ramp_id?: string | null,
+  proration_type?: string | null,
+  pricing_model?: string | null,
+  price?: number | null,
+  price_in_decimal?: string | null,
+  period?: number | null,
+  currency_code?: string | null,
+  period_unit?: string | null,
+  trial_period?: number | null,
+  trial_period_unit?: string | null,
+  trial_end_action?: string | null,
+  shipping_period?: number | null,
+  shipping_period_unit?: string | null,
+  billing_cycles?: number | null,
+  free_quantity?: number | null,
+  free_quantity_in_decimal?: string | null,
+  channel?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  usage_accumulation_reset_frequency?: string | null,
+  archived_at?: number | null,
+  invoice_notes?: string | null,
+  is_taxable?: boolean | null,
+  metadata?: {
+  } | null,
+  item_type?: string | null,
+  show_description_in_invoices?: boolean | null,
+  show_description_in_quotes?: boolean | null,
+  deleted?: boolean | null,
+  business_entity_id?: string | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  tax_detail?: {
+    tax_profile_id?: string | null,
+    avalara_sale_type?: string | null,
+    avalara_transaction_type?: number | null,
+    avalara_service_type?: number | null,
+    avalara_tax_code?: string | null,
+    hsn_code?: string | null,
+    taxjar_product_code?: string | null
+  } | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  accounting_detail?: {
+    sku?: string | null,
+    accounting_code?: string | null,
+    accounting_category1?: string | null,
+    accounting_category2?: string | null,
+    accounting_category3?: string | null,
+    accounting_category4?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDifferentialPrice
+
+`itemPrices.createDifferentialPrice`
+
+Create a differential price. for addon item price, addon item price with tiered pricing, or charge item price.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.itemPrices.createDifferentialPrice({ itemPriceId: 'silver-USD-monthly', parent_item_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemPriceId` | `string` | Yes | — |
+| `parent_item_id` | `string` | Yes | The id of the plan-item, in relation to which, the differential pricing for the addon or charge is defined. For example, this would be the id of the *Standard* or *Enterprise* plans-items mentioned in the [examples above](/docs/api/differential_prices) . |
+| `price` | `number` | No | The differential price. If the pricing model of the `item_price_id` is `tiered` , `volume` , or `stairstep` , pass `tiers` instead of this. |
+| `price_in_decimal` | `string` | No | The price of the item when the pricing_model is `flat_fee`. When the pricing model is `per_unit` , it is the price per unit quantity of the item. Not applicable for the other pricing models. The value is in decimal and in major units of the currency. Also, this is only applicable when [multi-decimal pricing](/docs/api/currencies) is enabled. |
+| `business_entity_id` | `string` | No | The unique ID of the [business entity](/docs/api/business_entities) for this `differential_price`. This is applicable only when multiple business entities have been created for the site. When provided, the operation will read or write data associated with the specified business entity. If not provided, the resource will be created at the site level, and the business_entity_id will not be included in the API response. **Note** : An alternative way of passing this parameter is by using a [custom HTTP header](/docs/api/advanced-features) or [query string parameter](/docs/api/advanced-features#mbe-alternative). |
+| `parent_periods` | `object` | No | Parameters for parent_periods |
+| `tiers` | `object` | No | Parameters for tiers |
+
+<AccordionGroup>
+<Accordion title="parent_periods full type">
+
+```text
+{
+  period_unit: (day | week | month | year)[],
+  period?: any[][]
+}
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  starting_unit?: number[],
+  ending_unit?: number[],
+  price?: number[],
+  starting_unit_in_decimal?: string[],
+  ending_unit_in_decimal?: string[],
+  price_in_decimal?: string[],
+  pricing_type?: (per_unit | flat_fee | package)[],
+  package_size?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `differential_price` | `object \| null` | No | Differential pricing helps implement a pricing strategy for addons and charges based on the plans they're purchased with. A differential price a specific price for an addon- or charge-[item price](/docs/api/item_prices) when purchased along with a particular plan. Differential pricing for addons ------------------------------- Consider an addon called 24x7 Customer Support provided with a cloud storage service. You can configure differential prices for each of the addon-item prices based on the plan they are purchased with, as follows: \|---\|-----------------------------------------------------\|-----------------------------------------------\|-----------------------------------------------------\| \| \| **Addon item price** \| **Price when applied to *Standard*** **Plan** \| **Price when applied to** ***Enterprise*** **Plan** \| \| 1 \| 24x7 Customer Support, USD, Monthly, Flat fee, $100 \| $90 \| $150 \| \| 2 \| 24x7 Customer Support, USD, Yearly, Flat fee, $1000 \| $900 \| $1500 \| Differential pricing for charges -------------------------------- Consider a charge, called Setup fee, for installing and configuring a cloud-based project management platform. There are two modes in which you can set up differential pricing for a charge: #### Mode A: One charge differential price per plan-item This mode is used to specify one differential price for the charge-item price per [plan-item](/docs/api/items) it is applied to. \|-------------------------------\|---------------------------------------------------\|-----------------------------------------------------\| \| **Charge-item price** \| **Price when applied to** ***Standard*** **plan** \| **Price when applied to** ***Enterprise*** **plan** \| \| Setup fee, USD, Flat fee $500 \| $400 \| $700 \| #### Mode B: Multiple charge differential prices per plan item This mode is used to specify multiple differential prices for the charge per plan-item, based on the plan period. \|-------------------------------\|-------------------------------------------------------------\|-----------------------------------------------------------\| \| **Charge-item price** \| **Price when applied to** ***Standard*** **plan, 6 months** \| **Price when applied to** ***Standard*** **plan, yearly** \| \| Setup fee, USD, Flat fee $500 \| $400 \| $300 \| In the above example, even if the "6 month" or "yearly" plan-item prices do not exist, the differential prices for the charge can still be created. They take effect whenever the plan-item prices are eventually created and used in subscriptions. |
+
+<AccordionGroup>
+<Accordion title="differential_price full type">
+
+```text
+{
+  id?: string | null,
+  item_price_id?: string | null,
+  parent_item_id?: string | null,
+  price?: number | null,
+  price_in_decimal?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  currency_code?: string | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  parent_periods?: {
+    period_unit?: string | null,
+    period?: any[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`itemPrices.delete`
+
+Delete an item price. Deletes an item price, marking its status as deleted. If it is part of a subscription or invoice, the item price status is marked archived instead. Once deleted, the id and name of the item price can be reused to create a new item price.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.itemPrices.delete({ itemPriceId: 'silver-USD-monthly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemPriceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_price` | `object \| null` | No | An item price is a price point for an item. It defines the currency, pricing model, price, billing period and other attributes for an [item](/docs/api/items). For example, consider a cloud storage service as an item. Then each of the following defines an item price: * The cloud storage sold at USD 10 per month. * The same service sold at AUD 100 per year. * The service sold at a monthly rate determined by the following [stairstep](https://www.chargebee.com/docs/2.0/plans.html#pricing-models) pricing model: * 1-10 users for EUR 10 * 11-25 users for EUR 20 * 26-50 users for EUR 45 * 51 and above for EUR 100 Types of item prices -------------------- The type of an item price corresponds to the [type of the item](/docs/api/items) that the item price belongs to. In other words, item prices can be of the following types: * Plan-item prices * Addon-item prices * Charge-item prices Billing periods for item prices ------------------------------- The **billing period** of an item price (applicable only to plan-item prices and addon-item prices) is the [`period`](/docs/api/item_prices/item-price-object#period) of the item price in [`period_unit`](/docs/api/item_prices/item-price-object#period_unit)s. * When [price variants](/docs/api/price_variants) are **not** enabled, an item can have only one item price for a given currency and billing period. * When price variants **are** enabled, an item can have multiple item prices for the same currency and billing period, as long as each has a distinct [`price_variant_id`](/docs/api/item_prices/item-price-object#price_variant_id). An item price created without a `price_variant_id` is treated as the default ("no variant"), and only one such default item price can exist for a given currency and billing period. |
+
+<AccordionGroup>
+<Accordion title="item_price full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  item_family_id?: string | null,
+  item_id?: string | null,
+  description?: string | null,
+  status?: string | null,
+  external_name?: string | null,
+  price_variant_id?: string | null,
+  price_ramp_id?: string | null,
+  proration_type?: string | null,
+  pricing_model?: string | null,
+  price?: number | null,
+  price_in_decimal?: string | null,
+  period?: number | null,
+  currency_code?: string | null,
+  period_unit?: string | null,
+  trial_period?: number | null,
+  trial_period_unit?: string | null,
+  trial_end_action?: string | null,
+  shipping_period?: number | null,
+  shipping_period_unit?: string | null,
+  billing_cycles?: number | null,
+  free_quantity?: number | null,
+  free_quantity_in_decimal?: string | null,
+  channel?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  usage_accumulation_reset_frequency?: string | null,
+  archived_at?: number | null,
+  invoice_notes?: string | null,
+  is_taxable?: boolean | null,
+  metadata?: {
+  } | null,
+  item_type?: string | null,
+  show_description_in_invoices?: boolean | null,
+  show_description_in_quotes?: boolean | null,
+  deleted?: boolean | null,
+  business_entity_id?: string | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  tax_detail?: {
+    tax_profile_id?: string | null,
+    avalara_sale_type?: string | null,
+    avalara_transaction_type?: number | null,
+    avalara_service_type?: number | null,
+    avalara_tax_code?: string | null,
+    hsn_code?: string | null,
+    taxjar_product_code?: string | null
+  } | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  accounting_detail?: {
+    sku?: string | null,
+    accounting_code?: string | null,
+    accounting_category1?: string | null,
+    accounting_category2?: string | null,
+    accounting_category3?: string | null,
+    accounting_category4?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`itemPrices.get`
+
+Retrieve an item price. This API retrieves a specific item price using the id.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.itemPrices.get({ itemPriceId: 'silver-USD-monthly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemPriceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_price` | `object \| null` | No | An item price is a price point for an item. It defines the currency, pricing model, price, billing period and other attributes for an [item](/docs/api/items). For example, consider a cloud storage service as an item. Then each of the following defines an item price: * The cloud storage sold at USD 10 per month. * The same service sold at AUD 100 per year. * The service sold at a monthly rate determined by the following [stairstep](https://www.chargebee.com/docs/2.0/plans.html#pricing-models) pricing model: * 1-10 users for EUR 10 * 11-25 users for EUR 20 * 26-50 users for EUR 45 * 51 and above for EUR 100 Types of item prices -------------------- The type of an item price corresponds to the [type of the item](/docs/api/items) that the item price belongs to. In other words, item prices can be of the following types: * Plan-item prices * Addon-item prices * Charge-item prices Billing periods for item prices ------------------------------- The **billing period** of an item price (applicable only to plan-item prices and addon-item prices) is the [`period`](/docs/api/item_prices/item-price-object#period) of the item price in [`period_unit`](/docs/api/item_prices/item-price-object#period_unit)s. * When [price variants](/docs/api/price_variants) are **not** enabled, an item can have only one item price for a given currency and billing period. * When price variants **are** enabled, an item can have multiple item prices for the same currency and billing period, as long as each has a distinct [`price_variant_id`](/docs/api/item_prices/item-price-object#price_variant_id). An item price created without a `price_variant_id` is treated as the default ("no variant"), and only one such default item price can exist for a given currency and billing period. |
+
+<AccordionGroup>
+<Accordion title="item_price full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  item_family_id?: string | null,
+  item_id?: string | null,
+  description?: string | null,
+  status?: string | null,
+  external_name?: string | null,
+  price_variant_id?: string | null,
+  price_ramp_id?: string | null,
+  proration_type?: string | null,
+  pricing_model?: string | null,
+  price?: number | null,
+  price_in_decimal?: string | null,
+  period?: number | null,
+  currency_code?: string | null,
+  period_unit?: string | null,
+  trial_period?: number | null,
+  trial_period_unit?: string | null,
+  trial_end_action?: string | null,
+  shipping_period?: number | null,
+  shipping_period_unit?: string | null,
+  billing_cycles?: number | null,
+  free_quantity?: number | null,
+  free_quantity_in_decimal?: string | null,
+  channel?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  usage_accumulation_reset_frequency?: string | null,
+  archived_at?: number | null,
+  invoice_notes?: string | null,
+  is_taxable?: boolean | null,
+  metadata?: {
+  } | null,
+  item_type?: string | null,
+  show_description_in_invoices?: boolean | null,
+  show_description_in_quotes?: boolean | null,
+  deleted?: boolean | null,
+  business_entity_id?: string | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  tax_detail?: {
+    tax_profile_id?: string | null,
+    avalara_sale_type?: string | null,
+    avalara_transaction_type?: number | null,
+    avalara_service_type?: number | null,
+    avalara_tax_code?: string | null,
+    hsn_code?: string | null,
+    taxjar_product_code?: string | null
+  } | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  accounting_detail?: {
+    sku?: string | null,
+    accounting_code?: string | null,
+    accounting_category1?: string | null,
+    accounting_category2?: string | null,
+    accounting_category3?: string | null,
+    accounting_category4?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`itemPrices.list`
+
+List item prices. Returns a list of item prices satisfying all the conditions specified in the filter parameters below. The list is sorted by the date of creation in descending order. ### Use Cases ##### Filter by custom fields Note: Custom field filters are turned off by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.itemPrices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `id` | `object` | No | optional, string filter Filter item prices based on their [id](/docs/api/item_prices) . **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id\\[is\\] = "basic_USD"* |
+| `name` | `object` | No | optional, string filter Filter item prices based on their `name` s. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *name\\[is\\] = "basic USD"* |
+| `pricing_model` | `object` | No | optional, enumerated string filter Filter item prices based on their `pricing_model`. Possible values are : flat_fee, per_unit, tiered, volume, stairstep. **Supported operators :** is, is_not, in, not_in **Example →** *pricing_model\\[is\\] = "flat_fee"* |
+| `item_id` | `object` | No | optional, string filter Filter item prices based on their `item_id` . **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_id\\[is\\] = "basic"* |
+| `item_family_id` | `object` | No | optional, string filter Filter item prices based on `item_family_id` . **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_family_id\\[is\\] = "Acme"* |
+| `item_type` | `object` | No | optional, enumerated string filter Filter item prices based on `item_type`. Possible values are : plan, addon, charge. **Supported operators :** is, is_not, in, not_in **Example →** *item_type\\[is_not\\] = "plan"* |
+| `currency_code` | `object` | No | optional, string filter Filter item prices based on their `currency_code` . **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *currency_code\\[is_not\\] = "USD"* |
+| `price_variant_id` | `object` | No | optional, string filter Filter item prices based on their `price_variant_id` . **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *price_variant_id\\[is\\] = "tamilNadu-India"* |
+| `trial_period` | `object` | No | optional, integer filter Filter item prices based on their `trial_period` . **Supported operators :** is, is_not, lt, lte, gt, gte, between **Example →** *trial_period\\[is\\] = "14"* |
+| `trial_period_unit` | `object` | No | optional, enumerated string filter Filter item prices based on their `trial_period_unit`. Possible values are : day, month. **Supported operators :** is, is_not, in, not_in **Example →** *trial_period_unit\\[is\\] = "day"* |
+| `status` | `object` | No | optional, enumerated string filter Filter item prices based on their `status`. Possible values are : active, archived. **Supported operators :** is, is_not, in, not_in **Example →** *status\\[is\\] = "active"* |
+| `updated_at` | `object` | No | optional, timestamp(UTC) in seconds filter Filter item prices based on their `updated_at` . **Supported operators :** after, before, on, between **Example →** *updated_at\\[after\\] = "1243545465"* |
+| `business_entity_id` | `object` | No | optional, string filter The unique ID of the [business entity](/docs/api/business_entities) of this `item_price`. [Learn more](/docs/api/using_business_entity_filters_in_product_catalog_list_apis) about all the scenarios before using this filter. **Supported operators :** is, is_present **Example →** *business_entity_id\\[is_present\\] = "true"* |
+| `include_site_level_resources` | `object` | No | optional, boolean filter Default value is `true` . To exclude site-level resources in [specific cases](), set this parameter to `false`. Possible values are : *true, false* **Supported operators :** is **Example →** *include_site_level_resources\\[is\\] = "null"* |
+| `period_unit` | `object` | No | optional, enumerated string filter Filter item prices based on their `period_unit`. Possible values are : day, week, month, year. **Supported operators :** is, is_not, in, not_in **Example →** *period_unit\\[is\\] = "month"* |
+| `period` | `object` | No | optional, integer filter Filter item prices based on their `period` . **Supported operators :** is, is_not, lt, lte, gt, gte, between **Example →** *period\\[is\\] = "3"* |
+| `channel` | `object` | No | optional, enumerated string filter The subscription channel this object originated from and is maintained in. Possible values are : web, app_store, play_store. **Supported operators :** is, is_not, in, not_in **Example →** *channel\\[is\\] = "APP STORE"* |
+| `sort_by` | `object` | No | optional, string filter Sorts based on the specified attribute. **Supported attributes :** name, id, updated_at **Supported sort-orders :** asc, desc **Example →** *sort_by\\[asc\\] = "name"* This will sort the result based on the 'name' attribute in ascending(earliest first) order. |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="pricing_model full type">
+
+```text
+{
+  is?: flat_fee | per_unit | tiered | volume | stairstep,
+  is_not?: flat_fee | per_unit | tiered | volume | stairstep,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_family_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_type full type">
+
+```text
+{
+  is?: plan | addon | charge,
+  is_not?: plan | addon | charge,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="currency_code full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="price_variant_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="trial_period full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  lt?: string,
+  lte?: string,
+  gt?: string,
+  gte?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="trial_period_unit full type">
+
+```text
+{
+  is?: day | month,
+  is_not?: day | month,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  is?: active | archived | deleted,
+  is_not?: active | archived | deleted,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="business_entity_id full type">
+
+```text
+{
+  is?: string,
+  is_present?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="include_site_level_resources full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="period_unit full type">
+
+```text
+{
+  is?: day | week | month | year,
+  is_not?: day | week | month | year,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="period full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  lt?: string,
+  lte?: string,
+  gt?: string,
+  gte?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  is?: web | app_store | play_store,
+  is_not?: web | app_store | play_store,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: name | id | updated_at,
+  desc?: name | id | updated_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  item_price?: {
+    id?: string | null,
+    name?: string | null,
+    item_family_id?: string | null,
+    item_id?: string | null,
+    description?: string | null,
+    status?: string | null,
+    external_name?: string | null,
+    price_variant_id?: string | null,
+    price_ramp_id?: string | null,
+    proration_type?: string | null,
+    pricing_model?: string | null,
+    price?: number | null,
+    price_in_decimal?: string | null,
+    period?: number | null,
+    currency_code?: string | null,
+    period_unit?: string | null,
+    trial_period?: number | null,
+    trial_period_unit?: string | null,
+    trial_end_action?: string | null,
+    shipping_period?: number | null,
+    shipping_period_unit?: string | null,
+    billing_cycles?: number | null,
+    free_quantity?: number | null,
+    free_quantity_in_decimal?: string | null,
+    channel?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    usage_accumulation_reset_frequency?: string | null,
+    archived_at?: number | null,
+    invoice_notes?: string | null,
+    is_taxable?: boolean | null,
+    metadata?: {
+    } | null,
+    item_type?: string | null,
+    show_description_in_invoices?: boolean | null,
+    show_description_in_quotes?: boolean | null,
+    deleted?: boolean | null,
+    business_entity_id?: string | null,
+    tiers?: {
+      starting_unit?: number | null,
+      ending_unit?: number | null,
+      price?: number | null,
+      starting_unit_in_decimal?: string | null,
+      ending_unit_in_decimal?: string | null,
+      price_in_decimal?: string | null,
+      pricing_type?: string | null,
+      package_size?: number | null
+    }[] | null,
+    tax_detail?: {
+      tax_profile_id?: string | null,
+      avalara_sale_type?: string | null,
+      avalara_transaction_type?: number | null,
+      avalara_service_type?: number | null,
+      avalara_tax_code?: string | null,
+      hsn_code?: string | null,
+      taxjar_product_code?: string | null
+    } | null,
+    tax_providers_fields?: {
+      provider_name?: string | null,
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    accounting_detail?: {
+      sku?: string | null,
+      accounting_code?: string | null,
+      accounting_category1?: string | null,
+      accounting_category2?: string | null,
+      accounting_category3?: string | null,
+      accounting_category4?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApplicableItemPrices
+
+`itemPrices.listApplicableItemPrices`
+
+List applicable item prices for a plan-item price. Returns the set of all applicable addon-item prices for a specific plan-item price. This set consists of all the addon-item prices that can be applied to a subscription having the plan-item price.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.itemPrices.listApplicableItemPrices({ itemPriceId: 'silver-USD-monthly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemPriceId` | `string` | Yes | — |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `item_id` | `string` | No | The id of the item that the item price belongs to. |
+| `sort_by` | `object` | No | optional, string filter Sorts based on the specified attribute. **Supported attributes :** name, id, updated_at **Supported sort-orders :** asc, desc **Example →** *sort_by\\[asc\\] = "name"* This will sort the result based on the 'name' attribute in ascending(earliest first) order. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: name | id | updated_at,
+  desc?: name | id | updated_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  item_price?: {
+    id?: string | null,
+    name?: string | null,
+    item_family_id?: string | null,
+    item_id?: string | null,
+    description?: string | null,
+    status?: string | null,
+    external_name?: string | null,
+    price_variant_id?: string | null,
+    price_ramp_id?: string | null,
+    proration_type?: string | null,
+    pricing_model?: string | null,
+    price?: number | null,
+    price_in_decimal?: string | null,
+    period?: number | null,
+    currency_code?: string | null,
+    period_unit?: string | null,
+    trial_period?: number | null,
+    trial_period_unit?: string | null,
+    trial_end_action?: string | null,
+    shipping_period?: number | null,
+    shipping_period_unit?: string | null,
+    billing_cycles?: number | null,
+    free_quantity?: number | null,
+    free_quantity_in_decimal?: string | null,
+    channel?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    usage_accumulation_reset_frequency?: string | null,
+    archived_at?: number | null,
+    invoice_notes?: string | null,
+    is_taxable?: boolean | null,
+    metadata?: {
+    } | null,
+    item_type?: string | null,
+    show_description_in_invoices?: boolean | null,
+    show_description_in_quotes?: boolean | null,
+    deleted?: boolean | null,
+    business_entity_id?: string | null,
+    tiers?: {
+      starting_unit?: number | null,
+      ending_unit?: number | null,
+      price?: number | null,
+      starting_unit_in_decimal?: string | null,
+      ending_unit_in_decimal?: string | null,
+      price_in_decimal?: string | null,
+      pricing_type?: string | null,
+      package_size?: number | null
+    }[] | null,
+    tax_detail?: {
+      tax_profile_id?: string | null,
+      avalara_sale_type?: string | null,
+      avalara_transaction_type?: number | null,
+      avalara_service_type?: number | null,
+      avalara_tax_code?: string | null,
+      hsn_code?: string | null,
+      taxjar_product_code?: string | null
+    } | null,
+    tax_providers_fields?: {
+      provider_name?: string | null,
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    accounting_detail?: {
+      sku?: string | null,
+      accounting_code?: string | null,
+      accounting_category1?: string | null,
+      accounting_category2?: string | null,
+      accounting_category3?: string | null,
+      accounting_category4?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApplicableItems
+
+`itemPrices.listApplicableItems`
+
+List applicable items for a plan-item price. Returns the set of all applicable addon-items for a specific plan-item price . This set consists of all addon-items whose item prices can be applied to a subscription having the plan-item price in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.itemPrices.listApplicableItems({ itemPriceId: 'silver-USD-monthly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemPriceId` | `string` | Yes | — |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `sort_by` | `object` | No | optional, string filter Sorts based on the specified attribute. **Supported attributes :** name, id, updated_at **Supported sort-orders :** asc, desc **Example →** *sort_by\\[asc\\] = "name"* This will sort the result based on the 'name' attribute in ascending(earliest first) order. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: name | id | updated_at,
+  desc?: name | id | updated_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  item?: {
+    id?: string | null,
+    name?: string | null,
+    external_name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    item_family_id?: string | null,
+    type?: string | null,
+    is_shippable?: boolean | null,
+    is_giftable?: boolean | null,
+    redirect_url?: string | null,
+    enabled_for_checkout?: boolean | null,
+    enabled_in_portal?: boolean | null,
+    included_in_mrr?: boolean | null,
+    item_applicability?: string | null,
+    gift_claim_redirect_url?: string | null,
+    unit?: string | null,
+    metered?: boolean | null,
+    usage_calculation?: string | null,
+    is_percentage_pricing?: boolean | null,
+    archived_at?: number | null,
+    channel?: string | null,
+    metadata?: {
+    } | null,
+    deleted?: boolean | null,
+    business_entity_id?: string | null,
+    applicable_items?: {
+      id?: string | null
+    }[] | null,
+    bundle_items?: {
+      item_id?: string | null,
+      item_type?: string | null,
+      quantity?: number | null,
+      price_allocation?: number | null
+    }[] | null,
+    bundle_configuration?: {
+      type?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`itemPrices.update`
+
+Update an item price. Updates an item price with the changes specified. Unspecified item price attributes are not modified.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.itemPrices.update({ itemPriceId: 'silver-USD-monthly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemPriceId` | `string` | Yes | — |
+| `name` | `string` | No | A unique display name for the item price in the Chargebee UI. If `external_name` is not provided, this is also used in customer-facing pages and documents such as [invoices](/docs/api/invoices) and [hosted pages](/docs/api/hosted_pages) . |
+| `description` | `string` | No | Description of the item price. **Note**: * The description field supports up to 2000 characters, including HTML tags. The inner text (excluding HTML tags) must not exceed 500 characters. For example: `- testing - desc `. Total with tags: 38 characters, inner text: 'testing desc' (12 characters). * If your input includes characters requiring sanitization, such as incomplete HTML tags, the sanitization process may alter the input and increase its length. If the sanitized content exceeds the allowed limit, the request will be rejected. |
+| `proration_type` | `site_default \| partial_term \| full_term` | No | **Note** Applicable only for item prices with: * [item_type](/docs/api/item_prices/item_price-object#item_type) = `addon`. * [pricing_model](/docs/api/item_prices/item_price-object#pricing_model) = `per_unit`. Specifies how to manage charges or credits for the addon item price during a [subscription update](/docs/api/subscriptions/update-subscription-for-items) or [estimating](/docs/api/estimates/estimate-for-updating-a-subscription) a subscription update. * full_term - Charge the full price of the addon item price or give the full credit. Don't apply any proration. * site_default - Use the [site-wide proration setting](https://www.chargebee.com/docs/2.0/proration.html#proration-for-subscription-change) . * partial_term - Prorate the charges or credits for the rest of the current term. |
+| `price_variant_id` | `string` | No | An immutable unique identifier of a [price variant](/docs/api/price_variants). |
+| `status` | `active \| archived` | No | The status of the item price. * archived - The item price is no longer active and cannot be used in new subscriptions or added to existing ones. Existing subscriptions that already have this item price will continue to renew with the item price. * active - The item price can be used in subscriptions. |
+| `external_name` | `string` | No | The name of the item price used in customer-facing pages and documents. These include [invoices](/docs/api/invoices) and [hosted pages](/docs/api/hosted_pages). If not provided, then `name` is used. |
+| `usage_accumulation_reset_frequency` | `never \| subscription_billing_frequency` | No | Specifies the frequency at which the usage counter needs to be reset. **Prerequisites** * Usage accumulation across the contract period must be enabled for the site before providing `usage_accumulation_reset_frequency`. **Constraints** * Applicable only to metered item prices that use the `tiered` pricing model. **Note:** Changes to the `usage_accumulation_reset_frequency` parameter are not allowed when the item price is already linked to a subscription. * never - Accumulates usage without ever resetting it. * subscription_billing_frequency - Accumulates usage until the subscription's billing frequency ends. |
+| `currency_code` | `string` | No | The currency code ([ISO 4217 format](https://www.chargebee.com/docs/2.0/supported-currencies.html) ) for the item price. If subscriptions, invoices or [differential prices](/docs/api/differential_prices) exist for this item price, `currency_code` cannot be changed. |
+| `invoice_notes` | `string` | No | A customer-facing note added to all invoices associated with this API resource. This note becomes one among [all the notes](/docs/api/invoices/invoice-object#notes) displayed on the invoice PDF. |
+| `is_taxable` | `boolean` | No | Specifies whether taxes apply to this item price. This value is set and returned even if [Taxes](https://www.chargebee.com/docs/tax.html) have been disabled in Chargebee. However, the value is effective only while Taxes are enabled. |
+| `free_quantity` | `number` | No | Free quantity the subscriptions of this **plan** `item_price` will have. Only the quantity exceeding this value will be charged in the subscription. **Note:** * `free_quantity` is currently supported only for [plan](/docs/api/items/item-object#type) `item_price`. * `free_quantity` is not supported for the [Usage-Based Billing](https://www.chargebee.com/docs/2.0/understanding-usages.html) (UBB). All included or free quantities should be configured exclusively through [entitlements](/docs/api/entitlements) . |
+| `free_quantity_in_decimal` | `string` | No | The quantity of the item that is available free-of-charge, represented in decimal. When a subscription is created for this plan or when the plan of a subscription is changed to this one, only the quantity above this number is charged for. Applicable for quantity-based plans and only when [multi-decimal pricing](/docs/api/currencies) is enabled. |
+| `metadata` | `object` | No | A collection of key-value pairs that provides extra information about the item price. **Note:** There's a character limit of 65,535. [Learn more](/docs/api/advanced-features#metadata) . |
+| `pricing_model` | `flat_fee \| per_unit \| tiered \| volume \| stairstep` | No | The [pricing scheme](https://www.chargebee.com/docs/2.0/plans.html#pricing-models) for this item price. If subscriptions, invoices or [differential prices](/docs/api/differential_prices) exist for this item price, `pricing_model` cannot be changed. * tiered - There are quantity tiers for which per unit prices are set. Quantities are purchased from successive tiers. * per_unit - A fixed price per unit quantity. * flat_fee - A fixed price that is not quantity-based. * volume - The per unit price is based on the tier that the total quantity falls in. * stairstep - A quantity-based pricing scheme. The item is charged a fixed price based on the tier that the total quantity falls in. |
+| `price` | `number` | No | The cost of the item price when the pricing model is `flat_fee`. When the pricing model is `per_unit` , it is the price per unit quantity of the item. Not applicable for the other pricing models. The value is in the [minor unit of the currency](/docs/api/currencies) . |
+| `price_in_decimal` | `string` | No | The price of the item when the pricing_model is `flat_fee`. When the pricing model is `per_unit` , it is the price per unit quantity of the item. Not applicable for the other pricing models. The value is in decimal and in major units of the currency. Also, this is only applicable when [multi-decimal pricing](/docs/api/currencies) is enabled. |
+| `period_unit` | `day \| week \| month \| year` | No | The unit of time for `period`. If subscriptions or invoices exist for this item price, `period_unit` cannot be changed. The `period_unit` is mandatory when the item `type` is `plan` or `addon` . **Important:** The `period` + `period_unit` pair must match a *configured billing frequency* on your site. The API does not create new frequencies. To use a new frequency (for example, 3 months or 2 weeks), add it in the site settings first. Requests with non-configured combinations fail validation. * Monthly: `period=1`, `period_unit=month` (available by default) * Quarterly: `period=3`, `period_unit=month` (*enable 3-month frequency in settings*) * Weekly: `period=1`, `period_unit=week` (available by default) See [how billing periods apply](https://www.chargebee.com/docs/billing/2.0/subscriptions/addons-billingcycle) . * month - A period of 1 calendar month. * week - A period of 7 days. * year - A period of 1 calendar year. * day - A period of 24 hours. |
+| `period` | `number` | No | * When the item `type` is `plan`: The billing period of the plan in `period_unit`s. For example, create a 6 month plan by providing `period` as 6 and `period_unit` as month. * When item `type` is `addon`: The period of the addon in `period_unit`s. For example, create an addon with a 2 month `period` by providing period as 2 and `period_unit` as `month`. The period of an addon is the duration for which its `price` applies. When attached to a plan, the addon is billed for the billing period of the plan. [Learn more.](https://www.chargebee.com/docs/2.0/addons-billingcycle.html) If subscriptions or invoices exist for this item price, `period` cannot be changed. The `period` is mandatory when the item `type` is `plan` or `addon`. **Important:** The `period` value, together with `period_unit`, must equal one of your site's *configured billing frequencies* . If the combination does not exist, the request fails with an invalid billing period configuration error. Configure the frequency in site settings and retry. See [Addons and billing cycle](https://www.chargebee.com/docs/billing/2.0/subscriptions/addons-billingcycle). |
+| `trial_period_unit` | `day \| month` | No | The unit of time for `trial_period` . * month - A period of 1 calendar month. * day - A period of 24 hours. |
+| `trial_period` | `number` | No | The trial period of the plan in `trial_period_unit` s. You can also set [trial periods for addons](https://www.chargebee.com/docs/2.0/addons-trial.html) ; contact [Support](https://www.chargebee.com/docs/billing/2.0/kb/getting-started/how-to-contact-chargebees-support-team?utm_source=docs_api&utm_medium=content&utm_campaign=support) to enable that feature. |
+| `shipping_period` | `number` | No | Defines the shipping frequency. Example: to bill customer every 2 weeks, provide "2" here. |
+| `shipping_period_unit` | `day \| week \| month \| year` | No | Defines the shipping frequency in association with shipping period. * day - A period of 24 hours. * week - A period of 7 days. * year - A period of 1 calendar year. * month - A period of 1 calendar month. |
+| `billing_cycles` | `number` | No | The default number of billing cycles a subscription to the plan must run. Can be [overridden](/docs/api/subscriptions) for a subscription. Addons can also [have billing cycles](https://www.chargebee.com/docs/2.0/addons-billingcycle.html). Also, for addons, you can [override this](/docs/api/attached_items) while attaching it to a plan. However, if you provide the value while [applying the addon to a subscription](/docs/api/subscriptions/subscription-object#subscription_items_item_type), then that value takes still higher precedence. If subscriptions, invoices or [differential prices](/docs/api/differential_prices) exist for this item price, `billing_cycles` cannot be changed. **Note:** If you want to change the `billing_cycles` to unlimited renewals, enter an empty string. This value can only be updated if the `item_price` is not attached to a subscription or invoice. If no `billing_cycles` value is entered, then by default the value will be set as unlimited `billing_cycles` renewals. |
+| `trial_end_action` | `site_default \| activate_subscription \| cancel_subscription` | No | Applicable only when [End-of-trial Action](https://www.chargebee.com/docs/2.0/trial_periods_hidden.html#how-to-define-the-end-of-trial-actions-for-subscriptions) has been enabled for the site. Specifies the operation to be carried out for the subscription once the trial ends. Whenever the `item.type` is `plan` and a trial period is defined for this item price, this attribute (parameter) is returned (required). This can be overridden at the [subscription-level](/docs/api/subscriptions/subscription-object#trial_end_action) . * cancel_subscription - The subscription cancels. * activate_subscription - The subscription activates and charges are raised for non-metered items. * site_default - The action [configured for the site](https://www.chargebee.com/docs/2.0/trial_periods_hidden.html#how-to-define-the-end-of-trial-actions-for-subscriptions) at the time when the trial ends, takes effect. |
+| `show_description_in_invoices` | `boolean` | No | Whether the item price's description should be shown on [invoice PDFs](/docs/api/invoices/retrieve-invoice-as-pdf). If this Boolean is changed, only invoices generated (or [regenerated](https://www.chargebee.com/docs/invoice-operations.html#actions-for-payment-due-not-paid-invoices_regenerate-invoice) ) after the change are affected; past invoices are not. |
+| `show_description_in_quotes` | `boolean` | No | Whether the item price's description should be shown on [quote PDFs](/docs/api/quotes/retrieve-quote-as-pdf). If this Boolean is changed, only quotes created after the change are affected; past quotes are not. |
+| `tax_detail` | `object` | No | Parameters for tax_detail |
+| `accounting_detail` | `object` | No | Parameters for accounting_detail |
+| `tiers` | `object` | No | Parameters for tiers |
+| `tax_providers_fields` | `object` | No | Parameters for tax_providers_fields |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="tax_detail full type">
+
+```text
+{
+  tax_profile_id?: string,
+  avalara_tax_code?: string,
+  hsn_code?: string,
+  avalara_sale_type?: wholesale | retail | consumed | vendor_use,
+  avalara_transaction_type?: number,
+  avalara_service_type?: number,
+  taxjar_product_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="accounting_detail full type">
+
+```text
+{
+  sku?: string,
+  accounting_code?: string,
+  accounting_category1?: string,
+  accounting_category2?: string,
+  accounting_category3?: string,
+  accounting_category4?: string
+}
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  starting_unit?: number[],
+  ending_unit?: number[],
+  price?: number[],
+  starting_unit_in_decimal?: string[],
+  ending_unit_in_decimal?: string[],
+  price_in_decimal?: string[],
+  pricing_type?: (per_unit | flat_fee | package)[],
+  package_size?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="tax_providers_fields full type">
+
+```text
+{
+  provider_name: string[],
+  field_id: string[],
+  field_value: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_price` | `object \| null` | No | An item price is a price point for an item. It defines the currency, pricing model, price, billing period and other attributes for an [item](/docs/api/items). For example, consider a cloud storage service as an item. Then each of the following defines an item price: * The cloud storage sold at USD 10 per month. * The same service sold at AUD 100 per year. * The service sold at a monthly rate determined by the following [stairstep](https://www.chargebee.com/docs/2.0/plans.html#pricing-models) pricing model: * 1-10 users for EUR 10 * 11-25 users for EUR 20 * 26-50 users for EUR 45 * 51 and above for EUR 100 Types of item prices -------------------- The type of an item price corresponds to the [type of the item](/docs/api/items) that the item price belongs to. In other words, item prices can be of the following types: * Plan-item prices * Addon-item prices * Charge-item prices Billing periods for item prices ------------------------------- The **billing period** of an item price (applicable only to plan-item prices and addon-item prices) is the [`period`](/docs/api/item_prices/item-price-object#period) of the item price in [`period_unit`](/docs/api/item_prices/item-price-object#period_unit)s. * When [price variants](/docs/api/price_variants) are **not** enabled, an item can have only one item price for a given currency and billing period. * When price variants **are** enabled, an item can have multiple item prices for the same currency and billing period, as long as each has a distinct [`price_variant_id`](/docs/api/item_prices/item-price-object#price_variant_id). An item price created without a `price_variant_id` is treated as the default ("no variant"), and only one such default item price can exist for a given currency and billing period. |
+
+<AccordionGroup>
+<Accordion title="item_price full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  item_family_id?: string | null,
+  item_id?: string | null,
+  description?: string | null,
+  status?: string | null,
+  external_name?: string | null,
+  price_variant_id?: string | null,
+  price_ramp_id?: string | null,
+  proration_type?: string | null,
+  pricing_model?: string | null,
+  price?: number | null,
+  price_in_decimal?: string | null,
+  period?: number | null,
+  currency_code?: string | null,
+  period_unit?: string | null,
+  trial_period?: number | null,
+  trial_period_unit?: string | null,
+  trial_end_action?: string | null,
+  shipping_period?: number | null,
+  shipping_period_unit?: string | null,
+  billing_cycles?: number | null,
+  free_quantity?: number | null,
+  free_quantity_in_decimal?: string | null,
+  channel?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  usage_accumulation_reset_frequency?: string | null,
+  archived_at?: number | null,
+  invoice_notes?: string | null,
+  is_taxable?: boolean | null,
+  metadata?: {
+  } | null,
+  item_type?: string | null,
+  show_description_in_invoices?: boolean | null,
+  show_description_in_quotes?: boolean | null,
+  deleted?: boolean | null,
+  business_entity_id?: string | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  tax_detail?: {
+    tax_profile_id?: string | null,
+    avalara_sale_type?: string | null,
+    avalara_transaction_type?: number | null,
+    avalara_service_type?: number | null,
+    avalara_tax_code?: string | null,
+    hsn_code?: string | null,
+    taxjar_product_code?: string | null
+  } | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  accounting_detail?: {
+    sku?: string | null,
+    accounting_code?: string | null,
+    accounting_category1?: string | null,
+    accounting_category2?: string | null,
+    accounting_category3?: string | null,
+    accounting_category4?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

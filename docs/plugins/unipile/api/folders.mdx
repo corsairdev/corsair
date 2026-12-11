@@ -1,0 +1,223 @@
+---
+title: "Unipile API: Folders"
+sidebarTitle: "Folders"
+description: "Unipile API reference for Folders: 5 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`folders.create`
+
+Create an email folder or Gmail label. parent_id (sub-folders) is Outlook only; colors are Gmail only
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.folders.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `name` | `string` | Yes | Name of the folder. For Gmail, name of the label. |
+| `parent_id` | `string` | No | (Outlook only) ID of the parent folder. |
+| `text_color` | `string` | No | (Gmail only) Hexadecimal color code for the text of the label. |
+| `background_color` | `string` | No | (Gmail only) Hexadecimal color code for the background of the label. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the folder for the provider. |
+| `name` | `string` | Yes | The name of the folder. |
+| `role` | `string \| null` | No | The folder role represents a supported special-use purpose (based on RFC special-use attributes where applicable); it does not indicate whether the folder is sy… |
+| `total_count` | `number` | Yes | The total number of emails in the folder. For Gmail, the total number of emails assigned with this label. |
+| `unread_count` | `number` | Yes | The number of unread emails in the folder. For Gmail, the number of unread emails assigned with this label. |
+| `background_color` | `string \| null` | No | (Gmail Only) The background color of the folder. |
+| `text_color` | `string \| null` | No | (Gmail Only) The text color of the folder. |
+| `is_system` | `boolean \| null` | No | (Gmail Only) If `true`, the label is created by Google. If `false`, the label was created by the user. |
+| `parent_id` | `string \| null` | No | (Outlook only) The ID of the parent folder. |
+
+
+
+---
+
+## delete
+
+`folders.delete`
+
+Delete an email folder or label. Gmail keeps the emails (only the label goes); Outlook and IMAP permanently delete every email in the folder
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.unipile.api.folders.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | ID of the Folder / Label to delete. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`folders.get`
+
+Get one email folder or label by its provider ID from folders.list
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.folders.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | ID of the Folder / Label to retrieve. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the folder for the provider. |
+| `name` | `string` | Yes | The name of the folder. |
+| `role` | `string \| null` | No | The folder role represents a supported special-use purpose (based on RFC special-use attributes where applicable); it does not indicate whether the folder is sy… |
+| `total_count` | `number` | Yes | The total number of emails in the folder. For Gmail, the total number of emails assigned with this label. |
+| `unread_count` | `number` | Yes | The number of unread emails in the folder. For Gmail, the number of unread emails assigned with this label. |
+| `background_color` | `string \| null` | No | (Gmail Only) The background color of the folder. |
+| `text_color` | `string \| null` | No | (Gmail Only) The text color of the folder. |
+| `is_system` | `boolean \| null` | No | (Gmail Only) If `true`, the label is created by Google. If `false`, the label was created by the user. |
+| `parent_id` | `string \| null` | No | (Outlook only) The ID of the parent folder. |
+
+
+
+---
+
+## list
+
+`folders.list`
+
+List email folders (Outlook, IMAP) or labels (Gmail) with their role (INBOX, SENT, TRASH, ARCHIVE, JUNK…) and counts, with paging
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.folders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  name: string,
+  role?: string | null,
+  total_count: number,
+  unread_count: number,
+  background_color?: string | null,
+  text_color?: string | null,
+  is_system?: boolean | null,
+  parent_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`folders.update`
+
+Rename or change an email folder or label; colors are Gmail only, parent_id Outlook only
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.folders.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | ID of the Folder / Label to update. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `name` | `string` | No | Name of the folder. For Gmail, name of the label. |
+| `parent_id` | `string` | No | (Outlook only) ID of the parent folder. |
+| `text_color` | `string` | No | (Gmail only) Hexadecimal color code for the text of the label. |
+| `background_color` | `string` | No | (Gmail only) Hexadecimal color code for the background of the label. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the folder for the provider. |
+| `name` | `string` | Yes | The name of the folder. |
+| `role` | `string \| null` | No | The folder role represents a supported special-use purpose (based on RFC special-use attributes where applicable); it does not indicate whether the folder is sy… |
+| `total_count` | `number` | Yes | The total number of emails in the folder. For Gmail, the total number of emails assigned with this label. |
+| `unread_count` | `number` | Yes | The number of unread emails in the folder. For Gmail, the number of unread emails assigned with this label. |
+| `background_color` | `string \| null` | No | (Gmail Only) The background color of the folder. |
+| `text_color` | `string \| null` | No | (Gmail Only) The text color of the folder. |
+| `is_system` | `boolean \| null` | No | (Gmail Only) If `true`, the label is created by Google. If `false`, the label was created by the user. |
+| `parent_id` | `string \| null` | No | (Outlook only) The ID of the parent folder. |
+
+
+
+---
+

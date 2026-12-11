@@ -1,0 +1,136 @@
+---
+title: "Files.com API: Chat Sessions"
+sidebarTitle: "Chat Sessions"
+description: "Files.com API reference for Chat Sessions: 2 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`chatSessions.get`
+
+Show Chat Session (GET /api/rest/v1/chat_sessions/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.chatSessions.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Chat Session ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Chat Session ID. |
+| `title` | `string \| null` | No | Short AI-generated chat title. |
+| `user_id` | `number \| null` | No | User ID. |
+| `ai_task_id` | `number \| null` | No | AI Task ID. Present when the conversation was started by an AI Task. |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `last_active_at` | `string \| null` | No | Most recent chat activity date/time. |
+| `created_at` | `string \| null` | No | Chat session creation date/time. |
+| `messages` | `object[] \| null` | No | Visible conversation messages in this chat session. For performance reasons, this is not provided when listing chat sessions. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: number | null,
+  role?: string | null,
+  content?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`chatSessions.list`
+
+List Chat Sessions (GET /api/rest/v1/chat_sessions).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.chatSessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `id`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `ai_task_id`, `user_id` or `workspace_id`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  user_id?: number | null,
+  ai_task_id?: number | null,
+  workspace_id?: number | null,
+  last_active_at?: string | null,
+  created_at?: string | null,
+  messages?: {
+    id?: number | null,
+    role?: string | null,
+    content?: string | null,
+    created_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

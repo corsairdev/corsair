@@ -1,0 +1,354 @@
+---
+title: "Infisical API: Folders"
+sidebarTitle: "Folders"
+description: "Infisical API reference for Folders: 7 `infisical.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Infisical API reference](/plugins/infisical/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`folders.create`
+
+Create a folder in an environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.infisical.api.folders.create({ projectId: 'project-id', environment: 'dev', name: 'billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id: string,
+  name: string,
+  path?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`folders.delete`
+
+Delete a folder. Force deletion can remove its contents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infisical.api.folders.delete({ projectId: 'project-id', environment: 'dev', folderIdOrName: 'old-billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `folderIdOrName` | `string` | Yes | — |
+| `forceDelete` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id: string,
+  name: string,
+  path?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`folders.get`
+
+Get a folder by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.infisical.api.folders.get({ folderId: 'folder-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id: string,
+  name: string,
+  path?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`folders.list`
+
+List folders below a path in a project environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.infisical.api.folders.list({ projectId: 'project-id', environment: 'dev', path: '/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `path` | `string` | No | Defaults to "/". |
+| `recursive` | `boolean` | No | — |
+| `lastSecretModified` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id: string,
+  name: string,
+  path?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`folders.move`
+
+Move a folder to another path or environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infisical.api.folders.move({ projectId: '00000000-0000-4000-8000-000000000001', folderId: '00000000-0000-4000-8000-000000000001', destinationEnvironment: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `folderId` | `string` | Yes | — |
+| `destinationEnvironment` | `string` | Yes | — |
+| `destinationPath` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `string` | Yes | — |
+| `sourceEnvironment` | `string` | Yes | — |
+| `sourcePath` | `string` | Yes | — |
+| `destinationEnvironment` | `string` | Yes | — |
+| `destinationPath` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`folders.update`
+
+Rename a folder or update its description.
+
+**Risk:** `write`
+
+```ts
+await corsair.infisical.api.folders.update({
+	projectId: 'project-id',
+	environment: 'dev',
+	folderId: 'folder-id',
+	name: 'billing',
+	description: 'Billing service',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `folderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id: string,
+  name: string,
+  path?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`folders.updateMany`
+
+Update multiple folders in one request.
+
+**Risk:** `write`
+
+```ts
+await corsair.infisical.api.folders.updateMany({
+	projectId: '00000000-0000-4000-8000-000000000001',
+	folders: [{ id: '00000000-0000-4000-8000-000000000001', environment: 'dev', name: 'billing' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `folders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id: string,
+  environment: string,
+  name: string,
+  path?: string,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id: string,
+  name: string,
+  version?: number | null,
+  createdAt: string,
+  updatedAt: string,
+  envId: string,
+  parentId?: string | null,
+  isReserved?: boolean | null,
+  description?: string | null,
+  lastSecretModified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,128 @@
+---
+title: "Parallel API: Hotels"
+sidebarTitle: "Hotels"
+description: "Parallel API reference for Hotels: 1 `parallel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Parallel API reference](/plugins/parallel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`hotels.search`
+
+Search hotels and vacation rentals for a stay
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.hotels.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+| `check_in_date` | `string` | Yes | — |
+| `check_out_date` | `string` | Yes | — |
+| `adults` | `number` | No | — |
+| `children_ages` | `number[]` | No | — |
+| `rooms` | `number` | No | — |
+| `property_types` | `(hotel \| vacation_rental)[]` | No | — |
+| `min_price` | `number \| null` | No | — |
+| `max_price` | `number \| null` | No | — |
+| `min_rating` | `number \| null` | No | — |
+| `hotel_classes` | `number[]` | No | — |
+| `free_cancellation` | `boolean` | No | — |
+| `sort` | `relevance \| price \| rating` | No | — |
+| `currency` | `string` | No | — |
+| `mode` | `advanced \| null` | No | — |
+| `session_id` | `string \| null` | No | — |
+| `client_model` | `string \| null` | No | — |
+| `advanced_settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="advanced_settings full type">
+
+```text
+{
+  max_results?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | — |
+| `warnings` | `object[] \| null` | No | — |
+| `usage` | `object[] \| null` | No | — |
+| `session_id` | `string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  type: string,
+  message: string,
+  detail?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  name: string,
+  count: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  url: string,
+  url_kind: property_website | booking_page | string,
+  name: string,
+  property_type: hotel | vacation_rental | string,
+  address?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  hotel_class?: number | null,
+  rating?: fair | good | great | excellent | string | null,
+  images?: string[],
+  price_per_night?: number | null,
+  total_price?: number | null,
+  currency: string,
+  free_cancellation?: boolean | null,
+  offers: {
+    seller?: string | null,
+    url?: string | null,
+    price_per_night?: number | null,
+    total_price?: number | null,
+    currency: string,
+    free_cancellation?: boolean | null
+  }[],
+  amenities?: string[],
+  check_in_time?: string | null,
+  check_out_time?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

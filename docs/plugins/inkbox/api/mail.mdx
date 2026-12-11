@@ -1,0 +1,2812 @@
+---
+title: "Inkbox API: Mail"
+sidebarTitle: "Mail"
+description: "Inkbox API reference for Mail: 45 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## drafts.addAttachments
+
+`mail.drafts.addAttachments`
+
+Adds `attachments` to a draft in a mailbox at its current `generation`, returning the updated draft and a new generation.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.mail.drafts.addAttachments({
+	draft_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	email_address: 'support-agent@inkboxmail.com',
+	generation: 1,
+	attachments: [{ filename: 'invoice.pdf', content_type: 'example', content_base64: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+| `generation` | `number` | Yes | — |
+| `attachments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  content_type: string,
+  content_base64: string,
+  content_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null` | No | — |
+| `bcc_addresses` | `string[] \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `attachment_count` | `number \| null` | No | — |
+| `generation` | `number \| null` | No | — |
+| `send_state` | `string \| null` | No | — |
+| `track_opens` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `body_text` | `string \| null \| null` | No | — |
+| `body_html` | `string \| null \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `in_reply_to` | `string \| null \| null` | No | — |
+| `references` | `string[] \| null` | No | — |
+| `forward_source_message_id` | `string \| null \| null` | No | — |
+| `forward_note_text` | `string \| null \| null` | No | — |
+| `forward_note_html` | `string \| null \| null` | No | — |
+| `attachment_metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment_metadata full type">
+
+```text
+{
+  part_index?: number | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  content_id?: string | null | null,
+  is_inline?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## drafts.create
+
+`mail.drafts.create`
+
+Creates an email draft in a mailbox (`email_address`) with optional `recipients`, subject, text/HTML body, attachments, or reply/forward fields. Does not send.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.mail.drafts.create({
+	email_address: 'support-agent@inkboxmail.com',
+	recipients: {
+		to: ['ada@example.com'],
+	},
+	subject: 'Quote for 20 seats',
+	body_text: 'Hi Ada, here is the quote you asked for.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `recipients` | `object` | No | — |
+| `subject` | `string \| null` | No | — |
+| `body_text` | `string \| null` | No | — |
+| `body_html` | `string \| null` | No | — |
+| `reply_to` | `string \| null` | No | — |
+| `thread_id` | `string \| null` | No | — |
+| `in_reply_to_message_id` | `string \| null` | No | — |
+| `references` | `string[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `track_opens` | `boolean` | No | — |
+| `forward_message_id` | `string \| null` | No | — |
+| `forward_mode` | `inline \| wrapped` | No | — |
+| `include_original_attachments` | `boolean` | No | — |
+| `forward_note_text` | `string \| null` | No | — |
+| `forward_note_html` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  to?: string[] | null,
+  cc?: string[] | null,
+  bcc?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  content_type: string,
+  content_base64: string,
+  content_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null` | No | — |
+| `bcc_addresses` | `string[] \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `attachment_count` | `number \| null` | No | — |
+| `generation` | `number \| null` | No | — |
+| `send_state` | `string \| null` | No | — |
+| `track_opens` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `body_text` | `string \| null \| null` | No | — |
+| `body_html` | `string \| null \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `in_reply_to` | `string \| null \| null` | No | — |
+| `references` | `string[] \| null` | No | — |
+| `forward_source_message_id` | `string \| null \| null` | No | — |
+| `forward_note_text` | `string \| null \| null` | No | — |
+| `forward_note_html` | `string \| null \| null` | No | — |
+| `attachment_metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment_metadata full type">
+
+```text
+{
+  part_index?: number | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  content_id?: string | null | null,
+  is_inline?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## drafts.delete
+
+`mail.drafts.delete`
+
+Deletes a draft at the given `generation` permanently and frees its storage. A draft that is being sent cannot be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.mail.drafts.delete({ draft_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com', generation: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+| `generation` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## drafts.duplicate
+
+`mail.drafts.duplicate`
+
+Copies a draft revision (`generation`) into a new editable draft with a new ID and Message-ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.mail.drafts.duplicate({ draft_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com', generation: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+| `generation` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null` | No | — |
+| `bcc_addresses` | `string[] \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `attachment_count` | `number \| null` | No | — |
+| `generation` | `number \| null` | No | — |
+| `send_state` | `string \| null` | No | — |
+| `track_opens` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `body_text` | `string \| null \| null` | No | — |
+| `body_html` | `string \| null \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `in_reply_to` | `string \| null \| null` | No | — |
+| `references` | `string[] \| null` | No | — |
+| `forward_source_message_id` | `string \| null \| null` | No | — |
+| `forward_note_text` | `string \| null \| null` | No | — |
+| `forward_note_html` | `string \| null \| null` | No | — |
+| `attachment_metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment_metadata full type">
+
+```text
+{
+  part_index?: number | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  content_id?: string | null | null,
+  is_inline?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## drafts.get
+
+`mail.drafts.get`
+
+Returns one draft with its recipients, bodies, attachment descriptors, `generation` and send state.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.drafts.get({ draft_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null` | No | — |
+| `bcc_addresses` | `string[] \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `attachment_count` | `number \| null` | No | — |
+| `generation` | `number \| null` | No | — |
+| `send_state` | `string \| null` | No | — |
+| `track_opens` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `body_text` | `string \| null \| null` | No | — |
+| `body_html` | `string \| null \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `in_reply_to` | `string \| null \| null` | No | — |
+| `references` | `string[] \| null` | No | — |
+| `forward_source_message_id` | `string \| null \| null` | No | — |
+| `forward_note_text` | `string \| null \| null` | No | — |
+| `forward_note_html` | `string \| null \| null` | No | — |
+| `attachment_metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment_metadata full type">
+
+```text
+{
+  part_index?: number | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  content_id?: string | null | null,
+  is_inline?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## drafts.getAttachment
+
+`mail.drafts.getAttachment`
+
+Downloads one attachment of a draft by `part_index` at a given `generation`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.drafts.getAttachment({
+	draft_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	part_index: 1,
+	email_address: 'support-agent@inkboxmail.com',
+	generation: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `string` | Yes | — |
+| `part_index` | `number` | Yes | — |
+| `email_address` | `string` | Yes | — |
+| `generation` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## drafts.list
+
+`mail.drafts.list`
+
+Lists a mailbox's drafts, most recently updated first.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.drafts.list({ email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  from_address?: string | null,
+  to_addresses?: string[] | null,
+  cc_addresses?: string[] | null,
+  bcc_addresses?: string[] | null,
+  subject?: string | null | null,
+  snippet?: string | null | null,
+  has_attachments?: boolean | null,
+  attachment_count?: number | null,
+  generation?: number | null,
+  send_state?: string | null,
+  track_opens?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## drafts.removeAttachment
+
+`mail.drafts.removeAttachment`
+
+Removes one attachment (`part_index`) from a draft at the given `generation`, returning the updated draft.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.mail.drafts.removeAttachment({
+	draft_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	part_index: 1,
+	email_address: 'support-agent@inkboxmail.com',
+	generation: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `string` | Yes | — |
+| `part_index` | `number` | Yes | — |
+| `email_address` | `string` | Yes | — |
+| `generation` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null` | No | — |
+| `bcc_addresses` | `string[] \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `attachment_count` | `number \| null` | No | — |
+| `generation` | `number \| null` | No | — |
+| `send_state` | `string \| null` | No | — |
+| `track_opens` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `body_text` | `string \| null \| null` | No | — |
+| `body_html` | `string \| null \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `in_reply_to` | `string \| null \| null` | No | — |
+| `references` | `string[] \| null` | No | — |
+| `forward_source_message_id` | `string \| null \| null` | No | — |
+| `forward_note_text` | `string \| null \| null` | No | — |
+| `forward_note_html` | `string \| null \| null` | No | — |
+| `attachment_metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment_metadata full type">
+
+```text
+{
+  part_index?: number | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  content_id?: string | null | null,
+  is_inline?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## drafts.send
+
+`mail.drafts.send`
+
+Sends a draft revision (`generation`) as an email to its recipients, applying the mailbox signature at send time. Delivers to outside recipients and cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.mail.drafts.send({ draft_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com', generation: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+| `generation` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `from_display_name` | `string \| null \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_starred` | `boolean \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `first_opened_at` | `string \| null \| null` | No | — |
+| `open_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `sending_domain_warning` | `string \| null \| null` | No | — |
+| `import_job_id` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## drafts.update
+
+`mail.drafts.update`
+
+Updates fields of a draft at its current `generation` (recipients, subject, bodies, reply fields); omitted fields are kept and null clears one.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.mail.drafts.update({ draft_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com', generation: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+| `generation` | `number` | Yes | — |
+| `recipients` | `object \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `body_text` | `string \| null` | No | — |
+| `body_html` | `string \| null` | No | — |
+| `reply_to` | `string \| null` | No | — |
+| `thread_id` | `string \| null` | No | — |
+| `in_reply_to_message_id` | `string \| null` | No | — |
+| `references` | `string[] \| null` | No | — |
+| `track_opens` | `boolean` | No | — |
+| `forward_note_text` | `string \| null` | No | — |
+| `forward_note_html` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  to?: string[] | null,
+  cc?: string[] | null,
+  bcc?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null` | No | — |
+| `bcc_addresses` | `string[] \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `attachment_count` | `number \| null` | No | — |
+| `generation` | `number \| null` | No | — |
+| `send_state` | `string \| null` | No | — |
+| `track_opens` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `body_text` | `string \| null \| null` | No | — |
+| `body_html` | `string \| null \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `in_reply_to` | `string \| null \| null` | No | — |
+| `references` | `string[] \| null` | No | — |
+| `forward_source_message_id` | `string \| null \| null` | No | — |
+| `forward_note_text` | `string \| null \| null` | No | — |
+| `forward_note_html` | `string \| null \| null` | No | — |
+| `attachment_metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment_metadata full type">
+
+```text
+{
+  part_index?: number | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  content_id?: string | null | null,
+  is_inline?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## imports.cancel
+
+`mail.imports.cancel`
+
+Cancels a pending, queued or running mail import job; messages already imported stay in the mailbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.mail.imports.cancel({ job_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source_format` | `string \| null` | No | — |
+| `original_addresses` | `string[] \| null \| null` | No | — |
+| `mark_as_read` | `boolean \| null` | No | — |
+| `upload_size_bytes` | `number \| null \| null` | No | — |
+| `messages_processed` | `number \| null` | No | — |
+| `messages_imported` | `number \| null` | No | — |
+| `messages_skipped_duplicate` | `number \| null` | No | — |
+| `messages_failed` | `number \| null` | No | — |
+| `messages_rejected_unsafe` | `number \| null` | No | — |
+| `error_detail` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `started_at` | `string \| null \| null` | No | — |
+| `finished_at` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## imports.create
+
+`mail.imports.create`
+
+Creates an email import job for a mailbox (MBOX, EML or ZIP via `source_format`) and returns an upload target for the file.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.mail.imports.create({ email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | — |
+| `source_format` | `mbox \| eml \| zip \| auto` | No | — |
+| `original_addresses` | `string[] \| null` | No | — |
+| `mark_as_read` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object \| null` | No | — |
+| `upload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  status?: string | null,
+  source_format?: string | null,
+  original_addresses?: string[] | null | null,
+  mark_as_read?: boolean | null,
+  upload_size_bytes?: number | null | null,
+  messages_processed?: number | null,
+  messages_imported?: number | null,
+  messages_skipped_duplicate?: number | null,
+  messages_failed?: number | null,
+  messages_rejected_unsafe?: number | null,
+  error_detail?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="upload full type">
+
+```text
+{
+  url?: string | null,
+  fields?: Record<string, string> | null,
+  expires_in_seconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## imports.get
+
+`mail.imports.get`
+
+Returns a mail import job's status and counters (processed, imported, duplicates, failed).
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.imports.get({ job_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source_format` | `string \| null` | No | — |
+| `original_addresses` | `string[] \| null \| null` | No | — |
+| `mark_as_read` | `boolean \| null` | No | — |
+| `upload_size_bytes` | `number \| null \| null` | No | — |
+| `messages_processed` | `number \| null` | No | — |
+| `messages_imported` | `number \| null` | No | — |
+| `messages_skipped_duplicate` | `number \| null` | No | — |
+| `messages_failed` | `number \| null` | No | — |
+| `messages_rejected_unsafe` | `number \| null` | No | — |
+| `error_detail` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `started_at` | `string \| null \| null` | No | — |
+| `finished_at` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## imports.list
+
+`mail.imports.list`
+
+Lists a mailbox's email import jobs, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.imports.list({ email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  status?: string | null,
+  source_format?: string | null,
+  original_addresses?: string[] | null | null,
+  mark_as_read?: boolean | null,
+  upload_size_bytes?: number | null | null,
+  messages_processed?: number | null,
+  messages_imported?: number | null,
+  messages_skipped_duplicate?: number | null,
+  messages_failed?: number | null,
+  messages_rejected_unsafe?: number | null,
+  error_detail?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## imports.reissueUploadUrl
+
+`mail.imports.reissueUploadUrl`
+
+Issues a fresh upload target for a mail import job whose previous upload URL expired before the file was uploaded.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.mail.imports.reissueUploadUrl({ job_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `fields` | `Record<string, string> \| null` | No | — |
+| `expires_in_seconds` | `number \| null` | No | — |
+
+
+
+---
+
+## imports.start
+
+`mail.imports.start`
+
+Validates the uploaded file and queues a mail import job to run.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.mail.imports.start({ job_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source_format` | `string \| null` | No | — |
+| `original_addresses` | `string[] \| null \| null` | No | — |
+| `mark_as_read` | `boolean \| null` | No | — |
+| `upload_size_bytes` | `number \| null \| null` | No | — |
+| `messages_processed` | `number \| null` | No | — |
+| `messages_imported` | `number \| null` | No | — |
+| `messages_skipped_duplicate` | `number \| null` | No | — |
+| `messages_failed` | `number \| null` | No | — |
+| `messages_rejected_unsafe` | `number \| null` | No | — |
+| `error_detail` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `started_at` | `string \| null \| null` | No | — |
+| `finished_at` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## listOrgContactRules
+
+`mail.listOrgContactRules`
+
+Lists email contact rules across every identity in the organization, optionally for one `agent_identity_id`, filterable by `action`, `match_type` and `direction`. Admin API key only.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.listOrgContactRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | Narrow to a single agent identity. Omit to list across every identity in the org. |
+| `action` | `allow \| block \| null` | No | Filter by allow or block. |
+| `match_type` | `exact_email \| domain \| null` | No | Filter by exact_email or domain. |
+| `direction` | `inbound \| outbound \| both \| null` | No | Filter by applicable direction; both selects only bidirectional rules. |
+| `limit` | `number` | No | Max rules to return. |
+| `offset` | `number` | No | Number of rules to skip. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contact?: {
+    id?: string | null,
+    organization_id?: string | null,
+    preferred_name?: string | null | null,
+    name_prefix?: string | null | null,
+    given_name?: string | null | null,
+    middle_name?: string | null | null,
+    family_name?: string | null | null,
+    name_suffix?: string | null | null,
+    company_name?: string | null | null,
+    job_title?: string | null | null,
+    birthday?: string | null | null,
+    notes?: string | null | null,
+    emails?: {
+      value?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    phones?: {
+      value_e164?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    slack_accounts?: {
+      workspace_id?: string | null,
+      user_id?: string | null,
+      workspace_name?: string | null | null
+    }[] | null,
+    websites?: {
+      url?: string | null,
+      label?: string | null | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      label?: string | null
+    }[] | null,
+    addresses?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal?: string | null | null,
+      country?: string | null | null,
+      label?: string | null | null
+    }[] | null,
+    custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    creation_source?: string | null,
+    review_status?: string | null,
+    reviewed_at?: string | null | null,
+    reviewed_by?: string | null | null,
+    preferred_name_source?: string | null,
+    preferred_name_locked_at?: string | null | null,
+    created_by_identity_id?: string | null | null,
+    merged_into_contact_id?: string | null | null,
+    is_auto_created?: boolean | null,
+    is_confirmed?: boolean | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    access?: {
+      id?: string | null,
+      contact_id?: string | null,
+      identity_id?: string | null | null,
+      created_at?: string | null
+    }[] | null
+  } | null | null,
+  id?: string | null,
+  agent_identity_id?: string | null,
+  direction?: string | null,
+  action?: string | null,
+  match_type?: string | null,
+  match_target?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## mailboxes.get
+
+`mail.mailboxes.get`
+
+Returns one mailbox by `email_address`: status, sending domain, filter modes, storage use and signature, optionally with its unread count.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.mailboxes.get({ email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | — |
+| `include_unread_count` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `email_address` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `sending_domain` | `string \| null` | No | Bare domain the mailbox sends from, derived from email_address. Matches the platform default (inkboxmail.com) or the customer's verified custom domain. |
+| `filter_mode` | `string \| null` | No | — |
+| `inbound_filter_mode` | `string \| null` | No | — |
+| `outbound_filter_mode` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null \| null` | No | ID of the agent identity that owns this mailbox, or null on tombstones / system mailboxes. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `storage_used_bytes` | `number \| null` | No | Live storage used by this inbox, in bytes. |
+| `storage_limit_bytes` | `number \| null \| null` | No | Resolved plan-tiered storage cap in bytes; null when the route did not resolve it (the ORM does not carry the cap). |
+| `signature_html` | `string \| null \| null` | No | — |
+| `signature_text` | `string \| null \| null` | No | — |
+| `signature_enabled` | `boolean \| null` | No | — |
+| `filter_mode_change_notice` | `object \| null` | No | — |
+| `unread_count` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filter_mode_change_notice full type">
+
+```text
+{
+  new_filter_mode?: string | null,
+  redundant_rule_action?: string | null,
+  redundant_rule_count?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mailboxes.getById
+
+`mail.mailboxes.getById`
+
+Returns one mailbox by its UUID (`mailbox_id`), optionally with its unread count.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.mailboxes.getById({ mailbox_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | — |
+| `include_unread_count` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `email_address` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `sending_domain` | `string \| null` | No | Bare domain the mailbox sends from, derived from email_address. Matches the platform default (inkboxmail.com) or the customer's verified custom domain. |
+| `filter_mode` | `string \| null` | No | — |
+| `inbound_filter_mode` | `string \| null` | No | — |
+| `outbound_filter_mode` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null \| null` | No | ID of the agent identity that owns this mailbox, or null on tombstones / system mailboxes. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `storage_used_bytes` | `number \| null` | No | Live storage used by this inbox, in bytes. |
+| `storage_limit_bytes` | `number \| null \| null` | No | Resolved plan-tiered storage cap in bytes; null when the route did not resolve it (the ORM does not carry the cap). |
+| `signature_html` | `string \| null \| null` | No | — |
+| `signature_text` | `string \| null \| null` | No | — |
+| `signature_enabled` | `boolean \| null` | No | — |
+| `filter_mode_change_notice` | `object \| null` | No | — |
+| `unread_count` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filter_mode_change_notice full type">
+
+```text
+{
+  new_filter_mode?: string | null,
+  redundant_rule_action?: string | null,
+  redundant_rule_count?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mailboxes.list
+
+`mail.mailboxes.list`
+
+Lists the organization's active mailboxes, newest first, optionally with unread counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.mailboxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | — |
+| `offset` | `number` | No | — |
+| `include_unread_count` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  notices?: {
+    code?: string | null,
+    level?: string | null,
+    message?: string | null
+  }[] | null | null,
+  id?: string | null,
+  email_address?: string | null,
+  status?: string | null,
+  sending_domain?: string | null,
+  filter_mode?: string | null,
+  inbound_filter_mode?: string | null,
+  outbound_filter_mode?: string | null,
+  agent_identity_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  storage_used_bytes?: number | null,
+  storage_limit_bytes?: number | null | null,
+  signature_html?: string | null | null,
+  signature_text?: string | null | null,
+  signature_enabled?: boolean | null,
+  filter_mode_change_notice?: {
+    new_filter_mode?: string | null,
+    redundant_rule_action?: string | null,
+    redundant_rule_count?: number | null
+  } | null | null,
+  unread_count?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## mailboxes.update
+
+`mail.mailboxes.update`
+
+Updates a mailbox's contact-rule `filter_mode` and email signature (`signature_html`, `signature_text`, `signature_enabled`). The address cannot change.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.mail.mailboxes.update({ email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | — |
+| `filter_mode` | `whitelist \| blacklist \| null` | No | Contact-rule filter mode. 'whitelist' = only counterparties matching an active rule are allowed; 'blacklist' = all counterparties are allowed except those matching an active rule. Applies symmetrically to inbound receipt and outbound send. Modifying this field requires an admin-scoped API key. Omit to leave unchanged; explicit null is rejected. |
+| `signature_html` | `string \| null` | No | HTML signature fragment. Sanitized before saving. Null clears it; omitted fields are unchanged. When supplied without signature_text, a plain-text fallback is generated. Images require absolute HTTPS URLs. |
+| `signature_text` | `string \| null` | No | Plain-text signature. Null clears it; omitted fields are unchanged unless HTML is updated. When null, sending derives text from signature_html if present. |
+| `signature_enabled` | `boolean \| null` | No | Automatically insert the saved signature when the organization has custom signatures enabled. Defaults to false. Omit to leave unchanged; null is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `email_address` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `sending_domain` | `string \| null` | No | Bare domain the mailbox sends from, derived from email_address. Matches the platform default (inkboxmail.com) or the customer's verified custom domain. |
+| `filter_mode` | `string \| null` | No | — |
+| `inbound_filter_mode` | `string \| null` | No | — |
+| `outbound_filter_mode` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null \| null` | No | ID of the agent identity that owns this mailbox, or null on tombstones / system mailboxes. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `storage_used_bytes` | `number \| null` | No | Live storage used by this inbox, in bytes. |
+| `storage_limit_bytes` | `number \| null \| null` | No | Resolved plan-tiered storage cap in bytes; null when the route did not resolve it (the ORM does not carry the cap). |
+| `signature_html` | `string \| null \| null` | No | — |
+| `signature_text` | `string \| null \| null` | No | — |
+| `signature_enabled` | `boolean \| null` | No | — |
+| `filter_mode_change_notice` | `object \| null` | No | — |
+| `unread_count` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filter_mode_change_notice full type">
+
+```text
+{
+  new_filter_mode?: string | null,
+  redundant_rule_action?: string | null,
+  redundant_rule_count?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.delete
+
+`mail.messages.delete`
+
+Deletes one message from a mailbox (`email_address`).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.mail.messages.delete({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## messages.forward
+
+`mail.messages.forward`
+
+Forwards a stored message from a mailbox to `recipients` as a new thread, with optional note, extra attachments and original attachments. Sends real email.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.mail.messages.forward({
+	message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	email_address: 'support-agent@inkboxmail.com',
+	recipients: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `prefer` | `string \| null` | No | Use idempotency-replay with Idempotency-Key to replay the original send result. |
+| `recipients` | `object` | Yes | — |
+| `mode` | `inline \| wrapped` | No | — |
+| `subject` | `string \| null` | No | — |
+| `body_text` | `string \| null` | No | — |
+| `body_html` | `string \| null` | No | — |
+| `additional_attachments` | `object[] \| null` | No | — |
+| `additional_staged_attachments` | `object[] \| null` | No | — |
+| `include_original_attachments` | `boolean` | No | — |
+| `reply_to` | `string \| null` | No | — |
+| `track_opens` | `boolean` | No | Embed an open-tracking pixel in the forward's HTML body. The outgoing forward must have an HTML part (the caller note in wrapped mode; caller note or original HTML in inline mode); rejected with 422 otherwise. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  to?: string[] | null,
+  cc?: string[] | null,
+  bcc?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="additional_attachments full type">
+
+```text
+{
+  filename: string,
+  content_type: string,
+  content_base64: string,
+  content_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additional_staged_attachments full type">
+
+```text
+{
+  media_handle: string,
+  filename: string,
+  content_hash: string,
+  content_type: string,
+  content_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `from_display_name` | `string \| null \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_starred` | `boolean \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `first_opened_at` | `string \| null \| null` | No | — |
+| `open_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `sending_domain_warning` | `string \| null \| null` | No | — |
+| `import_job_id` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## messages.get
+
+`mail.messages.get`
+
+Returns one message from a mailbox (`email_address`) with its full plain-text and HTML body.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.messages.get({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `from_display_name` | `string \| null \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_starred` | `boolean \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `first_opened_at` | `string \| null \| null` | No | — |
+| `open_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `sending_domain_warning` | `string \| null \| null` | No | — |
+| `import_job_id` | `string \| null \| null` | No | — |
+| `body_text` | `string \| null \| null` | No | — |
+| `body_html` | `string \| null \| null` | No | — |
+| `bcc_addresses` | `string[] \| null \| null` | No | — |
+| `in_reply_to` | `string \| null \| null` | No | — |
+| `references` | `string[] \| null \| null` | No | — |
+| `attachment_metadata` | `object[] \| null` | No | — |
+| `ses_message_id` | `string \| null \| null` | No | — |
+| `reply_all_recipients` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment_metadata full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="reply_all_recipients full type">
+
+```text
+{
+  to?: string[] | null,
+  cc?: string[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.getAttachment
+
+`mail.messages.getAttachment`
+
+Returns JSON with a temporary download URL for a message attachment (`filename` as in `attachment_metadata`). Fetch the file from that URL; the plugin never follows Inkbox's redirect, so the API key stays on inkbox.ai.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.messages.getAttachment({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', filename: 'invoice.pdf', email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `filename` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## messages.list
+
+`mail.messages.list`
+
+Lists messages in one mailbox (`email_address`), newest first, filterable by `direction`, `folder` and date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.messages.list({ email_address: 'support-agent@inkboxmail.com', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `inbound \| outbound \| null` | No | — |
+| `folder` | `inbox \| spam \| blocked \| archive \| null` | No | Filter by thread folder. Omit to list all. |
+| `start_datetime` | `string \| null` | No | Filter created_at &gt;= this date/datetime. Bare date =&gt; whole day in tz. |
+| `end_datetime` | `string \| null` | No | Filter created_at &lt;= this date/datetime. Bare date =&gt; whole day inclusive. |
+| `tz` | `string \| null` | No | IANA zone (e.g. America/New_York) for zone-less values; default UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  thread_id?: string | null | null,
+  message_id?: string | null | null,
+  from_address?: string | null,
+  from_display_name?: string | null | null,
+  to_addresses?: string[] | null,
+  cc_addresses?: string[] | null | null,
+  subject?: string | null | null,
+  snippet?: string | null | null,
+  direction?: string | null,
+  status?: string | null,
+  is_read?: boolean | null,
+  is_starred?: boolean | null,
+  has_attachments?: boolean | null,
+  reply_to?: string | null | null,
+  first_opened_at?: string | null | null,
+  open_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null | null,
+  sending_domain_warning?: string | null | null,
+  import_job_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.replyAll
+
+`mail.messages.replyAll`
+
+Replies to every participant of a stored message from a mailbox; recipients are resolved server-side and the reply stays in the thread. Sends real email.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.mail.messages.replyAll({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `prefer` | `string \| null` | No | Use idempotency-replay with Idempotency-Key to replay the original send result. |
+| `subject` | `string \| null` | No | — |
+| `body_text` | `string \| null` | No | — |
+| `body_html` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `staged_attachments` | `object[] \| null` | No | — |
+| `reply_to` | `string \| null` | No | — |
+| `approved_recipients` | `object \| null` | No | — |
+| `track_opens` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  content_type: string,
+  content_base64: string,
+  content_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="staged_attachments full type">
+
+```text
+{
+  media_handle: string,
+  filename: string,
+  content_hash: string,
+  content_type: string,
+  content_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approved_recipients full type">
+
+```text
+{
+  to?: string[] | null,
+  cc?: string[] | null,
+  bcc?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `from_display_name` | `string \| null \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_starred` | `boolean \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `first_opened_at` | `string \| null \| null` | No | — |
+| `open_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `sending_domain_warning` | `string \| null \| null` | No | — |
+| `import_job_id` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## messages.search
+
+`mail.messages.search`
+
+Searches messages in one mailbox (`email_address`) with full-text query `q`, ranked by relevance then recency.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.messages.search({ email_address: 'support-agent@inkboxmail.com', q: 'invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | — |
+| `q` | `string` | Yes | Search query |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  thread_id?: string | null | null,
+  message_id?: string | null | null,
+  from_address?: string | null,
+  from_display_name?: string | null | null,
+  to_addresses?: string[] | null,
+  cc_addresses?: string[] | null | null,
+  subject?: string | null | null,
+  snippet?: string | null | null,
+  direction?: string | null,
+  status?: string | null,
+  is_read?: boolean | null,
+  is_starred?: boolean | null,
+  has_attachments?: boolean | null,
+  reply_to?: string | null | null,
+  first_opened_at?: string | null | null,
+  open_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null | null,
+  sending_domain_warning?: string | null | null,
+  import_job_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.send
+
+`mail.messages.send`
+
+Sends an email from a mailbox (`email_address`) to `recipients` (to/cc/bcc) with `subject`, text or HTML body, optional attachments, `reply_to` and threading. Delivers real mail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.mail.messages.send({
+	email_address: 'support-agent@inkboxmail.com',
+	recipients: {
+		to: ['ada@example.com'],
+	},
+	subject: 'Your order has shipped',
+	body_text: 'Hi Ada, your order shipped today. Tracking: 1Z999AA10123456784.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `prefer` | `string \| null` | No | Use idempotency-replay with Idempotency-Key to replay the original send result. |
+| `recipients` | `object` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `body_text` | `string \| null` | No | — |
+| `body_html` | `string \| null` | No | — |
+| `thread_id` | `string \| null` | No | Attach this message to an existing conversation. Preferred over in_reply_to_message_id when replying; pass the thread_id returned by the list/get endpoints. |
+| `in_reply_to_message_id` | `string \| null` | No | Message-ID of the email being replied to |
+| `attachments` | `object[] \| null` | No | — |
+| `staged_attachments` | `object[] \| null` | No | — |
+| `reply_to` | `string \| null` | No | Optional Reply-To address. If set, recipients' mail clients route replies here instead of the From mailbox. |
+| `track_opens` | `boolean` | No | Embed an open-tracking pixel in the HTML body. Requires body_html; a send with track_opens and no HTML body is rejected with 422. Opens surface as first_opened_at/open_count on the message. Note: tracking pixels can raise spam scores. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  to?: string[] | null,
+  cc?: string[] | null,
+  bcc?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  content_type: string,
+  content_base64: string,
+  content_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="staged_attachments full type">
+
+```text
+{
+  media_handle: string,
+  filename: string,
+  content_hash: string,
+  content_type: string,
+  content_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `from_display_name` | `string \| null \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_starred` | `boolean \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `first_opened_at` | `string \| null \| null` | No | — |
+| `open_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `sending_domain_warning` | `string \| null \| null` | No | — |
+| `import_job_id` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## messages.updateFlags
+
+`mail.messages.updateFlags`
+
+Marks a message in a mailbox as read/unread (`is_read`) or starred (`is_starred`).
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.mail.messages.updateFlags({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_starred` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `from_display_name` | `string \| null \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_starred` | `boolean \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `first_opened_at` | `string \| null \| null` | No | — |
+| `open_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `sending_domain_warning` | `string \| null \| null` | No | — |
+| `import_job_id` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## threads.delete
+
+`mail.threads.delete`
+
+Deletes an email thread and its messages from a mailbox (`email_address`).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.mail.threads.delete({ thread_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## threads.get
+
+`mail.threads.get`
+
+Returns one email thread from a mailbox with its messages' metadata (no bodies).
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.threads.get({ thread_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `folder` | `string \| null` | No | — |
+| `message_count` | `number \| null` | No | — |
+| `last_message_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  thread_id?: string | null | null,
+  message_id?: string | null | null,
+  from_address?: string | null,
+  from_display_name?: string | null | null,
+  to_addresses?: string[] | null,
+  cc_addresses?: string[] | null | null,
+  subject?: string | null | null,
+  snippet?: string | null | null,
+  direction?: string | null,
+  status?: string | null,
+  is_read?: boolean | null,
+  is_starred?: boolean | null,
+  has_attachments?: boolean | null,
+  reply_to?: string | null | null,
+  first_opened_at?: string | null | null,
+  open_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null | null,
+  sending_domain_warning?: string | null | null,
+  import_job_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## threads.list
+
+`mail.threads.list`
+
+Lists email threads in one mailbox (`email_address`) by latest activity, filterable by `folder`, `participants` or `contact_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.threads.list({ email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | — |
+| `folder` | `inbox \| spam \| blocked \| archive \| null` | No | Filter by folder. Omit to list all. |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `participants` | `string[] \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  subject?: string | null | null,
+  folder?: string | null,
+  message_count?: number | null,
+  last_message_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## threads.listFolders
+
+`mail.threads.listFolders`
+
+Lists the folder names that contain at least one thread in a mailbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.threads.listFolders({ email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## threads.update
+
+`mail.threads.update`
+
+Moves an email thread in a mailbox to the `inbox`, `spam` or `archive` `folder`.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.mail.threads.update({ thread_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', email_address: 'support-agent@inkboxmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `email_address` | `string` | Yes | — |
+| `folder` | `inbox \| spam \| blocked \| archive \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `folder` | `string \| null` | No | — |
+| `message_count` | `number \| null` | No | — |
+| `last_message_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## visibleMessages.delete
+
+`mail.visibleMessages.delete`
+
+Deletes a message by UUID from whichever mailbox visible to the API key holds it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.mail.visibleMessages.delete({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## visibleMessages.get
+
+`mail.visibleMessages.get`
+
+Returns a message by UUID from any mailbox the API key can see, with its delivery status; `max_body_chars` limits body length.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.visibleMessages.get({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `max_body_chars` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `from_display_name` | `string \| null \| null` | No | — |
+| `sender_contact_name` | `string \| null \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_starred` | `boolean \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `body_text` | `string \| null \| null` | No | — |
+| `body_html` | `string \| null \| null` | No | — |
+| `body_truncated` | `boolean \| null` | No | — |
+| `bcc_addresses` | `string[] \| null \| null` | No | — |
+| `in_reply_to` | `string \| null \| null` | No | — |
+| `references` | `string[] \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  attachment_ref?: string | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## visibleMessages.getAttachment
+
+`mail.visibleMessages.getAttachment`
+
+Returns a temporary download URL and metadata for a message attachment (`attachment_ref`), across every mailbox the API key can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.visibleMessages.getAttachment({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', attachment_ref: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `attachment_ref` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_ref` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `expires_in` | `number \| null` | No | — |
+
+
+
+---
+
+## visibleMessages.list
+
+`mail.visibleMessages.list`
+
+Lists email messages across every mailbox the API key can see, newest first, filterable by `mailbox_id`, `direction`, `folder` and `unread_only`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.visibleMessages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `inbound \| outbound \| null` | No | — |
+| `folder` | `inbox \| spam \| blocked \| archive \| null` | No | — |
+| `unread_only` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  thread_id?: string | null | null,
+  message_id?: string | null | null,
+  from_address?: string | null,
+  from_display_name?: string | null | null,
+  sender_contact_name?: string | null | null,
+  reply_to?: string | null | null,
+  to_addresses?: string[] | null,
+  cc_addresses?: string[] | null | null,
+  subject?: string | null | null,
+  snippet?: string | null | null,
+  direction?: string | null,
+  status?: string | null,
+  is_read?: boolean | null,
+  is_starred?: boolean | null,
+  has_attachments?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## visibleMessages.search
+
+`mail.visibleMessages.search`
+
+Searches messages across every mailbox the API key can see with full-text query `q`, optionally narrowed to one `mailbox_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.visibleMessages.search({ q: 'invoice', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Search query |
+| `mailbox_id` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  thread_id?: string | null | null,
+  message_id?: string | null | null,
+  from_address?: string | null,
+  from_display_name?: string | null | null,
+  to_addresses?: string[] | null,
+  cc_addresses?: string[] | null | null,
+  subject?: string | null | null,
+  snippet?: string | null | null,
+  direction?: string | null,
+  status?: string | null,
+  is_read?: boolean | null,
+  is_starred?: boolean | null,
+  has_attachments?: boolean | null,
+  reply_to?: string | null | null,
+  first_opened_at?: string | null | null,
+  open_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null | null,
+  sending_domain_warning?: string | null | null,
+  import_job_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## visibleMessages.updateFlags
+
+`mail.visibleMessages.updateFlags`
+
+Marks a message read/unread or starred by UUID, across every mailbox the API key can see.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.mail.visibleMessages.updateFlags({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `is_read` | `boolean \| null` | No | — |
+| `is_starred` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `message_id` | `string \| null \| null` | No | — |
+| `from_address` | `string \| null` | No | — |
+| `from_display_name` | `string \| null \| null` | No | — |
+| `to_addresses` | `string[] \| null` | No | — |
+| `cc_addresses` | `string[] \| null \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `snippet` | `string \| null \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_starred` | `boolean \| null` | No | — |
+| `has_attachments` | `boolean \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `first_opened_at` | `string \| null \| null` | No | — |
+| `open_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `sending_domain_warning` | `string \| null \| null` | No | — |
+| `import_job_id` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## visibleThreads.delete
+
+`mail.visibleThreads.delete`
+
+Deletes an email thread by UUID from whichever mailbox visible to the API key holds it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.mail.visibleThreads.delete({ thread_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## visibleThreads.get
+
+`mail.visibleThreads.get`
+
+Returns an email thread by UUID from any mailbox the API key can see, with its messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.visibleThreads.get({ thread_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `folder` | `string \| null` | No | — |
+| `message_count` | `number \| null` | No | — |
+| `last_message_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `messages_has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  thread_id?: string | null | null,
+  message_id?: string | null | null,
+  from_address?: string | null,
+  from_display_name?: string | null | null,
+  sender_contact_name?: string | null | null,
+  reply_to?: string | null | null,
+  to_addresses?: string[] | null,
+  cc_addresses?: string[] | null | null,
+  subject?: string | null | null,
+  snippet?: string | null | null,
+  direction?: string | null,
+  status?: string | null,
+  is_read?: boolean | null,
+  is_starred?: boolean | null,
+  has_attachments?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## visibleThreads.list
+
+`mail.visibleThreads.list`
+
+Lists email threads across every mailbox the API key can see, filterable by `mailbox_id`, `folder`, `participants` or `contact_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.mail.visibleThreads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string \| null` | No | — |
+| `folder` | `inbox \| spam \| blocked \| archive \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `participants` | `string[] \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  subject?: string | null | null,
+  folder?: string | null,
+  message_count?: number | null,
+  last_message_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## visibleThreads.update
+
+`mail.visibleThreads.update`
+
+Moves an email thread (by UUID, in any mailbox the key can see) to another `folder`.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.mail.visibleThreads.update({ thread_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `folder` | `inbox \| spam \| blocked \| archive \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `folder` | `string \| null` | No | — |
+| `message_count` | `number \| null` | No | — |
+| `last_message_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,228 @@
+---
+title: "Sentry API: User Feedback"
+sidebarTitle: "User Feedback"
+description: "Sentry API reference for User Feedback: 1 `sentry.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`userFeedback.list`
+
+Return a list of user feedback items within this project. *This list does not include submissions from the User Feedback Widget (https://docs.sentry.io/product/user-feedback/#user-feedback-widget). Token scopes (any one): project:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.userFeedback.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    eventID?: string | null,
+    name?: string | null | null,
+    email?: string | null | null,
+    comments?: string | null,
+    dateCreated?: string | null,
+    user?: {
+      id?: string | null,
+      username?: string | null | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      ipAddress?: string | null | null,
+      avatarUrl?: string | null | null
+    } | null | null,
+    event?: {
+      id?: string | null,
+      eventID?: string | null
+    } | null,
+    issue?: {
+      isUnhandled?: boolean | null,
+      count?: string | null,
+      userCount?: number | null,
+      firstSeen?: string | null | null,
+      lastSeen?: string | null | null,
+      derivedData?: {
+        blocker?: string | null,
+        progress?: string | null,
+        status?: string | null,
+        viewCount?: number | null,
+        hasOpenFixPr?: boolean | null,
+        isAssigned?: boolean | null,
+        hasRootCause?: boolean | null,
+        lastCompletedAutofixStep?: string | null,
+        lastProgressedAt?: string | null | null,
+        impact?: {
+          score?: number | null | null,
+          level?: super_low | low | moderate | high | super_high | string | null | null | null,
+          description?: string | null,
+          citations?: (
+            {
+              reference?: string | null,
+              claim?: string | null,
+              source?: string | null
+            } | null
+          )[] | null,
+          sourceEventId?: string | null
+        } | null | null
+      } | null,
+      id?: string | null,
+      shareId?: string | null | null,
+      shortId?: string | null | null,
+      title?: string | null,
+      culprit?: string | null | null,
+      permalink?: string | null,
+      logger?: string | null | null,
+      level?: sample | debug | info | warning | error | fatal | unknown | string | null,
+      status?: resolved | ignored | pending_deletion | pending_merge | reprocessing | unresolved | string | null,
+      statusDetails?: {
+        ignoreCount?: number | null | null,
+        ignoreUntil?: string | null | null,
+        ignoreUserCount?: number | null | null,
+        ignoreUserWindow?: number | null | null,
+        ignoreWindow?: number | null | null,
+        actor?: {
+          identities?: (
+            {
+            } | null
+          )[] | null,
+          avatar?: {
+          } | null,
+          authenticators?: (
+            {
+            } | null
+          )[] | null,
+          canReset2fa?: boolean | null,
+          id?: string | null,
+          name?: string | null,
+          username?: string | null,
+          email?: string | null,
+          avatarUrl?: string | null,
+          isActive?: boolean | null,
+          isSuspended?: boolean | null,
+          hasPasswordAuth?: boolean | null,
+          isManaged?: boolean | null,
+          dateJoined?: string | null,
+          lastLogin?: string | null | null,
+          has2fa?: boolean | null,
+          lastActive?: string | null | null,
+          isSuperuser?: boolean | null,
+          isStaff?: boolean | null,
+          experiments?: {
+          } | null,
+          emails?: (
+            {
+              id?: string | null,
+              email?: string | null,
+              is_verified?: boolean | null
+            } | null
+          )[] | null
+        } | null | null,
+        inNextRelease?: boolean | null,
+        inRelease?: string | null,
+        inCommit?: string | null,
+        pendingEvents?: number | null,
+        info?: {
+          dateCreated?: string | null,
+          syncCount?: number | null,
+          totalEvents?: number | null
+        } | null | null
+      } | null,
+      substatus?: archived_until_escalating | archived_until_condition_met | archived_forever | escalating | ongoing | regressed | new | string | null | null | null,
+      isPublic?: boolean | null,
+      platform?: string | null | null,
+      priority?: low | medium | high | string | null | null | null,
+      priorityLockedAt?: string | null | null,
+      seerFixabilityScore?: number | null | null,
+      seerAutofixLastTriggered?: string | null | null,
+      seerExplorerAutofixLastTriggered?: string | null | null,
+      project?: {
+        id?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        platform?: string | null | null
+      } | null,
+      type?: default | error | csp | nel | hpkp | expectct | expectstaple | transaction | generic | feedback | string | null,
+      issueType?: string | null,
+      issueCategory?: string | null,
+      metadata?: {
+        title?: string | null,
+        value?: string | null,
+        type?: string | null,
+        synthetic?: boolean | null,
+        filename?: string | null,
+        function?: string | null,
+        message?: string | null,
+        uri?: string | null,
+        directive?: string | null,
+        origin?: string | null,
+        name?: string | null,
+        contact_email?: string | null,
+        source?: string | null,
+        in_app_frame_mix?: string | null,
+        stripped_crash?: boolean | null,
+        sdk?: {
+          name?: string | null,
+          name_normalized?: string | null
+        } | null,
+        severity?: number | null,
+        severity_reason?: string | null,
+        initial_priority?: number | null
+      } | null,
+      numComments?: number | null,
+      assignedTo?: {
+        type?: user | team | string | null,
+        id?: string | null,
+        name?: string | null,
+        email?: string | null
+      } | null | null,
+      isBookmarked?: boolean | null,
+      isSubscribed?: boolean | null,
+      subscriptionDetails?: {
+        disabled?: boolean | null,
+        reason?: string | null
+      } | null | null,
+      hasSeen?: boolean | null,
+      annotations?: (
+        {
+          displayName?: string | null,
+          url?: string | null
+        } | null
+      )[] | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

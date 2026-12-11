@@ -1,0 +1,140 @@
+---
+title: "Tailscale API: Contacts"
+sidebarTitle: "Contacts"
+description: "Tailscale API reference for Contacts: 3 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`contacts.get`
+
+Get the tailnet's account, support and security contact emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.contacts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `support` | `object \| null` | No | — |
+| `security` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  email?: string | null,
+  fallbackEmail?: string | null,
+  needsVerification?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="support full type">
+
+```text
+{
+  email?: string | null,
+  fallbackEmail?: string | null,
+  needsVerification?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="security full type">
+
+```text
+{
+  email?: string | null,
+  fallbackEmail?: string | null,
+  needsVerification?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendVerificationEmail
+
+`contacts.resendVerificationEmail`
+
+Email the verification link for a contact address again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tailscale.api.contacts.resendVerificationEmail({ contactType: 'security' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `contactType` | `account \| support \| security` | Yes | Type of contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change the account, support or security contact email. Tailscale emails the new address to verify it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tailscale.api.contacts.update({ contactType: 'security', email: 'security@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `contactType` | `account \| support \| security` | Yes | Type of contact. |
+| `email` | `string` | Yes | The contact's email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+

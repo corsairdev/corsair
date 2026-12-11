@@ -1,0 +1,533 @@
+---
+title: "PingOne API: Inbound Traffic Policies"
+sidebarTitle: "Inbound Traffic Policies"
+description: "PingOne API reference for Inbound Traffic Policies: 5 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`inboundTrafficPolicies.create`
+
+Creates a new inbound traffic policy configuration in the specified environment. The request body includes the set of inbound traffic policy rules that configure access to the PingOne endpoint called by the matching request. You can define up to 10 inbound traffic policy configurations on the environment. Needs the PingOne permission `traffic:create:inboundTrafficPolicy`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.inboundTrafficPolicies.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Shared Secret',
+	trafficRule: { type: 'ALLOW' },
+	verifyRules: [{
+		type: 'SECRET',
+		sha256Secrets: ['9e33f87fbe1a805f2e1f1d85b208bed4aa6b0de23117377310162ffa686573cf'],
+	}],
+	clientIpRule: { type: 'HEADER', name: 'secret' },
+	headerRules: [],
+	priority: 3,
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `name` | `string` | Yes | — |
+| `trafficRule` | `object` | Yes | — |
+| `verifyRules` | `object[]` | Yes | — |
+| `clientIpRule` | `object` | Yes | — |
+| `headerRules` | `any[]` | Yes | — |
+| `priority` | `number` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `environment` | `object` | No | — |
+| `id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="trafficRule full type">
+
+```text
+{
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="verifyRules full type">
+
+```text
+{
+  type?: string,
+  sha256Secrets?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="clientIpRule full type">
+
+```text
+{
+  type?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `priority` | `number \| null` | No | — |
+| `verifyRules` | `object[] \| null` | No | — |
+| `clientIpRule` | `object \| null` | No | — |
+| `trafficRule` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verifyRules full type">
+
+```text
+{
+  type?: string | null,
+  sha256Secrets?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="clientIpRule full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trafficRule full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`inboundTrafficPolicies.delete`
+
+You can perform a `DELETE` operation on an inbound traffic policy resource to remove it from the environment. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `traffic:delete:inboundTrafficPolicy`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.inboundTrafficPolicies.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', trafficPolicyID: 'cfa83e8e-732f-5787-bd3c-a467f97a0610' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `trafficPolicyID` | `string` | Yes | The ID of the inbound traffic policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`inboundTrafficPolicies.get`
+
+Returns the inbound traffic policy configuration specified by its ID in the request URL. Needs the PingOne permission `traffic:read:inboundTrafficPolicy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.inboundTrafficPolicies.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', trafficPolicyID: 'cfa83e8e-732f-5787-bd3c-a467f97a0610' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `trafficPolicyID` | `string` | Yes | The ID of the inbound traffic policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `priority` | `number \| null` | No | — |
+| `clientIpRule` | `object \| null` | No | — |
+| `headerRules` | `object[] \| null` | No | — |
+| `trafficRule` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clientIpRule full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  index?: number | null,
+  cardinality?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="headerRules full type">
+
+```text
+{
+  name?: string | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trafficRule full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`inboundTrafficPolicies.list`
+
+Returns the list of inbound traffic policy configurations associated with the specified environment. Needs the PingOne permission `traffic:read:inboundTrafficPolicy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.inboundTrafficPolicies.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  inboundTrafficPolicies?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    priority?: number | null,
+    clientIpRule?: {
+      type?: string | null,
+      name?: string | null,
+      index?: number | null,
+      cardinality?: number | null
+    } | null,
+    headerRules?: {
+      name?: string | null,
+      required?: boolean | null
+    }[] | null,
+    trafficRule?: {
+      type?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    verifyRules?: {
+      type?: string | null,
+      sha256Thumbprints?: string[] | null,
+      jwks?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`inboundTrafficPolicies.update`
+
+Updates the attribute values for a inbound traffic policy configuration specified by its ID in the request URL. Needs the PingOne permission `traffic:update:inboundTrafficPolicy`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.inboundTrafficPolicies.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	trafficPolicyID: 'cfa83e8e-732f-5787-bd3c-a467f97a0610',
+	name: 'Updated Test Connection Config',
+	clientIpRule: {
+		type: 'HEADER_CSV',
+		name: 'X-Custom-Header',
+		index: 1,
+		cardinality: 3,
+	},
+	headerRules: [{ name: 'Content-Policy', required: true }, { name: 'Content-Type', required: true }],
+	trafficRule: { type: 'ALLOW' },
+	priority: 100,
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `trafficPolicyID` | `string` | Yes | The ID of the inbound traffic policy. |
+| `name` | `string` | Yes | — |
+| `clientIpRule` | `object` | Yes | — |
+| `headerRules` | `object[]` | Yes | — |
+| `trafficRule` | `object` | Yes | — |
+| `priority` | `number` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `environment` | `object` | No | — |
+| `id` | `string` | No | — |
+| `verifyRules` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="clientIpRule full type">
+
+```text
+{
+  type?: string,
+  name?: string,
+  index?: number,
+  cardinality?: number
+}
+```
+</Accordion>
+
+<Accordion title="headerRules full type">
+
+```text
+{
+  name?: string,
+  required?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="trafficRule full type">
+
+```text
+{
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `priority` | `number \| null` | No | — |
+| `clientIpRule` | `object \| null` | No | — |
+| `headerRules` | `object[] \| null` | No | — |
+| `trafficRule` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clientIpRule full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  index?: number | null,
+  cardinality?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="headerRules full type">
+
+```text
+{
+  name?: string | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trafficRule full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

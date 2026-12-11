@@ -1,0 +1,235 @@
+---
+title: "GetResponse API: Meta Fields"
+sidebarTitle: "Meta Fields"
+description: "GetResponse API reference for Meta Fields: 5 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`metaFields.create`
+
+Sending a POST request to this URL will create a new meta field resource. In order to create a new meta field, you need to send a meta field resource in the body of the request (remember that you need to serialize the body into a JSON string)
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.metaFields.create({
+	shopId: 'pf3',
+	name: 'Shoe size',
+	value: '11',
+	valueType: 'integer',
+	description: 'Description of this meta field',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `name` | `string` | Yes | The meta field name |
+| `value` | `string` | Yes | The meta field value |
+| `valueType` | `string \| integer` | Yes | The value type enumerable |
+| `description` | `string` | No | The meta field description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `metaFieldId` | `string \| null` | No | The meta field ID |
+| `name` | `string \| null` | No | The meta field name |
+| `value` | `string \| null` | No | The meta field value |
+| `valueType` | `string \| null` | No | The value type enumerable |
+| `description` | `string \| null` | No | The meta field description |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+
+## delete
+
+`metaFields.delete`
+
+Delete meta field. Takes `shopId`, `metaFieldId`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.metaFields.delete({ shopId: 'pf3', metaFieldId: 'hgF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `metaFieldId` | `string` | Yes | The metafield ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`metaFields.get`
+
+This method returns meta field with a given `metaFieldId` in the context of a given `shopId`
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.metaFields.get({ shopId: 'pf3', metaFieldId: 'hgF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `shopId` | `string` | Yes | The shop ID |
+| `metaFieldId` | `string` | Yes | The metafield ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `metaFieldId` | `string \| null` | No | The meta field ID |
+| `name` | `string \| null` | No | The meta field name |
+| `value` | `string \| null` | No | The meta field value |
+| `valueType` | `string \| null` | No | The value type enumerable |
+| `description` | `string \| null` | No | The meta field description |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+
+## list
+
+`metaFields.list`
+
+Sending a GET request to this URL returns a collection of meta field resources that belong to the given shop. You can basically search by: * name * value * description * createdOn
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.metaFields.list({ shopId: 'pf3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search meta fields by name |
+| `query[description]` | `string` | No | Search meta fields by description |
+| `query[value]` | `string` | No | Search meta fields by value |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+| `shopId` | `string` | Yes | The shop ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  href?: string | null,
+  metaFieldId?: string | null,
+  name?: string | null,
+  value?: string | null,
+  valueType?: string | null,
+  description?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`metaFields.update`
+
+Update the properties of a shop's meta field. You should send only those fields that need to be changed. The rest of the properties will stay the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.metaFields.update({
+	shopId: 'pf3',
+	metaFieldId: 'hgF',
+	name: 'Shoe size',
+	value: '11',
+	valueType: 'integer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `metaFieldId` | `string` | Yes | The metafield ID |
+| `name` | `string` | No | The meta field name |
+| `value` | `string` | No | The meta field value |
+| `valueType` | `string \| integer` | No | The value type enumerable |
+| `description` | `string` | No | The meta field description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `metaFieldId` | `string \| null` | No | The meta field ID |
+| `name` | `string \| null` | No | The meta field name |
+| `value` | `string \| null` | No | The meta field value |
+| `valueType` | `string \| null` | No | The value type enumerable |
+| `description` | `string \| null` | No | The meta field description |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+

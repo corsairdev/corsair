@@ -1,0 +1,342 @@
+---
+title: "Mailgun API: Metrics"
+sidebarTitle: "Metrics"
+description: "Mailgun API reference for Metrics: 2 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`metrics.create`
+
+Query account metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.metrics.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | A start date (default: 7 days before current time). Must be in RFC 2822 format: https://datatracker.ietf.org/doc/html/rfc2822.html#page-14 |
+| `end` | `string` | No | An end date (default: current time). Must be in RFC 2822 format: https://datatracker.ietf.org/doc/html/rfc2822.html#page-14 |
+| `resolution` | `string` | No | A resolution in the format of 'day' 'hour' 'month'. Default is day. |
+| `duration` | `string` | No | A duration in the format of '1d' '2h' '2m'. If duration is provided then it is calculated from the end date and overwrites the start date. |
+| `dimensions` | `(bot \| country \| ip_pool \| recipient_domain \| recipient_provider \| ip \| domain \| tag \| device \| subaccount \| time)[]` | No | Attributes of the metric data such as 'subaccount'. See [dimensions](https://documentation.mailgun.com/docs/mailgun/user-manual/reporting/dimensions) |
+| `metrics` | `(accepted_incoming_count \| accepted_outgoing_count \| accepted_count \| delivered_smtp_count \| delivered_http_count \| delivered_optimized_count \| delivered_count \| processed_count \| sent_count \| opened_count \| clicked_count \| unique_opened_count \| unique_clicked_count \| unsubscribed_count \| complained_count \| failed_count \| temporary_failed_count \| permanent_failed_count \| temporary_failed_esp_block_count \| permanent_failed_esp_block_count \| webhook_count \| rate_limit_count \| permanent_failed_optimized_count \| permanent_failed_old_count \| bounced_count \| hard_bounces_count \| soft_bounces_count \| delayed_bounce_count \| suppressed_bounces_count \| suppressed_unsubscribed_count \| suppressed_complaints_count \| delivered_first_attempt_count \| delayed_first_attempt_count \| delivered_two_plus_attempts_count \| delivered_rate \| opened_rate \| clicked_rate \| unique_opened_rate \| unsubscribed_rate \| complained_rate \| bounce_rate \| permanent_fail_rate \| temporary_fail_rate \| delayed_rate \| delayed_first_attempt_rate)[]` | No | Name of the metrics to receive the stats for such as 'processed_count'. See [metrics](https://documentation.mailgun.com/docs/mailgun/user-manual/reporting/metric-definitions) |
+| `filter` | `object` | No | Filters to apply to the query. |
+| `include_subaccounts` | `boolean` | No | Include stats from all subaccounts. |
+| `include_aggregates` | `boolean` | No | Include top-level aggregate metrics. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  AND: {
+    attribute: bot | country | ip_pool | recipient_domain | recipient_provider | ip | domain | tag | device | subaccount,
+    comparator: = | != | contains | not contains,
+    values?: {
+      label: string,
+      value: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| null` | No | — |
+| `end` | `string \| null` | No | — |
+| `resolution` | `string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `dimensions` | `string[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `aggregates` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  sort?: string | null,
+  skip?: number | null,
+  limit?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  dimensions?: {
+    dimension?: string | null,
+    value?: string | null,
+    display_value?: string | null
+  }[] | null,
+  metrics?: {
+    accepted_incoming_count?: number | null | null,
+    accepted_outgoing_count?: number | null | null,
+    accepted_count?: number | null | null,
+    delivered_smtp_count?: number | null | null,
+    delivered_http_count?: number | null | null,
+    delivered_optimized_count?: number | null | null,
+    delivered_count?: number | null | null,
+    stored_count?: number | null | null,
+    processed_count?: number | null | null,
+    sent_count?: number | null | null,
+    opened_count?: number | null | null,
+    clicked_count?: number | null | null,
+    unique_opened_count?: number | null | null,
+    unique_clicked_count?: number | null | null,
+    unsubscribed_count?: number | null | null,
+    complained_count?: number | null | null,
+    failed_count?: number | null | null,
+    temporary_failed_count?: number | null | null,
+    permanent_failed_count?: number | null | null,
+    temporary_failed_esp_block_count?: number | null | null,
+    permanent_failed_esp_block_count?: number | null | null,
+    rate_limit_count?: number | null | null,
+    webhook_count?: number | null | null,
+    permanent_failed_optimized_count?: number | null | null,
+    permanent_failed_old_count?: number | null | null,
+    bounced_count?: number | null | null,
+    hard_bounces_count?: number | null | null,
+    soft_bounces_count?: number | null | null,
+    delayed_bounce_count?: number | null | null,
+    suppressed_bounces_count?: number | null | null,
+    suppressed_unsubscribed_count?: number | null | null,
+    suppressed_complaints_count?: number | null | null,
+    delivered_first_attempt_count?: number | null | null,
+    delayed_first_attempt_count?: number | null | null,
+    delivered_subsequent_count?: number | null | null,
+    delivered_two_plus_attempts_count?: number | null | null,
+    delivered_rate?: string | null,
+    opened_rate?: string | null,
+    clicked_rate?: string | null,
+    unique_opened_rate?: string | null,
+    unique_clicked_rate?: string | null,
+    unsubscribed_rate?: string | null,
+    complained_rate?: string | null,
+    bounce_rate?: string | null,
+    fail_rate?: string | null,
+    permanent_fail_rate?: string | null,
+    temporary_fail_rate?: string | null,
+    delayed_rate?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="aggregates full type">
+
+```text
+{
+  metrics?: {
+    accepted_incoming_count?: number | null | null,
+    accepted_outgoing_count?: number | null | null,
+    accepted_count?: number | null | null,
+    delivered_smtp_count?: number | null | null,
+    delivered_http_count?: number | null | null,
+    delivered_optimized_count?: number | null | null,
+    delivered_count?: number | null | null,
+    stored_count?: number | null | null,
+    processed_count?: number | null | null,
+    sent_count?: number | null | null,
+    opened_count?: number | null | null,
+    clicked_count?: number | null | null,
+    unique_opened_count?: number | null | null,
+    unique_clicked_count?: number | null | null,
+    unsubscribed_count?: number | null | null,
+    complained_count?: number | null | null,
+    failed_count?: number | null | null,
+    temporary_failed_count?: number | null | null,
+    permanent_failed_count?: number | null | null,
+    temporary_failed_esp_block_count?: number | null | null,
+    permanent_failed_esp_block_count?: number | null | null,
+    rate_limit_count?: number | null | null,
+    webhook_count?: number | null | null,
+    permanent_failed_optimized_count?: number | null | null,
+    permanent_failed_old_count?: number | null | null,
+    bounced_count?: number | null | null,
+    hard_bounces_count?: number | null | null,
+    soft_bounces_count?: number | null | null,
+    delayed_bounce_count?: number | null | null,
+    suppressed_bounces_count?: number | null | null,
+    suppressed_unsubscribed_count?: number | null | null,
+    suppressed_complaints_count?: number | null | null,
+    delivered_first_attempt_count?: number | null | null,
+    delayed_first_attempt_count?: number | null | null,
+    delivered_subsequent_count?: number | null | null,
+    delivered_two_plus_attempts_count?: number | null | null,
+    delivered_rate?: string | null,
+    opened_rate?: string | null,
+    clicked_rate?: string | null,
+    unique_opened_rate?: string | null,
+    unique_clicked_rate?: string | null,
+    unsubscribed_rate?: string | null,
+    complained_rate?: string | null,
+    bounce_rate?: string | null,
+    fail_rate?: string | null,
+    permanent_fail_rate?: string | null,
+    temporary_fail_rate?: string | null,
+    delayed_rate?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## usageMetrics.create
+
+`metrics.usageMetrics.create`
+
+Query account usage metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.metrics.usageMetrics.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | A start date (default: 7 days before current time). Must be in RFC 2822 format: https://datatracker.ietf.org/doc/html/rfc2822.html#page-14 |
+| `end` | `string` | No | An end date (default: current time). Must be in RFC 2822 format: https://datatracker.ietf.org/doc/html/rfc2822.html#page-14 |
+| `resolution` | `string` | No | A resolution in the format of 'day' 'hour' 'month'. Default is day. |
+| `duration` | `string` | No | A duration in the format of '1d' '2h' '2m'. If duration is provided then it is calculated from the end date and overwrites the start date. |
+| `dimensions` | `(subaccount \| time)[]` | No | Attributes of the metric data such as 'subaccount'. See [dimensions](https://documentation.mailgun.com/docs/mailgun/user-manual/reporting/dimensions) |
+| `metrics` | `(email_validation_count \| email_validation_public_count \| email_validation_valid_count \| email_validation_single_count \| email_validation_bulk_count \| email_validation_list_count \| email_validation_mailgun_count \| email_validation_mailjet_count \| email_preview_count \| email_preview_failed_count \| link_validation_count \| link_validation_failed_count \| seed_test_count \| ip_blocklist_monitoring_count \| domain_blocklist_monitoring_count \| accessibility_count \| accessibility_failed_count \| image_validation_count \| image_validation_failed_count \| spam_content_check_count \| spam_content_check_failed_count \| archived_count \| processed_count)[]` | No | Name of the metrics to receive the stats for such as 'processed_count'. |
+| `filter` | `object` | No | Filters to apply to the query. |
+| `include_subaccounts` | `boolean` | No | Include stats from all subaccounts. |
+| `include_aggregates` | `boolean` | No | Include top-level aggregate metrics. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  AND: {
+    attribute: bot | country | ip_pool | recipient_domain | recipient_provider | ip | domain | tag | device | subaccount,
+    comparator: = | != | contains | not contains,
+    values?: {
+      label: string,
+      value: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| null` | No | — |
+| `end` | `string \| null` | No | — |
+| `resolution` | `string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `dimensions` | `string[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `aggregates` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  sort?: string | null,
+  skip?: number | null,
+  limit?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  dimensions?: {
+    dimension?: string | null,
+    value?: string | null,
+    display_value?: string | null
+  }[] | null,
+  metrics?: {
+    processed_count?: number | null | null,
+    email_validation_count?: number | null | null,
+    email_validation_public_count?: number | null | null,
+    email_validation_valid_count?: number | null | null,
+    email_validation_single_count?: number | null | null,
+    email_validation_bulk_count?: number | null | null,
+    email_validation_list_count?: number | null | null,
+    email_validation_mailgun_count?: number | null | null,
+    email_validation_mailjet_count?: number | null | null,
+    email_preview_count?: number | null | null,
+    email_preview_failed_count?: number | null | null,
+    link_validation_count?: number | null | null,
+    link_validation_failed_count?: number | null | null,
+    seed_test_count?: number | null | null,
+    ip_blocklist_monitoring_count?: number | null | null,
+    domain_blocklist_monitoring_count?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="aggregates full type">
+
+```text
+{
+  metrics?: {
+    processed_count?: number | null | null,
+    email_validation_count?: number | null | null,
+    email_validation_public_count?: number | null | null,
+    email_validation_valid_count?: number | null | null,
+    email_validation_single_count?: number | null | null,
+    email_validation_bulk_count?: number | null | null,
+    email_validation_list_count?: number | null | null,
+    email_validation_mailgun_count?: number | null | null,
+    email_validation_mailjet_count?: number | null | null,
+    email_preview_count?: number | null | null,
+    email_preview_failed_count?: number | null | null,
+    link_validation_count?: number | null | null,
+    link_validation_failed_count?: number | null | null,
+    seed_test_count?: number | null | null,
+    ip_blocklist_monitoring_count?: number | null | null,
+    domain_blocklist_monitoring_count?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1504 @@
+---
+title: "PingOne API: Davinci Applications"
+sidebarTitle: "Davinci Applications"
+description: "PingOne API reference for Davinci Applications: 13 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`davinciApplications.create`
+
+Creates a new DaVinci application resource. Needs the PingOne permission `davinci:create:applications`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.davinciApplications.create({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', name: 'dv_Application' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `apiKey` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `oauth` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  environment?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  flowPolicies?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  davinciApplication.rotateKey?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  davinciApplication.rotateSecret?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="apiKey full type">
+
+```text
+{
+  enabled?: boolean | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oauth full type">
+
+```text
+{
+  clientSecret?: string | null,
+  enforceSignedRequestOpenid?: boolean | null,
+  grantTypes?: string[] | null,
+  logoutUris?: string[] | null,
+  redirectUris?: string[] | null,
+  scopes?: string[] | null,
+  spJwksOpenid?: string | null,
+  spjwksUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`davinciApplications.delete`
+
+Deletes the DaVinci application resource specified by its ID in the request URL. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `davinci:delete:applications`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.davinciApplications.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', davinciApplicationID: 'd1b205cd-7c8d-5b2e-adf6-200ab2832c39' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `davinciApplicationID` | `string` | Yes | The ID of the DaVinci application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## flowPolicies.create
+
+`davinciApplications.flowPolicies.create`
+
+Creates a new DaVinci application flow policy resource. Needs the PingOne permission `davinci:create:flowPolicies`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.davinciApplications.flowPolicies.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	davinciApplicationID: 'd1b205cd-7c8d-5b2e-adf6-200ab2832c39',
+	name: 'Sample DaVinci Flow Policy',
+	flowDistributions: [{ id: '0b998c7f-01d2-58f2-85cf-04244fb33500', version: 0, weight: 100 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `davinciApplicationID` | `string` | Yes | The ID of the DaVinci application. |
+| `flowDistributions` | `object[]` | No | — |
+| `name` | `string` | No | — |
+| `status` | `disabled \| enabled` | No | — |
+| `trigger` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="flowDistributions full type">
+
+```text
+{
+  id: string,
+  version: number,
+  ip?: string[],
+  successNodes?: {
+    id: string
+  }[],
+  weight?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  configuration?: {
+    mfa?: {
+      enabled?: boolean,
+      time?: number,
+      timeFormat?: string
+    },
+    pwd?: {
+      enabled?: boolean,
+      time?: number,
+      timeFormat?: string
+    }
+  },
+  type?: AUTHENTICATION
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `flowDistributions` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `trigger` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  environment?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  davinciApplication?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  flow.<index>?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  version.<flowId>.<index>?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flowDistributions full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  ip?: string[] | null,
+  successNodes?: {
+    id?: string | null
+  }[] | null,
+  weight?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  configuration?: {
+    mfa?: {
+      enabled?: boolean | null,
+      time?: number | null,
+      timeFormat?: string | null
+    } | null,
+    pwd?: {
+      enabled?: boolean | null,
+      time?: number | null,
+      timeFormat?: string | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flowPolicies.delete
+
+`davinciApplications.flowPolicies.delete`
+
+Deletes the DaVinci application flow policy resource specified by its ID in the request URL. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `davinci:delete:flowPolicies`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.davinciApplications.flowPolicies.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', davinciApplicationID: 'd1b205cd-7c8d-5b2e-adf6-200ab2832c39', flowPolicyID: 'a33a462d-6dd0-5ee2-8f95-2b18ecb893cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `davinciApplicationID` | `string` | Yes | The ID of the DaVinci application. |
+| `flowPolicyID` | `string` | Yes | The ID of the flow policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## flowPolicies.get
+
+`davinciApplications.flowPolicies.get`
+
+Returns information about the DaVinci application flow policy resource specified by its ID in the request URL. Needs the PingOne permission `davinci:read:flowPolicies`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.davinciApplications.flowPolicies.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', davinciApplicationID: 'd1b205cd-7c8d-5b2e-adf6-200ab2832c39', flowPolicyID: 'a33a462d-6dd0-5ee2-8f95-2b18ecb893cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `davinciApplicationID` | `string` | Yes | The ID of the DaVinci application. |
+| `flowPolicyID` | `string` | Yes | The ID of the flow policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `flowDistributions` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `trigger` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  environment?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  davinciApplication?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  flow.<index>?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  version.<flowId>.<index>?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flowDistributions full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  ip?: string[] | null,
+  successNodes?: {
+    id?: string | null
+  }[] | null,
+  weight?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  configuration?: {
+    mfa?: {
+      enabled?: boolean | null,
+      time?: number | null,
+      timeFormat?: string | null
+    } | null,
+    pwd?: {
+      enabled?: boolean | null,
+      time?: number | null,
+      timeFormat?: string | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flowPolicies.list
+
+`davinciApplications.flowPolicies.list`
+
+Returns the complete list of DaVinci application flow policy resources associated with the specified environment. Needs the PingOne permission `davinci:read:flowPolicies`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.davinciApplications.flowPolicies.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', davinciApplicationID: 'd1b205cd-7c8d-5b2e-adf6-200ab2832c39' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `davinciApplicationID` | `string` | Yes | The ID of the DaVinci application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  environment?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  davinciApplication?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  flowPolicies?: {
+    _links?: {
+      self?: {
+        href?: string | null,
+        name?: string | null,
+        profile?: string | null,
+        title?: string | null,
+        type?: string | null
+      } | null,
+      environment?: {
+        href?: string | null,
+        name?: string | null,
+        profile?: string | null,
+        title?: string | null,
+        type?: string | null
+      } | null,
+      davinciApplication?: {
+        href?: string | null,
+        name?: string | null,
+        profile?: string | null,
+        title?: string | null,
+        type?: string | null
+      } | null,
+      flow.<index>?: {
+        href?: string | null,
+        name?: string | null,
+        profile?: string | null,
+        title?: string | null,
+        type?: string | null
+      } | null,
+      version.<flowId>.<index>?: {
+        href?: string | null,
+        name?: string | null,
+        profile?: string | null,
+        title?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    flowDistributions?: {
+      id?: string | null,
+      version?: number | null,
+      ip?: string[] | null,
+      successNodes?: {
+        id?: string | null
+      }[] | null,
+      weight?: number | null
+    }[] | null,
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    application?: {
+      id?: string | null
+    } | null,
+    createdAt?: string | null,
+    trigger?: {
+      configuration?: {
+        mfa?: {
+          enabled?: boolean | null,
+          time?: number | null,
+          timeFormat?: string | null
+        } | null,
+        pwd?: {
+          enabled?: boolean | null,
+          time?: number | null,
+          timeFormat?: string | null
+        } | null
+      } | null,
+      type?: string | null
+    } | null,
+    updatedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flowPolicies.listEvents
+
+`davinciApplications.flowPolicies.listEvents`
+
+Returns the DaVinci event information for the application flow policy resources associated with the specified environment. Needs the PingOne permission `davinci:read:flowPolicies`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.davinciApplications.flowPolicies.listEvents({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', davinciApplicationID: 'd1b205cd-7c8d-5b2e-adf6-200ab2832c39', flowPolicyID: 'a33a462d-6dd0-5ee2-8f95-2b18ecb893cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `davinciApplicationID` | `string` | Yes | The ID of the DaVinci application. |
+| `flowPolicyID` | `string` | Yes | The ID of the flow policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  environment?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  events?: {
+    environment?: {
+      id?: string | null
+    } | null,
+    flow?: {
+      id?: string | null,
+      version?: number | null
+    } | null,
+    events?: {
+      id?: string | null,
+      timestamp?: string | null
+    }[] | null,
+    successCount?: number | null,
+    totalCount?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flowPolicies.update
+
+`davinciApplications.flowPolicies.update`
+
+Updates the DaVinci application flow policy resource specified by its ID in the request URL. Needs the PingOne permission `davinci:update:flowPolicies`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.davinciApplications.flowPolicies.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	davinciApplicationID: 'd1b205cd-7c8d-5b2e-adf6-200ab2832c39',
+	flowPolicyID: 'a33a462d-6dd0-5ee2-8f95-2b18ecb893cf',
+	name: 'Sample DaVinci Flow Policy Updated',
+	flowDistributions: [{ id: '0b998c7f-01d2-58f2-85cf-04244fb33500', version: 0, weight: 100 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `davinciApplicationID` | `string` | Yes | The ID of the DaVinci application. |
+| `flowPolicyID` | `string` | Yes | The ID of the flow policy. |
+| `name` | `string` | Yes | — |
+| `flowDistributions` | `object[]` | No | — |
+| `status` | `disabled \| enabled` | No | — |
+| `trigger` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="flowDistributions full type">
+
+```text
+{
+  id: string,
+  version: number,
+  ip?: string[],
+  successNodes?: {
+    id: string
+  }[],
+  weight?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  configuration?: {
+    mfa?: {
+      enabled?: boolean,
+      time?: number,
+      timeFormat?: string
+    },
+    pwd?: {
+      enabled?: boolean,
+      time?: number,
+      timeFormat?: string
+    }
+  },
+  type?: AUTHENTICATION
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `flowDistributions` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `trigger` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  environment?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  davinciApplication?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  flow.<index>?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  version.<flowId>.<index>?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flowDistributions full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  ip?: string[] | null,
+  successNodes?: {
+    id?: string | null
+  }[] | null,
+  weight?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  configuration?: {
+    mfa?: {
+      enabled?: boolean | null,
+      time?: number | null,
+      timeFormat?: string | null
+    } | null,
+    pwd?: {
+      enabled?: boolean | null,
+      time?: number | null,
+      timeFormat?: string | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`davinciApplications.get`
+
+Returns information about the DaVinci application resource specified by its ID in the request URL. Needs the PingOne permission `davinci:read:applications`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.davinciApplications.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', davinciApplicationID: 'd1b205cd-7c8d-5b2e-adf6-200ab2832c39' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `davinciApplicationID` | `string` | Yes | The ID of the DaVinci application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `apiKey` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `oauth` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  environment?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  flowPolicies?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  davinciApplication.rotateKey?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  davinciApplication.rotateSecret?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="apiKey full type">
+
+```text
+{
+  enabled?: boolean | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oauth full type">
+
+```text
+{
+  clientSecret?: string | null,
+  enforceSignedRequestOpenid?: boolean | null,
+  grantTypes?: string[] | null,
+  logoutUris?: string[] | null,
+  redirectUris?: string[] | null,
+  scopes?: string[] | null,
+  spJwksOpenid?: string | null,
+  spjwksUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`davinciApplications.list`
+
+Returns the complete list of DaVinci application resources associated with the specified environment. Needs the PingOne permission `davinci:read:applications`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.davinciApplications.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  environment?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  davinciApplications?: {
+    _links?: {
+      self?: {
+        href?: string | null,
+        name?: string | null,
+        profile?: string | null,
+        title?: string | null,
+        type?: string | null
+      } | null,
+      environment?: {
+        href?: string | null,
+        name?: string | null,
+        profile?: string | null,
+        title?: string | null,
+        type?: string | null
+      } | null,
+      flowPolicies?: {
+        href?: string | null,
+        name?: string | null,
+        profile?: string | null,
+        title?: string | null,
+        type?: string | null
+      } | null,
+      davinciApplication.rotateKey?: {
+        href?: string | null,
+        name?: string | null,
+        profile?: string | null,
+        title?: string | null,
+        type?: string | null
+      } | null,
+      davinciApplication.rotateSecret?: {
+        href?: string | null,
+        name?: string | null,
+        profile?: string | null,
+        title?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    apiKey?: {
+      enabled?: boolean | null,
+      value?: string | null
+    } | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    oauth?: {
+      clientSecret?: string | null,
+      enforceSignedRequestOpenid?: boolean | null,
+      grantTypes?: string[] | null,
+      logoutUris?: string[] | null,
+      redirectUris?: string[] | null,
+      scopes?: string[] | null,
+      spJwksOpenid?: string | null,
+      spjwksUrl?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateKey
+
+`davinciApplications.rotateKey`
+
+Replaces the current DaVinci application key with a new key. This endpoint uses the `application/vnd.pingidentity.davinciApplication.rotateKey+json` custom `Content-Type` value to initiate the action. Needs the PingOne permission `davinci:update:applications`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.davinciApplications.rotateKey({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', davinciApplicationID: 'd1b205cd-7c8d-5b2e-adf6-200ab2832c39' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `davinciApplicationID` | `string` | Yes | The ID of the DaVinci application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `apiKey` | `object \| null` | No | — |
+| `oauth` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  flowPolicies?: {
+    href?: string | null
+  } | null,
+  davinciApplication.rotateKey?: {
+    href?: string | null
+  } | null,
+  davinciApplication.rotateSecret?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="apiKey full type">
+
+```text
+{
+  enabled?: boolean | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oauth full type">
+
+```text
+{
+  clientSecret?: string | null,
+  scopes?: string[] | null,
+  grantTypes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateSecret
+
+`davinciApplications.rotateSecret`
+
+Replaces the current DaVinci application secret with a new secret. This endpoint uses the `application/vnd.pingidentity.davinciApplication.rotateSecret+json` custom `Content-Type` value to initiate the action. Needs the PingOne permission `davinci:update:applications`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.davinciApplications.rotateSecret({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', davinciApplicationID: 'd1b205cd-7c8d-5b2e-adf6-200ab2832c39' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `davinciApplicationID` | `string` | Yes | The ID of the DaVinci application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `apiKey` | `object \| null` | No | — |
+| `oauth` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  flowPolicies?: {
+    href?: string | null
+  } | null,
+  davinciApplication.rotateKey?: {
+    href?: string | null
+  } | null,
+  davinciApplication.rotateSecret?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="apiKey full type">
+
+```text
+{
+  enabled?: boolean | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oauth full type">
+
+```text
+{
+  clientSecret?: string | null,
+  scopes?: string[] | null,
+  grantTypes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`davinciApplications.update`
+
+Updates the DaVinci application resource specified by its ID in the request URL. Needs the PingOne permission `davinci:update:applications`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.davinciApplications.update({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', davinciApplicationID: 'd1b205cd-7c8d-5b2e-adf6-200ab2832c39', name: 'dv_Application2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `davinciApplicationID` | `string` | Yes | The ID of the DaVinci application. |
+| `name` | `string` | Yes | — |
+| `apiKey` | `object` | No | — |
+| `oauth` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="apiKey full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="oauth full type">
+
+```text
+{
+  enforceSignedRequestOpenid?: boolean,
+  grantTypes?: (authorizationCode | clientCredentials | implicit)[],
+  logoutUris?: string[],
+  redirectUris?: string[],
+  scopes?: (flow_analytics | offline_access | openid | profile)[],
+  spJwksOpenid?: string,
+  spjwksUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `apiKey` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `oauth` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  environment?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  flowPolicies?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  davinciApplication.rotateKey?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  davinciApplication.rotateSecret?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="apiKey full type">
+
+```text
+{
+  enabled?: boolean | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oauth full type">
+
+```text
+{
+  clientSecret?: string | null,
+  enforceSignedRequestOpenid?: boolean | null,
+  grantTypes?: string[] | null,
+  logoutUris?: string[] | null,
+  redirectUris?: string[] | null,
+  scopes?: string[] | null,
+  spJwksOpenid?: string | null,
+  spjwksUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,82 @@
+---
+title: "Pinterest API: Terms"
+sidebarTitle: "Terms"
+description: "Pinterest API reference for Terms: 2 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listRelated
+
+`terms.listRelated`
+
+Get a list of terms logically related to each input term. Example: the term 'workout' would list related terms like 'one song workout', 'yoga workout', 'workout motivation', etc.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.terms.listRelated({
+	terms: ['northwind-terms'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `terms` | `string[]` | Yes | List of input terms. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | First input term. For example, if you pass "?terms=clothes,workout", then id will be "clothes" |
+| `related_term_count` | `number \| null` | No | Total number of related terms returned |
+| `related_terms_list` | `object[] \| null` | No | The id of the advertiser. |
+
+<AccordionGroup>
+<Accordion title="related_terms_list full type">
+
+```text
+{
+  related_terms?: string[] | null,
+  term?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuggested
+
+`terms.listSuggested`
+
+Get popular search terms that begin with your input term. Example: 'sport' would return popular terms like 'sports bar' and 'sportswear', but not 'motor sports' since the phrase does not begin with the given term.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.terms.listSuggested({ term: 'northwind-term' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | Yes | Input term. |
+| `limit` | `number` | No | Max suggested terms to return. |
+
+
+
+**Output:** `string[]`
+
+
+---
+

@@ -1,0 +1,223 @@
+---
+title: "Outline API: Attachments"
+sidebarTitle: "Attachments"
+description: "Outline API reference for Attachments: 4 `outline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Outline API reference](/plugins/outline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attachments.create`
+
+Create an attachment
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.attachments.create({ name: 'example', contentType: 'example', size: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `documentId` | `string` | No | — |
+| `contentType` | `string` | Yes | — |
+| `size` | `number` | Yes | — |
+
+Responses may include temporary signed upload URLs and credentials. Treat them as secrets; event logs include only a fixed status and propagated ApiError values omit request and response bodies.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  maxUploadSize?: number,
+  mode?: post | put,
+  uploadUrl?: string,
+  form?: Record<string, JsonValue>,
+  url?: string,
+  headers?: Record<string, JsonValue>,
+  attachment?: {
+    id?: string,
+    contentType?: string,
+    size?: string,
+    name?: string,
+    url?: string | string,
+    documentId?: string | null,
+    userId?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromUrl
+
+`attachments.createFromUrl`
+
+Create an attachment from a URL
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.attachments.createFromUrl({ url: 'https://example.com/resource' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `documentId` | `string` | No | — |
+| `id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  contentType?: string,
+  size?: string,
+  name?: string,
+  url?: string | string,
+  documentId?: string | null,
+  userId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`attachments.delete`
+
+Delete an attachment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outline.api.attachments.delete({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+List all attachments
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.attachments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `direction` | `ASC \| DESC` | No | — |
+| `documentId` | `string` | No | — |
+| `userId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `pagination` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  contentType?: string,
+  size?: string,
+  name?: string,
+  url?: string | string,
+  documentId?: string | null,
+  userId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,199 @@
+---
+title: "Deel API: Vendor Bills"
+sidebarTitle: "Vendor Bills"
+description: "Deel API reference for Vendor Bills: 2 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`vendorBills.create`
+
+Creates a new vendor bill in accounts payable, associating it with your organization. Attachments can be added to the bill via a subsequent call using the returned id. Deel scope: treasury-vendorbill:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.vendorBills.create({
+	data: {
+		date: '2026-04-09',
+		amount: 1,
+		currency: 'USD',
+		due_date: '2026-04-09',
+		subtotal: 1,
+		reference: 'INV-2026-0418',
+		vendor_id: 'ca7ce738-2f76-5e99-a75d-f3fe3ab0cc5a',
+		line_items: [{
+			amount: 1,
+			quantity: 1,
+			vat_rate: 1,
+			unit_price: 1,
+			description: 'Outside counsel, April',
+		}],
+		description: 'Legal services April 2026',
+		external_id: 'BF-88213',
+		subsidiary_id: '69c6841c-74a3-5e30-ae73-732711d4d052',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date: string,
+  amount: number,
+  currency: string,
+  due_date: string,
+  subtotal: number,
+  reference: string,
+  vendor_id: string,
+  line_items: {
+    amount: number,
+    quantity: number,
+    vat_code?: string,
+    vat_rate: number,
+    unit_price: number,
+    vat_amount?: number,
+    description: string,
+    department_id?: string,
+    expense_account_id?: string
+  }[],
+  description: string,
+  external_id: string,
+  subsidiary_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  date?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  due_date?: string | null,
+  subtotal?: number | null,
+  is_active?: boolean | null,
+  reference?: string | null,
+  vendor_id?: string | null,
+  created_at?: string | null,
+  line_items?: {
+    id?: string | null,
+    amount?: number | null,
+    quantity?: number | null,
+    vat_code?: string | null | null,
+    vat_rate?: number | null,
+    created_at?: string | null,
+    unit_price?: number | null,
+    updated_at?: string | null,
+    vat_amount?: number | null,
+    description?: string | null,
+    department_id?: string | null | null,
+    vendor_bill_id?: string | null,
+    expense_account_id?: string | null | null
+  }[] | null,
+  updated_at?: string | null,
+  description?: string | null,
+  external_id?: string | null,
+  exchange_rate?: number | null | null,
+  subsidiary_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadAttachment
+
+`vendorBills.uploadAttachment`
+
+Attaches a PDF invoice file to an existing vendor bill, submitted as multipart/form-data. The target bill must already exist before this call is made. Deel scope: treasury-vendorbill:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.vendorBills.uploadAttachment({
+	vendor_bill_id: '593eb5a5-dd5b-5b14-8ad6-c57a01b61398',
+	data: {
+		file: { base64: 'JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+PgplbmRvYmoKJSVFT0YK', filename: 'inv-2026-0418.pdf', contentType: 'application/pdf' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor_bill_id` | `string` | Yes | Vendor bill id to attach the file to |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,376 @@
+---
+title: "Smartsheet API: Groups"
+sidebarTitle: "Groups"
+description: "Smartsheet API reference for Groups: 7 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`groups.addMembers`
+
+Add group members. Adds one or more members to a group. **_This operation supports both single-object and bulk semantics.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.groups.addMembers({
+	groupId: 2331373580117892,
+	body: [{ email: 'jane.doe@smartsheet.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | ID of the group being accessed |
+| `body` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number,
+  email?: string,
+  firstName?: string,
+  lastName?: string,
+  name?: string
+} | {
+  id?: number,
+  email?: string,
+  firstName?: string,
+  lastName?: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  name?: string | null
+} | {
+  id?: number | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Add group. Adding members gives them access to everything shared with the group. Creates a new group. **_This operation is only available to group administrators and system administrators._**
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.groups.create({
+	name: 'API-created Group',
+	description: 'Group created via API',
+	members: [{ email: 'john.doe@smartsheet.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | **name** (required) Must be unique within the organization account. |
+| `description` | `string` | No | **description** (optional) |
+| `members` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  owner?: string | null,
+  ownerId?: number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete group. Deletes the group specified in the URL. **_This operation is only available to group administrators and system administrators._**
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.groups.delete({ groupId: 2331373580117892 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | ID of the group being accessed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Get group. Gets information about an array of Group Members for the group specified in the URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.groups.get({ groupId: 2331373580117892 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | ID of the group being accessed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Group ID. |
+| `name` | `string \| null` | No | Group name. |
+| `description` | `string \| null` | No | Group description. |
+| `owner` | `string \| null` | No | Group owner’s email address. |
+| `ownerId` | `number \| null` | No | Group owner's user ID. |
+| `createdAt` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `members` | `object[] \| null` | No | List of Group Members |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: number | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List org groups. Gets a list of all groups in an organization account. To fetch the members of an individual group, use the Get Group operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeAll` | `boolean` | No | If true, include all results, that is, do not paginate. Mutually exclusive with page and pageSize (they are ignored if includeAll=true is specified). |
+| `modifiedSince` | `string \| number` | No | — |
+| `numericDates` | `boolean` | No | Set to `true` to use Unix timestamps--milliseconds since the Epoch (January 1, 1970, UTC)--for all date/time fields. **Important:** If you're also specifying date criteria (such as a modified since date) using another input parameter, use the same date format you're specifying here. |
+| `page` | `number` | No | Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. |
+| `pageSize` | `number` | No | The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number \| null` | No | The current page in the full result set that the data array represents. NOTE when a page number greater than totalPages is requested, the last page is instead returned. |
+| `pageSize` | `number \| null \| null` | No | The number of items in a page. Omitted if there is no limit to page size (and hence, all results are included). Unless otherwise specified, this defaults to 100 for most endpoints. |
+| `totalPages` | `number \| null` | No | The total number of pages in the full result set. |
+| `totalCount` | `number \| null` | No | The total number of items in the full result set. |
+| `data` | `object[] \| null` | No | List of Groups |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  owner?: string | null,
+  ownerId?: number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`groups.removeMember`
+
+Delete group members. Removes a member from a group. **_This operation is only available to group administrators and system administrators._**
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.groups.removeMember({ groupId: 2331373580117892, userId: 94094820842 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | ID of the group being accessed |
+| `userId` | `number \| string` | Yes | ID of the user being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Update group. Updates the Group specified in the URL. **_This operation is only available to group administrators and system administrators._**
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.groups.update({ groupId: 2331373580117892 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | ID of the group being accessed |
+| `name` | `string` | No | name (Optional) Must be unique within the organization account. |
+| `description` | `string` | No | Description (optional). |
+| `ownerId` | `number` | No | ownerId (optional) Id of an admin user to whom the group ownership is transferred. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  owner?: string | null,
+  ownerId?: number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

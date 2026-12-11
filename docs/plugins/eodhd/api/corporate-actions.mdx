@@ -1,0 +1,247 @@
+---
+title: "EODHD API: Corporate Actions"
+sidebarTitle: "Corporate Actions"
+description: "EODHD API reference for Corporate Actions: 4 `eodhd.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [EODHD API reference](/plugins/eodhd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getHistoricalDividends
+
+`corporateActions.getHistoricalDividends`
+
+Retrieve historical dividend data.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.corporateActions.getHistoricalDividends({ ticker: 'AAPL.US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | Ticker symbol of the stock in the format &#123;SYMBOL_NAME&#125;.&#123;EXCHANGE_ID&#125; (e.g., 'AAPL.US' for NASDAQ or 'AAPL.MX' for the Mexican Stock Exchange). |
+| `from` | `string` | No | Start date for data retrieval in 'YYYY-MM-DD' format. Defaults to earliest available data if not provided. |
+| `to` | `string` | No | End date for data retrieval in 'YYYY-MM-DD' format. Defaults to latest available data if not provided. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  declarationDate?: string | null,
+  recordDate?: string | null,
+  paymentDate?: string | null,
+  period?: string | null,
+  value?: number | null,
+  unadjustedValue?: number | null,
+  currency?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getHistoricalSplits
+
+`corporateActions.getHistoricalSplits`
+
+Retrieve historical split data.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.corporateActions.getHistoricalSplits({ ticker: 'AAPL.US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | Ticker symbol of the stock in the format &#123;SYMBOL_NAME&#125;.&#123;EXCHANGE_ID&#125; (e.g., 'AAPL.US' for NASDAQ or 'AAPL.MX' for the Mexican Stock Exchange). |
+| `from` | `string` | No | Start date for data retrieval in 'YYYY-MM-DD' format. Defaults to earliest available data if not provided. |
+| `to` | `string` | No | End date for data retrieval in 'YYYY-MM-DD' format. Defaults to latest available data if not provided. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  split?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSymbolChangeHistory
+
+`corporateActions.getSymbolChangeHistory`
+
+Retrieve symbol change history.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.corporateActions.getSymbolChangeHistory({ from: '2026-08-03', to: '2026-08-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Start date for symbol change history in 'YYYY-MM-DD' format. |
+| `to` | `string` | Yes | End date for symbol change history in 'YYYY-MM-DD' format. |
+| `ex` | `string` | No | Exchange code filter (e.g., 'US'). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  exchange?: string | null,
+  old_symbol?: string | null,
+  new_symbol?: string | null,
+  company_name?: string | null,
+  effective?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInsiderTransactions
+
+`corporateActions.listInsiderTransactions`
+
+Insider Transactions v2 (SEC Form 4).
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.corporateActions.listInsiderTransactions({ symbol: 'AAPL.US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | US ticker symbol (e.g., "AAPL" or "AAPL.US"). Case-insensitive; the ".US" suffix is optional. |
+| `pageOffset` | `number` | No | Pagination offset (zero-based). |
+| `pageLimit` | `number` | No | Page size, between 1 and 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Form 4 filings sorted by filed_at descending. |
+| `meta` | `object \| null` | No | Pagination metadata for the Insider Transactions v2 (SEC Form 4) endpoint. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accession_number?: string | null,
+  filed_at?: string | null,
+  period_of_report?: string | null,
+  non_derivative?: {
+    reporting_owner_cik?: string | null,
+    reporting_owner_name?: string | null,
+    is_director?: boolean | null,
+    is_officer?: boolean | null,
+    is_ten_percent_owner?: boolean | null,
+    is_other?: boolean | null,
+    officer_title?: string | null | null,
+    other_text?: string | null | null,
+    security_title?: string | null,
+    transaction_date?: string | null,
+    transaction_code?: string | null,
+    acquired_or_disposed?: string | null,
+    shares_amount?: number | null,
+    price_per_share?: number | null | null,
+    shares_owned_after?: number | null,
+    total_value?: number | null | null,
+    footnote_refs?: Record<string, string[]> | any[] | null,
+    footnote_ids?: string[] | null
+  }[] | null,
+  derivative?: {
+    reporting_owner_cik?: string | null,
+    reporting_owner_name?: string | null,
+    security_title?: string | null,
+    conversion_or_exercise_price?: number | null | null,
+    transaction_date?: string | null,
+    transaction_code?: string | null,
+    acquired_or_disposed?: string | null,
+    shares_amount?: number | null,
+    price_per_share?: number | null | null,
+    shares_owned_after?: number | null,
+    underlying_security_title?: string | null | null,
+    underlying_shares?: number | null | null,
+    exercise_date?: string | null | null,
+    expiration_date?: string | null | null,
+    footnote_refs?: Record<string, string[]> | any[] | null,
+    footnote_ids?: string[] | null
+  }[] | null,
+  footnotes?: {
+    footnote_id?: string | null,
+    text?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  page?: {
+    offset?: number | null,
+    limit?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

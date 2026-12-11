@@ -1,0 +1,200 @@
+---
+title: "Procore API: Project Exchange Rates"
+sidebarTitle: "Project Exchange Rates"
+description: "Procore API reference for Project Exchange Rates: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectExchangeRates.create`
+
+Create Project Exchange Rates. Creates one or more exchange rates for the project. Requires the project to have multicurrency enabled, otherwise the API returns 400. Every rate is created against the supplied `base_currency_iso_code`, which must match the project's existing currency. When the project has no `company_currency_exchange_rate_override`, its rates are derived from the company rates, and a request that sends `exchange_rate` returns 400. Needs approval: it changes the currency settings or exchange rates every later financial record uses (`is_active` retires one).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectExchangeRates.create({
+	company_id: 8,
+	project_id: 6778,
+	base_currency_iso_code: 'USD',
+	exchange_rates: [{ quote_currency_iso_code: 'CAD' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Integer ID of the Procore company that owns the project. Obtainable from GET /rest/v1.0/companies. |
+| `project_id` | `number` | Yes | Integer ID of the Procore project whose exchange rates are being queried or modified. Obtainable from GET /rest/v1.0/companies/&#123;company_id&#125;/projects. |
+| `base_currency_iso_code` | `string` | Yes | ISO 4217 three-letter code of the project base currency (e.g., 'USD'). Required. Every rate in the `exchange_rates` array will be created against this base. Must match the project's existing `currency_iso_code`. |
+| `exchange_rates` | `object[]` | Yes | Array of new exchange rates to create. Each item must specify a unique `quote_currency_iso_code` (the currency pair must not already exist for this project). |
+
+<AccordionGroup>
+<Accordion title="exchange_rates full type">
+
+```text
+{
+  quote_currency_iso_code: string,
+  exchange_rate?: string,
+  is_active?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchange_rates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exchange_rates full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  project_id?: number | string | null,
+  base_currency_iso_code?: string | number | null,
+  quote_currency_iso_code?: string | number | null,
+  exchange_rate?: string | number | null,
+  is_active?: boolean | null,
+  updated_at?: string | number | null,
+  created_at?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projectExchangeRates.list`
+
+Get Project Exchange Rates. Returns project-level exchange rates (active only by default, or all when `include_inactive=true`, and an empty array if none exist). Readable by any user with project access; changes require Admin on the Project Admin tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectExchangeRates.list({ company_id: 8, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Integer ID of the Procore company that owns the project. Obtainable from GET /rest/v1.0/companies. |
+| `project_id` | `number` | Yes | Integer ID of the Procore project whose exchange rates are being queried or modified. Obtainable from GET /rest/v1.0/companies/&#123;company_id&#125;/projects. |
+| `include_inactive` | `boolean` | No | When true, also returns inactive rates and rates computed from the company rates that the project hasn't stored; computed rates have `id` 0 and `is_active` false. Defaults to false, which returns active stored rates only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchange_rates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exchange_rates full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  project_id?: number | string | null,
+  base_currency_iso_code?: string | number | null,
+  quote_currency_iso_code?: string | number | null,
+  exchange_rate?: string | number | null,
+  is_active?: boolean | null,
+  updated_at?: string | number | null,
+  created_at?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectExchangeRates.update`
+
+Update Project Exchange Rates. Updates existing project exchange rates in bulk. Requires the project to have multicurrency enabled. Each item in the `exchange_rates` array must include an integer `id` from a prior GET response; other fields are optional and only modified when present. Use `is_active` to soft-delete or reactivate a rate without losing its audit history. When the project has no `company_currency_exchange_rate_override`, its rates are derived from the company rates, and a request that sends `exchange_rate` returns 400. Needs approval: it changes the currency settings or exchange rates every later financial record uses (`is_active` retires one).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectExchangeRates.update({
+	company_id: 8,
+	project_id: 6778,
+	exchange_rates: [{ id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Integer ID of the Procore company that owns the project. Obtainable from GET /rest/v1.0/companies. |
+| `project_id` | `number` | Yes | Integer ID of the Procore project whose exchange rates are being queried or modified. Obtainable from GET /rest/v1.0/companies/&#123;company_id&#125;/projects. |
+| `exchange_rates` | `object[]` | Yes | Array of existing exchange rates to update. Each item must include the integer `id` of the rate being updated; other fields are optional and only updated if present. |
+
+<AccordionGroup>
+<Accordion title="exchange_rates full type">
+
+```text
+{
+  id: number,
+  quote_currency_iso_code?: string,
+  exchange_rate?: string,
+  is_active?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchange_rates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exchange_rates full type">
+
+```text
+{
+  id?: number | string | null,
+  company_id?: number | string | null,
+  project_id?: number | string | null,
+  base_currency_iso_code?: string | number | null,
+  quote_currency_iso_code?: string | number | null,
+  exchange_rate?: string | number | null,
+  is_active?: boolean | null,
+  updated_at?: string | number | null,
+  created_at?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

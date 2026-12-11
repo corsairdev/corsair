@@ -1,0 +1,79 @@
+---
+title: "Rippling API: Workflow Executions"
+sidebarTitle: "Workflow Executions"
+description: "Rippling API reference for Workflow Executions: 2 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflowExecutions.create`
+
+Launches a new execution of the workflow's current published version. The workflow must use a manual trigger and be published and enabled, and the caller's role must have permission to run it. The request body must be empty: manual workflow executions accept no input parameters. Executions are not idempotent: every successful call starts a real execution with real side effects (messages, callbacks), and a duplicate request starts a second execution. Do not retry automatically; check an execution's status with workflowExecutions.get instead. The code or automation runs with the company's data, so the call is rated destructive. Rippling scope: workflow-executions.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.workflowExecutions.create({ id: 'e519d8ed4e82b80b629dae7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The workflow's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this workflow execution. Poll it with GET /workflows/&#123;id&#125;/executions/&#123;execution_id&#125;. |
+| `workflow_id` | `string \| null` | No | The ID of the workflow this execution belongs to. Matches the &#123;id&#125; path parameter. |
+| `version_id` | `string \| null` | No | ID of the workflow version that actually ran. Later updates to the workflow do not change this value; its current version may differ. |
+| `status` | `string \| null` | No | The execution status. Transitional values are `pending`, `in_progress`, `waiting_for_response`, and `cancellation_pending`; terminal values are `completed`, `failed`, and `cancelled`. Poll until the status reaches a terminal value. * `pending`: The execution is queued and has not started. * `in_progress`: The workflow is executing. * `waiting_for_response`: The execution is paused on a human input or approval step. * `cancellation_pending`: A cancellation was requested and is being applied. * `completed`: Every step finished successfully. * `failed`: The execution stopped on an error. * `cancelled`: The execution was cancelled before completing. * `unknown`: The status could not be mapped. Contact support if this persists. |
+| `created_at` | `string \| null` | No | When the workflow was launched, in UTC (ISO 8601). |
+
+
+
+---
+
+## get
+
+`workflowExecutions.get`
+
+Returns a workflow execution's current status. Poll until the status reaches a terminal value (`completed`, `failed`, or `cancelled`); all other values are transitional. Rippling scopes: workflow-executions.read, workflow-executions.read-write.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.workflowExecutions.get({ id: 'e519d8ed4e82b80b629dae7a', execution_id: '1e214745988827864e768979' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The workflow's id. |
+| `execution_id` | `string` | Yes | The execution's id, as returned by POST /workflows/&#123;id&#125;/executions/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this workflow execution. Poll it with GET /workflows/&#123;id&#125;/executions/&#123;execution_id&#125;. |
+| `workflow_id` | `string \| null` | No | The ID of the workflow this execution belongs to. Matches the &#123;id&#125; path parameter. |
+| `version_id` | `string \| null` | No | ID of the workflow version that actually ran. Later updates to the workflow do not change this value; its current version may differ. |
+| `status` | `string \| null` | No | The execution status. Transitional values are `pending`, `in_progress`, `waiting_for_response`, and `cancellation_pending`; terminal values are `completed`, `failed`, and `cancelled`. Poll until the status reaches a terminal value. * `pending`: The execution is queued and has not started. * `in_progress`: The workflow is executing. * `waiting_for_response`: The execution is paused on a human input or approval step. * `cancellation_pending`: A cancellation was requested and is being applied. * `completed`: Every step finished successfully. * `failed`: The execution stopped on an error. * `cancelled`: The execution was cancelled before completing. * `unknown`: The status could not be mapped. Contact support if this persists. |
+| `created_at` | `string \| null` | No | When the workflow was launched, in UTC (ISO 8601). |
+
+
+
+---
+

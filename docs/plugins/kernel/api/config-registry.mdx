@@ -1,0 +1,997 @@
+---
+title: "Kernel API: Config Registry"
+sidebarTitle: "Config Registry"
+description: "Kernel API reference for Config Registry: 6 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyses.cancel
+
+`configRegistry.analyses.cancel`
+
+Cancel a running config analysis.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.configRegistry.analyses.cancel({ id: 'configRegistry_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `analysis` | `object \| null` | No | Pollable analysis after workflow submission is acknowledged. Null when no refresh was submitted. |
+| `guidance` | `string \| null \| null` | No | Short advisory markdown to facilitate navigating this target. Returned even when no configuration reached the target, since knowing what prevented success is useful without a configuration. Not verified against this target. Null when nothing applicable was observed or no notes exist. |
+| `recommendation` | `object \| null` | No | Recommendation or structured no-recommendation result for a completed analysis. Null before the analysis produces an outcome. |
+| `target` | `object \| null` | No | — |
+| `working_configurations` | `object[] \| null` | No | Working configurations for the target, ordered with the recommended configuration first. |
+| `workload_outcome` | `string \| null \| null` | No | How far the workload pass got, when an intent was supplied and a pass ran. A run outcome rather than advice, so it is reported whether or not any guidance could be assembled. Null when no intent was supplied or no pass ran. |
+
+<AccordionGroup>
+<Accordion title="analysis full type">
+
+```text
+{
+  created_at?: string | null,
+  expires_at?: string | null,
+  failure?: {
+    code?: string | null,
+    details?: {
+      code?: string | null,
+      message?: string | null
+    }[] | null,
+    inner_error?: {
+      code?: string | null,
+      message?: string | null
+    } | null,
+    message?: string | null
+  } | null | null,
+  finished_at?: string | null | null,
+  id?: string | null,
+  intent?: string | null | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="recommendation full type">
+
+```text
+{
+  browser?: {
+    gpu?: boolean | null,
+    headless?: boolean | null,
+    stealth?: boolean | null,
+    viewport?: {
+      height?: number | null,
+      refresh_rate?: number | null,
+      width?: number | null
+    } | null
+  } | null,
+  evidence?: {
+    accessed?: number | null,
+    blocked?: number | null,
+    inconclusive?: number | null,
+    last_observed_at?: string | null,
+    last_supported_at?: string | null | null,
+    run_count?: number | null,
+    sample_size?: number | null,
+    success_rate?: number | null
+  } | null,
+  match_scope?: string | null,
+  matched_target?: string | null,
+  proxy?: {
+    mode?: string | null
+  } | {
+    create?: {
+      bypass_hosts?: string[] | null,
+      config?: {
+        country?: string | null
+      } | {
+        country?: string | null,
+        ip_address?: string | null
+      } | {
+        asn?: string | null,
+        city?: string | null,
+        country?: string | null,
+        os?: string | null,
+        state?: string | null,
+        zip?: string | null
+      } | {
+        city?: string | null,
+        country?: string | null,
+        state?: string | null
+      } | {
+        ca_bundle?: string | null,
+        host?: string | null,
+        password?: string | null,
+        port?: number | null,
+        username?: string | null
+      } | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null
+    } | null,
+    mode?: string | null
+  } | null,
+  type?: string | null
+} | {
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  domain?: string | null,
+  host?: string | null,
+  normalized?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="working_configurations full type">
+
+```text
+{
+  browser?: {
+    gpu?: boolean | null,
+    headless?: boolean | null,
+    stealth?: boolean | null,
+    viewport?: {
+      height?: number | null,
+      refresh_rate?: number | null,
+      width?: number | null
+    } | null
+  } | null,
+  evidence?: {
+    accessed?: number | null,
+    blocked?: number | null,
+    inconclusive?: number | null,
+    last_observed_at?: string | null,
+    last_supported_at?: string | null | null,
+    run_count?: number | null,
+    sample_size?: number | null,
+    success_rate?: number | null
+  } | null,
+  match_scope?: string | null,
+  matched_target?: string | null,
+  proxy?: {
+    mode?: string | null
+  } | {
+    create?: {
+      bypass_hosts?: string[] | null,
+      config?: {
+        country?: string | null
+      } | {
+        country?: string | null,
+        ip_address?: string | null
+      } | {
+        asn?: string | null,
+        city?: string | null,
+        country?: string | null,
+        os?: string | null,
+        state?: string | null,
+        zip?: string | null
+      } | {
+        city?: string | null,
+        country?: string | null,
+        state?: string | null
+      } | {
+        ca_bundle?: string | null,
+        host?: string | null,
+        password?: string | null,
+        port?: number | null,
+        username?: string | null
+      } | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null
+    } | null,
+    mode?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## analyses.get
+
+`configRegistry.analyses.get`
+
+Get a config analysis and its result.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.configRegistry.analyses.get({ id: 'configRegistry_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `analysis` | `object \| null` | No | Pollable analysis after workflow submission is acknowledged. Null when no refresh was submitted. |
+| `guidance` | `string \| null \| null` | No | Short advisory markdown to facilitate navigating this target. Returned even when no configuration reached the target, since knowing what prevented success is useful without a configuration. Not verified against this target. Null when nothing applicable was observed or no notes exist. |
+| `recommendation` | `object \| null` | No | Recommendation or structured no-recommendation result for a completed analysis. Null before the analysis produces an outcome. |
+| `target` | `object \| null` | No | — |
+| `working_configurations` | `object[] \| null` | No | Working configurations for the target, ordered with the recommended configuration first. |
+| `workload_outcome` | `string \| null \| null` | No | How far the workload pass got, when an intent was supplied and a pass ran. A run outcome rather than advice, so it is reported whether or not any guidance could be assembled. Null when no intent was supplied or no pass ran. |
+
+<AccordionGroup>
+<Accordion title="analysis full type">
+
+```text
+{
+  created_at?: string | null,
+  expires_at?: string | null,
+  failure?: {
+    code?: string | null,
+    details?: {
+      code?: string | null,
+      message?: string | null
+    }[] | null,
+    inner_error?: {
+      code?: string | null,
+      message?: string | null
+    } | null,
+    message?: string | null
+  } | null | null,
+  finished_at?: string | null | null,
+  id?: string | null,
+  intent?: string | null | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="recommendation full type">
+
+```text
+{
+  browser?: {
+    gpu?: boolean | null,
+    headless?: boolean | null,
+    stealth?: boolean | null,
+    viewport?: {
+      height?: number | null,
+      refresh_rate?: number | null,
+      width?: number | null
+    } | null
+  } | null,
+  evidence?: {
+    accessed?: number | null,
+    blocked?: number | null,
+    inconclusive?: number | null,
+    last_observed_at?: string | null,
+    last_supported_at?: string | null | null,
+    run_count?: number | null,
+    sample_size?: number | null,
+    success_rate?: number | null
+  } | null,
+  match_scope?: string | null,
+  matched_target?: string | null,
+  proxy?: {
+    mode?: string | null
+  } | {
+    create?: {
+      bypass_hosts?: string[] | null,
+      config?: {
+        country?: string | null
+      } | {
+        country?: string | null,
+        ip_address?: string | null
+      } | {
+        asn?: string | null,
+        city?: string | null,
+        country?: string | null,
+        os?: string | null,
+        state?: string | null,
+        zip?: string | null
+      } | {
+        city?: string | null,
+        country?: string | null,
+        state?: string | null
+      } | {
+        ca_bundle?: string | null,
+        host?: string | null,
+        password?: string | null,
+        port?: number | null,
+        username?: string | null
+      } | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null
+    } | null,
+    mode?: string | null
+  } | null,
+  type?: string | null
+} | {
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  domain?: string | null,
+  host?: string | null,
+  normalized?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="working_configurations full type">
+
+```text
+{
+  browser?: {
+    gpu?: boolean | null,
+    headless?: boolean | null,
+    stealth?: boolean | null,
+    viewport?: {
+      height?: number | null,
+      refresh_rate?: number | null,
+      width?: number | null
+    } | null
+  } | null,
+  evidence?: {
+    accessed?: number | null,
+    blocked?: number | null,
+    inconclusive?: number | null,
+    last_observed_at?: string | null,
+    last_supported_at?: string | null | null,
+    run_count?: number | null,
+    sample_size?: number | null,
+    success_rate?: number | null
+  } | null,
+  match_scope?: string | null,
+  matched_target?: string | null,
+  proxy?: {
+    mode?: string | null
+  } | {
+    create?: {
+      bypass_hosts?: string[] | null,
+      config?: {
+        country?: string | null
+      } | {
+        country?: string | null,
+        ip_address?: string | null
+      } | {
+        asn?: string | null,
+        city?: string | null,
+        country?: string | null,
+        os?: string | null,
+        state?: string | null,
+        zip?: string | null
+      } | {
+        city?: string | null,
+        country?: string | null,
+        state?: string | null
+      } | {
+        ca_bundle?: string | null,
+        host?: string | null,
+        password?: string | null,
+        port?: number | null,
+        username?: string | null
+      } | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null
+    } | null,
+    mode?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## analyses.list
+
+`configRegistry.analyses.list`
+
+List config analyses.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.configRegistry.analyses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `search` | `string` | No | Case-insensitive substring search over requested URLs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  analysis?: {
+    created_at?: string | null,
+    expires_at?: string | null,
+    failure?: {
+      code?: string | null,
+      details?: {
+        code?: string | null,
+        message?: string | null
+      }[] | null,
+      inner_error?: {
+        code?: string | null,
+        message?: string | null
+      } | null,
+      message?: string | null
+    } | null | null,
+    finished_at?: string | null | null,
+    id?: string | null,
+    intent?: string | null | null,
+    status?: string | null
+  } | null,
+  target?: {
+    domain?: string | null,
+    host?: string | null,
+    normalized?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`configRegistry.list`
+
+List known site configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.configRegistry.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `search` | `string` | No | Case-insensitive substring search over normalized targets, including domain, subdomain, and path. |
+| `sort_by` | `target \| analysis_status \| recommended_config \| last_requested_at \| success_rate` | No | — |
+| `sort_order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  analysis_id?: string | null,
+  analysis_status?: string | null,
+  last_requested_at?: string | null,
+  recommendation?: {
+    browser?: {
+      gpu?: boolean | null,
+      headless?: boolean | null,
+      stealth?: boolean | null,
+      viewport?: {
+        height?: number | null,
+        refresh_rate?: number | null,
+        width?: number | null
+      } | null
+    } | null,
+    evidence?: {
+      accessed?: number | null,
+      blocked?: number | null,
+      inconclusive?: number | null,
+      last_observed_at?: string | null,
+      last_supported_at?: string | null | null,
+      run_count?: number | null,
+      sample_size?: number | null,
+      success_rate?: number | null
+    } | null,
+    match_scope?: string | null,
+    matched_target?: string | null,
+    proxy?: {
+      mode?: string | null
+    } | {
+      create?: {
+        bypass_hosts?: string[] | null,
+        config?: {
+          country?: string | null
+        } | {
+          country?: string | null,
+          ip_address?: string | null
+        } | {
+          asn?: string | null,
+          city?: string | null,
+          country?: string | null,
+          os?: string | null,
+          state?: string | null,
+          zip?: string | null
+        } | {
+          city?: string | null,
+          country?: string | null,
+          state?: string | null
+        } | {
+          ca_bundle?: string | null,
+          host?: string | null,
+          password?: string | null,
+          port?: number | null,
+          username?: string | null
+        } | null,
+        name?: string | null,
+        protocol?: string | null,
+        type?: string | null
+      } | null,
+      mode?: string | null
+    } | null,
+    type?: string | null
+  } | null | null,
+  recommended_config_label?: string | null | null,
+  success_rate?: number | null | null,
+  target?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookup
+
+`configRegistry.lookup`
+
+Look up Kernel's recommended browser and proxy settings for a bot-protected site (no side effects).
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.configRegistry.lookup({ url: 'https://example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed_proxy_countries` | `string[]` | No | ISO 3166 country codes Kernel may use when returning a proxy configuration. When omitted, Kernel uses its default country selection. |
+| `url` | `string` | Yes | Public HTTP(S) URL to look up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guidance` | `string \| null \| null` | No | Short advisory markdown to facilitate navigating this target. Returned even when no configuration reached the target, since knowing what prevented success is useful without a configuration. Not verified against this target. Null when nothing applicable was observed or no notes exist. |
+| `recommendation` | `object \| null` | No | Recommendation or structured no-recommendation result from current knowledge. Only the proxy_restricted code is reported here. Null for every other outcome, including a target analyzed without a working configuration. |
+| `target` | `object \| null` | No | — |
+| `working_configurations` | `object[] \| null` | No | Working configurations for the target, ordered with the recommended configuration first. |
+
+<AccordionGroup>
+<Accordion title="recommendation full type">
+
+```text
+{
+  browser?: {
+    gpu?: boolean | null,
+    headless?: boolean | null,
+    stealth?: boolean | null,
+    viewport?: {
+      height?: number | null,
+      refresh_rate?: number | null,
+      width?: number | null
+    } | null
+  } | null,
+  evidence?: {
+    accessed?: number | null,
+    blocked?: number | null,
+    inconclusive?: number | null,
+    last_observed_at?: string | null,
+    last_supported_at?: string | null | null,
+    run_count?: number | null,
+    sample_size?: number | null,
+    success_rate?: number | null
+  } | null,
+  match_scope?: string | null,
+  matched_target?: string | null,
+  proxy?: {
+    mode?: string | null
+  } | {
+    create?: {
+      bypass_hosts?: string[] | null,
+      config?: {
+        country?: string | null
+      } | {
+        country?: string | null,
+        ip_address?: string | null
+      } | {
+        asn?: string | null,
+        city?: string | null,
+        country?: string | null,
+        os?: string | null,
+        state?: string | null,
+        zip?: string | null
+      } | {
+        city?: string | null,
+        country?: string | null,
+        state?: string | null
+      } | {
+        ca_bundle?: string | null,
+        host?: string | null,
+        password?: string | null,
+        port?: number | null,
+        username?: string | null
+      } | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null
+    } | null,
+    mode?: string | null
+  } | null,
+  type?: string | null
+} | {
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  domain?: string | null,
+  host?: string | null,
+  normalized?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="working_configurations full type">
+
+```text
+{
+  browser?: {
+    gpu?: boolean | null,
+    headless?: boolean | null,
+    stealth?: boolean | null,
+    viewport?: {
+      height?: number | null,
+      refresh_rate?: number | null,
+      width?: number | null
+    } | null
+  } | null,
+  evidence?: {
+    accessed?: number | null,
+    blocked?: number | null,
+    inconclusive?: number | null,
+    last_observed_at?: string | null,
+    last_supported_at?: string | null | null,
+    run_count?: number | null,
+    sample_size?: number | null,
+    success_rate?: number | null
+  } | null,
+  match_scope?: string | null,
+  matched_target?: string | null,
+  proxy?: {
+    mode?: string | null
+  } | {
+    create?: {
+      bypass_hosts?: string[] | null,
+      config?: {
+        country?: string | null
+      } | {
+        country?: string | null,
+        ip_address?: string | null
+      } | {
+        asn?: string | null,
+        city?: string | null,
+        country?: string | null,
+        os?: string | null,
+        state?: string | null,
+        zip?: string | null
+      } | {
+        city?: string | null,
+        country?: string | null,
+        state?: string | null
+      } | {
+        ca_bundle?: string | null,
+        host?: string | null,
+        password?: string | null,
+        port?: number | null,
+        username?: string | null
+      } | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null
+    } | null,
+    mode?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`configRegistry.resolve`
+
+Ask Kernel to analyse a site and work out the browser and proxy settings that get through its bot protection; poll configRegistry.analyses.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.configRegistry.resolve({ url: 'https://example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed_proxy_countries` | `string[]` | No | ISO 3166 country codes Kernel may use when searching for or returning a proxy configuration. Kernel may test a subset of allowed countries. When omitted, Kernel uses its default country selection. |
+| `intent` | `string` | No | Plain-language description of the workload you intend to run against this target, in a sentence or two. Requires an https target, because the pass treats any non-HTTPS destination as off-site and will not drive an http one. Kernel uses it to drive the browser further into the site, where it can observe protections that only appear once a session interacts. When this target already has a recommended configuration, the run confirms that one instead of re-deriving the whole matrix, so supplying an intent narrows what can be recommended. |
+| `url` | `string` | Yes | Public HTTP(S) URL to refresh. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `analysis` | `object \| null` | No | Pollable analysis after workflow submission is acknowledged. Null when no refresh was submitted. |
+| `guidance` | `string \| null \| null` | No | Short advisory markdown to facilitate navigating this target. Returned even when no configuration reached the target, since knowing what prevented success is useful without a configuration. Not verified against this target. Null when nothing applicable was observed or no notes exist. |
+| `recommendation` | `object \| null` | No | Recommendation or structured no-recommendation result for a completed analysis. Null before the analysis produces an outcome. |
+| `target` | `object \| null` | No | — |
+| `working_configurations` | `object[] \| null` | No | Working configurations for the target, ordered with the recommended configuration first. |
+| `workload_outcome` | `string \| null \| null` | No | How far the workload pass got, when an intent was supplied and a pass ran. A run outcome rather than advice, so it is reported whether or not any guidance could be assembled. Null when no intent was supplied or no pass ran. |
+
+<AccordionGroup>
+<Accordion title="analysis full type">
+
+```text
+{
+  created_at?: string | null,
+  expires_at?: string | null,
+  failure?: {
+    code?: string | null,
+    details?: {
+      code?: string | null,
+      message?: string | null
+    }[] | null,
+    inner_error?: {
+      code?: string | null,
+      message?: string | null
+    } | null,
+    message?: string | null
+  } | null | null,
+  finished_at?: string | null | null,
+  id?: string | null,
+  intent?: string | null | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="recommendation full type">
+
+```text
+{
+  browser?: {
+    gpu?: boolean | null,
+    headless?: boolean | null,
+    stealth?: boolean | null,
+    viewport?: {
+      height?: number | null,
+      refresh_rate?: number | null,
+      width?: number | null
+    } | null
+  } | null,
+  evidence?: {
+    accessed?: number | null,
+    blocked?: number | null,
+    inconclusive?: number | null,
+    last_observed_at?: string | null,
+    last_supported_at?: string | null | null,
+    run_count?: number | null,
+    sample_size?: number | null,
+    success_rate?: number | null
+  } | null,
+  match_scope?: string | null,
+  matched_target?: string | null,
+  proxy?: {
+    mode?: string | null
+  } | {
+    create?: {
+      bypass_hosts?: string[] | null,
+      config?: {
+        country?: string | null
+      } | {
+        country?: string | null,
+        ip_address?: string | null
+      } | {
+        asn?: string | null,
+        city?: string | null,
+        country?: string | null,
+        os?: string | null,
+        state?: string | null,
+        zip?: string | null
+      } | {
+        city?: string | null,
+        country?: string | null,
+        state?: string | null
+      } | {
+        ca_bundle?: string | null,
+        host?: string | null,
+        password?: string | null,
+        port?: number | null,
+        username?: string | null
+      } | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null
+    } | null,
+    mode?: string | null
+  } | null,
+  type?: string | null
+} | {
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  domain?: string | null,
+  host?: string | null,
+  normalized?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="working_configurations full type">
+
+```text
+{
+  browser?: {
+    gpu?: boolean | null,
+    headless?: boolean | null,
+    stealth?: boolean | null,
+    viewport?: {
+      height?: number | null,
+      refresh_rate?: number | null,
+      width?: number | null
+    } | null
+  } | null,
+  evidence?: {
+    accessed?: number | null,
+    blocked?: number | null,
+    inconclusive?: number | null,
+    last_observed_at?: string | null,
+    last_supported_at?: string | null | null,
+    run_count?: number | null,
+    sample_size?: number | null,
+    success_rate?: number | null
+  } | null,
+  match_scope?: string | null,
+  matched_target?: string | null,
+  proxy?: {
+    mode?: string | null
+  } | {
+    create?: {
+      bypass_hosts?: string[] | null,
+      config?: {
+        country?: string | null
+      } | {
+        country?: string | null,
+        ip_address?: string | null
+      } | {
+        asn?: string | null,
+        city?: string | null,
+        country?: string | null,
+        os?: string | null,
+        state?: string | null,
+        zip?: string | null
+      } | {
+        city?: string | null,
+        country?: string | null,
+        state?: string | null
+      } | {
+        ca_bundle?: string | null,
+        host?: string | null,
+        password?: string | null,
+        port?: number | null,
+        username?: string | null
+      } | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null
+    } | null,
+    mode?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

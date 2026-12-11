@@ -342,7 +342,11 @@ async function pageOrder() {
 		}
 	};
 	for (const tab of docsJson.navigation.tabs) {
-		for (const group of tab.groups ?? []) walk(group.pages);
+		const groups = [
+			...(tab.groups ?? []),
+			...(tab.anchors ?? []).flatMap((a) => a.groups ?? []),
+		];
+		for (const group of groups) walk(group.pages);
 		walk(tab.pages);
 	}
 	const inNav = [...new Set(listed)].filter(

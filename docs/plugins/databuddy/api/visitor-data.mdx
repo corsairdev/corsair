@@ -1,0 +1,182 @@
+---
+title: "Databuddy API: Visitor Data"
+sidebarTitle: "Visitor Data"
+description: "Databuddy API reference for Visitor Data: 5 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`visitorData.delete`
+
+Erases everything stored about one visitor of a website: events, identity, traits, and replays. While earlier deletions are still being applied, answers 429 with Retry-After and records nothing; send the same request again then. Requires visitor data delete permission (delete:visitor_data or manage:websites for API keys).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.visitorData.delete({ websiteId: 'web_123', visitorId: 'anon_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `visitorId` | `string` | Yes | The profile id passed to identify(), or the visitor id shown on the dashboard user page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `analyticsRows` | `Record<string, number>` | No | — |
+| `profiles` | `number` | No | — |
+| `replays` | `number` | No | — |
+
+
+
+---
+
+## deleteGroup
+
+`visitorData.deleteGroup`
+
+Erases what was recorded for one group of a website, such as a deleted customer organization: page views, custom events, and outgoing link clicks whose group_&lt;type&gt; property is the key, the group's traits, and the account labels and review derived from them. The people in the group are not erased; delete each one's visitor data separately. An event carrying the key is erased whole, including any other group properties it has. While earlier deletions are still being applied, answers 429 with Retry-After and records nothing; send the same request again then. Requires visitor data delete permission (delete:visitor_data or manage:websites for API keys).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.visitorData.deleteGroup({ websiteId: 'web_123', groupType: 'grouptype_1', groupKey: 'ws_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `groupType` | `string` | Yes | The group type, as in the group_&lt;type&gt; event property: organization for group_organization. Not email_domain, whose accounts Databuddy makes from members' email addresses. |
+| `groupKey` | `string` | Yes | The group's key exactly as sent with group() or the event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `analyticsRows` | `Record<string, number>` | No | — |
+| `groups` | `number` | No | — |
+
+
+
+---
+
+## deletionStatus
+
+`visitorData.deletionStatus`
+
+Reports whether a visitor data deletion has finished. Completed means the reapply window closed and nothing the request covers remains. Requires visitor data delete permission (delete:visitor_data or manage:websites for API keys).
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.visitorData.deletionStatus({ websiteId: 'web_123', requestId: 'request_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `requestedAt` | `string` | No | — |
+| `completedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## export
+
+`visitorData.export`
+
+Exports everything stored about one visitor of a website, for an access or portability request. Requires website delete permission. API key scope: manage:websites.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.visitorData.export({ websiteId: 'web_123', visitorId: 'anon_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `visitorId` | `string` | Yes | The profile id passed to identify(), or the visitor id shown on the dashboard user page. |
+| `pageSize` | `number` | No | — |
+| `page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | No | — |
+| `data` | `any` | No | — |
+
+
+
+---
+
+## groupDeletionStatus
+
+`visitorData.groupDeletionStatus`
+
+Reports whether a group data deletion has finished. Completed means the reapply window closed and nothing the request covers remains. Requires visitor data delete permission (delete:visitor_data or manage:websites for API keys).
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.visitorData.groupDeletionStatus({ websiteId: 'web_123', requestId: 'request_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `requestedAt` | `string` | No | — |
+| `completedAt` | `string \| null` | No | — |
+
+
+
+---
+

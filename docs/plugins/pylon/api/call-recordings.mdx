@@ -1,0 +1,469 @@
+---
+title: "Pylon API: Call Recordings"
+sidebarTitle: "Call Recordings"
+description: "Pylon API reference for Call Recordings: 5 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`callRecordings.create`
+
+Create a call recording. Creates a call recording from your own call recorder. Set app_type to `custom_call_recorder`; the Custom Call Recorder integration must be enabled for your organization, or the request returns 400. start_time, end_time, and at least one call_recording_messages entry are required. Every speaker_email must appear in participant_emails or match primary_user_email. The recording is linked to account_id if provided, otherwise to an account matched from the participant emails. Reusing a recording_id returns the existing recording unchanged. It stores a call's transcript and participants' email addresses in Pylon. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.callRecordings.create({
+	app_type: 'custom_call_recorder',
+	call_recording_messages: [{
+		message_at_ms: 0,
+		speaker_name: 'Jane Doe',
+		speaker_email: 'jane@acme.com',
+		message_content: 'We would like to add twenty seats at renewal.',
+	}, {
+		message_at_ms: 6000,
+		speaker_name: 'Sam Lee',
+		speaker_email: 'sam@acme.com',
+		message_content: 'I will send an updated quote this week.',
+	}],
+	start_time: '2026-12-08T15:00:00Z',
+	end_time: '2026-12-08T15:30:00Z',
+	title: 'Acme renewal call',
+	participant_emails: 'jane@acme.com',
+	primary_user_email: 'sam@acme.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | No | The ID of the account to link this call recording to. If provided, the participant emails are not used for account matching, and an unknown ID returns 400. If omitted, Pylon matches an account from the participant emails, ignoring your organization's own domains; the recording is created without an account if none matches. |
+| `app_type` | `custom_call_recorder` | Yes | The source of the recording. Must be `custom_call_recorder`, which requires the Custom Call Recorder integration to be enabled. |
+| `call_recording_messages` | `object[]` | Yes | The transcript, one entry per utterance. `custom_call_recorder` takes its transcript only from this field and ignores a plain-text transcript. |
+| `custom_fields` | `object[]` | No | Custom fields to set on the call recording. Use slugs from GET /custom-fields?object_type=meeting. Each entry needs a slug and either value or values, not both. |
+| `end_time` | `string` | Yes | When the call ended, in RFC3339 format (e.g. 2025-01-01T01:00:00Z). |
+| `participant_emails` | `string` | No | Comma-separated emails of everyone on the call (e.g. "alice@customer.com,bob@yourcompany.com"). Used to match the account when account_id is omitted. Every speaker_email in call_recording_messages must be in this list or match primary_user_email. |
+| `primary_user_email` | `string` | No | The email of the Pylon user who owns the recording. Counted as a participant, so it does not need to be repeated in participant_emails. |
+| `recording_id` | `string` | No | Your unique ID for this recording. Pylon deduplicates on recording_id and app_type: a request that reuses a recording_id returns the existing recording unchanged. Send a unique value for every call; if you omit it, every request after the first returns the same recording. Maximum 191 characters. |
+| `recording_url` | `string` | No | A link to the recording in your call recorder. Maximum 255 characters. |
+| `start_time` | `string` | Yes | When the call started, in RFC3339 format (e.g. 2025-01-01T00:00:00Z). |
+| `title` | `string` | No | The title of the call recording. |
+
+<AccordionGroup>
+<Accordion title="call_recording_messages full type">
+
+```text
+{
+  message_at_ms?: number,
+  message_content: string,
+  speaker_email?: string,
+  speaker_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  slug?: string,
+  value?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null | null,
+  calendar_event_id?: string | null | null,
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  duration_ms?: number | null,
+  end_time?: string | null,
+  external_id?: string | null,
+  id?: string | null,
+  participant_emails?: string[] | null | null,
+  source?: string | null,
+  start_time?: string | null,
+  summary?: string | null,
+  title?: string | null,
+  updated_at?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`callRecordings.delete`
+
+Delete a call recording. Permanently deletes a call recording by its Pylon ID. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.callRecordings.delete({ id: '1c2e4a6b-8d0f-4b3c-9e5a-7c9e1a3c5e7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Pylon ID of the call recording to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## get
+
+`callRecordings.get`
+
+Get a call recording by its ID. Returns a single call recording by ID. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.callRecordings.get({ id: '1c2e4a6b-8d0f-4b3c-9e5a-7c9e1a3c5e7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the call recording to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null | null,
+  calendar_event_id?: string | null | null,
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  duration_ms?: number | null,
+  end_time?: string | null,
+  external_id?: string | null,
+  id?: string | null,
+  participant_emails?: string[] | null | null,
+  source?: string | null,
+  start_time?: string | null,
+  summary?: string | null,
+  title?: string | null,
+  updated_at?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`callRecordings.search`
+
+Search call recordings with a `filter` (its description lists the fields and operators), paged with `limit` and `cursor`. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.callRecordings.search({
+	filter: { field: 'account_id', operator: 'equals', value: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `filter` | `object` | No | The filter to apply. Fields and their operators: `account_id`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `source`: `equals`, `in`, `not_in`; `title`: `equals`, `string_contains`; `start_time`: `time_is_after`, `time_is_before`, `time_range`. Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`. |
+| `limit` | `number` | No | The number of call recordings to fetch. Defaults to 100. Must be greater than 0 and less than or equal to 1000. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field?: string,
+  operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+  related_object?: {
+    custom_field?: string,
+    filter: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          }[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          },
+          relationship?: string
+        },
+        subfilters?: (recursive)[],
+        value?: string,
+        values?: string[]
+      }[],
+      value?: string,
+      values?: string[]
+    },
+    relationship?: string
+  },
+  subfilters?: {
+    field?: string,
+    operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+    related_object?: {
+      custom_field?: string,
+      filter: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: (recursive),
+        subfilters?: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        }[],
+        value?: string,
+        values?: string[]
+      },
+      relationship?: string
+    },
+    subfilters?: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: (recursive)[],
+      value?: string,
+      values?: string[]
+    }[],
+    value?: string,
+    values?: string[]
+  }[],
+  value?: string,
+  values?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null | null,
+  calendar_event_id?: string | null | null,
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  duration_ms?: number | null,
+  end_time?: string | null,
+  external_id?: string | null,
+  id?: string | null,
+  participant_emails?: string[] | null | null,
+  source?: string | null,
+  start_time?: string | null,
+  summary?: string | null,
+  title?: string | null,
+  updated_at?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`callRecordings.update`
+
+Update a call recording. Updates a call recording by ID. Only provided fields are modified. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.callRecordings.update({ id: '1c2e4a6b-8d0f-4b3c-9e5a-7c9e1a3c5e7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the call recording to update. |
+| `account_id` | `string` | No | The account ID to associate with the call recording. Pass an empty string to remove the account association. |
+| `custom_fields` | `object[]` | No | An array of custom fields to set on the call recording. Only passed in fields will be modified. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  slug?: string,
+  value?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null | null,
+  calendar_event_id?: string | null | null,
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  duration_ms?: number | null,
+  end_time?: string | null,
+  external_id?: string | null,
+  id?: string | null,
+  participant_emails?: string[] | null | null,
+  source?: string | null,
+  start_time?: string | null,
+  summary?: string | null,
+  title?: string | null,
+  updated_at?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

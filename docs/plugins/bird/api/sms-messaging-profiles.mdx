@@ -1,0 +1,471 @@
+---
+title: "Bird API: Sms Messaging Profiles"
+sidebarTitle: "Sms Messaging Profiles"
+description: "Bird API reference for Sms Messaging Profiles: 5 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`smsMessagingProfiles.create`
+
+Create an SMS messaging profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.smsMessagingProfiles.create({ name: 'March campaign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `name` | `string` | Yes | A label for the profile. Names are not unique, so two profiles can share one. |
+| `senders` | `object[]` | No | The sender for each destination country, and optionally a default sender. Each country appears at most once, and at most one entry omits `country_code`. |
+| `inbound` | `object` | No | How the profile receives replies. Omit it for a profile that only sends. |
+| `default_category` | `transactional \| marketing \| authentication \| service` | No | The category a free-text send that names this profile uses when it sets none: `transactional`, `marketing`, `authentication`, or `service`. A template send takes the template's category. |
+| `validity_period` | `number` | No | How many seconds a message stays valid before it expires undelivered. A send that omits `validity_period` uses it. |
+| `cost_center` | `string` | No | A label for assigning the cost of this profile's messages. A send that omits `cost_center` uses it. |
+| `options` | `object` | No | Sending options for messages that do not set their own. Booleans default to `false`. |
+| `callback_events` | `string[]` | No | The events of this profile's outbound messages that go to a callback URL. The list is fixed when a message is accepted, and applies only while the message has a callback URL: an event outside it then reaches neither the URL nor a plain webhook endpoint. Without a callback URL the list has no effect, and every event goes to your webhook endpoints. A value other than `sms.accepted`, `sms.sent`, `sms.delivered`, `sms.undelivered`, `sms.failed`, `sms.rejected` or `sms.expired` returns `422`. `sms.received` is never filtered. Omit it to deliver every event. |
+
+<AccordionGroup>
+<Accordion title="senders full type">
+
+```text
+{
+  country_code?: string,
+  sender_id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="inbound full type">
+
+```text
+{
+  numbers?: {
+    country_code?: string,
+    number: string
+  }[],
+  callback_url?: string,
+  keyword?: string,
+  outbound_matching?: {
+    enabled?: boolean,
+    time_window?: 1h | 1d | 7d
+  }
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  smart_encoding?: boolean,
+  ignore_suppression?: boolean,
+  callback_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | A label for the profile. Names are not unique, so two profiles can share one. |
+| `senders` | `object[] \| null` | No | The sender for each destination country, and the default sender when an entry has no `country_code`. |
+| `inbound` | `object \| null` | No | How the profile receives replies. A profile with neither numbers nor a keyword only sends. |
+| `default_category` | `string \| null \| null` | No | The category a free-text send that names this profile uses when it sets none: `transactional`, `marketing`, `authentication`, or `service`. A template send takes the template's category. Null when none is set. |
+| `validity_period` | `number \| null \| null` | No | How many seconds a message stays valid before it expires undelivered. Null when none is set. A send that omits `validity_period` uses it. |
+| `cost_center` | `string \| null \| null` | No | A label for assigning the cost of this profile's messages. Null when none is set. A send that omits `cost_center` uses it. |
+| `options` | `object \| null` | No | Sending options that messages from this profile use when a message does not set its own. |
+| `callback_events` | `string[] \| null \| null` | No | The events of this profile's outbound messages that go to a callback URL: `sms.accepted`, `sms.sent`, `sms.delivered`, `sms.undelivered`, `sms.failed`, `sms.rejected`, and `sms.expired`. The list is fixed when a message is accepted, and applies only while the message has a callback URL: an event outside it then reaches neither the URL nor a plain webhook endpoint. Without a callback URL the list has no effect, and every event goes to your webhook endpoints. `sms.received` is never filtered. Null means every outbound event goes to the URL. |
+| `created_at` | `string \| null` | No | When the profile was created. |
+| `updated_at` | `string \| null` | No | When the profile was last changed. |
+
+<AccordionGroup>
+<Accordion title="senders full type">
+
+```text
+{
+  country_code?: string | null,
+  sender_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inbound full type">
+
+```text
+{
+  numbers?: {
+    country_code?: string | null,
+    number?: string | null
+  }[] | null,
+  callback_url?: string | null | null,
+  keyword?: string | null | null,
+  outbound_matching?: {
+    enabled?: boolean | null,
+    time_window?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  smart_encoding?: boolean | null,
+  ignore_suppression?: boolean | null,
+  callback_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`smsMessagingProfiles.delete`
+
+Delete an SMS messaging profile.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.smsMessagingProfiles.delete({ profile_id: 'mpr_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`smsMessagingProfiles.get`
+
+Get an SMS messaging profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsMessagingProfiles.get({ profile_id: 'mpr_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | A label for the profile. Names are not unique, so two profiles can share one. |
+| `senders` | `object[] \| null` | No | The sender for each destination country, and the default sender when an entry has no `country_code`. |
+| `inbound` | `object \| null` | No | How the profile receives replies. A profile with neither numbers nor a keyword only sends. |
+| `default_category` | `string \| null \| null` | No | The category a free-text send that names this profile uses when it sets none: `transactional`, `marketing`, `authentication`, or `service`. A template send takes the template's category. Null when none is set. |
+| `validity_period` | `number \| null \| null` | No | How many seconds a message stays valid before it expires undelivered. Null when none is set. A send that omits `validity_period` uses it. |
+| `cost_center` | `string \| null \| null` | No | A label for assigning the cost of this profile's messages. Null when none is set. A send that omits `cost_center` uses it. |
+| `options` | `object \| null` | No | Sending options that messages from this profile use when a message does not set its own. |
+| `callback_events` | `string[] \| null \| null` | No | The events of this profile's outbound messages that go to a callback URL: `sms.accepted`, `sms.sent`, `sms.delivered`, `sms.undelivered`, `sms.failed`, `sms.rejected`, and `sms.expired`. The list is fixed when a message is accepted, and applies only while the message has a callback URL: an event outside it then reaches neither the URL nor a plain webhook endpoint. Without a callback URL the list has no effect, and every event goes to your webhook endpoints. `sms.received` is never filtered. Null means every outbound event goes to the URL. |
+| `created_at` | `string \| null` | No | When the profile was created. |
+| `updated_at` | `string \| null` | No | When the profile was last changed. |
+
+<AccordionGroup>
+<Accordion title="senders full type">
+
+```text
+{
+  country_code?: string | null,
+  sender_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inbound full type">
+
+```text
+{
+  numbers?: {
+    country_code?: string | null,
+    number?: string | null
+  }[] | null,
+  callback_url?: string | null | null,
+  keyword?: string | null | null,
+  outbound_matching?: {
+    enabled?: boolean | null,
+    time_window?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  smart_encoding?: boolean | null,
+  ignore_suppression?: boolean | null,
+  callback_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`smsMessagingProfiles.list`
+
+List SMS messaging profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsMessagingProfiles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `created_at` | No | Field to sort messaging profiles by. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Your workspace's messaging profiles, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  senders?: {
+    country_code?: string | null,
+    sender_id?: string | null
+  }[] | null,
+  inbound?: {
+    numbers?: {
+      country_code?: string | null,
+      number?: string | null
+    }[] | null,
+    callback_url?: string | null | null,
+    keyword?: string | null | null,
+    outbound_matching?: {
+      enabled?: boolean | null,
+      time_window?: string | null
+    } | null
+  } | null,
+  default_category?: string | null | null,
+  validity_period?: number | null | null,
+  cost_center?: string | null | null,
+  options?: {
+    smart_encoding?: boolean | null,
+    ignore_suppression?: boolean | null,
+    callback_url?: string | null | null
+  } | null,
+  callback_events?: string[] | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`smsMessagingProfiles.update`
+
+Update an SMS messaging profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.smsMessagingProfiles.update({ profile_id: 'mpr_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `name` | `string` | No | A new label for the profile. Names are not unique, so two profiles can share one. |
+| `senders` | `object[]` | No | Replaces the profile's senders. Each country appears at most once, and at most one entry omits `country_code`. Send an empty array to remove them all. |
+| `inbound` | `object` | No | Changes how the profile receives replies. Omitted properties keep their value. |
+| `default_category` | `transactional \| marketing \| authentication \| service \| null` | No | The category a free-text send that names this profile uses when it sets none: `transactional`, `marketing`, `authentication`, or `service`. A template send takes the template's category. Send `null` to clear it. |
+| `validity_period` | `number \| null` | No | How many seconds a message stays valid before it expires undelivered. Send `null` to clear it. A send that omits `validity_period` uses it. |
+| `cost_center` | `string \| null` | No | A label for assigning the cost of this profile's messages. Send `null` to clear it. A send that omits `cost_center` uses it. |
+| `options` | `object` | No | Changes the sending options for messages that do not set their own. Omitted properties keep their value. |
+| `callback_events` | `string[] \| null` | No | The events of this profile's outbound messages that go to a callback URL. The list is fixed when a message is accepted, and applies only while the message has a callback URL: an event outside it then reaches neither the URL nor a plain webhook endpoint. Without a callback URL the list has no effect, and every event goes to your webhook endpoints. A value other than `sms.accepted`, `sms.sent`, `sms.delivered`, `sms.undelivered`, `sms.failed`, `sms.rejected` or `sms.expired` returns `422`. `sms.received` is never filtered. Send `null` to deliver every event. |
+
+<AccordionGroup>
+<Accordion title="senders full type">
+
+```text
+{
+  country_code?: string,
+  sender_id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="inbound full type">
+
+```text
+{
+  numbers?: {
+    country_code?: string,
+    number: string
+  }[],
+  callback_url?: string | null,
+  keyword?: string | null,
+  outbound_matching?: {
+    enabled?: boolean,
+    time_window?: 1h | 1d | 7d
+  }
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  smart_encoding?: boolean,
+  ignore_suppression?: boolean,
+  callback_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | A label for the profile. Names are not unique, so two profiles can share one. |
+| `senders` | `object[] \| null` | No | The sender for each destination country, and the default sender when an entry has no `country_code`. |
+| `inbound` | `object \| null` | No | How the profile receives replies. A profile with neither numbers nor a keyword only sends. |
+| `default_category` | `string \| null \| null` | No | The category a free-text send that names this profile uses when it sets none: `transactional`, `marketing`, `authentication`, or `service`. A template send takes the template's category. Null when none is set. |
+| `validity_period` | `number \| null \| null` | No | How many seconds a message stays valid before it expires undelivered. Null when none is set. A send that omits `validity_period` uses it. |
+| `cost_center` | `string \| null \| null` | No | A label for assigning the cost of this profile's messages. Null when none is set. A send that omits `cost_center` uses it. |
+| `options` | `object \| null` | No | Sending options that messages from this profile use when a message does not set its own. |
+| `callback_events` | `string[] \| null \| null` | No | The events of this profile's outbound messages that go to a callback URL: `sms.accepted`, `sms.sent`, `sms.delivered`, `sms.undelivered`, `sms.failed`, `sms.rejected`, and `sms.expired`. The list is fixed when a message is accepted, and applies only while the message has a callback URL: an event outside it then reaches neither the URL nor a plain webhook endpoint. Without a callback URL the list has no effect, and every event goes to your webhook endpoints. `sms.received` is never filtered. Null means every outbound event goes to the URL. |
+| `created_at` | `string \| null` | No | When the profile was created. |
+| `updated_at` | `string \| null` | No | When the profile was last changed. |
+
+<AccordionGroup>
+<Accordion title="senders full type">
+
+```text
+{
+  country_code?: string | null,
+  sender_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inbound full type">
+
+```text
+{
+  numbers?: {
+    country_code?: string | null,
+    number?: string | null
+  }[] | null,
+  callback_url?: string | null | null,
+  keyword?: string | null | null,
+  outbound_matching?: {
+    enabled?: boolean | null,
+    time_window?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  smart_encoding?: boolean | null,
+  ignore_suppression?: boolean | null,
+  callback_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,440 @@
+---
+title: "PingOne API: Custom Domains"
+sidebarTitle: "Custom Domains"
+description: "PingOne API reference for Custom Domains: 7 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customDomains.create`
+
+Adds a new resource entity to the specified environment resource. Note: An environment can have only one configured custom domain. The custom domain name must also be unique across all PingOne environments, and geographies. The optional `mtlsEnabled` property is only supported for Cloudflare custom domains; mTLS is not compatible with Entra ID hybrid join or certain client configurations. For best practice, create a new custom domain in a test environment with mTLS enabled to ensure that everything works properly for your use cases before enabling it in production environments. Needs the PingOne permission `branding:create:customDomain`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.customDomains.create({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', domainName: 'custom-domain.example.eu' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `certificate` | `object` | No | An object that specifies information about the SSL certificate used by this custom domain. If this property is not present, it indicates that an SSL certificate has not been setup for this custom domain. |
+| `domainName` | `string` | Yes | A string that specifies the resource name, which must be provided and must be unique within an environment (for example, auth.shopco.com). This is a required property. |
+| `environment` | `object` | No | — |
+| `status` | `ACTIVE \| VERIFICATION_REQUIRED \| SSL_CERTIFICATE_REQUIRED` | No | A string that specifies the status of the custom domain. Options are ACTIVE, VERIFICATION_REQUIRED, and SSL_CERTIFICATE_REQUIRED. |
+
+<AccordionGroup>
+<Accordion title="certificate full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `certificate` | `object \| null` | No | An object that specifies information about the SSL certificate used by this custom domain. If this property is not present, it indicates that an SSL certificate has not been setup for this custom domain. |
+| `canonicalName` | `string \| null` | No | A string that specifies the domain name that should be used as the value of the CNAME record in the customer’s DNS. |
+| `domainName` | `string \| null` | No | A string that specifies the resource name, which must be provided and must be unique within an environment (for example, auth.shopco.com). This is a required property. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `status` | `string \| null` | No | A string that specifies the status of the custom domain. Options are ACTIVE, VERIFICATION_REQUIRED, and SSL_CERTIFICATE_REQUIRED. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="certificate full type">
+
+```text
+{
+  expiresAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customDomains.delete`
+
+Note: Before (or after) you delete a custom domain resource, it is recommended that you remove the CNAME record that you created for this domain from the DNS manager. This step is optional. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `branding:delete:customDomain`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.customDomains.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', customDomainID: '135071dd-216b-5761-b560-b9357f72cc09' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `customDomainID` | `string` | Yes | The ID of the custom domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customDomains.get`
+
+To get data for a single resource entity, this call returns data for the custom domain resource with the specified ID. Note: A `migrated` attribute is returned in the response body if the `status` is `ACTIVE`. This attribute is only for informational purposes while PingOne undergoes custom domain infrastructure changes, and will be removed in the future. Refer to Custom domain infrastructure changes in the PingOne administrator guide for more information on the infrastructure changes. Needs the PingOne permission `branding:read:customDomain`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.customDomains.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', customDomainID: '135071dd-216b-5761-b560-b9357f72cc09' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `customDomainID` | `string` | Yes | The ID of the custom domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `certificate` | `object \| null` | No | An object that specifies information about the SSL certificate used by this custom domain. If this property is not present, it indicates that an SSL certificate has not been setup for this custom domain. |
+| `canonicalName` | `string \| null` | No | A string that specifies the domain name that should be used as the value of the CNAME record in the customer’s DNS. |
+| `domainName` | `string \| null` | No | A string that specifies the resource name, which must be provided and must be unique within an environment (for example, auth.shopco.com). This is a required property. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `status` | `string \| null` | No | A string that specifies the status of the custom domain. Options are ACTIVE, VERIFICATION_REQUIRED, and SSL_CERTIFICATE_REQUIRED. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="certificate full type">
+
+```text
+{
+  expiresAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importCertificate
+
+`customDomains.importCertificate`
+
+Imports the SSL certificate used by the custom domain resource. The request is valid when the `status` property value is set to `SSL_CERTIFICATE_REQUIRED` or `ACTIVE`. This operation uses the `application/vnd.pingidentity.certificate.import+json` custom media type as the content type in the request header. The `certificate`, `intermediateCertificates`, and `privateKey` property values in the request body must be expressed as a single line. To account for line breaks in the text, you must use the `\n` newline escape characters to represent a line break.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.customDomains.importCertificate({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', customDomainID: '135071dd-216b-5761-b560-b9357f72cc09' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `customDomainID` | `string` | Yes | The ID of the custom domain. |
+| `certificate` | `any` | No | — |
+| `intermediateCertificates` | `any` | No | — |
+| `privateKey` | `any` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `domainName` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `certificate` | `object \| null` | No | — |
+| `migrated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="certificate full type">
+
+```text
+{
+  expiresAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customDomains.list`
+
+Returns a list of all custom domain resources associated with the specified environment resource. Note: A `migrated` attribute is returned in the response body if the `status` is `ACTIVE`. This attribute is only for informational purposes while PingOne undergoes custom domain infrastructure changes, and will be removed in the future. Refer to Custom domain infrastructure changes in the PingOne administrator guide for more information on the infrastructure changes. Needs the PingOne permission `branding:read:customDomain`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.customDomains.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  customDomains?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    certificate?: {
+      expiresAt?: string | null
+    } | null,
+    canonicalName?: string | null,
+    domainName?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    id?: string | null,
+    status?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customDomains.update`
+
+Updates the custom domain resource specified by its ID in the request URL. This request allows modifications to the `mtlsEnabled` property and impacts only the inbound traffic policies configured with MTLS Thumbprint. Note: When using customDomains.update to change the value of the `mtlsEnabled` field, the change can take up to ten minutes before MTLS is enabled or disabled for the custom domain. Note: A `migrated` attribute is returned in the response body if the `status` is `ACTIVE`. This attribute is only for informational purposes while PingOne undergoes custom domain infrastructure changes, and will be removed in the future. Refer to Custom domain infrastructure changes in the PingOne administrator guide for more information on the infrastructure changes. Needs the PingOne permission `branding:update:customDomain`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.customDomains.update({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', customDomainID: '135071dd-216b-5761-b560-b9357f72cc09', mtlsEnabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `customDomainID` | `string` | Yes | The ID of the custom domain. |
+| `mtlsEnabled` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `domainName` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `canonicalName` | `string \| null` | No | — |
+| `mtlsEnabled` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`customDomains.verify`
+
+This call is used to validate a custom domain resource when the `status` property value is set to `VERIFICATION_REQURIED`. This operation uses the `application/vnd.pingidentity.domainName.verify+json` custom media type as the content type in the request header. If successful, the response returns a `200 OK` message. If no CNAME record was found with the expected domain alias value, the response returns a `REQUEST_FAILED/CONSTRAINT_VIOLATION` error. Note: You cannot verify a custom domain until you update the DNS manager to add the CNAME record value, which consists of your domain name pointing to the PingOne `canonicalName` property value returned by the create request. In addition, after entering the CNAME record, it can take some time to propagate to the DNS servers, which, if the verification request is initiated too soon, can result in a verification failure.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.customDomains.verify({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', customDomainID: '135071dd-216b-5761-b560-b9357f72cc09' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `customDomainID` | `string` | Yes | The ID of the custom domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `domainName` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

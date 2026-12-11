@@ -1,0 +1,463 @@
+---
+title: "MongoDB Atlas API: Push Based Log Export"
+sidebarTitle: "Push Based Log Export"
+description: "MongoDB Atlas API reference for Push Based Log Export: 10 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createGroupLogIntegration
+
+`pushBasedLogExport.createGroupLogIntegration`
+
+Create One Log Integration: creates a new log integration configuration identified by a unique ID
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.pushBasedLogExport.createGroupLogIntegration({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	body: {
+		logTypes: ['MONGOD'],
+		type: 'S3_LOG_EXPORT',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `body` | `object` | Yes | Request schema for creating or updating a log integration. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  logTypes: (MONGOD | MONGOS | MONGOD_AUDIT | MONGOS_AUDIT | EVENTS)[],
+  type: S3_LOG_EXPORT | DATADOG_LOG_EXPORT | GCS_LOG_EXPORT | OTEL_LOG_EXPORT | SPLUNK_LOG_EXPORT | AZURE_LOG_EXPORT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-character hexadecimal digit string that identifies the log integration configuration. |
+| `logTypes` | `string[] \| null` | No | Array of log types exported by this integration. |
+| `type` | `string \| null` | No | Type of log integration. Identifies which service will receive the exported logs. This value cannot be modified after the integration is created. |
+
+
+
+---
+
+## createOrgLogIntegration
+
+`pushBasedLogExport.createOrgLogIntegration`
+
+Create One Organization Log Integration: creates a new organization-level log integration configuration identified by a unique ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.pushBasedLogExport.createOrgLogIntegration({
+	orgId: '5f43e7f0a1b2c3d4e5f60718',
+	body: {
+		logTypes: ['EVENTS'],
+		type: 'OTEL_LOG_EXPORT',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `body` | `object` | Yes | Request schema for creating an organization-level log integration. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  logTypes: EVENTS[],
+  type: OTEL_LOG_EXPORT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-character hexadecimal digit string that identifies the log integration configuration. |
+| `logTypes` | `string[] \| null` | No | Array of log types exported by this integration. |
+| `type` | `string \| null` | No | Type of log integration. Identifies which service will receive the exported events. This value cannot be modified after the integration is created. |
+
+
+
+---
+
+## deleteGroupLogIntegration
+
+`pushBasedLogExport.deleteGroupLogIntegration`
+
+Remove One Log Integration: removes the configuration for one log integration identified by its unique ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.pushBasedLogExport.deleteGroupLogIntegration({ groupId: '5f43e7f0a1b2c3d4e5f60718', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `id` | `string` | Yes | Unique identifier of the log integration configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteOrgLogIntegration
+
+`pushBasedLogExport.deleteOrgLogIntegration`
+
+Remove One Organization Log Integration: removes one organization-level log integration configuration identified by its unique ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.pushBasedLogExport.deleteOrgLogIntegration({ orgId: '5f43e7f0a1b2c3d4e5f60718', logIntegrationId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `logIntegrationId` | `string` | Yes | Unique identifier of the log integration configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getGroupLogIntegration
+
+`pushBasedLogExport.getGroupLogIntegration`
+
+Return One Log Integration: returns the configuration for one log integration identified by its unique ID
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.pushBasedLogExport.getGroupLogIntegration({ groupId: '5f43e7f0a1b2c3d4e5f60718', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `id` | `string` | Yes | Unique identifier of the log integration configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-character hexadecimal digit string that identifies the log integration configuration. |
+| `logTypes` | `string[] \| null` | No | Array of log types exported by this integration. |
+| `type` | `string \| null` | No | Type of log integration. Identifies which service will receive the exported logs. This value cannot be modified after the integration is created. |
+
+
+
+---
+
+## getOrgLogIntegration
+
+`pushBasedLogExport.getOrgLogIntegration`
+
+Return One Organization Log Integration: returns the configuration for one organization-level log integration identified by its unique ID
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.pushBasedLogExport.getOrgLogIntegration({ orgId: '5f43e7f0a1b2c3d4e5f60718', logIntegrationId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `logIntegrationId` | `string` | Yes | Unique identifier of the log integration configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-character hexadecimal digit string that identifies the log integration configuration. |
+| `logTypes` | `string[] \| null` | No | Array of log types exported by this integration. |
+| `type` | `string \| null` | No | Type of log integration. Identifies which service will receive the exported events. This value cannot be modified after the integration is created. |
+
+
+
+---
+
+## listGroupLogIntegrations
+
+`pushBasedLogExport.listGroupLogIntegrations`
+
+Return All Active Log Integrations: returns all log integration configurations for the project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.pushBasedLogExport.listGroupLogIntegrations({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `integrationType` | `string` | No | Optional filter by integration type (e.g., `S3_LOG_EXPORT`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  logTypes?: string[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgLogIntegrations
+
+`pushBasedLogExport.listOrgLogIntegrations`
+
+Return All Organization Log Integrations: returns all log integration configurations for the organization (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.pushBasedLogExport.listOrgLogIntegrations({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  logTypes?: string[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGroupLogIntegration
+
+`pushBasedLogExport.updateGroupLogIntegration`
+
+Update One Log Integration: updates the configuration for one log integration identified by its unique ID
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.pushBasedLogExport.updateGroupLogIntegration({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	id: 'example',
+	body: {
+		logTypes: ['MONGOD'],
+		type: 'S3_LOG_EXPORT',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `id` | `string` | Yes | Unique identifier of the log integration configuration. |
+| `body` | `object` | Yes | Request schema for creating or updating a log integration. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  logTypes: (MONGOD | MONGOS | MONGOD_AUDIT | MONGOS_AUDIT | EVENTS)[],
+  type: S3_LOG_EXPORT | DATADOG_LOG_EXPORT | GCS_LOG_EXPORT | OTEL_LOG_EXPORT | SPLUNK_LOG_EXPORT | AZURE_LOG_EXPORT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-character hexadecimal digit string that identifies the log integration configuration. |
+| `logTypes` | `string[] \| null` | No | Array of log types exported by this integration. |
+| `type` | `string \| null` | No | Type of log integration. Identifies which service will receive the exported logs. This value cannot be modified after the integration is created. |
+
+
+
+---
+
+## updateOrgLogIntegration
+
+`pushBasedLogExport.updateOrgLogIntegration`
+
+Update One Organization Log Integration: updates one organization-level log integration configuration identified by its unique ID
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.pushBasedLogExport.updateOrgLogIntegration({
+	orgId: '5f43e7f0a1b2c3d4e5f60718',
+	logIntegrationId: 'example',
+	body: {
+		logTypes: ['EVENTS'],
+		type: 'OTEL_LOG_EXPORT',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `logIntegrationId` | `string` | Yes | Unique identifier of the log integration configuration. |
+| `body` | `object` | Yes | Request schema for updating an organization-level log integration. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  logTypes: EVENTS[],
+  type: OTEL_LOG_EXPORT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-character hexadecimal digit string that identifies the log integration configuration. |
+| `logTypes` | `string[] \| null` | No | Array of log types exported by this integration. |
+| `type` | `string \| null` | No | Type of log integration. Identifies which service will receive the exported events. This value cannot be modified after the integration is created. |
+
+
+
+---
+

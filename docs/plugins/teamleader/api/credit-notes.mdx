@@ -1,0 +1,366 @@
+---
+title: "Teamleader Focus API: Credit Notes"
+sidebarTitle: "Credit Notes"
+description: "Teamleader Focus API reference for Credit Notes: 4 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`creditNotes.download`
+
+Download a credit note in a specific format. Needs `id`, `format`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.creditNotes.download({ id: 'd885e5d5-bacb-4607-bde9-abc4a04a901b', format: 'pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `format` | `(pdf \| ubl/e-fff \| ubl/peppol_bis_3 \| ubl/xrechnung) & any` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    location?: string | null,
+    expires?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`creditNotes.get`
+
+Get details for a single credit note Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.creditNotes.get({ id: '27300f09-6250-4a23-8557-d84c52f99ecf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    department?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    credit_note_number?: string | null | null,
+    credit_note_date?: string | null | null,
+    status?: string | null,
+    invoice?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    paid?: boolean | null,
+    paid_at?: string | null | null,
+    invoicee?: {
+      name?: string | null,
+      vat_number?: string | null | null,
+      customer?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      email?: string | null | null,
+      national_identification_number?: string | null | null
+    } | null,
+    discounts?: {
+      type?: string | null,
+      value?: number | null,
+      description?: string | null
+    }[] | null,
+    total?: {
+      tax_exclusive?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      tax_inclusive?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      payable?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      taxes?: {
+        rate?: number | null,
+        taxable?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        tax?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      }[] | null
+    } | null,
+    grouped_lines?: {
+      section?: {
+        title?: string | null
+      } | null,
+      line_items?: {
+        product?: {
+          id?: string | null,
+          type?: string | null
+        } | null | null,
+        quantity?: number | null,
+        description?: string | null,
+        extended_description?: (string | null)& string | null,
+        unit?: {
+          id?: string | null,
+          type?: string | null
+        } | null | null,
+        unit_price?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        tax?: {
+          id?: string | null,
+          type?: string | null
+        } | null,
+        discount?: {
+          value?: number | null,
+          type?: string | null
+        } | null | null,
+        total?: {
+          tax_exclusive?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null,
+          tax_exclusive_before_discount?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null,
+          tax_inclusive?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null,
+          tax_inclusive_before_discount?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null
+        } | null,
+        product_category?: {
+          id?: string | null,
+          type?: string | null
+        } | null | null
+      }[] | null
+    }[] | null,
+    currency?: string | null,
+    currency_exchange_rate?: {
+      from?: string & any | null,
+      to?: string & any | null,
+      rate?: number | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    document_template?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    peppol_status?: (string | null)& any | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`creditNotes.list`
+
+List credit notes. Takes `filter`, `page`. Filters: `ids`, `department_id`, `updated_since`, `invoice_id`, `project_id`, `customer`, `credit_note_date_after`, `credit_note_date_before`. Paged with `page.size` (20 by default) and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.creditNotes.list({
+	filter: {
+		ids: ['3453e3c8-7ef6-598e-8f19-28f155e705fd'],
+		department_id: '080aac72-ff1a-4627-bfe3-146b6eee979c',
+		updated_since: '2016-02-04T16:44:33+00:00',
+		invoice_id: '60f03745-4289-4ae7-8c74-d797860bc887',
+		project_id: '082e6289-30c5-45ad-bcd0-190b02d21e81',
+		customer: { type: 'contact', id: 'f29abf48-337d-44b4-aad4-585f5277a456' },
+		credit_note_date_after: '2022-01-01',
+		credit_note_date_before: '2023-01-01',
+	},
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  department_id?: string,
+  updated_since?: string,
+  invoice_id?: string,
+  project_id?: string,
+  customer?: {
+    type: contact | company,
+    id: string
+  },
+  credit_note_date_after?: string,
+  credit_note_date_before?: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    department?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    credit_note_number?: string | null | null,
+    credit_note_date?: string | null | null,
+    status?: string | null,
+    invoice?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    paid?: boolean | null,
+    paid_at?: string | null | null,
+    invoicee?: {
+      name?: string | null,
+      vat_number?: string | null | null,
+      customer?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    total?: {
+      tax_exclusive?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      tax_inclusive?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      payable?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      taxes?: {
+        rate?: number | null,
+        taxable?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        tax?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      }[] | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendViaPeppol
+
+`creditNotes.sendViaPeppol`
+
+Send a credit note via the Peppol network. Delivers the credit note to the customer over the Peppol network. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.creditNotes.sendViaPeppol({ id: '018d5965-19fb-701a-af11-e80451931551' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,355 @@
+---
+title: "Moco API: Offer Confirmations"
+sidebarTitle: "Offer Confirmations"
+description: "Moco API reference for Offer Confirmations: 6 `moco.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moco API reference](/plugins/moco/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`offerConfirmations.create`
+
+Create offer confirmation
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.offerConfirmations.create({ offer_id: 456001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `impersonate_user_id` | `number` | No | Execute request on behalf of another user if the authenticated user has permission to *Staff*. Some resources, such as Activities and User Presences, can be created for other users only if this header is used. |
+| `offer_id` | `number` | Yes | ID of the offer this confirmation belongs to. |
+| `title` | `string` | No | Confirmation title. Defaults to "Auftragsbestätigung – &#123;offer title&#125;" if omitted. |
+| `date` | `string` | No | Confirmation date. Defaults to current date if omitted. |
+| `salutation_raw` | `string \| null` | No | Salutation text (raw HTML). Defaults to account default if omitted. |
+| `footer_raw` | `string \| null` | No | Footer text (raw HTML). Defaults to account default if omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Internal offer confirmation ID. |
+| `date` | `string \| null` | No | Confirmation date. |
+| `title` | `string \| null` | No | Confirmation title. |
+| `salutation_raw` | `string \| null` | No | Salutation text (raw HTML). |
+| `footer_raw` | `string \| null` | No | Footer text (raw HTML). |
+| `file_url` | `string \| null` | No | Full URL to the generated PDF document via the API v1 endpoint. |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `offer` | `object \| null` | No | Parent offer. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="offer full type">
+
+```text
+{
+  id?: number | null,
+  identifier?: string | null | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`offerConfirmations.delete`
+
+Delete offer confirmation
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moco.api.offerConfirmations.delete({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+| `impersonate_user_id` | `number` | No | Execute request on behalf of another user if the authenticated user has permission to *Staff*. Some resources, such as Activities and User Presences, can be created for other users only if this header is used. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  date?: string | null,
+  title?: string | null,
+  salutation_raw?: string | null,
+  footer_raw?: string | null,
+  file_url?: string | null,
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  offer?: {
+    id?: number | null,
+    identifier?: string | null | null,
+    title?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`offerConfirmations.get`
+
+Get offer confirmation
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.offerConfirmations.get({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Internal offer confirmation ID. |
+| `date` | `string \| null` | No | Confirmation date. |
+| `title` | `string \| null` | No | Confirmation title. |
+| `salutation_raw` | `string \| null` | No | Salutation text (raw HTML). |
+| `footer_raw` | `string \| null` | No | Footer text (raw HTML). |
+| `file_url` | `string \| null` | No | Full URL to the generated PDF document via the API v1 endpoint. |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `offer` | `object \| null` | No | Parent offer. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="offer full type">
+
+```text
+{
+  id?: number | null,
+  identifier?: string | null | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPdf
+
+`offerConfirmations.getPdf`
+
+Download offer confirmation PDF (a PDF, saved to Files)
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.offerConfirmations.getPdf({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+| `letter_paper_id` | `number` | No | Letter paper ID. Defaults to account default when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`offerConfirmations.list`
+
+List offer confirmations, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.offerConfirmations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+| `per_page` | `number` | No | Page size. |
+| `ids` | `number \| string` | No | Comma-separated IDs. |
+| `updated_after` | `string` | No | ISO 8601 UTC timestamp (e.g. `2026-01-31T14:30:00Z`). Returns entities created or updated after this timestamp and is intended for incremental synchronization. Combine with delete webhooks for full synchronization. |
+| `offer_id` | `number \| string` | No | Single ID or comma-separated list of offer IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page, default 100), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  date?: string | null,
+  title?: string | null,
+  salutation_raw?: string | null,
+  footer_raw?: string | null,
+  file_url?: string | null,
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  offer?: {
+    id?: number | null,
+    identifier?: string | null | null,
+    title?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`offerConfirmations.update`
+
+Update offer confirmation
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.offerConfirmations.update({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+| `impersonate_user_id` | `number` | No | Execute request on behalf of another user if the authenticated user has permission to *Staff*. Some resources, such as Activities and User Presences, can be created for other users only if this header is used. |
+| `title` | `string` | No | Confirmation title. |
+| `date` | `string` | No | Confirmation date. Keeps the existing date if omitted. |
+| `salutation_raw` | `string \| null` | No | Salutation text (raw HTML). |
+| `footer_raw` | `string \| null` | No | Footer text (raw HTML). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Internal offer confirmation ID. |
+| `date` | `string \| null` | No | Confirmation date. |
+| `title` | `string \| null` | No | Confirmation title. |
+| `salutation_raw` | `string \| null` | No | Salutation text (raw HTML). |
+| `footer_raw` | `string \| null` | No | Footer text (raw HTML). |
+| `file_url` | `string \| null` | No | Full URL to the generated PDF document via the API v1 endpoint. |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `offer` | `object \| null` | No | Parent offer. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="offer full type">
+
+```text
+{
+  id?: number | null,
+  identifier?: string | null | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

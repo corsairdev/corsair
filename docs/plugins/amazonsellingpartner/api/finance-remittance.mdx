@@ -1,0 +1,182 @@
+---
+title: "Amazon Selling Partner API: Finance Remittance"
+sidebarTitle: "Finance Remittance"
+description: "Amazon Selling Partner API reference for Finance Remittance: 2 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRemittance
+
+`financeRemittance.getRemittance`
+
+Returns detailed line items for a specific remittance. Results are paginated. Query: marketplaceId (required), nextTokenForLineItems.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.financeRemittance.getRemittance({ uniquePaymentId: '756473657', marketplaceId: 'ATVPDKIKX0DER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uniquePaymentId` | `string` | Yes | The unique identifier for the payment. |
+| `marketplaceId` | `string` | Yes | The `marketplaceId` is a globally unique identifier used to specify which Amazon store a request is targeting. For more information, refer to Store Identifiers. |
+| `nextTokenForLineItems` | `string` | No | A token to fetch the next page of results. Use the value returned in the previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remittanceHeader` | `object \| null` | No | The remittance header information. |
+| `nextTokenForLineItems` | `string \| null` | No | A token to fetch the next page of line item results. Present when more results are available. |
+| `remittanceItems` | `object[] \| null` | No | A list of remittance line items. |
+
+<AccordionGroup>
+<Accordion title="remittanceHeader full type">
+
+```text
+{
+  paymentDate?: string | null,
+  paymentNumber?: string | null,
+  uniquePaymentId?: string | null,
+  exchangeRate?: number | null,
+  paymentAmount?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  paymentAmountInInvoiceCurrency?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  paymentMethod?: string | null,
+  remittanceStatus?: string | null,
+  lineItemCount?: number | null,
+  relatedIdentifiers?: {
+    relatedIdentifierName?: string | null,
+    relatedIdentifierValue?: string[] | null
+  }[] | null,
+  countryCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="remittanceItems full type">
+
+```text
+{
+  invoiceNumber?: string | null,
+  invoiceIssueDate?: string | null,
+  withholdingAmount?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  totalAmount?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  totalAmountBreakdown?: {
+    breakdownType?: string | null,
+    breakdownAmount?: {
+      currencyCode?: string | null,
+      currencyAmount?: number | null
+    } | null
+  }[] | null,
+  netAmountPaid?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  netAmountPaidBreakdown?: {
+    breakdownType?: string | null,
+    breakdownAmount?: {
+      currencyCode?: string | null,
+      currencyAmount?: number | null
+    } | null
+  }[] | null,
+  description?: string | null,
+  paymentTerms?: string | null,
+  invoiceType?: string | null,
+  relatedItemIdentifiers?: {
+    relatedIdentifierName?: string | null,
+    relatedIdentifierValue?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRemittanceHeaders
+
+`financeRemittance.getRemittanceHeaders`
+
+Returns a list of remittance summaries for the specified Amazon store, filtered by date range. Results are paginated. Query: marketplaceId (required), startDate, endDate, nextToken.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.financeRemittance.getRemittanceHeaders({ marketplaceId: 'ATVPDKIKX0DER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The `marketplaceId` is a globally unique identifier used to specify which Amazon store a request is targeting. For more information, refer to Store Identifiers. |
+| `startDate` | `string` | No | The earliest payment date for remittances to include in the response. Dates are in ISO 8601 date-time format. The default is 30 days prior to the time of the request. The minimum start date is one year ago from the current date. |
+| `endDate` | `string` | No | The latest payment date for remittances to include in the response. Dates are in ISO 8601 date-time format. The default is the current date-time. The maximum date range between `startDate` and `endDate` is 90 days. |
+| `nextToken` | `string` | No | A token to fetch the next page of results. Use the value returned in the previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remittances` | `object[] \| null` | No | A list of remittance summaries. |
+| `nextToken` | `string \| null` | No | A token to fetch the next page of results. Present when more results are available. |
+| `numOfRecords` | `number \| null` | No | The total number of records across all pages. |
+
+<AccordionGroup>
+<Accordion title="remittances full type">
+
+```text
+{
+  paymentDate?: string | null,
+  paymentNumber?: string | null,
+  uniquePaymentId?: string | null,
+  exchangeRate?: number | null,
+  paymentAmount?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  paymentAmountInInvoiceCurrency?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  paymentMethod?: string | null,
+  remittanceStatus?: string | null,
+  lineItemCount?: number | null,
+  relatedIdentifiers?: {
+    relatedIdentifierName?: string | null,
+    relatedIdentifierValue?: string[] | null
+  }[] | null,
+  countryCode?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

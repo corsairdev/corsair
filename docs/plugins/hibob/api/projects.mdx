@@ -1,0 +1,382 @@
+---
+title: "HiBob API: Projects"
+sidebarTitle: "Projects"
+description: "HiBob API reference for Projects: 6 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`projects.archive`
+
+Archive a project by setting its status to "archived". Archived projects remain stored and queryable, but are not available for selection when adding new attendance entries.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.projects.archive({ projectId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | The unique identifier of the project to archive |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`projects.create`
+
+Create one or more projects with the specified fields. Supports bulk creation of up to 100 projects in a single request. &lt;p&gt;&lt;b&gt;Project Tracking&lt;/b&gt;:&lt;/p&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;By Project&lt;/b&gt;: Use `/project/billable` field, do not pass `/project/taskIds`&lt;/li&gt; &lt;li&gt;&lt;b&gt;By Task&lt;/b&gt;: Use `/project/taskIds` field, do not pass `/project/billable`&lt;/li&gt; &lt;/ul&gt; &lt;p&gt;&lt;b&gt;Note&lt;/b&gt;: Projects are created as `active` by default. To update the status, use &lt;a href="/reference/post_attendance-project-archive" target="_blank"&gt;archive&lt;/a&gt;/&lt;a href="/reference/post_attendance-project-restore" target="_blank"&gt;restore&lt;/a&gt; endpoints&lt;/p&gt; &lt;p&gt;&lt;b&gt;Testing notes&lt;/b&gt;:&lt;/p&gt; &lt;ul&gt; &lt;li&gt;Use the testing widget's &lt;b&gt;Try It!&lt;/b&gt; option to test this endpoint.&lt;/li&gt; &lt;li&gt;Use the &lt;b&gt;Examples &gt; Request Example&lt;/b&gt; option to see how to initiate body parameters.&lt;/li&gt; &lt;li&gt;For custom fields, use the &lt;b&gt;Examples &gt; Request Example &gt; Create project with custom fields&lt;/b&gt; and copy to an external API client tool to change parameters.&lt;/li&gt; &lt;/ul&gt;
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.projects.create({
+	items: [{
+		objectType: 'project',
+		fields: {
+			'/project/name': {},
+			'/project/audienceSelector': {},
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | List of projects to create (1-100 items) |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType: project,
+  fields: {
+    /project/name: {
+      value?: string
+    },
+    /project/description?: {
+      value?: string
+    },
+    /project/billable?: {
+      value?: boolean
+    },
+    /project/clientReference?: {
+      value?: number
+    },
+    /project/audienceSelector: {
+      value?: {
+        mode?: all | explicit,
+        employeeIds?: string[]
+      }
+    },
+    /project/taskIds?: {
+      value?: number[]
+    },
+    /project/projectOwners?: {
+      value?: string[]
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[] \| null` | No | Array of unique identifiers of the created projects |
+
+
+
+---
+
+## listMetadata
+
+`projects.listMetadata`
+
+Returns project fields metadata, including out-of-the-box and custom fields. Use the field ID in fields and filters when calling the &lt;a href="/reference/post_attendance-projects-search" target="_blank"&gt;project search endpoint&lt;/a&gt;. &lt;p&gt;&lt;b&gt;Note&lt;/b&gt;: `/project/projectOwners` lists the employees that have Project Overview access to the project (array of employee IDs). The field can be returned on search and set on create/update, but it is not supported as a search filter.&lt;/p&gt; &lt;p&gt;&lt;b&gt;Important Note: Custom fields of the following types are not supported via the API: &lt;ul&gt;&lt;li&gt;Multi-select list&lt;/li&gt; &lt;li&gt;List&lt;/li&gt; &lt;li&gt;Document&lt;/li&gt; &lt;/ul&gt;&lt;/b&gt;&lt;/p&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.projects.listMetadata({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  fields?: {
+    id?: string | null,
+    type?: {
+      dataType?: string | null,
+      typeData?: {
+        referenceId?: string | null
+      } | null
+    } | null,
+    propertiesValues?: {
+      displayName?: {
+        value?: string | null
+      } | null,
+      description?: {
+        value?: string | null
+      } | null,
+      isRequired?: {
+        value?: boolean | null
+      } | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`projects.restore`
+
+Restore a project by setting its status to "active". This makes the project available for selection when adding new attendance entries.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.projects.restore({ projectId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | The unique identifier of the project to restore |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## search
+
+`projects.search`
+
+This endpoint allows you to retrieve project data based on specified filters. Please note that this endpoint requires body parameters, which is why it utilizes a POST request for a read operation. &lt;p&gt;&lt;b&gt;Before using this endpoint:&lt;/b&gt;&lt;/p&gt; &lt;ul&gt; &lt;li&gt;Explore the &lt;a href="/docs/explore-attendance-api" target="_blank"&gt;Attendance API&lt;/a&gt; for more details on usage, rate limits, permissions, and more.&lt;/li&gt; &lt;li&gt;Only project fields mentioned in the `fields` parameter are returned. Use &lt;a href="/reference/get_attendance-projects-metadata" target="_blank"&gt;project metadata endpoint&lt;/a&gt; to get the field IDs.&lt;/li&gt; &lt;li&gt;&lt;b&gt;Pagination note:&lt;/b&gt; Pagination parameters are currently accepted but not enforced. The response includes all matching results regardless of the `limit` or `cursor` values. Pagination will be implemented in a future version to limit results per page. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target="_blank"&gt; Pagination in Bob’s API&lt;/a&gt;.&lt;/li&gt; &lt;/ul&gt; &lt;p&gt;&lt;b&gt;T
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.projects.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(/project/id \| /project/name \| /project/description \| /project/billable \| /project/status \| /project/clientReference \| /project/audienceSelector \| /project/taskIds \| /project/projectOwners)[]` | No | List of field paths to include in the response. Standard fields are listed above. Custom fields following the pattern `/project/field_<number>` are also supported. |
+| `filters` | `object[]` | No | List of filters to apply |
+| `limit` | `number` | No | Specifies the number of entries to include on each page of the results. Defaults to 50 if not supplied. Currently ignored for this endpoint. |
+| `cursor` | `string` | No | A marker representing the first item on the next page to read. Do not provide it in the first call. Currently ignored for this endpoint. To learn more, see &lt;a href="https://apidocs.hibob.com/reference/pagination-1" target="_blank"&gt; Pagination in Bob's API&lt;/a&gt;. |
+| `includeHumanReadable` | `boolean` | No | Whether to include human-readable values in the response |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: /project/billable | /project/clientReference | /project/id | /project/name | /project/status,
+  operator: equals | notEqual,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Array of project objects matching the search criteria |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType?: string | null,
+  fields?: {
+    /project/id?: {
+      value?: number | null,
+      humanReadable?: string | null
+    } | null,
+    /project/name?: {
+      value?: string | null,
+      humanReadable?: string | null
+    } | null,
+    /project/description?: {
+      value?: string | null,
+      humanReadable?: string | null
+    } | null,
+    /project/billable?: {
+      value?: boolean | null,
+      humanReadable?: string | null
+    } | null,
+    /project/status?: {
+      value?: string | null,
+      humanReadable?: string | null
+    } | null,
+    /project/clientReference?: {
+      value?: number | null,
+      humanReadable?: string | null
+    } | null,
+    /project/audienceSelector?: {
+      value?: {
+        mode?: string | null,
+        employeeIds?: string[] | null
+      } | null,
+      humanReadable?: string | null
+    } | null,
+    /project/taskIds?: {
+      value?: number[] | null,
+      humanReadable?: string | null
+    } | null,
+    /project/projectOwners?: {
+      value?: string[] | null,
+      humanReadable?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Update an existing project with the fields specified in the request body. &lt;p&gt;&lt;b&gt;Note&lt;/b&gt;: The `/project/status` field cannot be updated via this endpoint. Use &lt;a href="/reference/patch_attendance-projects-projectid-archive" target="_blank"&gt;archive&lt;/a&gt;/&lt;a href="/reference/patch_attendance-projects-projectid-restore" target="_blank"&gt;restore&lt;/a&gt; endpoints instead.&lt;/p&gt; &lt;p&gt;&lt;b&gt;Testing notes&lt;/b&gt;:&lt;/p&gt; &lt;ul&gt; &lt;li&gt;Use the testing widget's &lt;b&gt;Try It!&lt;/b&gt; option to test this endpoint.&lt;/li&gt; &lt;li&gt;Use the &lt;b&gt;Examples &gt; Request Example&lt;/b&gt; option to see how to initiate body parameters.&lt;/li&gt; &lt;li&gt;For custom fields, use the &lt;b&gt;Examples &gt; Request Example &gt; Update project with fields&lt;/b&gt; and copy to an external API client tool to change parameters.&lt;/li&gt; &lt;/ul&gt;
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.projects.update({
+	projectId: 1,
+	items: [{ objectType: 'project' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | The unique identifier of the project to update |
+| `items` | `object[]` | Yes | List of projects to update (must contain exactly one item) |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType: project,
+  fields?: {
+    /project/name?: {
+      value?: string
+    },
+    /project/description?: {
+      value?: string
+    },
+    /project/billable?: {
+      value?: boolean
+    },
+    /project/clientReference?: {
+      value?: number
+    },
+    /project/audienceSelector?: {
+      value?: {
+        mode?: all | explicit,
+        employeeIds?: string[]
+      }
+    },
+    /project/taskIds?: {
+      value?: number[]
+    },
+    /project/projectOwners?: {
+      value?: string[]
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

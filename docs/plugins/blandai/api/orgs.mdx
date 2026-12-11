@@ -1,0 +1,651 @@
+---
+title: "Bland AI API: Orgs"
+sidebarTitle: "Orgs"
+description: "Bland AI API reference for Orgs: 14 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orgs.create`
+
+Create a new organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.orgs.create({ name: 'Northwind Dental' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created organization details. |
+| `errors` | `any[] \| null \| null` | No | Contains error details if the request fails. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_slug?: string | null,
+  org_display_name?: string | null,
+  org_image_url?: string | null | null,
+  org_plan?: string | null,
+  org_creation_date?: string | null,
+  kyc_level?: number | null,
+  placement_group?: string | null,
+  is_deleted?: boolean | null,
+  is_stripe_overdue?: boolean | null,
+  is_suspended?: boolean | null,
+  org_rate_limit?: number | null,
+  org_type?: string | null,
+  entitlements?: any[] | null,
+  preferences?: {
+    use_bland_url?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orgs.delete`
+
+Delete an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.orgs.delete({ org_id: 'd6b149e1-f971-4641-8d28-64fdf78368af', delete_confirm: '133906ea-d750-4a15-80fa-d6aef584dc58' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization you want to delete. |
+| `delete_confirm` | `string` | Yes | The slug of the organization to confirm deletion. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null \| null` | No | Always `null` upon successful deletion. |
+| `errors` | `any[] \| null \| null` | No | `null` if successful; contains error details if the request fails. |
+
+
+
+---
+
+## get
+
+`orgs.get`
+
+Retrieve details of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.orgs.get({ org_id: 'd6b149e1-f971-4641-8d28-64fdf78368af' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The details of the organization. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_slug?: string | null,
+  org_display_name?: string | null,
+  org_image_url?: string | null | null,
+  org_plan?: string | null,
+  org_creation_date?: string | null,
+  kyc_level?: number | null,
+  placement_group?: string | null,
+  is_deleted?: boolean | null,
+  is_stripe_overdue?: boolean | null,
+  is_suspended?: boolean | null,
+  org_rate_limit?: number | null,
+  org_type?: string | null,
+  entitlements?: any[] | null,
+  preferences?: {
+    use_bland_url?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBilling
+
+`orgs.getBilling`
+
+Retrieve the current billing details for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.orgs.getBilling({ org_id: 'd6b149e1-f971-4641-8d28-64fdf78368af' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The billing details of the organization. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_balance?: number | null,
+  refill_amount?: number | null | null,
+  refill_at?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRefill
+
+`orgs.getRefill`
+
+Retrieve the recharge amount for an organization's billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.orgs.getRefill({ org_id: 'd6b149e1-f971-4641-8d28-64fdf78368af' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number \| null \| null` | No | The amount to which the balance will be recharged, or `null` if refilling is not enabled. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+
+
+---
+
+## getServiceVersion
+
+`orgs.getServiceVersion`
+
+Retrieve the current version of a specified service for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.orgs.getServiceVersion({ org_id: 'd6b149e1-f971-4641-8d28-64fdf78368af', service: 'api_server' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization. |
+| `service` | `string` | Yes | The name of the service whose version you want to retrieve. &lt;br/&gt;Valid values: `"api_server"`, `"ws_server"` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains the current version of the requested service. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leave
+
+`orgs.leave`
+
+Remove the authenticated user from an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.orgs.leave({ org_id: 'd6b149e1-f971-4641-8d28-64fdf78368af' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization the user wants to leave. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null \| null` | No | Always `null` upon successful removal. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+
+
+---
+
+## listMembers
+
+`orgs.listMembers`
+
+Retrieve the list of members in an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.orgs.listMembers({ org_id: 'd122b4cf-1614-4124-aa28-15f81a09988f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization whose members you want to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | A list of members in the organization. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  org_id?: string | null,
+  user_id?: string | null,
+  permissions?: any[] | null,
+  is_owner?: boolean | null,
+  is_org_creator?: boolean | null,
+  joined_at?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  combo_id?: string | null,
+  org_slug?: string | null,
+  org_display_name?: string | null,
+  member_email?: string | null,
+  member_phone_number?: string | null
+} | {
+  org_id?: string | null,
+  user_id?: string | null,
+  permissions?: string[] | null,
+  is_owner?: boolean | null,
+  is_org_creator?: boolean | null,
+  joined_at?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  combo_id?: string | null,
+  org_slug?: string | null,
+  org_display_name?: string | null,
+  member_email?: string | null,
+  member_phone_number?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMemberships
+
+`orgs.listMemberships`
+
+Retrieve a list of organizations the authenticated user is a member of.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.orgs.listMemberships({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A list of organizations the user belongs to. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  org_id?: string | null,
+  org_slug?: string | null,
+  org_display_name?: string | null,
+  permissions?: string[] | null,
+  is_owner?: boolean | null,
+  is_org_creator?: boolean | null,
+  joined_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServiceVersions
+
+`orgs.listServiceVersions`
+
+Retrieve a list of available versions for a specified service within an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.orgs.listServiceVersions({ org_id: 'd6b149e1-f971-4641-8d28-64fdf78368af', service: 'api_server' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization. |
+| `service` | `string` | Yes | The name of the service whose versions you want to retrieve. &lt;br/&gt;Valid values: `"api_server"`, `"ws_server"` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains the list of available versions for the requested service. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  versions?: {
+    id?: string | null,
+    friendly_name?: string | null,
+    created_at?: string | null,
+    git_sha?: string | null,
+    tags?: string[] | null,
+    currently_supported?: boolean | null,
+    recommended_upgrade_to?: string | null | null,
+    service?: string | null,
+    placement_group?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setServiceVersion
+
+`orgs.setServiceVersion`
+
+Update the current version of a specified service for an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.orgs.setServiceVersion({ org_id: 'd6b149e1-f971-4641-8d28-64fdf78368af', service: 'api_server', version: 'adf1064d-5080-4055-8493-0d4fdc3c8106' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization. |
+| `service` | `string` | Yes | The name of the service whose version you want to update. &lt;br/&gt;Valid values: `"api_server"`, `"ws_server"` |
+| `version` | `string` | Yes | The new version identifier to set for the specified service. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null \| null` | No | Always `null` upon successful update. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+
+
+---
+
+## updateMemberPermissions
+
+`orgs.updateMemberPermissions`
+
+Modify the permissions of an existing member within an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.orgs.updateMemberPermissions({
+	org_id: 'd6b149e1-f971-4641-8d28-64fdf78368af',
+	action: 'add',
+	target: '0d5eee46-6f39-462b-b347-79ff13cf3cf2',
+	permissions: ['owner'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization. |
+| `action` | `string` | Yes | The action to perform on the member's permissions. &lt;br/&gt;Valid values: `"add"`, `"remove"`, `"reset"`, `"set"` |
+| `target` | `string` | Yes | The user ID of the member whose permissions are being modified. |
+| `permissions` | `string[]` | Yes | A list of permissions to update. &lt;br/&gt;Valid values: `"admin"`, `"operator"`, `"prompter"`, `"viewer"`. You can't set or change the owner role. See [Roles and permissions](https://docs.bland.ai/platform/roles-and-permissions) for what each role can do. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains the updated permissions for the user. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  newPermissions?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMembers
+
+`orgs.updateMembers`
+
+Add or remove members from an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.orgs.updateMembers({ org_id: 'd6b149e1-f971-4641-8d28-64fdf78368af', action: 'add', target: '+14155550177' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization. |
+| `action` | `string` | Yes | The action to perform. &lt;br/&gt;Valid values: `"add"`, `"remove"` |
+| `target` | `string` | Yes | Who to add or remove. Accepts an existing user ID, a phone number (E.164 format, e.g. `+14155550123`), or an email address. &lt;br/&gt;When you pass a phone number or email that doesn't match an existing user, an invitation is created. Phone number invitees receive an SMS, and email invitees receive a sign-up link. Invitees are automatically added to the organization when they sign up with the same phone number or email. |
+| `permissions` | `string[]` | No | A list of permissions to assign when adding a member. &lt;br/&gt;Optional. If you leave it out, the member gets the organization's default member role. &lt;br/&gt;Valid values: `"admin"`, `"operator"`, `"prompter"`, `"viewer"`. See [Roles and permissions](https://docs.bland.ai/platform/roles-and-permissions) for what each role can do. |
+| `is_invite` | `boolean` | No | Whether the removal applies to an invite instead of a full member. &lt;br/&gt;Required only when `action` is `"remove"`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null \| null` | No | Always `null` upon successful update. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+
+
+---
+
+## updateProperties
+
+`orgs.updateProperties`
+
+Modify specific properties of an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.orgs.updateProperties({
+	org_id: 'd6b149e1-f971-4641-8d28-64fdf78368af',
+	updates: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization. |
+| `updates` | `Record<string, any>` | Yes | An object containing the properties to update. &lt;br/&gt;&lt;br/&gt;**Valid keys:** - `"org_display_name"` (string) - The display name of the organization. Must be between **1 and 30 characters**. - `"preferences"` (object) - Preference settings for the organization. This replaces the whole object, so include every preference you want to keep: - `"use_bland_url"` (boolean) - Whether the organization prefers to use the Bland URL. - `"recording_lifespan_days"` (integer) - The lifespan of recordings in days. Must be between **1 and 1825** (inclusive) or `-1` to disable retention. - `"default_member_role"` (string) - The role new members get when they're added without one, including through SSO. One of `"admin"`, `"operator"`, `"prompter"` or `"viewer"`. Defaults to `"viewer"`. See [Roles and permissions](https://docs.bland.ai/platform/roles-and-permissions). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated organization properties. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_slug?: string | null,
+  org_display_name?: string | null,
+  org_image_url?: string | null | null,
+  org_plan?: string | null,
+  org_creation_date?: string | null,
+  kyc_level?: number | null,
+  placement_group?: string | null,
+  is_deleted?: boolean | null,
+  is_stripe_overdue?: boolean | null,
+  is_suspended?: boolean | null,
+  org_rate_limit?: number | null,
+  org_type?: string | null,
+  entitlements?: any[] | null,
+  preferences?: {
+    use_bland_url?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

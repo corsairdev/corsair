@@ -1,0 +1,140 @@
+---
+title: "Meta Ads API: Async Creatives"
+sidebarTitle: "Async Creatives"
+description: "Meta Ads API reference for Async Creatives: 2 `metaads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meta Ads API reference](/plugins/metaads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`asyncCreatives.create`
+
+Start a non-idempotent asynchronous creative creation job
+
+**Risk:** `write`
+
+```ts
+await corsair.metaads.api.asyncCreatives.create({
+  accountId: "1234567890",
+  name: "Creative job",
+  creativeSpec: { name: "Sample creative", objectStoryId: "1234567895_1234567897" },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `creativeSpec` | `object` | Yes | — |
+
+Starts a non-idempotent creative job with notifications fixed to OFF; notification URIs are intentionally unsupported and creative form data is removed from propagated errors.
+
+<AccordionGroup>
+<Accordion title="creativeSpec full type">
+
+```text
+{
+  name: string,
+  objectStoryId?: string,
+  objectStorySpec?: {
+    page_id: string,
+    link_data?: Record<string, any>,
+    photo_data?: Record<string, any>,
+    video_data?: Record<string, any>,
+    text_data?: Record<string, any>,
+    template_data?: Record<string, any>
+  },
+  authorizationCategory?: POLITICAL | POLITICAL_WITH_DIGITALLY_CREATED_MEDIA
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`asyncCreatives.list`
+
+List asynchronous ad creative jobs for an account
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.asyncCreatives.list({ accountId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `isCompleted` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists safe asynchronous creative job status fields and supports Graph cursor pagination.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  owner_id?: string | number,
+  name?: string,
+  is_completed?: boolean,
+  total_count?: number,
+  initial_count?: number,
+  in_progress_count?: number,
+  success_count?: number,
+  error_count?: number,
+  canceled_count?: number,
+  notification_mode?: OFF | ON_COMPLETE | string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

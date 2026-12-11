@@ -1,0 +1,299 @@
+---
+title: "Moco API: Reports"
+sidebarTitle: "Reports"
+description: "Moco API reference for Reports: 5 `moco.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moco API reference](/plugins/moco/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## absences
+
+`reports.absences`
+
+Get absences report
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.reports.absences({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `number` | No | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null,
+  total_vacation_days?: number | null,
+  used_vacation_days?: number | null,
+  planned_vacation_days?: number | null,
+  sickdays?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cashflow
+
+`reports.cashflow`
+
+Get cashflow report, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.reports.cashflow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+| `per_page` | `number` | No | Page size. |
+| `from` | `string` | No | Report range start. Format: YYYY-MM-DD (e.g. `2026-01-01`). |
+| `to` | `string` | No | Report range end. Format: YYYY-MM-DD (e.g. `2026-01-31`). |
+| `term` | `string` | No | — |
+| `kinds` | `(incoming_invoice_payments \| incoming_invoice_open \| incoming_payment_schedules \| incoming_time_and_material_retainer_budgets \| incoming_expenses \| incoming_unbilled_activities \| incoming_planned_activities \| outgoing_purchase_payments \| outgoing_purchase_unpaid \| outgoing_fix_costs \| outgoing_purchase_order_once \| outgoing_purchase_order_recurring \| outgoing_purchase_order_expense)[]` | No | Filter by record kinds. Pass multiple values as `kinds[]=a&kinds[]=b` (repeating `kinds=` without brackets keeps only the last value). If omitted, all kinds are included. `outgoing_fix_costs` includes planned fixed costs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page, default 100), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  record_id?: number | null,
+  company_id?: number | null | null,
+  description?: string | null,
+  user_id?: number | null | null,
+  amount_in_account_currency?: number | null,
+  kind?: string | null,
+  date?: string | null,
+  company?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## finance
+
+`reports.finance`
+
+Get finance report, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.reports.finance({
+	from: '2026-01-01',
+	to: '2026-01-31',
+	kinds: ['incoming_invoices'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+| `per_page` | `number` | No | Page size. |
+| `from` | `string` | No | Report range start. Format: YYYY-MM-DD (e.g. `2026-01-01`). |
+| `to` | `string` | No | Report range end. Format: YYYY-MM-DD (e.g. `2026-01-31`). |
+| `term` | `string` | No | — |
+| `company_id` | `number` | No | — |
+| `kinds` | `(incoming_invoices \| incoming_draft_invoices \| incoming_payment_schedules \| incoming_fixprice_retainer_payment_schedules \| incoming_time_and_material_retainer_budgets \| incoming_expenses \| incoming_activities \| incoming_activities_planned \| incoming_recurring_expenses \| outgoing_purchases \| outgoing_fixed_costs \| outgoing_fixed_costs_planned \| outgoing_purchase_orders_once \| outgoing_purchase_orders_recurring \| outgoing_purchase_orders_expenses)[]` | No | Filter by record kinds. Pass multiple values as `kinds[]=a&kinds[]=b` (repeating `kinds=` without brackets keeps only the last value). If omitted, all kinds are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page, default 100), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  record_id?: number | null,
+  company_id?: number | null | null,
+  description?: string | null,
+  user_id?: number | null | null,
+  net_amount_in_account_currency?: number | null,
+  kind?: string | null,
+  date?: string | null,
+  company?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## plannedVsTracked
+
+`reports.plannedVsTracked`
+
+Get planned vs tracked report, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.reports.plannedVsTracked({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+| `per_page` | `number` | No | Page size. |
+| `from` | `string` | No | Report range start. Format: YYYY-MM-DD (e.g. `2026-01-01`). |
+| `to` | `string` | No | Report range end. Format: YYYY-MM-DD (e.g. `2026-01-31`). |
+| `user_ids` | `number[] \| string` | No | List of user IDs as repeated params or comma-separated string. |
+| `project_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page, default 100), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  user_id?: number | null,
+  project_id?: number | null,
+  tracked_hours?: number | null,
+  planned_hours?: number | null,
+  delta?: number | null,
+  quota?: number | null,
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    name?: string | null,
+    initials?: string | null,
+    color?: string | null,
+    unit?: {
+      id?: number | null,
+      name?: string | null
+    } | null
+  } | null,
+  project?: {
+    id?: number | null,
+    identifier?: string | null,
+    name?: string | null,
+    company?: {
+      id?: number | null,
+      name?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## utilization
+
+`reports.utilization`
+
+Get utilization report
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.reports.utilization({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Report range start. Format: YYYY-MM-DD (e.g. `2026-01-01`). |
+| `to` | `string` | No | Report range end. Format: YYYY-MM-DD (e.g. `2026-01-31`). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  user_id?: number | null,
+  target_hours?: number | null,
+  billable_hours?: number | null,
+  unbillable_hours?: number | null,
+  billable_seconds?: number | null,
+  unbillable_seconds?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

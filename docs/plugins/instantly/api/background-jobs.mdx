@@ -1,0 +1,113 @@
+---
+title: "Instantly API: Background Jobs"
+sidebarTitle: "Background Jobs"
+description: "Instantly API reference for Background Jobs: 2 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`backgroundJobs.get`
+
+Get one background job, e.g. the one leads.move or accounts.enableWarmup returned
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.backgroundJobs.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the requested item |
+| `data_fields` | `string` | No | Comma-separated list of fields to include from the `data` object (e.g., "success_count,failed_count" or "moved_lead_emails,moved_leads"). For `move-leads` jobs, `moved_lead_emails` is capped at 10,000 entries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the background job |
+| `workspace_id` | `string \| null` | No | Workspace ID |
+| `user_id` | `string \| null` | No | The id of the user that triggered the action that created the job |
+| `type` | `string \| null` | No | Type of background job; move-leads Move Leads, import-leads Import Leads, export-leads Export Leads, update-warmup-accounts Update Warmup Accounts, rename-variable Rename Variable, broadcast-ai-generate AI broadcast generati |
+| `entity_id` | `string \| null` | No | The id of the entity that the job is related to |
+| `entity_type` | `string \| null` | No | Type of entity; list The entity is a lead list, campaign The entity is a campaign, workspace The entity is a workspace, broadcast The entity is an email-marketing broadcast, subscriber-group-sync The entity is a subs |
+| `data` | `Record<string, any> \| null` | No | Data about the job, used to store any additional information we need to process the job |
+| `progress` | `number \| null` | No | Progress of the job as a percentage (from 0 to 100) |
+| `status` | `string \| null` | No | Job status; pending The background job is waiting in the queue to be processed, in-progress The background job is being processed, success The background job has been successfully processed, failed The background |
+| `created_at` | `string \| null` | No | Timestamp when the job was created |
+| `updated_at` | `string \| null` | No | Timestamp when the job was last updated |
+
+
+
+---
+
+## list
+
+`backgroundJobs.list`
+
+List background jobs (lead moves, imports, warmup changes) with status and progress
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.backgroundJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return |
+| `starting_after` | `string` | No | — |
+| `ids` | `string` | No | The ID of the job. Multiple IDs can be provided as a comma-separated list |
+| `included_ids` | `string` | No | The ID of the job to be included in the response. Multiple IDs can be provided as a comma-separated list |
+| `excluded_ids` | `string` | No | The ID of the job to be excluded from the response. Multiple IDs can be provided as a comma-separated list |
+| `type` | `move-leads \| import-leads \| export-leads \| update-warmup-accounts \| rename-variable \| broadcast-ai-generate \| broadcast-website-scrape \| import-subscribers-from-crm \| resync-subscriber-crm-tags \| journey-ai-build \| delete-leads` | No | The type of the job |
+| `entity_type` | `list \| campaign \| workspace \| broadcast \| subscriber-group-sync \| subscriber-group \| journey` | No | The type of the entity |
+| `entity_id` | `string` | No | The ID of the entity. Multiple IDs can be provided as a comma-separated list |
+| `status` | `string` | No | The status of the job. Multiple statuses can be provided as a comma-separated list. Valid statuses are: pending, in-progress, success, failed, draining, paused, cancelled |
+| `sort_column` | `created_at \| updated_at` | No | The column to sort the results by; created_at Created at, updated_at Updated at |
+| `sort_order` | `asc \| desc` | No | The order to sort the results by; asc Ascending, desc Descending |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: string | null,
+  user_id?: string | null,
+  type?: string | null,
+  entity_id?: string | null,
+  entity_type?: string | null,
+  data?: Record<string, any> | null,
+  progress?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

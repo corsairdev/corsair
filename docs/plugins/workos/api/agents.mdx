@@ -1,0 +1,1198 @@
+---
+title: "WorkOS API: Agents"
+sidebarTitle: "Agents"
+description: "WorkOS API reference for Agents: 18 `workos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## blueprints.create
+
+`agents.blueprints.create`
+
+Create an agent blueprint.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.agents.blueprints.create({ name: 'Foo Corporation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Human-readable name of the agent blueprint. |
+| `description` | `string` | No | Human-readable description of the agent blueprint. |
+| `permissions_enforcement` | `rbac \| static` | No | How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. Defaults to `rbac`. `static` is only available to teams in the protected resources beta. |
+| `allowed_auth_methods` | `(api_key \| mcp \| ema \| agent_registration)[]` | No | Authorization methods that may mint grants or sessions for this blueprint, within what the environment allows: `api_key`, `mcp`, `ema`, and `agent_registration`. Defaults to `api_key`, `mcp` and `ema`. An empty list allows none. |
+| `permissions` | `object[]` | No | Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once. |
+| `invocable_by` | `object` | No | Who may mint sessions from this blueprint. |
+| `invocable_as` | `object` | No | How sessions may be minted from this blueprint. |
+| `session_settings` | `object` | No | Token and session lifetimes for sessions minted from this blueprint. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+(
+  {
+    slug: string,
+    instance_types: (delegated | autonomous | anonymous)[]
+  } | string
+)[]
+```
+</Accordion>
+
+<Accordion title="invocable_by full type">
+
+```text
+{
+  role_slugs?: string[],
+  organization_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="invocable_as full type">
+
+```text
+{
+  instance_types?: (delegated | autonomous | anonymous)[]
+}
+```
+</Accordion>
+
+<Accordion title="session_settings full type">
+
+```text
+{
+  max_age_seconds: number,
+  access_token_ttl_seconds: number,
+  refresh_token_ttl_seconds: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the agent blueprint object. |
+| `id` | `string \| null` | No | Unique identifier of the agent blueprint. |
+| `name` | `string \| null` | No | Human-readable name of the agent blueprint. |
+| `description` | `string \| null \| null` | No | Human-readable description of the agent blueprint. |
+| `permissions_enforcement` | `string \| null` | No | How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. |
+| `allowed_auth_methods` | `string[] \| null` | No | Authorization methods that may mint grants or sessions for this blueprint, within what the environment allows: `api_key`, `mcp`, `ema`, and/or `agent_registration`. |
+| `permissions` | `string[] \| null` | No | Deprecated: use `scoped_permissions`. Slugs of every permission in the ceiling, across all instance types. |
+| `scoped_permissions` | `object[] \| null` | No | Permissions forming the ceiling on what sessions minted from this blueprint may do, with the instance types that receive each one. |
+| `invocable_by` | `object \| null` | No | Who may mint sessions from this blueprint. |
+| `invocable_as` | `object \| null` | No | How sessions may be minted from this blueprint. |
+| `session_settings` | `object \| null` | No | Token and session lifetimes for sessions minted from this blueprint. |
+| `created_at` | `string \| null` | No | Timestamp when the agent blueprint was created. |
+| `updated_at` | `string \| null` | No | Timestamp when the agent blueprint was last updated. |
+
+<AccordionGroup>
+<Accordion title="scoped_permissions full type">
+
+```text
+{
+  slug?: string | null,
+  instance_types?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invocable_by full type">
+
+```text
+{
+  role_slugs?: string[] | null,
+  organization_ids?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invocable_as full type">
+
+```text
+{
+  instance_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="session_settings full type">
+
+```text
+{
+  max_age_seconds?: number | null,
+  access_token_ttl_seconds?: number | null,
+  refresh_token_ttl_seconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## blueprints.delete
+
+`agents.blueprints.delete`
+
+Delete an agent blueprint.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.agents.blueprints.delete({ agent_blueprint_id: 'agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_blueprint_id` | `string` | Yes | The unique ID of the agent blueprint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+## blueprints.get
+
+`agents.blueprints.get`
+
+Get an agent blueprint.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.agents.blueprints.get({ agent_blueprint_id: 'agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_blueprint_id` | `string` | Yes | The unique ID of the agent blueprint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the agent blueprint object. |
+| `id` | `string \| null` | No | Unique identifier of the agent blueprint. |
+| `name` | `string \| null` | No | Human-readable name of the agent blueprint. |
+| `description` | `string \| null \| null` | No | Human-readable description of the agent blueprint. |
+| `permissions_enforcement` | `string \| null` | No | How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. |
+| `allowed_auth_methods` | `string[] \| null` | No | Authorization methods that may mint grants or sessions for this blueprint, within what the environment allows: `api_key`, `mcp`, `ema`, and/or `agent_registration`. |
+| `permissions` | `string[] \| null` | No | Deprecated: use `scoped_permissions`. Slugs of every permission in the ceiling, across all instance types. |
+| `scoped_permissions` | `object[] \| null` | No | Permissions forming the ceiling on what sessions minted from this blueprint may do, with the instance types that receive each one. |
+| `invocable_by` | `object \| null` | No | Who may mint sessions from this blueprint. |
+| `invocable_as` | `object \| null` | No | How sessions may be minted from this blueprint. |
+| `session_settings` | `object \| null` | No | Token and session lifetimes for sessions minted from this blueprint. |
+| `created_at` | `string \| null` | No | Timestamp when the agent blueprint was created. |
+| `updated_at` | `string \| null` | No | Timestamp when the agent blueprint was last updated. |
+
+<AccordionGroup>
+<Accordion title="scoped_permissions full type">
+
+```text
+{
+  slug?: string | null,
+  instance_types?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invocable_by full type">
+
+```text
+{
+  role_slugs?: string[] | null,
+  organization_ids?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invocable_as full type">
+
+```text
+{
+  instance_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="session_settings full type">
+
+```text
+{
+  max_age_seconds?: number | null,
+  access_token_ttl_seconds?: number | null,
+  refresh_token_ttl_seconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## blueprints.list
+
+`agents.blueprints.list`
+
+List agent blueprints.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.agents.blueprints.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+
+<AccordionGroup>
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  permissions_enforcement?: string | null,
+  allowed_auth_methods?: string[] | null,
+  permissions?: string[] | null,
+  scoped_permissions?: {
+    slug?: string | null,
+    instance_types?: string[] | null
+  }[] | null,
+  invocable_by?: {
+    role_slugs?: string[] | null,
+    organization_ids?: string[] | null
+  } | null,
+  invocable_as?: {
+    instance_types?: string[] | null
+  } | null,
+  session_settings?: {
+    max_age_seconds?: number | null,
+    access_token_ttl_seconds?: number | null,
+    refresh_token_ttl_seconds?: number | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## blueprints.update
+
+`agents.blueprints.update`
+
+Update an agent blueprint.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.agents.blueprints.update({ agent_blueprint_id: 'agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_blueprint_id` | `string` | Yes | The unique ID of the agent blueprint. |
+| `name` | `string` | No | Human-readable name of the agent blueprint. |
+| `description` | `string \| null` | No | Human-readable description of the agent blueprint. Pass `null` to clear it. |
+| `permissions_enforcement` | `rbac \| static` | No | How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. `static` is only available to teams in the protected resources beta. |
+| `allowed_auth_methods` | `(api_key \| mcp \| ema \| agent_registration)[]` | No | Authorization methods that may mint grants or sessions for this blueprint. Removing a method refuses new grants and sessions through it at once; grants already issued through it stay live unless `revoke_existing_grants` is `true`. |
+| `revoke_existing_grants` | `boolean` | No | When `true`, revokes the live grants of this blueprint's agents that were issued through an authorization method the blueprint no longer allows after this update. Defaults to `false`. |
+| `permissions` | `object[]` | No | Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once. |
+| `invocable_by` | `object` | No | Who may mint sessions from this blueprint. Omitted lists are left unchanged. |
+| `invocable_as` | `object` | No | How sessions may be minted from this blueprint. Omitted lists are left unchanged. |
+| `session_settings` | `object` | No | Token and session lifetimes for sessions minted from this blueprint. Omitted fields are left unchanged. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+(
+  {
+    slug: string,
+    instance_types: (delegated | autonomous | anonymous)[]
+  } | string
+)[]
+```
+</Accordion>
+
+<Accordion title="invocable_by full type">
+
+```text
+{
+  role_slugs?: string[],
+  organization_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="invocable_as full type">
+
+```text
+{
+  instance_types?: (delegated | autonomous | anonymous)[]
+}
+```
+</Accordion>
+
+<Accordion title="session_settings full type">
+
+```text
+{
+  max_age_seconds?: number,
+  access_token_ttl_seconds?: number,
+  refresh_token_ttl_seconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the agent blueprint object. |
+| `id` | `string \| null` | No | Unique identifier of the agent blueprint. |
+| `name` | `string \| null` | No | Human-readable name of the agent blueprint. |
+| `description` | `string \| null \| null` | No | Human-readable description of the agent blueprint. |
+| `permissions_enforcement` | `string \| null` | No | How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. |
+| `allowed_auth_methods` | `string[] \| null` | No | Authorization methods that may mint grants or sessions for this blueprint, within what the environment allows: `api_key`, `mcp`, `ema`, and/or `agent_registration`. |
+| `permissions` | `string[] \| null` | No | Deprecated: use `scoped_permissions`. Slugs of every permission in the ceiling, across all instance types. |
+| `scoped_permissions` | `object[] \| null` | No | Permissions forming the ceiling on what sessions minted from this blueprint may do, with the instance types that receive each one. |
+| `invocable_by` | `object \| null` | No | Who may mint sessions from this blueprint. |
+| `invocable_as` | `object \| null` | No | How sessions may be minted from this blueprint. |
+| `session_settings` | `object \| null` | No | Token and session lifetimes for sessions minted from this blueprint. |
+| `created_at` | `string \| null` | No | Timestamp when the agent blueprint was created. |
+| `updated_at` | `string \| null` | No | Timestamp when the agent blueprint was last updated. |
+
+<AccordionGroup>
+<Accordion title="scoped_permissions full type">
+
+```text
+{
+  slug?: string | null,
+  instance_types?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invocable_by full type">
+
+```text
+{
+  role_slugs?: string[] | null,
+  organization_ids?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invocable_as full type">
+
+```text
+{
+  instance_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="session_settings full type">
+
+```text
+{
+  max_age_seconds?: number | null,
+  access_token_ttl_seconds?: number | null,
+  refresh_token_ttl_seconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## blueprintsTokens.create
+
+`agents.blueprintsTokens.create`
+
+Mint an agent token (POST /agents/blueprints/&#123;agent_blueprint_id&#125;/tokens).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.agents.blueprintsTokens.create({ agent_blueprint_id: 'agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY', type: 'user_delegated', user_access_token: 'REPLACE_WITH_USER_ACCESS_TOKEN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_blueprint_id` | `string` | Yes | The unique ID of the agent blueprint. |
+| `type` | `user_delegated \| autonomous \| agent_delegated \| refresh` | Yes | How the session is minted: `user_delegated`, `autonomous`, `agent_delegated`, or `refresh`. |
+| `user_access_token` | `string` | No | The access token of the user delegating to the agent. The token identifies the user and organization; effective permissions are resolved server-side. |
+| `intent` | `string` | No | Optional caller-supplied context, echoed as an object with a `text` field in the `intent` claim of the minted access token. |
+| `organization_id` | `string` | No | The organization the agent acts within when operating as itself. |
+| `agent_access_token` | `string` | No | The agent's own access token to exchange for a new session on the same instance. The token must have been minted from this blueprint; permissions are re-derived from current authority. |
+| `refresh_token` | `string` | No | The refresh token issued with a previous agent access token. Refresh tokens are single-use: each refresh rotates it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string \| null` | No | The agent access token (a JWT) carrying the effective permissions. |
+| `token_type` | `string \| null` | No | Always `Bearer`. |
+| `expires_in` | `number \| null` | No | Number of seconds until the access token expires. |
+| `refresh_token` | `string \| null` | No | Single-use refresh token for rotating the access token within the session lifetime. |
+| `agent_instance_id` | `string \| null` | No | The agent instance the session belongs to. |
+| `new_instance` | `boolean \| null` | No | Whether this mint created the agent instance: `true` only for the mint that inserted the row, `false` when an existing instance was reused (including when a concurrent mint inserted it first). |
+| `agent_instance_session_id` | `string \| null` | No | The backing agent instance session. |
+| `permissions` | `string[] \| null` | No | The effective permission slugs carried by the token. |
+
+
+
+---
+
+## blueprintsTokens.validate
+
+`agents.blueprintsTokens.validate`
+
+Validate an agent token.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.agents.blueprintsTokens.validate({ agent_blueprint_id: 'agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY', agent_access_token: 'eyJhbGciOiJSUzI1NiIsImtpZCI6...' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_blueprint_id` | `string` | Yes | The unique ID of the agent blueprint. |
+| `agent_access_token` | `string` | Yes | The agent access token (a JWT) to validate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | Always `true`: an invalid token is reported as an error with a stable code, never as a `200`. |
+| `agent_instance_id` | `string \| null` | No | The agent instance the token was minted for. |
+| `agent_instance_session_id` | `string \| null` | No | The agent instance session backing the token. |
+| `application_grant_id` | `string \| null \| null` | No | The application grant backing the token, or `null` when the token is backed by an agent instance session. |
+| `organization_id` | `string \| null` | No | The organization the agent acts within. |
+| `permissions` | `string[] \| null` | No | The effective permission slugs carried by the token. |
+| `intent` | `string \| null \| null` | No | The caller-supplied context echoed into the token at mint time, or `null` when none was given. |
+| `acting_user_id` | `string \| null \| null` | No | The delegating user carried in the `act.sub` claim of the token, or `null` for autonomous sessions. |
+| `session_expires_at` | `string \| null` | No | When the backing agent instance session expires. |
+
+
+
+---
+
+## claimsAttempts.update
+
+`agents.claimsAttempts.update`
+
+Link a claim attempt to an external user.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.agents.claimsAttempts.update({
+	type: 'link_external_user',
+	claim_attempt_token: 'cla_tkn_01EHWNCE74X7JSDV0X3SZ3KJNY',
+	user: { email: 'ada@checkout.test', external_id: 'user_abc123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `link_external_user` | Yes | The operation to perform on the claim attempt. Currently only `link_external_user` is supported. |
+| `claim_attempt_token` | `string` | Yes | The token identifying the claim attempt. |
+| `user` | `object` | Yes | The user to attach to the claim attempt, identified by email and external ID. |
+| `organization_id` | `string` | No | The organization to place the agent in. Required when the user belongs to more than one organization. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  email: string,
+  external_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The agent registration ID. |
+| `status` | `string \| null` | No | Current status of the agent registration. |
+| `user_code` | `string \| null \| null` | No | The user code the agent needs to complete the claim. Null while the user must first consent at claim/approve. |
+| `organizations` | `object[] \| null` | No | Organizations the user belongs to, offered as placement choices. |
+| `agent_client` | `object \| null` | No | The agent client asking for access. Present when consent is required. |
+| `resource` | `object \| null` | No | The resource the agent asks to access. Present when consent is required. |
+| `organization` | `object \| null` | No | The selected (or only) organization. Null while the user must choose one. Present when consent is required. |
+| `agent_profiles` | `object[] \| null` | No | Agent profiles the user may grant in the organization. Empty when none is eligible. Present when consent is required. |
+
+<AccordionGroup>
+<Accordion title="organizations full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_client full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  uri?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="agent_profiles full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  permissions_enforcement?: string | null,
+  permissions?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## credentials.validate
+
+`agents.credentials.validate`
+
+Validate an agent credential.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.agents.credentials.validate({ type: 'api_key', credential: 'sk_agent_example_1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `api_key \| access_token` | Yes | The kind of credential being validated — an agent API key or an agent access token. |
+| `credential` | `string \| string` | Yes | — |
+| `audience` | `string` | No | When provided, the access token's `aud` claim is verified against this value. Tokens issued for a different resource are rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | Whether the presented credential is valid. |
+| `registration_id` | `string \| null \| null` | No | Identifier of the agent registration the credential belongs to, or `null` when the credential is invalid. |
+| `expires_at` | `string \| null \| null` | No | The timestamp when the credential expires, or `null` when the credential is invalid. |
+
+
+
+---
+
+## instances.delete
+
+`agents.instances.delete`
+
+Delete an agent instance.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.agents.instances.delete({ agent_instance_id: 'agent_01EHWNCE74X7JSDV0X3SZ3KJNY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_instance_id` | `string` | Yes | The unique ID of the agent instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+## instances.get
+
+`agents.instances.get`
+
+Get an agent instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.agents.instances.get({ agent_instance_id: 'agent_01EHWNCE74X7JSDV0X3SZ3KJNY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_instance_id` | `string` | Yes | The unique ID of the agent instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the agent instance object. |
+| `id` | `string \| null` | No | Unique identifier of the agent instance. |
+| `agent_blueprint_id` | `string \| null` | No | The blueprint this instance was minted from. |
+| `organization_id` | `string \| null` | No | The organization the instance acts within. |
+| `organization_membership_id` | `string \| null \| null` | No | The organization membership of the delegating user; `null` for autonomous instances. |
+| `type` | `string \| null` | No | Whether the instance acts on behalf of a specific user (`delegated`), as itself (`autonomous`), or for no user through an unclaimed agent registration (`anonymous`). |
+| `created_at` | `string \| null` | No | Timestamp when the agent instance was created. |
+| `updated_at` | `string \| null` | No | Timestamp when the agent instance was last updated. |
+
+
+
+---
+
+## instances.list
+
+`agents.instances.list`
+
+List agent instances.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.agents.instances.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+| `organization_id` | `string` | No | Only return instances acting within this organization. |
+| `agent_blueprint_id` | `string` | No | Only return instances minted from this blueprint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+
+<AccordionGroup>
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  agent_blueprint_id?: string | null,
+  organization_id?: string | null,
+  organization_membership_id?: string | null | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registrations.get
+
+`agents.registrations.get`
+
+Get an agent registration.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.agents.registrations.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the agent registration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the agent registration. |
+| `agent_identity` | `object \| null` | No | The agent identity associated with this registration. |
+| `organization_id` | `string \| null` | No | Identifier of the organization the agent is registered to. |
+| `status` | `string \| null` | No | The current verification status of the registration. |
+| `revoked_at` | `string \| null \| null` | No | The timestamp when the registration was revoked, or `null` if it has not been revoked. |
+| `kind` | `string \| null` | No | The kind of agent registration. |
+| `claim` | `object \| null` | No | The claim associated with this registration, or `null` if the registration has no claim. |
+| `created_at` | `string \| null` | No | The timestamp when the registration was created. |
+| `updated_at` | `string \| null` | No | The timestamp when the registration was last updated. |
+
+<AccordionGroup>
+<Accordion title="agent_identity full type">
+
+```text
+{
+  id?: string | null,
+  userland_user_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="claim full type">
+
+```text
+{
+  id?: string | null,
+  claim_completion?: {
+    id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    expires_at?: string | null,
+    claimed_at?: string | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registrations.list
+
+`agents.registrations.list`
+
+List agent registrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.agents.registrations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+| `user_id` | `string` | No | Only return registrations whose agent identity is bound to this user. |
+| `organization_id` | `string` | No | Only return registrations belonging to this organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+
+<AccordionGroup>
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agent_identity?: {
+    id?: string | null,
+    userland_user_id?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  organization_id?: string | null,
+  status?: string | null,
+  revoked_at?: string | null | null,
+  kind?: string | null,
+  claim?: {
+    id?: string | null,
+    claim_completion?: {
+      id?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      expires_at?: string | null,
+      claimed_at?: string | null
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    expires_at?: string | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registrations.revoke
+
+`agents.registrations.revoke`
+
+Revoke an agent registration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.agents.registrations.revoke({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the agent registration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the agent registration. |
+| `agent_identity` | `object \| null` | No | The agent identity associated with this registration. |
+| `organization_id` | `string \| null` | No | Identifier of the organization the agent is registered to. |
+| `status` | `string \| null` | No | The current verification status of the registration. |
+| `revoked_at` | `string \| null \| null` | No | The timestamp when the registration was revoked, or `null` if it has not been revoked. |
+| `kind` | `string \| null` | No | The kind of agent registration. |
+| `claim` | `object \| null` | No | The claim associated with this registration, or `null` if the registration has no claim. |
+| `created_at` | `string \| null` | No | The timestamp when the registration was created. |
+| `updated_at` | `string \| null` | No | The timestamp when the registration was last updated. |
+
+<AccordionGroup>
+<Accordion title="agent_identity full type">
+
+```text
+{
+  id?: string | null,
+  userland_user_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="claim full type">
+
+```text
+{
+  id?: string | null,
+  claim_completion?: {
+    id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    expires_at?: string | null,
+    claimed_at?: string | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.get
+
+`agents.sessions.get`
+
+Get an agent instance session.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.agents.sessions.get({ agent_instance_session_id: 'agent_session_01EHWNCE74X7JSDV0X3SZ3KJNY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_instance_session_id` | `string` | Yes | The unique ID of the agent instance session. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the agent instance session object. |
+| `id` | `string \| null` | No | Unique identifier of the agent instance session. |
+| `agent_instance_id` | `string \| null` | No | The agent instance the session belongs to. |
+| `status` | `string \| null` | No | Derived from `revoked_at` and `expires_at` at read time; a revoked session stays `revoked` even after it expires. |
+| `expires_at` | `string \| null` | No | Timestamp when the session expires. |
+| `revoked_at` | `string \| null \| null` | No | Timestamp when the session was revoked; `null` if it has not been revoked. |
+| `created_at` | `string \| null` | No | Timestamp when the session was created. |
+| `updated_at` | `string \| null` | No | Timestamp when the session was last updated. |
+
+
+
+---
+
+## sessions.list
+
+`agents.sessions.list`
+
+List agent instance sessions.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.agents.sessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+| `organization_id` | `string` | No | Only return sessions of instances acting within this organization. |
+| `agent_blueprint_id` | `string` | No | Only return sessions of instances minted from this blueprint. |
+| `agent_instance_id` | `string` | No | Only return sessions belonging to this agent instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+
+<AccordionGroup>
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  agent_instance_id?: string | null,
+  status?: string | null,
+  expires_at?: string | null,
+  revoked_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.revoke
+
+`agents.sessions.revoke`
+
+Revoke an agent instance session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.agents.sessions.revoke({ agent_instance_session_id: 'agent_session_01EHWNCE74X7JSDV0X3SZ3KJNY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_instance_session_id` | `string` | Yes | The unique ID of the agent instance session. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the agent instance session object. |
+| `id` | `string \| null` | No | Unique identifier of the agent instance session. |
+| `agent_instance_id` | `string \| null` | No | The agent instance the session belongs to. |
+| `status` | `string \| null` | No | Derived from `revoked_at` and `expires_at` at read time; a revoked session stays `revoked` even after it expires. |
+| `expires_at` | `string \| null` | No | Timestamp when the session expires. |
+| `revoked_at` | `string \| null \| null` | No | Timestamp when the session was revoked; `null` if it has not been revoked. |
+| `created_at` | `string \| null` | No | Timestamp when the session was created. |
+| `updated_at` | `string \| null` | No | Timestamp when the session was last updated. |
+
+
+
+---
+

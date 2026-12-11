@@ -1,0 +1,308 @@
+---
+title: "Gusto API: Companies"
+sidebarTitle: "Companies"
+description: "Gusto API reference for Companies: 3 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`companies.get`
+
+Get a company. The employees:read scope is required to return home_address and non-work locations. The company_admin:read scope is required to return primary_payroll_admin. The signatories:read scope is required to return primary_signatory. The company's full EIN is removed from the answer. Gusto scope: companies:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.companies.get({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ein` | `string \| null` | No | The Federal Employer Identification Number of the company. |
+| `entity_type` | `string \| null \| null` | No | The tax payer type of the company. |
+| `contractor_only` | `boolean \| null` | No | Whether the company only supports contractors. |
+| `tier` | `string \| null \| null` | No | The Gusto product tier of the company (not applicable to Embedded partner managed companies). |
+| `is_suspended` | `boolean \| null` | No | Whether or not the company is suspended in Gusto. Suspended companies may not run payroll. |
+| `company_status` | `string \| null` | No | The status of the company in Gusto. "Approved" companies are approved to run payroll from a risk and compliance perspective. However, an approved company may still need to resolve other [payroll blockers](https://docs.gusto.com/embedded-payroll/docs/payroll-blockers) to be able to run payroll. "Not Approved" companies may not yet run payroll with Gusto and may need to complete onboarding or contact support. "Suspended" companies may not run payroll with Gusto. In order to unsuspend their account, the company must contact support. |
+| `uuid` | `string \| null` | No | A unique identifier of the company in Gusto. |
+| `name` | `string \| null` | No | The name of the company. |
+| `slug` | `string \| null` | No | The slug of the name of the company. |
+| `trade_name` | `string \| null \| null` | No | The trade name of the company. |
+| `is_partner_managed` | `boolean \| null` | No | Whether the company is fully managed by a partner via the API |
+| `is_high_risk_business` | `boolean \| null` | No | Whether or not Gusto has identified the company as representing a high fraud risk. |
+| `is_marijuana_business` | `boolean \| null` | No | Whether or not the company is a marijuana-related business. |
+| `pay_schedule_type` | `string \| null \| null` | No | The pay schedule assignment type. |
+| `join_date` | `string \| null \| null` | No | Company's first invoiceable event date |
+| `funding_type` | `string \| null \| null` | No | Company's default funding type |
+| `locations` | `object[] \| null` | No | The locations of the company. |
+| `compensations` | `object \| null` | No | The available company-wide compensation rates for the company. |
+| `primary_signatory` | `object \| null` | No | The primary signatory of the company. |
+| `primary_payroll_admin` | `object \| null` | No | The primary payroll admin of the company. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  street_1?: string | null,
+  street_2?: string | null | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  inactive?: boolean | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="compensations full type">
+
+```text
+{
+  hourly?: {
+    uuid?: string | null | null,
+    name?: string | null,
+    multiple?: number | null
+  }[] | null,
+  fixed?: {
+    uuid?: string | null | null,
+    name?: string | null
+  }[] | null,
+  paid_time_off?: {
+    uuid?: string | null | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="primary_signatory full type">
+
+```text
+{
+  uuid?: string | null,
+  first_name?: string | null,
+  middle_initial?: string | null | null,
+  last_name?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  home_address?: {
+    street_1?: string | null,
+    street_2?: string | null | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="primary_payroll_admin full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  phone?: string | null | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`companies.listCustomFields`
+
+Returns a list of the custom fields of the company. Useful when you need to know the schema of custom fields for an entire company. Gusto scope: companies:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.companies.listCustomFields({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `page` | `number` | No | The page that is requested. When unspecified, will load all objects unless endpoint forces pagination. |
+| `per` | `number` | No | Number of objects per page. For majority of endpoints will default to 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Gusto documents it. |
+| `page` | `number \| null` | Yes | X-Page: the page returned; null when Gusto sent no paging headers. |
+| `per_page` | `number \| null` | Yes | X-Per-Page: records a page holds; null when Gusto sent no paging headers. |
+| `total_count` | `number \| null` | Yes | X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. |
+| `total_pages` | `number \| null` | Yes | X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  custom_fields?: {
+    uuid?: string | null,
+    name?: string | null,
+    type?: string | null,
+    description?: string | null | null,
+    selection_options?: string[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`companies.update`
+
+Update a company. `contractor_only` can only change from true to false: false starts onboarding the company for W-2 employees and can't be undone, so the call is rated destructive. Gusto scope: companies:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gusto.api.companies.update({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848', contractor_only: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `contractor_only` | `boolean` | Yes | Whether the company only supports contractors. Must be updated in order for the company to start supporting W-2 employees. Can only be updated from true to false. Note that updating this value will require additional onboarding steps to be completed in order for the company to support W-2 employees. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ein` | `string \| null` | No | The Federal Employer Identification Number of the company. |
+| `entity_type` | `string \| null \| null` | No | The tax payer type of the company. |
+| `contractor_only` | `boolean \| null` | No | Whether the company only supports contractors. |
+| `tier` | `string \| null \| null` | No | The Gusto product tier of the company (not applicable to Embedded partner managed companies). |
+| `is_suspended` | `boolean \| null` | No | Whether or not the company is suspended in Gusto. Suspended companies may not run payroll. |
+| `company_status` | `string \| null` | No | The status of the company in Gusto. "Approved" companies are approved to run payroll from a risk and compliance perspective. However, an approved company may still need to resolve other [payroll blockers](https://docs.gusto.com/embedded-payroll/docs/payroll-blockers) to be able to run payroll. "Not Approved" companies may not yet run payroll with Gusto and may need to complete onboarding or contact support. "Suspended" companies may not run payroll with Gusto. In order to unsuspend their account, the company must contact support. |
+| `uuid` | `string \| null` | No | A unique identifier of the company in Gusto. |
+| `name` | `string \| null` | No | The name of the company. |
+| `slug` | `string \| null` | No | The slug of the name of the company. |
+| `trade_name` | `string \| null \| null` | No | The trade name of the company. |
+| `is_partner_managed` | `boolean \| null` | No | Whether the company is fully managed by a partner via the API |
+| `is_high_risk_business` | `boolean \| null` | No | Whether or not Gusto has identified the company as representing a high fraud risk. |
+| `is_marijuana_business` | `boolean \| null` | No | Whether or not the company is a marijuana-related business. |
+| `pay_schedule_type` | `string \| null \| null` | No | The pay schedule assignment type. |
+| `join_date` | `string \| null \| null` | No | Company's first invoiceable event date |
+| `funding_type` | `string \| null \| null` | No | Company's default funding type |
+| `locations` | `object[] \| null` | No | The locations of the company. |
+| `compensations` | `object \| null` | No | The available company-wide compensation rates for the company. |
+| `primary_signatory` | `object \| null` | No | The primary signatory of the company. |
+| `primary_payroll_admin` | `object \| null` | No | The primary payroll admin of the company. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  street_1?: string | null,
+  street_2?: string | null | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  inactive?: boolean | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="compensations full type">
+
+```text
+{
+  hourly?: {
+    uuid?: string | null | null,
+    name?: string | null,
+    multiple?: number | null
+  }[] | null,
+  fixed?: {
+    uuid?: string | null | null,
+    name?: string | null
+  }[] | null,
+  paid_time_off?: {
+    uuid?: string | null | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="primary_signatory full type">
+
+```text
+{
+  uuid?: string | null,
+  first_name?: string | null,
+  middle_initial?: string | null | null,
+  last_name?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  home_address?: {
+    street_1?: string | null,
+    street_2?: string | null | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="primary_payroll_admin full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  phone?: string | null | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,306 @@
+---
+title: "Moneybird API: Ledger Accounts"
+sidebarTitle: "Ledger Accounts"
+description: "Moneybird API reference for Ledger Accounts: 5 `moneybird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moneybird API reference](/plugins/moneybird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ledgerAccounts.create`
+
+Creates a new ledger account (scope: settings)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.ledgerAccounts.create({
+	rgs_code: 'WOmzNodOmz',
+	ledger_account: { name: 'Website Relaunch', account_type: 'non_current_assets' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `ledger_account` | `object` | No | — |
+| `rgs_code` | `string` | Yes | Existing RGS version 3.5 code, e.g. 'WMfoBelMfo' |
+
+<AccordionGroup>
+<Accordion title="ledger_account full type">
+
+```text
+{
+  name: string,
+  account_type: non_current_assets | current_assets | equity | provisions | non_current_liabilities | current_liabilities | revenue | direct_costs | expenses | other_income_expenses,
+  account_id?: string | number,
+  parent_id?: string | number,
+  allowed_document_types?: (sales_invoice | purchase_invoice | general_journal_document | financial_mutation | payment)[],
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `name` | `string \| null` | No | — |
+| `account_type` | `string \| null` | No | — |
+| `account_id` | `string \| null \| null` | No | — |
+| `parent_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `allowed_document_types` | `string[] \| null` | No | — |
+| `taxonomy_item` | `object \| null` | No | — |
+| `financial_account_id` | `string \| number \| null \| null` | No | A unique record identifier |
+
+<AccordionGroup>
+<Accordion title="taxonomy_item full type">
+
+```text
+{
+  taxonomy_version?: string | null,
+  code?: string | null,
+  name?: string | null,
+  name_english?: string | null | null,
+  reference?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`ledgerAccounts.delete`
+
+Deletes a ledger account (scope: settings)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.ledgerAccounts.delete({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`ledgerAccounts.get`
+
+Returns information about a ledger account (scopes: any of settings, sales_invoices, documents or estimates)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.ledgerAccounts.get({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `name` | `string \| null` | No | — |
+| `account_type` | `string \| null` | No | — |
+| `account_id` | `string \| null \| null` | No | — |
+| `parent_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `allowed_document_types` | `string[] \| null` | No | — |
+| `taxonomy_item` | `object \| null` | No | — |
+| `financial_account_id` | `string \| number \| null \| null` | No | A unique record identifier |
+
+<AccordionGroup>
+<Accordion title="taxonomy_item full type">
+
+```text
+{
+  taxonomy_version?: string | null,
+  code?: string | null,
+  name?: string | null,
+  name_english?: string | null | null,
+  reference?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ledgerAccounts.list`
+
+List all ledger accounts of an administration (scopes: any of settings, sales_invoices, documents or estimates)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.ledgerAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  name?: string | null,
+  account_type?: string | null,
+  account_id?: string | null | null,
+  parent_id?: string | number | null | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  allowed_document_types?: string[] | null,
+  taxonomy_item?: {
+    taxonomy_version?: string | null,
+    code?: string | null,
+    name?: string | null,
+    name_english?: string | null | null,
+    reference?: string | null | null
+  } | null | null,
+  financial_account_id?: string | number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`ledgerAccounts.update`
+
+Updates a ledger account (scope: settings)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.ledgerAccounts.update({
+	id: '458026356994737217',
+	ledger_account: { name: 'Website Relaunch' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `ledger_account` | `object` | No | — |
+| `rgs_code` | `string` | No | Existing RGS version 3.5 code, e.g. 'WMfoBelMfo' |
+
+<AccordionGroup>
+<Accordion title="ledger_account full type">
+
+```text
+{
+  name?: string,
+  account_id?: string | number,
+  account_type?: non_current_assets | current_assets | equity | provisions | non_current_liabilities | current_liabilities | revenue | direct_costs | expenses | other_income_expenses,
+  parent_id?: string | number,
+  allowed_document_types?: (sales_invoice | purchase_invoice | general_journal_document | financial_mutation | payment)[],
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `name` | `string \| null` | No | — |
+| `account_type` | `string \| null` | No | — |
+| `account_id` | `string \| null \| null` | No | — |
+| `parent_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `allowed_document_types` | `string[] \| null` | No | — |
+| `taxonomy_item` | `object \| null` | No | — |
+| `financial_account_id` | `string \| number \| null \| null` | No | A unique record identifier |
+
+<AccordionGroup>
+<Accordion title="taxonomy_item full type">
+
+```text
+{
+  taxonomy_version?: string | null,
+  code?: string | null,
+  name?: string | null,
+  name_english?: string | null | null,
+  reference?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

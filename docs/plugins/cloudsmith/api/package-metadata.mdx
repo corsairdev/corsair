@@ -1,0 +1,245 @@
+---
+title: "Cloudsmith API: Package Metadata"
+sidebarTitle: "Package Metadata"
+description: "Cloudsmith API reference for Package Metadata: 6 `cloudsmith.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`packageMetadata.create`
+
+Attaches a metadata entry to a package: content_type names the JSON schema the content must follow (metadata.validate checks it first), and content holds the data. Returns the entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudsmith.api.packageMetadata.create({
+	package_slug_perm: 'xKYgfsOsboz6',
+	content: {},
+	content_type: 'application/json',
+	source_identity: 'upstream:npmjs',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package_slug_perm` | `string` | Yes | The `slug_perm` of the package. |
+| `content` | `Record<string, any>` | Yes | The metadata payload as a JSON object. |
+| `content_type` | `string` | Yes | The content type describing the structure of the metadata payload. |
+| `source_identity` | `string` | Yes | The identifier for the source of this metadata, for example 'upstream:npmjs'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `Record<string, any> \| null` | No | The metadata payload as a JSON object. |
+| `content_type` | `string \| null` | No | The content type describing the structure of the metadata payload. |
+| `source_identity` | `string \| null` | No | The identifier for the source of this metadata, for example 'upstream:npmjs'. |
+| `slug_perm` | `string \| null` | No | The unique slug identifying this metadata entry. |
+
+
+
+---
+
+## delete
+
+`packageMetadata.delete`
+
+Removes one metadata entry (such as an SBOM or provenance document) from a package. The package itself stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.packageMetadata.delete({ package_slug_perm: 'xKYgfsOsboz6', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package_slug_perm` | `string` | Yes | The `slug_perm` of the package. |
+| `slug_perm` | `string` | Yes | The `slug_perm` of the metadata entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`packageMetadata.get`
+
+Returns one metadata entry of a package: its content and content type, classification, where it came from (source kind and identity) and whether it is canonical.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.packageMetadata.get({ package_slug_perm: 'xKYgfsOsboz6', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package_slug_perm` | `string` | Yes | The `slug_perm` of the package. |
+| `slug_perm` | `string` | Yes | The `slug_perm` of the metadata entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug_perm` | `string \| null` | No | The unique slug identifying this metadata entry. |
+| `content` | `Record<string, any> \| null` | No | The metadata payload as a JSON object. |
+| `content_type` | `string \| null` | No | The content type describing the structure of the metadata payload. |
+| `classification` | `string \| null` | No | The classification assigned to this metadata entry. * `UNKNOWN` - Unknown * `INTRINSIC` - Intrinsic * `SECURITY` - Security * `PROVENANCE` - Provenance * `SBOM` - SBOM * `GENERIC` - Generic |
+| `source_kind` | `string \| null` | No | The origin of this metadata entry, such as upstream, custom, or third party. * `UNKNOWN` - Unknown * `SYSTEM` - System * `UPSTREAM` - Upstream * `CUSTOM` - Custom * `THIRD_PARTY` - Third Party |
+| `source_identity` | `string \| null` | No | The identifier for the source that supplied this metadata. |
+| `is_canonical` | `boolean \| null` | No | Whether this entry is the canonical metadata record for its type. |
+| `source_table` | `string \| null` | No | The backing table or source model for this metadata entry. |
+| `created_at` | `string \| null` | No | When this metadata entry was created. |
+
+
+
+---
+
+## list
+
+`packageMetadata.list`
+
+Lists a package's metadata entries (SBOMs, provenance, attestations), filterable by classification and source kind. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.packageMetadata.list({ package_slug_perm: 'xKYgfsOsboz6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `classification` | `UNKNOWN \| INTRINSIC \| SECURITY \| PROVENANCE \| SBOM \| GENERIC` | No | Filter results by metadata classification. * `UNKNOWN` - Unknown * `INTRINSIC` - Intrinsic * `SECURITY` - Security * `PROVENANCE` - Provenance * `SBOM` - SBOM * `GENERIC` - Generic |
+| `package_slug_perm` | `string` | Yes | The `slug_perm` of the package. |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `source_kind` | `UNKNOWN \| SYSTEM \| UPSTREAM \| CUSTOM \| THIRD_PARTY` | No | Filter results by metadata source kind. * `UNKNOWN` - Unknown * `SYSTEM` - System * `UPSTREAM` - Upstream * `CUSTOM` - Custom * `THIRD_PARTY` - Third Party |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  slug_perm?: string | null,
+  content?: Record<string, any> | null,
+  content_type?: string | null,
+  classification?: string | null,
+  source_kind?: string | null,
+  source_identity?: string | null,
+  is_canonical?: boolean | null,
+  source_table?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`packageMetadata.update`
+
+Changes a metadata entry of a package: its content, content type or source identity. Returns the entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudsmith.api.packageMetadata.update({ package_slug_perm: 'xKYgfsOsboz6', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package_slug_perm` | `string` | Yes | The `slug_perm` of the package. |
+| `slug_perm` | `string` | Yes | The `slug_perm` of the metadata entry. |
+| `content` | `Record<string, any>` | No | The metadata payload as a JSON object. |
+| `content_type` | `string` | No | The content type describing the structure of the metadata payload. |
+| `source_identity` | `string` | No | The identifier for the source of this metadata, for example 'upstream:npmjs'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `Record<string, any> \| null` | No | The metadata payload as a JSON object. |
+| `content_type` | `string \| null` | No | The content type describing the structure of the metadata payload. |
+| `source_identity` | `string \| null` | No | The identifier for the source of this metadata, for example 'upstream:npmjs'. |
+| `slug_perm` | `string \| null` | No | The unique slug identifying this metadata entry. |
+
+
+
+---
+
+## validate
+
+`packageMetadata.validate`
+
+Validate a metadata payload against the JSON schema for its ``content_type`` without persisting it. Returns 200 on success and 422 on validation failure, with the same field-level error shape as the create endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.packageMetadata.validate({
+	content: {},
+	content_type: 'application/json',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `Record<string, any>` | Yes | The metadata payload as a JSON object. |
+| `content_type` | `string` | Yes | The content type describing the structure of the metadata payload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+

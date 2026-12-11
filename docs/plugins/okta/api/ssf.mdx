@@ -1,0 +1,383 @@
+---
+title: "Okta API: Ssf"
+sidebarTitle: "Ssf"
+description: "Okta API reference for Ssf: 7 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## stream.create
+
+`ssf.stream.create`
+
+Create an SSF stream.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.ssf.stream.create({
+	delivery: { method: 'https://schemas.openid.net/secevent/risc/delivery-method/push', endpoint_url: 'https://example.com/' },
+	events_requested: ['https://schemas.openid.net/secevent/caep/event-type/session-revoked'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery` | `object` | Yes | Contains information about the intended SET delivery method by the receiver |
+| `events_requested` | `string[]` | Yes | The events (mapped by the array of event type URIs) that the receiver wants to receive |
+| `format` | `iss_sub` | No | The subject identifier format expected for any SET transmitted. |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  authorization_header?: string | null,
+  endpoint_url: string,
+  method: https://schemas.openid.net/secevent/risc/delivery-method/push | urn:ietf:rfc:8935
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aud` | `string \| string[] \| null` | No | The audience used in the SET. This value is set as `aud` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `delivery` | `object \| null` | No | Contains information about the intended SET delivery method by the receiver |
+| `events_delivered` | `string[] \| null` | No | The events (mapped by the array of event type URIs) that the transmitter actually delivers to the SSF stream. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `events_requested` | `string[] \| null` | No | The events (mapped by the array of event type URIs) that the receiver wants to receive |
+| `events_supported` | `string[] \| null` | No | An array of event type URIs that the transmitter supports. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `format` | `string \| null` | No | The subject identifier format expected for any SET transmitted. |
+| `iss` | `string \| null` | No | The issuer used in security event tokens (SETs). This value is set as `iss` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `min_verification_interval` | `number \| null \| null` | No | The minimum amount of time, in seconds, between two verification requests. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `stream_id` | `string \| null` | No | The ID of the SSF stream configuration |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  authorization_header?: string | null | null,
+  endpoint_url?: string | null,
+  method?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stream.delete
+
+`ssf.stream.delete`
+
+Delete an SSF stream.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.ssf.stream.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `string` | No | The ID of the specified SSF Stream configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## stream.list
+
+`ssf.stream.list`
+
+Retrieve the SSF stream configuration(s).
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.ssf.stream.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `string` | No | The ID of the specified SSF stream configuration |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  aud?: string | string[] | null,
+  delivery?: {
+    authorization_header?: string | null | null,
+    endpoint_url?: string | null,
+    method?: string | null
+  } | null,
+  events_delivered?: string[] | null,
+  events_requested?: string[] | null,
+  events_supported?: string[] | null,
+  format?: string | null,
+  iss?: string | null,
+  min_verification_interval?: number | null | null,
+  stream_id?: string | null
+}[] | {
+  aud?: string | string[] | null,
+  delivery?: {
+    authorization_header?: string | null | null,
+    endpoint_url?: string | null,
+    method?: string | null
+  } | null,
+  events_delivered?: string[] | null,
+  events_requested?: string[] | null,
+  events_supported?: string[] | null,
+  format?: string | null,
+  iss?: string | null,
+  min_verification_interval?: number | null | null,
+  stream_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stream.replace
+
+`ssf.stream.replace`
+
+Replace an SSF stream.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.ssf.stream.replace({
+	delivery: { method: 'https://schemas.openid.net/secevent/risc/delivery-method/push', endpoint_url: 'https://example.com/' },
+	events_requested: ['https://schemas.openid.net/secevent/caep/event-type/session-revoked'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aud` | `string \| string[]` | No | The audience used in the SET. This value is set as `aud` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `delivery` | `object` | Yes | Contains information about the intended SET delivery method by the receiver |
+| `events_delivered` | `string[]` | No | The events (mapped by the array of event type URIs) that the transmitter actually delivers to the SSF stream. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `events_requested` | `string[]` | Yes | The events (mapped by the array of event type URIs) that the receiver wants to receive |
+| `events_supported` | `string[]` | No | An array of event type URIs that the transmitter supports. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `format` | `iss_sub` | No | The subject identifier format expected for any SET transmitted. |
+| `iss` | `string` | No | The issuer used in security event tokens (SETs). This value is set as `iss` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `min_verification_interval` | `number \| null` | No | The minimum amount of time, in seconds, between two verification requests. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `stream_id` | `string` | No | The ID of the SSF stream configuration |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  authorization_header?: string | null,
+  endpoint_url: string,
+  method: https://schemas.openid.net/secevent/risc/delivery-method/push | urn:ietf:rfc:8935
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aud` | `string \| string[] \| null` | No | The audience used in the SET. This value is set as `aud` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `delivery` | `object \| null` | No | Contains information about the intended SET delivery method by the receiver |
+| `events_delivered` | `string[] \| null` | No | The events (mapped by the array of event type URIs) that the transmitter actually delivers to the SSF stream. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `events_requested` | `string[] \| null` | No | The events (mapped by the array of event type URIs) that the receiver wants to receive |
+| `events_supported` | `string[] \| null` | No | An array of event type URIs that the transmitter supports. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `format` | `string \| null` | No | The subject identifier format expected for any SET transmitted. |
+| `iss` | `string \| null` | No | The issuer used in security event tokens (SETs). This value is set as `iss` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `min_verification_interval` | `number \| null \| null` | No | The minimum amount of time, in seconds, between two verification requests. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `stream_id` | `string \| null` | No | The ID of the SSF stream configuration |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  authorization_header?: string | null | null,
+  endpoint_url?: string | null,
+  method?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stream.update
+
+`ssf.stream.update`
+
+Update an SSF stream.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.ssf.stream.update({
+	delivery: { method: 'https://schemas.openid.net/secevent/risc/delivery-method/push', endpoint_url: 'https://example.com/' },
+	events_requested: ['https://schemas.openid.net/secevent/caep/event-type/session-revoked'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aud` | `string \| string[]` | No | The audience used in the SET. This value is set as `aud` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `delivery` | `object` | Yes | Contains information about the intended SET delivery method by the receiver |
+| `events_delivered` | `string[]` | No | The events (mapped by the array of event type URIs) that the transmitter actually delivers to the SSF stream. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `events_requested` | `string[]` | Yes | The events (mapped by the array of event type URIs) that the receiver wants to receive |
+| `events_supported` | `string[]` | No | An array of event type URIs that the transmitter supports. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `format` | `iss_sub` | No | The subject identifier format expected for any SET transmitted. |
+| `iss` | `string` | No | The issuer used in security event tokens (SETs). This value is set as `iss` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `min_verification_interval` | `number \| null` | No | The minimum amount of time, in seconds, between two verification requests. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `stream_id` | `string` | No | The ID of the SSF stream configuration |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  authorization_header?: string | null,
+  endpoint_url: string,
+  method: https://schemas.openid.net/secevent/risc/delivery-method/push | urn:ietf:rfc:8935
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aud` | `string \| string[] \| null` | No | The audience used in the SET. This value is set as `aud` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `delivery` | `object \| null` | No | Contains information about the intended SET delivery method by the receiver |
+| `events_delivered` | `string[] \| null` | No | The events (mapped by the array of event type URIs) that the transmitter actually delivers to the SSF stream. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `events_requested` | `string[] \| null` | No | The events (mapped by the array of event type URIs) that the receiver wants to receive |
+| `events_supported` | `string[] \| null` | No | An array of event type URIs that the transmitter supports. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `format` | `string \| null` | No | The subject identifier format expected for any SET transmitted. |
+| `iss` | `string \| null` | No | The issuer used in security event tokens (SETs). This value is set as `iss` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `min_verification_interval` | `number \| null \| null` | No | The minimum amount of time, in seconds, between two verification requests. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. |
+| `stream_id` | `string \| null` | No | The ID of the SSF stream configuration |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  authorization_header?: string | null | null,
+  endpoint_url?: string | null,
+  method?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## streamStatus.get
+
+`ssf.streamStatus.get`
+
+Retrieve the SSF stream status.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.ssf.streamStatus.get({ stream_id: 'esc1k235GIIztAuGK0g5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `string` | Yes | The ID of the specified SSF stream configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the SSF stream configuration |
+| `stream_id` | `string \| null` | No | The ID of the SSF stream configuration. This corresponds to the value in the query parameter of the request. |
+
+
+
+---
+
+## streamVerification.verify
+
+`ssf.streamVerification.verify`
+
+Verify an SSF stream.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.ssf.streamVerification.verify({ stream_id: 'esc1k235GIIztAuGK0g5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string` | No | An arbitrary string that Okta as a transmitter must echo back to the event receiver in the verification event's payload |
+| `stream_id` | `string` | Yes | The ID of the SSF stream configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+

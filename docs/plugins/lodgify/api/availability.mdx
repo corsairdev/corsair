@@ -1,0 +1,385 @@
+---
+title: "Lodgify API: Availability"
+sidebarTitle: "Availability"
+description: "Lodgify API reference for Availability: 7 `lodgify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lodgify API reference](/plugins/lodgify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`availability.get`
+
+Get availability calendar periods for a property
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.availability.get({ propertyId: 101, from: '2026-06-01T00:00:00Z', to: '2026-06-10T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `number` | Yes | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `includeDetails` | `boolean` | No | — |
+
+Reads all room-type calendars for one property. Input `from` and `to` map to the documented `start` and `end` query parameters; both are required.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user_id?: number,
+  property_id?: number,
+  room_type_id?: number,
+  periods?: {
+    start?: string,
+    end?: string,
+    available?: number,
+    bookings?: {
+      id: number,
+      status?: string | null
+    }[] | null,
+    channel_calendars?: {
+      id: number
+    }[] | null,
+    closed_period?: {
+      id: number
+    }
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAll
+
+`availability.getAll`
+
+Get availability calendars for all Lodgify properties
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.availability.getAll({ from: '2026-06-01T00:00:00Z', to: '2026-06-10T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `includeDetails` | `boolean` | No | — |
+
+Reads calendars for all properties with required `start` and `end` query parameters. `includeDetails` is optional.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user_id?: number,
+  property_id?: number,
+  room_type_id?: number,
+  periods?: {
+    start?: string,
+    end?: string,
+    available?: number,
+    bookings?: {
+      id: number,
+      status?: string | null
+    }[] | null,
+    channel_calendars?: {
+      id: number
+    }[] | null,
+    closed_period?: {
+      id: number
+    }
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLegacyAll
+
+`availability.getLegacyAll`
+
+Read legacy v1 availability for all properties and room types
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.availability.getLegacyAll({ periodStart: '2026-06-01T00:00:00Z', periodEnd: '2026-06-10T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periodStart` | `string` | Yes | — |
+| `periodEnd` | `string` | Yes | — |
+| `combineRoomTypes` | `boolean` | No | — |
+
+Reads the v1 availability period list for all properties. Required dates are `periodStart` and `periodEnd`; `combineRoomTypes` is optional. The `bookingsOnly`, `includeBookingIds`, and `modifiedSince` filters are only supported by the room-type query.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  property_id?: number,
+  room_type_id?: number,
+  period_start?: string,
+  period_end?: string,
+  available?: number,
+  total_units?: number,
+  total_overbooked?: number,
+  is_available?: boolean,
+  booking_ids?: number[] | null,
+  closed_period_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLegacyProperty
+
+`availability.getLegacyProperty`
+
+Read legacy v1 availability for every room type in a property
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.availability.getLegacyProperty({ propertyId: 101, periodStart: '2026-06-01T00:00:00Z', periodEnd: '2026-06-10T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periodStart` | `string` | Yes | — |
+| `periodEnd` | `string` | Yes | — |
+| `combineRoomTypes` | `boolean` | No | — |
+| `propertyId` | `number` | Yes | — |
+
+Reads v1 availability for all room types in a property. `combineRoomTypes` is optional; room-type-only filters are not accepted here.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  property_id?: number,
+  room_type_id?: number,
+  period_start?: string,
+  period_end?: string,
+  available?: number,
+  total_units?: number,
+  total_overbooked?: number,
+  is_available?: boolean,
+  booking_ids?: number[] | null,
+  closed_period_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLegacyRoomType
+
+`availability.getLegacyRoomType`
+
+Read legacy v1 availability for one property room type
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.availability.getLegacyRoomType({
+	propertyId: 101,
+	roomTypeId: 201,
+	periodStart: '2026-06-01T00:00:00Z',
+	periodEnd: '2026-06-10T00:00:00Z',
+	includeBookingIds: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periodStart` | `string` | Yes | — |
+| `periodEnd` | `string` | Yes | — |
+| `combineRoomTypes` | `boolean` | No | — |
+| `propertyId` | `number` | Yes | — |
+| `roomTypeId` | `number` | Yes | — |
+| `bookingsOnly` | `boolean` | No | — |
+| `includeBookingIds` | `boolean` | No | — |
+| `modifiedSince` | `string` | No | — |
+
+Reads v1 availability for one room type using the required date range, with optional `combineRoomTypes`, `bookingsOnly`, `includeBookingIds`, and `modifiedSince` filters.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  property_id?: number,
+  room_type_id?: number,
+  period_start?: string,
+  period_end?: string,
+  available?: number,
+  total_units?: number,
+  total_overbooked?: number,
+  is_available?: boolean,
+  booking_ids?: number[] | null,
+  closed_period_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRoomType
+
+`availability.getRoomType`
+
+Get availability calendar periods for a property room type
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.availability.getRoomType({
+	propertyId: 101,
+	roomTypeId: 201,
+	from: '2026-06-01T00:00:00Z',
+	to: '2026-06-10T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `number` | Yes | — |
+| `roomTypeId` | `number` | Yes | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `includeDetails` | `boolean` | No | — |
+
+Reads one room-type calendar for a property. Input `from` and `to` map to the documented `start` and `end` query parameters.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user_id?: number,
+  property_id?: number,
+  room_type_id?: number,
+  periods?: {
+    start?: string,
+    end?: string,
+    available?: number,
+    bookings?: {
+      id: number,
+      status?: string | null
+    }[] | null,
+    channel_calendars?: {
+      id: number
+    }[] | null,
+    closed_period?: {
+      id: number
+    }
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## set
+
+`availability.set`
+
+Set the number of available units for a room type and period
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.availability.set({
+	propertyId: 101,
+	roomTypeId: 201,
+	period_start: '2026-06-01T00:00:00Z',
+	period_end: '2026-06-10T00:00:00Z',
+	available: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `number` | Yes | — |
+| `roomTypeId` | `number` | Yes | — |
+| `period_start` | `string` | Yes | — |
+| `period_end` | `string` | Yes | — |
+| `available` | `number` | Yes | — |
+
+Updates the number of available units for a room type via the documented v1 `POST /availability/{propertyId}/{roomTypeId}/set` body.
+
+
+
+**Output:** `undefined`
+
+
+---
+

@@ -1,0 +1,282 @@
+---
+title: "Mailgun API: Routes"
+sidebarTitle: "Routes"
+description: "Mailgun API reference for Routes: 6 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`routes.create`
+
+Create a route (POST /v3/routes).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.routes.create({ expression: 'match_recipient(\'.*@gmail.com\')' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `priority` | `number` | No | Smaller number indicates higher priority. Higher priority routes are handled first. Defaults to 0. |
+| `description` | `string` | No | An arbitrary string. |
+| `expression` | `string` | Yes | The filtering rule. |
+| `action` | `string[]` | No | This action is executed when the expression evaluates to True. You can pass multiple parameters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A string describing the result of the operation |
+| `route` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="route full type">
+
+```text
+{
+  id?: string | null,
+  priority?: number | null,
+  description?: string | null,
+  expression?: string | null,
+  actions?: string[] | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`routes.delete`
+
+Delete a route (DELETE /v3/routes/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.routes.delete({ id: 'message-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the route |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A string describing the result of the operation |
+| `id` | `string \| null` | No | ID of the deleted route |
+
+
+
+---
+
+## get
+
+`routes.get`
+
+Get a route (GET /v3/routes/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.routes.get({ id: 'message-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the route |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `route` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="route full type">
+
+```text
+{
+  id?: string | null,
+  priority?: number | null,
+  description?: string | null,
+  expression?: string | null,
+  actions?: string[] | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`routes.list`
+
+Get all routes (GET /v3/routes).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.routes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `string` | No | Number of records to skip. Defaults to 0. |
+| `limit` | `string` | No | Maximum number of records to return. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | Total number of routes in the account |
+| `items` | `object[] \| null` | No | List of routes |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  priority?: number | null,
+  description?: string | null,
+  expression?: string | null,
+  actions?: string[] | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## match.list
+
+`routes.match.list`
+
+Match address to route.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.routes.match.list({ address: 'foo@bar.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | address to match routes on |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `route` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="route full type">
+
+```text
+{
+  id?: string | null,
+  priority?: number | null,
+  description?: string | null,
+  expression?: string | null,
+  actions?: string[] | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`routes.update`
+
+Update a route (PUT /v3/routes/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.routes.update({ id: 'message-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the route |
+| `priority` | `number` | No | Smaller number indicates higher priority. Higher priority routes are handled first. |
+| `description` | `string` | No | An arbitrary string. |
+| `expression` | `string` | No | The filtering rule. |
+| `action` | `string[]` | No | This action is executed when the expression evaluates to True. You can pass multiple parameters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A string describing the result of the operation |
+| `route` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="route full type">
+
+```text
+{
+  id?: string | null,
+  priority?: number | null,
+  description?: string | null,
+  expression?: string | null,
+  actions?: string[] | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

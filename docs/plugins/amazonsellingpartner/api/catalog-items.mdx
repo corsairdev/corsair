@@ -1,0 +1,506 @@
+---
+title: "Amazon Selling Partner API: Catalog Items"
+sidebarTitle: "Catalog Items"
+description: "Amazon Selling Partner API reference for Catalog Items: 2 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCatalogItem
+
+`catalogItems.getCatalogItem`
+
+Retrieves details for an item in the Amazon catalog. Query: marketplaceIds (required), includedData, locale. Amazon allows getCatalogItem 2 calls a second (burst 2).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.catalogItems.getCatalogItem({
+	asin: 'B07N4M94X4',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asin` | `string` | Yes | The Amazon Standard Identification Number (ASIN) of the item. |
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon marketplace identifiers. To find the ID for your marketplace, refer to Marketplace IDs. |
+| `includedData` | `(attributes \| classifications \| dimensions \| identifiers \| images \| productTypes \| relationships \| salesRanks \| summaries \| vendorDetails)[]` | No | A comma-delimited list of datasets to include in the response. |
+| `locale` | `string` | No | The locale for which you want to retrieve localized summaries. Defaults to the primary locale of the marketplace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asin` | `string \| null` | No | The unique identifier of an item in the Amazon catalog. |
+| `attributes` | `object \| null` | No | A JSON object containing structured item attribute data that is keyed by attribute name. Catalog item attributes conform to the related Amazon product type definitions that you can get from the Product Type Definitions API. |
+| `classifications` | `object[] \| null` | No | An array of classifications (browse nodes) that is associated with the item in the Amazon catalog, grouped by `marketplaceId`. |
+| `dimensions` | `object[] \| null` | No | An array of dimensions that are associated with the item in the Amazon catalog, grouped by `marketplaceId`. |
+| `identifiers` | `object[] \| null` | No | Identifiers associated with the item in the Amazon catalog, such as UPC and EAN identifiers. |
+| `images` | `object[] \| null` | No | The images for an item in the Amazon catalog. |
+| `productTypes` | `object[] \| null` | No | Product types that are associated with the Amazon catalog item. |
+| `relationships` | `object[] \| null` | No | Relationships grouped by `marketplaceId` for an Amazon catalog item (for example, variations). |
+| `salesRanks` | `object[] \| null` | No | Sales ranks of an Amazon catalog item. |
+| `summaries` | `object[] \| null` | No | Summaries of Amazon catalog items. |
+| `vendorDetails` | `object[] \| null` | No | The vendor details that are associated with an Amazon catalog item. Vendor details are only available to vendors. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  classifications?: {
+    displayName?: string | null,
+    classificationId?: string | null,
+    parent?: {
+      displayName?: string | null,
+      classificationId?: string | null,
+      parent?: (recursive) | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  item?: {
+    height?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    length?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    weight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    width?: {
+      unit?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  package?: {
+    height?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    length?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    weight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    width?: {
+      unit?: string | null,
+      value?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="identifiers full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  identifiers?: {
+    identifierType?: string | null,
+    identifier?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  images?: {
+    variant?: string | null,
+    link?: string | null,
+    height?: number | null,
+    width?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="productTypes full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  productType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  relationships?: {
+    childAsins?: string[] | null,
+    parentAsins?: string[] | null,
+    variationTheme?: {
+      attributes?: string[] | null,
+      theme?: string | null
+    } | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="salesRanks full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  classificationRanks?: {
+    classificationId?: string | null,
+    title?: string | null,
+    link?: string | null,
+    rank?: number | null
+  }[] | null,
+  displayGroupRanks?: {
+    websiteDisplayGroup?: string | null,
+    title?: string | null,
+    link?: string | null,
+    rank?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summaries full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  adultProduct?: boolean | null,
+  autographed?: boolean | null,
+  brand?: string | null,
+  browseClassification?: {
+    displayName?: string | null,
+    classificationId?: string | null,
+    parent?: {
+      displayName?: string | null,
+      classificationId?: string | null,
+      parent?: (recursive) | null
+    } | null
+  } | null,
+  color?: string | null,
+  contributors?: {
+    role?: {
+      displayName?: string | null,
+      value?: string | null
+    } | null,
+    value?: string | null
+  }[] | null,
+  itemClassification?: string | null,
+  itemName?: string | null,
+  manufacturer?: string | null,
+  memorabilia?: boolean | null,
+  modelNumber?: string | null,
+  packageQuantity?: number | null,
+  partNumber?: string | null,
+  releaseDate?: string | null,
+  size?: string | null,
+  style?: string | null,
+  tradeInEligible?: boolean | null,
+  websiteDisplayGroup?: string | null,
+  websiteDisplayGroupName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="vendorDetails full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  brandCode?: string | null,
+  manufacturerCode?: string | null,
+  manufacturerCodeParent?: string | null,
+  productCategory?: {
+    displayName?: string | null,
+    value?: string | null
+  } | null,
+  productGroup?: string | null,
+  productSubcategory?: {
+    displayName?: string | null,
+    value?: string | null
+  } | null,
+  replenishmentCategory?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchCatalogItems
+
+`catalogItems.searchCatalogItems`
+
+Search for a list of Amazon catalog items and item-related information. You can search by identifier or by keywords. Query: identifiers, identifiersType, marketplaceIds (required), includedData, locale, sellerId, keywords, brandNames, classificationIds, pageSize, and more. Amazon allows searchCatalogItems 2 calls a second (burst 2).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.catalogItems.searchCatalogItems({
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifiers` | `string[]` | No | A comma-delimited list of product identifiers that you can use to search the Amazon catalog. Note: You cannot include `identifiers` and `keywords` in the same request. |
+| `identifiersType` | `ASIN \| EAN \| GTIN \| ISBN \| JAN \| MINSAN \| SKU \| UPC` | No | The type of product identifiers that you can use to search the Amazon catalog. Note: `identifiersType` is required when `identifiers` is in the request. |
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon marketplace identifiers. To find the ID for your marketplace, refer to Marketplace IDs. |
+| `includedData` | `(attributes \| classifications \| dimensions \| identifiers \| images \| productTypes \| relationships \| salesRanks \| summaries \| vendorDetails)[]` | No | A comma-delimited list of datasets to include in the response. |
+| `locale` | `string` | No | The locale for which you want to retrieve localized summaries. Defaults to the primary locale of the marketplace. |
+| `sellerId` | `string` | No | A selling partner identifier, such as a seller account or vendor code. Note: Required when `identifiersType` is `SKU`. |
+| `keywords` | `string[]` | No | A comma-delimited list of keywords that you can use to search the Amazon catalog. Note: You cannot include `keywords` and `identifiers` in the same request. |
+| `brandNames` | `string[]` | No | A comma-delimited list of brand names that you can use to limit the search in queries based on `keywords`. Note: Cannot be used with `identifiers`. |
+| `classificationIds` | `string[]` | No | A comma-delimited list of classification identifiers that you can use to limit the search in queries based on `keywords`. Note: Cannot be used with `identifiers`. |
+| `pageSize` | `number` | No | The number of results to include on each page. |
+| `pageToken` | `string` | No | A token that you can use to fetch a specific page when there are multiple pages of results. |
+| `keywordsLocale` | `string` | No | The language of the keywords that are included in queries based on `keywords`. Defaults to the primary locale of the marketplace. Note: Cannot be used with `identifiers`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numberOfResults` | `number \| null` | No | For searches that are based on `identifiers`, `numberOfResults` is the total number of Amazon catalog items found. For searches that are based on `keywords`, `numberOfResults` is the estimated total number of Amazon catalog items that are matched by the search query. Only results up to the page count limit are returned per request regardless of the number found. Note: The maximum number of items (ASINs) that can be returned and paged through is 1,000. |
+| `pagination` | `object \| null` | No | The `nextToken` and `previousToken` values that are required to retrieve paginated results. |
+| `refinements` | `object \| null` | No | Search refinements for searches that are based on `keywords`. |
+| `items` | `object[] \| null` | No | A list of items from the Amazon catalog. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null,
+  previousToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refinements full type">
+
+```text
+{
+  brands?: {
+    numberOfResults?: number | null,
+    brandName?: string | null
+  }[] | null,
+  classifications?: {
+    numberOfResults?: number | null,
+    displayName?: string | null,
+    classificationId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  asin?: string | null,
+  attributes?: {
+  } | null,
+  classifications?: {
+    marketplaceId?: string | null,
+    classifications?: {
+      displayName?: string | null,
+      classificationId?: string | null,
+      parent?: {
+        displayName?: string | null,
+        classificationId?: string | null,
+        parent?: (recursive) | null
+      } | null
+    }[] | null
+  }[] | null,
+  dimensions?: {
+    marketplaceId?: string | null,
+    item?: {
+      height?: {
+        unit?: string | null,
+        value?: number | null
+      } | null,
+      length?: {
+        unit?: string | null,
+        value?: number | null
+      } | null,
+      weight?: {
+        unit?: string | null,
+        value?: number | null
+      } | null,
+      width?: {
+        unit?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    package?: {
+      height?: {
+        unit?: string | null,
+        value?: number | null
+      } | null,
+      length?: {
+        unit?: string | null,
+        value?: number | null
+      } | null,
+      weight?: {
+        unit?: string | null,
+        value?: number | null
+      } | null,
+      width?: {
+        unit?: string | null,
+        value?: number | null
+      } | null
+    } | null
+  }[] | null,
+  identifiers?: {
+    marketplaceId?: string | null,
+    identifiers?: {
+      identifierType?: string | null,
+      identifier?: string | null
+    }[] | null
+  }[] | null,
+  images?: {
+    marketplaceId?: string | null,
+    images?: {
+      variant?: string | null,
+      link?: string | null,
+      height?: number | null,
+      width?: number | null
+    }[] | null
+  }[] | null,
+  productTypes?: {
+    marketplaceId?: string | null,
+    productType?: string | null
+  }[] | null,
+  relationships?: {
+    marketplaceId?: string | null,
+    relationships?: {
+      childAsins?: string[] | null,
+      parentAsins?: string[] | null,
+      variationTheme?: {
+        attributes?: string[] | null,
+        theme?: string | null
+      } | null,
+      type?: string | null
+    }[] | null
+  }[] | null,
+  salesRanks?: {
+    marketplaceId?: string | null,
+    classificationRanks?: {
+      classificationId?: string | null,
+      title?: string | null,
+      link?: string | null,
+      rank?: number | null
+    }[] | null,
+    displayGroupRanks?: {
+      websiteDisplayGroup?: string | null,
+      title?: string | null,
+      link?: string | null,
+      rank?: number | null
+    }[] | null
+  }[] | null,
+  summaries?: {
+    marketplaceId?: string | null,
+    adultProduct?: boolean | null,
+    autographed?: boolean | null,
+    brand?: string | null,
+    browseClassification?: {
+      displayName?: string | null,
+      classificationId?: string | null,
+      parent?: {
+        displayName?: string | null,
+        classificationId?: string | null,
+        parent?: (recursive) | null
+      } | null
+    } | null,
+    color?: string | null,
+    contributors?: {
+      role?: {
+        displayName?: string | null,
+        value?: string | null
+      } | null,
+      value?: string | null
+    }[] | null,
+    itemClassification?: string | null,
+    itemName?: string | null,
+    manufacturer?: string | null,
+    memorabilia?: boolean | null,
+    modelNumber?: string | null,
+    packageQuantity?: number | null,
+    partNumber?: string | null,
+    releaseDate?: string | null,
+    size?: string | null,
+    style?: string | null,
+    tradeInEligible?: boolean | null,
+    websiteDisplayGroup?: string | null,
+    websiteDisplayGroupName?: string | null
+  }[] | null,
+  vendorDetails?: {
+    marketplaceId?: string | null,
+    brandCode?: string | null,
+    manufacturerCode?: string | null,
+    manufacturerCodeParent?: string | null,
+    productCategory?: {
+      displayName?: string | null,
+      value?: string | null
+    } | null,
+    productGroup?: string | null,
+    productSubcategory?: {
+      displayName?: string | null,
+      value?: string | null
+    } | null,
+    replenishmentCategory?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,151 @@
+---
+title: "Cloudsmith API: Formats"
+sidebarTitle: "Formats"
+description: "Cloudsmith API reference for Formats: 2 `cloudsmith.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`formats.get`
+
+Returns one package format Cloudsmith supports (such as npm or docker): its file extensions, distributions, what it supports and whether it needs a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.formats.get({ slug: 'raw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Description of the package format |
+| `distributions` | `object[] \| null` | No | The distributions supported by this package format |
+| `extensions` | `string[] \| null` | No | A non-exhaustive list of extensions supported |
+| `name` | `string \| null` | No | Name for the package format |
+| `premium` | `boolean \| null` | No | If true the package format is a premium-only feature |
+| `premium_plan_id` | `string \| null \| null` | No | The minimum plan id required for this package format |
+| `premium_plan_name` | `string \| null \| null` | No | The minimum plan name required for this package format |
+| `slug` | `string \| null` | No | Slug for the package format |
+| `supports` | `object \| null` | No | A set of what the package format supports |
+
+<AccordionGroup>
+<Accordion title="distributions full type">
+
+```text
+(
+  {
+    name?: string | null,
+    self_url?: string | null,
+    slug?: string | null,
+    variants?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="supports full type">
+
+```text
+{
+  dependencies?: boolean | null,
+  distributions?: boolean | null,
+  file_lists?: boolean | null,
+  filepaths?: boolean | null,
+  metadata?: boolean | null,
+  upstreams?: {
+    auth_modes?: string[] | null,
+    cache_only?: boolean | null,
+    caching?: boolean | null,
+    indexing?: boolean | null,
+    indexing_behavior?: string | null,
+    proxying?: boolean | null,
+    signature_verification?: string | null,
+    trust?: boolean | null
+  } | null,
+  versioning?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`formats.list`
+
+Lists the package formats Cloudsmith supports, with their file extensions, distributions, what each supports and whether it needs a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.formats.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string | null,
+  distributions?: (
+    {
+      name?: string | null,
+      self_url?: string | null,
+      slug?: string | null,
+      variants?: string | null | null
+    } | null
+  )[] | null | null,
+  extensions?: string[] | null,
+  name?: string | null,
+  premium?: boolean | null,
+  premium_plan_id?: string | null | null,
+  premium_plan_name?: string | null | null,
+  slug?: string | null,
+  supports?: {
+    dependencies?: boolean | null,
+    distributions?: boolean | null,
+    file_lists?: boolean | null,
+    filepaths?: boolean | null,
+    metadata?: boolean | null,
+    upstreams?: {
+      auth_modes?: string[] | null,
+      cache_only?: boolean | null,
+      caching?: boolean | null,
+      indexing?: boolean | null,
+      indexing_behavior?: string | null,
+      proxying?: boolean | null,
+      signature_verification?: string | null,
+      trust?: boolean | null
+    } | null,
+    versioning?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,1554 @@
+---
+title: "Zoho Cliq API: Channels"
+sidebarTitle: "Channels"
+description: "Zoho Cliq API reference for Channels: 21 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addBotTo
+
+`channels.addBotTo`
+
+Add a bot to a channel.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.channels.addBotTo({ bot_unique_name: 'reminderbot', channel_unique_name: 'engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_unique_name` | `string` | Yes | The unique name of the bot to add to the channel. To learn how to retrieve it, see &lt;a href="/cliq/help/restapi/v3/glossary/#BOT_UNIQUE_NAME" target="_blank"&gt;BOT_UNIQUE_NAME&lt;/a&gt; in the Glossary page. |
+| `extension_key` | `string` | No | Encrypted application key of the bot. Refer to &lt;a href="/cliq/help/restapi/v3/glossary/#EXTENSION_KEY" target="_blank"&gt;EXTENSION_KEY&lt;/a&gt; in the Glossary page.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+| `channel_unique_name` | `string \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## addMembers
+
+`channels.addMembers`
+
+Add members in Zoho Cliq.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.channels.addMembers({ channel_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `members` | `object[]` | No | Members to add. Each entry needs either &lt;code&gt;user_id&lt;/code&gt; or &lt;code&gt;email_id&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Minimum items&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; |
+| `team_ids` | `number[]` | No | IDs of the teams whose users are added to the channel as members. To get team IDs, see the &lt;a href="/cliq/help/restapi/v3/teams/" target="_blank"&gt;Teams API&lt;/a&gt;.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;4&lt;/code&gt; |
+| `silent` | `boolean` | No | Set to &lt;code&gt;true&lt;/code&gt; to add the members without posting join info messages in the channel. |
+| `send_invite_mail` | `boolean` | No | Set to &lt;code&gt;false&lt;/code&gt; to add external users without sending them an invitation email. |
+| `add_same_org_user` | `boolean` | No | Applies to external channels. Set to &lt;code&gt;false&lt;/code&gt; to skip the users from your organization when inviting members.&lt;br&gt; &lt;b&gt;Default&lt;/b&gt;: &lt;code&gt;true&lt;/code&gt; |
+| `invite_other_org_user` | `boolean` | No | Applies to external channels. Set to &lt;code&gt;false&lt;/code&gt; to skip the users from other organizations when inviting members.&lt;br&gt; &lt;b&gt;Default&lt;/b&gt;: &lt;code&gt;true&lt;/code&gt; |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+(
+  {
+    user_id: string
+  } | {
+    email_id: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Members that were added. |
+| `errors` | `object[] \| null` | No | Members that could not be added. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  email_id?: string | null,
+  name?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  user_id?: string | null,
+  email_id?: string | null,
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkRemoveMembers
+
+`channels.bulkRemoveMembers`
+
+Bulk remove members.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.channels.bulkRemoveMembers({
+	channel_id: '53719000002124012',
+	members: [{ user_id: '53719000002124012' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `members` | `object[]` | Yes | Members to remove. Each entry needs either &lt;code&gt;user_id&lt;/code&gt; or &lt;code&gt;email_id&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Minimum items&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; |
+| `silent` | `boolean` | No | Set to &lt;code&gt;true&lt;/code&gt; to remove the members without posting remove info messages in the channel. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+(
+  {
+    user_id: string
+  } | {
+    email_id: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Members that were removed. |
+| `errors` | `object[] \| null` | No | Members that could not be removed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  email_id?: string | null,
+  name?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  user_id?: string | null,
+  email_id?: string | null,
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkUpdateMemberRoles
+
+`channels.bulkUpdateMemberRoles`
+
+Bulk update member roles.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.channels.bulkUpdateMemberRoles({
+	channel_id: '53719000002124012',
+	members: [{ user_id: '53719000002124012', role: 'super_admin' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `members` | `object[]` | Yes | Role-change entries.&lt;br&gt; &lt;b&gt;Minimum items&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  user_id: string,
+  role: super_admin | admin | moderator | member
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Members whose roles were updated. |
+| `errors` | `object[] \| null` | No | Members whose roles could not be updated. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  user_id?: string | null,
+  email_id?: string | null,
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changeStatus
+
+`channels.changeStatus`
+
+Change channel status.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.channels.changeStatus({ channel_id: '53719000002124012', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `status` | `active \| approve \| reject \| archive` | Yes | Status transition to apply.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;active&lt;/code&gt;: Unarchives an archived channel.&lt;/li&gt; &lt;li&gt;&lt;code&gt;approve&lt;/code&gt;: Approves a pending channel.&lt;/li&gt; &lt;li&gt;&lt;code&gt;reject&lt;/code&gt;: Rejects a pending channel.&lt;/li&gt; &lt;li&gt;&lt;code&gt;archive&lt;/code&gt;: Archives an active channel.&lt;/li&gt; &lt;/ul&gt; |
+| `reason` | `string` | No | Reason for the status change.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Applicable when&lt;/b&gt;: &lt;code&gt;status&lt;/code&gt; is &lt;code&gt;reject&lt;/code&gt;. The value is ignored for the other transitions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`channels.create`
+
+Create a channel in Zoho Cliq.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.channels.create({ name: 'Zylker Inventory', level: 'organization' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the channel.&lt;br&gt; &lt;b&gt;Minimum length&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt; character&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;90&lt;/code&gt; characters |
+| `level` | `organization \| team \| private \| external` | Yes | Channel scope.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;organization&lt;/code&gt;: Channel for collaboration among the organization's members.&lt;/li&gt; &lt;li&gt;&lt;code&gt;team&lt;/code&gt;: Channel for collaboration within a team or across multiple teams.&lt;/li&gt; &lt;li&gt;&lt;code&gt;private&lt;/code&gt;: Channel for informal conversations among a specific group of people.&lt;/li&gt; &lt;li&gt;&lt;code&gt;external&lt;/code&gt;: Channel for communication and collaboration with users from other organizations.&lt;/li&gt; &lt;/ul&gt; |
+| `description` | `string` | No | Description of the channel.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;10500&lt;/code&gt; characters |
+| `image_data` | `string` | No | Base64-encoded avatar image of the channel.&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: &lt;code&gt;byte&lt;/code&gt;&lt;br&gt; &lt;b&gt;Notes&lt;/b&gt;: The maximum size is approximately 4 MB. |
+| `visibility` | `open \| closed` | No | Visibility of the channel.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;open&lt;/code&gt;: Anyone can join the channel and it is searchable.&lt;/li&gt; &lt;li&gt;&lt;code&gt;closed&lt;/code&gt;: Members join on an invite and the channel is not searchable.&lt;/li&gt; &lt;/ul&gt; |
+| `invite_only` | `boolean` | No | Legacy alias for &lt;code&gt;visibility&lt;/code&gt;. &lt;code&gt;true&lt;/code&gt; sets the channel to &lt;code&gt;closed&lt;/code&gt;, &lt;code&gt;false&lt;/code&gt; sets it to &lt;code&gt;open&lt;/code&gt;. Use &lt;code&gt;visibility&lt;/code&gt; instead. |
+| `is_default` | `boolean` | No | Set to true to make the channel a default channel and add all organization members to it automatically.&lt;br&gt; &lt;b&gt;Applicable when&lt;/b&gt;: &lt;code&gt;level&lt;/code&gt; is &lt;code&gt;organization&lt;/code&gt; |
+| `team_ids` | `number[]` | No | IDs of the teams that the channel belongs to.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt;&lt;br&gt; &lt;b&gt;Applicable when&lt;/b&gt;: &lt;code&gt;level&lt;/code&gt; is &lt;code&gt;team&lt;/code&gt; |
+| `user_ids` | `string[]` | No | ZUIDs of the users to add to the channel on creation.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; |
+| `email_ids` | `string[]` | No | Email addresses of the users to invite to the channel on creation.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; |
+| `admin_ids` | `string[]` | No | ZUIDs of the users to assign as channel admins on creation.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;50&lt;/code&gt; |
+| `moderator_ids` | `string[]` | No | ZUIDs of the users to assign as channel moderators on creation.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;50&lt;/code&gt; |
+| `configurations` | `object` | No | Partial-update object. Only supplied keys are changed when used in a request body. |
+| `admin_permission` | `object` | No | Role-specific permission toggles. All fields are boolean. |
+| `moderator_permission` | `object` | No | Role-specific permission toggles. All fields are boolean. |
+| `member_permission` | `object` | No | Role-specific permission toggles. All fields are boolean. |
+
+<AccordionGroup>
+<Accordion title="configurations full type">
+
+```text
+{
+  reply_mode?: normal_reply | threads | both,
+  leave_join_info?: enable | disable,
+  add_remove_info?: enable | disable,
+  meeting_chat_type?: thread | channel | host_choice,
+  custom_emoji_usage?: string,
+  allow_client_user?: enable | disable,
+  auto_follow_threads?: enable | disable
+}
+```
+</Accordion>
+
+<Accordion title="admin_permission full type">
+
+```text
+{
+  send_message?: boolean,
+  edit_channel_info?: boolean,
+  delete_channel?: boolean,
+  archive_channel?: boolean,
+  clear_all_messages?: boolean,
+  add_participant?: boolean,
+  remove_participant?: boolean,
+  mention_users?: boolean,
+  unarchive_channel?: boolean,
+  leave_channel?: boolean,
+  special_mentions?: boolean,
+  edit_my_msg?: boolean,
+  delete_my_msg?: boolean,
+  video_conference?: boolean,
+  sticky_message?: boolean,
+  audio_conference?: boolean,
+  post_reply?: boolean,
+  delete_others_message?: boolean,
+  prime_time?: boolean,
+  close_thread?: boolean,
+  manage_chat_apps?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="moderator_permission full type">
+
+```text
+{
+  send_message?: boolean,
+  edit_channel_info?: boolean,
+  delete_channel?: boolean,
+  archive_channel?: boolean,
+  clear_all_messages?: boolean,
+  add_participant?: boolean,
+  remove_participant?: boolean,
+  mention_users?: boolean,
+  unarchive_channel?: boolean,
+  leave_channel?: boolean,
+  special_mentions?: boolean,
+  edit_my_msg?: boolean,
+  delete_my_msg?: boolean,
+  video_conference?: boolean,
+  sticky_message?: boolean,
+  audio_conference?: boolean,
+  post_reply?: boolean,
+  delete_others_message?: boolean,
+  prime_time?: boolean,
+  close_thread?: boolean,
+  manage_chat_apps?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="member_permission full type">
+
+```text
+{
+  send_message?: boolean,
+  edit_channel_info?: boolean,
+  delete_channel?: boolean,
+  archive_channel?: boolean,
+  clear_all_messages?: boolean,
+  add_participant?: boolean,
+  remove_participant?: boolean,
+  mention_users?: boolean,
+  unarchive_channel?: boolean,
+  leave_channel?: boolean,
+  special_mentions?: boolean,
+  edit_my_msg?: boolean,
+  delete_my_msg?: boolean,
+  video_conference?: boolean,
+  sticky_message?: boolean,
+  audio_conference?: boolean,
+  post_reply?: boolean,
+  delete_others_message?: boolean,
+  prime_time?: boolean,
+  close_thread?: boolean,
+  manage_chat_apps?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Request path of the call. |
+| `type` | `string \| null` | No | Type of the returned object. |
+| `data` | `object \| null` | No | Common channel object shape returned by List, Get, and Create. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: string | null,
+  chat_id?: string | null,
+  name?: string | null,
+  display_name?: string | null,
+  unique_name?: string | null,
+  description?: string | null,
+  photo_id?: string | null,
+  level?: string | null,
+  status?: string | null,
+  is_default?: boolean | null,
+  visibility?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  teams?: Record<string, string> | null,
+  participant_count?: number | null,
+  configurations?: {
+    reply_mode?: string | null,
+    leave_join_info?: string | null,
+    add_remove_info?: string | null,
+    meeting_chat_type?: string | null,
+    custom_emoji_usage?: string | null,
+    allow_client_user?: string | null,
+    auto_follow_threads?: string | null
+  } | null,
+  permissions?: {
+    admin_permission?: {
+      send_message?: boolean | null,
+      edit_channel_info?: boolean | null,
+      delete_channel?: boolean | null,
+      archive_channel?: boolean | null,
+      clear_all_messages?: boolean | null,
+      add_participant?: boolean | null,
+      remove_participant?: boolean | null,
+      mention_users?: boolean | null,
+      unarchive_channel?: boolean | null,
+      leave_channel?: boolean | null,
+      special_mentions?: boolean | null,
+      edit_my_msg?: boolean | null,
+      delete_my_msg?: boolean | null,
+      video_conference?: boolean | null,
+      sticky_message?: boolean | null,
+      audio_conference?: boolean | null,
+      post_reply?: boolean | null,
+      delete_others_message?: boolean | null,
+      prime_time?: boolean | null,
+      close_thread?: boolean | null,
+      manage_chat_apps?: boolean | null
+    } | null,
+    moderator_permission?: {
+      send_message?: boolean | null,
+      edit_channel_info?: boolean | null,
+      delete_channel?: boolean | null,
+      archive_channel?: boolean | null,
+      clear_all_messages?: boolean | null,
+      add_participant?: boolean | null,
+      remove_participant?: boolean | null,
+      mention_users?: boolean | null,
+      unarchive_channel?: boolean | null,
+      leave_channel?: boolean | null,
+      special_mentions?: boolean | null,
+      edit_my_msg?: boolean | null,
+      delete_my_msg?: boolean | null,
+      video_conference?: boolean | null,
+      sticky_message?: boolean | null,
+      audio_conference?: boolean | null,
+      post_reply?: boolean | null,
+      delete_others_message?: boolean | null,
+      prime_time?: boolean | null,
+      close_thread?: boolean | null,
+      manage_chat_apps?: boolean | null
+    } | null,
+    member_permission?: {
+      send_message?: boolean | null,
+      edit_channel_info?: boolean | null,
+      delete_channel?: boolean | null,
+      archive_channel?: boolean | null,
+      clear_all_messages?: boolean | null,
+      add_participant?: boolean | null,
+      remove_participant?: boolean | null,
+      mention_users?: boolean | null,
+      unarchive_channel?: boolean | null,
+      leave_channel?: boolean | null,
+      special_mentions?: boolean | null,
+      edit_my_msg?: boolean | null,
+      delete_my_msg?: boolean | null,
+      video_conference?: boolean | null,
+      sticky_message?: boolean | null,
+      audio_conference?: boolean | null,
+      post_reply?: boolean | null,
+      delete_others_message?: boolean | null,
+      prime_time?: boolean | null,
+      close_thread?: boolean | null,
+      manage_chat_apps?: boolean | null
+    } | null
+  } | null,
+  user_membership?: {
+    joined?: boolean | null,
+    pinned?: boolean | null,
+    muted?: boolean | null,
+    muted_until?: string | null,
+    role?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`channels.delete`
+
+Delete a channel in Zoho Cliq.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.channels.delete({ channel_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `reason` | `string` | No | Reason for deleting the channel. It is included in the notification sent to the admins.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## getConfigurations
+
+`channels.getConfigurations`
+
+Get channel configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.channels.getConfigurations({ channel_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Request path of the call. |
+| `type` | `string \| null` | No | Type of the returned object. |
+| `data` | `object \| null` | No | Configurations of the channel. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: string | null,
+  chat_id?: string | null,
+  configurations?: {
+    reply_mode?: string | null,
+    leave_join_info?: string | null,
+    add_remove_info?: string | null,
+    meeting_chat_type?: string | null,
+    custom_emoji_usage?: string | null,
+    allow_client_user?: string | null,
+    auto_follow_threads?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMyMembership
+
+`channels.getMyMembership`
+
+Get my membership in Zoho Cliq.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.channels.getMyMembership({ channel_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Request path of the call. |
+| `type` | `string \| null` | No | Type of the returned object. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: string | null,
+  chat_id?: string | null,
+  pinned?: boolean | null,
+  muted?: boolean | null,
+  role?: string | null,
+  joined?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPermissions
+
+`channels.getPermissions`
+
+Get channel permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.channels.getPermissions({ channel_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Request path of the call. |
+| `type` | `string \| null` | No | Type of the returned object. |
+| `data` | `object \| null` | No | Permissions of the channel. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: string | null,
+  chat_id?: string | null,
+  permissions?: {
+    admin_permission?: {
+      send_message?: boolean | null,
+      edit_channel_info?: boolean | null,
+      delete_channel?: boolean | null,
+      archive_channel?: boolean | null,
+      clear_all_messages?: boolean | null,
+      add_participant?: boolean | null,
+      remove_participant?: boolean | null,
+      mention_users?: boolean | null,
+      unarchive_channel?: boolean | null,
+      leave_channel?: boolean | null,
+      special_mentions?: boolean | null,
+      edit_my_msg?: boolean | null,
+      delete_my_msg?: boolean | null,
+      video_conference?: boolean | null,
+      sticky_message?: boolean | null,
+      audio_conference?: boolean | null,
+      post_reply?: boolean | null,
+      delete_others_message?: boolean | null,
+      prime_time?: boolean | null,
+      close_thread?: boolean | null,
+      manage_chat_apps?: boolean | null
+    } | null,
+    moderator_permission?: {
+      send_message?: boolean | null,
+      edit_channel_info?: boolean | null,
+      delete_channel?: boolean | null,
+      archive_channel?: boolean | null,
+      clear_all_messages?: boolean | null,
+      add_participant?: boolean | null,
+      remove_participant?: boolean | null,
+      mention_users?: boolean | null,
+      unarchive_channel?: boolean | null,
+      leave_channel?: boolean | null,
+      special_mentions?: boolean | null,
+      edit_my_msg?: boolean | null,
+      delete_my_msg?: boolean | null,
+      video_conference?: boolean | null,
+      sticky_message?: boolean | null,
+      audio_conference?: boolean | null,
+      post_reply?: boolean | null,
+      delete_others_message?: boolean | null,
+      prime_time?: boolean | null,
+      close_thread?: boolean | null,
+      manage_chat_apps?: boolean | null
+    } | null,
+    member_permission?: {
+      send_message?: boolean | null,
+      edit_channel_info?: boolean | null,
+      delete_channel?: boolean | null,
+      archive_channel?: boolean | null,
+      clear_all_messages?: boolean | null,
+      add_participant?: boolean | null,
+      remove_participant?: boolean | null,
+      mention_users?: boolean | null,
+      unarchive_channel?: boolean | null,
+      leave_channel?: boolean | null,
+      special_mentions?: boolean | null,
+      edit_my_msg?: boolean | null,
+      delete_my_msg?: boolean | null,
+      video_conference?: boolean | null,
+      sticky_message?: boolean | null,
+      audio_conference?: boolean | null,
+      post_reply?: boolean | null,
+      delete_others_message?: boolean | null,
+      prime_time?: boolean | null,
+      close_thread?: boolean | null,
+      manage_chat_apps?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSpecific
+
+`channels.getSpecific`
+
+Get a specific channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.channels.getSpecific({ channel_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `include` | `string` | No | Comma-separated list of additional blocks to embed in the response.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;configurations&lt;/code&gt;: Includes the channel configurations in the response.&lt;/li&gt; &lt;li&gt;&lt;code&gt;permissions&lt;/code&gt;: Includes the channel permissions in the response.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Request path of the call. |
+| `type` | `string \| null` | No | Type of the returned object. |
+| `data` | `object \| null` | No | Common channel object shape returned by List, Get, and Create. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: string | null,
+  chat_id?: string | null,
+  name?: string | null,
+  display_name?: string | null,
+  unique_name?: string | null,
+  description?: string | null,
+  photo_id?: string | null,
+  level?: string | null,
+  status?: string | null,
+  is_default?: boolean | null,
+  visibility?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  teams?: Record<string, string> | null,
+  participant_count?: number | null,
+  configurations?: {
+    reply_mode?: string | null,
+    leave_join_info?: string | null,
+    add_remove_info?: string | null,
+    meeting_chat_type?: string | null,
+    custom_emoji_usage?: string | null,
+    allow_client_user?: string | null,
+    auto_follow_threads?: string | null
+  } | null,
+  permissions?: {
+    admin_permission?: {
+      send_message?: boolean | null,
+      edit_channel_info?: boolean | null,
+      delete_channel?: boolean | null,
+      archive_channel?: boolean | null,
+      clear_all_messages?: boolean | null,
+      add_participant?: boolean | null,
+      remove_participant?: boolean | null,
+      mention_users?: boolean | null,
+      unarchive_channel?: boolean | null,
+      leave_channel?: boolean | null,
+      special_mentions?: boolean | null,
+      edit_my_msg?: boolean | null,
+      delete_my_msg?: boolean | null,
+      video_conference?: boolean | null,
+      sticky_message?: boolean | null,
+      audio_conference?: boolean | null,
+      post_reply?: boolean | null,
+      delete_others_message?: boolean | null,
+      prime_time?: boolean | null,
+      close_thread?: boolean | null,
+      manage_chat_apps?: boolean | null
+    } | null,
+    moderator_permission?: {
+      send_message?: boolean | null,
+      edit_channel_info?: boolean | null,
+      delete_channel?: boolean | null,
+      archive_channel?: boolean | null,
+      clear_all_messages?: boolean | null,
+      add_participant?: boolean | null,
+      remove_participant?: boolean | null,
+      mention_users?: boolean | null,
+      unarchive_channel?: boolean | null,
+      leave_channel?: boolean | null,
+      special_mentions?: boolean | null,
+      edit_my_msg?: boolean | null,
+      delete_my_msg?: boolean | null,
+      video_conference?: boolean | null,
+      sticky_message?: boolean | null,
+      audio_conference?: boolean | null,
+      post_reply?: boolean | null,
+      delete_others_message?: boolean | null,
+      prime_time?: boolean | null,
+      close_thread?: boolean | null,
+      manage_chat_apps?: boolean | null
+    } | null,
+    member_permission?: {
+      send_message?: boolean | null,
+      edit_channel_info?: boolean | null,
+      delete_channel?: boolean | null,
+      archive_channel?: boolean | null,
+      clear_all_messages?: boolean | null,
+      add_participant?: boolean | null,
+      remove_participant?: boolean | null,
+      mention_users?: boolean | null,
+      unarchive_channel?: boolean | null,
+      leave_channel?: boolean | null,
+      special_mentions?: boolean | null,
+      edit_my_msg?: boolean | null,
+      delete_my_msg?: boolean | null,
+      video_conference?: boolean | null,
+      sticky_message?: boolean | null,
+      audio_conference?: boolean | null,
+      post_reply?: boolean | null,
+      delete_others_message?: boolean | null,
+      prime_time?: boolean | null,
+      close_thread?: boolean | null,
+      manage_chat_apps?: boolean | null
+    } | null
+  } | null,
+  user_membership?: {
+    joined?: boolean | null,
+    pinned?: boolean | null,
+    muted?: boolean | null,
+    muted_until?: string | null,
+    role?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## join
+
+`channels.join`
+
+Join a channel in Zoho Cliq.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.channels.join({ channel_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## leave
+
+`channels.leave`
+
+Leave a channel in Zoho Cliq.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.channels.leave({ channel_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`channels.list`
+
+List channels in Zoho Cliq.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.channels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of channels to return per page. &lt;ul&gt; &lt;li&gt;&lt;b&gt;Minimum&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum&lt;/b&gt;: &lt;code&gt;200&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Notes&lt;/b&gt;: Capped server-side at a fixed maximum.&lt;/li&gt; &lt;/ul&gt; |
+| `joined` | `boolean` | No | Set this parameter to true to retrieve only the channels the caller has joined. |
+| `status` | `created \| pending \| archived` | No | Filters channels by their current status.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;created&lt;/code&gt;: The channel is active.&lt;/li&gt; &lt;li&gt;&lt;code&gt;pending&lt;/code&gt;: The channel is waiting for admin approval.&lt;/li&gt; &lt;li&gt;&lt;code&gt;archived&lt;/code&gt;: The channel is not in use. Its conversations are kept, and no actions can be performed on it until it is unarchived.&lt;/li&gt; &lt;/ul&gt; |
+| `level` | `organization \| team \| private \| external` | No | Filters channels by scope.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;organization&lt;/code&gt;: Channel for collaboration among the organization's members.&lt;/li&gt; &lt;li&gt;&lt;code&gt;team&lt;/code&gt;: Channel for collaboration within a team or across multiple teams.&lt;/li&gt; &lt;li&gt;&lt;code&gt;private&lt;/code&gt;: Channel for informal conversations among a specific group of people.&lt;/li&gt; &lt;li&gt;&lt;code&gt;external&lt;/code&gt;: Channel for communication and collaboration with users from other organizations.&lt;/li&gt; &lt;/ul&gt; |
+| `visibility` | `open \| closed` | No | Filters channels by visibility. Takes precedence over &lt;code&gt;invite_only&lt;/code&gt; if both are sent.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;open&lt;/code&gt;: Anyone can join the channel and it is searchable.&lt;/li&gt; &lt;li&gt;&lt;code&gt;closed&lt;/code&gt;: Members join on an invite and the channel is not searchable.&lt;/li&gt; &lt;/ul&gt; |
+| `invite_only` | `boolean` | No | Legacy alias for &lt;code&gt;visibility&lt;/code&gt;. &lt;code&gt;true&lt;/code&gt; maps to &lt;code&gt;closed&lt;/code&gt;, &lt;code&gt;false&lt;/code&gt; maps to &lt;code&gt;open&lt;/code&gt;. |
+| `default` | `boolean` | No | Set this parameter to true to retrieve only the default channels. |
+| `name` | `string` | No | Case-insensitive search on the channel name. |
+| `modified_after` | `string` | No | Returns channels last modified after this time.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;40&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: Epoch milliseconds or ISO 8601 |
+| `modified_before` | `string` | No | Returns channels last modified before this time.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;40&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: Epoch milliseconds or ISO 8601 |
+| `created_after` | `string` | No | Returns channels created after this time.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;40&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: Epoch milliseconds or ISO 8601 |
+| `created_before` | `string` | No | Returns channels created before this time.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;40&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: Epoch milliseconds or ISO 8601 |
+| `channel_ids` | `string` | No | Comma-separated list of channel IDs to fetch. To learn how to retrieve these IDs, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;2000&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; IDs |
+| `team_ids` | `string` | No | Comma-separated list of team IDs to filter by team scope. To get team IDs, see the &lt;a href="/cliq/help/restapi/v3/teams/" target="_blank"&gt;Teams API&lt;/a&gt;.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; IDs |
+| `created_by` | `string` | No | Comma-separated list of creator user IDs or email addresses to filter by.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; entries |
+| `pinned` | `boolean` | No | Set this parameter to true to retrieve only the channels pinned by the caller. |
+| `unread` | `boolean` | No | Set this parameter to true to retrieve only the channels that have unread messages. |
+| `order_by` | `string` | No | Sort field and direction, prefixed with &lt;code&gt;+&lt;/code&gt; (ascending) or &lt;code&gt;-&lt;/code&gt; (descending). For example, &lt;code&gt;-created_time&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; characters |
+| `next_token` | `string` | No | Base64 pagination cursor used to retrieve the next page of results. Use the &lt;code&gt;next_token&lt;/code&gt; value from the previous response.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters |
+| `sync_token` | `string` | No | Base64 cursor used for incremental (delta) sync. Use the &lt;code&gt;sync_token&lt;/code&gt; value from a previous response to get only the channels that changed since then.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters |
+| `joined_after` | `string` | No | Returns the channels that the user joined after this time.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;40&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: Epoch milliseconds or ISO 8601 |
+| `joined_before` | `string` | No | Returns the channels that the user joined before this time.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;40&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: Epoch milliseconds or ISO 8601 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Request path of the call. |
+| `type` | `string \| null` | No | Type of the returned object. |
+| `has_more` | `boolean \| null` | No | Whether more results are available. |
+| `next_token` | `string \| null` | No | Pagination cursor for the next page. |
+| `sync_token` | `string \| null` | No | Cursor for incremental or delta sync. |
+| `data` | `object[] \| null` | No | List of channels. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: string | null,
+  chat_id?: string | null,
+  name?: string | null,
+  display_name?: string | null,
+  unique_name?: string | null,
+  description?: string | null,
+  photo_id?: string | null,
+  level?: string | null,
+  status?: string | null,
+  is_default?: boolean | null,
+  visibility?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  teams?: Record<string, string> | null,
+  participant_count?: number | null,
+  configurations?: {
+    reply_mode?: string | null,
+    leave_join_info?: string | null,
+    add_remove_info?: string | null,
+    meeting_chat_type?: string | null,
+    custom_emoji_usage?: string | null,
+    allow_client_user?: string | null,
+    auto_follow_threads?: string | null
+  } | null,
+  permissions?: {
+    admin_permission?: {
+      send_message?: boolean | null,
+      edit_channel_info?: boolean | null,
+      delete_channel?: boolean | null,
+      archive_channel?: boolean | null,
+      clear_all_messages?: boolean | null,
+      add_participant?: boolean | null,
+      remove_participant?: boolean | null,
+      mention_users?: boolean | null,
+      unarchive_channel?: boolean | null,
+      leave_channel?: boolean | null,
+      special_mentions?: boolean | null,
+      edit_my_msg?: boolean | null,
+      delete_my_msg?: boolean | null,
+      video_conference?: boolean | null,
+      sticky_message?: boolean | null,
+      audio_conference?: boolean | null,
+      post_reply?: boolean | null,
+      delete_others_message?: boolean | null,
+      prime_time?: boolean | null,
+      close_thread?: boolean | null,
+      manage_chat_apps?: boolean | null
+    } | null,
+    moderator_permission?: {
+      send_message?: boolean | null,
+      edit_channel_info?: boolean | null,
+      delete_channel?: boolean | null,
+      archive_channel?: boolean | null,
+      clear_all_messages?: boolean | null,
+      add_participant?: boolean | null,
+      remove_participant?: boolean | null,
+      mention_users?: boolean | null,
+      unarchive_channel?: boolean | null,
+      leave_channel?: boolean | null,
+      special_mentions?: boolean | null,
+      edit_my_msg?: boolean | null,
+      delete_my_msg?: boolean | null,
+      video_conference?: boolean | null,
+      sticky_message?: boolean | null,
+      audio_conference?: boolean | null,
+      post_reply?: boolean | null,
+      delete_others_message?: boolean | null,
+      prime_time?: boolean | null,
+      close_thread?: boolean | null,
+      manage_chat_apps?: boolean | null
+    } | null,
+    member_permission?: {
+      send_message?: boolean | null,
+      edit_channel_info?: boolean | null,
+      delete_channel?: boolean | null,
+      archive_channel?: boolean | null,
+      clear_all_messages?: boolean | null,
+      add_participant?: boolean | null,
+      remove_participant?: boolean | null,
+      mention_users?: boolean | null,
+      unarchive_channel?: boolean | null,
+      leave_channel?: boolean | null,
+      special_mentions?: boolean | null,
+      edit_my_msg?: boolean | null,
+      delete_my_msg?: boolean | null,
+      video_conference?: boolean | null,
+      sticky_message?: boolean | null,
+      audio_conference?: boolean | null,
+      post_reply?: boolean | null,
+      delete_others_message?: boolean | null,
+      prime_time?: boolean | null,
+      close_thread?: boolean | null,
+      manage_chat_apps?: boolean | null
+    } | null
+  } | null,
+  user_membership?: {
+    joined?: boolean | null,
+    pinned?: boolean | null,
+    muted?: boolean | null,
+    muted_until?: string | null,
+    role?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`channels.listMembers`
+
+List channel members.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.channels.listMembers({ channel_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `mode` | `joined \| allowed` | No | Specifies which set of users to return.&lt;br&gt; &lt;b&gt;Default&lt;/b&gt;: &lt;code&gt;joined&lt;/code&gt;&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;joined&lt;/code&gt;: Returns all the users who have joined the channel.&lt;/li&gt; &lt;li&gt;&lt;code&gt;allowed&lt;/code&gt;: Returns the list of eligible users who can be added to the channel.&lt;/li&gt; &lt;/ul&gt; |
+| `limit` | `number` | No | Maximum number of members to return per page.&lt;br&gt; &lt;b&gt;Minimum&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt; |
+| `next_token` | `string` | No | Base64 pagination cursor used to retrieve the next page of results. Use the &lt;code&gt;meta.next_token&lt;/code&gt; value from the previous response.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters |
+| `type` | `invited_users` | No | Specifies the type of members to return.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;invited_users&lt;/code&gt;: Returns the invited users of an external channel.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Request path of the call. |
+| `type` | `string \| null` | No | Type of the returned object. |
+| `data` | `object[] \| null` | No | Members of the channel. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  email_id?: string | null,
+  name?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  has_more?: boolean | null,
+  next_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSingleMember
+
+`channels.removeSingleMember`
+
+Remove a single member.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.channels.removeSingleMember({ channel_id: '53719000002124012', user_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `user_id` | `string` | Yes | The ZUID of the member to remove. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#USER_ID" target="_blank"&gt;USER_ID&lt;/a&gt; in the Glossary page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateConfigurations
+
+`channels.updateConfigurations`
+
+Update channel configurations.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.channels.updateConfigurations({
+	channel_id: '53719000002124012',
+	configurations: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `configurations` | `object` | Yes | Partial-update object. Only supplied keys are changed when used in a request body. |
+
+<AccordionGroup>
+<Accordion title="configurations full type">
+
+```text
+{
+  reply_mode?: normal_reply | threads | both,
+  leave_join_info?: enable | disable,
+  add_remove_info?: enable | disable,
+  meeting_chat_type?: thread | channel | host_choice,
+  custom_emoji_usage?: string,
+  allow_client_user?: enable | disable,
+  auto_follow_threads?: enable | disable
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateMembershipPreference
+
+`channels.updateMembershipPreference`
+
+Mute/unmute or pin/unpin a channel.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.channels.updateMembershipPreference({ channel_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `muted` | `boolean` | No | true mutes, false unmutes channel notifications. |
+| `mute_interval` | `number` | No | Duration for which the channel stays muted. &lt;ul&gt; &lt;li&gt;&lt;b&gt;Default&lt;/b&gt;: &lt;code&gt;-1&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Format&lt;/b&gt;: &lt;code&gt;int64&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Unit&lt;/b&gt;: Milliseconds&lt;/li&gt; &lt;li&gt;&lt;b&gt;Applicable when&lt;/b&gt;: &lt;code&gt;muted&lt;/code&gt; is &lt;code&gt;true&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Notes&lt;/b&gt;: Omit the field or set it to &lt;code&gt;-1&lt;/code&gt; to mute indefinitely.&lt;/li&gt; &lt;/ul&gt; |
+| `pinned` | `boolean` | No | true pins the channel, false unpins it. |
+| `category_id` | `string` | No | ID of the MyPins folder to pin the channel into. &lt;ul&gt; &lt;li&gt;&lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;20&lt;/code&gt; characters&lt;/li&gt; &lt;li&gt;&lt;b&gt;Applicable when&lt;/b&gt;: &lt;code&gt;pinned&lt;/code&gt; is &lt;code&gt;true&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Notes&lt;/b&gt;: Omit the field to use the default category.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateMeta
+
+`channels.updateMeta`
+
+Update channel meta.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.channels.updateMeta({ channel_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `name` | `string` | No | New name of the channel.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;90&lt;/code&gt; characters |
+| `description` | `string` | No | New description of the channel.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;10500&lt;/code&gt; characters |
+| `visibility` | `open \| closed` | No | New visibility.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;open&lt;/code&gt;: Anyone can join the channel and it is searchable.&lt;/li&gt; &lt;li&gt;&lt;code&gt;closed&lt;/code&gt;: Members join on an invite and the channel is not searchable.&lt;/li&gt; &lt;/ul&gt; |
+| `level` | `organization \| team \| private \| external` | No | New scope.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;organization&lt;/code&gt;: Channel for collaboration among the organization's members.&lt;/li&gt; &lt;li&gt;&lt;code&gt;team&lt;/code&gt;: Channel for collaboration within a team or across multiple teams.&lt;/li&gt; &lt;li&gt;&lt;code&gt;private&lt;/code&gt;: Channel for informal conversations among a specific group of people.&lt;/li&gt; &lt;li&gt;&lt;code&gt;external&lt;/code&gt;: Channel for communication and collaboration with users from other organizations.&lt;/li&gt; &lt;/ul&gt; |
+| `image_data` | `string` | No | New base64-encoded avatar image of the channel.&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: &lt;code&gt;byte&lt;/code&gt;&lt;br&gt; &lt;b&gt;Notes&lt;/b&gt;: The maximum size is approximately 4 MB. |
+| `team_ids` | `number[]` | No | IDs of the new teams of the channel.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt;&lt;br&gt; &lt;b&gt;Applicable when&lt;/b&gt;: &lt;code&gt;level&lt;/code&gt; is &lt;code&gt;team&lt;/code&gt; |
+| `is_default` | `boolean` | No | Set to true to promote the channel to a default channel, or false to demote it.&lt;br&gt; &lt;b&gt;Applicable when&lt;/b&gt;: &lt;code&gt;level&lt;/code&gt; is &lt;code&gt;organization&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## updatePermissions
+
+`channels.updatePermissions`
+
+Update channel permissions.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.channels.updatePermissions({
+	channel_id: '53719000002124012',
+	permissions: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `permissions` | `object` | Yes | Role-based permission matrix. In a PATCH request, include only the roles you want to update. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  admin_permission?: {
+    send_message?: boolean,
+    edit_channel_info?: boolean,
+    delete_channel?: boolean,
+    archive_channel?: boolean,
+    clear_all_messages?: boolean,
+    add_participant?: boolean,
+    remove_participant?: boolean,
+    mention_users?: boolean,
+    unarchive_channel?: boolean,
+    leave_channel?: boolean,
+    special_mentions?: boolean,
+    edit_my_msg?: boolean,
+    delete_my_msg?: boolean,
+    video_conference?: boolean,
+    sticky_message?: boolean,
+    audio_conference?: boolean,
+    post_reply?: boolean,
+    delete_others_message?: boolean,
+    prime_time?: boolean,
+    close_thread?: boolean,
+    manage_chat_apps?: boolean
+  },
+  moderator_permission?: {
+    send_message?: boolean,
+    edit_channel_info?: boolean,
+    delete_channel?: boolean,
+    archive_channel?: boolean,
+    clear_all_messages?: boolean,
+    add_participant?: boolean,
+    remove_participant?: boolean,
+    mention_users?: boolean,
+    unarchive_channel?: boolean,
+    leave_channel?: boolean,
+    special_mentions?: boolean,
+    edit_my_msg?: boolean,
+    delete_my_msg?: boolean,
+    video_conference?: boolean,
+    sticky_message?: boolean,
+    audio_conference?: boolean,
+    post_reply?: boolean,
+    delete_others_message?: boolean,
+    prime_time?: boolean,
+    close_thread?: boolean,
+    manage_chat_apps?: boolean
+  },
+  member_permission?: {
+    send_message?: boolean,
+    edit_channel_info?: boolean,
+    delete_channel?: boolean,
+    archive_channel?: boolean,
+    clear_all_messages?: boolean,
+    add_participant?: boolean,
+    remove_participant?: boolean,
+    mention_users?: boolean,
+    unarchive_channel?: boolean,
+    leave_channel?: boolean,
+    special_mentions?: boolean,
+    edit_my_msg?: boolean,
+    delete_my_msg?: boolean,
+    video_conference?: boolean,
+    sticky_message?: boolean,
+    audio_conference?: boolean,
+    post_reply?: boolean,
+    delete_others_message?: boolean,
+    prime_time?: boolean,
+    close_thread?: boolean,
+    manage_chat_apps?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateSingleMemberRole
+
+`channels.updateSingleMemberRole`
+
+Update a single member's role.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.channels.updateSingleMemberRole({ channel_id: '53719000002124012', user_id: '53719000002124012', role: 'super_admin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The unique identifier of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `user_id` | `string` | Yes | The ZUID of the member whose role is being updated. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#USER_ID" target="_blank"&gt;USER_ID&lt;/a&gt; in the Glossary page. |
+| `role` | `super_admin \| admin \| moderator \| member` | Yes | New role for the member.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;super_admin&lt;/code&gt;: Super admin of the channel.&lt;/li&gt; &lt;li&gt;&lt;code&gt;admin&lt;/code&gt;: Admin of the channel.&lt;/li&gt; &lt;li&gt;&lt;code&gt;moderator&lt;/code&gt;: Moderator of the channel.&lt;/li&gt; &lt;li&gt;&lt;code&gt;member&lt;/code&gt;: Member of the channel.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+

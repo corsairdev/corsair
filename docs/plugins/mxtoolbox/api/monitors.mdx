@@ -1,0 +1,190 @@
+---
+title: "MXToolbox API: Monitors"
+sidebarTitle: "Monitors"
+description: "MXToolbox API reference for Monitors: 3 `mxtoolbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MXToolbox API reference](/plugins/mxtoolbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`monitors.get`
+
+Get one monitor by MonitorUID with its status, failing checks and tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.mxtoolbox.api.monitors.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitorUid` | `string` | Yes | MonitorUID from monitors.list. |
+
+GET /api/v1/Monitor/&#123;MonitorUID&#125;. Answers an array with the one monitor; an unknown id is HTTP 404.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  MonitorUID?: string | null,
+  ActionString?: string | null,
+  LastTransition?: string | null,
+  MxRep?: string | number | null,
+  HistoryUrl?: string | null,
+  Name?: string | null,
+  TimeElapsed?: string | null,
+  RecordCount?: string | number | null,
+  LarUID?: string | null,
+  Tags?: {
+    Name?: string | null,
+    UID?: string | null,
+    IsHidden?: boolean | null,
+    IsNegative?: boolean | null,
+    MonitorCount?: number | null
+  }[] | null,
+  Failing?: {
+    ID?: number | null,
+    Name?: string | null,
+    Info?: string | null,
+    Url?: string | null,
+    PublicDescription?: string | null,
+    IsExcludedByUser?: boolean | null
+  }[] | null,
+  Warnings?: {
+    ID?: number | null,
+    Name?: string | null,
+    Info?: string | null,
+    Url?: string | null,
+    PublicDescription?: string | null,
+    IsExcludedByUser?: boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`monitors.list`
+
+List the monitors on the account with their status, failing checks and tags. Filter by command, monitored name or tag. Paid plans only; Free returns an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.mxtoolbox.api.monitors.list({ tag: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `a \| aaaa \| arin \| asn \| bimi \| blacklist \| dkim \| dmarc \| dns \| http \| https \| mta-sts \| mx \| ping \| ptr \| smtp \| soa \| spf \| tcp \| tlsrpt \| trace \| txt` | No | Only monitors of this lookup type, e.g. mx or blacklist. |
+| `name` | `string` | No | Only monitors of this domain or IP address. |
+| `tag` | `string` | No | Only monitors carrying this tag, e.g. production. |
+
+GET /api/v1/Monitor with optional command, name and tag filters. A Free account has no monitors and gets [].
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  MonitorUID?: string | null,
+  ActionString?: string | null,
+  LastTransition?: string | null,
+  MxRep?: string | number | null,
+  HistoryUrl?: string | null,
+  Name?: string | null,
+  TimeElapsed?: string | null,
+  RecordCount?: string | number | null,
+  LarUID?: string | null,
+  Tags?: {
+    Name?: string | null,
+    UID?: string | null,
+    IsHidden?: boolean | null,
+    IsNegative?: boolean | null,
+    MonitorCount?: number | null
+  }[] | null,
+  Failing?: {
+    ID?: number | null,
+    Name?: string | null,
+    Info?: string | null,
+    Url?: string | null,
+    PublicDescription?: string | null,
+    IsExcludedByUser?: boolean | null
+  }[] | null,
+  Warnings?: {
+    ID?: number | null,
+    Name?: string | null,
+    Info?: string | null,
+    Url?: string | null,
+    PublicDescription?: string | null,
+    IsExcludedByUser?: boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTags
+
+`monitors.listTags`
+
+List the tags on one monitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.mxtoolbox.api.monitors.listTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitorUid` | `string` | Yes | MonitorUID from monitors.list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | null,
+  UID?: string | null,
+  IsHidden?: boolean | null,
+  IsNegative?: boolean | null,
+  MonitorCount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

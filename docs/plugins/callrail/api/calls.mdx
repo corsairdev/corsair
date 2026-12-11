@@ -1,0 +1,439 @@
+---
+title: "CallRail API: Calls"
+sidebarTitle: "Calls"
+description: "CallRail API reference for Calls: 7 `callrail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CallRail API reference](/plugins/callrail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`calls.get`
+
+Retrieving a Single Call in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.calls.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', call_id: 'CAL8182970ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `call_id` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answered` | `boolean \| null` | No | — |
+| `business_phone_number` | `any \| null` | No | — |
+| `customer_city` | `string \| null` | No | — |
+| `customer_country` | `string \| null` | No | — |
+| `customer_name` | `string \| null` | No | — |
+| `customer_phone_number` | `string \| null` | No | — |
+| `customer_state` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `recording` | `string \| null` | No | — |
+| `recording_duration` | `string \| null` | No | — |
+| `recording_player` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `tracking_phone_number` | `string \| null` | No | — |
+| `voicemail` | `boolean \| null` | No | — |
+| `agent_email` | `string \| null` | No | — |
+
+
+
+---
+
+## getRecording
+
+`calls.getRecording`
+
+Retrieving a Single Call Recording in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.calls.getRecording({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', call_id: 'CAL8182970ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `call_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## getTimeSeries
+
+`calls.getTimeSeries`
+
+Summarizing Call Data by Time Series in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.calls.getTimeSeries({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Accepts a Company ID. If provided, show results for calls to a single Company. |
+| `fields` | `string` | No | Specify which data to return in request. Comma-separated list of the following: `total_calls`, `missed_calls`, `answered_calls`, `first_time_callers`, `formatted_average_duration`, `leads`. Defaults to `total_calls`. |
+| `device` | `string` | No | If provided, show results for a specific device type. One of `desktop`, `mobile` or `all`. |
+| `interval` | `string` | No | Specify the time interval to group response data. Should be one of `hour`, `day`, `week`, `month`, or `year`. Defaults to `day`. |
+| `min_duration` | `number` | No | If provided, only include time series data for calls lasting at least the specified duration. An integer representing seconds should be passed. |
+| `max_duration` | `number` | No | If provided, only include time series data for calls lasting at most the specified duration. An integer representing seconds should be passed. |
+| `tags` | `string` | No | If provided, only return calls that have had the given tag applied. This parameter can be provided as one or more comma-separated values `tags=A,B` for a single tag, or one or more array parameters `tags[]=A&tags[]=B`. |
+| `tracker_ids` | `string[]` | No | — |
+| `direction` | `string` | No | If provided, show results for a specific call direction. One of `inbound`, `outbound` or `all`. |
+| `answer_status` | `string` | No | If provided, show results for a specific answer status. One of `answered`, `missed`, `voicemail`, or `all`. |
+| `first_time_callers` | `boolean` | No | If provided, show results for either all first time callers, or for all non-first time callers. |
+| `lead_status` | `string` | No | Specify results that match a specific Lead Status. One of `good_lead`, `not_a_lead`, `not_scored`. |
+| `agent` | `number` | No | Accepts a User ID. If provided, show results for calls to a specific Agent. |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `total_results` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="total_results full type">
+
+```text
+{
+  total_calls?: number | null,
+  missed_calls?: number | null,
+  answered_calls?: number | null,
+  first_time_callers?: number | null,
+  average_duration?: number | null,
+  formatted_average_duration?: string | null,
+  leads?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  total_calls?: number | null,
+  missed_calls?: number | null,
+  answered_calls?: number | null,
+  first_time_callers?: number | null,
+  average_duration?: number | null,
+  formatted_average_duration?: string | null,
+  leads?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calls.list`
+
+Listing All Calls in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.calls.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | If provided, only return calls to tracking numbers belonging to this company. |
+| `tracker_id` | `string` | No | If provided, only return calls to this specific tracking number. |
+| `date_range` | `string` | No | See [Filtering by Date](https://apidocs.callrail.com/v3/filtering.md) for more info. |
+| `call_type` | `string` | No | `first_call`, `missed`, `abandoned`, `voicemails`, `inbound`, `outbound`, or `voice_assist` |
+| `answer_status` | `string` | No | `answered`, `missed`, or `voicemail` |
+| `device` | `string` | No | `desktop` or `mobile` |
+| `direction` | `string` | No | `inbound` or `outbound` |
+| `lead_status` | `string` | No | `good_lead`, `not_a_lead`, or `not_scored` |
+| `min_duration` | `string` | No | Only return calls lasting at least this many seconds. A non-negative integer. |
+| `max_duration` | `string` | No | Only return calls lasting at most this many seconds. A non-negative integer. |
+| `tags` | `string[]` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `relative_pagination` | `boolean` | No | — |
+| `offset` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `fields` | `string` | No | — |
+| `search` | `string` | No | — |
+| `nextPageUrl` | `string` | No | The complete next_page URL returned by CallRail for relative pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `calls` | `object[] \| null` | No | — |
+| `next_page` | `string \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="calls full type">
+
+```text
+{
+  answered?: boolean | null,
+  business_phone_number?: any | null,
+  customer_city?: string | null,
+  customer_country?: string | null,
+  customer_name?: string | null,
+  customer_phone_number?: string | null,
+  customer_state?: string | null,
+  direction?: string | null,
+  duration?: number | null,
+  id?: string | null,
+  recording?: string | null,
+  recording_duration?: string | null,
+  recording_player?: string | null,
+  start_time?: string | null,
+  tracking_phone_number?: string | null,
+  voicemail?: boolean | null,
+  agent_email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## place
+
+`calls.place`
+
+Creating an Outbound Phone Call in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.calls.place({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	caller_id: '2025550159',
+	customer_phone_number: '2025550143',
+	business_phone_number: '2025550114',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `caller_id` | `string \| number` | Yes | — |
+| `customer_phone_number` | `string` | Yes | The customer’s phone number that will receive the outbound phone call once the business is connected. Must be a valid 10 digit US or Canadian number. |
+| `business_phone_number` | `string` | Yes | The phone number belonging to the business that is initially connected to the call before dialing the customer. Must be a valid 10 digit US or Canadian number. |
+| `recording_enabled` | `boolean` | No | Specifies whether or not to record the call being created. |
+| `outbound_greeting_recording_url` | `string` | No | A URL referencing an audio file that will be played for the customer when the call is answered. |
+| `outbound_greeting_text` | `string` | No | A string of text that will be read to the customer when the call is answered. |
+| `agent_id` | `string` | No | The user ID of the agent to be assigned to the call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answered` | `any \| null` | No | — |
+| `business_phone_number` | `string \| null` | No | — |
+| `customer_city` | `string \| null` | No | — |
+| `customer_country` | `string \| null` | No | — |
+| `customer_name` | `any \| null` | No | — |
+| `customer_phone_number` | `string \| null` | No | — |
+| `customer_state` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `duration` | `any \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `recording` | `any \| null` | No | — |
+| `recording_duration` | `any \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `tracking_phone_number` | `string \| null` | No | — |
+| `voicemail` | `boolean \| null` | No | — |
+
+
+
+---
+
+## summarize
+
+`calls.summarize`
+
+Summarizing Call Data in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.calls.summarize({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Accepts a Company ID. If provided, show results for calls to a single Company. |
+| `group_by` | `string` | No | If provided, group call summary data by specific characteristic. One of `source`, `tracker`, `keywords`, `campaign`, `referrer`, `landing_page`, `company` or `company_id`. |
+| `fields` | `string` | No | Specify which data to return in request. Comma-separated list of the following: `total_calls`, `missed_calls`, `answered_calls`, `first_time_callers`, `average_duration`, `formatted_average_duration`, `leads`. Defaults to `total_calls` |
+| `device` | `string` | No | If provided, show results for a specific device type. One of `desktop`, `mobile` or `all`. |
+| `min_duration` | `number` | No | If provided, only include summary data for calls lasting at least the specified duration. An integer representing seconds should be passed. |
+| `max_duration` | `number` | No | If provided, only include summary data for calls lasting at most the specified duration. An integer representing seconds should be passed. |
+| `tags` | `string` | No | If provided, only return calls that have had the given tag applied. This parameter can be provided as one or more comma-separated values `tags=A,B` for a single tag, or one or more array parameters `tags[]=A&tags[]=B`. |
+| `tracker_ids` | `string[]` | No | — |
+| `direction` | `string` | No | If provided, show results for a specific call direction. One of `inbound`, `outbound` or `all`. |
+| `answer_status` | `string` | No | If provided, show results for a specific answer status. One of `answered`, `missed`, `voicemail`, or `all`. |
+| `first_time_callers` | `boolean` | No | If provided, show results for either all first time callers, or for all non-first time callers. |
+| `lead_status` | `string` | No | Specify results that match a specific Lead Status. One of `good_lead`, `not_a_lead`, `not_scored`. |
+| `agent` | `number` | No | Accepts a User ID. If provided, show results for calls to a specific Agent. |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `total_results` | `object \| null` | No | — |
+| `grouped_by` | `string \| null` | No | — |
+| `grouped_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="total_results full type">
+
+```text
+{
+  total_calls?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="grouped_results full type">
+
+```text
+{
+  key?: string | null,
+  total_calls?: number | null,
+  missed_calls?: number | null,
+  answered_calls?: number | null,
+  first_time_callers?: number | null,
+  average_duration?: number | null,
+  formatted_average_duration?: string | null,
+  leads?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`calls.update`
+
+Updating a Call in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.calls.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', call_id: 'CAL8182970ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `call_id` | `string` | Yes | — |
+| `tags` | `string[]` | No | Array of tag names to associate with this call. See the documentation for [Tag](https://apidocs.callrail.com/v3/tags.md). New tags will be created if the request contains a tag that doesn't exist in the company currently. |
+| `note` | `string` | No | Any text notes to associate with this call. |
+| `value` | `string` | No | A number representing the monetary value of this call. This can be formatted with or without a dollar sign. Both "$1.00" and "1.00" are acceptable. |
+| `lead_status` | `string` | No | A string representing a valid lead status. One of `"good_lead"`, `"not_a_lead"`, or `null`. If a call has a lead status of `"previously_marked_good_lead"`, attempting to set the lead_status to `"good_lead"` will result in a 400 error. |
+| `append_tags` | `boolean` | No | When set to true, any tags passed in the parameters will be added to the tags already present on the call. When set to false or not specified, any tags passed in the parameters will replace tags already present on the call. |
+| `customer_name` | `string` | No | Updates the name of the lead associated with the call. |
+| `spam` | `boolean` | No | When set to true, this marks the specified call as spam. If the call is in the current billing cycle, it will remove the call from your call log, and also from your reports and billing. It will also "challenge" the caller in the future. You cannot remove spam status via the API. You can remove the caller from the Challenge list by visiting the Blocked Numbers page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answered` | `boolean \| null` | No | — |
+| `business_phone_number` | `any \| null` | No | — |
+| `customer_city` | `string \| null` | No | — |
+| `customer_country` | `string \| null` | No | — |
+| `customer_name` | `string \| null` | No | — |
+| `customer_phone_number` | `string \| null` | No | — |
+| `customer_state` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `recording` | `string \| null` | No | — |
+| `recording_duration` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `tracking_phone_number` | `string \| null` | No | — |
+| `voicemail` | `boolean \| null` | No | — |
+
+
+
+---
+

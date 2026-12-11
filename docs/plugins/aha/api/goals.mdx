@@ -1,0 +1,1948 @@
+---
+title: "Aha! API: Goals"
+sidebarTitle: "Goals"
+description: "Aha! API reference for Goals: 14 `aha.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aha! API reference](/plugins/aha/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## comments.create
+
+`goals.comments.create`
+
+Create a comment on a goal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aha.api.goals.comments.create({ goal_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal_id` | `string` | Yes | GoalId identifier |
+| `disable_mailers` | `boolean` | No | Request suppression of notification emails for record types that support it. |
+| `comment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  body?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_comment_id?: null | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  attachments?: any[] | null,
+  url?: string | null,
+  resource?: string | null,
+  commentable?: {
+    type?: string | null,
+    id?: string | null,
+    product_id?: string | null,
+    url?: string | null,
+    resource?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## comments.list
+
+`goals.comments.list`
+
+List comments on a goal.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.goals.comments.list({ goal_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal_id` | `string` | Yes | GoalId identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_comment_id?: null | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  attachments?: any[] | null,
+  url?: string | null,
+  resource?: string | null,
+  commentable?: {
+    type?: string | null,
+    id?: string | null,
+    product_id?: string | null,
+    url?: string | null,
+    resource?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`goals.create`
+
+Create goal (POST /api/v3/goals).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aha.api.goals.create({
+	record: { project_id: '328caaff-08d6-4461-bd52-bb2fbd556420' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+| `record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  name?: string,
+  position?: number,
+  color?: string,
+  effort?: number,
+  value?: number,
+  progress?: number,
+  progress_source?: manual | from_features | from_features_with_dependents | from_releases | from_releases_with_dependents | from_initiatives | from_initiatives_with_dependents | from_descendants | from_descendants_with_dependents | from_features_completed | from_features_completed_with_dependents | from_epics | from_epics_with_dependents | from_key_results | from_key_results_with_dependents,
+  success_metric_name?: string,
+  success_metric_description?: string,
+  status_id?: string,
+  description?: string,
+  time_frame_id?: string,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+    id?: string,
+    name?: string
+  } | {
+    id: string
+  } | {
+    id?: string,
+    name?: string,
+    _destroy?: boolean
+  }[] | {
+    id?: string,
+    _destroy?: boolean
+  }[] | {
+    id: string
+  } | {
+    id?: string,
+    _destroy?: boolean
+  }[] | {
+    id: string,
+    value: string | number | boolean | null
+  }[] | {
+    score?: number | null,
+    score_facts?: {
+      scoring_system_metric_id?: string,
+      value?: number,
+      _destroy?: boolean
+    }[]
+  } | null>,
+  project_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | Default fields: id, html_url, url, name, reference_num |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: number | null,
+  html_url?: string | null,
+  url?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  position?: number | null,
+  color?: string | null,
+  effort?: number | null,
+  value?: number | null,
+  progress?: number | null,
+  progress_source?: string | null,
+  success_metric_name?: string | null,
+  success_metric_description?: string | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null,
+    category?: {
+    } | null
+  } | null,
+  description?: {
+    id?: number | null,
+    body?: string | null,
+    editor_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  time_frame?: {
+    id?: number | null,
+    name?: string | null,
+    archived?: boolean | null
+  } | null,
+  project?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_prefix?: string | null,
+    type?: string | null,
+    line?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    custom_fields?: {
+    } | null,
+    description?: {
+    } | null,
+    parent?: {
+    } | null
+  } | null,
+  features?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  epics?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  initiatives?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  rollup_goals?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  children?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  key_results?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  comments?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    parents?: {
+    }[] | null
+  } | {
+  }[] | {
+  }[] | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    format?: string | null,
+    computed?: boolean | null,
+    value?: string | boolean | null | null,
+    error?: string | null | null
+  }[] | {
+  }[] | {
+    score?: number | null | null,
+    score_facts?: {
+    }[] | null
+  } | null> | null,
+  workflow_status_times?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`goals.delete`
+
+Delete goal (DELETE /api/v3/goals/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aha.api.goals.delete({ id: 'APP-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or reference number of the goal |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aha! accepted the call; it answered with no body. |
+
+
+
+---
+
+## epics.list
+
+`goals.epics.list`
+
+List epics associated with a goal.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.goals.epics.list({ goal_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal_id` | `string` | Yes | GoalId identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `epics` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="epics full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  created_at?: string | null,
+  url?: string | null,
+  resource?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## features.list
+
+`goals.features.list`
+
+List features associated with a goal.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.goals.features.list({ goal_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal_id` | `string` | Yes | GoalId identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `features` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  created_at?: string | null,
+  product_id?: string | null,
+  url?: string | null,
+  resource?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`goals.get`
+
+Get goal (GET /api/v3/goals/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.goals.get({ id: 'APP-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or reference number of the goal |
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | Default fields: id, html_url, url, name, reference_num |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: number | null,
+  html_url?: string | null,
+  url?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  position?: number | null,
+  color?: string | null,
+  effort?: number | null,
+  value?: number | null,
+  progress?: number | null,
+  progress_source?: string | null,
+  success_metric_name?: string | null,
+  success_metric_description?: string | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null,
+    category?: {
+    } | null
+  } | null,
+  description?: {
+    id?: number | null,
+    body?: string | null,
+    editor_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  time_frame?: {
+    id?: number | null,
+    name?: string | null,
+    archived?: boolean | null
+  } | null,
+  project?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_prefix?: string | null,
+    type?: string | null,
+    line?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    custom_fields?: {
+    } | null,
+    description?: {
+    } | null,
+    parent?: {
+    } | null
+  } | null,
+  features?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  epics?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  initiatives?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  rollup_goals?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  children?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  key_results?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  comments?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    parents?: {
+    }[] | null
+  } | {
+  }[] | {
+  }[] | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    format?: string | null,
+    computed?: boolean | null,
+    value?: string | boolean | null | null,
+    error?: string | null | null
+  }[] | {
+  }[] | {
+    score?: number | null | null,
+    score_facts?: {
+    }[] | null
+  } | null> | null,
+  workflow_status_times?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## initiatives.list
+
+`goals.initiatives.list`
+
+List initiatives associated with a goal.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.goals.initiatives.list({ goal_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal_id` | `string` | Yes | GoalId identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `initiatives` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="initiatives full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  status?: string | null,
+  effort?: number | null,
+  value?: number | null,
+  presented?: boolean | null,
+  color?: string | null,
+  start_date?: null | null,
+  end_date?: null | null,
+  position?: number | null,
+  score?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  product_id?: string | null,
+  progress?: null | null,
+  progress_source?: string | null,
+  duration_source?: string | null,
+  url?: string | null,
+  resource?: string | null,
+  project?: {
+    id?: string | null,
+    reference_prefix?: string | null,
+    name?: string | null,
+    product_line?: string | null,
+    created_at?: string | null,
+    url?: string | null,
+    workspace_type?: string | null
+  } | null,
+  workflow_status?: {
+    id?: string | null,
+    name?: string | null,
+    position?: string | null,
+    complete?: string | null,
+    color?: string | null,
+    workflow_status_category?: null | null
+  } | null,
+  description?: {
+    id?: string | null,
+    body?: string | null,
+    notable_id?: string | null,
+    notable_type?: string | null,
+    editor_version?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    attachments?: string | null
+  } | null,
+  attachments?: any[] | null,
+  assigned_to_user?: {
+    default_assignee?: string | null,
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  comments_count?: number | null,
+  goals?: any[] | null,
+  key_results?: any[] | null,
+  score_facts?: any[] | null,
+  integration_fields?: any[] | null,
+  created_by_user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## keyResults.create
+
+`goals.keyResults.create`
+
+Create a key result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aha.api.goals.keyResults.create({ goal_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal_id` | `string` | Yes | GoalId identifier |
+| `disable_mailers` | `boolean` | No | Request suppression of notification emails for record types that support it. |
+| `key_result` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="key_result full type">
+
+```text
+{
+  name?: string,
+  workflow_status?: {
+    name?: string
+  },
+  watchers?: number[],
+  description?: string,
+  current_metric?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key_result full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  position?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  progress?: number | null,
+  target_metric?: null | null,
+  starting_metric?: null | null,
+  current_metric?: null | null,
+  description?: {
+    id?: string | null,
+    body?: string | null,
+    notable_id?: string | null,
+    notable_type?: string | null,
+    editor_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    attachments?: any[] | null
+  } | null,
+  assigned_to_user?: {
+    default_assignee?: boolean | null,
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  workflow_status?: {
+    id?: string | null,
+    name?: string | null,
+    position?: number | null,
+    complete?: boolean | null,
+    color?: string | null,
+    workflow_status_category?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  custom_fields?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## keyResults.list
+
+`goals.keyResults.list`
+
+List key results for a goal.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.goals.keyResults.list({ goal_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal_id` | `string` | Yes | GoalId identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key_result full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  position?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  progress?: null | null,
+  target_metric?: string | null,
+  starting_metric?: string | null,
+  current_metric?: string | null,
+  description?: null | null,
+  assigned_to_user?: null | null,
+  workflow_status?: {
+    id?: string | null,
+    name?: string | null,
+    position?: number | null,
+    complete?: boolean | null,
+    color?: string | null,
+    workflow_status_category?: null | null
+  } | null,
+  custom_fields?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`goals.list`
+
+List goals (GET /api/v3/goals).
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.goals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | ID or reference prefix of the workspace. Limits the list to goals in that workspace. |
+| `per_page` | `number` | No | Number of records per page (default 25, max 200) |
+| `after` | `string` | No | Opaque cursor from a previous response to fetch the next page |
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+| `sort.asc` | `id \| name \| reference_num \| created_at \| updated_at \| position \| color \| effort \| value \| progress` | No | Sort ascending by field. See [Pagination](#section/Pagination) for the sorted record limit. |
+| `sort.desc` | `id \| name \| reference_num \| created_at \| updated_at \| position \| color \| effort \| value \| progress` | No | Sort descending by field. See [Pagination](#section/Pagination) for the sorted record limit. |
+| `filter.eq` | `object` | No | Equals. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.not_eq` | `object` | No | Not equals. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.contains` | `object` | No | Contains substring (case-insensitive). See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.starts_with` | `object` | No | Starts with (case-insensitive). See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.in` | `object` | No | In comma-separated list. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.not_in` | `object` | No | Not in comma-separated list. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.empty` | `object` | No | Is null/empty (pass 'true'). See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.not_empty` | `object` | No | Is not null/empty (pass 'true'). See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.gt` | `object` | No | Greater than. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.gte` | `object` | No | Greater than or equal. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.lt` | `object` | No | Less than. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.lte` | `object` | No | Less than or equal. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.between` | `object` | No | Between two comma-separated values (inclusive). See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+
+<AccordionGroup>
+<Accordion title="filter.eq full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference_num?: string,
+  created_at?: string,
+  updated_at?: string,
+  position?: string,
+  effort?: string,
+  value?: string,
+  progress?: string,
+  progress_source?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.not_eq full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference_num?: string,
+  position?: string,
+  effort?: string,
+  value?: string,
+  progress?: string,
+  progress_source?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.contains full type">
+
+```text
+{
+  name?: string,
+  reference_num?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.starts_with full type">
+
+```text
+{
+  name?: string,
+  reference_num?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.in full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference_num?: string,
+  position?: string,
+  effort?: string,
+  value?: string,
+  progress?: string,
+  progress_source?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.not_in full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference_num?: string,
+  position?: string,
+  effort?: string,
+  value?: string,
+  progress?: string,
+  progress_source?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.empty full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference_num?: string,
+  created_at?: string,
+  updated_at?: string,
+  position?: string,
+  effort?: string,
+  value?: string,
+  progress?: string,
+  progress_source?: string,
+  status?: string,
+  description?: string,
+  time_frame?: string,
+  project?: string,
+  features?: string,
+  epics?: string,
+  initiatives?: string,
+  rollup_goals?: string,
+  children?: string,
+  key_results?: string,
+  comments?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.not_empty full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference_num?: string,
+  created_at?: string,
+  updated_at?: string,
+  position?: string,
+  effort?: string,
+  value?: string,
+  progress?: string,
+  progress_source?: string,
+  status?: string,
+  description?: string,
+  time_frame?: string,
+  project?: string,
+  features?: string,
+  epics?: string,
+  initiatives?: string,
+  rollup_goals?: string,
+  children?: string,
+  key_results?: string,
+  comments?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.gt full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string,
+  position?: string,
+  effort?: string,
+  value?: string,
+  progress?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.gte full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string,
+  position?: string,
+  effort?: string,
+  value?: string,
+  progress?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.lt full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string,
+  position?: string,
+  effort?: string,
+  value?: string,
+  progress?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.lte full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string,
+  position?: string,
+  effort?: string,
+  value?: string,
+  progress?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.between full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string,
+  position?: string,
+  effort?: string,
+  value?: string,
+  progress?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  html_url?: string | null,
+  url?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  position?: number | null,
+  color?: string | null,
+  effort?: number | null,
+  value?: number | null,
+  progress?: number | null,
+  progress_source?: string | null,
+  success_metric_name?: string | null,
+  success_metric_description?: string | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null,
+    category?: {
+    } | null
+  } | null,
+  description?: {
+    id?: number | null,
+    body?: string | null,
+    editor_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  time_frame?: {
+    id?: number | null,
+    name?: string | null,
+    archived?: boolean | null
+  } | null,
+  project?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_prefix?: string | null,
+    type?: string | null,
+    line?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    custom_fields?: {
+    } | null,
+    description?: {
+    } | null,
+    parent?: {
+    } | null
+  } | null,
+  features?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  epics?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  initiatives?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  rollup_goals?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  children?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  key_results?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  comments?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    parents?: {
+    }[] | null
+  } | {
+  }[] | {
+  }[] | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    format?: string | null,
+    computed?: boolean | null,
+    value?: string | boolean | null | null,
+    error?: string | null | null
+  }[] | {
+  }[] | {
+    score?: number | null | null,
+    score_facts?: {
+    }[] | null
+  } | null> | null,
+  workflow_status_times?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  next_cursor?: string | null | null,
+  next_url?: string | null | null,
+  truncated?: boolean | null,
+  truncated_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releases.list
+
+`goals.releases.list`
+
+List releases associated with a goal.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.goals.releases.list({ goal_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal_id` | `string` | Yes | GoalId identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `releases` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="releases full type">
+
+```text
+{
+  id?: string | null,
+  product_id?: string | null,
+  reference_num?: string | null,
+  name?: string | null,
+  parking_lot?: boolean | null,
+  created_at?: string | null,
+  url?: string | null,
+  resource?: string | null,
+  integration_fields?: any[] | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    reference_prefix?: string | null,
+    name?: string | null,
+    product_line?: string | null,
+    created_at?: string | null,
+    url?: string | null,
+    workspace_type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`goals.update`
+
+Update goal (PATCH /api/v3/goals/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.aha.api.goals.update({
+	id: 'APP-1',
+	record: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or reference number of the goal |
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+| `record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  name?: string,
+  position?: number,
+  color?: string,
+  effort?: number,
+  value?: number,
+  progress?: number,
+  progress_source?: manual | from_features | from_features_with_dependents | from_releases | from_releases_with_dependents | from_initiatives | from_initiatives_with_dependents | from_descendants | from_descendants_with_dependents | from_features_completed | from_features_completed_with_dependents | from_epics | from_epics_with_dependents | from_key_results | from_key_results_with_dependents,
+  success_metric_name?: string,
+  success_metric_description?: string,
+  status_id?: string,
+  description?: string,
+  time_frame_id?: string,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+    id?: string,
+    name?: string
+  } | {
+    id: string
+  } | {
+    id?: string,
+    name?: string,
+    _destroy?: boolean
+  }[] | {
+    id?: string,
+    _destroy?: boolean
+  }[] | {
+    id: string
+  } | {
+    id?: string,
+    _destroy?: boolean
+  }[] | {
+    id: string,
+    value: string | number | boolean | null
+  }[] | {
+    score?: number | null,
+    score_facts?: {
+      scoring_system_metric_id?: string,
+      value?: number,
+      _destroy?: boolean
+    }[]
+  } | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | Default fields: id, html_url, url, name, reference_num |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: number | null,
+  html_url?: string | null,
+  url?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  position?: number | null,
+  color?: string | null,
+  effort?: number | null,
+  value?: number | null,
+  progress?: number | null,
+  progress_source?: string | null,
+  success_metric_name?: string | null,
+  success_metric_description?: string | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null,
+    category?: {
+    } | null
+  } | null,
+  description?: {
+    id?: number | null,
+    body?: string | null,
+    editor_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  time_frame?: {
+    id?: number | null,
+    name?: string | null,
+    archived?: boolean | null
+  } | null,
+  project?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_prefix?: string | null,
+    type?: string | null,
+    line?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    custom_fields?: {
+    } | null,
+    description?: {
+    } | null,
+    parent?: {
+    } | null
+  } | null,
+  features?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  epics?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  initiatives?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  rollup_goals?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  children?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  key_results?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  comments?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    parents?: {
+    }[] | null
+  } | {
+  }[] | {
+  }[] | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    format?: string | null,
+    computed?: boolean | null,
+    value?: string | boolean | null | null,
+    error?: string | null | null
+  }[] | {
+  }[] | {
+    score?: number | null | null,
+    score_facts?: {
+    }[] | null
+  } | null> | null,
+  workflow_status_times?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWithPut
+
+`goals.updateWithPut`
+
+Update goal (PUT /api/v3/goals/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.aha.api.goals.updateWithPut({
+	id: 'APP-1',
+	record: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or reference number of the goal |
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+| `record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  name?: string,
+  position?: number,
+  color?: string,
+  effort?: number,
+  value?: number,
+  progress?: number,
+  progress_source?: manual | from_features | from_features_with_dependents | from_releases | from_releases_with_dependents | from_initiatives | from_initiatives_with_dependents | from_descendants | from_descendants_with_dependents | from_features_completed | from_features_completed_with_dependents | from_epics | from_epics_with_dependents | from_key_results | from_key_results_with_dependents,
+  success_metric_name?: string,
+  success_metric_description?: string,
+  status_id?: string,
+  description?: string,
+  time_frame_id?: string,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+    id?: string,
+    name?: string
+  } | {
+    id: string
+  } | {
+    id?: string,
+    name?: string,
+    _destroy?: boolean
+  }[] | {
+    id?: string,
+    _destroy?: boolean
+  }[] | {
+    id: string
+  } | {
+    id?: string,
+    _destroy?: boolean
+  }[] | {
+    id: string,
+    value: string | number | boolean | null
+  }[] | {
+    score?: number | null,
+    score_facts?: {
+      scoring_system_metric_id?: string,
+      value?: number,
+      _destroy?: boolean
+    }[]
+  } | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | Default fields: id, html_url, url, name, reference_num |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: number | null,
+  html_url?: string | null,
+  url?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  position?: number | null,
+  color?: string | null,
+  effort?: number | null,
+  value?: number | null,
+  progress?: number | null,
+  progress_source?: string | null,
+  success_metric_name?: string | null,
+  success_metric_description?: string | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null,
+    category?: {
+    } | null
+  } | null,
+  description?: {
+    id?: number | null,
+    body?: string | null,
+    editor_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  time_frame?: {
+    id?: number | null,
+    name?: string | null,
+    archived?: boolean | null
+  } | null,
+  project?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_prefix?: string | null,
+    type?: string | null,
+    line?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    custom_fields?: {
+    } | null,
+    description?: {
+    } | null,
+    parent?: {
+    } | null
+  } | null,
+  features?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  epics?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  initiatives?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  rollup_goals?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  children?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  key_results?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  comments?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    parents?: {
+    }[] | null
+  } | {
+  }[] | {
+  }[] | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    format?: string | null,
+    computed?: boolean | null,
+    value?: string | boolean | null | null,
+    error?: string | null | null
+  }[] | {
+  }[] | {
+    score?: number | null | null,
+    score_facts?: {
+    }[] | null
+  } | null> | null,
+  workflow_status_times?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

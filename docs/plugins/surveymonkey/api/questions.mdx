@@ -1,0 +1,520 @@
+---
+title: "SurveyMonkey API: Questions"
+sidebarTitle: "Questions"
+description: "SurveyMonkey API reference for Questions: 5 `surveymonkey.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SurveyMonkey API reference](/plugins/surveymonkey/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`questions.create`
+
+Add a question to a page. The family and subtype decide the question type, and the headings carry the text
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.questions.create({ survey_id: '1234', page_id: '5678', family: 'single_choice', subtype: 'vertical', headings: [{ heading: 'How did you hear about us?' }], answers: { choices: [{ text: 'Search' }, { text: 'A friend' }] } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `page_id` | `string` | Yes | — |
+| `family` | `string` | Yes | — |
+| `subtype` | `string` | Yes | — |
+| `headings` | `object[]` | Yes | — |
+| `position` | `number` | No | — |
+| `required` | `object` | No | — |
+| `sorting` | `object` | No | — |
+| `validation` | `object` | No | — |
+| `forced_ranking` | `boolean` | No | — |
+| `quiz_options` | `object` | No | — |
+| `display_options` | `object` | No | — |
+| `answers` | `object` | No | — |
+
+Answers the created question. **`family` and `subtype` are required** and decide the question type, for example `single_choice` with `vertical`. At least one heading is required and it is the question text. `answers.choices` carries the options for a choice question.
+
+<AccordionGroup>
+<Accordion title="headings full type">
+
+```text
+{
+  heading: string,
+  description?: string,
+  image?: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="required full type">
+
+```text
+{
+  text?: string,
+  type?: string,
+  amount?: string
+}
+```
+</Accordion>
+
+<Accordion title="sorting full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="validation full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="quiz_options full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="display_options full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="answers full type">
+
+```text
+{
+  choices?: {
+    text?: string,
+    position?: number,
+    weight?: number,
+    image?: {
+    },
+    quiz_options?: {
+    }
+  }[],
+  rows?: {
+  }[],
+  cols?: {
+  }[],
+  other?: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `headings` | `object[] \| null` | No | — |
+| `family` | `string \| null` | No | — |
+| `subtype` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `required` | `object \| null` | No | — |
+| `visible` | `boolean \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `answers` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="headings full type">
+
+```text
+{
+  heading?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="required full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="answers full type">
+
+```text
+{
+  choices?: {
+    id?: string | null,
+    position?: number | null,
+    visible?: boolean | null,
+    text?: string | null
+  }[] | null,
+  rows?: {
+  }[] | null,
+  other?: {
+  }[] | null,
+  cols?: {
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`questions.delete`
+
+Delete a question and the answers recorded for it. There is no undo
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.surveymonkey.api.questions.delete({ survey_id: '1234', page_id: '5678', question_id: '9012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `page_id` | `string` | Yes | — |
+| `question_id` | `string` | Yes | — |
+
+Answers 200 with an empty body and reports the three ids. The answers recorded for the question go with it.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `page_id` | `string` | Yes | — |
+| `question_id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`questions.get`
+
+Read one question with its choices and settings
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.questions.get({ survey_id: '1234', page_id: '5678', question_id: '9012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `page_id` | `string` | Yes | — |
+| `question_id` | `string` | Yes | — |
+
+Answers one question with its choices, required rule and validity settings.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `headings` | `object[] \| null` | No | — |
+| `family` | `string \| null` | No | — |
+| `subtype` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `required` | `object \| null` | No | — |
+| `visible` | `boolean \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `answers` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="headings full type">
+
+```text
+{
+  heading?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="required full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="answers full type">
+
+```text
+{
+  choices?: {
+    id?: string | null,
+    position?: number | null,
+    visible?: boolean | null,
+    text?: string | null
+  }[] | null,
+  rows?: {
+  }[] | null,
+  other?: {
+  }[] | null,
+  cols?: {
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`questions.list`
+
+List the questions on one page of a survey
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.questions.list({ survey_id: '1234', page_id: '5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `page_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+Answers `{ data }` in question order. Each question carries its `family`, `subtype`, headings and, for a choice question, its choices.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  headings?: {
+    heading?: string | null,
+    description?: string | null
+  }[] | null,
+  family?: string | null,
+  subtype?: string | null,
+  position?: number | null,
+  required?: {
+  } | null,
+  visible?: boolean | null,
+  href?: string | null,
+  answers?: {
+    choices?: {
+      id?: string | null,
+      position?: number | null,
+      visible?: boolean | null,
+      text?: string | null
+    }[] | null,
+    rows?: {
+    }[] | null,
+    other?: {
+    }[] | null,
+    cols?: {
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`questions.update`
+
+Change a question heading, position, required rule, visibility or choices
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.questions.update({ survey_id: '1234', page_id: '5678', question_id: '9012', headings: [{ heading: 'Where did you hear about us?' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `page_id` | `string` | Yes | — |
+| `question_id` | `string` | Yes | — |
+| `headings` | `object[]` | No | — |
+| `position` | `number` | No | — |
+| `required` | `object` | No | — |
+| `visible` | `boolean` | No | — |
+| `answers` | `object` | No | — |
+
+Sends PATCH, so only the fields you pass change. `visible: false` hides the question without deleting it, and the answers already recorded stay.
+
+<AccordionGroup>
+<Accordion title="headings full type">
+
+```text
+{
+  heading: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="required full type">
+
+```text
+{
+  text?: string,
+  type?: string,
+  amount?: string
+}
+```
+</Accordion>
+
+<Accordion title="answers full type">
+
+```text
+{
+  choices?: {
+    id?: string,
+    text?: string,
+    position?: number,
+    visible?: boolean,
+    weight?: number,
+    quiz_options?: {
+    }
+  }[],
+  rows?: {
+  }[],
+  cols?: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `headings` | `object[] \| null` | No | — |
+| `family` | `string \| null` | No | — |
+| `subtype` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `required` | `object \| null` | No | — |
+| `visible` | `boolean \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `answers` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="headings full type">
+
+```text
+{
+  heading?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="required full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="answers full type">
+
+```text
+{
+  choices?: {
+    id?: string | null,
+    position?: number | null,
+    visible?: boolean | null,
+    text?: string | null
+  }[] | null,
+  rows?: {
+  }[] | null,
+  other?: {
+  }[] | null,
+  cols?: {
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

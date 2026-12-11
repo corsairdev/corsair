@@ -1,0 +1,1184 @@
+---
+title: "Railway API: Cloud Agents"
+sidebarTitle: "Cloud Agents"
+description: "Railway API reference for Cloud Agents: 15 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`cloudAgents.archive`
+
+Archive a cloud agent, hiding it from lists of unarchived agents. Requires permission to manage the agent
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.cloudAgents.archive({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## create
+
+`cloudAgents.create`
+
+Create a cloud agent
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.cloudAgents.create({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  cloudAgentCheckpointId?: string,
+  codeEndpoint?: {
+    port?: number
+  },
+  environmentId: string,
+  name?: string,
+  region?: string,
+  source?: {
+    branch?: string,
+    repo?: string,
+    serviceId?: string
+  },
+  variables?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentWsUrl` | `string \| null` | No | WebSocket endpoint of the in-VM harness gate, for the dashboard chat. Survives sleep: the domain is stable across sleep and wake. Prefers the machine observation; when that carries no gate domain it falls back to the domain network-cp actively serves, so an agent whose observation lagged still offers chat. Null on agents created before the gate existed, or asleep/absent machines. |
+| `archivedAt` | `string \| null` | No | When the agent was archived; null if it isn't. |
+| `consoleTargetId` | `string \| null` | No | Target ID for console or command execution. Null while unavailable. |
+| `createdAt` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | The agent machine's public HTTP domain (port 8080) — the live preview. Prefers the observation (falling back to the first declared domain when 8080 was never requested); when the observation carries no domains it falls back to the domain network-cp actively serves on 8080, so a preview shows even when the observation lagged. Returns null while the machine sleeps. |
+| `domains` | `object[] \| null` | No | Every public domain on the agent's machine, one per port, in the order the machine declared them. |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `previewDomain` | `string \| null` | No | The agent machine's own public HTTP domain (port 8080), known whether or not the machine is up: the observed one, else derived from the machine's id as the orchestrator names it. A fork's is its own machine's, never the source's. Null without a machine. |
+| `privateDomain` | `string \| null` | No | Hostname on the environment's private network, e.g. &lt;name&gt;.railway.internal, reachable on any port from services in that environment. Null when the VM is isolated or its private endpoint isn't registered yet. |
+| `project` | `object \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `region` | `string \| null` | No | Region the agent's machine runs in. Null briefly after creation, before the machine has been placed. |
+| `sessions` | `object[] \| null` | No | Coding-agent sessions, one entry per session, newest first. Kept while the agent sleeps, so it still lists what it was doing. |
+| `source` | `object \| null` | No | Workspace provenance: the GitHub repo cloned into the agent's workspace at create time. |
+| `status` | `string \| null` | No | The current lifecycle state of a cloud agent. |
+| `workStatus` | `object \| null` | No | Where work stands, computed on read from the native harness's run events, else the VM's session report. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | null,
+  port?: number | null,
+  prefix?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  baseEnvironmentId?: string | null,
+  botPrEnvironments?: boolean | null,
+  clearanceDefaultForNewEnvironments?: boolean | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  expiredAt?: string | null,
+  featureFlags?: string[] | null,
+  focusedPrEnvironments?: boolean | null,
+  id?: string | null,
+  isPublic?: boolean | null,
+  isTempProject?: boolean | null,
+  name?: string | null,
+  prDeploys?: boolean | null,
+  primaryEnvironmentId?: string | null,
+  subscriptionPlanLimit?: any | null,
+  subscriptionType?: string | null,
+  updatedAt?: string | null,
+  viewerRole?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  harness?: string | null,
+  lastEventKind?: string | null,
+  latestPrompt?: string | null,
+  prompt?: string | null,
+  sessionId?: string | null,
+  sessionName?: string | null,
+  state?: string | null,
+  taskId?: string | null,
+  terminal?: boolean | null,
+  title?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  branch?: string | null,
+  dir?: string | null,
+  repo?: string | null,
+  serviceId?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workStatus full type">
+
+```text
+{
+  at?: string | null,
+  kind?: string | null,
+  message?: string | null,
+  state?: string | null,
+  unseen?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDashboardFeedback
+
+`cloudAgents.createDashboardFeedback`
+
+Send feedback about the agent dashboard to the Railway team. True once delivered
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.cloudAgents.createDashboardFeedback({
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  cloudAgentId?: string,
+  error?: string,
+  failure?: string,
+  kind?: feedback | problem,
+  message?: string,
+  path?: string,
+  replayUrl?: string,
+  runId?: string,
+  sentiment?: negative | neutral | positive,
+  userAgent?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## createFeedback
+
+`cloudAgents.createFeedback`
+
+Send lightweight agent feedback to Railway. Returns the report ID after delivery
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.cloudAgents.createFeedback({
+	input: {
+		activeTools: ['example'],
+		agentVersion: 'example',
+		cloudAgentId: '0000000c-5c1e-4d8a-9f43-2b6e1c0a9d17',
+		description: 'Corsair example',
+		model: 'example',
+		reportId: 'example',
+		reportedAtMs: 1,
+		sessionId: 'example',
+		state: 'example',
+		steps: 1,
+		tuiVersion: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  activeTools: string[],
+  agentVersion: string,
+  cloudAgentId: string,
+  description: string,
+  elapsedMs?: number,
+  lastProgressAgeMs?: number,
+  model: string,
+  reportId: string,
+  reportedAtMs: number,
+  runId?: string,
+  runStartedAtMs?: number,
+  sessionId: string,
+  sessionName?: string,
+  state: string,
+  steps: number,
+  tuiVersion: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## delete
+
+`cloudAgents.delete`
+
+Delete a cloud agent
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.cloudAgents.delete({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## deploy
+
+`cloudAgents.deploy`
+
+Build the agent's code inside its own VM and deploy it. Creates the named service (default: the agent's name) or reuses it. Needs an agent booted with the builder
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.cloudAgents.deploy({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `regions` | `any` | No | Replicas per region, e.g. &#123; "us-west2": 3 &#125;. Saved on the service; omit to keep its current regions. |
+| `serviceName` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| null` | No | — |
+| `serviceId` | `string \| null` | No | — |
+
+
+
+---
+
+## fork
+
+`cloudAgents.fork`
+
+Duplicate a running cloud agent. With sessionId, the new agent keeps that chat and its history; without it, it starts with no chats
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.cloudAgents.fork({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `sessionId` | `string` | No | The harness's session id of the chat to carry over. |
+| `variables` | `any` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentWsUrl` | `string \| null` | No | WebSocket endpoint of the in-VM harness gate, for the dashboard chat. Survives sleep: the domain is stable across sleep and wake. Prefers the machine observation; when that carries no gate domain it falls back to the domain network-cp actively serves, so an agent whose observation lagged still offers chat. Null on agents created before the gate existed, or asleep/absent machines. |
+| `archivedAt` | `string \| null` | No | When the agent was archived; null if it isn't. |
+| `consoleTargetId` | `string \| null` | No | Target ID for console or command execution. Null while unavailable. |
+| `createdAt` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | The agent machine's public HTTP domain (port 8080) — the live preview. Prefers the observation (falling back to the first declared domain when 8080 was never requested); when the observation carries no domains it falls back to the domain network-cp actively serves on 8080, so a preview shows even when the observation lagged. Returns null while the machine sleeps. |
+| `domains` | `object[] \| null` | No | Every public domain on the agent's machine, one per port, in the order the machine declared them. |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `previewDomain` | `string \| null` | No | The agent machine's own public HTTP domain (port 8080), known whether or not the machine is up: the observed one, else derived from the machine's id as the orchestrator names it. A fork's is its own machine's, never the source's. Null without a machine. |
+| `privateDomain` | `string \| null` | No | Hostname on the environment's private network, e.g. &lt;name&gt;.railway.internal, reachable on any port from services in that environment. Null when the VM is isolated or its private endpoint isn't registered yet. |
+| `project` | `object \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `region` | `string \| null` | No | Region the agent's machine runs in. Null briefly after creation, before the machine has been placed. |
+| `sessions` | `object[] \| null` | No | Coding-agent sessions, one entry per session, newest first. Kept while the agent sleeps, so it still lists what it was doing. |
+| `source` | `object \| null` | No | Workspace provenance: the GitHub repo cloned into the agent's workspace at create time. |
+| `status` | `string \| null` | No | The current lifecycle state of a cloud agent. |
+| `workStatus` | `object \| null` | No | Where work stands, computed on read from the native harness's run events, else the VM's session report. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | null,
+  port?: number | null,
+  prefix?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  baseEnvironmentId?: string | null,
+  botPrEnvironments?: boolean | null,
+  clearanceDefaultForNewEnvironments?: boolean | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  expiredAt?: string | null,
+  featureFlags?: string[] | null,
+  focusedPrEnvironments?: boolean | null,
+  id?: string | null,
+  isPublic?: boolean | null,
+  isTempProject?: boolean | null,
+  name?: string | null,
+  prDeploys?: boolean | null,
+  primaryEnvironmentId?: string | null,
+  subscriptionPlanLimit?: any | null,
+  subscriptionType?: string | null,
+  updatedAt?: string | null,
+  viewerRole?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  harness?: string | null,
+  lastEventKind?: string | null,
+  latestPrompt?: string | null,
+  prompt?: string | null,
+  sessionId?: string | null,
+  sessionName?: string | null,
+  state?: string | null,
+  taskId?: string | null,
+  terminal?: boolean | null,
+  title?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  branch?: string | null,
+  dir?: string | null,
+  repo?: string | null,
+  serviceId?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workStatus full type">
+
+```text
+{
+  at?: string | null,
+  kind?: string | null,
+  message?: string | null,
+  state?: string | null,
+  unseen?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`cloudAgents.get`
+
+A cloud agent by ID, within an environment. Null when the agent belongs to another one, so a caller cannot render an agent it has switched away from
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.cloudAgents.get({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentWsUrl` | `string \| null` | No | WebSocket endpoint of the in-VM harness gate, for the dashboard chat. Survives sleep: the domain is stable across sleep and wake. Prefers the machine observation; when that carries no gate domain it falls back to the domain network-cp actively serves, so an agent whose observation lagged still offers chat. Null on agents created before the gate existed, or asleep/absent machines. |
+| `archivedAt` | `string \| null` | No | When the agent was archived; null if it isn't. |
+| `consoleTargetId` | `string \| null` | No | Target ID for console or command execution. Null while unavailable. |
+| `createdAt` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | The agent machine's public HTTP domain (port 8080) — the live preview. Prefers the observation (falling back to the first declared domain when 8080 was never requested); when the observation carries no domains it falls back to the domain network-cp actively serves on 8080, so a preview shows even when the observation lagged. Returns null while the machine sleeps. |
+| `domains` | `object[] \| null` | No | Every public domain on the agent's machine, one per port, in the order the machine declared them. |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `previewDomain` | `string \| null` | No | The agent machine's own public HTTP domain (port 8080), known whether or not the machine is up: the observed one, else derived from the machine's id as the orchestrator names it. A fork's is its own machine's, never the source's. Null without a machine. |
+| `privateDomain` | `string \| null` | No | Hostname on the environment's private network, e.g. &lt;name&gt;.railway.internal, reachable on any port from services in that environment. Null when the VM is isolated or its private endpoint isn't registered yet. |
+| `project` | `object \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `region` | `string \| null` | No | Region the agent's machine runs in. Null briefly after creation, before the machine has been placed. |
+| `sessions` | `object[] \| null` | No | Coding-agent sessions, one entry per session, newest first. Kept while the agent sleeps, so it still lists what it was doing. |
+| `source` | `object \| null` | No | Workspace provenance: the GitHub repo cloned into the agent's workspace at create time. |
+| `status` | `string \| null` | No | The current lifecycle state of a cloud agent. |
+| `workStatus` | `object \| null` | No | Where work stands, computed on read from the native harness's run events, else the VM's session report. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | null,
+  port?: number | null,
+  prefix?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  baseEnvironmentId?: string | null,
+  botPrEnvironments?: boolean | null,
+  clearanceDefaultForNewEnvironments?: boolean | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  expiredAt?: string | null,
+  featureFlags?: string[] | null,
+  focusedPrEnvironments?: boolean | null,
+  id?: string | null,
+  isPublic?: boolean | null,
+  isTempProject?: boolean | null,
+  name?: string | null,
+  prDeploys?: boolean | null,
+  primaryEnvironmentId?: string | null,
+  subscriptionPlanLimit?: any | null,
+  subscriptionType?: string | null,
+  updatedAt?: string | null,
+  viewerRole?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  harness?: string | null,
+  lastEventKind?: string | null,
+  latestPrompt?: string | null,
+  prompt?: string | null,
+  sessionId?: string | null,
+  sessionName?: string | null,
+  state?: string | null,
+  taskId?: string | null,
+  terminal?: boolean | null,
+  title?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  branch?: string | null,
+  dir?: string | null,
+  repo?: string | null,
+  serviceId?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workStatus full type">
+
+```text
+{
+  at?: string | null,
+  kind?: string | null,
+  message?: string | null,
+  state?: string | null,
+  unseen?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cloudAgents.list`
+
+Cloud agents in an environment
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.cloudAgents.list({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | No | true: only archived agents; false: only unarchived ones. By default both. |
+| `environmentId` | `string` | Yes | — |
+| `mine` | `boolean` | No | Return only the agents that belong to you. By default every agent in the environment is returned, including your teammates'. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agentWsUrl?: string | null,
+  archivedAt?: string | null,
+  consoleTargetId?: string | null,
+  createdAt?: string | null,
+  domain?: string | null,
+  domains?: {
+    domain?: string | null,
+    port?: number | null,
+    prefix?: string | null
+  }[] | null,
+  environmentId?: string | null,
+  id?: string | null,
+  name?: string | null,
+  previewDomain?: string | null,
+  privateDomain?: string | null,
+  project?: {
+    baseEnvironmentId?: string | null,
+    botPrEnvironments?: boolean | null,
+    clearanceDefaultForNewEnvironments?: boolean | null,
+    createdAt?: string | null,
+    deletedAt?: string | null,
+    description?: string | null,
+    expiredAt?: string | null,
+    featureFlags?: string[] | null,
+    focusedPrEnvironments?: boolean | null,
+    id?: string | null,
+    isPublic?: boolean | null,
+    isTempProject?: boolean | null,
+    name?: string | null,
+    prDeploys?: boolean | null,
+    primaryEnvironmentId?: string | null,
+    subscriptionPlanLimit?: any | null,
+    subscriptionType?: string | null,
+    updatedAt?: string | null,
+    viewerRole?: string | null,
+    workspaceId?: string | null
+  } | null,
+  projectId?: string | null,
+  region?: string | null,
+  sessions?: {
+    harness?: string | null,
+    lastEventKind?: string | null,
+    latestPrompt?: string | null,
+    prompt?: string | null,
+    sessionId?: string | null,
+    sessionName?: string | null,
+    state?: string | null,
+    taskId?: string | null,
+    terminal?: boolean | null,
+    title?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  source?: {
+    branch?: string | null,
+    dir?: string | null,
+    repo?: string | null,
+    serviceId?: string | null,
+    status?: string | null
+  } | null,
+  status?: string | null,
+  workStatus?: {
+    at?: string | null,
+    kind?: string | null,
+    message?: string | null,
+    state?: string | null,
+    unseen?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMine
+
+`cloudAgents.listMine`
+
+Cloud agents you own, across every project and environment you can reach. Answers "where are my agents" in one request; `cloudAgents` needs one call per environment. Machine fields (`status`, `domain`, `domains`) read the last observed state in batched queries, so selecting them across many environments is fine
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.cloudAgents.listMine({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | No | true: only archived agents; false: only unarchived ones. By default both. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agentWsUrl?: string | null,
+  archivedAt?: string | null,
+  consoleTargetId?: string | null,
+  createdAt?: string | null,
+  domain?: string | null,
+  domains?: {
+    domain?: string | null,
+    port?: number | null,
+    prefix?: string | null
+  }[] | null,
+  environmentId?: string | null,
+  id?: string | null,
+  name?: string | null,
+  previewDomain?: string | null,
+  privateDomain?: string | null,
+  project?: {
+    baseEnvironmentId?: string | null,
+    botPrEnvironments?: boolean | null,
+    clearanceDefaultForNewEnvironments?: boolean | null,
+    createdAt?: string | null,
+    deletedAt?: string | null,
+    description?: string | null,
+    expiredAt?: string | null,
+    featureFlags?: string[] | null,
+    focusedPrEnvironments?: boolean | null,
+    id?: string | null,
+    isPublic?: boolean | null,
+    isTempProject?: boolean | null,
+    name?: string | null,
+    prDeploys?: boolean | null,
+    primaryEnvironmentId?: string | null,
+    subscriptionPlanLimit?: any | null,
+    subscriptionType?: string | null,
+    updatedAt?: string | null,
+    viewerRole?: string | null,
+    workspaceId?: string | null
+  } | null,
+  projectId?: string | null,
+  region?: string | null,
+  sessions?: {
+    harness?: string | null,
+    lastEventKind?: string | null,
+    latestPrompt?: string | null,
+    prompt?: string | null,
+    sessionId?: string | null,
+    sessionName?: string | null,
+    state?: string | null,
+    taskId?: string | null,
+    terminal?: boolean | null,
+    title?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  source?: {
+    branch?: string | null,
+    dir?: string | null,
+    repo?: string | null,
+    serviceId?: string | null,
+    status?: string | null
+  } | null,
+  status?: string | null,
+  workStatus?: {
+    at?: string | null,
+    kind?: string | null,
+    message?: string | null,
+    state?: string | null,
+    unseen?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markSeen
+
+`cloudAgents.markSeen`
+
+Mark the agent's finished and failed sessions as seen, or only sessionId's. Requires permission to manage the agent
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.cloudAgents.markSeen({ cloudAgentId: '0000000c-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudAgentId` | `string` | Yes | — |
+| `sessionId` | `string` | No | The harness's session id. |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## renameSession
+
+`cloudAgents.renameSession`
+
+Set a session's title, shown over its generated one. An empty title clears it
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.cloudAgents.renameSession({ cloudAgentId: '0000000c-5c1e-4d8a-9f43-2b6e1c0a9d17', sessionId: 'example', title: 'api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudAgentId` | `string` | Yes | — |
+| `sessionId` | `string` | Yes | The harness's session id. |
+| `title` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## sleep
+
+`cloudAgents.sleep`
+
+Sleep a running cloud agent, keeping its volume. Processes on the machine are terminated; waking re-runs its entrypoint
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.cloudAgents.sleep({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentWsUrl` | `string \| null` | No | WebSocket endpoint of the in-VM harness gate, for the dashboard chat. Survives sleep: the domain is stable across sleep and wake. Prefers the machine observation; when that carries no gate domain it falls back to the domain network-cp actively serves, so an agent whose observation lagged still offers chat. Null on agents created before the gate existed, or asleep/absent machines. |
+| `archivedAt` | `string \| null` | No | When the agent was archived; null if it isn't. |
+| `consoleTargetId` | `string \| null` | No | Target ID for console or command execution. Null while unavailable. |
+| `createdAt` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | The agent machine's public HTTP domain (port 8080) — the live preview. Prefers the observation (falling back to the first declared domain when 8080 was never requested); when the observation carries no domains it falls back to the domain network-cp actively serves on 8080, so a preview shows even when the observation lagged. Returns null while the machine sleeps. |
+| `domains` | `object[] \| null` | No | Every public domain on the agent's machine, one per port, in the order the machine declared them. |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `previewDomain` | `string \| null` | No | The agent machine's own public HTTP domain (port 8080), known whether or not the machine is up: the observed one, else derived from the machine's id as the orchestrator names it. A fork's is its own machine's, never the source's. Null without a machine. |
+| `privateDomain` | `string \| null` | No | Hostname on the environment's private network, e.g. &lt;name&gt;.railway.internal, reachable on any port from services in that environment. Null when the VM is isolated or its private endpoint isn't registered yet. |
+| `project` | `object \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `region` | `string \| null` | No | Region the agent's machine runs in. Null briefly after creation, before the machine has been placed. |
+| `sessions` | `object[] \| null` | No | Coding-agent sessions, one entry per session, newest first. Kept while the agent sleeps, so it still lists what it was doing. |
+| `source` | `object \| null` | No | Workspace provenance: the GitHub repo cloned into the agent's workspace at create time. |
+| `status` | `string \| null` | No | The current lifecycle state of a cloud agent. |
+| `workStatus` | `object \| null` | No | Where work stands, computed on read from the native harness's run events, else the VM's session report. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | null,
+  port?: number | null,
+  prefix?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  baseEnvironmentId?: string | null,
+  botPrEnvironments?: boolean | null,
+  clearanceDefaultForNewEnvironments?: boolean | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  expiredAt?: string | null,
+  featureFlags?: string[] | null,
+  focusedPrEnvironments?: boolean | null,
+  id?: string | null,
+  isPublic?: boolean | null,
+  isTempProject?: boolean | null,
+  name?: string | null,
+  prDeploys?: boolean | null,
+  primaryEnvironmentId?: string | null,
+  subscriptionPlanLimit?: any | null,
+  subscriptionType?: string | null,
+  updatedAt?: string | null,
+  viewerRole?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  harness?: string | null,
+  lastEventKind?: string | null,
+  latestPrompt?: string | null,
+  prompt?: string | null,
+  sessionId?: string | null,
+  sessionName?: string | null,
+  state?: string | null,
+  taskId?: string | null,
+  terminal?: boolean | null,
+  title?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  branch?: string | null,
+  dir?: string | null,
+  repo?: string | null,
+  serviceId?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workStatus full type">
+
+```text
+{
+  at?: string | null,
+  kind?: string | null,
+  message?: string | null,
+  state?: string | null,
+  unseen?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`cloudAgents.unarchive`
+
+Restore an archived cloud agent. Requires permission to manage the agent
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.cloudAgents.unarchive({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## wake
+
+`cloudAgents.wake`
+
+Wake a sleeping cloud agent
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.cloudAgents.wake({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentWsUrl` | `string \| null` | No | WebSocket endpoint of the in-VM harness gate, for the dashboard chat. Survives sleep: the domain is stable across sleep and wake. Prefers the machine observation; when that carries no gate domain it falls back to the domain network-cp actively serves, so an agent whose observation lagged still offers chat. Null on agents created before the gate existed, or asleep/absent machines. |
+| `archivedAt` | `string \| null` | No | When the agent was archived; null if it isn't. |
+| `consoleTargetId` | `string \| null` | No | Target ID for console or command execution. Null while unavailable. |
+| `createdAt` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | The agent machine's public HTTP domain (port 8080) — the live preview. Prefers the observation (falling back to the first declared domain when 8080 was never requested); when the observation carries no domains it falls back to the domain network-cp actively serves on 8080, so a preview shows even when the observation lagged. Returns null while the machine sleeps. |
+| `domains` | `object[] \| null` | No | Every public domain on the agent's machine, one per port, in the order the machine declared them. |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `previewDomain` | `string \| null` | No | The agent machine's own public HTTP domain (port 8080), known whether or not the machine is up: the observed one, else derived from the machine's id as the orchestrator names it. A fork's is its own machine's, never the source's. Null without a machine. |
+| `privateDomain` | `string \| null` | No | Hostname on the environment's private network, e.g. &lt;name&gt;.railway.internal, reachable on any port from services in that environment. Null when the VM is isolated or its private endpoint isn't registered yet. |
+| `project` | `object \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `region` | `string \| null` | No | Region the agent's machine runs in. Null briefly after creation, before the machine has been placed. |
+| `sessions` | `object[] \| null` | No | Coding-agent sessions, one entry per session, newest first. Kept while the agent sleeps, so it still lists what it was doing. |
+| `source` | `object \| null` | No | Workspace provenance: the GitHub repo cloned into the agent's workspace at create time. |
+| `status` | `string \| null` | No | The current lifecycle state of a cloud agent. |
+| `workStatus` | `object \| null` | No | Where work stands, computed on read from the native harness's run events, else the VM's session report. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | null,
+  port?: number | null,
+  prefix?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  baseEnvironmentId?: string | null,
+  botPrEnvironments?: boolean | null,
+  clearanceDefaultForNewEnvironments?: boolean | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  expiredAt?: string | null,
+  featureFlags?: string[] | null,
+  focusedPrEnvironments?: boolean | null,
+  id?: string | null,
+  isPublic?: boolean | null,
+  isTempProject?: boolean | null,
+  name?: string | null,
+  prDeploys?: boolean | null,
+  primaryEnvironmentId?: string | null,
+  subscriptionPlanLimit?: any | null,
+  subscriptionType?: string | null,
+  updatedAt?: string | null,
+  viewerRole?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  harness?: string | null,
+  lastEventKind?: string | null,
+  latestPrompt?: string | null,
+  prompt?: string | null,
+  sessionId?: string | null,
+  sessionName?: string | null,
+  state?: string | null,
+  taskId?: string | null,
+  terminal?: boolean | null,
+  title?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  branch?: string | null,
+  dir?: string | null,
+  repo?: string | null,
+  serviceId?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workStatus full type">
+
+```text
+{
+  at?: string | null,
+  kind?: string | null,
+  message?: string | null,
+  state?: string | null,
+  unseen?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

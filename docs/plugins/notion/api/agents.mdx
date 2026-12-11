@@ -1,0 +1,1672 @@
+---
+title: "Notion API: Agents"
+sidebarTitle: "Agents"
+description: "Notion API reference for Agents: 7 `notion.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Notion API reference](/plugins/notion/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batch
+
+`agents.batch`
+
+Apply many agent changes (update_status, update_credit_limit, delete) in one async task; poll it with asyncTasks.get. Credit limits and deletes need a personal access token. Needs a Business plan or above.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.notion.api.agents.batch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operations` | `object[]` | Yes | The operations to apply, at least one and at most 100. Operations are applied in the order given, and the batch is not atomic: each operation succeeds or fails on its own, and per-operation outcomes are reported in the async task's result. |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    action: update_status,
+    agent_id: string | notion_ai,
+    fields: {
+      status: active | disabled
+    }
+  } | {
+    action: update_credit_limit,
+    agent_id: string | notion_ai,
+    fields: {
+      credit_limit: number | null
+    }
+  } | {
+    action: delete,
+    agent_id: string | notion_ai
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `async_task \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `status_url` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `operation` | `object \| null` | No | — |
+| `status` | `queued \| running \| retrying \| string \| null` | No | — |
+| `poll_after_seconds` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  surface?: rest | mcp | string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`agents.delete`
+
+Soft-delete a Custom Agent. Needs a personal access token; a connection (integration) token gets 403 restricted_resource. Needs a Business plan or above.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.notion.api.agents.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| notion_ai` | Yes | The agent ID (a UUID), or `notion_ai` for the personal agent. The personal agent cannot be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| null` | No | — |
+| `status` | `deleted \| null` | No | Always "deleted": the agent has been soft-deleted (recoverable). |
+| `deleted_at` | `string \| null` | No | ISO 8601 timestamp of when the agent was deleted. |
+
+
+
+---
+
+## get
+
+`agents.get`
+
+One Custom Agent's settings, triggers and connections. Pass notion_ai with a personal access token for the personal agent. Needs a Business plan or above.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.agents.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| notion_ai` | Yes | The agent ID (a UUID), or `notion_ai` for the personal agent. Endpoint-specific restrictions still apply. |
+| `verbose` | `boolean` | No | Whether to include the agent's inline instructions. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `agent \| null` | No | Always `agent` |
+| `id` | `string \| notion_ai \| null` | No | — |
+| `agent_type` | `notion_ai \| custom_agent \| autofill_custom_agent \| external \| string \| null` | No | What kind of agent this is: "notion_ai" is the personal agent; "custom_agent" is a standalone agent you chat with; "autofill_custom_agent" fills a database property; "external" runs through an external provider. |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `instructions_page_id` | `string \| null \| null` | No | — |
+| `icon` | `object \| null` | No | — |
+| `model` | `object \| null` | No | The model the agent runs on: auto (Notion selects) or a pinned model. |
+| `connections` | `object[] \| null` | No | Integrations the agent is connected to (Notion, Slack, Discord, MCP servers, and other connectors), each with an account and per-target permissions. |
+| `status` | `active \| disabled \| deleted \| string \| null` | No | "active" when the agent can run; "disabled" when it is paused (see pause_reason); "deleted" when it has been removed. |
+| `pause_reason` | `run_limit \| credit_limit \| runaway_credit_usage \| workspace_credit_limit \| owner_allowance_limit \| failure_limit \| mark_session_failed_autopause \| disabled_from_workspace_settings \| disabled_from_workspace_settings_but_resumable \| disabled_from_api \| disabled_from_agent_settings \| disabled_due_to_no_members_with_access \| disabled_due_to_lack_of_editors \| disabled_by_notion \| internal_error \| needs_user_review \| tool_unavailable \| string \| null \| null` | No | Why the agent is paused when status is "disabled" (e.g. "credit_limit", "disabled_from_workspace_settings"); null when active. |
+| `created_by` | `object \| null` | No | — |
+| `version` | `object \| null` | No | — |
+| `agent_version` | `object \| null` | No | — |
+| `has_unpublished_changes` | `boolean \| hidden \| null` | No | Whether the draft has edits not yet in the published version, or "hidden" when the caller lacks edit access to the agent. |
+| `last_run_time` | `string \| hidden \| null \| null` | No | ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. |
+| `last_run_at` | `string \| hidden \| null \| null` | No | ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. |
+| `credit_limit` | `number \| hidden \| null \| null` | No | The per-agent credit limit that applies to this agent, null when uncapped, or "hidden" when the caller lacks full access to the agent. This is the effective limit computed at runtime, folding in both the agent's own limit and any workspace-admin default. |
+| `triggers` | `object[] \| null` | No | The agent's configured triggers, each with a machine type, an enabled flag, and (for recurrence triggers) a structured schedule. |
+| `is_favorited` | `boolean \| null \| null` | No | Whether this agent is in the caller's personal favorites, or null when the caller has no personal favorites scope. |
+| `created_time` | `string \| null` | No | Date and time when this agent was created. |
+| `last_edited_time` | `string \| null` | No | Date and time when this agent was last edited. |
+| `instructions` | `string \| null \| null` | No | The agent's inline instructions when verbose=true, or null when its instructions are stored on a page. |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  type?: emoji | null,
+  emoji?: string | null
+} | {
+  type?: file | null,
+  file?: {
+    url?: string | null,
+    expiry_time?: string | null
+  } | null
+} | {
+  type?: external | null,
+  external?: {
+    url?: string | null
+  } | null
+} | {
+  type?: custom_emoji | null,
+  custom_emoji?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null
+} | {
+  type?: icon | null,
+  icon?: {
+    name?: string | null,
+    color?: gray | lightgray | brown | yellow | orange | green | blue | purple | pink | red | string | null
+  } | null
+} | {
+  type?: custom_agent_avatar | null,
+  custom_agent_avatar?: {
+    static_url?: string | null,
+    animated_url?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="model full type">
+
+```text
+{
+  mode?: auto | null
+} | {
+  mode?: pinned | null,
+  id?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+(
+  {
+    type?: notion | null,
+    name?: string | null,
+    account?: null | null,
+    permissions?: (
+      {
+        target?: {
+          type?: page | null,
+          id?: string | null
+        } | {
+          type?: database_property | null,
+          data_source_id?: string | null,
+          property_id?: string | null
+        } | {
+          type?: agent | null,
+          id?: string | null
+        } | {
+          type?: workspace | null
+        } | {
+          type?: owner_private_pages | null
+        } | {
+          type?: web_search | null,
+          allowed_domains?: (string | null)[] | null | null
+        } | {
+          type?: notion_help_docs_search | null
+        } | null,
+        scopes?: (string | null)[] | null
+      } | null
+    )[] | null
+  } | {
+    type?: slack | null,
+    name?: string | null,
+    account?: {
+      type?: slack_workspace | null,
+      team_id?: string | null
+    } | hidden | null | null,
+    permissions?: (
+      {
+        target?: {
+          type?: slack_channel | null,
+          id?: string | null
+        } | {
+          type?: slack_all_public_channels | null
+        } | {
+          type?: slack_all_channels | null
+        } | null,
+        scopes?: (string | null)[] | null
+      } | null
+    )[] | null
+  } | {
+    type?: discord | null,
+    name?: string | null,
+    account?: {
+      type?: discord_server | null,
+      id?: string | null
+    } | hidden | null | null,
+    permissions?: (
+      {
+        target?: {
+          type?: discord_channel | null,
+          id?: string | null
+        } | {
+          type?: discord_all_channels | null
+        } | null,
+        scopes?: (string | null)[] | null
+      } | null
+    )[] | null
+  } | {
+    type?: mcp_server | null,
+    name?: string | null,
+    account?: {
+      type?: mcp_server | null,
+      server_host?: string | null
+    } | hidden | null | null,
+    enabled_tools?: (
+      {
+        name?: string | null,
+        title?: string | null | null
+      } | null
+    )[] | hidden | null | null,
+    run_tools_automatically?: {
+      read?: boolean | null,
+      write?: boolean | null
+    } | null
+  } | {
+    type?: custom_mcp_server | null,
+    name?: string | null,
+    account?: {
+      type?: mcp_server | null,
+      server_host?: string | null
+    } | hidden | null | null,
+    enabled_tools?: (
+      {
+        name?: string | null,
+        title?: string | null | null
+      } | null
+    )[] | hidden | null | null,
+    run_tools_automatically?: {
+      read?: boolean | null,
+      write?: boolean | null
+    } | null
+  } | {
+    type?: asana | box | calendar | computer | confluence | cursor | feedback | files | fs | github | gmail | google_calendar | google_drive | google_drive_oauth | gtm | helpdocs | images | jira | linear | mail | marketplace | memory | microsoft_teams | microsoft_teams_oauth | outlook | salesforce | search | security | sharepoint | sharepoint_oauth | shopify | skills | system | test | web | webhooks | worker | workers | string | null,
+    name?: string | null,
+    account?: string | null | null,
+    permissions?: (
+      {
+        target?: {
+          type?: string | null,
+          id?: string | null
+        } | null,
+        scopes?: (string | null)[] | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  object?: user | null,
+  type?: user | null,
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  id?: string | null,
+  number?: number | null,
+  published_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="agent_version full type">
+
+```text
+{
+  id?: string | null,
+  number?: number | null,
+  published_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+(
+  {
+    type?: string | null,
+    enabled?: boolean | null,
+    schedule?: {
+      frequency?: string | null,
+      interval?: number | null,
+      weekdays?: (string | null)[] | null,
+      monthdays?: (number | null)[] | null,
+      week_numbers?: (number | null)[] | null,
+      hour?: number | null,
+      minute?: number | null,
+      timezone?: string | null,
+      start_date?: string | null,
+      end?: {
+        type?: date | null,
+        end_at?: string | null
+      } | {
+        type?: count | null,
+        occurrences?: number | null
+      } | null
+    } | null,
+    config?: {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInsights
+
+`agents.getInsights`
+
+Credits used and runs completed by an agent in a time range (unix seconds). Needs a Business plan or above.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.agents.getInsights({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| notion_ai` | Yes | The agent ID (a UUID), or `notion_ai` for the personal agent. Endpoint-specific restrictions still apply. |
+| `start_time` | `number` | No | Start of the insights window, as an epoch timestamp in seconds. Must be supplied together with `end_time`; if either is omitted the window defaults to the current billing period. |
+| `end_time` | `number` | No | End of the insights window, as an epoch timestamp in seconds. Must be supplied together with `start_time`; if either is omitted the window defaults to the current billing period. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `agent_insights \| null` | No | Always `agent_insights` |
+| `id` | `string \| notion_ai \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `agent_type` | `notion_ai \| custom_agent \| autofill_custom_agent \| string \| null` | No | One of: `notion_ai`, `custom_agent`, `autofill_custom_agent` |
+| `status` | `active \| disabled \| deleted \| string \| null` | No | One of: `active`, `disabled`, `deleted` |
+| `pause_reason` | `run_limit \| credit_limit \| runaway_credit_usage \| workspace_credit_limit \| owner_allowance_limit \| failure_limit \| mark_session_failed_autopause \| disabled_from_workspace_settings \| disabled_from_workspace_settings_but_resumable \| disabled_from_api \| disabled_from_agent_settings \| disabled_due_to_no_members_with_access \| disabled_due_to_lack_of_editors \| disabled_by_notion \| internal_error \| needs_user_review \| tool_unavailable \| string \| null \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `total_credits_used` | `number \| null` | No | Premium AI credits consumed by this agent within the window. Values of 1 or more are whole credits, and values below 1 have at most two significant figures. Both round down. |
+| `credit_limit` | `number \| hidden \| null \| null` | No | Enforced per-agent credit limit; null when none is configured, and "hidden" when the caller lacks full access to the agent. |
+| `runs_completed` | `number \| null` | No | Number of runs recorded for this agent within the window. |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  type?: user | bot | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`agents.query`
+
+Find the Custom Agents shared with this connection (and, with a personal access token, its user's agents plus the personal agent notion_ai). Needs a Business plan or above.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.agents.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Search agent names and descriptions using a case-insensitive substring match. |
+| `filter` | `object` | No | Filter agents by public properties, optionally combined with and/or. |
+| `sorts` | `object[]` | No | Ordered sort precedence. Defaults to created_time descending. |
+| `start_cursor` | `string` | No | Opaque continuation cursor from the previous page. |
+| `page_size` | `number` | No | Number of agents to return. Maximum: 100. |
+| `verbose` | `boolean` | No | Whether to include inline instructions for each agent. Defaults to false. |
+| `include_deleted` | `boolean` | No | Whether to include soft-deleted agents. Defaults to false. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  property: id,
+  id: {
+    equals: string
+  }
+} | {
+  property: agent_type,
+  string: {
+    equals: notion_ai | custom_agent | autofill_custom_agent
+  }
+} | {
+  property: created_by,
+  people: {
+    contains: string
+  }
+} | {
+  property: created_time,
+  date: {
+    after?: string,
+    before?: string
+  }
+} | {
+  property: favorited,
+  checkbox: {
+    equals: boolean
+  }
+} | {
+  property: connections,
+  mcp_server: {
+    contains: string
+  }
+} | {
+  property: status,
+  status: {
+    in: (active | disabled | deleted)[]
+  }
+} | {
+  property: model_mode,
+  select: {
+    equals: auto | pinned
+  }
+} | {
+  property: agent_version,
+  number: {
+    equals: number
+  }
+} | {
+  property: last_run_at,
+  date: {
+    after?: string,
+    before?: string
+  }
+} | {
+  and: (
+    {
+      property: id,
+      id: {
+        equals: string
+      }
+    } | {
+      property: agent_type,
+      string: {
+        equals: notion_ai | custom_agent | autofill_custom_agent
+      }
+    } | {
+      property: created_by,
+      people: {
+        contains: string
+      }
+    } | {
+      property: created_time,
+      date: {
+        after?: string,
+        before?: string
+      }
+    } | {
+      property: favorited,
+      checkbox: {
+        equals: boolean
+      }
+    } | {
+      property: connections,
+      mcp_server: {
+        contains: string
+      }
+    } | {
+      property: status,
+      status: {
+        in: (active | disabled | deleted)[]
+      }
+    } | {
+      property: model_mode,
+      select: {
+        equals: auto | pinned
+      }
+    } | {
+      property: agent_version,
+      number: {
+        equals: number
+      }
+    } | {
+      property: last_run_at,
+      date: {
+        after?: string,
+        before?: string
+      }
+    } | {
+      and: (
+        {
+          property: id,
+          id: {
+            equals: string
+          }
+        } | {
+          property: agent_type,
+          string: {
+            equals: notion_ai | custom_agent | autofill_custom_agent
+          }
+        } | {
+          property: created_by,
+          people: {
+            contains: string
+          }
+        } | {
+          property: created_time,
+          date: {
+            after?: string,
+            before?: string
+          }
+        } | {
+          property: favorited,
+          checkbox: {
+            equals: boolean
+          }
+        } | {
+          property: connections,
+          mcp_server: {
+            contains: string
+          }
+        } | {
+          property: status,
+          status: {
+            in: (active | disabled | deleted)[]
+          }
+        } | {
+          property: model_mode,
+          select: {
+            equals: auto | pinned
+          }
+        } | {
+          property: agent_version,
+          number: {
+            equals: number
+          }
+        } | {
+          property: last_run_at,
+          date: {
+            after?: string,
+            before?: string
+          }
+        }
+      )[]
+    } | {
+      or: (
+        {
+          property: id,
+          id: {
+            equals: string
+          }
+        } | {
+          property: agent_type,
+          string: {
+            equals: notion_ai | custom_agent | autofill_custom_agent
+          }
+        } | {
+          property: created_by,
+          people: {
+            contains: string
+          }
+        } | {
+          property: created_time,
+          date: {
+            after?: string,
+            before?: string
+          }
+        } | {
+          property: favorited,
+          checkbox: {
+            equals: boolean
+          }
+        } | {
+          property: connections,
+          mcp_server: {
+            contains: string
+          }
+        } | {
+          property: status,
+          status: {
+            in: (active | disabled | deleted)[]
+          }
+        } | {
+          property: model_mode,
+          select: {
+            equals: auto | pinned
+          }
+        } | {
+          property: agent_version,
+          number: {
+            equals: number
+          }
+        } | {
+          property: last_run_at,
+          date: {
+            after?: string,
+            before?: string
+          }
+        }
+      )[]
+    }
+  )[]
+} | {
+  or: (
+    {
+      property: id,
+      id: {
+        equals: string
+      }
+    } | {
+      property: agent_type,
+      string: {
+        equals: notion_ai | custom_agent | autofill_custom_agent
+      }
+    } | {
+      property: created_by,
+      people: {
+        contains: string
+      }
+    } | {
+      property: created_time,
+      date: {
+        after?: string,
+        before?: string
+      }
+    } | {
+      property: favorited,
+      checkbox: {
+        equals: boolean
+      }
+    } | {
+      property: connections,
+      mcp_server: {
+        contains: string
+      }
+    } | {
+      property: status,
+      status: {
+        in: (active | disabled | deleted)[]
+      }
+    } | {
+      property: model_mode,
+      select: {
+        equals: auto | pinned
+      }
+    } | {
+      property: agent_version,
+      number: {
+        equals: number
+      }
+    } | {
+      property: last_run_at,
+      date: {
+        after?: string,
+        before?: string
+      }
+    } | {
+      and: (
+        {
+          property: id,
+          id: {
+            equals: string
+          }
+        } | {
+          property: agent_type,
+          string: {
+            equals: notion_ai | custom_agent | autofill_custom_agent
+          }
+        } | {
+          property: created_by,
+          people: {
+            contains: string
+          }
+        } | {
+          property: created_time,
+          date: {
+            after?: string,
+            before?: string
+          }
+        } | {
+          property: favorited,
+          checkbox: {
+            equals: boolean
+          }
+        } | {
+          property: connections,
+          mcp_server: {
+            contains: string
+          }
+        } | {
+          property: status,
+          status: {
+            in: (active | disabled | deleted)[]
+          }
+        } | {
+          property: model_mode,
+          select: {
+            equals: auto | pinned
+          }
+        } | {
+          property: agent_version,
+          number: {
+            equals: number
+          }
+        } | {
+          property: last_run_at,
+          date: {
+            after?: string,
+            before?: string
+          }
+        }
+      )[]
+    } | {
+      or: (
+        {
+          property: id,
+          id: {
+            equals: string
+          }
+        } | {
+          property: agent_type,
+          string: {
+            equals: notion_ai | custom_agent | autofill_custom_agent
+          }
+        } | {
+          property: created_by,
+          people: {
+            contains: string
+          }
+        } | {
+          property: created_time,
+          date: {
+            after?: string,
+            before?: string
+          }
+        } | {
+          property: favorited,
+          checkbox: {
+            equals: boolean
+          }
+        } | {
+          property: connections,
+          mcp_server: {
+            contains: string
+          }
+        } | {
+          property: status,
+          status: {
+            in: (active | disabled | deleted)[]
+          }
+        } | {
+          property: model_mode,
+          select: {
+            equals: auto | pinned
+          }
+        } | {
+          property: agent_version,
+          number: {
+            equals: number
+          }
+        } | {
+          property: last_run_at,
+          date: {
+            after?: string,
+            before?: string
+          }
+        }
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  property: created_time | last_run_at,
+  direction: ascending | descending
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list \| null` | No | Always `list` |
+| `type` | `agent \| null` | No | Always `agent` |
+| `results` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    object?: agent | null,
+    id?: string | null,
+    agent_type?: custom_agent | autofill_custom_agent | string | null,
+    name?: string | null,
+    description?: string | null | null,
+    instructions_page_id?: string | null | null,
+    icon?: {
+      type?: emoji | null,
+      emoji?: string | null
+    } | {
+      type?: file | null,
+      file?: {
+        url?: string | null,
+        expiry_time?: string | null
+      } | null
+    } | {
+      type?: external | null,
+      external?: {
+        url?: string | null
+      } | null
+    } | {
+      type?: custom_emoji | null,
+      custom_emoji?: {
+        id?: string | null,
+        name?: string | null,
+        url?: string | null
+      } | null
+    } | {
+      type?: icon | null,
+      icon?: {
+        name?: string | null,
+        color?: gray | lightgray | brown | yellow | orange | green | blue | purple | pink | red | string | null
+      } | null
+    } | {
+      type?: custom_agent_avatar | null,
+      custom_agent_avatar?: {
+        static_url?: string | null,
+        animated_url?: string | null
+      } | null
+    } | null | null,
+    model?: {
+      mode?: auto | null
+    } | {
+      mode?: pinned | null,
+      id?: string | null | null
+    } | null,
+    connections?: (
+      {
+        type?: notion | null,
+        name?: string | null,
+        account?: null | null,
+        permissions?: (
+          {
+            target?: {
+              type?: page | null,
+              id?: string | null
+            } | {
+              type?: database_property | null,
+              data_source_id?: string | null,
+              property_id?: string | null
+            } | {
+              type?: agent | null,
+              id?: string | null
+            } | {
+              type?: workspace | null
+            } | {
+              type?: owner_private_pages | null
+            } | {
+              type?: web_search | null,
+              allowed_domains?: (string | null)[] | null | null
+            } | {
+              type?: notion_help_docs_search | null
+            } | null,
+            scopes?: (string | null)[] | null
+          } | null
+        )[] | null
+      } | {
+        type?: slack | null,
+        name?: string | null,
+        account?: {
+          type?: slack_workspace | null,
+          team_id?: string | null
+        } | hidden | null | null,
+        permissions?: (
+          {
+            target?: {
+              type?: slack_channel | null,
+              id?: string | null
+            } | {
+              type?: slack_all_public_channels | null
+            } | {
+              type?: slack_all_channels | null
+            } | null,
+            scopes?: (string | null)[] | null
+          } | null
+        )[] | null
+      } | {
+        type?: discord | null,
+        name?: string | null,
+        account?: {
+          type?: discord_server | null,
+          id?: string | null
+        } | hidden | null | null,
+        permissions?: (
+          {
+            target?: {
+              type?: discord_channel | null,
+              id?: string | null
+            } | {
+              type?: discord_all_channels | null
+            } | null,
+            scopes?: (string | null)[] | null
+          } | null
+        )[] | null
+      } | {
+        type?: mcp_server | null,
+        name?: string | null,
+        account?: {
+          type?: mcp_server | null,
+          server_host?: string | null
+        } | hidden | null | null,
+        enabled_tools?: (
+          {
+            name?: string | null,
+            title?: string | null | null
+          } | null
+        )[] | hidden | null | null,
+        run_tools_automatically?: {
+          read?: boolean | null,
+          write?: boolean | null
+        } | null
+      } | {
+        type?: custom_mcp_server | null,
+        name?: string | null,
+        account?: {
+          type?: mcp_server | null,
+          server_host?: string | null
+        } | hidden | null | null,
+        enabled_tools?: (
+          {
+            name?: string | null,
+            title?: string | null | null
+          } | null
+        )[] | hidden | null | null,
+        run_tools_automatically?: {
+          read?: boolean | null,
+          write?: boolean | null
+        } | null
+      } | {
+        type?: asana | box | calendar | computer | confluence | cursor | feedback | files | fs | github | gmail | google_calendar | google_drive | google_drive_oauth | gtm | helpdocs | images | jira | linear | mail | marketplace | memory | microsoft_teams | microsoft_teams_oauth | outlook | salesforce | search | security | sharepoint | sharepoint_oauth | shopify | skills | system | test | web | webhooks | worker | workers | string | null,
+        name?: string | null,
+        account?: string | null | null,
+        permissions?: (
+          {
+            target?: {
+              type?: string | null,
+              id?: string | null
+            } | null,
+            scopes?: (string | null)[] | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    status?: active | disabled | deleted | string | null,
+    pause_reason?: run_limit | credit_limit | runaway_credit_usage | workspace_credit_limit | owner_allowance_limit | failure_limit | mark_session_failed_autopause | disabled_from_workspace_settings | disabled_from_workspace_settings_but_resumable | disabled_from_api | disabled_from_agent_settings | disabled_due_to_no_members_with_access | disabled_due_to_lack_of_editors | disabled_by_notion | internal_error | needs_user_review | tool_unavailable | string | null | null,
+    created_by?: {
+      type?: user | bot | string | null,
+      id?: string | null
+    } | null | null,
+    agent_version?: {
+      id?: string | null,
+      number?: number | null,
+      published_at?: string | null
+    } | null | null,
+    created_time?: string | null,
+    last_edited_time?: string | null,
+    last_run_at?: string | hidden | null | null,
+    credit_limit?: number | hidden | null | null,
+    triggers?: (
+      {
+        type?: string | null,
+        enabled?: boolean | null,
+        schedule?: {
+          frequency?: string | null,
+          interval?: number | null,
+          weekdays?: (string | null)[] | null,
+          monthdays?: (number | null)[] | null,
+          week_numbers?: (number | null)[] | null,
+          hour?: number | null,
+          minute?: number | null,
+          timezone?: string | null,
+          start_date?: string | null,
+          end?: {
+            type?: date | null,
+            end_at?: string | null
+          } | {
+            type?: count | null,
+            occurrences?: number | null
+          } | null
+        } | null,
+        config?: {
+        } | null
+      } | null
+    )[] | null,
+    instructions?: string | null | null
+  } | {
+    object?: agent | null,
+    id?: notion_ai | null,
+    agent_type?: notion_ai | null,
+    name?: string | null,
+    description?: null | null,
+    instructions_page_id?: null | null,
+    icon?: {
+      type?: emoji | null,
+      emoji?: string | null
+    } | {
+      type?: file | null,
+      file?: {
+        url?: string | null,
+        expiry_time?: string | null
+      } | null
+    } | {
+      type?: external | null,
+      external?: {
+        url?: string | null
+      } | null
+    } | {
+      type?: custom_emoji | null,
+      custom_emoji?: {
+        id?: string | null,
+        name?: string | null,
+        url?: string | null
+      } | null
+    } | {
+      type?: icon | null,
+      icon?: {
+        name?: string | null,
+        color?: gray | lightgray | brown | yellow | orange | green | blue | purple | pink | red | string | null
+      } | null
+    } | {
+      type?: custom_agent_avatar | null,
+      custom_agent_avatar?: {
+        static_url?: string | null,
+        animated_url?: string | null
+      } | null
+    } | null,
+    model?: {
+      mode?: auto | null
+    } | {
+      mode?: pinned | null,
+      id?: string | null | null
+    } | null,
+    connections?: (
+      {
+        type?: notion | null,
+        name?: string | null,
+        account?: null | null,
+        permissions?: (
+          {
+            target?: {
+              type?: page | null,
+              id?: string | null
+            } | {
+              type?: database_property | null,
+              data_source_id?: string | null,
+              property_id?: string | null
+            } | {
+              type?: agent | null,
+              id?: string | null
+            } | {
+              type?: workspace | null
+            } | {
+              type?: owner_private_pages | null
+            } | {
+              type?: web_search | null,
+              allowed_domains?: (string | null)[] | null | null
+            } | {
+              type?: notion_help_docs_search | null
+            } | null,
+            scopes?: (string | null)[] | null
+          } | null
+        )[] | null
+      } | {
+        type?: slack | null,
+        name?: string | null,
+        account?: {
+          type?: slack_workspace | null,
+          team_id?: string | null
+        } | hidden | null | null,
+        permissions?: (
+          {
+            target?: {
+              type?: slack_channel | null,
+              id?: string | null
+            } | {
+              type?: slack_all_public_channels | null
+            } | {
+              type?: slack_all_channels | null
+            } | null,
+            scopes?: (string | null)[] | null
+          } | null
+        )[] | null
+      } | {
+        type?: discord | null,
+        name?: string | null,
+        account?: {
+          type?: discord_server | null,
+          id?: string | null
+        } | hidden | null | null,
+        permissions?: (
+          {
+            target?: {
+              type?: discord_channel | null,
+              id?: string | null
+            } | {
+              type?: discord_all_channels | null
+            } | null,
+            scopes?: (string | null)[] | null
+          } | null
+        )[] | null
+      } | {
+        type?: mcp_server | null,
+        name?: string | null,
+        account?: {
+          type?: mcp_server | null,
+          server_host?: string | null
+        } | hidden | null | null,
+        enabled_tools?: (
+          {
+            name?: string | null,
+            title?: string | null | null
+          } | null
+        )[] | hidden | null | null,
+        run_tools_automatically?: {
+          read?: boolean | null,
+          write?: boolean | null
+        } | null
+      } | {
+        type?: custom_mcp_server | null,
+        name?: string | null,
+        account?: {
+          type?: mcp_server | null,
+          server_host?: string | null
+        } | hidden | null | null,
+        enabled_tools?: (
+          {
+            name?: string | null,
+            title?: string | null | null
+          } | null
+        )[] | hidden | null | null,
+        run_tools_automatically?: {
+          read?: boolean | null,
+          write?: boolean | null
+        } | null
+      } | {
+        type?: asana | box | calendar | computer | confluence | cursor | feedback | files | fs | github | gmail | google_calendar | google_drive | google_drive_oauth | gtm | helpdocs | images | jira | linear | mail | marketplace | memory | microsoft_teams | microsoft_teams_oauth | outlook | salesforce | search | security | sharepoint | sharepoint_oauth | shopify | skills | system | test | web | webhooks | worker | workers | string | null,
+        name?: string | null,
+        account?: string | null | null,
+        permissions?: (
+          {
+            target?: {
+              type?: string | null,
+              id?: string | null
+            } | null,
+            scopes?: (string | null)[] | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    status?: active | null,
+    pause_reason?: null | null,
+    created_by?: null | null,
+    agent_version?: null | null,
+    created_time?: null | null,
+    last_edited_time?: null | null,
+    last_run_at?: null | null,
+    credit_limit?: null | null,
+    triggers?: (
+      {
+        type?: string | null,
+        enabled?: boolean | null,
+        schedule?: {
+          frequency?: string | null,
+          interval?: number | null,
+          weekdays?: (string | null)[] | null,
+          monthdays?: (number | null)[] | null,
+          week_numbers?: (number | null)[] | null,
+          hour?: number | null,
+          minute?: number | null,
+          timezone?: string | null,
+          start_date?: string | null,
+          end?: {
+            type?: date | null,
+            end_at?: string | null
+          } | {
+            type?: count | null,
+            occurrences?: number | null
+          } | null
+        } | null,
+        config?: {
+        } | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`agents.update`
+
+Change a Custom Agent's name, description, model or status (active or disabled). A connection needs the Edit selected agents capability. Needs a Business plan or above.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.agents.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| notion_ai` | Yes | The agent ID (a UUID), or `notion_ai` for the personal agent. Endpoint-specific restrictions still apply. |
+| `status` | `active \| disabled` | No | Enable or disable the agent. Re-enabling works only for an agent an editor disabled, through the API or in agent settings. |
+| `name` | `string` | No | The agent's display name. |
+| `description` | `string` | No | The custom agent's short description. Use an empty string to clear it. |
+| `is_favorited` | `boolean` | No | Whether the personal-access-token owner has this agent in their favorites. |
+| `model` | `object` | No | The model selection. Use auto to let Notion choose, or pinned with an available public model ID. |
+
+<AccordionGroup>
+<Accordion title="model full type">
+
+```text
+{
+  mode: auto
+} | {
+  mode: pinned,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `agent \| null` | No | Always `agent` |
+| `id` | `string \| notion_ai \| null` | No | — |
+| `agent_type` | `notion_ai \| custom_agent \| autofill_custom_agent \| external \| string \| null` | No | What kind of agent this is: "notion_ai" is the personal agent; "custom_agent" is a standalone agent you chat with; "autofill_custom_agent" fills a database property; "external" runs through an external provider. |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `instructions_page_id` | `string \| null \| null` | No | — |
+| `icon` | `object \| null` | No | — |
+| `model` | `object \| null` | No | The model the agent runs on: auto (Notion selects) or a pinned model. |
+| `connections` | `object[] \| null` | No | Integrations the agent is connected to (Notion, Slack, Discord, MCP servers, and other connectors), each with an account and per-target permissions. |
+| `status` | `active \| disabled \| deleted \| string \| null` | No | "active" when the agent can run; "disabled" when it is paused (see pause_reason); "deleted" when it has been removed. |
+| `pause_reason` | `run_limit \| credit_limit \| runaway_credit_usage \| workspace_credit_limit \| owner_allowance_limit \| failure_limit \| mark_session_failed_autopause \| disabled_from_workspace_settings \| disabled_from_workspace_settings_but_resumable \| disabled_from_api \| disabled_from_agent_settings \| disabled_due_to_no_members_with_access \| disabled_due_to_lack_of_editors \| disabled_by_notion \| internal_error \| needs_user_review \| tool_unavailable \| string \| null \| null` | No | Why the agent is paused when status is "disabled" (e.g. "credit_limit", "disabled_from_workspace_settings"); null when active. |
+| `created_by` | `object \| null` | No | — |
+| `version` | `object \| null` | No | — |
+| `agent_version` | `object \| null` | No | — |
+| `has_unpublished_changes` | `boolean \| hidden \| null` | No | Whether the draft has edits not yet in the published version, or "hidden" when the caller lacks edit access to the agent. |
+| `last_run_time` | `string \| hidden \| null \| null` | No | ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. |
+| `last_run_at` | `string \| hidden \| null \| null` | No | ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. |
+| `credit_limit` | `number \| hidden \| null \| null` | No | The per-agent credit limit that applies to this agent, null when uncapped, or "hidden" when the caller lacks full access to the agent. This is the effective limit computed at runtime, folding in both the agent's own limit and any workspace-admin default. |
+| `triggers` | `object[] \| null` | No | The agent's configured triggers, each with a machine type, an enabled flag, and (for recurrence triggers) a structured schedule. |
+| `is_favorited` | `boolean \| null \| null` | No | Whether this agent is in the caller's personal favorites, or null when the caller has no personal favorites scope. |
+| `created_time` | `string \| null` | No | Date and time when this agent was created. |
+| `last_edited_time` | `string \| null` | No | Date and time when this agent was last edited. |
+| `instructions` | `string \| null \| null` | No | The agent's inline instructions when verbose=true, or null when its instructions are stored on a page. |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  type?: emoji | null,
+  emoji?: string | null
+} | {
+  type?: file | null,
+  file?: {
+    url?: string | null,
+    expiry_time?: string | null
+  } | null
+} | {
+  type?: external | null,
+  external?: {
+    url?: string | null
+  } | null
+} | {
+  type?: custom_emoji | null,
+  custom_emoji?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null
+} | {
+  type?: icon | null,
+  icon?: {
+    name?: string | null,
+    color?: gray | lightgray | brown | yellow | orange | green | blue | purple | pink | red | string | null
+  } | null
+} | {
+  type?: custom_agent_avatar | null,
+  custom_agent_avatar?: {
+    static_url?: string | null,
+    animated_url?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="model full type">
+
+```text
+{
+  mode?: auto | null
+} | {
+  mode?: pinned | null,
+  id?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+(
+  {
+    type?: notion | null,
+    name?: string | null,
+    account?: null | null,
+    permissions?: (
+      {
+        target?: {
+          type?: page | null,
+          id?: string | null
+        } | {
+          type?: database_property | null,
+          data_source_id?: string | null,
+          property_id?: string | null
+        } | {
+          type?: agent | null,
+          id?: string | null
+        } | {
+          type?: workspace | null
+        } | {
+          type?: owner_private_pages | null
+        } | {
+          type?: web_search | null,
+          allowed_domains?: (string | null)[] | null | null
+        } | {
+          type?: notion_help_docs_search | null
+        } | null,
+        scopes?: (string | null)[] | null
+      } | null
+    )[] | null
+  } | {
+    type?: slack | null,
+    name?: string | null,
+    account?: {
+      type?: slack_workspace | null,
+      team_id?: string | null
+    } | hidden | null | null,
+    permissions?: (
+      {
+        target?: {
+          type?: slack_channel | null,
+          id?: string | null
+        } | {
+          type?: slack_all_public_channels | null
+        } | {
+          type?: slack_all_channels | null
+        } | null,
+        scopes?: (string | null)[] | null
+      } | null
+    )[] | null
+  } | {
+    type?: discord | null,
+    name?: string | null,
+    account?: {
+      type?: discord_server | null,
+      id?: string | null
+    } | hidden | null | null,
+    permissions?: (
+      {
+        target?: {
+          type?: discord_channel | null,
+          id?: string | null
+        } | {
+          type?: discord_all_channels | null
+        } | null,
+        scopes?: (string | null)[] | null
+      } | null
+    )[] | null
+  } | {
+    type?: mcp_server | null,
+    name?: string | null,
+    account?: {
+      type?: mcp_server | null,
+      server_host?: string | null
+    } | hidden | null | null,
+    enabled_tools?: (
+      {
+        name?: string | null,
+        title?: string | null | null
+      } | null
+    )[] | hidden | null | null,
+    run_tools_automatically?: {
+      read?: boolean | null,
+      write?: boolean | null
+    } | null
+  } | {
+    type?: custom_mcp_server | null,
+    name?: string | null,
+    account?: {
+      type?: mcp_server | null,
+      server_host?: string | null
+    } | hidden | null | null,
+    enabled_tools?: (
+      {
+        name?: string | null,
+        title?: string | null | null
+      } | null
+    )[] | hidden | null | null,
+    run_tools_automatically?: {
+      read?: boolean | null,
+      write?: boolean | null
+    } | null
+  } | {
+    type?: asana | box | calendar | computer | confluence | cursor | feedback | files | fs | github | gmail | google_calendar | google_drive | google_drive_oauth | gtm | helpdocs | images | jira | linear | mail | marketplace | memory | microsoft_teams | microsoft_teams_oauth | outlook | salesforce | search | security | sharepoint | sharepoint_oauth | shopify | skills | system | test | web | webhooks | worker | workers | string | null,
+    name?: string | null,
+    account?: string | null | null,
+    permissions?: (
+      {
+        target?: {
+          type?: string | null,
+          id?: string | null
+        } | null,
+        scopes?: (string | null)[] | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  object?: user | null,
+  type?: user | null,
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  id?: string | null,
+  number?: number | null,
+  published_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="agent_version full type">
+
+```text
+{
+  id?: string | null,
+  number?: number | null,
+  published_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+(
+  {
+    type?: string | null,
+    enabled?: boolean | null,
+    schedule?: {
+      frequency?: string | null,
+      interval?: number | null,
+      weekdays?: (string | null)[] | null,
+      monthdays?: (number | null)[] | null,
+      week_numbers?: (number | null)[] | null,
+      hour?: number | null,
+      minute?: number | null,
+      timezone?: string | null,
+      start_date?: string | null,
+      end?: {
+        type?: date | null,
+        end_at?: string | null
+      } | {
+        type?: count | null,
+        occurrences?: number | null
+      } | null
+    } | null,
+    config?: {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCreditLimit
+
+`agents.updateCreditLimit`
+
+Set or clear (null) a Custom Agent's credit limit. Needs a personal access token; a connection (integration) token gets 403 restricted_resource. Needs a Business plan or above.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.agents.updateCreditLimit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| notion_ai` | Yes | The ID of the custom agent (a UUID). The personal agent (Notion AI) is not supported by this endpoint. |
+| `credit_limit` | `number \| null` | Yes | The per-agent credit limit as a non-negative integer, or null to clear the limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| null` | No | — |
+| `credit_limit` | `number \| null \| null` | No | The agent's editor-set per-agent credit limit; null when no limit applies. |
+| `last_edited_time` | `string \| null` | No | ISO 8601 timestamp of when the agent was last edited. |
+
+
+
+---
+

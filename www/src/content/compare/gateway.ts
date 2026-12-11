@@ -51,9 +51,9 @@ const CORSAIR = {
 		"Paste the URL into any MCP client; it signs in with OAuth, or sends the path's key in a header. At most 11 tools however many apps are connected.",
 	apps: `${APP_COUNT} apps you sign in to, several accounts per app.`,
 	paid: "Exa, Firecrawl and other pay-per-call APIs on Corsair's accounts, paid from credits ($5 per 1,000).",
-	free: 'Free: 10 connections, 100 credits a month, 5 GB of files.',
+	free: 'Free: 30 connections, 10,000 tool calls and 100 credits a month.',
 	paidPlans:
-		'Pro $20 a month: 30 connections, 10,000 credits a month. Enterprise: custom.',
+		'Pro $20 a month: unlimited connections, 100,000 tool calls and 10,000 credits a month. Enterprise: custom.',
 	builtIns:
 		'Files, memories your agents share, to-dos and your own Postgres, plus synced knowledge bases you search in one go.',
 	skills:
@@ -130,7 +130,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		],
 		pickThem: [
 			`You need an app Corsair doesn't have: Composio lists 1,700+ against Corsair's ${APP_COUNT}.`,
-			'A team of up to 3 wants to start free, with 10,000 tool calls a month and its own MCP servers next to the catalog.',
+			'A team of up to 3 wants to start free with its own MCP servers next to the catalog.',
 			"You want SOC 2 Type II and ISO 27001 on paper today. Corsair's pages describe its encryption but state no certification.",
 			"You need Enterprise options Corsair doesn't publish: your own cloud, SCIM, streaming logs to a SIEM.",
 		],
@@ -194,7 +194,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		metaDescription:
 			'Corsair and Zapier MCP side by side: apps, how calls are billed, built-in apps, skills, routines and approvals, with sources.',
 		intro:
-			"Zapier MCP puts Zapier's 9,000+ apps behind one MCP server, inside every Zapier plan, and lets a chat turn into a Zap. Every successful tool call uses 2 of your Zapier tasks, so the Free plan's 100 tasks come to 50 calls a month. Corsair charges by connected accounts, not by call, and comes with its own files and memories.",
+			"Zapier MCP puts Zapier's 9,000+ apps behind one MCP server, inside every Zapier plan, and lets a chat turn into a Zap. Every successful tool call uses 2 of your Zapier tasks, so the Free plan's 100 tasks come to 50 calls a month. Corsair's Free plan includes 10,000 tool calls a month, and Corsair comes with its own files and memories.",
 		rows: [
 			{
 				label: 'What it is',
@@ -214,7 +214,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'How calls are billed',
 				corsair:
-					"Calls to your own apps aren't metered. Plans limit connections; credits pay only for pay-per-call APIs.",
+					'Each plan includes tool calls a month (10,000 on Free, 100,000 on Pro); Free has 30 connections and Pro unlimited. Credits pay only for pay-per-call APIs.',
 				them: 'Each successful tool call uses 2 tasks from the same pool as your Zaps. Failed calls use none.',
 			},
 			{
@@ -255,7 +255,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			'You need SOC 2 Type II, SAML SSO and SCIM today.',
 		],
 		pickCorsair: [
-			"Your agent makes a lot of calls: Corsair doesn't meter calls to your own apps, while Zapier Free stops at 50 calls a month.",
+			'Your agent makes a lot of calls: Corsair Free includes 10,000 tool calls a month, while Zapier Free stops at 50.',
 			'You want files, memories and Postgres built in.',
 			'Deletes should wait for your approval by default, path by path.',
 			'You want your apps synced so one search covers all of them.',
@@ -267,7 +267,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			},
 			{
 				q: 'Does Corsair charge per call?',
-				a: "Not for your own apps. Corsair's plans limit how many accounts you connect; credits pay only for pay-per-call APIs such as Exa and Firecrawl that run on Corsair's accounts.",
+				a: "Not per call: each plan includes tool calls a month, 10,000 on Free and 100,000 on Pro. Free has 30 connections and Pro unlimited. Credits pay only for pay-per-call APIs such as Exa and Firecrawl that run on Corsair's accounts.",
 			},
 		],
 		sources: [

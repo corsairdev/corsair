@@ -1,0 +1,493 @@
+---
+title: "LiteScrape API: Booking"
+sidebarTitle: "Booking"
+description: "LiteScrape API reference for Booking: 3 `litescrape.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## detail
+
+`booking.detail`
+
+Get property photos, facilities, policies, review summaries, guest questions, and a quote for selected dates and guests
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.booking.detail({
+	checkin: '2027-01-14',
+	checkout: '2027-01-17',
+	adults: 2,
+	rooms: 1,
+	currency: 'EUR',
+	language: 'en-us',
+	url: 'https://www.booking.com/hotel/gb/ibis-london-blackfriars.html',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkin` | `string` | Yes | Check-in date in YYYY-MM-DD format. |
+| `checkout` | `string` | Yes | Check-out date in YYYY-MM-DD format. Check-out must be later than check-in, with a stay of at most 30 nights. |
+| `adults` | `number` | No | Number of adults. |
+| `children` | `string \| null` | No | Comma-separated ages of children, from 0 to 17. Include one age for each child, with at most 10 children. |
+| `rooms` | `number` | No | Number of rooms. |
+| `currency` | `AUD \| BRL \| CAD \| CHF \| CNY \| CZK \| DKK \| EUR \| GBP \| HKD \| HUF \| INR \| JPY \| KRW \| MXN \| NOK \| NZD \| PLN \| RON \| SEK \| SGD \| THB \| TRY \| USD \| ZAR` | No | Currency for accommodation prices. |
+| `language` | `en-us \| en-gb \| de-de \| es-es \| fr-fr \| it-it \| nl-nl \| pt-br \| ja-jp \| ko-kr \| pl-pl \| ru-ru \| tr-tr \| zh-cn` | No | Language for accommodation results. |
+| `url` | `string` | Yes | Booking.com property URL, such as the url returned by accommodation search. Use a property URL with a country and hotel name, such as /hotel/gb/the-langham.html. Includes featured reviews and up to 10 guest questions. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_parameters` | `object \| null` | No | — |
+| `property` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_parameters full type">
+
+```text
+{
+  checkin?: string | null,
+  checkout?: string | null,
+  adults?: number | null,
+  children?: string | null | null,
+  rooms?: number | null,
+  currency?: string | null,
+  language?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="property full type">
+
+```text
+{
+  property_id?: string | null | null,
+  name?: string | null,
+  url?: string | null,
+  description?: string | null | null,
+  address?: string | null | null,
+  district?: string | null | null,
+  distance_from_center?: string | null | null,
+  public_transport_distance?: string | null | null,
+  location_score?: number | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null,
+  star_rating?: number | null | null,
+  review_score?: number | null | null,
+  review_count?: number | null | null,
+  image_urls?: string[] | null,
+  amenities?: string[] | null,
+  facility_groups?: {
+    group_id?: number | null,
+    name?: string | null | null,
+    facilities?: string[] | null
+  }[] | null,
+  room_types?: {
+    room_id?: string | null,
+    name?: string | null | null,
+    size?: string | null | null,
+    size_unit?: string | null | null,
+    capacity?: number | null | null,
+    beds?: {
+      type_id?: number | null | null,
+      description?: string | null | null,
+      count?: number | null
+    }[] | null,
+    facilities?: string[] | null,
+    image_urls?: string[] | null
+  }[] | null,
+  policies?: {
+    checkin_from?: string | null | null,
+    checkin_until?: string | null | null,
+    checkout_from?: string | null | null,
+    checkout_until?: string | null | null,
+    minimum_checkin_age?: number | null | null,
+    pets_allowed?: string | null | null,
+    pets_charge?: string | null | null,
+    children_allowed?: boolean | null | null,
+    minimum_child_age?: number | null | null,
+    cribs_allowed?: boolean | null | null,
+    extra_beds_allowed?: boolean | null | null,
+    child_rules?: {
+      age_from?: number | null | null,
+      age_to?: number | null | null,
+      bed_type?: string | null | null,
+      price?: string | null | null,
+      price_type?: string | null | null,
+      price_mode?: string | null | null
+    }[] | null,
+    damage_deposit?: string | null | null,
+    damage_deposit_amount?: number | null | null,
+    damage_deposit_currency?: string | null | null,
+    accepted_payment_methods?: string[] | null,
+    cash_accepted?: boolean | null | null
+  } | null | null,
+  rate_terms?: {
+    free_cancellation?: boolean | null | null,
+    cancellation_deadline?: string | null | null,
+    cancellation_text?: string | null | null,
+    no_prepayment?: boolean | null | null,
+    prepayment_text?: string | null | null,
+    meal_plan?: string | null | null
+  } | null | null,
+  category_scores?: {
+    category?: string | null,
+    traveller_type?: string | null | null,
+    score?: number | null,
+    review_count?: number | null | null
+  }[] | null,
+  featured_reviews?: {
+    review_id?: string | null | null,
+    author?: string | null | null,
+    author_country?: string | null | null,
+    score?: number | null | null,
+    title?: string | null | null,
+    positive?: string | null | null,
+    negative?: string | null | null,
+    language?: string | null | null,
+    traveller_type?: string | null | null,
+    room_name?: string | null | null
+  }[] | null,
+  questions_and_answers?: {
+    question?: string | null,
+    answer?: string | null | null,
+    asked_on?: string | null | null,
+    answered_on?: string | null | null,
+    room_id?: string | null | null
+  }[] | null,
+  checkin?: string | null,
+  checkout?: string | null,
+  adults?: number | null,
+  children?: string | null | null,
+  rooms?: number | null,
+  availability?: string | null,
+  price?: {
+    total?: number | null,
+    currency?: string | null,
+    price_per_night?: number | null | null,
+    price_before_discount?: number | null | null,
+    discounts?: {
+      name?: string | null | null,
+      amount?: number | null | null,
+      currency?: string | null | null
+    }[] | null,
+    tax_breakdown?: {
+      name?: string | null | null,
+      type_id?: number | null | null,
+      amount?: number | null | null,
+      currency?: string | null | null,
+      included?: boolean | null | null
+    }[] | null,
+    taxes_and_fees?: number | null | null,
+    taxes_and_fees_included?: boolean | null | null,
+    completeness?: string | null
+  } | null | null,
+  booking_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rooms
+
+`booking.rooms`
+
+Get room types and available rate options for a property stay, including capacity, beds, facilities, prices, and cancellation terms
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.booking.rooms({
+	checkin: '2027-01-14',
+	checkout: '2027-01-17',
+	adults: 2,
+	rooms: 1,
+	currency: 'EUR',
+	language: 'en-us',
+	url: 'https://www.booking.com/hotel/gb/ibis-london-blackfriars.html',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkin` | `string` | Yes | Check-in date in YYYY-MM-DD format. |
+| `checkout` | `string` | Yes | Check-out date in YYYY-MM-DD format. Check-out must be later than check-in, with a stay of at most 30 nights. |
+| `adults` | `number` | No | Number of adults. |
+| `children` | `string \| null` | No | Comma-separated ages of children, from 0 to 17. Include one age for each child, with at most 10 children. |
+| `rooms` | `number` | No | Number of rooms. |
+| `currency` | `AUD \| BRL \| CAD \| CHF \| CNY \| CZK \| DKK \| EUR \| GBP \| HKD \| HUF \| INR \| JPY \| KRW \| MXN \| NOK \| NZD \| PLN \| RON \| SEK \| SGD \| THB \| TRY \| USD \| ZAR` | No | Currency for accommodation prices. |
+| `language` | `en-us \| en-gb \| de-de \| es-es \| fr-fr \| it-it \| nl-nl \| pt-br \| ja-jp \| ko-kr \| pl-pl \| ru-ru \| tr-tr \| zh-cn` | No | Language for accommodation results. |
+| `url` | `string` | Yes | Booking.com property URL, such as the url returned by accommodation search. Use a property URL with a country and hotel name, such as /hotel/gb/the-langham.html. Each offer prices one room for the full stay. Check occupancy and matches_requested_group before treating it as a price for the complete guest group. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_parameters` | `object \| null` | No | — |
+| `property_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `room_types` | `object[] \| null` | No | — |
+| `offers` | `object[] \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_parameters full type">
+
+```text
+{
+  checkin?: string | null,
+  checkout?: string | null,
+  adults?: number | null,
+  children?: string | null | null,
+  rooms?: number | null,
+  currency?: string | null,
+  language?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="room_types full type">
+
+```text
+{
+  room_id?: string | null,
+  name?: string | null | null,
+  size?: string | null | null,
+  size_unit?: string | null | null,
+  capacity?: number | null | null,
+  beds?: {
+    type_id?: number | null | null,
+    description?: string | null | null,
+    count?: number | null
+  }[] | null,
+  facilities?: string[] | null,
+  image_urls?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="offers full type">
+
+```text
+{
+  offer_id?: string | null,
+  room_id?: string | null,
+  room_name?: string | null | null,
+  capacity?: number | null | null,
+  occupancy?: number | null | null,
+  matches_requested_group?: boolean | null | null,
+  room_count?: number | null,
+  price?: {
+    total?: number | null,
+    currency?: string | null,
+    price_per_night?: number | null | null,
+    price_before_discount?: number | null | null,
+    discounts?: {
+      name?: string | null | null,
+      amount?: number | null | null,
+      currency?: string | null | null
+    }[] | null,
+    tax_breakdown?: {
+      name?: string | null | null,
+      type_id?: number | null | null,
+      amount?: number | null | null,
+      currency?: string | null | null,
+      included?: boolean | null | null
+    }[] | null,
+    taxes_and_fees?: number | null | null,
+    taxes_and_fees_included?: boolean | null | null,
+    completeness?: string | null
+  } | null,
+  rate_terms?: {
+    free_cancellation?: boolean | null | null,
+    cancellation_deadline?: string | null | null,
+    cancellation_text?: string | null | null,
+    no_prepayment?: boolean | null | null,
+    prepayment_text?: string | null | null,
+    meal_plan?: string | null | null
+  } | null,
+  cancellation_type?: string | null | null,
+  booking_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`booking.search`
+
+Search accommodations by destination and stay, with locations, prices, rate terms, ratings, and room configurations
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.booking.search({
+	checkin: '2027-01-14',
+	checkout: '2027-01-17',
+	adults: 2,
+	rooms: 1,
+	currency: 'EUR',
+	language: 'en-us',
+	destination: 'London',
+	page: 1,
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkin` | `string` | Yes | Check-in date in YYYY-MM-DD format. |
+| `checkout` | `string` | Yes | Check-out date in YYYY-MM-DD format. Check-out must be later than check-in, with a stay of at most 30 nights. |
+| `adults` | `number` | No | Number of adults. |
+| `children` | `string \| null` | No | Comma-separated ages of children, from 0 to 17. Include one age for each child, with at most 10 children. |
+| `rooms` | `number` | No | Number of rooms. |
+| `currency` | `AUD \| BRL \| CAD \| CHF \| CNY \| CZK \| DKK \| EUR \| GBP \| HKD \| HUF \| INR \| JPY \| KRW \| MXN \| NOK \| NZD \| PLN \| RON \| SEK \| SGD \| THB \| TRY \| USD \| ZAR` | No | Currency for accommodation prices. |
+| `language` | `en-us \| en-gb \| de-de \| es-es \| fr-fr \| it-it \| nl-nl \| pt-br \| ja-jp \| ko-kr \| pl-pl \| ru-ru \| tr-tr \| zh-cn` | No | Language for accommodation results. |
+| `destination` | `string` | Yes | Destination name, region, or property search term. Use the city, region, or property name accepted by Booking.com. |
+| `page` | `number` | No | Results page to retrieve. Use pagination.next_page when present. A null pagination.has_more means another page was not confirmed. |
+| `limit` | `number` | No | Maximum accommodations to return from this page. Use limit=25 to retrieve every item on each page. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_parameters` | `object \| null` | No | — |
+| `accommodations` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_parameters full type">
+
+```text
+{
+  checkin?: string | null,
+  checkout?: string | null,
+  adults?: number | null,
+  children?: string | null | null,
+  rooms?: number | null,
+  currency?: string | null,
+  language?: string | null,
+  destination?: string | null,
+  page?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="accommodations full type">
+
+```text
+{
+  property_id?: string | null | null,
+  name?: string | null,
+  url?: string | null,
+  image_url?: string | null | null,
+  location?: string | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null,
+  district?: string | null | null,
+  distance_from_center?: string | null | null,
+  public_transport_distance?: string | null | null,
+  location_score?: number | null | null,
+  rate_terms?: {
+    free_cancellation?: boolean | null | null,
+    cancellation_deadline?: string | null | null,
+    cancellation_text?: string | null | null,
+    no_prepayment?: boolean | null | null,
+    prepayment_text?: string | null | null,
+    meal_plan?: string | null | null
+  } | null | null,
+  room_types?: {
+    room_id?: string | null,
+    name?: string | null | null,
+    size?: string | null | null,
+    size_unit?: string | null | null,
+    capacity?: number | null | null,
+    beds?: {
+      type_id?: number | null | null,
+      description?: string | null | null,
+      count?: number | null
+    }[] | null,
+    facilities?: string[] | null,
+    image_urls?: string[] | null
+  }[] | null,
+  rating?: number | null | null,
+  review_count?: number | null | null,
+  room_type?: string | null | null,
+  availability?: string | null,
+  price?: {
+    total?: number | null,
+    currency?: string | null,
+    price_per_night?: number | null | null,
+    price_before_discount?: number | null | null,
+    discounts?: {
+      name?: string | null | null,
+      amount?: number | null | null,
+      currency?: string | null | null
+    }[] | null,
+    tax_breakdown?: {
+      name?: string | null | null,
+      type_id?: number | null | null,
+      amount?: number | null | null,
+      currency?: string | null | null,
+      included?: boolean | null | null
+    }[] | null,
+    taxes_and_fees?: number | null | null,
+    taxes_and_fees_included?: boolean | null | null,
+    completeness?: string | null
+  } | null | null,
+  booking_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  has_more?: boolean | null | null,
+  next_page?: number | null | null,
+  returned_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

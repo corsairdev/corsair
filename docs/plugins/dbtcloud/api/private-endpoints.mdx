@@ -1,0 +1,275 @@
+---
+title: "dbt Cloud API: Private Endpoints"
+sidebarTitle: "Private Endpoints"
+description: "dbt Cloud API reference for Private Endpoints: 5 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`privateEndpoints.create`
+
+Create a new Private Endpoints List Alias View. Needs approval: Adds a private endpoint dbt connects through.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.privateEndpoints.create({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `offset` | `number` | No | The number of items to skip before starting to collect the result set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`privateEndpoints.delete`
+
+. Needs approval: Deletes the private endpoint; connections through it stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.privateEndpoints.delete({ account_id: 43786, pl_endpoint_ksuid: '2NRnhFgUSEsbqVv7mF1Tu3l8kvB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `pl_endpoint_ksuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`privateEndpoints.get`
+
+Retrieve details of a specific Private Endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.privateEndpoints.get({ account_id: 43786, pl_endpoint_ksuid: '2NRnhFgUSEsbqVv7mF1Tu3l8kvB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `pl_endpoint_ksuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  account_id?: number | null,
+  state?: number | null,
+  name?: string | null,
+  type?: string | null,
+  private_link_endpoint?: string | null,
+  cidr_range?: string | null,
+  egress_cidr?: string | null,
+  endpoint_identifier?: string | null,
+  endpoint_state?: string | null,
+  connectivity_status?: string | null,
+  connection_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  port?: number | null,
+  provisioning_status?: string | null,
+  provisioning_status_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`privateEndpoints.list`
+
+List all Private Endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.privateEndpoints.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `limit` | `number` | No | The maximum number of Private Endpoints to return. |
+| `offset` | `number` | No | The number of Private Endpoints to skip before starting to collect the result set. |
+| `search` | `string` | No | Search term to filter endpoints by name or private_link_endpoint. |
+| `type` | `string` | No | The type of the Private Endpoint to filter by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  account_id?: number | null,
+  state?: number | null,
+  name?: string | null,
+  type?: string | null,
+  private_link_endpoint?: string | null,
+  cidr_range?: string | null,
+  egress_cidr?: string | null,
+  endpoint_identifier?: string | null,
+  endpoint_state?: string | null,
+  connectivity_status?: string | null,
+  connection_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: {
+  } | null,
+  order_by?: string | string[] | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`privateEndpoints.update`
+
+. Needs approval: Changes a private endpoint dbt connects through.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.privateEndpoints.update({ account_id: 43786, pl_endpoint_ksuid: '2NRnhFgUSEsbqVv7mF1Tu3l8kvB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `pl_endpoint_ksuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+

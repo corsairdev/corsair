@@ -1,0 +1,1047 @@
+---
+title: "Keap API: Deals"
+sidebarTitle: "Deals"
+description: "Keap API reference for Deals: 19 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`deals.bulkCreate`
+
+Creates multiple deals in bulk. Each deal created in a stage can start the automations set on that stage, which can send automated emails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.deals.bulkCreate({
+	create_deal_requests: [{
+		name: 'Acme renewal',
+		value: { amount: 12000, currency: 'USD' },
+		contacts: [{ id: '1', primary_contact: true }],
+		stage_id: 's-qualified',
+		owners: [{ id: '7' }],
+		task_ids: [],
+		status: 'OPEN',
+		external_system_id: 'crm-4821',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create_deal_requests` | `object[]` | Yes | The list of requests to create deals. This field is required. |
+
+<AccordionGroup>
+<Accordion title="create_deal_requests full type">
+
+```text
+{
+  name: string,
+  value: {
+    amount: number,
+    currency: string
+  },
+  contacts: {
+    id?: string,
+    primary_contact: boolean
+  }[],
+  stage_id: string,
+  owners: {
+    id?: string
+  }[],
+  owner_id?: string | null,
+  task_ids: string[],
+  status: string,
+  estimated_close_time?: string | null,
+  external_system_id: string,
+  custom_fields?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_deals` | `object \| null` | No | Map of created deals. Keys: Each external_system_id specified in the CreateDealsInBulkRequest request. Values: The result of the corresponding request to create a deal. |
+
+<AccordionGroup>
+<Accordion title="created_deals full type">
+
+```text
+Record<string, {
+  deal_id?: string | null | null,
+  create_success?: boolean | null | null,
+  error_message?: string | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkCreateNotes
+
+`deals.bulkCreateNotes`
+
+Creates new notes in bulk.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.deals.bulkCreateNotes({
+	create_note_requests: [{ body: 'Asked for the annual pricing.', created_by: 'Pat Johnson', deal_id: 'd-1042' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create_note_requests` | `object[]` | Yes | List of requests to create deal notes. Each request must not be null and must contain valid data. |
+
+<AccordionGroup>
+<Accordion title="create_note_requests full type">
+
+```text
+{
+  body: string,
+  created_by: string,
+  deal_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create_note_responses` | `object[] \| null` | No | List of responses for each deal note creation request. Each response contains details about the creation status and any associated error messages. |
+
+<AccordionGroup>
+<Accordion title="create_note_responses full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  deal_id?: string | null,
+  created_by?: string | null,
+  created_time?: string | null,
+  modified_time?: string | null,
+  create_success?: boolean | null,
+  error_message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkDelete
+
+`deals.bulkDelete`
+
+Deletes a list of deals by their IDs.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.deals.bulkDelete({
+	id: ['d-1042', 'd-1043'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | Yes | each ID of each deal to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## count
+
+`deals.count`
+
+Retrieves the count of deals based on the specified filter criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.deals.count({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | Search filter to apply to results |
+| `page_size` | `number \| null` | No | Total number of items to return per page |
+| `page_token` | `string \| null` | No | Page token |
+| `order_by` | `string \| null` | No | Attribute and direction to order items by. E.g. `given_name desc` |
+| `id` | `string` | Yes | the deal IDs to list |
+
+
+
+**Output:** `number`
+
+
+---
+
+## create
+
+`deals.create`
+
+Creates a deal in a pipeline stage (`stage_id`) with its name, value, contacts, owners, status and custom fields. A deal created in a stage can start the automations set on that stage, which can send automated emails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.deals.create({
+	contacts: [{ id: '1', primary_contact: true }],
+	name: 'Acme renewal',
+	owners: [{ id: '7' }],
+	stage_id: 's-qualified',
+	status: 'OPEN',
+	task_ids: [],
+	value: { amount: 12000, currency: 'USD' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the deal. This field is required and must have at least one character. |
+| `value` | `object` | Yes | The monetary value of the deal. This field is required and must be valid. |
+| `contacts` | `object[]` | Yes | The list of contacts associated with the deal. This field is required. |
+| `stage_id` | `string` | Yes | The ID of the stage tied to the deal. This field is required and must be valid. |
+| `owners` | `object[]` | Yes | The list of owners of the deal. This field is required. |
+| `owner_id` | `string \| null` | No | The ID of the owner of the deal. This field is optional. |
+| `task_ids` | `string[]` | Yes | The list of task IDs associated with the deal. This field is required. |
+| `status` | `string` | Yes | The status of the deal. This field is required. |
+| `estimated_close_time` | `string \| null` | No | The estimated close time of the deal. This field is optional. |
+| `custom_fields` | `object \| null` | No | The custom fields associated with the deal. This field is optional. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  amount: number,
+  currency: string
+}
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string,
+  primary_contact: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the model. |
+| `name` | `string \| null` | No | The name of the deal. This field is required and must have at least one character. |
+| `value` | `object \| null` | No | The monetary value of the deal. This field is required and must be valid. |
+| `contact_ids` | `string[] \| null` | No | The list of IDs of contacts associated with the deal. This field is required. |
+| `stage_id` | `string \| null` | No | The stage of the deal. This field is required and must be valid. |
+| `stage_assignment_time` | `string \| null` | No | The time when the deal was assigned to the current stage. This field is required. |
+| `owner_ids` | `string[] \| null` | No | The list of IDs of owners of the deal. This field is required. |
+| `task_ids` | `string[] \| null` | No | The list of task IDs associated with the deal. This field is required. |
+| `order_id` | `string \| null` | No | The order of the deal. This field is optional. |
+| `status` | `string \| null` | No | The status of the deal. This field is required. |
+| `estimated_close_time` | `string \| null` | No | The estimated close time of the deal. This field is optional. |
+| `closed_time` | `string \| null` | No | The actual close time of the deal. This field is optional. |
+| `custom_fields` | `object \| null` | No | The custom fields associated with the deal. This field is optional. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNote
+
+`deals.createNote`
+
+Creates a new note for a specific deal.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.deals.createNote({ id: '1', body: 'Asked for the annual pricing.', created_by: 'Pat Johnson' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the deal ID to associate the new note with |
+| `body` | `string` | Yes | The body of the note. Must not be blank and must be between 1 and 5000 characters. |
+| `created_by` | `string` | Yes | The creator of the note. Must not be blank and must be between 1 and 255 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the model. |
+| `deal_id` | `string \| null` | No | The ID of the deal associated with the note. |
+| `body` | `string \| null` | No | The body content of the note. |
+| `created_by` | `string \| null` | No | The ID of the user who created the note. |
+| `created_time` | `string \| null` | No | The timestamp when the note was created. Formatted as a string according to the pattern "yyyy-MM-dd'T'HH:mm:ss.SSSXXX". |
+| `modified_time` | `string \| null` | No | The timestamp when the note was last modified. Formatted as a string according to the pattern "yyyy-MM-dd'T'HH:mm:ss.SSSXXX". |
+
+
+
+---
+
+## delete
+
+`deals.delete`
+
+Deletes a deal from its pipeline.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.deals.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the entity identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteNote
+
+`deals.deleteNote`
+
+Deletes a specific deal note by its ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.deals.deleteNote({ note_id: '15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | the ID of the note to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`deals.get`
+
+Fetches a deal: name, value, stage, contacts, owners, status and custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.deals.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the entity identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the model. |
+| `name` | `string \| null` | No | The name of the deal. This field is required and must have at least one character. |
+| `value` | `object \| null` | No | The monetary value of the deal. This field is required and must be valid. |
+| `contact_ids` | `string[] \| null` | No | The list of IDs of contacts associated with the deal. This field is required. |
+| `stage_id` | `string \| null` | No | The stage of the deal. This field is required and must be valid. |
+| `stage_assignment_time` | `string \| null` | No | The time when the deal was assigned to the current stage. This field is required. |
+| `owner_ids` | `string[] \| null` | No | The list of IDs of owners of the deal. This field is required. |
+| `task_ids` | `string[] \| null` | No | The list of task IDs associated with the deal. This field is required. |
+| `order_id` | `string \| null` | No | The order of the deal. This field is optional. |
+| `status` | `string \| null` | No | The status of the deal. This field is required. |
+| `estimated_close_time` | `string \| null` | No | The estimated close time of the deal. This field is optional. |
+| `closed_time` | `string \| null` | No | The actual close time of the deal. This field is optional. |
+| `custom_fields` | `object \| null` | No | The custom fields associated with the deal. This field is optional. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNote
+
+`deals.getNote`
+
+Retrieves a specific deal note by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.deals.getNote({ note_id: '15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | the ID of the note to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the model. |
+| `deal_id` | `string \| null` | No | The ID of the deal associated with the note. |
+| `body` | `string \| null` | No | The body content of the note. |
+| `created_by` | `string \| null` | No | The ID of the user who created the note. |
+| `created_time` | `string \| null` | No | The timestamp when the note was created. Formatted as a string according to the pattern "yyyy-MM-dd'T'HH:mm:ss.SSSXXX". |
+| `modified_time` | `string \| null` | No | The timestamp when the note was last modified. Formatted as a string according to the pattern "yyyy-MM-dd'T'HH:mm:ss.SSSXXX". |
+
+
+
+---
+
+## list
+
+`deals.list`
+
+Lists entities based on the provided ListCommand.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.deals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | Search filter to apply to results |
+| `page_token` | `string \| null` | No | Page token |
+| `order_by` | `string \| null` | No | Attribute and direction to order items by. E.g. `given_name desc` |
+| `page_size` | `number \| null` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | Token for the next page of results. |
+| `deals` | `object[] \| null` | No | The list of Deals. |
+
+<AccordionGroup>
+<Accordion title="deals full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  value?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  contact_ids?: string[] | null,
+  stage_id?: string | null,
+  stage_assignment_time?: string | null,
+  owner_ids?: string[] | null,
+  task_ids?: string[] | null,
+  order_id?: string | null,
+  status?: string | null,
+  estimated_close_time?: string | null,
+  closed_time?: string | null,
+  custom_fields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByIds
+
+`deals.listByIds`
+
+Retrieves a list of deals by their IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.deals.listByIds({
+	id: ['d-1042', 'd-1043'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | Yes | the deal IDs to list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  value?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  contact_ids?: string[] | null,
+  stage_id?: string | null,
+  stage_assignment_time?: string | null,
+  owner_ids?: string[] | null,
+  task_ids?: string[] | null,
+  order_id?: string | null,
+  status?: string | null,
+  estimated_close_time?: string | null,
+  closed_time?: string | null,
+  custom_fields?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForContact
+
+`deals.listForContact`
+
+Lists all deals associated with a specific contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.deals.listForContact({ contact_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | Search filter to apply to results |
+| `page_size` | `number \| null` | No | Total number of items to return per page |
+| `page_token` | `string \| null` | No | Page token |
+| `contact_id` | `string` | Yes | the contact ID to list deals for |
+| `order_by` | `string \| null` | No | Attribute and direction to order items by. E.g. `given_name desc` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | Token for the next page of results. |
+| `deals` | `object[] \| null` | No | The list of Deals. |
+
+<AccordionGroup>
+<Accordion title="deals full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  value?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  contact_ids?: string[] | null,
+  stage_id?: string | null,
+  stage_assignment_time?: string | null,
+  owner_ids?: string[] | null,
+  task_ids?: string[] | null,
+  order_id?: string | null,
+  status?: string | null,
+  estimated_close_time?: string | null,
+  closed_time?: string | null,
+  custom_fields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotes
+
+`deals.listNotes`
+
+Lists all notes associated with a specific deal.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.deals.listNotes({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the deal ID to list notes for |
+| `filter` | `string \| null` | No | Search filter to apply to results |
+| `page_size` | `number \| null` | No | Total number of items to return per page |
+| `page_token` | `string \| null` | No | Page token |
+| `order_by` | `string \| null` | No | Attribute and direction to order items by. E.g. `given_name desc` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | Token for the next page of results. |
+| `notes` | `object[] \| null` | No | The list of Note entities. |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | null,
+  deal_id?: string | null,
+  body?: string | null,
+  created_by?: string | null,
+  created_time?: string | null,
+  modified_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`deals.move`
+
+Moves the specified deal to a specified stage. Moving the deal into a stage can start the automations set on that stage, which can send automated emails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.deals.move({ id: 'd-1042', stage_id: 's-proposal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the ID of the deal to move |
+| `stage_id` | `string` | Yes | The id of the stage to move the deal to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## moveForContacts
+
+`deals.moveForContacts`
+
+Moves the active deals of specified contacts from one stage to another, in bulk. Moves every active deal of the listed contacts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.deals.moveForContacts({
+	contact_ids: ['1', '2'],
+	from_stage: 's-qualified',
+	to_stage: 's-proposal',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_ids` | `string[]` | Yes | List of IDs of the contacts whose active deals need to be moved. |
+| `from_stage` | `string` | Yes | The ID of the stage from which the deals should be moved. |
+| `to_stage` | `string` | Yes | The ID of the stage to which the deals should be moved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moved_deal_ids` | `string[] \| null` | No | List of IDs of the deals that have been moved. |
+
+
+
+---
+
+## update
+
+`deals.update`
+
+Updates a deal: name, amount, stage, contacts, owners, status, close dates and custom fields (`update_mask` names the fields to change). With `stage_id` it moves the deal; entering a stage can start the automations set on that stage, which can send automated emails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.deals.update({
+	id: '1',
+	update_mask: ['stage_id', 'status'],
+	stage_id: 's-qualified',
+	status: 'OPEN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the entity identifier |
+| `update_mask` | `string[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | — |
+| `amount` | `number` | No | — |
+| `currency_code` | `string` | No | — |
+| `contacts` | `object[]` | No | — |
+| `stage_id` | `string` | Yes | — |
+| `owners` | `object[]` | No | — |
+| `owner_id` | `string` | No | — |
+| `task_ids` | `string[]` | No | — |
+| `previous_deal_id` | `string` | No | — |
+| `next_deal_id` | `string` | No | — |
+| `status` | `string` | Yes | — |
+| `estimated_close_date` | `string` | No | — |
+| `closed_date` | `string` | No | — |
+| `custom_fields` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string,
+  primary_contact: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the model. |
+| `name` | `string \| null` | No | The name of the deal. This field is required and must have at least one character. |
+| `value` | `object \| null` | No | The monetary value of the deal. This field is required and must be valid. |
+| `contact_ids` | `string[] \| null` | No | The list of IDs of contacts associated with the deal. This field is required. |
+| `stage_id` | `string \| null` | No | The stage of the deal. This field is required and must be valid. |
+| `stage_assignment_time` | `string \| null` | No | The time when the deal was assigned to the current stage. This field is required. |
+| `owner_ids` | `string[] \| null` | No | The list of IDs of owners of the deal. This field is required. |
+| `task_ids` | `string[] \| null` | No | The list of task IDs associated with the deal. This field is required. |
+| `order_id` | `string \| null` | No | The order of the deal. This field is optional. |
+| `status` | `string \| null` | No | The status of the deal. This field is required. |
+| `estimated_close_time` | `string \| null` | No | The estimated close time of the deal. This field is optional. |
+| `closed_time` | `string \| null` | No | The actual close time of the deal. This field is optional. |
+| `custom_fields` | `object \| null` | No | The custom fields associated with the deal. This field is optional. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNote
+
+`deals.updateNote`
+
+Updates a specific deal note by its ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.deals.updateNote({ note_id: '15', body: 'Asked for the annual pricing.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | the ID of the note to update |
+| `body` | `string` | Yes | The body of the note. Must not be blank and must be between 1 and 5000 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the model. |
+| `deal_id` | `string \| null` | No | The ID of the deal associated with the note. |
+| `body` | `string \| null` | No | The body content of the note. |
+| `created_by` | `string \| null` | No | The ID of the user who created the note. |
+| `created_time` | `string \| null` | No | The timestamp when the note was created. Formatted as a string according to the pattern "yyyy-MM-dd'T'HH:mm:ss.SSSXXX". |
+| `modified_time` | `string \| null` | No | The timestamp when the note was last modified. Formatted as a string according to the pattern "yyyy-MM-dd'T'HH:mm:ss.SSSXXX". |
+
+
+
+---
+
+## validateCustomFields
+
+`deals.validateCustomFields`
+
+Validates the custom fields in a Deal.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.deals.validateCustomFields({
+	id: 'd-1042',
+	custom_fields: { f1c7a2: '12' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the ID of the deal to move |
+| `custom_fields` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  path?: {
+  }[] | null,
+  error_code?: string | null,
+  message?: string | null,
+  args?: any | null,
+  logref?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  path?: {
+  }[] | null,
+  error_code?: string | null,
+  message?: string | null,
+  args?: any | null,
+  logref?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

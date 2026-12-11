@@ -1,0 +1,3434 @@
+---
+title: "Looker API: Projects"
+sidebarTitle: "Projects"
+description: "Looker API reference for Projects: 45 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## asyncDeployRefToProduction.create
+
+`projects.asyncDeployRefToProduction.create`
+
+Asynchronously Deploy Remote Branch or Ref to Production.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.projects.asyncDeployRefToProduction.create({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Id of project |
+| `branch` | `string` | No | Branch to deploy to production |
+| `ref` | `string` | No | Ref to deploy to production |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the async deploy request (e.g., 'queued') |
+
+
+
+---
+
+## continuousIntegrationRuns.cancel
+
+`projects.continuousIntegrationRuns.cancel`
+
+Cancel a Continuous Integration run.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.projects.continuousIntegrationRuns.cancel({ project_id: 'ecommerce', run_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `run_id` | `string` | Yes | Run Id |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## continuousIntegrationRuns.create
+
+`projects.continuousIntegrationRuns.create`
+
+Create and queue a Continuous Integration run.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.projects.continuousIntegrationRuns.create({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `fields` | `string` | No | Requested fields |
+| `suite_id` | `string` | No | The suite ID. |
+| `branch` | `string \| null` | No | The git branch to use. Required for dev workspace. Omit to test production. |
+| `commit` | `string \| null` | No | Commit that the CI run should validate. Omit to test production. |
+| `user_attributes` | `object[] \| null` | No | User attributes to override for the CI run. |
+| `project_imports` | `Record<string, any> \| null` | No | Map of upstream project names to commit SHAs or git configurations to pin for the CI run. |
+
+<AccordionGroup>
+<Accordion title="user_attributes full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  ci_suite_id?: string | null,
+  project_id?: string | null | null,
+  status?: string | null,
+  title?: string | null,
+  trigger_type?: string | null,
+  user_id?: number | null | null,
+  triggered_by_name?: string | null | null,
+  execution_id?: string | null | null,
+  result?: {
+    sql_result?: {
+      name?: string | null,
+      incremental?: boolean | null,
+      status?: string | null,
+      tested?: {
+        model?: string | null,
+        explore?: string | null,
+        status?: string | null,
+        skip_reason?: string | null | null,
+        error_count?: number | null | null,
+        errors?: {
+          sql_error?: {
+            type?: string | null,
+            title?: string | null,
+            detail?: string | null,
+            status?: string | null | null,
+            instance?: string | null | null,
+            model?: string | null,
+            explore?: string | null,
+            message?: string | null,
+            explore_url?: string | null | null,
+            lookml_url?: string | null | null,
+            dimension?: string | null | null,
+            line_number?: string | null | null
+          } | null,
+          generic_error?: {
+            type?: string | null,
+            title?: string | null,
+            detail?: string | null,
+            status?: string | null | null,
+            instance?: string | null | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    sql_error?: {
+      type?: string | null,
+      title?: string | null,
+      detail?: string | null,
+      status?: string | null | null,
+      instance?: string | null | null
+    } | null,
+    assert_result?: {
+      name?: string | null,
+      status?: string | null,
+      tested?: {
+        model?: string | null,
+        explore?: string | null,
+        status?: string | null,
+        skip_reason?: string | null | null,
+        error_count?: number | null | null,
+        errors?: {
+          assert_error?: {
+            model?: string | null,
+            explore?: string | null,
+            test_name?: string | null,
+            explore_url?: string | null,
+            lookml_url?: string | null,
+            message?: string | null
+          } | null,
+          generic_error?: {
+            type?: string | null,
+            title?: string | null,
+            detail?: string | null,
+            status?: string | null | null,
+            instance?: string | null | null
+          } | null
+        }[] | null,
+        success_count?: string | null,
+        successes?: {
+          model?: string | null,
+          explore?: string | null,
+          test_name?: string | null,
+          explore_url?: string | null,
+          lookml_url?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    assert_error?: {
+      type?: string | null,
+      title?: string | null,
+      detail?: string | null,
+      status?: string | null | null,
+      instance?: string | null | null
+    } | null,
+    content_result?: {
+      name?: string | null,
+      incremental?: boolean | null,
+      status?: string | null,
+      tested?: {
+        model?: string | null,
+        explore?: string | null,
+        status?: string | null,
+        skip_reason?: string | null | null,
+        error_count?: number | null | null,
+        errors?: {
+          content_error?: {
+            type?: string | null,
+            title?: string | null,
+            detail?: string | null,
+            status?: string | null | null,
+            instance?: string | null | null,
+            model?: string | null | null,
+            explore?: string | null | null,
+            field_name?: string | null,
+            content_type?: string | null,
+            folder?: string | null | null,
+            url?: string | null,
+            tile_type?: string | null | null,
+            tile_title?: string | null | null,
+            message?: string | null
+          } | null,
+          generic_error?: {
+            type?: string | null,
+            title?: string | null,
+            detail?: string | null,
+            status?: string | null | null,
+            instance?: string | null | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    content_error?: {
+      type?: string | null,
+      title?: string | null,
+      detail?: string | null,
+      status?: string | null | null,
+      instance?: string | null | null
+    } | null,
+    lookml_result?: {
+      name?: string | null,
+      status?: string | null,
+      error_count?: number | null | null,
+      errors?: {
+        lookml_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null,
+          model?: string | null | null,
+          explore?: string | null | null,
+          field_name?: string | null | null,
+          message?: string | null | null,
+          severity?: string | null | null,
+          line_number?: string | null | null,
+          lookml_url?: string | null | null,
+          file_path?: string | null | null
+        } | null,
+        generic_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null
+        } | null
+      }[] | null
+    } | null,
+    lookml_error?: {
+      type?: string | null,
+      title?: string | null,
+      detail?: string | null,
+      status?: string | null | null,
+      instance?: string | null | null
+    } | null,
+    style_result?: {
+      name?: string | null,
+      incremental?: boolean | null | null,
+      status?: string | null,
+      error_count?: number | null | null,
+      errors?: {
+        style_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null,
+          model?: string | null | null,
+          explore?: string | null | null,
+          field_name?: string | null | null,
+          message?: string | null | null,
+          severity?: string | null | null,
+          line_number?: number | null | null,
+          character?: number | null | null,
+          lookml_url?: string | null | null,
+          file_path?: string | null | null,
+          rule_name?: string | null | null,
+          entity_type?: string | null | null,
+          entity_name?: string | null | null,
+          is_incremental?: boolean | null | null,
+          error_id?: string | null | null,
+          documentation_url?: string | null | null,
+          context?: string[] | null | null,
+          context_line_number?: number | null | null
+        } | null,
+        generic_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null
+        } | null
+      }[] | null
+    } | null,
+    style_error?: {
+      type?: string | null,
+      title?: string | null,
+      detail?: string | null,
+      status?: string | null | null,
+      instance?: string | null | null
+    } | null,
+    generic_error?: {
+      type?: string | null,
+      title?: string | null,
+      detail?: string | null,
+      status?: string | null | null,
+      instance?: string | null | null
+    } | null
+  } | null,
+  change_request_number?: number | null | null,
+  change_request_url?: string | null | null,
+  change_request_name?: string | null | null,
+  change_request_commits_url?: string | null | null,
+  git_service_name?: string | null | null,
+  git_commit_ref?: string | null | null,
+  git_branch_name?: string | null | null,
+  git_repository_name?: string | null | null,
+  git_target_branch_name?: string | null | null,
+  git_status_url?: string | null | null,
+  git_target_url?: string | null | null,
+  dbt_cloud_git_branch_name?: string | null | null,
+  dbt_cloud_git_commit_ref?: string | null | null,
+  dbt_cloud_git_repository_name?: string | null | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  retries?: number | null,
+  assigned_ci_user_id?: number | null | null,
+  assigned_ci_user_at?: string | null | null,
+  crashed_check_count?: number | null,
+  run_url?: string | null,
+  user_attributes?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null | null
+  }[] | null | null,
+  project_imports?: Record<string, any> | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## continuousIntegrationRuns.get
+
+`projects.continuousIntegrationRuns.get`
+
+Get a Continuous Integration run.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.continuousIntegrationRuns.get({ project_id: 'ecommerce', run_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `run_id` | `string` | Yes | Run Id |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Public ID of the CI run |
+| `ci_suite_id` | `string \| null` | No | ID of the CI suite |
+| `project_id` | `string \| null \| null` | No | ID of the project |
+| `status` | `string \| null` | No | Status of the CI run |
+| `title` | `string \| null` | No | Title of the CI run |
+| `trigger_type` | `string \| null` | No | Trigger type of the CI run |
+| `user_id` | `number \| null \| null` | No | ID of the user that triggered the CI run |
+| `triggered_by_name` | `string \| null \| null` | No | Name of user that triggered the CI run |
+| `execution_id` | `string \| null \| null` | No | Execution ID of the CI run |
+| `result` | `object \| null` | No | — |
+| `change_request_number` | `number \| null \| null` | No | Change request number of the CI run |
+| `change_request_url` | `string \| null \| null` | No | Change request URL of the CI run |
+| `change_request_name` | `string \| null \| null` | No | Change request name of the CI run |
+| `change_request_commits_url` | `string \| null \| null` | No | Change request commits URL of the CI run |
+| `git_service_name` | `string \| null \| null` | No | Git service name of the CI run |
+| `git_commit_ref` | `string \| null \| null` | No | Git commit ref of the CI run |
+| `git_branch_name` | `string \| null \| null` | No | Git branch name of the CI run |
+| `git_repository_name` | `string \| null \| null` | No | Git repository name of the CI run |
+| `git_target_branch_name` | `string \| null \| null` | No | Git target branch name of the CI run |
+| `git_status_url` | `string \| null \| null` | No | Git status URL of the CI run |
+| `git_target_url` | `string \| null \| null` | No | Git target URL of the CI run |
+| `dbt_cloud_git_branch_name` | `string \| null \| null` | No | Git branch name in dbt Cloud |
+| `dbt_cloud_git_commit_ref` | `string \| null \| null` | No | Git commit ref in dbt Cloud |
+| `dbt_cloud_git_repository_name` | `string \| null \| null` | No | Git repository name in dbt Cloud |
+| `created_at` | `string \| null` | No | Time and date that the CI run was created |
+| `started_at` | `string \| null \| null` | No | Time and date that the CI run was started |
+| `finished_at` | `string \| null \| null` | No | Time and date that the CI run was finished |
+| `retries` | `number \| null` | No | Number of retries of the CI run |
+| `assigned_ci_user_id` | `number \| null \| null` | No | ID of the CI user assigned to the CI run |
+| `assigned_ci_user_at` | `string \| null \| null` | No | Time and date that the CI user was assigned to the CI run |
+| `crashed_check_count` | `number \| null` | No | Number of crashed checks of the CI run |
+| `run_url` | `string \| null` | No | URL of the CI run |
+| `user_attributes` | `object[] \| null` | No | User attributes for the CI run |
+| `project_imports` | `Record<string, any> \| null \| null` | No | Map of upstream project names to the commit ref pinned for the CI run |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  sql_result?: {
+    name?: string | null,
+    incremental?: boolean | null,
+    status?: string | null,
+    tested?: {
+      model?: string | null,
+      explore?: string | null,
+      status?: string | null,
+      skip_reason?: string | null | null,
+      error_count?: number | null | null,
+      errors?: {
+        sql_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null,
+          model?: string | null,
+          explore?: string | null,
+          message?: string | null,
+          explore_url?: string | null | null,
+          lookml_url?: string | null | null,
+          dimension?: string | null | null,
+          line_number?: string | null | null
+        } | null,
+        generic_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  sql_error?: {
+    type?: string | null,
+    title?: string | null,
+    detail?: string | null,
+    status?: string | null | null,
+    instance?: string | null | null
+  } | null,
+  assert_result?: {
+    name?: string | null,
+    status?: string | null,
+    tested?: {
+      model?: string | null,
+      explore?: string | null,
+      status?: string | null,
+      skip_reason?: string | null | null,
+      error_count?: number | null | null,
+      errors?: {
+        assert_error?: {
+          model?: string | null,
+          explore?: string | null,
+          test_name?: string | null,
+          explore_url?: string | null,
+          lookml_url?: string | null,
+          message?: string | null
+        } | null,
+        generic_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null
+        } | null
+      }[] | null,
+      success_count?: string | null,
+      successes?: {
+        model?: string | null,
+        explore?: string | null,
+        test_name?: string | null,
+        explore_url?: string | null,
+        lookml_url?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  assert_error?: {
+    type?: string | null,
+    title?: string | null,
+    detail?: string | null,
+    status?: string | null | null,
+    instance?: string | null | null
+  } | null,
+  content_result?: {
+    name?: string | null,
+    incremental?: boolean | null,
+    status?: string | null,
+    tested?: {
+      model?: string | null,
+      explore?: string | null,
+      status?: string | null,
+      skip_reason?: string | null | null,
+      error_count?: number | null | null,
+      errors?: {
+        content_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null,
+          model?: string | null | null,
+          explore?: string | null | null,
+          field_name?: string | null,
+          content_type?: string | null,
+          folder?: string | null | null,
+          url?: string | null,
+          tile_type?: string | null | null,
+          tile_title?: string | null | null,
+          message?: string | null
+        } | null,
+        generic_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  content_error?: {
+    type?: string | null,
+    title?: string | null,
+    detail?: string | null,
+    status?: string | null | null,
+    instance?: string | null | null
+  } | null,
+  lookml_result?: {
+    name?: string | null,
+    status?: string | null,
+    error_count?: number | null | null,
+    errors?: {
+      lookml_error?: {
+        type?: string | null,
+        title?: string | null,
+        detail?: string | null,
+        status?: string | null | null,
+        instance?: string | null | null,
+        model?: string | null | null,
+        explore?: string | null | null,
+        field_name?: string | null | null,
+        message?: string | null | null,
+        severity?: string | null | null,
+        line_number?: string | null | null,
+        lookml_url?: string | null | null,
+        file_path?: string | null | null
+      } | null,
+      generic_error?: {
+        type?: string | null,
+        title?: string | null,
+        detail?: string | null,
+        status?: string | null | null,
+        instance?: string | null | null
+      } | null
+    }[] | null
+  } | null,
+  lookml_error?: {
+    type?: string | null,
+    title?: string | null,
+    detail?: string | null,
+    status?: string | null | null,
+    instance?: string | null | null
+  } | null,
+  style_result?: {
+    name?: string | null,
+    incremental?: boolean | null | null,
+    status?: string | null,
+    error_count?: number | null | null,
+    errors?: {
+      style_error?: {
+        type?: string | null,
+        title?: string | null,
+        detail?: string | null,
+        status?: string | null | null,
+        instance?: string | null | null,
+        model?: string | null | null,
+        explore?: string | null | null,
+        field_name?: string | null | null,
+        message?: string | null | null,
+        severity?: string | null | null,
+        line_number?: number | null | null,
+        character?: number | null | null,
+        lookml_url?: string | null | null,
+        file_path?: string | null | null,
+        rule_name?: string | null | null,
+        entity_type?: string | null | null,
+        entity_name?: string | null | null,
+        is_incremental?: boolean | null | null,
+        error_id?: string | null | null,
+        documentation_url?: string | null | null,
+        context?: string[] | null | null,
+        context_line_number?: number | null | null
+      } | null,
+      generic_error?: {
+        type?: string | null,
+        title?: string | null,
+        detail?: string | null,
+        status?: string | null | null,
+        instance?: string | null | null
+      } | null
+    }[] | null
+  } | null,
+  style_error?: {
+    type?: string | null,
+    title?: string | null,
+    detail?: string | null,
+    status?: string | null | null,
+    instance?: string | null | null
+  } | null,
+  generic_error?: {
+    type?: string | null,
+    title?: string | null,
+    detail?: string | null,
+    status?: string | null | null,
+    instance?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_attributes full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## continuousIntegrationRuns.search
+
+`projects.continuousIntegrationRuns.search`
+
+Search Continuous Integration runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.continuousIntegrationRuns.search({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `fields` | `string` | No | Requested fields |
+| `suite_id` | `string` | No | Filter by suite id. Can be a comma-separated list of ids. |
+| `status` | `string` | No | Filter by status. Can be a comma-separated list of statuses. |
+| `user_id` | `string` | No | Filter by user id. Can be a comma-separated list of ids. |
+| `trigger_type` | `string` | No | Filter by trigger type. Can be a comma-separated list of types. |
+| `limit` | `number` | No | Number of results to return (min 1, max 100, default 50, used with offset) |
+| `offset` | `number` | No | Number of results to skip before returning. (used with limit) |
+| `sorts` | `string` | No | One or more fields to sort by. Sortable fields: suite_id, status, user_id, trigger_type, created_at |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  ci_suite_id?: string | null,
+  project_id?: string | null | null,
+  status?: string | null,
+  title?: string | null,
+  trigger_type?: string | null,
+  user_id?: number | null | null,
+  triggered_by_name?: string | null | null,
+  execution_id?: string | null | null,
+  result?: {
+    sql_result?: {
+      name?: string | null,
+      incremental?: boolean | null,
+      status?: string | null,
+      tested?: {
+        model?: string | null,
+        explore?: string | null,
+        status?: string | null,
+        skip_reason?: string | null | null,
+        error_count?: number | null | null,
+        errors?: {
+          sql_error?: {
+            type?: string | null,
+            title?: string | null,
+            detail?: string | null,
+            status?: string | null | null,
+            instance?: string | null | null,
+            model?: string | null,
+            explore?: string | null,
+            message?: string | null,
+            explore_url?: string | null | null,
+            lookml_url?: string | null | null,
+            dimension?: string | null | null,
+            line_number?: string | null | null
+          } | null,
+          generic_error?: {
+            type?: string | null,
+            title?: string | null,
+            detail?: string | null,
+            status?: string | null | null,
+            instance?: string | null | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    sql_error?: {
+      type?: string | null,
+      title?: string | null,
+      detail?: string | null,
+      status?: string | null | null,
+      instance?: string | null | null
+    } | null,
+    assert_result?: {
+      name?: string | null,
+      status?: string | null,
+      tested?: {
+        model?: string | null,
+        explore?: string | null,
+        status?: string | null,
+        skip_reason?: string | null | null,
+        error_count?: number | null | null,
+        errors?: {
+          assert_error?: {
+            model?: string | null,
+            explore?: string | null,
+            test_name?: string | null,
+            explore_url?: string | null,
+            lookml_url?: string | null,
+            message?: string | null
+          } | null,
+          generic_error?: {
+            type?: string | null,
+            title?: string | null,
+            detail?: string | null,
+            status?: string | null | null,
+            instance?: string | null | null
+          } | null
+        }[] | null,
+        success_count?: string | null,
+        successes?: {
+          model?: string | null,
+          explore?: string | null,
+          test_name?: string | null,
+          explore_url?: string | null,
+          lookml_url?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    assert_error?: {
+      type?: string | null,
+      title?: string | null,
+      detail?: string | null,
+      status?: string | null | null,
+      instance?: string | null | null
+    } | null,
+    content_result?: {
+      name?: string | null,
+      incremental?: boolean | null,
+      status?: string | null,
+      tested?: {
+        model?: string | null,
+        explore?: string | null,
+        status?: string | null,
+        skip_reason?: string | null | null,
+        error_count?: number | null | null,
+        errors?: {
+          content_error?: {
+            type?: string | null,
+            title?: string | null,
+            detail?: string | null,
+            status?: string | null | null,
+            instance?: string | null | null,
+            model?: string | null | null,
+            explore?: string | null | null,
+            field_name?: string | null,
+            content_type?: string | null,
+            folder?: string | null | null,
+            url?: string | null,
+            tile_type?: string | null | null,
+            tile_title?: string | null | null,
+            message?: string | null
+          } | null,
+          generic_error?: {
+            type?: string | null,
+            title?: string | null,
+            detail?: string | null,
+            status?: string | null | null,
+            instance?: string | null | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    content_error?: {
+      type?: string | null,
+      title?: string | null,
+      detail?: string | null,
+      status?: string | null | null,
+      instance?: string | null | null
+    } | null,
+    lookml_result?: {
+      name?: string | null,
+      status?: string | null,
+      error_count?: number | null | null,
+      errors?: {
+        lookml_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null,
+          model?: string | null | null,
+          explore?: string | null | null,
+          field_name?: string | null | null,
+          message?: string | null | null,
+          severity?: string | null | null,
+          line_number?: string | null | null,
+          lookml_url?: string | null | null,
+          file_path?: string | null | null
+        } | null,
+        generic_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null
+        } | null
+      }[] | null
+    } | null,
+    lookml_error?: {
+      type?: string | null,
+      title?: string | null,
+      detail?: string | null,
+      status?: string | null | null,
+      instance?: string | null | null
+    } | null,
+    style_result?: {
+      name?: string | null,
+      incremental?: boolean | null | null,
+      status?: string | null,
+      error_count?: number | null | null,
+      errors?: {
+        style_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null,
+          model?: string | null | null,
+          explore?: string | null | null,
+          field_name?: string | null | null,
+          message?: string | null | null,
+          severity?: string | null | null,
+          line_number?: number | null | null,
+          character?: number | null | null,
+          lookml_url?: string | null | null,
+          file_path?: string | null | null,
+          rule_name?: string | null | null,
+          entity_type?: string | null | null,
+          entity_name?: string | null | null,
+          is_incremental?: boolean | null | null,
+          error_id?: string | null | null,
+          documentation_url?: string | null | null,
+          context?: string[] | null | null,
+          context_line_number?: number | null | null
+        } | null,
+        generic_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null
+        } | null
+      }[] | null
+    } | null,
+    style_error?: {
+      type?: string | null,
+      title?: string | null,
+      detail?: string | null,
+      status?: string | null | null,
+      instance?: string | null | null
+    } | null,
+    generic_error?: {
+      type?: string | null,
+      title?: string | null,
+      detail?: string | null,
+      status?: string | null | null,
+      instance?: string | null | null
+    } | null
+  } | null,
+  change_request_number?: number | null | null,
+  change_request_url?: string | null | null,
+  change_request_name?: string | null | null,
+  change_request_commits_url?: string | null | null,
+  git_service_name?: string | null | null,
+  git_commit_ref?: string | null | null,
+  git_branch_name?: string | null | null,
+  git_repository_name?: string | null | null,
+  git_target_branch_name?: string | null | null,
+  git_status_url?: string | null | null,
+  git_target_url?: string | null | null,
+  dbt_cloud_git_branch_name?: string | null | null,
+  dbt_cloud_git_commit_ref?: string | null | null,
+  dbt_cloud_git_repository_name?: string | null | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  retries?: number | null,
+  assigned_ci_user_id?: number | null | null,
+  assigned_ci_user_at?: string | null | null,
+  crashed_check_count?: number | null,
+  run_url?: string | null,
+  user_attributes?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null | null
+  }[] | null | null,
+  project_imports?: Record<string, any> | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## continuousIntegrationRunsDuplicate.create
+
+`projects.continuousIntegrationRunsDuplicate.create`
+
+Duplicate and queue a Continuous Integration run.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.projects.continuousIntegrationRunsDuplicate.create({ project_id: 'ecommerce', run_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `run_id` | `string` | Yes | Run ID to duplicate and re-run |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Public ID of the CI run |
+| `ci_suite_id` | `string \| null` | No | ID of the CI suite |
+| `project_id` | `string \| null \| null` | No | ID of the project |
+| `status` | `string \| null` | No | Status of the CI run |
+| `title` | `string \| null` | No | Title of the CI run |
+| `trigger_type` | `string \| null` | No | Trigger type of the CI run |
+| `user_id` | `number \| null \| null` | No | ID of the user that triggered the CI run |
+| `triggered_by_name` | `string \| null \| null` | No | Name of user that triggered the CI run |
+| `execution_id` | `string \| null \| null` | No | Execution ID of the CI run |
+| `result` | `object \| null` | No | — |
+| `change_request_number` | `number \| null \| null` | No | Change request number of the CI run |
+| `change_request_url` | `string \| null \| null` | No | Change request URL of the CI run |
+| `change_request_name` | `string \| null \| null` | No | Change request name of the CI run |
+| `change_request_commits_url` | `string \| null \| null` | No | Change request commits URL of the CI run |
+| `git_service_name` | `string \| null \| null` | No | Git service name of the CI run |
+| `git_commit_ref` | `string \| null \| null` | No | Git commit ref of the CI run |
+| `git_branch_name` | `string \| null \| null` | No | Git branch name of the CI run |
+| `git_repository_name` | `string \| null \| null` | No | Git repository name of the CI run |
+| `git_target_branch_name` | `string \| null \| null` | No | Git target branch name of the CI run |
+| `git_status_url` | `string \| null \| null` | No | Git status URL of the CI run |
+| `git_target_url` | `string \| null \| null` | No | Git target URL of the CI run |
+| `dbt_cloud_git_branch_name` | `string \| null \| null` | No | Git branch name in dbt Cloud |
+| `dbt_cloud_git_commit_ref` | `string \| null \| null` | No | Git commit ref in dbt Cloud |
+| `dbt_cloud_git_repository_name` | `string \| null \| null` | No | Git repository name in dbt Cloud |
+| `created_at` | `string \| null` | No | Time and date that the CI run was created |
+| `started_at` | `string \| null \| null` | No | Time and date that the CI run was started |
+| `finished_at` | `string \| null \| null` | No | Time and date that the CI run was finished |
+| `retries` | `number \| null` | No | Number of retries of the CI run |
+| `assigned_ci_user_id` | `number \| null \| null` | No | ID of the CI user assigned to the CI run |
+| `assigned_ci_user_at` | `string \| null \| null` | No | Time and date that the CI user was assigned to the CI run |
+| `crashed_check_count` | `number \| null` | No | Number of crashed checks of the CI run |
+| `run_url` | `string \| null` | No | URL of the CI run |
+| `user_attributes` | `object[] \| null` | No | User attributes for the CI run |
+| `project_imports` | `Record<string, any> \| null \| null` | No | Map of upstream project names to the commit ref pinned for the CI run |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  sql_result?: {
+    name?: string | null,
+    incremental?: boolean | null,
+    status?: string | null,
+    tested?: {
+      model?: string | null,
+      explore?: string | null,
+      status?: string | null,
+      skip_reason?: string | null | null,
+      error_count?: number | null | null,
+      errors?: {
+        sql_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null,
+          model?: string | null,
+          explore?: string | null,
+          message?: string | null,
+          explore_url?: string | null | null,
+          lookml_url?: string | null | null,
+          dimension?: string | null | null,
+          line_number?: string | null | null
+        } | null,
+        generic_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  sql_error?: {
+    type?: string | null,
+    title?: string | null,
+    detail?: string | null,
+    status?: string | null | null,
+    instance?: string | null | null
+  } | null,
+  assert_result?: {
+    name?: string | null,
+    status?: string | null,
+    tested?: {
+      model?: string | null,
+      explore?: string | null,
+      status?: string | null,
+      skip_reason?: string | null | null,
+      error_count?: number | null | null,
+      errors?: {
+        assert_error?: {
+          model?: string | null,
+          explore?: string | null,
+          test_name?: string | null,
+          explore_url?: string | null,
+          lookml_url?: string | null,
+          message?: string | null
+        } | null,
+        generic_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null
+        } | null
+      }[] | null,
+      success_count?: string | null,
+      successes?: {
+        model?: string | null,
+        explore?: string | null,
+        test_name?: string | null,
+        explore_url?: string | null,
+        lookml_url?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  assert_error?: {
+    type?: string | null,
+    title?: string | null,
+    detail?: string | null,
+    status?: string | null | null,
+    instance?: string | null | null
+  } | null,
+  content_result?: {
+    name?: string | null,
+    incremental?: boolean | null,
+    status?: string | null,
+    tested?: {
+      model?: string | null,
+      explore?: string | null,
+      status?: string | null,
+      skip_reason?: string | null | null,
+      error_count?: number | null | null,
+      errors?: {
+        content_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null,
+          model?: string | null | null,
+          explore?: string | null | null,
+          field_name?: string | null,
+          content_type?: string | null,
+          folder?: string | null | null,
+          url?: string | null,
+          tile_type?: string | null | null,
+          tile_title?: string | null | null,
+          message?: string | null
+        } | null,
+        generic_error?: {
+          type?: string | null,
+          title?: string | null,
+          detail?: string | null,
+          status?: string | null | null,
+          instance?: string | null | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  content_error?: {
+    type?: string | null,
+    title?: string | null,
+    detail?: string | null,
+    status?: string | null | null,
+    instance?: string | null | null
+  } | null,
+  lookml_result?: {
+    name?: string | null,
+    status?: string | null,
+    error_count?: number | null | null,
+    errors?: {
+      lookml_error?: {
+        type?: string | null,
+        title?: string | null,
+        detail?: string | null,
+        status?: string | null | null,
+        instance?: string | null | null,
+        model?: string | null | null,
+        explore?: string | null | null,
+        field_name?: string | null | null,
+        message?: string | null | null,
+        severity?: string | null | null,
+        line_number?: string | null | null,
+        lookml_url?: string | null | null,
+        file_path?: string | null | null
+      } | null,
+      generic_error?: {
+        type?: string | null,
+        title?: string | null,
+        detail?: string | null,
+        status?: string | null | null,
+        instance?: string | null | null
+      } | null
+    }[] | null
+  } | null,
+  lookml_error?: {
+    type?: string | null,
+    title?: string | null,
+    detail?: string | null,
+    status?: string | null | null,
+    instance?: string | null | null
+  } | null,
+  style_result?: {
+    name?: string | null,
+    incremental?: boolean | null | null,
+    status?: string | null,
+    error_count?: number | null | null,
+    errors?: {
+      style_error?: {
+        type?: string | null,
+        title?: string | null,
+        detail?: string | null,
+        status?: string | null | null,
+        instance?: string | null | null,
+        model?: string | null | null,
+        explore?: string | null | null,
+        field_name?: string | null | null,
+        message?: string | null | null,
+        severity?: string | null | null,
+        line_number?: number | null | null,
+        character?: number | null | null,
+        lookml_url?: string | null | null,
+        file_path?: string | null | null,
+        rule_name?: string | null | null,
+        entity_type?: string | null | null,
+        entity_name?: string | null | null,
+        is_incremental?: boolean | null | null,
+        error_id?: string | null | null,
+        documentation_url?: string | null | null,
+        context?: string[] | null | null,
+        context_line_number?: number | null | null
+      } | null,
+      generic_error?: {
+        type?: string | null,
+        title?: string | null,
+        detail?: string | null,
+        status?: string | null | null,
+        instance?: string | null | null
+      } | null
+    }[] | null
+  } | null,
+  style_error?: {
+    type?: string | null,
+    title?: string | null,
+    detail?: string | null,
+    status?: string | null | null,
+    instance?: string | null | null
+  } | null,
+  generic_error?: {
+    type?: string | null,
+    title?: string | null,
+    detail?: string | null,
+    status?: string | null | null,
+    instance?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_attributes full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## continuousIntegrationSuites.create
+
+`projects.continuousIntegrationSuites.create`
+
+Create a Continuous Integration Suite for Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.projects.continuousIntegrationSuites.create({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `fields` | `string` | No | Requested fields |
+| `name` | `string \| null` | No | Name of the CI suite |
+| `schedule_trigger_is_enabled` | `boolean \| null` | No | Whether the CI suite schedule trigger is active |
+| `schedule_trigger_crontab` | `string \| null` | No | Crontab that the CI suite is scheduled to run |
+| `schedule_trigger_timezone` | `string \| null` | No | Timezone for the CI suite schedule |
+| `alerting_enabled` | `boolean \| null` | No | Whether alerting is enabled for the CI suite |
+| `alert_email_addresses` | `string[] \| null` | No | Email addresses to send alerts to |
+| `alert_on_failed_status` | `boolean \| null` | No | Whether to alert on failed status |
+| `alert_on_error_status` | `boolean \| null` | No | Whether to alert on error status |
+| `alert_on_passed_status` | `boolean \| null` | No | Whether to alert on passed status |
+| `alert_on_cancelled_status` | `boolean \| null` | No | Whether to alert on cancelled status |
+| `change_request_trigger_is_enabled` | `boolean \| null` | No | Whether the CI suite change request trigger is active |
+| `change_request_trigger_target_branch` | `string \| null` | No | Git branch that should be compared against when the CI suite is run, used when the run is incremental |
+| `dbt_cloud_trigger_is_enabled` | `boolean \| null` | No | Whether the CI suite dbt Cloud trigger is active |
+| `dbt_cloud_trigger_job_id` | `number \| null` | No | Job ID of the dbt Cloud job |
+| `dbt_cloud_trigger_user_attribute_id` | `string \| null` | No | User Attribute ID used for schema substitution |
+| `webhook_secret` | `string \| null` | No | (Write-Only) Webhook secret used to authenticate incoming webhook requests |
+| `assert_validator_config_is_enabled` | `boolean \| null` | No | Whether assert validation is enabled for the CI suite |
+| `assert_validator_config_concurrency` | `number \| null` | No | Number of tests that should run concurrently during assert validation |
+| `assert_validator_config_selectors` | `string[] \| null` | No | Explores that assert validation should run for (model_name/explore_name) |
+| `assert_validator_config_exclusions` | `string[] \| null` | No | Explores that should be excluded from assert validation (model_name/explore_name) |
+| `content_validator_config_is_enabled` | `boolean \| null` | No | Whether content validation is enabled for the CI suite |
+| `content_validator_config_exclude_personal` | `boolean \| null` | No | Whether content validation should ignore personal folders |
+| `content_validator_config_incremental` | `boolean \| null` | No | Whether content should validate incrementally |
+| `content_validator_config_exclude_folders` | `string[] \| null` | No | Folders whose content should not be validated |
+| `content_validator_config_include_folders` | `string[] \| null` | No | Folders whose content should be validated |
+| `content_validator_config_selectors` | `string[] \| null` | No | Explores whose content should be validated (model_name/explore_name) |
+| `content_validator_config_exclusions` | `string[] \| null` | No | Explores that should be excluded from content validation (model_name/explore_name) |
+| `lookml_validator_config_is_enabled` | `boolean \| null` | No | Whether LookML validation is enabled for the CI suite |
+| `lookml_validator_config_severity` | `string \| null` | No | Severity of the error that the LookML validator should report (warning, error, fatal, info, success) |
+| `lookml_validator_config_timeout` | `number \| null` | No | Amount of time after which LookML Validation should stop running |
+| `style_validator_config_is_enabled` | `boolean \| null` | No | Whether LookML Style Validator is enabled for the CI suite |
+| `style_validator_config_incremental` | `boolean \| null` | No | Whether LookML Style Validator should run incrementally on changed LookML files only |
+| `sql_validator_config_is_enabled` | `boolean \| null` | No | Whether SQL validation is enabled for the CI suite |
+| `sql_validator_config_fail_fast` | `boolean \| null` | No | Whether SQL validation should stop after the first failure |
+| `sql_validator_config_incremental` | `boolean \| null` | No | Whether SQL should validate incrementally |
+| `sql_validator_config_ignore_hidden` | `boolean \| null` | No | Whether SQL validation should ignore hidden fields |
+| `sql_validator_config_query_concurrency` | `number \| null` | No | Number of queries that should run concurrently during SQL validation |
+| `sql_validator_config_chunk_size` | `number \| null` | No | The max number of rows that should be returned for each query |
+| `sql_validator_config_selectors` | `string[] \| null` | No | Explores whose sql should be validated (model_name/explore_name) |
+| `sql_validator_config_exclusions` | `string[] \| null` | No | Explores that should be excluded from SQL validation (model_name/explore_name) |
+| `upstream_trigger_is_enabled` | `boolean \| null` | No | Whether the CI suite upstream project imports trigger is active |
+| `upstream_projects` | `string[] \| null` | No | Names of upstream projects subscribed for pull request triggers |
+| `user_attributes` | `object[] \| null` | No | User attribute overrides for the CI suite |
+
+<AccordionGroup>
+<Accordion title="user_attributes full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null \| null` | No | ID of the CI suite |
+| `name` | `string \| null \| null` | No | Name of the CI suite |
+| `project_id` | `string \| null \| null` | No | ID of the LookML project |
+| `created_at` | `string \| null \| null` | No | Time and date that the CI suite was created |
+| `updated_at` | `string \| null \| null` | No | Time and date that the CI suite was updated |
+| `schedule_trigger_is_enabled` | `boolean \| null \| null` | No | Whether the CI suite schedule trigger is active |
+| `schedule_trigger_crontab` | `string \| null \| null` | No | Crontab that the CI suite is scheduled to run |
+| `schedule_trigger_timezone` | `string \| null \| null` | No | Timezone for the CI suite schedule |
+| `alerting_enabled` | `boolean \| null \| null` | No | Whether alerting is enabled for the CI suite |
+| `alert_email_addresses` | `string[] \| null \| null` | No | Email addresses to send alerts to |
+| `alert_on_failed_status` | `boolean \| null \| null` | No | Whether to alert on failed status |
+| `alert_on_error_status` | `boolean \| null \| null` | No | Whether to alert on error status |
+| `alert_on_passed_status` | `boolean \| null \| null` | No | Whether to alert on passed status |
+| `alert_on_cancelled_status` | `boolean \| null \| null` | No | Whether to alert on cancelled status |
+| `change_request_trigger_is_enabled` | `boolean \| null \| null` | No | Whether the CI suite change request trigger is active |
+| `change_request_trigger_hook_id` | `string \| null \| null` | No | ID of the hook that triggers the CI Suite to run |
+| `change_request_trigger_target_branch` | `string \| null \| null` | No | Git branch that should be compared against when the CI suite is run, used when the run is incremental |
+| `guid` | `string \| null \| null` | No | GUID of the CI suite |
+| `dbt_cloud_trigger_is_enabled` | `boolean \| null \| null` | No | Whether the CI suite dbt Cloud trigger is active |
+| `dbt_cloud_trigger_job_id` | `number \| null \| null` | No | Job ID of the dbt Cloud job |
+| `dbt_cloud_trigger_user_attribute_id` | `string \| null \| null` | No | User Attribute ID used for schema substitution |
+| `dbt_cloud_webhook_id` | `string \| null \| null` | No | Webhook ID registered in dbt Cloud |
+| `webhook_secret` | `string \| null \| null` | No | (Write-Only) Webhook secret used to authenticate incoming webhook requests |
+| `has_webhook_secret` | `boolean \| null` | No | Whether the CI suite has a webhook secret configured |
+| `assert_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether assert validation is enabled for the CI suite |
+| `assert_validator_config_concurrency` | `number \| null \| null` | No | Number of tests that should run concurrently during assert validation |
+| `assert_validator_config_selectors` | `string[] \| null \| null` | No | Explores that assert validation should run for (model_name/explore_name) |
+| `assert_validator_config_exclusions` | `string[] \| null \| null` | No | Explores that should be excluded from assert validation (model_name/explore_name) |
+| `content_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether content validation is enabled for the CI suite |
+| `content_validator_config_exclude_personal` | `boolean \| null \| null` | No | Whether content validation should ignore personal folders |
+| `content_validator_config_incremental` | `boolean \| null \| null` | No | Whether content should validate incrementally |
+| `content_validator_config_exclude_folders` | `string[] \| null \| null` | No | Folders whose content should not be validated |
+| `content_validator_config_include_folders` | `string[] \| null \| null` | No | Folders whose content should be validated |
+| `content_validator_config_selectors` | `string[] \| null \| null` | No | Explores whose content should be validated (model_name/explore_name) |
+| `content_validator_config_exclusions` | `string[] \| null \| null` | No | Explores that should be excluded from content validation (model_name/explore_name) |
+| `lookml_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether LookML validation is enabled for the CI suite |
+| `lookml_validator_config_severity` | `string \| null \| null` | No | Severity of the error that the LookML validator should report (warning, error, fatal, info, success) |
+| `lookml_validator_config_timeout` | `number \| null \| null` | No | Amount of time after which LookML Validation should stop running |
+| `style_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether LookML Style Validator is enabled for the CI suite |
+| `style_validator_config_incremental` | `boolean \| null \| null` | No | Whether LookML Style Validator should run incrementally on changed LookML files only |
+| `sql_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether SQL validation is enabled for the CI suite |
+| `sql_validator_config_fail_fast` | `boolean \| null \| null` | No | Whether SQL validation should stop after the first failure |
+| `sql_validator_config_incremental` | `boolean \| null \| null` | No | Whether SQL should validate incrementally |
+| `sql_validator_config_ignore_hidden` | `boolean \| null \| null` | No | Whether SQL validation should ignore hidden fields |
+| `sql_validator_config_query_concurrency` | `number \| null \| null` | No | Number of queries that should run concurrently during SQL validation |
+| `sql_validator_config_chunk_size` | `number \| null \| null` | No | The max number of rows that should be returned for each query |
+| `sql_validator_config_selectors` | `string[] \| null \| null` | No | Explores whose sql should be validated (model_name/explore_name) |
+| `sql_validator_config_exclusions` | `string[] \| null \| null` | No | Explores that should be excluded from SQL validation (model_name/explore_name) |
+| `upstream_trigger_is_enabled` | `boolean \| null \| null` | No | Whether the CI suite upstream project imports trigger is active |
+| `upstream_projects` | `string[] \| null \| null` | No | Names of upstream projects subscribed for pull request triggers |
+| `user_attributes` | `object[] \| null` | No | User attribute overrides for the CI suite |
+
+<AccordionGroup>
+<Accordion title="user_attributes full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## continuousIntegrationSuites.delete
+
+`projects.continuousIntegrationSuites.delete`
+
+Delete Continuous Integration suite.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.projects.continuousIntegrationSuites.delete({ project_id: 'ecommerce', suite_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `suite_id` | `string` | Yes | Suite Id |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## continuousIntegrationSuites.get
+
+`projects.continuousIntegrationSuites.get`
+
+Fetch Continuous Integration Suite for Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.continuousIntegrationSuites.get({ project_id: 'ecommerce', suite_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `suite_id` | `string` | Yes | Suite Id |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null \| null` | No | ID of the CI suite |
+| `name` | `string \| null \| null` | No | Name of the CI suite |
+| `project_id` | `string \| null \| null` | No | ID of the LookML project |
+| `created_at` | `string \| null \| null` | No | Time and date that the CI suite was created |
+| `updated_at` | `string \| null \| null` | No | Time and date that the CI suite was updated |
+| `schedule_trigger_is_enabled` | `boolean \| null \| null` | No | Whether the CI suite schedule trigger is active |
+| `schedule_trigger_crontab` | `string \| null \| null` | No | Crontab that the CI suite is scheduled to run |
+| `schedule_trigger_timezone` | `string \| null \| null` | No | Timezone for the CI suite schedule |
+| `alerting_enabled` | `boolean \| null \| null` | No | Whether alerting is enabled for the CI suite |
+| `alert_email_addresses` | `string[] \| null \| null` | No | Email addresses to send alerts to |
+| `alert_on_failed_status` | `boolean \| null \| null` | No | Whether to alert on failed status |
+| `alert_on_error_status` | `boolean \| null \| null` | No | Whether to alert on error status |
+| `alert_on_passed_status` | `boolean \| null \| null` | No | Whether to alert on passed status |
+| `alert_on_cancelled_status` | `boolean \| null \| null` | No | Whether to alert on cancelled status |
+| `change_request_trigger_is_enabled` | `boolean \| null \| null` | No | Whether the CI suite change request trigger is active |
+| `change_request_trigger_hook_id` | `string \| null \| null` | No | ID of the hook that triggers the CI Suite to run |
+| `change_request_trigger_target_branch` | `string \| null \| null` | No | Git branch that should be compared against when the CI suite is run, used when the run is incremental |
+| `guid` | `string \| null \| null` | No | GUID of the CI suite |
+| `dbt_cloud_trigger_is_enabled` | `boolean \| null \| null` | No | Whether the CI suite dbt Cloud trigger is active |
+| `dbt_cloud_trigger_job_id` | `number \| null \| null` | No | Job ID of the dbt Cloud job |
+| `dbt_cloud_trigger_user_attribute_id` | `string \| null \| null` | No | User Attribute ID used for schema substitution |
+| `dbt_cloud_webhook_id` | `string \| null \| null` | No | Webhook ID registered in dbt Cloud |
+| `webhook_secret` | `string \| null \| null` | No | (Write-Only) Webhook secret used to authenticate incoming webhook requests |
+| `has_webhook_secret` | `boolean \| null` | No | Whether the CI suite has a webhook secret configured |
+| `assert_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether assert validation is enabled for the CI suite |
+| `assert_validator_config_concurrency` | `number \| null \| null` | No | Number of tests that should run concurrently during assert validation |
+| `assert_validator_config_selectors` | `string[] \| null \| null` | No | Explores that assert validation should run for (model_name/explore_name) |
+| `assert_validator_config_exclusions` | `string[] \| null \| null` | No | Explores that should be excluded from assert validation (model_name/explore_name) |
+| `content_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether content validation is enabled for the CI suite |
+| `content_validator_config_exclude_personal` | `boolean \| null \| null` | No | Whether content validation should ignore personal folders |
+| `content_validator_config_incremental` | `boolean \| null \| null` | No | Whether content should validate incrementally |
+| `content_validator_config_exclude_folders` | `string[] \| null \| null` | No | Folders whose content should not be validated |
+| `content_validator_config_include_folders` | `string[] \| null \| null` | No | Folders whose content should be validated |
+| `content_validator_config_selectors` | `string[] \| null \| null` | No | Explores whose content should be validated (model_name/explore_name) |
+| `content_validator_config_exclusions` | `string[] \| null \| null` | No | Explores that should be excluded from content validation (model_name/explore_name) |
+| `lookml_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether LookML validation is enabled for the CI suite |
+| `lookml_validator_config_severity` | `string \| null \| null` | No | Severity of the error that the LookML validator should report (warning, error, fatal, info, success) |
+| `lookml_validator_config_timeout` | `number \| null \| null` | No | Amount of time after which LookML Validation should stop running |
+| `style_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether LookML Style Validator is enabled for the CI suite |
+| `style_validator_config_incremental` | `boolean \| null \| null` | No | Whether LookML Style Validator should run incrementally on changed LookML files only |
+| `sql_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether SQL validation is enabled for the CI suite |
+| `sql_validator_config_fail_fast` | `boolean \| null \| null` | No | Whether SQL validation should stop after the first failure |
+| `sql_validator_config_incremental` | `boolean \| null \| null` | No | Whether SQL should validate incrementally |
+| `sql_validator_config_ignore_hidden` | `boolean \| null \| null` | No | Whether SQL validation should ignore hidden fields |
+| `sql_validator_config_query_concurrency` | `number \| null \| null` | No | Number of queries that should run concurrently during SQL validation |
+| `sql_validator_config_chunk_size` | `number \| null \| null` | No | The max number of rows that should be returned for each query |
+| `sql_validator_config_selectors` | `string[] \| null \| null` | No | Explores whose sql should be validated (model_name/explore_name) |
+| `sql_validator_config_exclusions` | `string[] \| null \| null` | No | Explores that should be excluded from SQL validation (model_name/explore_name) |
+| `upstream_trigger_is_enabled` | `boolean \| null \| null` | No | Whether the CI suite upstream project imports trigger is active |
+| `upstream_projects` | `string[] \| null \| null` | No | Names of upstream projects subscribed for pull request triggers |
+| `user_attributes` | `object[] \| null` | No | User attribute overrides for the CI suite |
+
+<AccordionGroup>
+<Accordion title="user_attributes full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## continuousIntegrationSuites.list
+
+`projects.continuousIntegrationSuites.list`
+
+Fetch Multiple Continuous Integration Suites for Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.continuousIntegrationSuites.list({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `fields` | `string` | No | Requested fields |
+| `limit` | `number` | No | Number of suites to return (min 1, max 100, default 50) |
+| `offset` | `number` | No | Row offset at which to fetch suites |
+| `created_at` | `string` | No | Time at which to fetch suites |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null | null,
+  name?: string | null | null,
+  project_id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  schedule_trigger_is_enabled?: boolean | null | null,
+  schedule_trigger_crontab?: string | null | null,
+  schedule_trigger_timezone?: string | null | null,
+  alerting_enabled?: boolean | null | null,
+  alert_email_addresses?: string[] | null | null,
+  alert_on_failed_status?: boolean | null | null,
+  alert_on_error_status?: boolean | null | null,
+  alert_on_passed_status?: boolean | null | null,
+  alert_on_cancelled_status?: boolean | null | null,
+  change_request_trigger_is_enabled?: boolean | null | null,
+  change_request_trigger_hook_id?: string | null | null,
+  change_request_trigger_target_branch?: string | null | null,
+  guid?: string | null | null,
+  dbt_cloud_trigger_is_enabled?: boolean | null | null,
+  dbt_cloud_trigger_job_id?: number | null | null,
+  dbt_cloud_trigger_user_attribute_id?: string | null | null,
+  dbt_cloud_webhook_id?: string | null | null,
+  webhook_secret?: string | null | null,
+  has_webhook_secret?: boolean | null,
+  assert_validator_config_is_enabled?: boolean | null | null,
+  assert_validator_config_concurrency?: number | null | null,
+  assert_validator_config_selectors?: string[] | null | null,
+  assert_validator_config_exclusions?: string[] | null | null,
+  content_validator_config_is_enabled?: boolean | null | null,
+  content_validator_config_exclude_personal?: boolean | null | null,
+  content_validator_config_incremental?: boolean | null | null,
+  content_validator_config_exclude_folders?: string[] | null | null,
+  content_validator_config_include_folders?: string[] | null | null,
+  content_validator_config_selectors?: string[] | null | null,
+  content_validator_config_exclusions?: string[] | null | null,
+  lookml_validator_config_is_enabled?: boolean | null | null,
+  lookml_validator_config_severity?: string | null | null,
+  lookml_validator_config_timeout?: number | null | null,
+  style_validator_config_is_enabled?: boolean | null | null,
+  style_validator_config_incremental?: boolean | null | null,
+  sql_validator_config_is_enabled?: boolean | null | null,
+  sql_validator_config_fail_fast?: boolean | null | null,
+  sql_validator_config_incremental?: boolean | null | null,
+  sql_validator_config_ignore_hidden?: boolean | null | null,
+  sql_validator_config_query_concurrency?: number | null | null,
+  sql_validator_config_chunk_size?: number | null | null,
+  sql_validator_config_selectors?: string[] | null | null,
+  sql_validator_config_exclusions?: string[] | null | null,
+  upstream_trigger_is_enabled?: boolean | null | null,
+  upstream_projects?: string[] | null | null,
+  user_attributes?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## continuousIntegrationSuites.update
+
+`projects.continuousIntegrationSuites.update`
+
+Update a Continuous Integration suite.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.projects.continuousIntegrationSuites.update({ project_id: 'ecommerce', suite_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `suite_id` | `string` | Yes | Suite Id |
+| `fields` | `string` | No | Requested fields |
+| `name` | `string \| null` | No | Name of the CI suite |
+| `schedule_trigger_is_enabled` | `boolean \| null` | No | Whether the CI suite schedule trigger is active |
+| `schedule_trigger_crontab` | `string \| null` | No | Crontab that the CI suite is scheduled to run |
+| `schedule_trigger_timezone` | `string \| null` | No | Timezone for the CI suite schedule |
+| `alerting_enabled` | `boolean \| null` | No | Whether alerting is enabled for the CI suite |
+| `alert_email_addresses` | `string[] \| null` | No | Email addresses to send alerts to |
+| `alert_on_failed_status` | `boolean \| null` | No | Whether to alert on failed status |
+| `alert_on_error_status` | `boolean \| null` | No | Whether to alert on error status |
+| `alert_on_passed_status` | `boolean \| null` | No | Whether to alert on passed status |
+| `alert_on_cancelled_status` | `boolean \| null` | No | Whether to alert on cancelled status |
+| `change_request_trigger_is_enabled` | `boolean \| null` | No | Whether the CI suite change request trigger is active |
+| `change_request_trigger_target_branch` | `string \| null` | No | Git branch that should be compared against when the CI suite is run, used when the run is incremental |
+| `dbt_cloud_trigger_is_enabled` | `boolean \| null` | No | Whether the CI suite dbt Cloud trigger is active |
+| `dbt_cloud_trigger_job_id` | `number \| null` | No | Job ID of the dbt Cloud job |
+| `dbt_cloud_trigger_user_attribute_id` | `string \| null` | No | User Attribute ID used for schema substitution |
+| `webhook_secret` | `string \| null` | No | (Write-Only) Webhook secret used to authenticate incoming webhook requests |
+| `assert_validator_config_is_enabled` | `boolean \| null` | No | Whether assert validation is enabled for the CI suite |
+| `assert_validator_config_concurrency` | `number \| null` | No | Number of tests that should run concurrently during assert validation |
+| `assert_validator_config_selectors` | `string[] \| null` | No | Explores that assert validation should run for (model_name/explore_name) |
+| `assert_validator_config_exclusions` | `string[] \| null` | No | Explores that should be excluded from assert validation (model_name/explore_name) |
+| `content_validator_config_is_enabled` | `boolean \| null` | No | Whether content validation is enabled for the CI suite |
+| `content_validator_config_exclude_personal` | `boolean \| null` | No | Whether content validation should ignore personal folders |
+| `content_validator_config_incremental` | `boolean \| null` | No | Whether content should validate incrementally |
+| `content_validator_config_exclude_folders` | `string[] \| null` | No | Folders whose content should not be validated |
+| `content_validator_config_include_folders` | `string[] \| null` | No | Folders whose content should be validated |
+| `content_validator_config_selectors` | `string[] \| null` | No | Explores whose content should be validated (model_name/explore_name) |
+| `content_validator_config_exclusions` | `string[] \| null` | No | Explores that should be excluded from content validation (model_name/explore_name) |
+| `lookml_validator_config_is_enabled` | `boolean \| null` | No | Whether LookML validation is enabled for the CI suite |
+| `lookml_validator_config_severity` | `string \| null` | No | Severity of the error that the LookML validator should report (warning, error, fatal, info, success) |
+| `lookml_validator_config_timeout` | `number \| null` | No | Amount of time after which LookML Validation should stop running |
+| `style_validator_config_is_enabled` | `boolean \| null` | No | Whether LookML Style Validator is enabled for the CI suite |
+| `style_validator_config_incremental` | `boolean \| null` | No | Whether LookML Style Validator should run incrementally on changed LookML files only |
+| `sql_validator_config_is_enabled` | `boolean \| null` | No | Whether SQL validation is enabled for the CI suite |
+| `sql_validator_config_fail_fast` | `boolean \| null` | No | Whether SQL validation should stop after the first failure |
+| `sql_validator_config_incremental` | `boolean \| null` | No | Whether SQL should validate incrementally |
+| `sql_validator_config_ignore_hidden` | `boolean \| null` | No | Whether SQL validation should ignore hidden fields |
+| `sql_validator_config_query_concurrency` | `number \| null` | No | Number of queries that should run concurrently during SQL validation |
+| `sql_validator_config_chunk_size` | `number \| null` | No | The max number of rows that should be returned for each query |
+| `sql_validator_config_selectors` | `string[] \| null` | No | Explores whose sql should be validated (model_name/explore_name) |
+| `sql_validator_config_exclusions` | `string[] \| null` | No | Explores that should be excluded from SQL validation (model_name/explore_name) |
+| `upstream_trigger_is_enabled` | `boolean \| null` | No | Whether the CI suite upstream project imports trigger is active |
+| `upstream_projects` | `string[] \| null` | No | Names of upstream projects subscribed for pull request triggers |
+| `user_attributes` | `object[] \| null` | No | User attribute overrides for the CI suite |
+
+<AccordionGroup>
+<Accordion title="user_attributes full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null \| null` | No | ID of the CI suite |
+| `name` | `string \| null \| null` | No | Name of the CI suite |
+| `project_id` | `string \| null \| null` | No | ID of the LookML project |
+| `created_at` | `string \| null \| null` | No | Time and date that the CI suite was created |
+| `updated_at` | `string \| null \| null` | No | Time and date that the CI suite was updated |
+| `schedule_trigger_is_enabled` | `boolean \| null \| null` | No | Whether the CI suite schedule trigger is active |
+| `schedule_trigger_crontab` | `string \| null \| null` | No | Crontab that the CI suite is scheduled to run |
+| `schedule_trigger_timezone` | `string \| null \| null` | No | Timezone for the CI suite schedule |
+| `alerting_enabled` | `boolean \| null \| null` | No | Whether alerting is enabled for the CI suite |
+| `alert_email_addresses` | `string[] \| null \| null` | No | Email addresses to send alerts to |
+| `alert_on_failed_status` | `boolean \| null \| null` | No | Whether to alert on failed status |
+| `alert_on_error_status` | `boolean \| null \| null` | No | Whether to alert on error status |
+| `alert_on_passed_status` | `boolean \| null \| null` | No | Whether to alert on passed status |
+| `alert_on_cancelled_status` | `boolean \| null \| null` | No | Whether to alert on cancelled status |
+| `change_request_trigger_is_enabled` | `boolean \| null \| null` | No | Whether the CI suite change request trigger is active |
+| `change_request_trigger_hook_id` | `string \| null \| null` | No | ID of the hook that triggers the CI Suite to run |
+| `change_request_trigger_target_branch` | `string \| null \| null` | No | Git branch that should be compared against when the CI suite is run, used when the run is incremental |
+| `guid` | `string \| null \| null` | No | GUID of the CI suite |
+| `dbt_cloud_trigger_is_enabled` | `boolean \| null \| null` | No | Whether the CI suite dbt Cloud trigger is active |
+| `dbt_cloud_trigger_job_id` | `number \| null \| null` | No | Job ID of the dbt Cloud job |
+| `dbt_cloud_trigger_user_attribute_id` | `string \| null \| null` | No | User Attribute ID used for schema substitution |
+| `dbt_cloud_webhook_id` | `string \| null \| null` | No | Webhook ID registered in dbt Cloud |
+| `webhook_secret` | `string \| null \| null` | No | (Write-Only) Webhook secret used to authenticate incoming webhook requests |
+| `has_webhook_secret` | `boolean \| null` | No | Whether the CI suite has a webhook secret configured |
+| `assert_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether assert validation is enabled for the CI suite |
+| `assert_validator_config_concurrency` | `number \| null \| null` | No | Number of tests that should run concurrently during assert validation |
+| `assert_validator_config_selectors` | `string[] \| null \| null` | No | Explores that assert validation should run for (model_name/explore_name) |
+| `assert_validator_config_exclusions` | `string[] \| null \| null` | No | Explores that should be excluded from assert validation (model_name/explore_name) |
+| `content_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether content validation is enabled for the CI suite |
+| `content_validator_config_exclude_personal` | `boolean \| null \| null` | No | Whether content validation should ignore personal folders |
+| `content_validator_config_incremental` | `boolean \| null \| null` | No | Whether content should validate incrementally |
+| `content_validator_config_exclude_folders` | `string[] \| null \| null` | No | Folders whose content should not be validated |
+| `content_validator_config_include_folders` | `string[] \| null \| null` | No | Folders whose content should be validated |
+| `content_validator_config_selectors` | `string[] \| null \| null` | No | Explores whose content should be validated (model_name/explore_name) |
+| `content_validator_config_exclusions` | `string[] \| null \| null` | No | Explores that should be excluded from content validation (model_name/explore_name) |
+| `lookml_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether LookML validation is enabled for the CI suite |
+| `lookml_validator_config_severity` | `string \| null \| null` | No | Severity of the error that the LookML validator should report (warning, error, fatal, info, success) |
+| `lookml_validator_config_timeout` | `number \| null \| null` | No | Amount of time after which LookML Validation should stop running |
+| `style_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether LookML Style Validator is enabled for the CI suite |
+| `style_validator_config_incremental` | `boolean \| null \| null` | No | Whether LookML Style Validator should run incrementally on changed LookML files only |
+| `sql_validator_config_is_enabled` | `boolean \| null \| null` | No | Whether SQL validation is enabled for the CI suite |
+| `sql_validator_config_fail_fast` | `boolean \| null \| null` | No | Whether SQL validation should stop after the first failure |
+| `sql_validator_config_incremental` | `boolean \| null \| null` | No | Whether SQL should validate incrementally |
+| `sql_validator_config_ignore_hidden` | `boolean \| null \| null` | No | Whether SQL validation should ignore hidden fields |
+| `sql_validator_config_query_concurrency` | `number \| null \| null` | No | Number of queries that should run concurrently during SQL validation |
+| `sql_validator_config_chunk_size` | `number \| null \| null` | No | The max number of rows that should be returned for each query |
+| `sql_validator_config_selectors` | `string[] \| null \| null` | No | Explores whose sql should be validated (model_name/explore_name) |
+| `sql_validator_config_exclusions` | `string[] \| null \| null` | No | Explores that should be excluded from SQL validation (model_name/explore_name) |
+| `upstream_trigger_is_enabled` | `boolean \| null \| null` | No | Whether the CI suite upstream project imports trigger is active |
+| `upstream_projects` | `string[] \| null \| null` | No | Names of upstream projects subscribed for pull request triggers |
+| `user_attributes` | `object[] \| null` | No | User attribute overrides for the CI suite |
+
+<AccordionGroup>
+<Accordion title="user_attributes full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`projects.create`
+
+Create Project (POST /projects).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.projects.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Project display name |
+| `git_remote_url` | `string \| null` | No | Git remote repository url |
+| `git_username` | `string \| null` | No | Git username for HTTPS authentication. (For production only, if using user attributes.) |
+| `git_password` | `string \| null` | No | (Write-Only) Git password for HTTPS authentication. (For production only, if using user attributes.) |
+| `git_production_branch_name` | `string` | No | Git production branch name. Defaults to master. Supported only in Looker 21.0 and higher. |
+| `use_git_cookie_auth` | `boolean` | No | If true, the project uses a git cookie for authentication. |
+| `git_username_user_attribute` | `string \| null` | No | User attribute name for username in per-user HTTPS authentication. |
+| `git_password_user_attribute` | `string \| null` | No | User attribute name for password in per-user HTTPS authentication. |
+| `git_service_name` | `string \| null` | No | Name of the git service provider |
+| `git_application_server_http_port` | `number \| null` | No | Port that HTTP(S) application server is running on (for PRs, file browsing, etc.) |
+| `git_application_server_http_scheme` | `string \| null` | No | Scheme that is running on application server (for PRs, file browsing, etc.) |
+| `deploy_secret` | `string \| null` | No | (Write-Only) Optional secret token with which to authenticate requests to the webhook deploy endpoint. If not set, endpoint is unauthenticated. |
+| `unset_deploy_secret` | `boolean` | No | (Write-Only) When true, unsets the deploy secret to allow unauthenticated access to the webhook deploy endpoint. |
+| `pull_request_mode` | `off \| links \| recommended \| required` | No | The git pull request policy for this project. Valid values are: "off", "links", "recommended", "required". |
+| `validation_required` | `boolean` | No | Validation policy: If true, the project must pass validation checks before project changes can be committed to the git repository |
+| `git_release_mgmt_enabled` | `boolean` | No | If true, advanced git release management is enabled for this project |
+| `allow_warnings` | `boolean` | No | Validation policy: If true, the project can be committed with warnings when `validation_required` is true. (`allow_warnings` does nothing if `validation_required` is false). |
+| `dependency_status` | `string \| null` | No | Status of dependencies in your manifest & lockfile |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Project Id |
+| `name` | `string \| null` | No | Project display name |
+| `uses_git` | `boolean \| null` | No | If true the project is configured with a git repository |
+| `is_git_dev_locked` | `boolean \| null` | No | If true, the project git repository is locked. |
+| `git_remote_url` | `string \| null \| null` | No | Git remote repository url |
+| `git_username` | `string \| null \| null` | No | Git username for HTTPS authentication. (For production only, if using user attributes.) |
+| `git_password` | `string \| null \| null` | No | (Write-Only) Git password for HTTPS authentication. (For production only, if using user attributes.) |
+| `git_production_branch_name` | `string \| null` | No | Git production branch name. Defaults to master. Supported only in Looker 21.0 and higher. |
+| `use_git_cookie_auth` | `boolean \| null` | No | If true, the project uses a git cookie for authentication. |
+| `git_username_user_attribute` | `string \| null \| null` | No | User attribute name for username in per-user HTTPS authentication. |
+| `git_password_user_attribute` | `string \| null \| null` | No | User attribute name for password in per-user HTTPS authentication. |
+| `git_service_name` | `string \| null \| null` | No | Name of the git service provider |
+| `git_application_server_http_port` | `number \| null \| null` | No | Port that HTTP(S) application server is running on (for PRs, file browsing, etc.) |
+| `git_application_server_http_scheme` | `string \| null \| null` | No | Scheme that is running on application server (for PRs, file browsing, etc.) |
+| `deploy_secret` | `string \| null \| null` | No | (Write-Only) Optional secret token with which to authenticate requests to the webhook deploy endpoint. If not set, endpoint is unauthenticated. |
+| `unset_deploy_secret` | `boolean \| null` | No | (Write-Only) When true, unsets the deploy secret to allow unauthenticated access to the webhook deploy endpoint. |
+| `pull_request_mode` | `string \| null` | No | The git pull request policy for this project. Valid values are: "off", "links", "recommended", "required". |
+| `validation_required` | `boolean \| null` | No | Validation policy: If true, the project must pass validation checks before project changes can be committed to the git repository |
+| `git_release_mgmt_enabled` | `boolean \| null` | No | If true, advanced git release management is enabled for this project |
+| `allow_warnings` | `boolean \| null` | No | Validation policy: If true, the project can be committed with warnings when `validation_required` is true. (`allow_warnings` does nothing if `validation_required` is false). |
+| `is_example` | `boolean \| null` | No | If true the project is an example project and cannot be modified |
+| `has_production_counterpart` | `boolean \| null` | No | If true the project has been pushed to production. |
+| `dependency_status` | `string \| null \| null` | No | Status of dependencies in your manifest & lockfile |
+
+
+
+---
+
+## credential.delete
+
+`projects.credential.delete`
+
+Delete Repository Credential.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.projects.credential.delete({ root_project_id: 'ecommerce', credential_id: '91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `root_project_id` | `string` | Yes | Root Project Id |
+| `credential_id` | `string` | Yes | Credential Id |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credential.update
+
+`projects.credential.update`
+
+Create Repository Credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.projects.credential.update({ root_project_id: 'ecommerce', credential_id: '91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `root_project_id` | `string` | Yes | Root Project Id |
+| `credential_id` | `string` | Yes | Credential Id |
+| `git_username` | `string \| null` | No | Git username for HTTPS authentication. |
+| `git_password` | `string \| null` | No | (Write-Only) Git password for HTTPS authentication. |
+| `ssh_public_key` | `string \| null` | No | Public deploy key for SSH authentication. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Unique Id |
+| `root_project_id` | `string \| null` | No | Root project Id |
+| `remote_url` | `string \| null` | No | Git remote repository url |
+| `git_username` | `string \| null \| null` | No | Git username for HTTPS authentication. |
+| `git_password` | `string \| null \| null` | No | (Write-Only) Git password for HTTPS authentication. |
+| `ssh_public_key` | `string \| null \| null` | No | Public deploy key for SSH authentication. |
+| `is_configured` | `boolean \| null` | No | Whether the credentials have been configured for the Git Repository. |
+
+
+
+---
+
+## credentials.list
+
+`projects.credentials.list`
+
+Get All Repository Credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.projects.credentials.list({ root_project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `root_project_id` | `string` | Yes | Root Project Id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  root_project_id?: string | null,
+  remote_url?: string | null,
+  git_username?: string | null | null,
+  git_password?: string | null | null,
+  ssh_public_key?: string | null | null,
+  is_configured?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## currentWorkspace.get
+
+`projects.currentWorkspace.get`
+
+Get Project Workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.currentWorkspace.get({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `project_id` | `string \| null \| null` | No | The id of the project |
+| `workspace_id` | `string \| null \| null` | No | The id of the local workspace containing the project files |
+| `git_status` | `string \| null \| null` | No | The status of the local git directory |
+| `git_head` | `string \| null \| null` | No | Git head revision name |
+| `dependency_status` | `string \| null \| null` | No | Status of the dependencies in your project. Valid values are: "lock_optional", "lock_required", "lock_error", "install_none". |
+| `git_branch` | `object \| null` | No | — |
+| `lookml_type` | `string \| null \| null` | No | The lookml syntax used by all files in this project |
+
+<AccordionGroup>
+<Accordion title="git_branch full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  name?: string | null | null,
+  remote?: string | null | null,
+  remote_name?: string | null | null,
+  error?: string | null | null,
+  message?: string | null | null,
+  owner_name?: string | null | null,
+  readonly?: boolean | null,
+  personal?: boolean | null,
+  is_local?: boolean | null,
+  is_remote?: boolean | null,
+  is_production?: boolean | null,
+  ahead_count?: number | null | null,
+  behind_count?: number | null | null,
+  commit_at?: number | null | null,
+  ref?: string | null | null,
+  remote_ref?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deployRefToProduction.deploy
+
+`projects.deployRefToProduction.deploy`
+
+Deploy Remote Branch or Ref to Production.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.projects.deployRefToProduction.deploy({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Id of project |
+| `branch` | `string` | No | Branch to deploy to production |
+| `ref` | `string` | No | Ref to deploy to production |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deployStatus.get
+
+`projects.deployStatus.get`
+
+Check Async Deploy Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.deployStatus.get({ project_id: 'ecommerce', deployment_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Id of project |
+| `deployment_id` | `number` | Yes | Id of deployment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the deploy (e.g., 'PENDING', 'COMPILING', 'SUCCESS', 'FAILED') |
+| `error` | `string \| null \| null` | No | Error message if the deploy failed |
+| `commit_sha` | `string \| null \| null` | No | Commit SHA of the deployment |
+
+
+
+---
+
+## deployToProduction.deploy
+
+`projects.deployToProduction.deploy`
+
+Deploy To Production.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.projects.deployToProduction.deploy({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Id of project |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## files.list
+
+`projects.files.list`
+
+Get All Project Files.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.files.list({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  path?: string | null | null,
+  title?: string | null | null,
+  type?: string | null | null,
+  extension?: string | null | null,
+  mime_type?: string | null | null,
+  editable?: boolean | null,
+  git_status?: {
+    action?: string | null | null,
+    conflict?: boolean | null,
+    revertable?: boolean | null,
+    text?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## filesFile.get
+
+`projects.filesFile.get`
+
+Get Project File (GET /projects/&#123;project_id&#125;/files/file).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.filesFile.get({ project_id: 'ecommerce', file_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `file_id` | `string` | Yes | File Id |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | An opaque token uniquely identifying a file within a project. Avoid parsing or decomposing the text of this token. This token is stable within a Looker release but may change between Looker releases |
+| `path` | `string \| null \| null` | No | Path, file name, and extension of the file relative to the project root directory |
+| `title` | `string \| null \| null` | No | Display name |
+| `type` | `string \| null \| null` | No | File type: model, view, etc |
+| `extension` | `string \| null \| null` | No | The extension of the file: .view.lkml, .model.lkml, etc |
+| `mime_type` | `string \| null \| null` | No | File mime type |
+| `editable` | `boolean \| null` | No | State of editability for the file. |
+| `git_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="git_status full type">
+
+```text
+{
+  action?: string | null | null,
+  conflict?: boolean | null,
+  revertable?: boolean | null,
+  text?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Get Project (GET /projects/&#123;project_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.get({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Project Id |
+| `name` | `string \| null` | No | Project display name |
+| `uses_git` | `boolean \| null` | No | If true the project is configured with a git repository |
+| `is_git_dev_locked` | `boolean \| null` | No | If true, the project git repository is locked. |
+| `git_remote_url` | `string \| null \| null` | No | Git remote repository url |
+| `git_username` | `string \| null \| null` | No | Git username for HTTPS authentication. (For production only, if using user attributes.) |
+| `git_password` | `string \| null \| null` | No | (Write-Only) Git password for HTTPS authentication. (For production only, if using user attributes.) |
+| `git_production_branch_name` | `string \| null` | No | Git production branch name. Defaults to master. Supported only in Looker 21.0 and higher. |
+| `use_git_cookie_auth` | `boolean \| null` | No | If true, the project uses a git cookie for authentication. |
+| `git_username_user_attribute` | `string \| null \| null` | No | User attribute name for username in per-user HTTPS authentication. |
+| `git_password_user_attribute` | `string \| null \| null` | No | User attribute name for password in per-user HTTPS authentication. |
+| `git_service_name` | `string \| null \| null` | No | Name of the git service provider |
+| `git_application_server_http_port` | `number \| null \| null` | No | Port that HTTP(S) application server is running on (for PRs, file browsing, etc.) |
+| `git_application_server_http_scheme` | `string \| null \| null` | No | Scheme that is running on application server (for PRs, file browsing, etc.) |
+| `deploy_secret` | `string \| null \| null` | No | (Write-Only) Optional secret token with which to authenticate requests to the webhook deploy endpoint. If not set, endpoint is unauthenticated. |
+| `unset_deploy_secret` | `boolean \| null` | No | (Write-Only) When true, unsets the deploy secret to allow unauthenticated access to the webhook deploy endpoint. |
+| `pull_request_mode` | `string \| null` | No | The git pull request policy for this project. Valid values are: "off", "links", "recommended", "required". |
+| `validation_required` | `boolean \| null` | No | Validation policy: If true, the project must pass validation checks before project changes can be committed to the git repository |
+| `git_release_mgmt_enabled` | `boolean \| null` | No | If true, advanced git release management is enabled for this project |
+| `allow_warnings` | `boolean \| null` | No | Validation policy: If true, the project can be committed with warnings when `validation_required` is true. (`allow_warnings` does nothing if `validation_required` is false). |
+| `is_example` | `boolean \| null` | No | If true the project is an example project and cannot be modified |
+| `has_production_counterpart` | `boolean \| null` | No | If true the project has been pushed to production. |
+| `dependency_status` | `string \| null \| null` | No | Status of dependencies in your manifest & lockfile |
+
+
+
+---
+
+## getValidation
+
+`projects.getValidation`
+
+Cached Project Validation Results.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.getValidation({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  errors?: {
+    code?: string | null | null,
+    severity?: string | null | null,
+    kind?: string | null | null,
+    message?: string | null | null,
+    field_name?: string | null | null,
+    file_path?: string | null | null,
+    line_number?: number | null | null,
+    model_id?: string | null | null,
+    explore?: string | null | null,
+    help_url?: string | null | null,
+    params?: Record<string, any> | null | null,
+    sanitized_message?: string | null | null
+  }[] | null | null,
+  project_digest?: string | null | null,
+  models_not_validated?: {
+    name?: string | null | null,
+    project_file_id?: string | null | null
+  }[] | null | null,
+  computation_time?: number | null | null,
+  stale?: boolean | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## gitBranch.create
+
+`projects.gitBranch.create`
+
+Checkout New Git Branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.projects.gitBranch.create({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `name` | `string \| null` | No | The short name on the local. Updating `name` results in `git checkout <new_name>` |
+| `ref` | `string \| null` | No | The resolved ref of this branch. Updating `ref` results in `git reset --hard &lt;new_ref&gt;``. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `name` | `string \| null \| null` | No | The short name on the local. Updating `name` results in `git checkout <new_name>` |
+| `remote` | `string \| null \| null` | No | The name of the remote |
+| `remote_name` | `string \| null \| null` | No | The short name on the remote |
+| `error` | `string \| null \| null` | No | Name of error |
+| `message` | `string \| null \| null` | No | Message describing an error if present |
+| `owner_name` | `string \| null \| null` | No | Name of the owner of a personal branch |
+| `readonly` | `boolean \| null` | No | Whether or not this branch is readonly |
+| `personal` | `boolean \| null` | No | Whether or not this branch is a personal branch - readonly for all developers except the owner |
+| `is_local` | `boolean \| null` | No | Whether or not a local ref exists for the branch |
+| `is_remote` | `boolean \| null` | No | Whether or not a remote ref exists for the branch |
+| `is_production` | `boolean \| null` | No | Whether or not this is the production branch |
+| `ahead_count` | `number \| null \| null` | No | Number of commits the local branch is ahead of the remote |
+| `behind_count` | `number \| null \| null` | No | Number of commits the local branch is behind the remote |
+| `commit_at` | `number \| null \| null` | No | UNIX timestamp at which this branch was last committed. |
+| `ref` | `string \| null \| null` | No | The resolved ref of this branch. Updating `ref` results in `git reset --hard &lt;new_ref&gt;``. |
+| `remote_ref` | `string \| null \| null` | No | The resolved ref of this branch remote. |
+
+
+
+---
+
+## gitBranch.delete
+
+`projects.gitBranch.delete`
+
+Delete a Git Branch (DELETE /projects/&#123;project_id&#125;/git_branch/&#123;branch_name&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.projects.gitBranch.delete({ project_id: 'ecommerce', branch_name: 'feature/sales-overview' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `branch_name` | `string` | Yes | Branch Name |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## gitBranch.getFindGitBranch
+
+`projects.gitBranch.getFindGitBranch`
+
+Find a Git Branch (GET /projects/&#123;project_id&#125;/git_branch/&#123;branch_name&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.gitBranch.getFindGitBranch({ project_id: 'ecommerce', branch_name: 'feature/sales-overview' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `branch_name` | `string` | Yes | Branch Name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `name` | `string \| null \| null` | No | The short name on the local. Updating `name` results in `git checkout <new_name>` |
+| `remote` | `string \| null \| null` | No | The name of the remote |
+| `remote_name` | `string \| null \| null` | No | The short name on the remote |
+| `error` | `string \| null \| null` | No | Name of error |
+| `message` | `string \| null \| null` | No | Message describing an error if present |
+| `owner_name` | `string \| null \| null` | No | Name of the owner of a personal branch |
+| `readonly` | `boolean \| null` | No | Whether or not this branch is readonly |
+| `personal` | `boolean \| null` | No | Whether or not this branch is a personal branch - readonly for all developers except the owner |
+| `is_local` | `boolean \| null` | No | Whether or not a local ref exists for the branch |
+| `is_remote` | `boolean \| null` | No | Whether or not a remote ref exists for the branch |
+| `is_production` | `boolean \| null` | No | Whether or not this is the production branch |
+| `ahead_count` | `number \| null \| null` | No | Number of commits the local branch is ahead of the remote |
+| `behind_count` | `number \| null \| null` | No | Number of commits the local branch is behind the remote |
+| `commit_at` | `number \| null \| null` | No | UNIX timestamp at which this branch was last committed. |
+| `ref` | `string \| null \| null` | No | The resolved ref of this branch. Updating `ref` results in `git reset --hard &lt;new_ref&gt;``. |
+| `remote_ref` | `string \| null \| null` | No | The resolved ref of this branch remote. |
+
+
+
+---
+
+## gitBranch.getGitBranch
+
+`projects.gitBranch.getGitBranch`
+
+Get Active Git Branch.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.gitBranch.getGitBranch({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `name` | `string \| null \| null` | No | The short name on the local. Updating `name` results in `git checkout <new_name>` |
+| `remote` | `string \| null \| null` | No | The name of the remote |
+| `remote_name` | `string \| null \| null` | No | The short name on the remote |
+| `error` | `string \| null \| null` | No | Name of error |
+| `message` | `string \| null \| null` | No | Message describing an error if present |
+| `owner_name` | `string \| null \| null` | No | Name of the owner of a personal branch |
+| `readonly` | `boolean \| null` | No | Whether or not this branch is readonly |
+| `personal` | `boolean \| null` | No | Whether or not this branch is a personal branch - readonly for all developers except the owner |
+| `is_local` | `boolean \| null` | No | Whether or not a local ref exists for the branch |
+| `is_remote` | `boolean \| null` | No | Whether or not a remote ref exists for the branch |
+| `is_production` | `boolean \| null` | No | Whether or not this is the production branch |
+| `ahead_count` | `number \| null \| null` | No | Number of commits the local branch is ahead of the remote |
+| `behind_count` | `number \| null \| null` | No | Number of commits the local branch is behind the remote |
+| `commit_at` | `number \| null \| null` | No | UNIX timestamp at which this branch was last committed. |
+| `ref` | `string \| null \| null` | No | The resolved ref of this branch. Updating `ref` results in `git reset --hard &lt;new_ref&gt;``. |
+| `remote_ref` | `string \| null \| null` | No | The resolved ref of this branch remote. |
+
+
+
+---
+
+## gitBranch.update
+
+`projects.gitBranch.update`
+
+Update Project Git Branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.projects.gitBranch.update({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `name` | `string \| null` | No | The short name on the local. Updating `name` results in `git checkout <new_name>` |
+| `ref` | `string \| null` | No | The resolved ref of this branch. Updating `ref` results in `git reset --hard &lt;new_ref&gt;``. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `name` | `string \| null \| null` | No | The short name on the local. Updating `name` results in `git checkout <new_name>` |
+| `remote` | `string \| null \| null` | No | The name of the remote |
+| `remote_name` | `string \| null \| null` | No | The short name on the remote |
+| `error` | `string \| null \| null` | No | Name of error |
+| `message` | `string \| null \| null` | No | Message describing an error if present |
+| `owner_name` | `string \| null \| null` | No | Name of the owner of a personal branch |
+| `readonly` | `boolean \| null` | No | Whether or not this branch is readonly |
+| `personal` | `boolean \| null` | No | Whether or not this branch is a personal branch - readonly for all developers except the owner |
+| `is_local` | `boolean \| null` | No | Whether or not a local ref exists for the branch |
+| `is_remote` | `boolean \| null` | No | Whether or not a remote ref exists for the branch |
+| `is_production` | `boolean \| null` | No | Whether or not this is the production branch |
+| `ahead_count` | `number \| null \| null` | No | Number of commits the local branch is ahead of the remote |
+| `behind_count` | `number \| null \| null` | No | Number of commits the local branch is behind the remote |
+| `commit_at` | `number \| null \| null` | No | UNIX timestamp at which this branch was last committed. |
+| `ref` | `string \| null \| null` | No | The resolved ref of this branch. Updating `ref` results in `git reset --hard &lt;new_ref&gt;``. |
+| `remote_ref` | `string \| null \| null` | No | The resolved ref of this branch remote. |
+
+
+
+---
+
+## gitBranches.list
+
+`projects.gitBranches.list`
+
+Get All Git Branches.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.gitBranches.list({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  name?: string | null | null,
+  remote?: string | null | null,
+  remote_name?: string | null | null,
+  error?: string | null | null,
+  message?: string | null | null,
+  owner_name?: string | null | null,
+  readonly?: boolean | null,
+  personal?: boolean | null,
+  is_local?: boolean | null,
+  is_remote?: boolean | null,
+  is_production?: boolean | null,
+  ahead_count?: number | null | null,
+  behind_count?: number | null | null,
+  commit_at?: number | null | null,
+  ref?: string | null | null,
+  remote_ref?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## gitConnectionTests.list
+
+`projects.gitConnectionTests.list`
+
+Get All Git Connection Tests.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.gitConnectionTests.list({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `remote_url` | `string` | No | (Optional: leave blank for root project) The remote url for remote dependency to test. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  description?: string | null | null,
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## gitConnectionTests.run
+
+`projects.gitConnectionTests.run`
+
+Run Git Connection Test.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.gitConnectionTests.run({ project_id: 'ecommerce', test_id: '112' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `test_id` | `string` | Yes | Test Id |
+| `remote_url` | `string` | No | (Optional: leave blank for root project) The remote url for remote dependency to test. |
+| `use_production` | `string` | No | (Optional: leave blank for dev credentials) Whether to use git production credentials. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | A short string, uniquely naming this test |
+| `message` | `string \| null \| null` | No | Additional data from the test |
+| `status` | `string \| null \| null` | No | Either 'pass' or 'fail' |
+
+
+
+---
+
+## gitDeployKey.create
+
+`projects.gitDeployKey.create`
+
+Create Deploy Key (POST /projects/&#123;project_id&#125;/git/deploy_key).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.projects.gitDeployKey.create({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Looker answered with. |
+
+
+
+---
+
+## gitDeployKey.get
+
+`projects.gitDeployKey.get`
+
+Git Deploy Key (GET /projects/&#123;project_id&#125;/git/deploy_key).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.gitDeployKey.get({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Looker answered with. |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+Get All Projects (GET /projects).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  name?: string | null,
+  uses_git?: boolean | null,
+  is_git_dev_locked?: boolean | null,
+  git_remote_url?: string | null | null,
+  git_username?: string | null | null,
+  git_password?: string | null | null,
+  git_production_branch_name?: string | null,
+  use_git_cookie_auth?: boolean | null,
+  git_username_user_attribute?: string | null | null,
+  git_password_user_attribute?: string | null | null,
+  git_service_name?: string | null | null,
+  git_application_server_http_port?: number | null | null,
+  git_application_server_http_scheme?: string | null | null,
+  deploy_secret?: string | null | null,
+  unset_deploy_secret?: boolean | null,
+  pull_request_mode?: string | null,
+  validation_required?: boolean | null,
+  git_release_mgmt_enabled?: boolean | null,
+  allow_warnings?: boolean | null,
+  is_example?: boolean | null,
+  has_production_counterpart?: boolean | null,
+  dependency_status?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lookmlTests.list
+
+`projects.lookmlTests.list`
+
+Get All LookML Tests.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.lookmlTests.list({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `file_id` | `string` | No | File Id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  model_name?: string | null,
+  name?: string | null,
+  explore_name?: string | null,
+  query_url_params?: string | null,
+  file?: string | null,
+  line?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lookmlTests.run
+
+`projects.lookmlTests.run`
+
+Run LookML Test (GET /projects/&#123;project_id&#125;/lookml_tests/run).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.lookmlTests.run({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `file_id` | `string` | No | File Name |
+| `test` | `string` | No | Test Name |
+| `model` | `string` | No | Model Name |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  model_name?: string | null,
+  test_name?: string | null,
+  assertions_count?: number | null,
+  assertions_failed?: number | null,
+  errors?: {
+    code?: string | null | null,
+    severity?: string | null | null,
+    kind?: string | null | null,
+    message?: string | null | null,
+    field_name?: string | null | null,
+    file_path?: string | null | null,
+    line_number?: number | null | null,
+    model_id?: string | null | null,
+    explore?: string | null | null,
+    help_url?: string | null | null,
+    params?: Record<string, any> | null | null,
+    sanitized_message?: string | null | null
+  }[] | null | null,
+  warnings?: {
+    code?: string | null | null,
+    severity?: string | null | null,
+    kind?: string | null | null,
+    message?: string | null | null,
+    field_name?: string | null | null,
+    file_path?: string | null | null,
+    line_number?: number | null | null,
+    model_id?: string | null | null,
+    explore?: string | null | null,
+    help_url?: string | null | null,
+    params?: Record<string, any> | null | null,
+    sanitized_message?: string | null | null
+  }[] | null | null,
+  success?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## manifest.get
+
+`projects.manifest.get`
+
+Get Manifest (GET /projects/&#123;project_id&#125;/manifest).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.projects.manifest.get({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `name` | `string \| null \| null` | No | Manifest project name |
+| `imports` | `object[] \| null` | No | Imports for a project |
+| `localization_settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="imports full type">
+
+```text
+{
+  name?: string | null | null,
+  url?: string | null | null,
+  ref?: string | null | null,
+  is_remote?: boolean | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="localization_settings full type">
+
+```text
+{
+  default_locale?: string | null | null,
+  localization_level?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## manifestLockAll.create
+
+`projects.manifestLockAll.create`
+
+Lock All (POST /projects/&#123;project_id&#125;/manifest/lock_all).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.projects.manifestLockAll.create({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Id of project |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pullFromProduction.create
+
+`projects.pullFromProduction.create`
+
+Pull from Production.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.projects.pullFromProduction.create({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Id of project |
+
+
+
+**Output:** `string`
+
+
+---
+
+## pullFromRemote.create
+
+`projects.pullFromRemote.create`
+
+Pull from Remote (POST /projects/&#123;project_id&#125;/pull_from_remote).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.projects.pullFromRemote.create({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Id of project |
+
+
+
+**Output:** `string`
+
+
+---
+
+## resetToProduction.reset
+
+`projects.resetToProduction.reset`
+
+Reset To Production (POST /projects/&#123;project_id&#125;/reset_to_production).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.projects.resetToProduction.reset({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Id of project |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resetToRemote.reset
+
+`projects.resetToRemote.reset`
+
+Reset To Remote (POST /projects/&#123;project_id&#125;/reset_to_remote).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.projects.resetToRemote.reset({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Id of project |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tag.create
+
+`projects.tag.create`
+
+Tag Ref (POST /projects/&#123;project_id&#125;/tag).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.projects.tag.create({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `commit_sha` | `string` | No | (Optional): Commit Sha to Tag |
+| `tag_name` | `string` | No | Tag Name |
+| `tag_message` | `string` | No | (Optional): Tag Message |
+| `name` | `string` | No | Project display name |
+| `git_remote_url` | `string \| null` | No | Git remote repository url |
+| `git_username` | `string \| null` | No | Git username for HTTPS authentication. (For production only, if using user attributes.) |
+| `git_password` | `string \| null` | No | (Write-Only) Git password for HTTPS authentication. (For production only, if using user attributes.) |
+| `git_production_branch_name` | `string` | No | Git production branch name. Defaults to master. Supported only in Looker 21.0 and higher. |
+| `use_git_cookie_auth` | `boolean` | No | If true, the project uses a git cookie for authentication. |
+| `git_username_user_attribute` | `string \| null` | No | User attribute name for username in per-user HTTPS authentication. |
+| `git_password_user_attribute` | `string \| null` | No | User attribute name for password in per-user HTTPS authentication. |
+| `git_service_name` | `string \| null` | No | Name of the git service provider |
+| `git_application_server_http_port` | `number \| null` | No | Port that HTTP(S) application server is running on (for PRs, file browsing, etc.) |
+| `git_application_server_http_scheme` | `string \| null` | No | Scheme that is running on application server (for PRs, file browsing, etc.) |
+| `deploy_secret` | `string \| null` | No | (Write-Only) Optional secret token with which to authenticate requests to the webhook deploy endpoint. If not set, endpoint is unauthenticated. |
+| `unset_deploy_secret` | `boolean` | No | (Write-Only) When true, unsets the deploy secret to allow unauthenticated access to the webhook deploy endpoint. |
+| `pull_request_mode` | `off \| links \| recommended \| required` | No | The git pull request policy for this project. Valid values are: "off", "links", "recommended", "required". |
+| `validation_required` | `boolean` | No | Validation policy: If true, the project must pass validation checks before project changes can be committed to the git repository |
+| `git_release_mgmt_enabled` | `boolean` | No | If true, advanced git release management is enabled for this project |
+| `allow_warnings` | `boolean` | No | Validation policy: If true, the project can be committed with warnings when `validation_required` is true. (`allow_warnings` does nothing if `validation_required` is false). |
+| `dependency_status` | `string \| null` | No | Status of dependencies in your manifest & lockfile |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  name?: string | null,
+  uses_git?: boolean | null,
+  is_git_dev_locked?: boolean | null,
+  git_remote_url?: string | null | null,
+  git_username?: string | null | null,
+  git_password?: string | null | null,
+  git_production_branch_name?: string | null,
+  use_git_cookie_auth?: boolean | null,
+  git_username_user_attribute?: string | null | null,
+  git_password_user_attribute?: string | null | null,
+  git_service_name?: string | null | null,
+  git_application_server_http_port?: number | null | null,
+  git_application_server_http_scheme?: string | null | null,
+  deploy_secret?: string | null | null,
+  unset_deploy_secret?: boolean | null,
+  pull_request_mode?: string | null,
+  validation_required?: boolean | null,
+  git_release_mgmt_enabled?: boolean | null,
+  allow_warnings?: boolean | null,
+  is_example?: boolean | null,
+  has_production_counterpart?: boolean | null,
+  dependency_status?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`projects.update`
+
+Update Project (PATCH /projects/&#123;project_id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.projects.update({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `fields` | `string` | No | Requested fields |
+| `name` | `string` | No | Project display name |
+| `git_remote_url` | `string \| null` | No | Git remote repository url |
+| `git_username` | `string \| null` | No | Git username for HTTPS authentication. (For production only, if using user attributes.) |
+| `git_password` | `string \| null` | No | (Write-Only) Git password for HTTPS authentication. (For production only, if using user attributes.) |
+| `git_production_branch_name` | `string` | No | Git production branch name. Defaults to master. Supported only in Looker 21.0 and higher. |
+| `use_git_cookie_auth` | `boolean` | No | If true, the project uses a git cookie for authentication. |
+| `git_username_user_attribute` | `string \| null` | No | User attribute name for username in per-user HTTPS authentication. |
+| `git_password_user_attribute` | `string \| null` | No | User attribute name for password in per-user HTTPS authentication. |
+| `git_service_name` | `string \| null` | No | Name of the git service provider |
+| `git_application_server_http_port` | `number \| null` | No | Port that HTTP(S) application server is running on (for PRs, file browsing, etc.) |
+| `git_application_server_http_scheme` | `string \| null` | No | Scheme that is running on application server (for PRs, file browsing, etc.) |
+| `deploy_secret` | `string \| null` | No | (Write-Only) Optional secret token with which to authenticate requests to the webhook deploy endpoint. If not set, endpoint is unauthenticated. |
+| `unset_deploy_secret` | `boolean` | No | (Write-Only) When true, unsets the deploy secret to allow unauthenticated access to the webhook deploy endpoint. |
+| `pull_request_mode` | `off \| links \| recommended \| required` | No | The git pull request policy for this project. Valid values are: "off", "links", "recommended", "required". |
+| `validation_required` | `boolean` | No | Validation policy: If true, the project must pass validation checks before project changes can be committed to the git repository |
+| `git_release_mgmt_enabled` | `boolean` | No | If true, advanced git release management is enabled for this project |
+| `allow_warnings` | `boolean` | No | Validation policy: If true, the project can be committed with warnings when `validation_required` is true. (`allow_warnings` does nothing if `validation_required` is false). |
+| `dependency_status` | `string \| null` | No | Status of dependencies in your manifest & lockfile |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Project Id |
+| `name` | `string \| null` | No | Project display name |
+| `uses_git` | `boolean \| null` | No | If true the project is configured with a git repository |
+| `is_git_dev_locked` | `boolean \| null` | No | If true, the project git repository is locked. |
+| `git_remote_url` | `string \| null \| null` | No | Git remote repository url |
+| `git_username` | `string \| null \| null` | No | Git username for HTTPS authentication. (For production only, if using user attributes.) |
+| `git_password` | `string \| null \| null` | No | (Write-Only) Git password for HTTPS authentication. (For production only, if using user attributes.) |
+| `git_production_branch_name` | `string \| null` | No | Git production branch name. Defaults to master. Supported only in Looker 21.0 and higher. |
+| `use_git_cookie_auth` | `boolean \| null` | No | If true, the project uses a git cookie for authentication. |
+| `git_username_user_attribute` | `string \| null \| null` | No | User attribute name for username in per-user HTTPS authentication. |
+| `git_password_user_attribute` | `string \| null \| null` | No | User attribute name for password in per-user HTTPS authentication. |
+| `git_service_name` | `string \| null \| null` | No | Name of the git service provider |
+| `git_application_server_http_port` | `number \| null \| null` | No | Port that HTTP(S) application server is running on (for PRs, file browsing, etc.) |
+| `git_application_server_http_scheme` | `string \| null \| null` | No | Scheme that is running on application server (for PRs, file browsing, etc.) |
+| `deploy_secret` | `string \| null \| null` | No | (Write-Only) Optional secret token with which to authenticate requests to the webhook deploy endpoint. If not set, endpoint is unauthenticated. |
+| `unset_deploy_secret` | `boolean \| null` | No | (Write-Only) When true, unsets the deploy secret to allow unauthenticated access to the webhook deploy endpoint. |
+| `pull_request_mode` | `string \| null` | No | The git pull request policy for this project. Valid values are: "off", "links", "recommended", "required". |
+| `validation_required` | `boolean \| null` | No | Validation policy: If true, the project must pass validation checks before project changes can be committed to the git repository |
+| `git_release_mgmt_enabled` | `boolean \| null` | No | If true, advanced git release management is enabled for this project |
+| `allow_warnings` | `boolean \| null` | No | Validation policy: If true, the project can be committed with warnings when `validation_required` is true. (`allow_warnings` does nothing if `validation_required` is false). |
+| `is_example` | `boolean \| null` | No | If true the project is an example project and cannot be modified |
+| `has_production_counterpart` | `boolean \| null` | No | If true the project has been pushed to production. |
+| `dependency_status` | `string \| null \| null` | No | Status of dependencies in your manifest & lockfile |
+
+
+
+---
+
+## validate
+
+`projects.validate`
+
+Validate Project (POST /projects/&#123;project_id&#125;/validate).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.projects.validate({ project_id: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project Id |
+| `fields` | `string` | No | Requested fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | A list of project errors |
+| `project_digest` | `string \| null \| null` | No | A hash value computed from the project's current state |
+| `models_not_validated` | `object[] \| null` | No | A list of models which were not fully validated |
+| `computation_time` | `number \| null \| null` | No | Duration of project validation in seconds |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null | null,
+  severity?: string | null | null,
+  kind?: string | null | null,
+  message?: string | null | null,
+  field_name?: string | null | null,
+  file_path?: string | null | null,
+  line_number?: number | null | null,
+  model_id?: string | null | null,
+  explore?: string | null | null,
+  help_url?: string | null | null,
+  params?: Record<string, any> | null | null,
+  sanitized_message?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="models_not_validated full type">
+
+```text
+{
+  name?: string | null | null,
+  project_file_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,200 @@
+---
+title: "Zoho Cliq API: Custom Email"
+sidebarTitle: "Custom Email"
+description: "Zoho Cliq API reference for Custom Email: 4 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEmailConfig
+
+`customEmail.createEmailConfig`
+
+Add custom email configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.customEmail.createEmailConfig({ name: 'Zylker Inventory', email_id: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name of the custom email sender.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; |
+| `email_id` | `string` | Yes | Custom sender email address.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;253&lt;/code&gt;&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: &lt;code&gt;valid email address&lt;/code&gt; |
+| `dkim_key_size` | `1024 \| 2048` | No | DKIM key size.&lt;br&gt; &lt;b&gt;Default&lt;/b&gt;: &lt;code&gt;1024&lt;/code&gt;&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;1024&lt;/code&gt;: Uses a 1024-bit DKIM key.&lt;/li&gt; &lt;li&gt;&lt;code&gt;2048&lt;/code&gt;: Uses a 2048-bit DKIM key.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  email_id?: string | null,
+  cname_record?: {
+    host?: string | null,
+    address?: string | null,
+    status?: string | null
+  } | null,
+  dkim_records?: {
+    key_size?: number | null,
+    host?: string | null,
+    value?: string | null,
+    status?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteEmailConfig
+
+`customEmail.deleteEmailConfig`
+
+Delete custom email configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.customEmail.deleteEmailConfig({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## getEmailConfig
+
+`customEmail.getEmailConfig`
+
+Retrieve custom email configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.customEmail.getEmailConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dkim_key_size` | `1024 \| 2048` | No | Ensures a DKIM record exists for the specified key size. Has no effect when no custom email is configured. Omit the parameter to skip provisioning.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;1024&lt;/code&gt;: Uses a 1024-bit DKIM key.&lt;/li&gt; &lt;li&gt;&lt;code&gt;2048&lt;/code&gt;: Uses a 2048-bit DKIM key.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  email_id?: string | null,
+  cname_record?: {
+    host?: string | null,
+    address?: string | null,
+    status?: string | null
+  } | null,
+  dkim_records?: {
+    key_size?: number | null,
+    host?: string | null,
+    value?: string | null,
+    status?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmailConfig
+
+`customEmail.updateEmailConfig`
+
+Update custom email configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.customEmail.updateEmailConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | New display name of the custom email sender. Required when you are not verifying DKIM or CNAME.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; |
+| `email_id` | `string` | No | Configured sender email address. Required with dkim_status or cname_status. It cannot be changed, so it must match the configured address.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;253&lt;/code&gt; |
+| `dkim_status` | `verified` | No | Set to &lt;code&gt;verified&lt;/code&gt; to trigger DKIM verification.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;20&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;verified&lt;/code&gt;: Triggers verification of the DKIM record.&lt;/li&gt; &lt;/ul&gt; |
+| `cname_status` | `verified` | No | Set to &lt;code&gt;verified&lt;/code&gt; to trigger CNAME verification.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;20&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;verified&lt;/code&gt;: Triggers verification of the CNAME record.&lt;/li&gt; &lt;/ul&gt; |
+| `dkim_key_size` | `1024 \| 2048` | No | DKIM key size to verify. Used with dkim_status.&lt;br&gt; &lt;b&gt;Default&lt;/b&gt;: &lt;code&gt;1024&lt;/code&gt;&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;1024&lt;/code&gt;: Uses a 1024-bit DKIM key.&lt;/li&gt; &lt;li&gt;&lt;code&gt;2048&lt;/code&gt;: Uses a 2048-bit DKIM key.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  email_id?: string | null,
+  cname_record?: {
+    host?: string | null,
+    address?: string | null,
+    status?: string | null
+  } | null,
+  dkim_records?: {
+    key_size?: number | null,
+    host?: string | null,
+    value?: string | null,
+    status?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

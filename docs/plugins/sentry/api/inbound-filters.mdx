@@ -1,0 +1,79 @@
+---
+title: "Sentry API: Inbound Filters"
+sidebarTitle: "Inbound Filters"
+description: "Sentry API reference for Inbound Filters: 2 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`inboundFilters.list`
+
+List a Project's Data Filters. Retrieve a list of filters for a given project. `active` will be either a boolean or a list for the legacy browser filters. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.inboundFilters.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    active?: boolean | (string | null)[] | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`inboundFilters.update`
+
+Update an Inbound Data Filter. Update various inbound data filters for a project. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.inboundFilters.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `filter_id` | `string` | Yes | The type of filter toggle to update. The options are: - `browser-extensions` - Filter out errors known to be caused by browser extensions. - `localhost` - Filter out events coming from localhost. This applies to both IPv4 (`127.0.0.1`) and IPv6 (`::1`) addresses. - `filtered-transaction` - Filter out transactions for healthcheck and ping endpoints. - `web-crawlers` - Filter out known web... |
+| `active` | `boolean` | No | Toggle the browser-extensions, localhost, filtered-transaction, or web-crawlers filter on or off. |
+| `subfilters` | `(ie \| edge \| safari \| firefox \| chrome \| opera \| android \| opera_mini \| ie_pre_9 \| ie9 \| ie10 \| ie11 \| opera_pre_15 \| android_pre_4 \| safari_pre_6 \| opera_mini_pre_8 \| edge_pre_79)[]` | No | Specifies which legacy browser filters should be active. Anything excluded from the list will be disabled. The options are: - `ie` - Internet Explorer Version 11 and lower - `edge` - Edge Version 110 and lower - `safari` - Safari Version 15 and lower - `firefox` - Firefox Version 110 and lower - `chrome` - Chrome Version 110 and lower - `opera` - Opera Version 99 and lower - `android` -... |
+
+
+
+**Output:** `undefined`
+
+
+---
+

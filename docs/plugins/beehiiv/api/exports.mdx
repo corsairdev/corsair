@@ -1,0 +1,173 @@
+---
+title: "beehiiv API: Exports"
+sidebarTitle: "Exports"
+description: "beehiiv API reference for Exports: 3 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSubscriptionExport
+
+`exports.createSubscriptionExport`
+
+Create subscription export &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:write&lt;/Badge&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.beehiiv.api.exports.createSubscriptionExport({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', variant: 'full' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `variant` | `full \| basic` | Yes | Which column set the export uses. `full` matches the standard subscriber export (send stats, tiers, custom fields, newsletter lists); `basic` is the quicker email/status/tier export. |
+| `segment_id` | `string \| null` | No | The prefixed ID of the segment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `reused` | `boolean \| null \| null` | No | True when an export of this variant and scope was already running and has been returned unchanged instead of a new one being started. This is what makes the endpoint safe to call on a schedule. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  variant?: string | null | null,
+  status?: string | null | null,
+  publication_id?: string | null | null,
+  segment_id?: string | null | null,
+  failure_reason?: string | null | null,
+  download_url?: string | null | null,
+  completed?: number | null | null,
+  created?: number | null | null,
+  updated?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscriptionExport
+
+`exports.getSubscriptionExport`
+
+Get subscription export &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.exports.getSubscriptionExport({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', id: 'export_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `id` | `string` | Yes | The prefixed ID of the export. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  variant?: string | null | null,
+  status?: string | null | null,
+  publication_id?: string | null | null,
+  segment_id?: string | null | null,
+  failure_reason?: string | null | null,
+  download_url?: string | null | null,
+  completed?: number | null | null,
+  created?: number | null | null,
+  updated?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriptionExports
+
+`exports.listSubscriptionExports`
+
+List subscription exports &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.exports.listSubscriptionExports({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `cursor` | `string \| null` | No | **Cursor-based pagination (recommended)**: Use this opaque cursor token to fetch the next page of results. When provided, pagination will use cursor-based method which is more efficient and consistent than offset-based pagination. See the [Pagination Guide](/welcome/pagination) for more details. |
+| `page` | `number \| null` | No | **Offset-based pagination (deprecated)**: Page number for offset-based pagination. This method is deprecated and limited to 100 pages maximum. Please migrate to cursor-based pagination using the `cursor` parameter. If not specified, results 1-10 from page 1 will be returned. See the [Pagination Guide](/welcome/pagination) for migration guidance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of Subscription Export objects |
+| `limit` | `number \| null \| null` | No | The number of results returned in this page. |
+| `page` | `number \| null \| null` | No | **Offset pagination only**: The page number the results are from. Only present when using deprecated offset-based pagination. |
+| `total_pages` | `number \| null \| null` | No | **Offset pagination only**: The total number of pages. Only present when using deprecated offset-based pagination. |
+| `has_more` | `boolean \| null \| null` | No | **Cursor pagination only**: Indicates whether there are more results available after the current page. Only present when using cursor-based pagination. |
+| `next_cursor` | `string \| null \| null` | No | **Cursor pagination only**: The cursor token to use for fetching the next page of results. This will be null if has_more is false. Only present when using cursor-based pagination. |
+| `total_results` | `number \| null \| null` | No | **Mixed pagination**: The total number of results from all pages. For offset-based pagination, this is always included. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  variant?: string | null | null,
+  status?: string | null | null,
+  publication_id?: string | null | null,
+  segment_id?: string | null | null,
+  failure_reason?: string | null | null,
+  download_url?: string | null | null,
+  completed?: number | null | null,
+  created?: number | null | null,
+  updated?: number | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

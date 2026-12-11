@@ -1,0 +1,494 @@
+---
+title: "SMTP2GO API: Domains"
+sidebarTitle: "Domains"
+description: "SMTP2GO API reference for Domains: 7 `smtp2go.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SMTP2GO API reference](/plugins/smtp2go/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`domains.add`
+
+Add a sender domain and get the DNS records to publish; verification starts right away unless auto_verify is false
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.domains.add({ domain: 'example.com', auto_verify: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The sender domain to add, such as example.com. |
+| `auto_verify` | `boolean` | No | Defaults to true: verification is attempted right away. |
+| `requisition_ssl` | `boolean` | No | Defaults to true: an SSL requisition is created for the tracking subdomain. |
+| `subaccount_id` | `string` | No | — |
+
+The answer contains the DNS records to publish (DKIM, return-path and
+CNAME). Verification starts right away unless `auto_verify` is false.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domains: {
+    domain?: {
+      fulldomain?: string | null,
+      subdomain?: string | null,
+      domain?: string | null,
+      suffix?: string | null,
+      dkim_selector?: string | null,
+      dkim_verified?: boolean | null,
+      dkim_status?: string | null,
+      dkim_value?: string | null,
+      rpath_selector?: string | null,
+      rpath_verified?: boolean | null,
+      rpath_status?: string | null,
+      rpath_value?: string | null,
+      setup_link?: string | null
+    } | null,
+    trackers?: {
+      fulldomain?: string | null,
+      subdomain?: string | null,
+      domain?: string | null,
+      suffix?: string | null,
+      cname_verified?: boolean | null,
+      cname_status?: string | null,
+      cname_value?: string | null,
+      enabled?: boolean | null
+    }[] | null,
+    subaccount_access?: {
+      subaccounts?: string[] | null,
+      future_subaccounts?: boolean | null
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editReturnPath
+
+`domains.editReturnPath`
+
+Edit the return-path subdomain: a Return Path Subdomain is used to instruct the server where to return emails that are not deliverable (ie. Bounces). This endpoint allows you to edit a Return Path…
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.domains.editReturnPath({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The sender domain to edit the return-path subdomain for |
+| `old_subdomain` | `string` | Yes | The domains old return-path subdomain |
+| `new_subdomain` | `string` | Yes | The domains new return-path subdomain |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domains?: {
+    domain?: {
+      dkim_value?: string | null,
+      domain?: string | null,
+      suffix?: string | null,
+      rpath_selector?: string | null,
+      rpath_status?: string | null,
+      rpath_verified?: boolean | null,
+      rpath_value?: string | null,
+      dkim_status?: string | null,
+      dkim_verified?: boolean | null,
+      subdomain?: any | null,
+      fulldomain?: string | null,
+      dkim_selector?: string | null
+    } | null,
+    trackers?: {
+      cname_value?: string | null,
+      cname_status?: string | null,
+      cname_verified?: boolean | null,
+      domain?: string | null,
+      suffix?: string | null,
+      subdomain?: string | null,
+      enabled?: boolean | null,
+      fulldomain?: string | null
+    }[] | null,
+    subaccount_access?: {
+      subaccounts?: any[] | null,
+      future_subaccounts?: boolean | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editSubaccountAccess
+
+`domains.editSubaccountAccess`
+
+Edit subaccount access: allow subaccounts to send from verified sender domains on the master account.
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.domains.editSubaccountAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The sender domain to edit subaccount access for |
+| `subaccounts` | `any[]` | Yes | A list of subaccount_ids to be given access. ID's can be found by querying /subaccounts/search |
+| `future_subaccounts` | `boolean` | No | If set to true, will automatically add any new subaccounts to the access list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `subaccounts` | `any[] \| null` | No | — |
+| `future_subaccounts` | `boolean \| null` | No | — |
+| `data` | `any \| null` | No | — |
+
+
+
+---
+
+## editTracking
+
+`domains.editTracking`
+
+Edit the tracking subdomain: a Tracking Subdomain is used to monitor your email opens and clicks. This endpoint allows you to edit a tracking subdomain for a particular sender domain. Full details…
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.domains.editTracking({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The sender domain to edit the tracking subdomain for |
+| `old_subdomain` | `string` | Yes | The domains old tracking subdomain |
+| `new_subdomain` | `string` | Yes | The domains new tracking subdomain |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domains?: {
+    domain?: {
+      dkim_value?: string | null,
+      domain?: string | null,
+      suffix?: string | null,
+      rpath_selector?: string | null,
+      rpath_status?: string | null,
+      rpath_verified?: boolean | null,
+      rpath_value?: string | null,
+      dkim_status?: string | null,
+      dkim_verified?: boolean | null,
+      subdomain?: any | null,
+      fulldomain?: string | null,
+      dkim_selector?: string | null
+    } | null,
+    trackers?: {
+      cname_value?: string | null,
+      cname_status?: string | null,
+      cname_verified?: boolean | null,
+      domain?: string | null,
+      suffix?: string | null,
+      subdomain?: string | null,
+      enabled?: boolean | null,
+      fulldomain?: string | null
+    }[] | null,
+    subaccount_access?: {
+      subaccounts?: any[] | null,
+      future_subaccounts?: boolean | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domains.list`
+
+List sender domains with DKIM and return-path verification state and tracking subdomains
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.domains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | — |
+| `subaccount_id` | `string` | No | — |
+
+Each row carries the DKIM and return-path state under `domain` and the
+tracking subdomains under `trackers`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domains: {
+    domain?: {
+      fulldomain?: string | null,
+      subdomain?: string | null,
+      domain?: string | null,
+      suffix?: string | null,
+      dkim_selector?: string | null,
+      dkim_verified?: boolean | null,
+      dkim_status?: string | null,
+      dkim_value?: string | null,
+      rpath_selector?: string | null,
+      rpath_verified?: boolean | null,
+      rpath_status?: string | null,
+      rpath_value?: string | null,
+      setup_link?: string | null
+    } | null,
+    trackers?: {
+      fulldomain?: string | null,
+      subdomain?: string | null,
+      domain?: string | null,
+      suffix?: string | null,
+      cname_verified?: boolean | null,
+      cname_status?: string | null,
+      cname_value?: string | null,
+      enabled?: boolean | null
+    }[] | null,
+    subaccount_access?: {
+      subaccounts?: string[] | null,
+      future_subaccounts?: boolean | null
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`domains.remove`
+
+Remove a sender domain; mail from it stops being accepted and it must be added and verified again
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smtp2go.api.domains.remove({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The sender domain to remove. |
+| `subaccount_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domains: {
+    domain?: {
+      fulldomain?: string | null,
+      subdomain?: string | null,
+      domain?: string | null,
+      suffix?: string | null,
+      dkim_selector?: string | null,
+      dkim_verified?: boolean | null,
+      dkim_status?: string | null,
+      dkim_value?: string | null,
+      rpath_selector?: string | null,
+      rpath_verified?: boolean | null,
+      rpath_status?: string | null,
+      rpath_value?: string | null,
+      setup_link?: string | null
+    } | null,
+    trackers?: {
+      fulldomain?: string | null,
+      subdomain?: string | null,
+      domain?: string | null,
+      suffix?: string | null,
+      cname_verified?: boolean | null,
+      cname_status?: string | null,
+      cname_value?: string | null,
+      enabled?: boolean | null
+    }[] | null,
+    subaccount_access?: {
+      subaccounts?: string[] | null,
+      future_subaccounts?: boolean | null
+    } | null
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`domains.verify`
+
+Run verification for one sender domain now instead of waiting for the periodic re-check
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.domains.verify({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The sender domain to verify. |
+| `requisition_ssl` | `boolean` | No | — |
+| `subaccount_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domains: {
+    domain?: {
+      fulldomain?: string | null,
+      subdomain?: string | null,
+      domain?: string | null,
+      suffix?: string | null,
+      dkim_selector?: string | null,
+      dkim_verified?: boolean | null,
+      dkim_status?: string | null,
+      dkim_value?: string | null,
+      rpath_selector?: string | null,
+      rpath_verified?: boolean | null,
+      rpath_status?: string | null,
+      rpath_value?: string | null,
+      setup_link?: string | null
+    } | null,
+    trackers?: {
+      fulldomain?: string | null,
+      subdomain?: string | null,
+      domain?: string | null,
+      suffix?: string | null,
+      cname_verified?: boolean | null,
+      cname_status?: string | null,
+      cname_value?: string | null,
+      enabled?: boolean | null
+    }[] | null,
+    subaccount_access?: {
+      subaccounts?: string[] | null,
+      future_subaccounts?: boolean | null
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,481 @@
+---
+title: "MailerSend API: Templates"
+sidebarTitle: "Templates"
+description: "MailerSend API reference for Templates: 5 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`templates.create`
+
+Create a new template. Requires `html`, `text` in the body; returns the record: `id`, `name`, `description`, `type`, `image_path`, `variables` and more.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailersend.api.templates.create({
+	name: 'corsair-plugin-test',
+	domain_id: '7nxe3yjmeq28vp0k',
+	html: '<p>Hello {{ name }}</p>',
+	text: 'Hello {{ name }}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `string` | Yes | The HTML body of the template. Limits: Max size of 2 MB. |
+| `text` | `string` | Yes | Plain text version. Limits: Max size of 2 MB. |
+| `name` | `string` | No | Defaults to `"Template"` if not provided. Limits: Max: `50` |
+| `domain_id` | `string` | No | Existing hashed domain ID. Must belong to the account. |
+| `categories` | `string[]` | No | Array of hashed category IDs. Each must belong to the account. |
+| `tags` | `string[]` | No | Array of tag strings to attach to the template. Limits: Max: `5` items, each max `191` chars. Tags can't contain URLs, HTML tags or template syntax such as `{{` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: any | null,
+  type?: string | null,
+  image_path?: string | null,
+  variables?: {
+    variables?: {
+    } | any[] | null,
+    personalization?: {
+    } | any[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  category?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  categories?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    dkim?: boolean | null,
+    spf?: boolean | null,
+    tracking?: boolean | null,
+    is_verified?: boolean | null,
+    is_cname_verified?: boolean | null,
+    is_dns_active?: boolean | null,
+    is_cname_active?: boolean | null,
+    is_tracking_allowed?: boolean | null,
+    has_not_queued_messages?: boolean | null,
+    not_queued_messages_count?: number | null,
+    domain_settings?: {
+      send_paused?: boolean | null,
+      track_clicks?: boolean | null,
+      track_opens?: boolean | null,
+      track_opens_pixel_on_top?: boolean | null,
+      track_unsubscribe?: boolean | null,
+      track_unsubscribe_html?: string | null,
+      track_unsubscribe_html_enabled?: boolean | null,
+      track_unsubscribe_plain?: string | null,
+      track_unsubscribe_plain_enabled?: boolean | null,
+      track_content?: boolean | null,
+      custom_tracking_enabled?: boolean | null,
+      custom_tracking_subdomain?: string | null,
+      return_path_subdomain?: string | null,
+      inbound_routing_enabled?: boolean | null,
+      inbound_routing_subdomain?: string | null,
+      precedence_bulk?: boolean | null,
+      ignore_duplicated_recipients?: boolean | null
+    } | null,
+    is_sending_paused?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    totals?: any[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Delete a template. Answers 200 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.templates.delete({ template_id: 'x8emy5o5world01w' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`templates.get`
+
+Retrieve the information of a single template, its category, domain, and stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.templates.get({ template_id: 'x8emy5o5world01w' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: any | null,
+  type?: string | null,
+  image_path?: string | null,
+  variables?: {
+    variables?: {
+    } | any[] | null,
+    personalization?: {
+    } | any[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  category?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  categories?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    dkim?: boolean | null,
+    spf?: boolean | null,
+    tracking?: boolean | null,
+    is_verified?: boolean | null,
+    is_cname_verified?: boolean | null,
+    is_dns_active?: boolean | null,
+    is_cname_active?: boolean | null,
+    is_tracking_allowed?: boolean | null,
+    has_not_queued_messages?: boolean | null,
+    not_queued_messages_count?: number | null,
+    domain_settings?: {
+      send_paused?: boolean | null,
+      track_clicks?: boolean | null,
+      track_opens?: boolean | null,
+      track_opens_pixel_on_top?: boolean | null,
+      track_unsubscribe?: boolean | null,
+      track_unsubscribe_html?: string | null,
+      track_unsubscribe_html_enabled?: boolean | null,
+      track_unsubscribe_plain?: string | null,
+      track_unsubscribe_plain_enabled?: boolean | null,
+      track_content?: boolean | null,
+      custom_tracking_enabled?: boolean | null,
+      custom_tracking_subdomain?: string | null,
+      return_path_subdomain?: string | null,
+      inbound_routing_enabled?: boolean | null,
+      inbound_routing_subdomain?: string | null,
+      precedence_bulk?: boolean | null,
+      ignore_duplicated_recipients?: boolean | null
+    } | null,
+    is_sending_paused?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    totals?: any[] | null
+  } | null,
+  translations?: {
+    language?: string | null,
+    language_name?: string | null,
+    status?: string | null,
+    total_email_sent?: number | null,
+    last_email_sent_at?: string | null,
+    translated_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  html?: string | null,
+  text?: string | null,
+  template_stats?: {
+    total?: number | null,
+    queued?: number | null,
+    sent?: number | null,
+    rejected?: number | null,
+    delivered?: number | null,
+    delivery_rate?: number | string | null,
+    opened?: number | null,
+    open_rate?: number | string | null,
+    clicked?: number | null,
+    click_rate?: number | string | null,
+    unsubscribed?: number | null,
+    unsubscribe_rate?: number | string | null,
+    complained?: number | null,
+    complain_rate?: number | string | null,
+    last_email_sent_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+Retrieve the account templates. Returns a list of items (`id`, `name`, `description`, `type`, `image_path`, `variables` and more) with `links` and `meta` for paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | No | Existing hashed domain ID. |
+| `page` | `number` | No | Limits: Min: `1` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: any | null,
+  type?: string | null,
+  image_path?: string | null,
+  variables?: {
+    variables?: {
+    } | any[] | null,
+    personalization?: {
+    } | any[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  category?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  categories?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  translations?: {
+    language?: string | null,
+    language_name?: string | null,
+    status?: string | null,
+    total_email_sent?: number | null,
+    last_email_sent_at?: string | null,
+    translated_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`templates.update`
+
+Update an existing template using this `PUT` request. Only templates created via API (`origin=api`) can be updated — templates created in the MailerSend app return `404`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.templates.update({ template_id: 'x8emy5o5world01w', name: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+| `html` | `string` | No | The HTML body of the template. Limits: Max size of 2 MB. |
+| `text` | `string` | No | Plain text version. Auto-generated from HTML if `auto_generate` is `true`. Limits: Max size of 2 MB. |
+| `name` | `string` | No | Limits: Max: `50` |
+| `domain_id` | `string` | No | Existing hashed domain ID. Must belong to the account. |
+| `categories` | `string[]` | No | Array of hashed category IDs. Pass an empty array to remove all categories. |
+| `tags` | `string[]` | No | Array of tag strings to attach to the template. Limits: Max: `5` items, each max `191` chars. Tags can't contain URLs, HTML tags or template syntax such as `{{` |
+| `auto_generate` | `boolean` | No | If `true`, plain text is auto-generated from the HTML content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: any | null,
+  type?: string | null,
+  image_path?: string | null,
+  variables?: {
+    variables?: {
+    } | any[] | null,
+    personalization?: {
+    } | any[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  category?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  categories?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    dkim?: boolean | null,
+    spf?: boolean | null,
+    tracking?: boolean | null,
+    is_verified?: boolean | null,
+    is_cname_verified?: boolean | null,
+    is_dns_active?: boolean | null,
+    is_cname_active?: boolean | null,
+    is_tracking_allowed?: boolean | null,
+    has_not_queued_messages?: boolean | null,
+    not_queued_messages_count?: number | null,
+    domain_settings?: {
+      send_paused?: boolean | null,
+      track_clicks?: boolean | null,
+      track_opens?: boolean | null,
+      track_opens_pixel_on_top?: boolean | null,
+      track_unsubscribe?: boolean | null,
+      track_unsubscribe_html?: string | null,
+      track_unsubscribe_html_enabled?: boolean | null,
+      track_unsubscribe_plain?: string | null,
+      track_unsubscribe_plain_enabled?: boolean | null,
+      track_content?: boolean | null,
+      custom_tracking_enabled?: boolean | null,
+      custom_tracking_subdomain?: string | null,
+      return_path_subdomain?: string | null,
+      inbound_routing_enabled?: boolean | null,
+      inbound_routing_subdomain?: string | null,
+      precedence_bulk?: boolean | null,
+      ignore_duplicated_recipients?: boolean | null
+    } | null,
+    is_sending_paused?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    totals?: any[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

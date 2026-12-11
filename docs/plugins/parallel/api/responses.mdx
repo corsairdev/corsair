@@ -1,0 +1,137 @@
+---
+title: "Parallel API: Responses"
+sidebarTitle: "Responses"
+description: "Parallel API reference for Responses: 1 `parallel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Parallel API reference](/plugins/parallel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`responses.create`
+
+Create a non-streaming response
+
+**Risk:** `destructive`
+
+```ts
+await corsair.parallel.api.responses.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `input` | `string \| object[]` | Yes | — |
+| `instructions` | `string \| null` | No | — |
+| `previous_response_id` | `string \| null` | No | — |
+| `stream` | `false \| null` | No | — |
+| `text` | `Record<string, JsonValue> \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `reasoning` | `object \| null` | No | — |
+| `background` | `false \| null` | No | — |
+| `tools` | `Record<string, JsonValue>[] \| null` | No | — |
+| `data_sources` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | {
+  role: user | assistant | system | developer,
+  content: string | {
+    type?: string | null,
+    text?: string | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: low | medium | high | auto | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data_sources full type">
+
+```text
+{
+  pay_per_use?: string[],
+  free?: string[],
+  excluded?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `response` | Yes | — |
+| `output` | `object[]` | Yes | — |
+| `parallel_tool_calls` | `boolean` | Yes | — |
+| `model` | `parallel` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `previous_response_id` | `string \| null` | No | — |
+| `usage` | `null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+(
+  {
+    id: string,
+    type: message,
+    role: assistant,
+    status: string,
+    content: {
+      type: output_text,
+      text: string,
+      annotations: JsonValue[]
+    }[]
+  } | {
+    id: string,
+    type: web_search_call,
+    status: string,
+    action: Record<string, JsonValue>
+  } | {
+    id: string,
+    type: mcp_call,
+    status: string,
+    arguments: string,
+    name: string,
+    server_label: string,
+    output?: string | null,
+    error?: JsonValue | null
+  } | {
+    id: string,
+    type: mcp_list_tools,
+    server_label: string,
+    tools: JsonValue[],
+    error?: string | null
+  } | {
+    type: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

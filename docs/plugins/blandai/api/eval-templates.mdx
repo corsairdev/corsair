@@ -1,0 +1,398 @@
+---
+title: "Bland AI API: Eval Templates"
+sidebarTitle: "Eval Templates"
+description: "Bland AI API reference for Eval Templates: 5 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`evalTemplates.create`
+
+Save a new eval agent template, from scratch or by snapshotting an existing eval agent. Marked destructive (X50): `visibility: public` makes the template visible to everyone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.evalTemplates.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Display name for the template. Maximum 120 characters. |
+| `description` | `string` | No | Description of the template. Maximum 4000 characters. Pass `null` to leave blank. |
+| `category` | `string` | No | Category label for the template. Maximum 64 characters. Pass `null` to leave blank. |
+| `modality` | `string` | No | Evaluation modality. Either `text` or `audio`. |
+| `system_prompt_md` | `string` | No | System prompt for the eval agent, in Markdown. Maximum 50000 characters. |
+| `prompt_md` | `string` | No | Evaluation prompt, in Markdown. Maximum 50000 characters. |
+| `levels` | `any[]` | No | Ordered scoring levels. Each level object requires `level_key` (string, 1-64 chars), `label` (string, 1-80 chars), and `prompt_md` (string). The `color` field is optional: one of `rose`, `amber`, `gold`, `emerald`, `blue`, `indigo`, `violet`, or `fog`. |
+| `target_level_keys` | `any[]` | No | Array of `level_key` strings that represent the passing threshold. |
+| `visibility` | `string` | No | Access scope for the template. One of `private`, `org`, or `public`. |
+| `from_agent_id` | `string` | No | UUID of an existing eval agent to snapshot content from. |
+| `from_version_id` | `string` | No | UUID of a specific version of the eval agent to snapshot. Only used when `from_agent_id` is provided. Defaults to the agent's current version if omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier (UUID) for the new template. |
+| `org_id` | `string \| null` | No | UUID of the organization that owns this template. |
+| `key` | `string \| null` | No | Short key used to reference the template. |
+| `name` | `string \| null` | No | Display name of the template. |
+| `description` | `string \| null` | No | Description of the template, or `null`. |
+| `category` | `string \| null` | No | Category of the template, or `null`. |
+| `modality` | `string \| null` | No | Evaluation modality. Either `text` or `audio`. |
+| `system_prompt_md` | `string \| null` | No | System prompt for the eval agent, in Markdown. |
+| `prompt_md` | `string \| null` | No | Evaluation prompt, in Markdown. |
+| `levels` | `any[] \| null` | No | Ordered scoring levels. |
+| `target_level_keys` | `any[] \| null` | No | Array of `level_key` strings that represent the passing threshold. |
+| `visibility` | `string \| null` | No | Access scope. One of `private`, `org`, or `public`. |
+| `source_agent_id` | `string \| null` | No | UUID of the eval agent this template was snapshotted from, or `null`. |
+| `source_version_id` | `string \| null` | No | UUID of the specific version snapshotted, or `null`. |
+| `created_by` | `string \| null` | No | UUID of the user who created the template, or `null`. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the template was created. |
+| `updated_at` | `string \| null` | No | ISO 8601 timestamp of when the template was last updated. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  key?: string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  modality?: string | null,
+  system_prompt_md?: string | null,
+  prompt_md?: string | null,
+  levels?: {
+    level_key?: string | null,
+    label?: string | null,
+    prompt_md?: string | null,
+    color?: string | null
+  }[] | null,
+  target_level_keys?: string[] | null,
+  visibility?: string | null,
+  source_agent_id?: any | null | null,
+  source_version_id?: any | null | null,
+  created_by?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`evalTemplates.delete`
+
+Soft-delete a saved eval agent template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.evalTemplates.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The UUID of the user template to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bland accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`evalTemplates.get`
+
+Fetch one of your organization's saved eval agent templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.evalTemplates.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The UUID of the user template to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier (UUID) for the template. |
+| `org_id` | `string \| null` | No | UUID of the organization that owns this template. |
+| `key` | `string \| null` | No | Short key used to reference the template. |
+| `name` | `string \| null` | No | Display name of the template. |
+| `description` | `string \| null` | No | Description of the template, or `null`. |
+| `category` | `string \| null` | No | Category of the template, or `null`. |
+| `modality` | `string \| null` | No | Evaluation modality. Either `text` or `audio`. |
+| `system_prompt_md` | `string \| null` | No | System prompt for the eval agent, in Markdown. |
+| `prompt_md` | `string \| null` | No | Evaluation prompt, in Markdown. |
+| `levels` | `object[] \| null` | No | Ordered scoring levels. |
+| `target_level_keys` | `any[] \| null` | No | Array of `level_key` strings that represent the passing threshold. |
+| `visibility` | `string \| null` | No | Access scope. One of `private`, `org`, or `public`. |
+| `source_agent_id` | `string \| null` | No | UUID of the eval agent this template was snapshotted from, or `null`. |
+| `source_version_id` | `string \| null` | No | UUID of the specific version snapshotted, or `null`. |
+| `created_by` | `string \| null` | No | UUID of the user who created the template, or `null`. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the template was created. |
+| `updated_at` | `string \| null` | No | ISO 8601 timestamp of when the template was last updated. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="levels full type">
+
+```text
+{
+  level_key?: string | null,
+  label?: string | null,
+  prompt_md?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  key?: string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  modality?: string | null,
+  system_prompt_md?: string | null,
+  prompt_md?: string | null,
+  levels?: {
+    level_key?: string | null,
+    label?: string | null,
+    prompt_md?: string | null,
+    color?: string | null
+  }[] | null,
+  target_level_keys?: string[] | null,
+  visibility?: string | null,
+  source_agent_id?: any | null | null,
+  source_version_id?: any | null | null,
+  created_by?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`evalTemplates.list`
+
+List your organization's saved eval agent templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.evalTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return. Between 1 and 100. |
+| `starting_after` | `string` | No | Cursor: return results after this object ID. |
+| `ending_before` | `string` | No | Cursor: return results before this object ID. Cannot be combined with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Always `list`. |
+| `data` | `object[] \| object \| null` | No | Array of user template summary objects. |
+| `has_more` | `boolean \| null` | No | Whether additional results exist beyond this page. |
+| `next_cursor` | `string \| null` | No | Cursor to pass as `starting_after` to fetch the next page, or `null` when there are no more results. |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  modality?: string | null,
+  visibility?: string | null,
+  level_count?: number | null,
+  source_agent_id?: string | null,
+  created_by?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | {
+  object?: string | null,
+  data?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    category?: string | null,
+    modality?: string | null,
+    visibility?: string | null,
+    level_count?: number | null,
+    source_agent_id?: string | null | null,
+    created_by?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`evalTemplates.update`
+
+Update a saved eval agent template. The source pointers cannot be changed. Marked destructive (X50): `visibility: public` makes the template visible to everyone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.evalTemplates.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The UUID of the user template to update. |
+| `name` | `string` | No | Display name for the template. Maximum 120 characters. |
+| `description` | `string` | No | Description of the template. Maximum 4000 characters. Pass `null` to clear. |
+| `category` | `string` | No | Category label for the template. Maximum 64 characters. Pass `null` to clear. |
+| `system_prompt_md` | `string` | No | System prompt for the eval agent, in Markdown. Maximum 50000 characters. |
+| `prompt_md` | `string` | No | Evaluation prompt, in Markdown. Maximum 50000 characters. |
+| `levels` | `any[]` | No | Ordered scoring levels. Each level object requires `level_key` (string, 1-64 chars), `label` (string, 1-80 chars), and `prompt_md` (string). The `color` field is optional: one of `rose`, `amber`, `gold`, `emerald`, `blue`, `indigo`, `violet`, or `fog`. |
+| `target_level_keys` | `any[]` | No | Array of `level_key` strings that represent the passing threshold. |
+| `visibility` | `string` | No | Access scope for the template. One of `private`, `org`, or `public`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier (UUID) for the template. |
+| `org_id` | `string \| null` | No | UUID of the organization that owns this template. |
+| `key` | `string \| null` | No | Short key used to reference the template. |
+| `name` | `string \| null` | No | Display name of the template. |
+| `description` | `string \| null` | No | Description of the template, or `null`. |
+| `category` | `string \| null` | No | Category of the template, or `null`. |
+| `modality` | `string \| null` | No | Evaluation modality. Either `text` or `audio`. |
+| `system_prompt_md` | `string \| null` | No | System prompt for the eval agent, in Markdown. |
+| `prompt_md` | `string \| null` | No | Evaluation prompt, in Markdown. |
+| `levels` | `object[] \| null` | No | Ordered scoring levels. |
+| `target_level_keys` | `any[] \| null` | No | Array of `level_key` strings that represent the passing threshold. |
+| `visibility` | `string \| null` | No | Access scope. One of `private`, `org`, or `public`. |
+| `source_agent_id` | `string \| null` | No | UUID of the eval agent this template was snapshotted from, or `null`. |
+| `source_version_id` | `string \| null` | No | UUID of the specific version snapshotted, or `null`. |
+| `created_by` | `string \| null` | No | UUID of the user who created the template, or `null`. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the template was created. |
+| `updated_at` | `string \| null` | No | ISO 8601 timestamp of when the template was last updated. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="levels full type">
+
+```text
+{
+  level_key?: string | null,
+  label?: string | null,
+  prompt_md?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  key?: string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  modality?: string | null,
+  system_prompt_md?: string | null,
+  prompt_md?: string | null,
+  levels?: {
+    level_key?: string | null,
+    label?: string | null,
+    prompt_md?: string | null,
+    color?: string | null
+  }[] | null,
+  target_level_keys?: string[] | null,
+  visibility?: string | null,
+  source_agent_id?: any | null | null,
+  source_version_id?: any | null | null,
+  created_by?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
