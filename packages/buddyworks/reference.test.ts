@@ -270,3 +270,14 @@ test('distinguishes a broken read from an accepted write with an unexpected resp
 	});
 	expect(fetcher).toHaveBeenCalledTimes(2);
 });
+
+test('detects exhausted quota before masking a matching workspace name', async () => {
+	const fetcher = reply({ message: 'Daily quota exceeded' }, 429);
+	await expect(
+		api.projects.list(context(), { workspace_domain: 'Daily' }),
+	).rejects.toMatchObject({
+		status: 429,
+		message: expect.stringContaining('[REDACTED]'),
+	});
+	expect(fetcher).toHaveBeenCalledTimes(1);
+});

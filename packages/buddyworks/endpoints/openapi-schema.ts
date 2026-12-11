@@ -524,7 +524,7 @@ export function buddyworksSchemaEntry(id: string): {
 	};
 }
 
-const acknowledgement = z.object({
+const acknowledgement = z.strictObject({
 	ok: z.literal(true),
 	status: z.number().int(),
 	response: z.json().optional(),

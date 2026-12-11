@@ -152,7 +152,8 @@ export async function makeBuddyworksRequest(
 	ctx: BuddyworksCallContext,
 	options: BuddyworksRequest,
 ) {
-	if (!ctx.key) throw new AuthMissingError('buddyworks', 'api_key');
+	if (!ctx.key || /[^\x21-\x7e]/.test(ctx.key))
+		throw new AuthMissingError('buddyworks', 'api_key');
 	const key = ctx.key;
 	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
 		encodeBuddyworksPathValue(options.pathParameters?.[name] ?? ''),
@@ -225,7 +226,7 @@ export async function makeBuddyworksRequest(
 						rateLimitReset: timestampHeader(result),
 					},
 				);
-				throw withoutRequestData(error, key, base);
+				throw error;
 			}
 			return {
 				data,
@@ -237,7 +238,10 @@ export async function makeBuddyworksRequest(
 			maxRetries:
 				options.method === 'GET' ? BUDDYWORKS_RATE_LIMIT_CONFIG.maxRetries : 0,
 		},
-	);
+	).catch((error: unknown) => {
+		if (error instanceof ApiError) throw withoutRequestData(error, key, base);
+		throw error;
+	});
 }
 
 /** The longest Retry-After this client waits out; a longer one fails at once. */
