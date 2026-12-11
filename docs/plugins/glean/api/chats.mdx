@@ -1,0 +1,188 @@
+---
+title: "Glean API: Chats"
+sidebarTitle: "Chats"
+description: "Glean API reference for Chats: 3 `glean.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`chats.cancel`
+
+Stop a running chat. Only users who can edit the chat can cancel it. Cancelling a chat that is not running succeeds without effect. This operation uses the Glean Platform beta API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.chats.cancel({ chat_id: 'chat_2d742eb2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the chat to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | An identifier for this request. |
+
+
+
+---
+
+## create
+
+`chats.create`
+
+Run an assistant turn. The default response is JSON. HTTP clients request server-sent events by setting `stream` to true in the JSON body. An `Accept: text/event-stream` header does not replace `stream`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.chats.create({ input: 'Summarize our parental leave policy.', stream: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string \| object[]` | Yes | Either a plain string (single user turn) or a chronological array of `USER`/`ASSISTANT` messages. The final array message must be `USER`. |
+| `stream` | `false` | Yes | — |
+| `store` | `boolean` | No | When true (default), persist the interaction and return a `conversation_id`. When false, run ephemerally with no persistence. |
+| `conversation_id` | `string` | No | Continue an existing stored conversation. Incompatible with message-array `input` and with `store: false`. |
+| `model` | `string` | No | Model for this turn, matched exactly to an id from GET /api/models. When GET /api/models reports `endpoints.chat` for the model, `POST /api/chat` does not reject this value at `/model`, except across a deployment change. Other request checks still apply. The model is requested, not guaranteed: deployment configuration can still run the turn on a different model. With a `JSON_SCHEMA` text format, `model` is required, and the turn runs on this model or is rejected at `/text/format`. |
+| `reasoning_effort` | `NONE \| MINIMAL \| LOW \| MEDIUM \| HIGH \| XHIGH \| MAX` | No | Reasoning effort for this turn. Requires `model`. When omitted, the model's default effort applies. When GET /api/models lists this value in `endpoints.chat.reasoning_efforts` for the model, `POST /api/chat` does not reject it at `/reasoning_effort`, except across a deployment change. Other request checks still apply. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | {
+  role: USER | ASSISTANT,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Platform-owned, non-persisted response envelope identifier in `resp_<uuid>` form. The same identifier is used for every event in one streamed response. |
+| `object` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | RFC 3339 UTC timestamp when the response was created. |
+| `status` | `string \| null` | No | — |
+| `output` | `object[] \| null` | No | — |
+| `store` | `boolean \| null` | No | — |
+| `conversation_id` | `string \| null \| null` | No | Present when the interaction was persisted. |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  type?: string | null,
+  role?: string | null,
+  content?: {
+    type?: string | null,
+    text?: string | null,
+    annotations?: {
+      type?: string | null,
+      sources?: (
+        {
+          document_id?: string | null
+        } | {
+          url?: string | null
+        } | {
+          type?: string | null,
+          person_id?: string | null,
+          name?: string | null,
+          url?: string | null
+        } | {
+          type?: string | null,
+          file_id?: string | null,
+          title?: string | null,
+          url?: string | null,
+          datasource?: string | null
+        } | {
+          type?: string | null,
+          entity_id?: string | null,
+          name?: string | null,
+          title?: string | null,
+          url?: string | null,
+          datasource?: string | null
+        }
+      )[] | null,
+      start_index?: number | null | null,
+      end_index?: number | null | null,
+      snippets?: {
+        text?: string | null,
+        page_number?: number | null | null
+      }[] | null | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`chats.update`
+
+Update the name of a chat. Only the chat owner can update it.
+
+**Risk:** `write`
+
+```ts
+await corsair.glean.api.chats.update({ chat_id: 'chat_2d742eb2', name: 'Q1 planning notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the chat to update. |
+| `name` | `string` | Yes | The new name for the chat. Names longer than 80 Unicode code points are truncated to 80 before storage. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat` | `object \| null` | No | A chat resource. |
+| `request_id` | `string \| null` | No | An identifier for this request. |
+
+<AccordionGroup>
+<Accordion title="chat full type">
+
+```text
+{
+  chat_id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

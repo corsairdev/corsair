@@ -1,0 +1,169 @@
+---
+title: "QuickBooks Time API: Files"
+sidebarTitle: "Files"
+description: "QuickBooks Time API reference for Files: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`files.delete`
+
+Delete one or more files. Inspect the per-item status before retrying a batch.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tsheets.api.files.delete({
+	ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | Comma separated list of file ids you'd like to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    files?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: string | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`files.list`
+
+Retrieves a list of all uploaded files, with optional filters to narrow down the results. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Comma separated list of one or more file ids you'd like to filter on. |
+| `uploaded_by_user_ids` | `number[]` | No | Comma separated list of one or more user ids you'd like to filter on. Only files uploaded by these users will be returned. If `uploaded_by_user_ids` is not set, it will default to return files uploaded by the current user making the api request. |
+| `linked_object_type` | `string` | No | Only files linked to this object type are returned. Allowed values: 'timesheet'. |
+| `object_ids` | `number[]` | No | Comma separated list of one or more linked object ids you'd like to filter on. |
+| `active` | `yes \| no \| both` | No | 'yes', 'no', or 'both'. Default is 'yes'. |
+| `modified_before` | `string` | No | Only files modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `modified_since` | `string` | No | Only files modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `supplemental_data` | `yes \| no` | No | 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. Default is 1. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`files.update`
+
+Update Files. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.files.update({
+	data: [{
+		id: 123455,
+		meta_data: { file_description: 'Testing PUT request', image_rotation: 180 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file_name?: string,
+  file_data?: string,
+  meta_data?: Record<string, any>,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

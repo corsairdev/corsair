@@ -1,0 +1,414 @@
+---
+title: "Signeasy API: Templates"
+sidebarTitle: "Templates"
+description: "Signeasy API reference for Templates: 5 `signeasy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Signeasy API reference](/plugins/signeasy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`templates.delete`
+
+Delete a template. There's no undo.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signeasy.api.templates.delete({ template_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Signeasy accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`templates.get`
+
+Get the details of one template by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.templates.get({ template_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_time` | `number \| null` | No | — |
+| `dirty` | `boolean \| null` | No | — |
+| `hash` | `any \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `is_ordered` | `boolean \| null` | No | — |
+| `is_owned` | `boolean \| null` | No | — |
+| `is_public` | `boolean \| null` | No | — |
+| `is_shared` | `boolean \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `modified_time` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  fields?: {
+    additional_info?: string | null,
+    id?: number | null,
+    required?: boolean | null,
+    role_id?: number | null,
+    sub_type?: string | null,
+    type?: string | null
+  }[] | null,
+  roles?: {
+    color?: string | null,
+    fields?: number[] | null,
+    id?: number | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+List the templates in the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.templates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_time?: number | null,
+  dirty?: boolean | null,
+  hash?: any | null,
+  id?: number | null,
+  is_ordered?: boolean | null,
+  is_owned?: boolean | null,
+  is_public?: boolean | null,
+  is_shared?: boolean | null,
+  link?: string | null,
+  message?: string | null,
+  metadata?: {
+    fields?: {
+      additional_info?: string | null,
+      id?: number | null,
+      required?: boolean | null,
+      role_id?: number | null,
+      sub_type?: string | null,
+      type?: string | null
+    }[] | null,
+    roles?: {
+      color?: string | null,
+      fields?: number[] | null,
+      id?: number | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  modified_time?: number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`templates.update`
+
+Change a template's name, message, roles, fields, and merge fields. `is_ordered` and `roles` are required on every call.
+
+**Risk:** `write`
+
+```ts
+await corsair.signeasy.api.templates.update({
+	template_id: 1,
+	is_ordered: true,
+	roles: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number` | Yes | — |
+| `name` | `string` | No | The name of the source document. As a security measure the /, :, *, \\, &lt;, &gt;, \| characters are not allowed in the name property in the API request. |
+| `is_ordered` | `boolean` | Yes | When set to `true` the recipients will sign the documents in the specified order. Must be `true` when a field's `fillable_by.roles` lets an earlier role pre-fill it. |
+| `roles` | `object[]` | Yes | A collection of role objects to specify the role related metadata for the signer(s). |
+| `fields_payload` | `object[]` | No | Programmatically place fields on the documents based on x-y coordinates or a reference text. |
+| `merge_fields` | `object[]` | No | Merge fields for templates. Place `text` fields that only the sender fills when sending from the template. They don't belong to any role. Available on the **API Intermediate Plan** and the **API Advanced Plan**, and in any sandbox app. For a field that a role owns and can still edit, use pre-fill by sender instead (`label` and `fillable_by` in `fields_payload`). |
+| `message` | `string` | No | The message you provide here will be displayed in the signing interface to the signers along with the document. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  role_id?: number,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fields_payload full type">
+
+```text
+{
+  role_id: number,
+  type: string,
+  page_number: number,
+  position?: {
+    mode: string,
+    x?: number,
+    y?: number,
+    height: number,
+    width: number,
+    text?: string,
+    xOffset?: number,
+    yOffset?: number
+  },
+  required: boolean,
+  additional_info?: {
+    format: string,
+    options?: string[]
+  },
+  label?: string,
+  fillable_by?: {
+    sender?: boolean,
+    roles?: number[]
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="merge_fields full type">
+
+```text
+{
+  page_number: number,
+  position?: {
+    mode: string,
+    x?: number,
+    y?: number,
+    height: number,
+    width: number,
+    text?: string,
+    xOffset?: number,
+    yOffset?: number
+  },
+  label: string,
+  required: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group_info?: any | null,
+  id?: number | null,
+  owner_user_id?: number | null,
+  name?: string | null,
+  metadata?: {
+    roles?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null
+    }[] | null,
+    fields?: {
+      id?: number | null,
+      type?: string | null,
+      sub_type?: any | null,
+      additional_info?: any | null,
+      required?: boolean | null,
+      editable?: any | null,
+      role_id?: number | null,
+      group_id?: any | null,
+      page_number?: number | null,
+      position?: {
+        x?: number | null,
+        y?: number | null,
+        width?: number | null,
+        height?: number | null,
+        mode?: any | null
+      } | null
+    }[] | null,
+    merge_fields?: {
+      id?: number | null,
+      type?: string | null,
+      sub_type?: any | null,
+      additional_info?: {
+        label?: string | null,
+        merge_field?: boolean | null
+      } | null,
+      required?: boolean | null,
+      editable?: any | null,
+      group_id?: any | null,
+      page_number?: number | null,
+      position?: {
+        x?: number | null,
+        y?: number | null,
+        width?: number | null,
+        height?: number | null,
+        mode?: string | null
+      } | null
+    }[] | null
+  } | null,
+  message?: string | null,
+  is_ordered?: boolean | null,
+  created_time?: number | null,
+  modified_time?: number | null,
+  is_shared?: boolean | null,
+  is_owned?: boolean | null,
+  attributes?: any | null,
+  file_status?: string | null,
+  is_shared_with_everyone?: boolean | null,
+  file_content_type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upload
+
+`templates.upload`
+
+Upload a document and turn it into a template. Send it as `multipart/form-data`. Then add roles and fields with Update template or the embedded template editor.
+
+**Risk:** `write`
+
+```ts
+await corsair.signeasy.api.templates.upload({
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'agreement.pdf', contentType: 'application/pdf' },
+	name: 'agreement.pdf',
+	rename_if_exists: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The file object of the source document. The maximum file size per document is 25 MB. For larger documents, the file can be gzip compressed to make the upload faster. In such cases `Content-Encoding` header value must be `gzip` for the server to recognise the compression. Any request without the `Content-Encoding` header is treated as an uncompressed file upload which may lead to a server error. |
+| `name` | `string` | Yes | The name with the **correct extension** of the source document. As a security measure the `/, :, *, \\, <, >, \|` characters are not allowed in the `name` property in the API request. |
+| `rename_if_exists` | `boolean` | Yes | If this is set to `true` and a request is made, if a document with the same name exists already, the current file in the request will be renamed. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group_info?: any | null,
+  id?: number | null,
+  owner_user_id?: number | null,
+  name?: string | null,
+  metadata?: any | null,
+  message?: any | null,
+  is_ordered?: boolean | null,
+  created_time?: number | null,
+  modified_time?: number | null,
+  is_shared?: boolean | null,
+  is_owned?: boolean | null,
+  attributes?: any | null,
+  file_status?: string | null,
+  is_shared_with_everyone?: boolean | null,
+  file_content_type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

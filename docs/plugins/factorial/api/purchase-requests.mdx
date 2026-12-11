@@ -1,0 +1,136 @@
+---
+title: "Factorial API: Purchase Requests"
+sidebarTitle: "Purchase Requests"
+description: "Factorial API reference for Purchase Requests: 2 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`purchaseRequests.get`
+
+Fetch one or all purchase requests for the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.purchaseRequests.get({ id: '678432' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An array of purchase request IDs to filter by. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  description?: string | null,
+  type_id?: string | null,
+  company_id?: string | null,
+  cost?: {
+    cents?: number | null,
+    currency?: string | null
+  } | null,
+  date?: string | null,
+  requester_employee_id?: string | null,
+  vendor_id?: string | null,
+  status?: string | null,
+  url?: string | null,
+  additional_information?: string | null,
+  rejection_reason?: string | null,
+  deadline?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`purchaseRequests.list`
+
+Fetch one or all purchase requests for the company. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.purchaseRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | An array of purchase request IDs to filter by. |
+| `requester_employee_ids` | `string[]` | No | An array of employee IDs to filter by as the purchase requester requesters. |
+| `type_ids` | `string[]` | No | An array of purchase type IDs to filter by. |
+| `status` | `approved \| draft \| pending \| rejected \| changes_requested` | No | Status to filter by. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    description?: string | null,
+    type_id?: string | null,
+    company_id?: string | null,
+    cost?: {
+      cents?: number | null,
+      currency?: string | null
+    } | null,
+    date?: string | null,
+    requester_employee_id?: string | null,
+    vendor_id?: string | null,
+    status?: string | null,
+    url?: string | null,
+    additional_information?: string | null,
+    rejection_reason?: string | null,
+    deadline?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

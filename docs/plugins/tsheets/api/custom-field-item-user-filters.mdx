@@ -1,0 +1,63 @@
+---
+title: "QuickBooks Time API: Custom Field Item User Filters"
+sidebarTitle: "Custom Field Item User Filters"
+description: "QuickBooks Time API reference for Custom Field Item User Filters: 1 `tsheets.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`customFieldItemUserFilters.list`
+
+Retrieves a list of all customfielditem filters associated with a user or group with options to narrow down the results. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.customFieldItemUserFilters.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | Limits the returned filters to only those for the specified `user_id`. You can also include items for this user's group automatically if you include the `include_user_group` parameter. |
+| `group_id` | `number` | No | Limits the returned filters to only those for the specified `group_id`. |
+| `include_user_group` | `boolean` | No | _true_ or _false_. If a `user_id` is supplied, will return filters for that user's group as well. |
+| `modified_before` | `string` | No | Only customfielditem filters modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `modified_since` | `string` | No | Only customfielditem filters modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. Default is 1. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    customfielditem_user_filters?: Record<string, {
+      id?: number | null,
+      type?: string | null,
+      last_modified?: string | null,
+      filtered_customfielditems?: string | Record<string, number[]> | null
+    }> | null
+  } | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

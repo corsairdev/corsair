@@ -1,0 +1,242 @@
+---
+title: "Paycor API: Employee Payroll Hours"
+sidebarTitle: "Employee Payroll Hours"
+description: "Paycor API reference for Employee Payroll Hours: 3 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPayrollHours
+
+`employeePayrollHours.createPayrollHours`
+
+Required parameters in body are: IntegrationVendor, ProcessId, LegalEntityId, EmployeeId, DepartmentCode, EarningCode, BusinessStartDate Data Access: Import Employee Hours and Earnings to Paygrid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeePayrollHours.createPayrollHours({
+	legalEntityId: 501123,
+	integrationVendor: 'REG',
+	processId: 'b962666d-8c1e-46db-a750-53edfe25d47e',
+	importEmployees: [{
+		employeeId: '89610735-e570-0000-0000-000066000000',
+		importEarnings: [{
+			departmentCode: 334,
+			earningCode: 'ERC300',
+			earningHours: 3.5,
+			earningAmount: 150.57,
+			earningRate: 15.09,
+			businessStartDate: '2020-11-17T12:00:00.000Z',
+			businessEndDate: '2020-11-22T12:00:00.000Z',
+			dateWorked: '2022-01-22T12:00:00.000Z',
+			payGroupId: '71c9338a-4c28-0000-0000-0000712f0300',
+			workLocationId: 'b962666d-8c1e-46db-a750-53edfe25d47e',
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to set employee hours and earnings |
+| `replaceData` | `boolean` | No | If "True" is passed for this query parameter and a matching ProcessID is passed, then the system will fully replace the entire record that was previously added. |
+| `appendData` | `boolean` | No | If "True" is passed for this query parameter, then the system will NOT replace any record that was previously added. |
+| `integrationVendor` | `string` | Yes | Required freeform field for tracking purposes. You can input your company or application name. |
+| `processId` | `string` | Yes | Unique identifier of the transaction to prevent double-posting in Paycor's systems. Please generate a new GUID (using any method) for every API call. Use the same GUID only when you want to replace existing data. |
+| `importEmployees` | `object[]` | Yes | List of Employees, with nested lists of Earnings, to import into Paycor's Paygrid system. |
+
+<AccordionGroup>
+<Accordion title="importEmployees full type">
+
+```text
+{
+  employeeId: string,
+  importEarnings: {
+    departmentCode: number,
+    earningCode: string,
+    earningHours?: number,
+    earningAmount?: number | null,
+    earningRate?: number | null,
+    businessStartDate: string,
+    businessEndDate?: string | null,
+    dateWorked?: string | null,
+    laborCodes?: {
+      category?: string | null,
+      code?: string | null
+    }[] | null,
+    payGroupId: string,
+    payNumber?: number | null,
+    clientDefinedValue?: string | null,
+    workLocationId?: string | null
+  }[],
+  baseDepartmentCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPayrollHoursForEmployee
+
+`employeePayrollHours.createPayrollHoursForEmployee`
+
+Import Payroll Hours to Employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeePayrollHours.createPayrollHoursForEmployee({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	appId: '763a5661-b518-0000-0000-000014e00100',
+	integrationVendor: 'REG',
+	processId: 'b962666d-8c1e-46db-a750-53edfe25d47e',
+	legalEntityId: 100289,
+	departmentCode: 334,
+	timeCardData: [{
+		earningCode: 'ERC300',
+		earningHours: 3.5,
+		businessStartDate: '2020-11-17T12:00:00.000Z',
+		businessEndDate: '2020-11-22T12:00:00.000Z',
+		workLocationId: 'b962666d-8c1e-46db-a750-53edfe25d47e',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of an Employee for whom you want to add the payroll hours |
+| `appId` | `string \| null` | No | Optional field that can be used for tracking purposes. Not required for payroll processing. |
+| `integrationVendor` | `string` | Yes | Required freeform field for tracking purposes. You can input your company or application name. |
+| `processId` | `string` | Yes | Unique identifier of the transaction to prevent double-posting in Paycor's systems. Please generate a new GUID (using any method) for every API call. |
+| `legalEntityId` | `number` | No | Unique identifier of the Legal Entity in Paycor's system. |
+| `departmentCode` | `number` | Yes | Department code that the Hours should be paid under. You can use GET Legal Entity Departments to retrieve valid Code values. |
+| `jobCode` | `string \| null` | No | JobCode parameter is not currently used - included for future functionality. |
+| `timeCardData` | `object[]` | Yes | List of the employee's earning rates, factors and amounts of type EmployeeEarningAmount. |
+
+<AccordionGroup>
+<Accordion title="timeCardData full type">
+
+```text
+{
+  earningCode: string,
+  earningHours: number,
+  businessStartDate: string,
+  businessEndDate?: string | null,
+  workLocationId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`employeePayrollHours.list`
+
+View Legal Entity Imported Payroll Hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeePayrollHours.list({ legalEntityId: 501123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity |
+| `processId` | `string \| null` | No | Optional Process ID to filter results |
+| `businessStartDate` | `string \| null` | No | Optional business start date to filter results |
+| `businessEndDate` | `string \| null` | No | Optional business end date to filter results |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  integrationVendor?: string | null,
+  processId?: string | null,
+  importEmployees?: {
+    employeeId?: string | null,
+    importEarnings?: {
+      departmentCode?: number | null,
+      earningCode?: string | null,
+      earningHours?: number | null,
+      earningAmount?: number | null | null,
+      earningRate?: number | null | null,
+      businessStartDate?: string | null,
+      businessEndDate?: string | null | null,
+      dateWorked?: string | null | null,
+      laborCodes?: {
+        category?: string | null | null,
+        code?: string | null | null
+      }[] | null | null,
+      payGroupId?: string | null,
+      payNumber?: number | null | null,
+      clientDefinedValue?: string | null | null,
+      workLocationId?: string | null | null
+    }[] | null,
+    baseDepartmentCode?: string | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

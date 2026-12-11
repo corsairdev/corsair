@@ -1,0 +1,161 @@
+---
+title: "Employment Hero API: Kiosk Member"
+sidebarTitle: "Kiosk Member"
+description: "Employment Hero API reference for Kiosk Member: 3 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`kioskMember.list`
+
+Kiosk Members. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.kioskMember.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | ID of the organisation |
+| `query` | `string` | No | Search members by name |
+| `cost_centre_uuids` | `string[]` | No | Filter by cost centre UUIDs. Applicable for organisations without advanced rostering. |
+| `work_site_uuids` | `string[]` | No | Filter by work site UUIDs. Applicable for organisations with advanced rostering. |
+| `kiosk_access_statuses` | `(awaiting_passcode \| enabled \| disabled)[]` | No | Filter by Hero Time Clock access status |
+| `sort` | `name \| -name \| kiosk_access_status \| -kiosk_access_status` | No | Sort order for the results. Prefix with `-` for descending order. |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      member_id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      kiosk_access_status?: string | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`kioskMember.updateMany`
+
+Bulk Grant Access.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.kioskMember.updateMany({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	member_ids: ['6664453a-c118-48f1-897e-3df62d45bd84', 'b992fc49-7e98-4743-b53b-51bec9cf4dc3'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | ID of the organisation |
+| `member_ids` | `string[]` | Yes | IDs of the members to grant Kiosk access to |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    member_ids?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateManyByBulkRevokeAccess
+
+`kioskMember.updateManyByBulkRevokeAccess`
+
+Bulk Revoke Access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.kioskMember.updateManyByBulkRevokeAccess({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	member_ids: ['6664453a-c118-48f1-897e-3df62d45bd84', 'b992fc49-7e98-4743-b53b-51bec9cf4dc3'],
+	notify_members: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | ID of the organisation |
+| `member_ids` | `string[]` | Yes | IDs of members to revoke Hero Time Clock access from. Maximum 50 members per request. |
+| `notify_members` | `boolean` | No | Whether to send email notifications to affected members after revoking access |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    member_ids?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

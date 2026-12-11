@@ -1,0 +1,259 @@
+---
+title: "Guru API: Card Verifiers"
+sidebarTitle: "Card Verifiers"
+description: "Guru API reference for Card Verifiers: 3 `guru.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Guru API reference](/plugins/guru/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`cardVerifiers.get`
+
+Get a card verifier in the authenticated Guru workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.cardVerifiers.get({ cardId: '64753163-9817-4500-9651-96177c32e3d1', verifierId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `verifierId` | `string` | Yes | The email address of the verifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the verifier |
+| `dateCreated` | `string \| null` | No | Date the verifier was created. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `type` | `string & string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cardVerifiers.list`
+
+List card verifiers in the authenticated Guru workspace. Pass nextPageToken as token to continue listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.cardVerifiers.list({ cardId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `token` | `string` | No | Continuation token from the previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dateCreated?: string | null,
+  type?: string & string | null,
+  user?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`cardVerifiers.replace`
+
+Create a card verifier and delete all existing verifiers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.cardVerifiers.replace({
+	cardId: '64753163-9817-4500-9651-96177c32e3d1',
+	verifiers: [{
+		type: 'user',
+		user: { email: 'author@example.com', firstName: 'Casey', lastName: 'Nguyen' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `verifiers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="verifiers full type">
+
+```text
+(
+  {
+    id?: string,
+    dateCreated?: string,
+    type: (user | user-group)& user-group,
+    userGroup?: {
+      name?: string,
+      id?: string,
+      members?: any[],
+      role?: ADMIN | AUTHOR | MEMBER | COLL_ADMIN,
+      team?: any,
+      dateCreated?: string,
+      expertIdRank?: number,
+      numberOfCardsAsVerifier?: number,
+      managedByScim?: boolean,
+      groupIdentifier?: string,
+      numberOfMembers?: number,
+      modifiable?: boolean,
+      userModifiable?: boolean,
+      singleUser?: boolean
+    }
+  } | {
+    id?: string,
+    dateCreated?: string,
+    type: (user | user-group)& user,
+    user: {
+      id?: string,
+      firstName: string,
+      lastName: string,
+      status?: ACTIVE | PENDING,
+      email: string,
+      userProfile?: any,
+      profilePicUrl?: string,
+      joinedDate?: string,
+      extendedInfo?: any,
+      userType?: USER | KNOWLEDGE_AGENT
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verificationState` | `string \| null` | No | — |
+| `verificationReason` | `string \| null` | No | — |
+| `verifiers` | `object[] \| null` | No | — |
+| `verificationInitiator` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="verifiers full type">
+
+```text
+(
+  {
+    id?: string | null,
+    dateCreated?: string | null,
+    type?: string & string | null,
+    userGroup?: any | null
+  } | {
+    id?: string | null,
+    dateCreated?: string | null,
+    type?: string & string | null,
+    user?: any | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="verificationInitiator full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

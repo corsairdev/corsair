@@ -1,0 +1,61 @@
+displayName: Azure Blob Storage
+description: Browse Azure Blob Storage containers and blobs, transfer block blobs and manage their metadata, tags and access tiers.
+domain: microsoft.com
+category: cloud
+recommendedAuth: api_key
+factory:
+  note: Set storage_account, directory_tenant, client_id and client_secret on the Corsair account. The factory accountName and directoryTenant apply when their stored fields are empty. The default tenant can use factory clientId and clientSecret when neither credential is stored.
+overviewNote: |
+  Configure a Microsoft Entra service principal and assign it a storage data role. Use Storage Blob Data Reader for ordinary reads and a role that permits the required data actions for writes. The plugin requests a token for Azure Storage and renews it before expiration.
+
+  Operations use the public Azure Blob Storage endpoint and service version 2024-08-04. Upload and download transfers are limited to 25 MiB per call. Metadata reads return allowed key names. Tag reads omit credential-like keys and signed values.
+
+  Blob and container lists return a nextMarker when Azure has more records. Supply it as marker on the next call. A blob name can include slash-separated virtual directories.
+examples:
+  read:
+    path: containers.list
+    title: List storage containers
+    args: { maxResults: 3 }
+  write:
+    path: blobs.upload
+    title: Create a block blob if the name is available
+    args: { container: mycontainer, blob: myblob, base64: SGVsbG8sIFdvcmxkIQ==, contentType: text/plain, ifNoneMatch: '*' }
+apiExamples:
+  account.getInfo:
+    args: {}
+  containers.list:
+    args: { maxResults: 3 }
+  containers.create:
+    args: { container: mycontainer }
+  containers.getProperties:
+    args: { container: mycontainer }
+  containers.getMetadata:
+    args: { container: mycontainer }
+  containers.setMetadata:
+    args: { container: mycontainer, metadata: { docType: text } }
+  containers.delete:
+    args: { container: mycontainer }
+  containers.restore:
+    args: { container: mycontainer, deletedVersion: '01D58C7B0DF23E00' }
+  blobs.list:
+    args: { container: mycontainer, maxResults: 3, prefix: blob }
+  blobs.getProperties:
+    args: { container: mycontainer, blob: myblob }
+  blobs.download:
+    args: { container: mycontainer, blob: myblob }
+  blobs.upload:
+    args: { container: mycontainer, blob: myblob, base64: SGVsbG8sIFdvcmxkIQ==, contentType: text/plain, ifNoneMatch: '*' }
+  blobs.delete:
+    args: { container: mycontainer, blob: myblob, deleteSnapshots: include }
+  blobs.undelete:
+    args: { container: mycontainer, blob: myblob }
+  blobs.setMetadata:
+    args: { container: mycontainer, blob: myblob, metadata: { docType: text } }
+  blobs.getTags:
+    args: { container: mycontainer, blob: myblob }
+  blobs.setTags:
+    args: { container: mycontainer, blob: myblob, tags: [{ key: Content, value: image }] }
+  blobs.snapshot:
+    args: { container: mycontainer, blob: myblob }
+  blobs.setTier:
+    args: { container: mycontainer, blob: myblob, tier: Cool }

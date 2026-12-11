@@ -1,0 +1,485 @@
+---
+title: "Adobe Acrobat Sign API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Adobe Acrobat Sign API reference for Webhooks: 6 `adobesign.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe Acrobat Sign API reference](/plugins/adobesign/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+This is a primary endpoint which is used to create a new webhook. A webhook can only be created in ACTIVE state. Currently, webhooks are supported at four scopes - Account, Group, User and Resource. Before creating a webhook successfully at any of these scopes, Acrobat Sign verifies that the webhook URL that is provided in the registration request really intends to receive notifications and is a valid URL. There is a defined mechanism for this validation where Acrobat Sign makes an HTTPS GET request to the webhook URL. This request has a custom HTTP header X-AdobeSign-ClientId. The value of this header is the client ID of the application that is requesting to create the webhook. To register a webhook successfully, the webhook URL must respond to this verification request with an HTTPS 2XX response code, and also it must send back the same client ID value in one of the following two ways:In a custom response header, X-AdobeSign-ClientId. This is the same header which was passed in the request, and can be echoed back in the response. In the JSON response body of the response with the key of xAdobeSignClientId and its value being the same client ID that was sent in the request. On successful registration, Acrobat Sign sends a success response (any HTTPS 2XX code) to your client app with the unique webhook identifier and a Location header, which contains the URL of the webhook resource created in Acrobat Sign. To learn more, please refer Webhooks in Acrobat Sign Guide. OAuth scope options include webhook_write. For authenticated Corsair delivery, link an Adobe OAuth 2.0 webhook endpoint configured with the account’s custom header secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.webhooks.create({
+	name: 'Agreement updates',
+	scope: 'USER',
+	state: 'ACTIVE',
+	webhookSubscriptionEvents: ['AGREEMENT_ACTION_COMPLETED'],
+	webhookEndpointInfo: { webhookEndpointId: 'mock-webhook-endpoint-id' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `resourceId` | `string` | No | Id of the resource type for which you want to create webhook. Provide agreementId if webhook needs to be created for an agreement. Similarly, widgetId if webhook needs to be created for a web form, megaSignId if webhook needs to be created for a bulk send and libraryDocumentId if webhook needs to be created for a library document. For GROUP scope, provide the groupId to override (the API user must be an administrator), or omit it to default to the API user's group. Need to specify only if scope is 'RESOURCE' OR 'GROUP'. Can't be modified in PUT request |
+| `webhookUrlInfo` | `object` | No | — |
+| `webhookConditionalParams` | `object` | No | — |
+| `webhookSubscriptionEvents` | `(AGREEMENT_CREATED \| AGREEMENT_ACTION_DELEGATED \| AGREEMENT_RECALLED \| AGREEMENT_REJECTED \| AGREEMENT_EXPIRED \| AGREEMENT_ACTION_COMPLETED \| AGREEMENT_WORKFLOW_COMPLETED \| AGREEMENT_RESTARTED \| AGREEMENT_EMAIL_VIEWED \| AGREEMENT_MODIFIED \| AGREEMENT_SHARED \| AGREEMENT_UNSHARED \| AGREEMENT_UNSHARED_AUTO \| AGREEMENT_READY_TO_VAULT \| AGREEMENT_VAULTED \| AGREEMENT_ACTION_REQUESTED \| AGREEMENT_ACTION_REPLACED_SIGNER \| AGREEMENT_AUTO_CANCELLED_CONVERSION_PROBLEM \| AGREEMENT_DOCUMENTS_DELETED \| AGREEMENT_EMAIL_BOUNCED \| AGREEMENT_SMS_MESSAGE_BOUNCED \| AGREEMENT_WHATSAPP_MESSAGE_BOUNCED \| AGREEMENT_KBA_AUTHENTICATED \| AGREEMENT_OFFLINE_SYNC \| AGREEMENT_EMAIL_OTP_AUTHENTICATED \| AGREEMENT_USER_ACK_AGREEMENT_MODIFIED \| AGREEMENT_WEB_IDENTITY_AUTHENTICATED \| AGREEMENT_READY_TO_NOTARIZE \| AGREEMENT_EXPIRATION_UPDATED \| AGREEMENT_REMINDER_SENT \| AGREEMENT_SIGNER_NAME_CHANGED_BY_SIGNER \| AGREEMENT_REMINDER_INITIATED \| AGREEMENT_DOCUMENTS_VIEWED \| AGREEMENT_DOCUMENTS_VIEWED_PASSWORD_PROTECTED \| AGREEMENT_PAUSED \| AGREEMENT_RESUMED \| AGREEMENT_PAUSED_EXPIRED \| AGREEMENT_PAUSE_EXPIRATION_WARNING_SENT \| AGREEMENT_ALL \| MEGASIGN_CREATED \| MEGASIGN_RECALLED \| MEGASIGN_SHARED \| MEGASIGN_REMINDER_SENT \| MEGASIGN_REMINDER_INITIATED \| MEGASIGN_ALL \| WIDGET_CREATED \| WIDGET_MODIFIED \| WIDGET_SHARED \| WIDGET_ENABLED \| WIDGET_DISABLED \| WIDGET_AUTO_CANCELLED_CONVERSION_PROBLEM \| WIDGET_ALL \| LIBRARY_DOCUMENT_CREATED \| LIBRARY_DOCUMENT_AUTO_CANCELLED_CONVERSION_PROBLEM \| LIBRARY_DOCUMENT_MODIFIED \| LIBRARY_DOCUMENT_ALL)[]` | Yes | Determines events for which the webhook is triggered. The possible values are AGREEMENT_CREATED : When an agreement is created , AGREEMENT_ACTION_DELEGATED : When an agreement is delegated , AGREEMENT_RECALLED : When an agreement is recalled , AGREEMENT_REJECTED : When an agreement is rejected , AGREEMENT_RESTARTED : When an agreement is restarted , AGREEMENT_EXPIRED : When an agreement expires , AGREEMENT_ACTION_COMPLETED : When an agreement action is completed , AGREEMENT_WORKFLOW_COMPLETED : When an agreement workflow is completed , AGREEMENT_EMAIL_VIEWED : When an agreement's email is viewed , AGREEMENT_MODIFIED : When an agreement is modified , AGREEMENT_SHARED : When an agreement is shared , AGREEMENT_UNSHARED : When an agreement is unshared , AGREEMENT_UNSHARED_AUTO : When an agreement is unshared auto , AGREEMENT_READY_TO_VAULT : When an agreement is ready to vault , AGREEMENT_VAULTED : When an agreement is vaulted , AGREEMENT_ACTION_REQUESTED : When an agreement action is requested , AGREEMENT_ACTION_REPLACED_SIGNER : When signer is replaced for an agreement , AGREEMENT_AUTO_CANCELLED_CONVERSION_PROBLEM : When an agreement is auto-cancelled due to conversion problem , AGREEMENT_DOCUMENTS_DELETED : When an agreement documents are deleted , AGREEMENT_EMAIL_BOUNCED : When an agreement email gets bounced , AGREEMENT_SMS_MESSAGE_BOUNCED : When an agreement SMS gets bounced , AGREEMENT_WHATSAPP_MESSAGE_BOUNCED : When an agreement WhatsApp gets bounced , AGREEMENT_KBA_AUTHENTICATED : When an agreement KBA is authenticated , AGREEMENT_EMAIL_OTP_AUTHENTICATED : When an agreement EMAIL OTP is authenticated , AGREEMENT_OFFLINE_SYNC : When an agreement is synced offline , AGREEMENT_USER_ACK_AGREEMENT_MODIFIED : User Acknowledgement when an agreement is modified , AGREEMENT_WEB_IDENTITY_AUTHENTICATED : When an agreement web identity is authenticated , AGREEMENT_READY_TO_NOTARIZE: When an agreement is ready for notarization , AGREEMENT_EXPIRATION_UPDATED: When agreement expiration time is updated , AGREEMENT_REMINDER_SENT: When an agreement reminder is sent , AGREEMENT_SIGNER_NAME_CHANGED_BY_SIGNER : When a signer changes his name at signing , AGREEMENT_REMINDER_INITIATED: When an agreement reminder is initiated , AGREEMENT_DOCUMENTS_VIEWED: An agreement is initially viewed by an user since its creation or modification , AGREEMENT_DOCUMENTS_VIEWED_PASSWORD_PROTECTED: A password protected agreement PDF is initially viewed by an user since its creation or modification , AGREEMENT_PAUSED: When an agreement is paused , AGREEMENT_RESUMED: When a paused agreement is resumed , AGREEMENT_PAUSED_EXPIRED: When a paused agreement expires after the pause period , AGREEMENT_PAUSE_EXPIRATION_WARNING_SENT: When a pause expiration warning is sent , AGREEMENT_ALL : All the supported agreement events for Webhooks , MEGASIGN_CREATED : When a bulk send is created , MEGASIGN_RECALLED : When a bulk send is recalled , MEGASIGN_SHARED : When a bulk send is shared , MEGASIGN_REMINDER_SENT: When a bulk send reminder is sent , MEGASIGN_REMINDER_INITIATED: When a bulk send reminder is initiated , MEGASIGN_ALL : All the supported Send in Bulk events for Webhooks , WIDGET_CREATED : When a web form is created , WIDGET_MODIFIED : When a web form is modified , WIDGET_SHARED : When a web form is shared , WIDGET_ENABLED : When a web form is enabled , WIDGET_DISABLED : When a web form is disabled , WIDGET_AUTO_CANCELLED_CONVERSION_PROBLEM : When a web form is auto-cancelled due to conversion problem , WIDGET_ALL : All the supported web form events for Webhooks , LIBRARY_DOCUMENT_CREATED : When a library document is created , LIBRARY_DOCUMENT_AUTO_CANCELLED_CONVERSION_PROBLEM : When a library document is auto-cancelled due to conversion problem , LIBRARY_DOCUMENT_MODIFIED : When a library document is modified , LIBRARY_DOCUMENT_ALL : All the supported library document events for Webhooks |
+| `applicationDisplayName` | `string` | No | The display name of the application through which webhook is created |
+| `problemNotificationEmails` | `object[]` | No | Emails of existing Acrobat Sign users to receive warnings and disablement notifications, only Admins can set this. |
+| `scope` | `ACCOUNT \| GROUP \| USER \| RESOURCE` | Yes | Scope of webhook. Can't be modified in PUT request. The possible values are ACCOUNT, GROUP, USER or RESOURCE |
+| `name` | `string` | Yes | The name of the webhook |
+| `id` | `string` | No | The unique identifier of the webhook. Will only be returned in GET request. Can't be modified in PUT request |
+| `lastModified` | `string` | No | Timestamp when the webhook was last updated. Will only be returned in GET request. Can't be modified in PUT request |
+| `state` | `ACTIVE` | Yes | The state in which the webhook should be created |
+| `applicationName` | `string` | No | The name of the application through which webhook is created |
+| `resourceType` | `AGREEMENT \| WIDGET \| MEGASIGN \| LIBRARY_DOCUMENT` | No | The resource for which you want to create webhook. Need to specify only if scope is 'RESOURCE'. Can't be modified in PUT request. The possible values are AGREEMENT, WIDGET, MEGASIGN AND LIBRARY_DOCUMENT |
+| `status` | `ACTIVE \| INACTIVE` | No | Status of the webhook. Determines whether the webhook will be actually triggered. Default: ACTIVE, if ACTIVE, this webhook will receive event requests. If INACTIVE, this webhook will not receive event requests. Can't provide status in POST/PUT requests. |
+| `webhookEndpointInfo` | `object` | No | Link an Adobe OAuth 2.0 webhook endpoint. |
+
+<AccordionGroup>
+<Accordion title="webhookUrlInfo full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+
+<Accordion title="webhookConditionalParams full type">
+
+```text
+{
+  webhookWidgetEvents?: {
+    includeDetailedInfo?: boolean,
+    includeParticipantsInfo?: boolean,
+    includeDocumentsInfo?: boolean
+  },
+  webhookMegaSignEvents?: {
+    includeDetailedInfo?: boolean
+  },
+  webhookLibraryDocumentEvents?: {
+    includeDetailedInfo?: boolean,
+    includeDocumentsInfo?: boolean
+  },
+  webhookAgreementEvents?: {
+    includeDetailedInfo?: boolean,
+    includeParticipantsInfo?: boolean,
+    includeSignedDocuments?: boolean,
+    includeDocumentsInfo?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="problemNotificationEmails full type">
+
+```text
+{
+  email?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="webhookEndpointInfo full type">
+
+```text
+{
+  webhookEndpointId: string,
+  domainPrefix?: string,
+  urlSuffix?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Deletes a webhook in Acrobat Sign. OAuth scope options include webhook_retention.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.webhooks.delete({ webhookId: 'mock-webhookId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `webhookId` | `string` | Yes | The webhook identifier, as returned by the webhook creation API or retrieved from the API to fetch webhooks. |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Retrieves the details of a webhook in Acrobat Sign. OAuth scope options include webhook_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.webhooks.get({ webhookId: 'mock-webhookId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `webhookId` | `string` | Yes | The webhook identifier, as returned by the webhook creation API or retrieved from the API to fetch webhooks. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  resourceId?: string | null,
+  webhookUrlInfo?: {
+    url?: string | null
+  } | null,
+  webhookConditionalParams?: {
+    webhookWidgetEvents?: {
+      includeDetailedInfo?: boolean | null,
+      includeParticipantsInfo?: boolean | null,
+      includeDocumentsInfo?: boolean | null
+    } | null,
+    webhookMegaSignEvents?: {
+      includeDetailedInfo?: boolean | null
+    } | null,
+    webhookLibraryDocumentEvents?: {
+      includeDetailedInfo?: boolean | null,
+      includeDocumentsInfo?: boolean | null
+    } | null,
+    webhookAgreementEvents?: {
+      includeDetailedInfo?: boolean | null,
+      includeParticipantsInfo?: boolean | null,
+      includeSignedDocuments?: boolean | null,
+      includeDocumentsInfo?: boolean | null
+    } | null
+  } | null,
+  created?: string | null,
+  webhookSubscriptionEvents?: string[] | null,
+  applicationDisplayName?: string | null,
+  problemNotificationEmails?: {
+    email?: string | null
+  }[] | null,
+  scope?: string | null,
+  name?: string | null,
+  id?: string | null,
+  lastModified?: string | null,
+  state?: string | null,
+  applicationName?: string | null,
+  resourceType?: string | null,
+  status?: string | null,
+  webhookEndpointInfo?: {
+    webhookEndpointId?: string | null,
+    domainPrefix?: string | null,
+    urlSuffix?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Retrieves webhooks for a user in Acrobat Sign. OAuth scope options include webhook_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `showInActiveWebhooks` | `boolean` | No | A query parameter to fetch all the inactive webhooks along with the active webhooks. |
+| `scope` | `ACCOUNT \| GROUP \| USER \| RESOURCE` | No | Scope of webhook. The possible values are ACCOUNT, GROUP, USER or RESOURCE |
+| `resourceType` | `AGREEMENT \| WIDGET \| MEGASIGN \| LIBRARY_DOCUMENT` | No | The type of resource on which webhook was created. The possible values are AGREEMENT, WIDGET, MEGASIGN and LIBRARY_DOCUMENT. |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userWebhookList?: {
+    resourceId?: string | null,
+    webhookUrlInfo?: {
+      url?: string | null
+    } | null,
+    webhookSubscriptionEvents?: string[] | null,
+    scope?: string | null,
+    name?: string | null,
+    id?: string | null,
+    lastModified?: string | null,
+    applicationDisplayName?: string | null,
+    applicationName?: string | null,
+    problemNotificationEmails?: {
+      email?: string | null
+    }[] | null,
+    resourceType?: string | null,
+    status?: string | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Updates a webhook in Acrobat Sign. OAuth scope options include webhook_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.webhooks.update({
+	webhookId: 'mock-webhookId',
+	name: 'Partnership agreement',
+	scope: 'ACCOUNT',
+	state: 'ACTIVE',
+	webhookSubscriptionEvents: ['AGREEMENT_CREATED'],
+	webhookUrlInfo: { url: 'https://example.com/adobesign' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `webhookId` | `string` | Yes | The webhook identifier, as returned by the webhook creation API or retrieved from the API to fetch webhooks. |
+| `resourceId` | `string` | No | Id of the resource type for which you want to create webhook. Provide agreementId if webhook needs to be created for an agreement. Similarly, widgetId if webhook needs to be created for a web form, megaSignId if webhook needs to be created for a bulk send and libraryDocumentId if webhook needs to be created for a library document. For GROUP scope, provide the groupId to override (the API user must be an administrator), or omit it to default to the API user's group. Need to specify only if scope is 'RESOURCE' OR 'GROUP'. Can't be modified in PUT request |
+| `webhookUrlInfo` | `object` | No | — |
+| `webhookConditionalParams` | `object` | No | — |
+| `webhookSubscriptionEvents` | `(AGREEMENT_CREATED \| AGREEMENT_ACTION_DELEGATED \| AGREEMENT_RECALLED \| AGREEMENT_REJECTED \| AGREEMENT_EXPIRED \| AGREEMENT_ACTION_COMPLETED \| AGREEMENT_WORKFLOW_COMPLETED \| AGREEMENT_RESTARTED \| AGREEMENT_EMAIL_VIEWED \| AGREEMENT_MODIFIED \| AGREEMENT_SHARED \| AGREEMENT_UNSHARED \| AGREEMENT_UNSHARED_AUTO \| AGREEMENT_READY_TO_VAULT \| AGREEMENT_VAULTED \| AGREEMENT_ACTION_REQUESTED \| AGREEMENT_ACTION_REPLACED_SIGNER \| AGREEMENT_AUTO_CANCELLED_CONVERSION_PROBLEM \| AGREEMENT_DOCUMENTS_DELETED \| AGREEMENT_EMAIL_BOUNCED \| AGREEMENT_SMS_MESSAGE_BOUNCED \| AGREEMENT_WHATSAPP_MESSAGE_BOUNCED \| AGREEMENT_KBA_AUTHENTICATED \| AGREEMENT_OFFLINE_SYNC \| AGREEMENT_EMAIL_OTP_AUTHENTICATED \| AGREEMENT_USER_ACK_AGREEMENT_MODIFIED \| AGREEMENT_WEB_IDENTITY_AUTHENTICATED \| AGREEMENT_READY_TO_NOTARIZE \| AGREEMENT_EXPIRATION_UPDATED \| AGREEMENT_REMINDER_SENT \| AGREEMENT_SIGNER_NAME_CHANGED_BY_SIGNER \| AGREEMENT_REMINDER_INITIATED \| AGREEMENT_DOCUMENTS_VIEWED \| AGREEMENT_DOCUMENTS_VIEWED_PASSWORD_PROTECTED \| AGREEMENT_PAUSED \| AGREEMENT_RESUMED \| AGREEMENT_PAUSED_EXPIRED \| AGREEMENT_PAUSE_EXPIRATION_WARNING_SENT \| AGREEMENT_ALL \| MEGASIGN_CREATED \| MEGASIGN_RECALLED \| MEGASIGN_SHARED \| MEGASIGN_REMINDER_SENT \| MEGASIGN_REMINDER_INITIATED \| MEGASIGN_ALL \| WIDGET_CREATED \| WIDGET_MODIFIED \| WIDGET_SHARED \| WIDGET_ENABLED \| WIDGET_DISABLED \| WIDGET_AUTO_CANCELLED_CONVERSION_PROBLEM \| WIDGET_ALL \| LIBRARY_DOCUMENT_CREATED \| LIBRARY_DOCUMENT_AUTO_CANCELLED_CONVERSION_PROBLEM \| LIBRARY_DOCUMENT_MODIFIED \| LIBRARY_DOCUMENT_ALL)[]` | Yes | Determines events for which the webhook is triggered. The possible values are AGREEMENT_CREATED : When an agreement is created , AGREEMENT_ACTION_DELEGATED : When an agreement is delegated , AGREEMENT_RECALLED : When an agreement is recalled , AGREEMENT_REJECTED : When an agreement is rejected , AGREEMENT_RESTARTED : When an agreement is restarted , AGREEMENT_EXPIRED : When an agreement expires , AGREEMENT_ACTION_COMPLETED : When an agreement action is completed , AGREEMENT_WORKFLOW_COMPLETED : When an agreement workflow is completed , AGREEMENT_EMAIL_VIEWED : When an agreement's email is viewed , AGREEMENT_MODIFIED : When an agreement is modified , AGREEMENT_SHARED : When an agreement is shared , AGREEMENT_UNSHARED : When an agreement is unshared , AGREEMENT_UNSHARED_AUTO : When an agreement is unshared auto , AGREEMENT_READY_TO_VAULT : When an agreement is ready to vault , AGREEMENT_VAULTED : When an agreement is vaulted , AGREEMENT_ACTION_REQUESTED : When an agreement action is requested , AGREEMENT_ACTION_REPLACED_SIGNER : When signer is replaced for an agreement , AGREEMENT_AUTO_CANCELLED_CONVERSION_PROBLEM : When an agreement is auto-cancelled due to conversion problem , AGREEMENT_DOCUMENTS_DELETED : When an agreement documents are deleted , AGREEMENT_EMAIL_BOUNCED : When an agreement email gets bounced , AGREEMENT_SMS_MESSAGE_BOUNCED : When an agreement SMS gets bounced , AGREEMENT_WHATSAPP_MESSAGE_BOUNCED : When an agreement WhatsApp gets bounced , AGREEMENT_KBA_AUTHENTICATED : When an agreement KBA is authenticated , AGREEMENT_EMAIL_OTP_AUTHENTICATED : When an agreement EMAIL OTP is authenticated , AGREEMENT_OFFLINE_SYNC : When an agreement is synced offline , AGREEMENT_USER_ACK_AGREEMENT_MODIFIED : User Acknowledgement when an agreement is modified , AGREEMENT_WEB_IDENTITY_AUTHENTICATED : When an agreement web identity is authenticated , AGREEMENT_READY_TO_NOTARIZE: When an agreement is ready for notarization , AGREEMENT_EXPIRATION_UPDATED: When agreement expiration time is updated , AGREEMENT_REMINDER_SENT: When an agreement reminder is sent , AGREEMENT_SIGNER_NAME_CHANGED_BY_SIGNER : When a signer changes his name at signing , AGREEMENT_REMINDER_INITIATED: When an agreement reminder is initiated , AGREEMENT_DOCUMENTS_VIEWED: An agreement is initially viewed by an user since its creation or modification , AGREEMENT_DOCUMENTS_VIEWED_PASSWORD_PROTECTED: A password protected agreement PDF is initially viewed by an user since its creation or modification , AGREEMENT_PAUSED: When an agreement is paused , AGREEMENT_RESUMED: When a paused agreement is resumed , AGREEMENT_PAUSED_EXPIRED: When a paused agreement expires after the pause period , AGREEMENT_PAUSE_EXPIRATION_WARNING_SENT: When a pause expiration warning is sent , AGREEMENT_ALL : All the supported agreement events for Webhooks , MEGASIGN_CREATED : When a bulk send is created , MEGASIGN_RECALLED : When a bulk send is recalled , MEGASIGN_SHARED : When a bulk send is shared , MEGASIGN_REMINDER_SENT: When a bulk send reminder is sent , MEGASIGN_REMINDER_INITIATED: When a bulk send reminder is initiated , MEGASIGN_ALL : All the supported Send in Bulk events for Webhooks , WIDGET_CREATED : When a web form is created , WIDGET_MODIFIED : When a web form is modified , WIDGET_SHARED : When a web form is shared , WIDGET_ENABLED : When a web form is enabled , WIDGET_DISABLED : When a web form is disabled , WIDGET_AUTO_CANCELLED_CONVERSION_PROBLEM : When a web form is auto-cancelled due to conversion problem , WIDGET_ALL : All the supported web form events for Webhooks , LIBRARY_DOCUMENT_CREATED : When a library document is created , LIBRARY_DOCUMENT_AUTO_CANCELLED_CONVERSION_PROBLEM : When a library document is auto-cancelled due to conversion problem , LIBRARY_DOCUMENT_MODIFIED : When a library document is modified , LIBRARY_DOCUMENT_ALL : All the supported library document events for Webhooks |
+| `applicationDisplayName` | `string` | No | The display name of the application through which webhook is created |
+| `problemNotificationEmails` | `object[]` | No | Emails of existing Acrobat Sign users to receive warnings and disablement notifications, only Admins can set this. |
+| `scope` | `ACCOUNT \| GROUP \| USER \| RESOURCE` | Yes | Scope of webhook. Can't be modified in PUT request. The possible values are ACCOUNT, GROUP, USER or RESOURCE |
+| `name` | `string` | Yes | The name of the webhook |
+| `id` | `string` | No | The unique identifier of the webhook. Will only be returned in GET request. Can't be modified in PUT request |
+| `lastModified` | `string` | No | Timestamp when the webhook was last updated. Will only be returned in GET request. Can't be modified in PUT request |
+| `state` | `ACTIVE` | Yes | The state in which the webhook should be created |
+| `applicationName` | `string` | No | The name of the application through which webhook is created |
+| `resourceType` | `AGREEMENT \| WIDGET \| MEGASIGN \| LIBRARY_DOCUMENT` | No | The resource for which you want to create webhook. Need to specify only if scope is 'RESOURCE'. Can't be modified in PUT request. The possible values are AGREEMENT, WIDGET, MEGASIGN AND LIBRARY_DOCUMENT |
+| `status` | `ACTIVE \| INACTIVE` | No | Status of the webhook. Determines whether the webhook will be actually triggered. Default: ACTIVE, if ACTIVE, this webhook will receive event requests. If INACTIVE, this webhook will not receive event requests. Can't provide status in POST/PUT requests. |
+| `webhookEndpointInfo` | `object` | No | Link an Adobe OAuth 2.0 webhook endpoint. |
+
+<AccordionGroup>
+<Accordion title="webhookUrlInfo full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+
+<Accordion title="webhookConditionalParams full type">
+
+```text
+{
+  webhookWidgetEvents?: {
+    includeDetailedInfo?: boolean,
+    includeParticipantsInfo?: boolean,
+    includeDocumentsInfo?: boolean
+  },
+  webhookMegaSignEvents?: {
+    includeDetailedInfo?: boolean
+  },
+  webhookLibraryDocumentEvents?: {
+    includeDetailedInfo?: boolean,
+    includeDocumentsInfo?: boolean
+  },
+  webhookAgreementEvents?: {
+    includeDetailedInfo?: boolean,
+    includeParticipantsInfo?: boolean,
+    includeSignedDocuments?: boolean,
+    includeDocumentsInfo?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="problemNotificationEmails full type">
+
+```text
+{
+  email?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="webhookEndpointInfo full type">
+
+```text
+{
+  webhookEndpointId: string,
+  domainPrefix?: string,
+  urlSuffix?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateState
+
+`webhooks.updateState`
+
+Updates the state of a webhook identified by webhookId in the path in Acrobat Sign. OAuth scope options include webhook_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.webhooks.updateState({ webhookId: 'mock-webhookId', state: 'ACTIVE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `webhookId` | `string` | Yes | The webhook identifier, as returned by the webhook creation API or retrieved from the API to fetch webhooks. |
+| `state` | `ACTIVE \| INACTIVE` | Yes | The state to which the webhook should be changed to |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,303 @@
+---
+title: "QuickBooks Time API: Projects"
+sidebarTitle: "Projects"
+description: "QuickBooks Time API reference for Projects: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create one or more TSheets Projects. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.projects.create({
+	data: [{
+		name: 'Xmas Party 2019',
+		parent_jobcode_id: 6386823,
+		description: 'This is the project to track all party prep.',
+		start_date: '2019-11-05',
+		due_date: '2019-12-15',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  status?: string,
+  start_date?: string,
+  due_date?: string,
+  completed_date?: string,
+  active?: boolean,
+  linked_objects?: Record<string, any>,
+  jobcode_id?: number,
+  parent_jobcode_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    projects?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      jobcode_id?: number | null,
+      parent_jobcode_id?: number | null,
+      name?: string | null,
+      status?: string | null,
+      description?: string | null,
+      start_date?: string | null,
+      due_date?: string | null,
+      completed_date?: string | null,
+      active?: boolean | null,
+      last_modified?: string | null,
+      created?: string | null,
+      linked_objects?: {
+        notes_read_times?: any[] | null
+      } | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    jobcodes?: Record<string, {
+      id?: number | null,
+      active?: boolean | null,
+      parent_id?: number | null,
+      assigned_to_all?: boolean | null,
+      type?: string | null,
+      billable?: boolean | null,
+      billable_rate?: number | null,
+      short_code?: string | null,
+      name?: string | null,
+      created?: string | null,
+      last_modified?: string | null,
+      has_children?: boolean | null,
+      required_customfields?: any[] | null,
+      filtered_customfielditems?: string | Record<string, number[]> | any[] | null,
+      locations?: any[] | null,
+      geofence_config_id?: any | null,
+      project_id?: number | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projects.list`
+
+Retrieves a list of projects, with optional filters to narrow down the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Comma-separated list of project ids. |
+| `jobcode_ids` | `number[]` | No | Comma-separated list of jobcode ids associated with a project. |
+| `parent_jobcode_id` | `number` | No | Id of a project jobcode's parent to use for filtering. Only projects whose jobcode has a `parent_id` set to this value will be returned. |
+| `name` | `string` | No | * will be interpreted as a wild card. Starts matching from the beginning of the string. |
+| `active` | `yes \| no \| both` | No | 'yes', 'no', or 'both'. Default is 'yes'. |
+| `by_jobcode_assignment` | `boolean` | No | true or false. If specified, only projects with a `jobcode_id` the user is assigned to will be returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    projects?: Record<string, {
+      id?: number | null,
+      jobcode_id?: number | null,
+      parent_jobcode_id?: number | null,
+      name?: string | null,
+      status?: string | null,
+      description?: string | null,
+      start_date?: string | null,
+      due_date?: string | null,
+      completed_date?: string | null,
+      active?: boolean | null,
+      last_modified?: string | null,
+      created?: string | null,
+      linked_objects?: {
+        notes_read_times?: any[] | null
+      } | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    jobcodes?: Record<string, {
+      id?: number | null,
+      active?: boolean | null,
+      parent_id?: number | null,
+      assigned_to_all?: boolean | null,
+      type?: string | null,
+      billable?: boolean | null,
+      billable_rate?: number | null,
+      short_code?: string | null,
+      name?: string | null,
+      created?: string | null,
+      last_modified?: string | null,
+      has_children?: boolean | null,
+      required_customfields?: any[] | null,
+      filtered_customfielditems?: string | Record<string, number[]> | null,
+      locations?: any[] | null
+    }> | null
+  } | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`projects.update`
+
+Edit one or more TSheets Projects. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.projects.update({
+	data: [{ id: 527093, status: 'complete', name: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  status?: string,
+  start_date?: string,
+  due_date?: string,
+  completed_date?: string,
+  active?: boolean,
+  linked_objects?: Record<string, any>,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    projects?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      jobcode_id?: number | null,
+      parent_jobcode_id?: number | null,
+      name?: string | null,
+      status?: string | null,
+      description?: string | null,
+      start_date?: string | null,
+      due_date?: string | null,
+      completed_date?: string | null,
+      active?: boolean | null,
+      last_modified?: string | null,
+      created?: string | null,
+      linked_objects?: {
+        notes_read_times?: any[] | null
+      } | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    jobcodes?: Record<string, {
+      id?: number | null,
+      active?: boolean | null,
+      parent_id?: number | null,
+      assigned_to_all?: boolean | null,
+      type?: string | null,
+      billable?: boolean | null,
+      billable_rate?: number | null,
+      short_code?: string | null,
+      name?: string | null,
+      created?: string | null,
+      last_modified?: string | null,
+      has_children?: boolean | null,
+      required_customfields?: any[] | null,
+      filtered_customfielditems?: string | Record<string, number[]> | null,
+      locations?: any[] | null,
+      geofence_config_id?: any | null,
+      project_id?: number | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

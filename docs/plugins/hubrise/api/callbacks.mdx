@@ -1,0 +1,157 @@
+---
+title: "HubRise API: Callbacks"
+sidebarTitle: "Callbacks"
+description: "HubRise API reference for Callbacks: 3 `hubrise.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HubRise API reference](/plugins/hubrise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`callbacks.delete`
+
+Unregister the callback and its subscribed events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubrise.api.callbacks.delete({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`callbacks.get`
+
+Read the callback endpoint and events for this connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubrise.api.callbacks.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  events?: Record<string, string[]>
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsert
+
+`callbacks.upsert`
+
+Replace the callback and the event subscriptions for this connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubrise.api.callbacks.upsert({
+	body: {
+		url: 'https://example.com/webhooks?hubrise_route=location-example',
+		events: {
+			order: ['create', 'update'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string | null,
+  events: {
+    order?: (create | update)[],
+    own_order?: update[],
+    customer?: (create | update)[],
+    customer_list?: (create | update | delete)[],
+    delivery?: (create | update)[],
+    own_order_delivery?: (create | update)[],
+    catalog?: (create | update | delete)[],
+    location?: update[],
+    inventory?: (patch | update)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  events?: Record<string, string[]>
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
