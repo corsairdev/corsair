@@ -436,32 +436,30 @@ export const sapconcurEndpointMeta = {
 	'reportWorkflows.approve': {
 		riskLevel: 'destructive',
 		description:
-			'| Name|Description| Endpoint | | ---|---|-------------| |expense.report.read| Get information about expense reports.| GET | |expense.report.readwrite|Read and write expense report headers.| PATCH, POST | |expense.report.workflowstatus.write|Approve or Send Back the Report in the workflow| PATCH |.',
+			'Approve the expense report and advance it to the next workflow step.',
 	},
 	'reportWorkflows.approveAsUser': {
 		riskLevel: 'destructive',
 		description:
-			'| Name|Description| Endpoint | | ---|---|-------------| |expense.report.read| Get information about expense reports.| GET | |expense.report.readwrite|Read and write expense report headers.| PATCH, POST | |expense.report.workflowstatus.write|Approve or Send Back the Report in the workflow| PATCH |.',
+			'Approve the expense report in the selected manager, processor or proxy context.',
 	},
 	'reportWorkflows.recall': {
 		riskLevel: 'destructive',
 		description:
-			'| Name|Description| Endpoint | | ---|---|-------------| |expense.report.read| Get information about expense reports.| GET | |expense.report.readwrite|Read and write expense report headers.| PATCH, POST | |expense.report.workflowstatus.write|Approve or Send Back the Report in the workflow| PATCH |.',
+			'Return a submitted report to an unsubmitted state for editing.',
 	},
 	'reportWorkflows.sendBack': {
 		riskLevel: 'destructive',
-		description:
-			'| Name|Description| Endpoint | | ---|---|-------------| |expense.report.read| Get information about expense reports.| GET | |expense.report.readwrite|Read and write expense report headers.| PATCH, POST | |expense.report.workflowstatus.write|Approve or Send Back the Report in the workflow| PATCH |.',
+		description: 'Send the expense report back to its owner for corrections.',
 	},
 	'reportWorkflows.sendBackAsUser': {
 		riskLevel: 'destructive',
 		description:
-			'| Name|Description| Endpoint | | ---|---|-------------| |expense.report.read| Get information about expense reports.| GET | |expense.report.readwrite|Read and write expense report headers.| PATCH, POST | |expense.report.workflowstatus.write|Approve or Send Back the Report in the workflow| PATCH |.',
+			'Return the expense report to its owner from the selected user context.',
 	},
 	'reportWorkflows.submit': {
 		riskLevel: 'destructive',
-		description:
-			'* The Approve function advances the specified report to the next step (use the short URL Approve API if the report is in a system step). * The Send Back function sends back the specified report to the report owner. * The Recall function moves the specified report to an unsubmitted state.',
+		description: 'Submit a draft expense report to the approval workflow.',
 	},
 	'reports.create': {
 		riskLevel: 'write',

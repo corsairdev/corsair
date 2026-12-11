@@ -745,7 +745,7 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
 	for (const [key, value] of Object.entries(body)) {
-		if (ECHO_KEYS.has(key)) continue;
+		if (ECHO_KEYS.has(key) || /amount/i.test(key)) continue;
 		result[key] = withoutEchoedValues(value, depth + 1);
 	}
 	return result;
