@@ -386,6 +386,7 @@ export const BaseProviders = [
 	'extractaai',
 	'facebook',
 	'factorial',
+	'fairing',
 	'fal',
 	'faraday',
 	'fathom',
@@ -1623,6 +1624,7 @@ export const ProviderDisplayNames = {
 	extractaai: 'Extracta.ai',
 	facebook: 'Facebook',
 	factorial: 'Factorial',
+	fairing: 'Fairing',
 	fal: 'fal',
 	faraday: 'Faraday',
 	fathom: 'Fathom',
@@ -2867,6 +2869,7 @@ export type AllProviders =
 	| 'extractaai'
 	| 'facebook'
 	| 'factorial'
+	| 'fairing'
 	| 'fal'
 	| 'faraday'
 	| 'fathom'
