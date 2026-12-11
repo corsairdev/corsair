@@ -1,0 +1,300 @@
+{
+  "id": "floo",
+  "displayName": "Floo",
+  "description": "Build and run production web apps with your agent on Floo, covering orgs, apps, deploys, environment variables and logs through the Floo MCP server.",
+  "npmPackageName": "@corsair-dev/floo",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 7,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "tenant_external_id"]
+    }
+  ],
+  "api": [
+    {
+      "path": "floo.api.apps.create",
+      "shortPath": "apps.create",
+      "description": "Create a new app on Floo (create_app)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "accessMode",
+            "optional": true,
+            "type": "public | accounts"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ kind: github | floo, repo?: string, branch?: string, template?: starter | storefront }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tool",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "floo.api.apps.list",
+      "shortPath": "apps.list",
+      "description": "List apps on Floo, optionally for one org (list_apps)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tool",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "floo.api.deploys.list",
+      "shortPath": "deploys.list",
+      "description": "List deploys for an app (list_deploys)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tool",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "floo.api.deploys.plan",
+      "shortPath": "deploys.plan",
+      "description": "Plan a deploy for an app without deploying (plan_deploy)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "app",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "github | floo"
+          },
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "head",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remotes",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tool",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "floo.api.envs.set",
+      "shortPath": "envs.set",
+      "description": "Set an environment variable or secret on an app in production (set_env_var)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "dev | prod"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "isSecret",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tool",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "floo.api.logs.get",
+      "shortPath": "logs.get",
+      "description": "Get recent logs for an app (get_logs)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tool",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "floo.api.orgs.list",
+      "shortPath": "orgs.list",
+      "description": "List the Floo orgs the API key can reach (list_orgs)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tool",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
