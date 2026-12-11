@@ -370,3 +370,65 @@ it('resolves the stored credential and regional origin independently', async () 
 		testDb.cleanup();
 	}
 });
+
+it('sends an Adobe Sign locale and a scheduled reminder timestamp as documented', async () => {
+	const client = createCorsair({
+		plugins: [
+			adobesign({
+				key: 'mock-key',
+				apiOrigin: 'https://api.eu1.adobesign.com',
+			}),
+		],
+	}).adobesign.api;
+	const call = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(json('fr_FR'))
+		.mockResolvedValueOnce(json({ id: 'reminder-1' }));
+	await client.users.updateLocale({ userId: 'user-1', locale: 'fr_FR' });
+	const nextSentDate = '2027-01-15T18:46:19Z';
+	const reminder = {
+		nextSentDate,
+		status: 'ACTIVE' as const,
+		recipientParticipantIds: ['participant-1'],
+	};
+	await client.agreements.createReminders({
+		agreementId: 'agreement-1',
+		...reminder,
+	});
+	expect(JSON.parse(String(call.mock.calls[0]?.[1]?.body))).toEqual({
+		locale: 'fr_FR',
+	});
+	expect(JSON.parse(String(call.mock.calls[1]?.[1]?.body))).toEqual(reminder);
+});
+
+it('negotiates JSON form data and keeps other document downloads strict', async () => {
+	const client = createCorsair({
+		plugins: [
+			adobesign({
+				key: 'mock-key',
+				apiOrigin: 'https://api.eu1.adobesign.com',
+			}),
+		],
+	}).adobesign.api;
+	const sent = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(json({ sample: 'value' }))
+		.mockResolvedValueOnce(json({ message: 'unexpected' }))
+		.mockResolvedValueOnce(new Response(null));
+	const args = { agreementId: 'agreement-1' };
+	await expect(client.agreements.downloadFormData(args)).resolves.toMatchObject(
+		{
+			contentType: 'application/json',
+			filename: expect.stringMatching(/\.json$/),
+		},
+	);
+	expect(new Headers(sent.mock.calls[0]?.[1]?.headers).get('accept')).toBe(
+		'application/json, text/csv',
+	);
+	await expect(
+		client.agreements.downloadCombinedDocument(args),
+	).rejects.toThrow(/unexpected document content type/);
+	await expect(
+		client.agreements.downloadCombinedDocument(args),
+	).rejects.toThrow(/without a file/);
+});

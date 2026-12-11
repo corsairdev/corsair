@@ -69,6 +69,8 @@ export type AdobeSignRequest = {
 	body?: unknown;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
+	/** Content types documented for this download route. */
+	fileTypes?: readonly string[];
 	conditional?: boolean;
 	report?: boolean;
 	timeoutMs?: number;
@@ -207,7 +209,8 @@ async function requestAdobeSign(
 	const headers = new Headers({
 		Accept:
 			options.responseType === 'binary'
-				? 'application/octet-stream, application/pdf, application/zip, image/*, text/csv, text/plain'
+				? (options.fileTypes?.join(', ') ??
+					'application/octet-stream, application/pdf, application/zip, image/*, text/csv, text/plain')
 				: 'application/json',
 		...options.headers,
 		Authorization: `Bearer ${key}`,
@@ -266,7 +269,11 @@ async function requestAdobeSign(
 				?.split(';')[0]
 				?.trim()
 				.toLowerCase();
-			if (!type || type.includes('json') || type.includes('html')) {
+			if (
+				!type ||
+				type.includes('html') ||
+				(type.includes('json') && !options.fileTypes?.includes(type))
+			) {
 				throw new Error(
 					'AdobeSign returned an unexpected document content type',
 				);

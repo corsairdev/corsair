@@ -6640,7 +6640,45 @@ export type AdobeSignOperationInputs = {
 		/** The user identifier, as provided by GET /users or POST /users */
 		userId: string;
 		/** The UI locale of the user */
-		locale?: '[en_US, in_ID, ca_ES, cs_CZ, da_DK, de_DE, en_GB, en_US_Echosign, es_ES, eu_ES, fr_FR, hr_HR, is_IS, it_IT, hu_HU, ms_MY, nl_NL, no_NO, nb_NO, nn_NO, pl_PL, pt_BR, pt_PT, ro_RO, sk_SK, sl_SI, fi_FI, sv_SE, vi_VN, tr_TR, ru_RU, uk_UA, th_TH, ja_JP, zh_CN, zh_TW, ko_KR, zz_ZZ]';
+		locale?:
+			| 'en_US'
+			| 'in_ID'
+			| 'ca_ES'
+			| 'cs_CZ'
+			| 'da_DK'
+			| 'de_DE'
+			| 'en_GB'
+			| 'en_US_Echosign'
+			| 'es_ES'
+			| 'eu_ES'
+			| 'fr_FR'
+			| 'hr_HR'
+			| 'is_IS'
+			| 'it_IT'
+			| 'hu_HU'
+			| 'ms_MY'
+			| 'nl_NL'
+			| 'no_NO'
+			| 'nb_NO'
+			| 'nn_NO'
+			| 'pl_PL'
+			| 'pt_BR'
+			| 'pt_PT'
+			| 'ro_RO'
+			| 'sk_SK'
+			| 'sl_SI'
+			| 'fi_FI'
+			| 'sv_SE'
+			| 'vi_VN'
+			| 'tr_TR'
+			| 'ru_RU'
+			| 'uk_UA'
+			| 'th_TH'
+			| 'ja_JP'
+			| 'zh_CN'
+			| 'zh_TW'
+			| 'ko_KR'
+			| 'zz_ZZ';
 	};
 	'users.updateState': {
 		/** The userId or email of API caller using the account or group token in the format userid:{userId} OR email:{email}. If it is not specified, then the caller is inferred from the token. */

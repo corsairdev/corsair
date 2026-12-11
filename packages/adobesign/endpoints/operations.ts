@@ -159,6 +159,7 @@ async function buildForm(
 
 /** File extensions for the content types downloads come back as. */
 const EXTENSIONS: Record<string, string> = {
+	'application/json': 'json',
 	'application/pdf': 'pdf',
 	'application/zip': 'zip',
 	'application/x-zip-compressed': 'zip',
@@ -295,7 +296,10 @@ export function createAdobeSignOperation<Id extends AdobeSignOperationId>(
 			request.body = await buildForm(operation, valid, wire);
 		}
 
-		if (operation.response === 'file') request.responseType = 'binary';
+		if (operation.response === 'file') {
+			request.responseType = 'binary';
+			request.fileTypes = operation.fileTypes;
+		}
 		request.conditional = operation.conditional;
 		request.report = id === 'reports.downloadLatest';
 		const {
@@ -308,6 +312,13 @@ export function createAdobeSignOperation<Id extends AdobeSignOperationId>(
 			response = { notModified: true, status };
 		} else if (status === 202 && request.report) {
 			response = { pending: true, status, retryAfterMs };
+		} else if (operation.response === 'file') {
+			if (!isBinaryResponse(result) || !result.bytes.length) {
+				throw new Error(`Acrobat Sign ${id} answered without a file`);
+			}
+			response = toFileOutput(result.bytes, result.contentType, {
+				filename: fileNameFor(id, result.contentType),
+			});
 		} else if (operation.response === 'empty' || result === undefined) {
 			response = {
 				success: true,
@@ -316,13 +327,6 @@ export function createAdobeSignOperation<Id extends AdobeSignOperationId>(
 					? {}
 					: { body: maskAdobeSignOutput(result, ctx.key) }),
 			};
-		} else if (operation.response === 'file') {
-			if (!isBinaryResponse(result) || !result.bytes.length) {
-				throw new Error(`Acrobat Sign ${id} answered without a file`);
-			}
-			response = toFileOutput(result.bytes, result.contentType, {
-				filename: fileNameFor(id, result.contentType),
-			});
 		} else {
 			const safe = maskAdobeSignOutput(result, ctx.key);
 			response =

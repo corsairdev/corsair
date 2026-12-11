@@ -554,7 +554,10 @@ function buildOutputSchema(operation: AdobeSignOperationDefinition): z.ZodType {
 		operation.response === 'file'
 			? FileOutputSchema
 			: schemaFromOpenApi(operation.output, 'response', definitionCache);
-	const withEmpty = z.union([schema, AdobeSignEmptyResponseSchema]);
+	const withEmpty =
+		operation.response === 'file'
+			? schema
+			: z.union([schema, AdobeSignEmptyResponseSchema]);
 	if (operation.id === 'reports.downloadLatest')
 		return z.union([withEmpty, ReportPendingSchema]);
 	if (operation.conditional) return z.union([withEmpty, NotModifiedSchema]);

@@ -63,6 +63,11 @@ it('acknowledges registered app intent and authenticates each delivery against i
 			response: { success: true },
 			responseHeaders: headers,
 		});
+		await expect(processWebhook(corsair, headers, {})).resolves.toMatchObject({
+			action: 'delivery.verifyIntent',
+			response: { success: true },
+			responseHeaders: headers,
+		});
 		const payload = JSON.stringify({ ...notice, webhookId });
 		await expect(
 			processWebhook(corsair, headers, payload),

@@ -52,12 +52,14 @@ function header(
 }
 
 function isIntentRequest(body: unknown): boolean {
+	if (body == null || (typeof body === 'string' && body.trim() === ''))
+		return true;
+	const parsed = parse(body);
 	return (
-		body == null ||
-		(typeof body === 'string' && body.trim() === '') ||
-		(typeof body === 'object' &&
-			!Array.isArray(body) &&
-			Object.keys(body).length === 0)
+		!!parsed &&
+		typeof parsed === 'object' &&
+		!Array.isArray(parsed) &&
+		Object.keys(parsed).length === 0
 	);
 }
 
