@@ -436,9 +436,7 @@ function schemaFromOpenApi(
 				objectSchema = objectSchema.superRefine((input, ctx) => {
 					const given = input as Record<string, unknown>;
 					const met = alternatives.some((names) =>
-						names.every(
-							(name) => given[name] !== undefined && given[name] !== null,
-						),
+						names.every((name) => given[name] !== undefined),
 					);
 					if (!met) {
 						ctx.addIssue({

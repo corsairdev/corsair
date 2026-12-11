@@ -646,17 +646,20 @@
             "type": "string",
             "description": "The label of the card. Cards without labels are not allowed. If set to `null`, the default label will be set according to the card's type. :::tip[Default labels] For virtual cards, the default label is `Virtual`. For physical cards, depending on the type, it can be, for example, `Standard` or `Metal`. As these values depend on available card types, they are subject to change over time. :::",
             "minLength": 1,
-            "maxLength": 30
+            "maxLength": 30,
+            "nullable": true
           },
           "spending_limits": {
             "description": "All spending limits to be set for the card. You can have at most 1 periodic (day/week/month/quarter/all-time) and 1 non-periodic (single transaction) limit at a time. If you try to specify 2 periodic limits at a time, it will result in an error. Use `null` as the value for a specific limit to erase that limit. Use `null` as the value for the `spending_limits` object to erase all limits.",
             "type": "object",
-            "$ref": "SpendingLimitsSchema"
+            "$ref": "SpendingLimitsSchema",
+            "nullable": true
           },
           "spending_period": {
             "description": "The controls for the card's spending period. They let you set or modify the dates when the card should become available or unavailable for spending, and define what happens after the end date. If specified, you must provide at least one of these: - `start_date` - `end_date` together with `end_date_action` The spending period dates must be in the future. The dates are inclusive. This means that: - If you set the `start_date` to `2026-03-31`, the card will become active on that day. - If you set the `end_date` to `2027-12-31`, the card will be active through that day, and will be locked/terminated starting on 1st Jan 2028. :::note You can update the spending period settings in a few ways, depending on your use case: - To remove the start date, but keep the end date settings, provide the current `spending_period` settings without the `start_date`. - To remove the start date when no end date is set, provide the `spending_period.start_date` set to `null`. - To remove **all** spending period settings, provide `spending_period` set to `null`. If you wish to erase a spending period end date, you can do this in a similar way, applying the steps to `spending_period.end_date` and `spending_period.end_date_action`. :::",
             "type": "object",
-            "$ref": "SpendingPeriodSchema"
+            "$ref": "SpendingPeriodUpdate",
+            "nullable": true
           },
           "categories": {
             "type": "array",
@@ -990,7 +993,7 @@
             "x-corsair-in": "path"
           },
           "references": {
-            "$ref": "CardReferences",
+            "$ref": "CardReplacementReferences",
             "x-corsair-in": "rawBody"
           }
         },
@@ -1068,19 +1071,22 @@
           "spending_limits": {
             "description": "All spending limits set for the card. You can have at most 1 periodic (day/week/month/quarter/all-time) and 1 non-periodic (single transaction) limit at a time. If you try to specify 2 periodic limits at a time, it will result in an error. Use `null` as the value for a specific limit to erase that limit. Use `null` as the value for the `spending_limits` object to erase all limits. :::note Updating a spending limit does not reset the spending counter. For more information, see the guides: [Manage cards - Update a card](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#update-a-card). :::",
             "type": "object",
-            "$ref": "SpendingLimitsSchema"
+            "$ref": "SpendingLimitsSchema",
+            "nullable": true
           },
           "spending_period": {
             "description": "The controls for the card's spending period. They let you set or modify the dates when the card becomes available or unavailable for spending, and define what happens after the end date. If specified, you must provide at least one of these: - `start_date` - `end_date` together with `end_date_action` The spending period dates must be in the future. The dates are inclusive. This means that: - If you set the `start_date` to `2025-12-31`, the card will become active on that day. - If you set the `end_date` to `2026-06-01`, the card will be active through that day, and will be locked/terminated starting on 2nd June 2026. :::note [] If you wish to unlock a card with a spending period starting in the future and make it available for spending right away, you can do it in a few ways, depending on your use case: - To remove the start date, but keep the end date settings, provide the current `spending_period` settings without the `start_date`. - To remove the start date when no end date is set, provide the `spending_period.start_date` set to `null`. - To remove **all** spending period settings, either provide `spending_period` set to `null`, or use the dedicated endpoint to [unlock](https://developer.revolut.com/docs/api/business#unlock-card) the card. If you wish to erase a spending period end date, you can do this in a similar way, applying the steps to `spending_period.end_date` and `spending_period.end_date_action`. :::",
             "type": "object",
-            "$ref": "SpendingPeriodSchema"
+            "$ref": "SpendingPeriodUpdate",
+            "nullable": true
           },
           "categories": {
             "type": "array",
             "description": "The list of merchant categories that will be available for card spending. Use `null` to erase the value and reset to empty (all categories will be allowed).",
             "items": {
               "$ref": "BusinessMerchantCategory"
-            }
+            },
+            "nullable": true
           },
           "merchant_controls": {
             "description": "The merchant-level controls for card spending. They let you block or allow the card to only transact with specific merchants.",
@@ -2326,7 +2332,6 @@
           },
           "reference": {
             "type": "string",
-            "maxLength": 140,
             "description": "The reference for the payment. - For **BRL**/**KRW**/**VND**/**COP**/**LKR**/**CLP**/**NPR** company transfers, and all **INR** transfers: This field must specify the commercial invoice number. - For other corridors: A piece of text or number you provide to help identify what the payment relates to. It can be used, for example, for reconciliation or tracking purposes. You might include an invoice number, account or transaction ID, or any other reference meaningful to you. If the provided reference is longer than 140 characters, it will be truncated. Note that some recipient banks might truncate the reference even further."
           },
           "charge_bearer": {
@@ -7916,8 +7921,216 @@
       "type": "string",
       "format": "uri"
     },
-    "ValidateAccountNameRequest": {},
-    "ValidateAccountNameResponse": {},
+    "ValidateAccountNameRequest": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "account_no": {
+              "type": "string"
+            },
+            "sort_code": {
+              "type": "string"
+            },
+            "company_name": {
+              "type": "string"
+            },
+            "individual_name": {
+              "type": "object",
+              "required": ["first_name", "last_name"],
+              "properties": {
+                "first_name": {
+                  "type": "string"
+                },
+                "last_name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": ["account_no", "sort_code"],
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": ["individual_name"]
+            },
+            {
+              "required": ["company_name"]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "account_no": {
+              "type": "string"
+            },
+            "bsb": {
+              "type": "string"
+            },
+            "company_name": {
+              "type": "string"
+            },
+            "individual_name": {
+              "type": "object",
+              "required": ["first_name", "last_name"],
+              "properties": {
+                "first_name": {
+                  "type": "string"
+                },
+                "last_name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": ["account_no", "bsb"],
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": ["individual_name"]
+            },
+            {
+              "required": ["company_name"]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "iban": {
+              "type": "string"
+            },
+            "bic": {
+              "type": "string"
+            },
+            "recipient_country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "recipient_currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "company_name": {
+              "type": "string"
+            },
+            "individual_name": {
+              "type": "object",
+              "required": ["first_name", "last_name"],
+              "properties": {
+                "first_name": {
+                  "type": "string"
+                },
+                "last_name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": ["iban", "recipient_country", "recipient_currency"],
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": ["individual_name"]
+            },
+            {
+              "required": ["company_name"]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "iban": {
+              "type": "string"
+            },
+            "bic": {
+              "type": "string"
+            },
+            "recipient_country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "recipient_currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "company_name": {
+              "type": "string"
+            },
+            "individual_name": {
+              "type": "object",
+              "required": ["first_name", "last_name"],
+              "properties": {
+                "first_name": {
+                  "type": "string"
+                },
+                "last_name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": ["iban", "recipient_country", "recipient_currency"],
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": ["individual_name"]
+            },
+            {
+              "required": ["company_name"]
+            }
+          ]
+        }
+      ]
+    },
+    "ValidateAccountNameResponse": {
+      "type": "object",
+      "properties": {
+        "result_code": {
+          "type": "string",
+          "enum": [
+            "matched",
+            "close_match",
+            "not_matched",
+            "cannot_be_checked",
+            "temporarily_unavailable"
+          ]
+        },
+        "reason": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            }
+          }
+        },
+        "company_name": {
+          "type": "string"
+        },
+        "individual_name": {
+          "type": "object",
+          "required": ["first_name", "last_name"],
+          "properties": {
+            "first_name": {
+              "type": "string"
+            },
+            "last_name": {
+              "type": "string"
+            }
+          }
+        },
+        "name_validation_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": ["result_code"]
+    },
     "Webhook-v2": {
       "type": "object",
       "required": ["id", "url", "events", "signing_secret"],
@@ -8036,6 +8249,44 @@
       "items": {
         "$ref": "Webhook-v2-basic"
       }
+    },
+    "CardReplacementReferences": {
+      "description": "References for the card. Up to 5 name-value pairs assigned to the card for tracking. :::info Each time the card is used, the references are recorded in the [transaction details](https://developer.revolut.com/docs/api/business#get-transaction#response) (`card.references`), helping track transactions made with this card. ::: The names must be unique. The references can be [amended](https://developer.revolut.com/docs/api/business#update-card-references) up to 10 times. References are only supported for cards owned by the business (i.e. [company](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) or [auto-issued cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards)). They are **not** supported for [team member cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) (i.e. with `holder_id` present). :::note The references recorded on a transaction are those assigned to the card at the time the transaction took place. If the references are amended, they will only be applied to future transactions. Existing transaction are not affected. :::",
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 5,
+      "items": {
+        "$ref": "CardReference"
+      }
+    },
+    "SpendingPeriodUpdate": {
+      "type": "object",
+      "properties": {
+        "start_date": {
+          "type": "string",
+          "format": "date",
+          "description": "The start date (inclusive) of the spending period, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format (`YYYY-MM-DD`). Uses the [timezone set by the business](https://business.revolut.com/settings/appearance), or defaults to `Europe/London`.",
+          "nullable": true
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date",
+          "description": "The end date (inclusive) of the spending period, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format (`YYYY-MM-DD`). Uses the [timezone set by the business](https://business.revolut.com/settings/appearance), or defaults to `Europe/London`."
+        },
+        "end_date_action": {
+          "type": "string",
+          "enum": ["lock", "terminate"],
+          "description": "The action to take after the end date of the spending period."
+        }
+      },
+      "anyOf": [
+        {
+          "required": ["start_date"]
+        },
+        {
+          "required": ["end_date", "end_date_action"]
+        }
+      ]
     }
   }
 }

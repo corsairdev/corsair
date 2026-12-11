@@ -524,8 +524,19 @@ export type RevolutBusinessUpdateCounterpartyPaymentMethodAddressInput = {
 /** A valid webhook URL to which to send event notifications. The supported protocol is `https`. */
 export type RevolutBusinessUrlInput = string;
 
-export type RevolutBusinessValidateAccountNameRequestInput =
-	RevolutBusinessJsonValue;
+export type RevolutBusinessValidateAccountNameRequestInput = {
+	company_name?: string;
+	individual_name?: { first_name: string; last_name: string };
+} & (
+	| { account_no: string; sort_code: string }
+	| { account_no: string; bsb: string }
+	| {
+			iban: string;
+			bic?: string;
+			recipient_country: string;
+			recipient_currency: string;
+	  }
+);
 
 /** The type of the webhook event to subscribe to. */
 export type RevolutBusinessWebhookEventTypeInput =
@@ -2011,8 +2022,18 @@ export type RevolutBusinessTransferResponse = {
 	completed_at?: string | null;
 };
 
-export type RevolutBusinessValidateAccountNameResponse =
-	RevolutBusinessJsonValue;
+export type RevolutBusinessValidateAccountNameResponse = {
+	result_code?:
+		| 'matched'
+		| 'close_match'
+		| 'not_matched'
+		| 'cannot_be_checked'
+		| 'temporarily_unavailable';
+	reason?: { type?: string; code?: string };
+	company_name?: string;
+	individual_name?: { first_name?: string; last_name?: string };
+	name_validation_id?: string;
+};
 
 export type RevolutBusinessWebhookV2 = {
 	/** The ID of the webhook. */
@@ -2199,11 +2220,15 @@ export type RevolutBusinessOperationInputs = {
 		/** The ID of the card invitation. */
 		card_invitation_id: string;
 		/** The label of the card. Cards without labels are not allowed. If set to `null`, the default label will be set according to the card's type. :::tip[Default labels] For virtual cards, the default label is `Virtual`. For physical cards, depending on the type, it can be, for example, `Standard` or… */
-		label?: string;
+		label?: string | null;
 		/** All spending limits to be set for the card. You can have at most 1 periodic (day/week/month/quarter/all-time) and 1 non-periodic (single transaction) limit at a time. If you try to specify 2 periodic limits at a time, it will result in an error. Use `null` as the value for a specific limit to… */
-		spending_limits?: RevolutBusinessSpendingLimitsSchemaInput;
+		spending_limits?: RevolutBusinessSpendingLimitsSchemaInput | null;
 		/** The controls for the card's spending period. They let you set or modify the dates when the card should become available or unavailable for spending, and define what happens after the end date. If specified, you must provide at least one of these: - `start_date` - `end_date` together with… */
-		spending_period?: RevolutBusinessSpendingPeriodSchemaInput;
+		spending_period?:
+			| (Omit<RevolutBusinessSpendingPeriodSchemaInput, 'start_date'> & {
+					start_date?: string | null;
+			  })
+			| null;
 		/** The list of merchant categories to be available for card spending. Use `null` to erase the value and reset to empty (all categories will be allowed). */
 		categories?: Array<RevolutBusinessBusinessMerchantCategoryInput>;
 		/** The merchant-level controls for card spending. They let you block or allow the card to only transact with specific merchants. */
@@ -2295,11 +2320,15 @@ export type RevolutBusinessOperationInputs = {
 		/** The label of the card. */
 		label?: string;
 		/** All spending limits set for the card. You can have at most 1 periodic (day/week/month/quarter/all-time) and 1 non-periodic (single transaction) limit at a time. If you try to specify 2 periodic limits at a time, it will result in an error. Use `null` as the value for a specific limit to erase… */
-		spending_limits?: RevolutBusinessSpendingLimitsSchemaInput;
+		spending_limits?: RevolutBusinessSpendingLimitsSchemaInput | null;
 		/** The controls for the card's spending period. They let you set or modify the dates when the card becomes available or unavailable for spending, and define what happens after the end date. If specified, you must provide at least one of these: - `start_date` - `end_date` together with… */
-		spending_period?: RevolutBusinessSpendingPeriodSchemaInput;
+		spending_period?:
+			| (Omit<RevolutBusinessSpendingPeriodSchemaInput, 'start_date'> & {
+					start_date?: string | null;
+			  })
+			| null;
 		/** The list of merchant categories that will be available for card spending. Use `null` to erase the value and reset to empty (all categories will be allowed). */
-		categories?: Array<RevolutBusinessBusinessMerchantCategoryInput>;
+		categories?: Array<RevolutBusinessBusinessMerchantCategoryInput> | null;
 		/** The merchant-level controls for card spending. They let you block or allow the card to only transact with specific merchants. */
 		merchant_controls?: RevolutBusinessMerchantControlsSchemaInput;
 		mcc_controls?: RevolutBusinessNullableMccControlsSchemaInput;

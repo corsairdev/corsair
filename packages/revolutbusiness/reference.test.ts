@@ -133,14 +133,11 @@ it('deletes a tax rate over the documented DELETE route', async () => {
 	]);
 });
 
-it('returns an empty 2xx on a read and a write without replaying either', async () => {
+it('rejects a missing read body and acknowledges the write without replaying it', async () => {
 	const fetch = respond(undefined, 200);
 	fetch.mockResolvedValueOnce(new Response(undefined, { status: 201 }));
 	const api = business();
-	await expect(api.accounts.list({})).resolves.toEqual({
-		ok: true,
-		status: 200,
-	});
+	await expect(api.accounts.list({})).rejects.toThrow('response did not match');
 	await expect(
 		api.departments.create({ name: 'Engineering' }),
 	).resolves.toEqual({ ok: true, status: 201 });
@@ -214,3 +211,31 @@ it.each(['', ' ', '-'])(
 		});
 	},
 );
+
+it('sends the documented null card resets and an empty replacement reference list', async () => {
+	const card_id = '630f95f7-a3f9-abf2-b4e4-3f65281234dc';
+	const fetch = respond({});
+	fetch.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const api = business();
+	await api.cards.update({
+		card_id,
+		spending_limits: null,
+		spending_period: { start_date: null },
+		categories: null,
+	});
+	await api.cards.replaceReferences({ card_id, references: [] });
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+		spending_limits: null,
+		spending_period: { start_date: null },
+		categories: null,
+	});
+	expect(fetch.mock.calls[1]?.[1]?.body).toBe('[]');
+});
+
+it('rejects non-object account-name input before sending a request', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		business().accountNames.validate({ details: 42 } as never),
+	).rejects.toThrow('Invalid input');
+	expect(fetch).not.toHaveBeenCalled();
+});

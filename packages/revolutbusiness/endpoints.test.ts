@@ -116,7 +116,9 @@ describe('every operation', () => {
 		'%s sends its documented method, route and auth',
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
-			if (operation.response === 'empty') {
+			if (id === 'accountNames.validate') {
+				reply(200, { result_code: 'matched' });
+			} else if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {
 				reply(

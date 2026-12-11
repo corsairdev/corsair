@@ -175,8 +175,15 @@ export function createRevolutBusinessOperation<
 		if (operation.response === 'empty' && response === undefined) {
 			return { success: true } as RevolutBusinessOperationOutputs[Id];
 		}
-		if (!parsed.success || response === undefined) {
-			if (response === undefined || operation.method !== 'GET') {
+		const hasAccountNameResult =
+			id !== 'accountNames.validate' ||
+			(typeof response === 'object' &&
+				response !== null &&
+				'result_code' in response &&
+				typeof response.result_code === 'string' &&
+				response.result_code.length > 0);
+		if (!parsed.success || response === undefined || !hasAccountNameResult) {
+			if (id !== 'accountNames.validate' && operation.method !== 'GET') {
 				return {
 					ok: true,
 					status: result.status,

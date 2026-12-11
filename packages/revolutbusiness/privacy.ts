@@ -11,6 +11,7 @@ const confidentialFields = new Set([
 	'cvv',
 	'cvc',
 	'email',
+	'manualoverrideemail',
 	'expirydatecard',
 	'iban',
 	'nationalid',
@@ -73,7 +74,11 @@ export function protectRevolutBusinessOutput(
 					!confidentialFields.has(key) &&
 					(key === 'nextpagetoken' ||
 						!/(?:token|secret|privatekey)$/.test(key)) &&
-					!(operation.startsWith('webhooks.') && key === 'url')
+					!(operation.startsWith('webhooks.') && key === 'url') &&
+					!(
+						operation === 'webhooks.event' &&
+						['reference', 'description'].includes(key)
+					)
 				);
 			})
 			.map(([field, item]) => [
