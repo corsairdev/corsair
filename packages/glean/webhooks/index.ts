@@ -1,0 +1,166 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
+import { z } from 'zod';
+import type { GleanContext } from '../index';
+import { maskGleanOutput } from '../privacy';
+
+const base = z.looseObject({
+	version: z.literal('1'),
+	trigger_id: z.string().min(1),
+	datasource: z.string(),
+	reason: z.string(),
+	doc_type: z.string(),
+	doc_id: z.string(),
+	view_url: z.string(),
+	title: z.string(),
+	event_time: z.string().optional(),
+});
+const document = base.extend({
+	event_type: z.literal('DOCUMENT_CHANGE'),
+	content: z.string().optional(),
+	content_truncated: z.boolean().optional(),
+	facets: z.record(z.string(), z.array(z.string())).optional(),
+});
+const schedule = base.extend({
+	event_type: z.literal('CONTENT_SCHEDULE'),
+	time_offset_seconds: z.number().int(),
+});
+
+function header(request: RawWebhookRequest, name: string) {
+	const value = Object.entries(request.headers).find(
+		([key]) => key.toLowerCase() === name,
+	)?.[1];
+	return Array.isArray(value) ? value[0] : value;
+}
+
+function parseBody(value: unknown): unknown {
+	try {
+		return typeof value === 'string' ? JSON.parse(value) : value;
+	} catch {
+		return undefined;
+	}
+}
+
+function eventType(request: RawWebhookRequest) {
+	const value = parseBody(request.body);
+	return value && typeof value === 'object' && 'event_type' in value
+		? value.event_type
+		: undefined;
+}
+
+export function matchGleanTenant(request: RawWebhookRequest) {
+	const parsed = base.safeParse(parseBody(request.body));
+	return parsed.success
+		? { linkType: 'trigger_id', externalId: parsed.data.trigger_id }
+		: null;
+}
+
+export function matchGleanWebhook(request: RawWebhookRequest) {
+	const type = eventType(request);
+	return (
+		Boolean(header(request, 'webhook-signature')) &&
+		(type === 'DOCUMENT_CHANGE' || type === 'CONTENT_SCHEDULE') &&
+		matchGleanTenant(request) !== null
+	);
+}
+
+const auth = z.object({
+	triggerId: z.string(),
+	secret: z.string().regex(/^whsec_[A-Za-z0-9+/]+={0,2}$/),
+});
+
+/** Glean Trigger deliveries use Standard Webhooks, signed over the original bytes. */
+export function verifyGleanSignature(
+	headers: RawWebhookRequest['headers'],
+	body: string,
+	secret: string,
+	now: number = Math.floor(Date.now() / 1000),
+) {
+	const id = header({ headers, body }, 'webhook-id');
+	const timestamp = header({ headers, body }, 'webhook-timestamp');
+	const signatures = header({ headers, body }, 'webhook-signature');
+	if (
+		!id ||
+		!timestamp ||
+		!signatures ||
+		!/^\d{1,12}$/.test(timestamp) ||
+		Math.abs(now - Number(timestamp)) > 300
+	)
+		return false;
+	const signingKey = Buffer.from(secret.slice('whsec_'.length), 'base64');
+	if (!signingKey.length) return false;
+	const valid = createHmac('sha256', signingKey)
+		.update(`${id}.${timestamp}.`)
+		.update(body)
+		.digest();
+	return signatures.split(' ').some((signature) => {
+		const match = /^v1,([A-Za-z0-9+/]{43}=)$/.exec(signature);
+		const provided = match?.[1] ? Buffer.from(match[1], 'base64') : undefined;
+		return (
+			!!provided &&
+			provided.length === valid.length &&
+			timingSafeEqual(provided, valid)
+		);
+	});
+}
+
+function event<Schema extends typeof document | typeof schedule>(
+	schema: Schema,
+	type: 'DOCUMENT_CHANGE' | 'CONTENT_SCHEDULE',
+): CorsairWebhook<GleanContext, unknown, z.output<Schema>> {
+	return {
+		match: (request) => eventType(request) === type,
+		handler: async (ctx, request) => {
+			const parsed = schema.safeParse(
+				parseBody(request.rawBody ?? request.payload),
+			);
+			if (!parsed.success)
+				return {
+					success: false,
+					statusCode: 400,
+					error: 'Invalid Glean trigger payload',
+				};
+			if (request.hubVerified !== true) {
+				const stored = auth.safeParse(parseBody(ctx.key));
+				if (
+					!stored.success ||
+					stored.data.triggerId !== parsed.data.trigger_id ||
+					request.rawBody === undefined ||
+					!verifyGleanSignature(
+						request.headers,
+						request.rawBody,
+						stored.data.secret,
+					)
+				) {
+					return {
+						success: false,
+						statusCode: 401,
+						error: 'Invalid Glean trigger signature or connection',
+					};
+				}
+			}
+			return {
+				success: true,
+				data: maskGleanOutput(parsed.data) as z.output<Schema>,
+			};
+		},
+	};
+}
+
+export const gleanWebhooks = {
+	triggers: {
+		documentChange: event(document, 'DOCUMENT_CHANGE'),
+		contentSchedule: event(schedule, 'CONTENT_SCHEDULE'),
+	},
+};
+export const gleanWebhookSchemas = {
+	'triggers.documentChange': {
+		description:
+			'An indexed document changed and matched a Glean trigger preset.',
+		payload: document,
+	},
+	'triggers.contentSchedule': {
+		description: 'A scheduled content event matched a Glean trigger preset.',
+		payload: schedule,
+	},
+};

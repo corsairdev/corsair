@@ -1,0 +1,56 @@
+---
+title: "Glean API: Trigger Inputs"
+sidebarTitle: "Trigger Inputs"
+description: "Glean API reference for Trigger Inputs: 1 `glean.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`triggerInputs.list`
+
+Return up to 300 selectable values for a single picklist input on a preset. Results are intended for typeahead selection and are not cursor-paginated. When `is_truncated` is true, refine `query` to narrow the result set. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.triggerInputs.list({ preset_id: 'GITHUB_1', field: 'repository' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preset_id` | `string` | Yes | ID of the preset the input belongs to. |
+| `field` | `string` | Yes | Field identifier of the input whose values to list. |
+| `query` | `string` | No | Prefix filter over the input's option values, for typeahead. Matching is on the option value, not its display name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | The bounded set of selectable values matching the query. |
+| `is_truncated` | `boolean \| null` | No | Whether additional matches were omitted. When true, refine `query` to narrow the result set. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  value?: string | null,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
