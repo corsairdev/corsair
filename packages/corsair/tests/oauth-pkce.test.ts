@@ -155,3 +155,35 @@ describe('exchangeCodeForTokens with PKCE', () => {
 		expect(new URLSearchParams(sent[0]?.body).has('code_verifier')).toBe(false);
 	});
 });
+
+describe('exchangeCodeForTokens with codeExchangeParams', () => {
+	const carta = {
+		providerName: 'Carta',
+		authUrl: 'https://login.app.carta.com/o/authorize/',
+		tokenUrl: 'https://login.app.carta.com/o/access_token/',
+		scopes: ['read_issuer_info'],
+		tokenAuthMethod: 'basic',
+		codeExchangeParams: {
+			grant_type: 'AUTHORIZATION_CODE',
+			code: 'not-this',
+			redirect_uri: 'https://evil/cb',
+		},
+	} satisfies OAuthConfig;
+
+	it("sends the provider's grant_type but keeps code and redirect_uri", async () => {
+		mockSent.length = 0;
+		await exchangeCodeForTokens(' CODE ', 'id', 'shh', carta, 'https://app/cb');
+		const form = new URLSearchParams(mockSent[0]?.body);
+		expect(form.get('grant_type')).toBe('AUTHORIZATION_CODE');
+		expect(form.get('code')).toBe('CODE');
+		expect(form.get('redirect_uri')).toBe('https://app/cb');
+	});
+
+	it('sends the standard grant_type without them', async () => {
+		mockSent.length = 0;
+		await exchangeCodeForTokens('CODE', 'id', 'shh', canva, 'https://app/cb');
+		expect(new URLSearchParams(mockSent[0]?.body).get('grant_type')).toBe(
+			'authorization_code',
+		);
+	});
+});

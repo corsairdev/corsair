@@ -699,6 +699,13 @@ export type OAuthConfig = {
 	 */
 	pkce?: boolean;
 	/**
+	 * Extra form fields for the authorization-code exchange, applied over the
+	 * standard ones. For a provider that spells a field its own way, as Carta
+	 * does: `{ grant_type: 'AUTHORIZATION_CODE' }`. `code`, `redirect_uri`,
+	 * `code_verifier` and the client credentials can't be overridden.
+	 */
+	codeExchangeParams?: Record<string, string>;
+	/**
 	 * The provider's RFC 7009 token revocation endpoint. A disconnect with
 	 * `revoke: true` POSTs the account's refresh token (else its access token)
 	 * there as `token=…`, so the grant ends at the provider too. Plugins that
