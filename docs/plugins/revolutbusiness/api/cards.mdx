@@ -1,0 +1,993 @@
+---
+title: "Revolut Business API: Cards"
+sidebarTitle: "Cards"
+description: "Revolut Business API reference for Cards: 11 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cards.create`
+
+Create a new team member card (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards), company card (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards), or auto-issued card (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards). When using the API, you can create only virtual cards. To create a physical card, use the Revolut Business app (https://business.revolut.com). To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). For more information, see the guides: Manage cards (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.cards.create({
+	request_id: '7a10f3eb-fe56-4699-9bd0-044a63508828',
+	holder_id: '173ab846-de2a-1234-5678-160bd2e660e6',
+	virtual: true,
+	label: 'Kirby Janette',
+	spending_limits: {
+		single: { amount: 200.22, currency: 'GBP' },
+		week: { amount: 200.44, currency: 'GBP' },
+	},
+	spending_period: { end_date: '2026-12-15', end_date_action: 'terminate' },
+	categories: ['groceries', 'restaurants'],
+	merchant_controls: {
+		control_type: 'block',
+		merchant_ids: ['46df0a1b-3678-4ded-9cf5-9f4da1b5019d', 'e8a87432-f71e-4deb-be84-969a02792929'],
+	},
+	countries: ['GB', 'SG'],
+	accounts: ['75aa436d-2a04-4ab9-af14-ed0955769b8c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | A unique ID of the request that you provide. There is no strict requirement on the format of this ID, but we suggest using v4 UUIDs. :::warning This ID is used to prevent duplicate card creation requests in case of a lost connection or client error, so make sure you use the same `request_id` for requests related to the same card. The deduplication is limited to 24 hours counting from the first request using a given ID. For more information, see the guides: [Manage cards - Idempotency](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#idempotency). ::: |
+| `holder_id` | `string` | No | The ID of the team member to assign as the holder of the card. :::tip To retrieve a team member's ID, use the [`GET /team-members` operation](https://developer.revolut.com/docs/api/business#get-team-members). ::: For virtual cards (`virtual=true`), this field is optional. If not provided, the type of the issued card depends on `contact_ids`: - `contact_ids` provided → [company card](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) - `contact_ids` not specified → [auto-issued card](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) |
+| `contact_ids` | `string[]` | No | The list of [contacts](https://help.revolut.com/business/help/cards/more-on-cards/company-cards/) for the card. Up to 5 team members sharing the card, much like co-holders. Can be [edited](https://developer.revolut.com/docs/api/business#update-card-contacts). Allowed only for [company cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) (`virtual=true`, `holder_id` not specified). |
+| `product` | `object` | No | The card product offered by the card provider for this card. In other words, the program that the card is issued under. Provided only for virtual cards with no holder ID (`virtual=true`, and `holder_id` not specified): - **Required** for [auto-issued cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) (`contact_ids` not specified) - Optional for [company cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) (`contact_ids` specified) Not allowed for [team member cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) (`holder_id` present). :::note This property is only available to travel intermediaries using our travel solution. To use it, please contact [Revolut API Support](mailto:api-requests@revolut.com). ::: |
+| `virtual` | `true` | Yes | Specifies the type of the card. Must be set to `true`, as with the API, you can create only virtual cards. :::tip To create a physical card, use the [Revolut Business app](https://business.revolut.com). ::: |
+| `label` | `string` | No | The label for the issued card, displayed in the UI to help distinguish between cards. If not specified, no label will be added. |
+| `references` | `object[]` | No | References for the card. Up to 5 name-value pairs assigned to the card for tracking. :::info Each time the card is used, the references are recorded in the [transaction details](https://developer.revolut.com/docs/api/business#get-transaction#response) (`card.references`), helping track transactions made with this card. ::: The names must be unique. The references can be [amended](https://developer.revolut.com/docs/api/business#update-card-references) up to 10 times. References are only supported for cards owned by the business (i.e. [company](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) or [auto-issued cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards)). They are **not** supported for [team member cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) (i.e. with `holder_id` present). :::note The references recorded on a transaction are those assigned to the card at the time the transaction took place. If the references are amended, they will only be applied to future transactions. Existing transaction are not affected. ::: |
+| `spending_limits` | `object` | No | — |
+| `spending_period` | `object` | No | — |
+| `categories` | `(health \| general \| services \| airlines \| transport \| accommodation \| utilities \| shopping \| financial \| furniture \| hardware \| groceries \| fuel \| entertainment \| software \| restaurants \| advertising \| cash \| education \| government)[]` | No | The list of merchant categories to be available for card spending. If not specified, all categories will be allowed. |
+| `merchant_controls` | `object` | No | The merchant-level controls for card spending. |
+| `mcc_controls` | `object` | No | The MCC controls for card spending. They restrict card spending to merchants with the specified [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes (MCCs). :::tip MCCs are 4-digit codes used by payment card networks to classify businesses by the type of goods or services they provide — for example, `5411` for grocery stores or `7011` for hotels. ::: |
+| `countries` | `string[]` | No | Restricts card use to specified countries, provided as 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) codes. |
+| `accounts` | `string[]` | No | The list of accounts to link to the card. If not specified, all accounts will be linked. To retrieve account IDs, use the [`GET /accounts` operation](https://developer.revolut.com/docs/api/business#get-accounts). |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  code: string
+}
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="spending_limits full type">
+
+```text
+{
+  single?: {
+    amount: number,
+    currency: string
+  },
+  day?: {
+    amount: number,
+    currency: string
+  },
+  week?: {
+    amount: number,
+    currency: string
+  },
+  month?: {
+    amount: number,
+    currency: string
+  },
+  quarter?: {
+    amount: number,
+    currency: string
+  },
+  year?: {
+    amount: number,
+    currency: string
+  },
+  all_time?: {
+    amount: number,
+    currency: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="spending_period full type">
+
+```text
+{
+  start_date?: string,
+  end_date?: string,
+  end_date_action?: lock | terminate
+}
+```
+</Accordion>
+
+<Accordion title="merchant_controls full type">
+
+```text
+{
+  control_type: block | allow,
+  merchant_ids: string[]
+}
+```
+</Accordion>
+
+<Accordion title="mcc_controls full type">
+
+```text
+{
+  control_type: allow,
+  mccs: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the card. |
+| `holder_id` | `string \| null` | No | The ID of the team member who is the holder of the card. If the card belongs to the business, this will be empty. For more information, see the guides: [Manage Cards - Create a virtual card](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#create-a-virtual-card). |
+| `contact_ids` | `string[] \| null` | No | The list of contacts for a [company card](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards). |
+| `created_at` | `string \| null` | No | The date and time the card was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updated_at` | `string \| null` | No | The date and time the card was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `product` | `object \| null` | No | The card product offered by the card provider for this card. In other words, the program that the card was issued under. :::note This property is only available to travel intermediaries using our travel solution. To use it, please contact [Revolut API Support](mailto:api-requests@revolut.com). ::: |
+| `virtual` | `boolean \| null` | No | Specifies whether the card is virtual (`true`) or physical (`false`). |
+| `last_digits` | `string \| null` | No | The last 4 digits of the card's PAN. |
+| `expiry` | `string \| null` | No | The card expiration date. |
+| `label` | `string \| null` | No | The label of the card. |
+| `references` | `object[] \| null` | No | References for the card. Up to 5 name-value pairs assigned to the card for tracking. :::info Each time the card is used, the references are recorded in the [transaction details](https://developer.revolut.com/docs/api/business#get-transaction#response) (`card.references`), helping track transactions made with this card. ::: The names must be unique. The references can be [amended](https://developer.revolut.com/docs/api/business#update-card-references) up to 10 times. References are only supported for cards owned by the business (i.e. [company](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) or [auto-issued cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards)). They are **not** supported for [team member cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) (i.e. with `holder_id` present). :::note The references recorded on a transaction are those assigned to the card at the time the transaction took place. If the references are amended, they will only be applied to future transactions. Existing transaction are not affected. ::: |
+| `state` | `string \| null` | No | The state that the card is in. Possible values: \| Value \| Description \| \| --- \| --- \| \| **`active`** \| The card is available for spending. Newly created cards typically go into `active` unless subject to certain conditions, for example, spending period starting in the future. \| \| **`frozen`** \| The card has been frozen and is temporarily unavailable for spending. \| \| **`locked`** \| The card is locked, typically due to an [admin lock](https://developer.revolut.com/docs/api/business#lock-card) or spending period settings, i.e. when its `spending_period.start_date` is in the future or `spending_period.end_date` is in the past. A locked card is unavailable for spending until it's [unlocked](https://developer.revolut.com/docs/api/business#unlock-card) and active. \| \| **`created`** \| The card has been created but is not yet active. Used only for a specific type of cards. \| \| **`pending`** \| This status is currently not in use. \| :::tip[Card locked?] To see if the card can be unlocked, check the `can_be_unlocked` parameter. Note that you'll still need the [necessary scope or permission](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#lock-or-unlock-cards) to unlock it. ::: |
+| `can_be_unlocked` | `boolean \| null` | No | Returned for locked cards (`state=locked`). Indicates whether the card can be [unlocked](https://developer.revolut.com/docs/api/business#unlock-card) manually (via API or in-app). If `true`, you'll still need the [necessary scope or permission](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#lock-or-unlock-cards) to unlock the card. :::info Cards can be locked for various reasons. For example, a card can be locked by the user, due to spending period settings, or automatically by the system. Only certain types of lock can be lifted manually. ::: |
+| `spending_limits` | `object \| null` | No | — |
+| `spending_period` | `object \| null` | No | — |
+| `categories` | `string[] \| null` | No | The list of merchant categories that are available for card spending. If not specified, categories are not restricted. |
+| `merchant_controls` | `object \| null` | No | The merchant-level controls for card spending. |
+| `mcc_controls` | `object \| null` | No | The MCC controls for card spending. They restrict card spending to merchants with the specified [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes (MCCs). :::tip MCCs are 4-digit codes used by payment card networks to classify businesses by the type of goods or services they provide — for example, `5411` for grocery stores or `7011` for hotels. ::: |
+| `countries` | `string[] \| null` | No | The list of countries where the card can be used, specified as 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) codes. |
+| `accounts` | `string[] \| null` | No | The list of linked accounts. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="spending_limits full type">
+
+```text
+{
+  single?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  day?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  week?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  month?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  quarter?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  year?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  all_time?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spending_period full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  end_date_action?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchant_controls full type">
+
+```text
+{
+  control_type?: string | null,
+  merchant_ids?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mcc_controls full type">
+
+```text
+{
+  control_type?: string | null,
+  mccs?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`cards.delete`
+
+Terminate a specific card, based on its ID. Once the card is terminated, its state changes to `terminated`. Terminated cards are not returned when listing cards, but you can still retrieve a terminated card by its ID using the `GET /cards/{card_id}` endpoint (https://developer.revolut.com/docs/api/business#get-card). A successful response does not get any content in return. To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). For more information, see the guides: Manage cards (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.cards.delete({ card_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | The ID of the card. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## freeze
+
+`cards.freeze`
+
+Freeze a card to make it temporarily unavailable for spending. You can only freeze a card that is in the state `active`. A successful freeze changes the card's state to `frozen`, and no content is returned in the response. To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). For more information, see the guides: Manage cards (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.cards.freeze({ card_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | The ID of the card to freeze. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`cards.get`
+
+Get the details of a specific card, based on its ID. To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). For more information, see the guides: Manage cards (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.cards.get({ card_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | The ID of the card. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the card. |
+| `holder_id` | `string \| null` | No | The ID of the team member who is the holder of the card. If the card belongs to the business, this will be empty. For more information, see the guides: [Manage Cards - Create a virtual card](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#create-a-virtual-card). |
+| `contact_ids` | `string[] \| null` | No | The list of contacts for a [company card](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards). |
+| `created_at` | `string \| null` | No | The date and time the card was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updated_at` | `string \| null` | No | The date and time the card was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `terminated_at` | `string \| null` | No | The date and time the card was terminated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Only returned for cards in the `terminated` state. This is distinct from `updated_at`, as a terminated card can still have updates after termination. |
+| `product` | `object \| null` | No | The card product offered by the card provider for this card. In other words, the program that the card was issued under. :::note This property is only available to travel intermediaries using our travel solution. To use it, please contact [Revolut API Support](mailto:api-requests@revolut.com). ::: |
+| `virtual` | `boolean \| null` | No | Specifies whether the card is virtual (`true`) or physical (`false`). |
+| `last_digits` | `string \| null` | No | The last 4 digits of the card's PAN. |
+| `expiry` | `string \| null` | No | The card expiration date. |
+| `label` | `string \| null` | No | The label of the card. |
+| `references` | `object[] \| null` | No | References for the card. Up to 5 name-value pairs assigned to the card for tracking. :::info Each time the card is used, the references are recorded in the [transaction details](https://developer.revolut.com/docs/api/business#get-transaction#response) (`card.references`), helping track transactions made with this card. ::: The names must be unique. The references can be [amended](https://developer.revolut.com/docs/api/business#update-card-references) up to 10 times. References are only supported for cards owned by the business (i.e. [company](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) or [auto-issued cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards)). They are **not** supported for [team member cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) (i.e. with `holder_id` present). :::note The references recorded on a transaction are those assigned to the card at the time the transaction took place. If the references are amended, they will only be applied to future transactions. Existing transaction are not affected. ::: |
+| `state` | `string \| null` | No | The state that the card is in. Possible values: \| Value \| Description \| \| --- \| --- \| \| **`active`** \| The card is available for spending. Newly created cards typically go into `active` unless subject to certain conditions, for example, spending period starting in the future. \| \| **`frozen`** \| The card has been frozen and is temporarily unavailable for spending. \| \| **`locked`** \| The card is locked, typically due to an [admin lock](https://developer.revolut.com/docs/api/business#lock-card) or spending period settings, i.e. when its `spending_period.start_date` is in the future or `spending_period.end_date` is in the past. A locked card is unavailable for spending until it's [unlocked](https://developer.revolut.com/docs/api/business#unlock-card) and active. \| \| **`created`** \| The card has been created but is not yet active. Used only for a specific type of cards. \| \| **`pending`** \| This status is currently not in use. \| \| **`terminated`** \| The card is terminated and cannot be used. This is a final state and cannot be reversed. \| :::tip[Card locked?] To see if the card can be unlocked, check the `can_be_unlocked` parameter. Note that you'll still need the [necessary scope or permission](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#lock-or-unlock-cards) to unlock it. ::: |
+| `can_be_unlocked` | `boolean \| null` | No | Returned for locked cards (`state=locked`). Indicates whether the card can be [unlocked](https://developer.revolut.com/docs/api/business#unlock-card) manually (via API or in-app). If `true`, you'll still need the [necessary scope or permission](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#lock-or-unlock-cards) to unlock the card. :::info Cards can be locked for various reasons. For example, a card can be locked by the user, due to spending period settings, or automatically by the system. Only certain types of lock can be lifted manually. ::: |
+| `spend_program` | `object \| null` | No | The [spend program](https://help.revolut.com/business/help/making-paymentsbusiness/spend-controls/setting-card-presets-for-my-team-members/) assigned to the card. :::note To use this property, please contact [Revolut API Support](mailto:api-requests@revolut.com). ::: |
+| `spending_limits` | `object \| null` | No | All spending limits set for the card, including spending limit utilisation for periodic limits. |
+| `spending_period` | `object \| null` | No | — |
+| `categories` | `string[] \| null` | No | The list of merchant categories that are available for card spending. If not specified, categories are not restricted. |
+| `merchant_controls` | `object \| null` | No | The merchant-level controls for card spending. |
+| `mcc_controls` | `object \| null` | No | The MCC controls for card spending. They restrict card spending to merchants with the specified [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes (MCCs). :::tip MCCs are 4-digit codes used by payment card networks to classify businesses by the type of goods or services they provide — for example, `5411` for grocery stores or `7011` for hotels. ::: |
+| `countries` | `string[] \| null` | No | The list of countries where the card can be used, specified as 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) codes. |
+| `accounts` | `string[] \| null` | No | The list of linked accounts. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="spend_program full type">
+
+```text
+{
+  label?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spending_limits full type">
+
+```text
+{
+  single?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  day?: {
+    amount?: number | null,
+    currency?: string | null,
+    usage?: number | null
+  } | null,
+  week?: {
+    amount?: number | null,
+    currency?: string | null,
+    usage?: number | null
+  } | null,
+  month?: {
+    amount?: number | null,
+    currency?: string | null,
+    usage?: number | null
+  } | null,
+  quarter?: {
+    amount?: number | null,
+    currency?: string | null,
+    usage?: number | null
+  } | null,
+  year?: {
+    amount?: number | null,
+    currency?: string | null,
+    usage?: number | null
+  } | null,
+  all_time?: {
+    amount?: number | null,
+    currency?: string | null,
+    usage?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spending_period full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  end_date_action?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchant_controls full type">
+
+```text
+{
+  control_type?: string | null,
+  merchant_ids?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mcc_controls full type">
+
+```text
+{
+  control_type?: string | null,
+  mccs?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cards.list`
+
+Get the list of all cards in your organisation. The results are paginated and sorted by the `created_at` date in reverse chronological order. Terminated cards are not included in the list. To check the status of a specific terminated card, retrieve it by its ID (https://developer.revolut.com/docs/api/business#get-card). To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). For more information, see the guides: Manage cards (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.cards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_after` | `string \| string` | No | Retrieves cards with `created_at` &gt; `created_after`. Must be earlier than `created_before`, or the current date and time if `created_before` is not specified. Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. The time component is optional — if you omit it, it defaults to `T00:00:00.000000Z`. |
+| `created_before` | `string \| string` | No | Retrieves cards with `created_at` &lt; `created_before`. The default value is the current date and time at which you are calling the endpoint. Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. The time component is optional — if you omit it, it defaults to `T00:00:00.000000Z`. |
+| `limit` | `number` | No | The maximum number of cards to return per page. To get to the next page, make a new request and use the `created_at` date of the last card returned in the previous response as the value for `created_before`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  holder_id?: string | null,
+  contact_ids?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  product?: {
+    code?: string | null
+  } | null,
+  virtual?: boolean | null,
+  last_digits?: string | null,
+  expiry?: string | null,
+  label?: string | null,
+  references?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  state?: string | null,
+  can_be_unlocked?: boolean | null,
+  spend_program?: {
+    label?: string | null
+  } | null,
+  spending_limits?: {
+    single?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    day?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    week?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    month?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    quarter?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    year?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    all_time?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  spending_period?: {
+    start_date?: string | null,
+    end_date?: string | null,
+    end_date_action?: string | null
+  } | null,
+  categories?: string[] | null,
+  merchant_controls?: {
+    control_type?: string | null,
+    merchant_ids?: string[] | null
+  } | null,
+  mcc_controls?: {
+    control_type?: string | null,
+    mccs?: string[] | null
+  } | null,
+  countries?: string[] | null,
+  accounts?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lock
+
+`cards.lock`
+
+Apply an admin lock to a card to make it temporarily unavailable for spending. A successful lock changes the card's state to `locked`, and no content is returned in the response. To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). For more information, see the guides: Manage cards (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.cards.lock({ card_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | The ID of the card to lock. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## replaceContacts
+
+`cards.replaceContacts`
+
+Update the list of card contacts (`contact_ids`) for a company card (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards). To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). You can only update cards with existing contacts. If a card does not have any contacts assigned, this operation is not allowed. On success, the updated list of contacts is returned. This operation overrides the existing contacts. This means that it removes the current list completely, and replaces it with the new one provided in this request. If you want to add new contacts for the card instead of replacing the existing ones, make sure that you fetch (https://developer.revolut.com/docs/api/business#get-card) the existing contacts first, and include them in your request. For more information, see the guides: Manage cards (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.cards.replaceContacts({
+	card_id: '123e4567-e89b-12d3-a456-426614174000',
+	contact_ids: ['3ea984a5-d599-4c97-b2b3-c6c12bb9b5e9', '02b969cb-b984-4a70-873d-f93220805e5e', '36d9604d-4821-45fc-bf1a-a2881f6336c0'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | The ID of the card whose contacts should be updated. |
+| `contact_ids` | `string[]` | Yes | The list of contacts for a [company card](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards). |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## replaceReferences
+
+`cards.replaceReferences`
+
+Update the list of references (`references`) (https://developer.revolut.com/docs/api/business#get-card#response) for a company (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) or auto-issued card (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards). To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). References can be amended up to 10 times. Reference names must be unique. References are only supported for cards owned by the business (i.e. company (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) or auto-issued cards (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards)). They can't be added to team member cards (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) (i.e. with `holder_id` present). The references recorded on a transaction are those assigned to the card at the time the transaction took place. If the references are amended, they will only be applied to future transactions. Existing transaction are not affected. On success, the updated list of references is returned. This operation overrides the existing references. This means that it removes the current list completely, and replaces it with the new one provided in this request. If you want to add references to the card instead of replacing the existing ones, make sure that you fetch (https://developer.revolut.com/docs/api/business#get-card) the existing references first, and include them in your request. To delete existing references without adding new ones, simply provide an empty list. For more information, see the guides: Manage cards (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.cards.replaceReferences({
+	card_id: '123e4567-e89b-12d3-a456-426614174000',
+	references: [{ name: 'Budget', value: 'Engagement' }, { name: 'Department', value: 'Business' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | The ID of the card whose references should be amended. |
+| `references` | `object[]` | Yes | References for the card. Up to 5 name-value pairs assigned to the card for tracking. :::info Each time the card is used, the references are recorded in the [transaction details](https://developer.revolut.com/docs/api/business#get-transaction#response) (`card.references`), helping track transactions made with this card. ::: The names must be unique. The references can be [amended](https://developer.revolut.com/docs/api/business#update-card-references) up to 10 times. References are only supported for cards owned by the business (i.e. [company](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) or [auto-issued cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards)). They are **not** supported for [team member cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) (i.e. with `holder_id` present). :::note The references recorded on a transaction are those assigned to the card at the time the transaction took place. If the references are amended, they will only be applied to future transactions. Existing transaction are not affected. ::: |
+
+<AccordionGroup>
+<Accordion title="references full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unfreeze
+
+`cards.unfreeze`
+
+Unfreeze a card to re-enable spending for that card. You can only unfreeze a card that is in the state `frozen`. A successful unfreeze changes the card's state back to `active`, and no content is returned in the response. To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). For more information, see the guides: Manage cards (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.cards.unfreeze({ card_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | The ID of the card to unfreeze. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## unlock
+
+`cards.unlock`
+
+Unlock a card locked with an admin lock or spending period settings to make it available for spending again. To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). If a card has a `spending_period` set and is locked due to being outside of that period, unlocking the card removes this spending period completely, including the end date. If you want to unlock such a card but keep its spending period end date: 1. Fetch (https://developer.revolut.com/docs/api/business#get-card) the card's details. 2. Save the `spending_period.end_date` and `spending_period.end_date_action` settings. 3. Unlock (https://developer.revolut.com/docs/api/business#unlock-card) the card. 4. Update (https://developer.revolut.com/docs/api/business#update-card) the card's `spending_period` by re-adding the saved settings. If both start and end dates for the spending period are provided, and the card is locked due to those dates, to unlock such a card, update (https://developer.revolut.com/docs/api/business#update-card) its `spending_period` settings instead. A successful unlock changes the card's state to `active`, and no content is returned in the response. For more information, see the guides: Manage cards (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.cards.unlock({ card_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | The ID of the card to unlock. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`cards.update`
+
+Update settings for a specific card, based on its ID. To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). For more information, see the guides: Manage cards (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.cards.update({
+	card_id: '123e4567-e89b-12d3-a456-426614174000',
+	label: 'New card label',
+	spending_limits: {
+		single: { amount: 100, currency: 'GBP' },
+		month: { amount: 300, currency: 'GBP' },
+	},
+	spending_period: { start_date: '2025-09-18', end_date: '2026-12-20', end_date_action: 'lock' },
+	categories: ['services', 'shopping', 'furniture'],
+	merchant_controls: {
+		control_type: 'block',
+		merchant_ids: ['46df0a1b-3678-4ded-9cf5-9f4da1b5019d', 'e8a87432-f71e-4deb-be84-969a02792929', '3f09819f-63d1-473a-966c-54d8b9f43a93'],
+	},
+	countries: ['GB', 'SG', 'ES'],
+	accounts: ['f52c6c84-26b9-4e95-bbcf-99ed6523fb51', '9ae4345a-5ee5-496b-b776-241fcc5a5ba4'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | The ID of the card. |
+| `label` | `string` | No | The label of the card. |
+| `spending_limits` | `object` | No | — |
+| `spending_period` | `object` | No | — |
+| `categories` | `(health \| general \| services \| airlines \| transport \| accommodation \| utilities \| shopping \| financial \| furniture \| hardware \| groceries \| fuel \| entertainment \| software \| restaurants \| advertising \| cash \| education \| government)[]` | No | The list of merchant categories that will be available for card spending. Use `null` to erase the value and reset to empty (all categories will be allowed). |
+| `merchant_controls` | `object` | No | The merchant-level controls for card spending. |
+| `mcc_controls` | `object \| null` | No | The MCC controls for card spending. Set to `null` to remove MCC controls. They restrict card spending to merchants with the specified [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes (MCCs). :::tip MCCs are 4-digit codes used by payment card networks to classify businesses by the type of goods or services they provide — for example, `5411` for grocery stores or `7011` for hotels. ::: |
+| `countries` | `string[]` | No | The list of countries where the card can be used, provided as 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) codes. |
+| `accounts` | `string[]` | No | The list of accounts to link to the card. If not specified, all accounts will be linked. To retrieve account IDs, use the [`GET /accounts` operation](https://developer.revolut.com/docs/api/business#get-accounts). |
+
+<AccordionGroup>
+<Accordion title="spending_limits full type">
+
+```text
+{
+  single?: {
+    amount: number,
+    currency: string
+  },
+  day?: {
+    amount: number,
+    currency: string
+  },
+  week?: {
+    amount: number,
+    currency: string
+  },
+  month?: {
+    amount: number,
+    currency: string
+  },
+  quarter?: {
+    amount: number,
+    currency: string
+  },
+  year?: {
+    amount: number,
+    currency: string
+  },
+  all_time?: {
+    amount: number,
+    currency: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="spending_period full type">
+
+```text
+{
+  start_date?: string,
+  end_date?: string,
+  end_date_action?: lock | terminate
+}
+```
+</Accordion>
+
+<Accordion title="merchant_controls full type">
+
+```text
+{
+  control_type: block | allow,
+  merchant_ids: string[]
+}
+```
+</Accordion>
+
+<Accordion title="mcc_controls full type">
+
+```text
+{
+  control_type: allow,
+  mccs: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the card. |
+| `holder_id` | `string \| null` | No | The ID of the team member who is the holder of the card. If the card belongs to the business, this will be empty. For more information, see the guides: [Manage Cards - Create a virtual card](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#create-a-virtual-card). |
+| `contact_ids` | `string[] \| null` | No | The list of contacts for a [company card](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards). |
+| `created_at` | `string \| null` | No | The date and time the card was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updated_at` | `string \| null` | No | The date and time the card was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `product` | `object \| null` | No | The card product offered by the card provider for this card. In other words, the program that the card was issued under. :::note This property is only available to travel intermediaries using our travel solution. To use it, please contact [Revolut API Support](mailto:api-requests@revolut.com). ::: |
+| `virtual` | `boolean \| null` | No | Specifies whether the card is virtual (`true`) or physical (`false`). |
+| `last_digits` | `string \| null` | No | The last 4 digits of the card's PAN. |
+| `expiry` | `string \| null` | No | The card expiration date. |
+| `label` | `string \| null` | No | The label of the card. |
+| `references` | `object[] \| null` | No | References for the card. Up to 5 name-value pairs assigned to the card for tracking. :::info Each time the card is used, the references are recorded in the [transaction details](https://developer.revolut.com/docs/api/business#get-transaction#response) (`card.references`), helping track transactions made with this card. ::: The names must be unique. The references can be [amended](https://developer.revolut.com/docs/api/business#update-card-references) up to 10 times. References are only supported for cards owned by the business (i.e. [company](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) or [auto-issued cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards)). They are **not** supported for [team member cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) (i.e. with `holder_id` present). :::note The references recorded on a transaction are those assigned to the card at the time the transaction took place. If the references are amended, they will only be applied to future transactions. Existing transaction are not affected. ::: |
+| `state` | `string \| null` | No | The state that the card is in. Possible values: \| Value \| Description \| \| --- \| --- \| \| **`active`** \| The card is available for spending. Newly created cards typically go into `active` unless subject to certain conditions, for example, spending period starting in the future. \| \| **`frozen`** \| The card has been frozen and is temporarily unavailable for spending. \| \| **`locked`** \| The card is locked, typically due to an [admin lock](https://developer.revolut.com/docs/api/business#lock-card) or spending period settings, i.e. when its `spending_period.start_date` is in the future or `spending_period.end_date` is in the past. A locked card is unavailable for spending until it's [unlocked](https://developer.revolut.com/docs/api/business#unlock-card) and active. \| \| **`created`** \| The card has been created but is not yet active. Used only for a specific type of cards. \| \| **`pending`** \| This status is currently not in use. \| :::tip[Card locked?] To see if the card can be unlocked, check the `can_be_unlocked` parameter. Note that you'll still need the [necessary scope or permission](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#lock-or-unlock-cards) to unlock it. ::: |
+| `can_be_unlocked` | `boolean \| null` | No | Returned for locked cards (`state=locked`). Indicates whether the card can be [unlocked](https://developer.revolut.com/docs/api/business#unlock-card) manually (via API or in-app). If `true`, you'll still need the [necessary scope or permission](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#lock-or-unlock-cards) to unlock the card. :::info Cards can be locked for various reasons. For example, a card can be locked by the user, due to spending period settings, or automatically by the system. Only certain types of lock can be lifted manually. ::: |
+| `spend_program` | `object \| null` | No | The [spend program](https://help.revolut.com/business/help/making-paymentsbusiness/spend-controls/setting-card-presets-for-my-team-members/) assigned to the card. :::note To use this property, please contact [Revolut API Support](mailto:api-requests@revolut.com). ::: |
+| `spending_limits` | `object \| null` | No | — |
+| `spending_period` | `object \| null` | No | — |
+| `categories` | `string[] \| null` | No | The list of merchant categories that are available for card spending. If not specified, categories are not restricted. |
+| `merchant_controls` | `object \| null` | No | The merchant-level controls for card spending. |
+| `mcc_controls` | `object \| null` | No | The MCC controls for card spending. They restrict card spending to merchants with the specified [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes (MCCs). :::tip MCCs are 4-digit codes used by payment card networks to classify businesses by the type of goods or services they provide — for example, `5411` for grocery stores or `7011` for hotels. ::: |
+| `countries` | `string[] \| null` | No | The list of countries where the card can be used, specified as 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) codes. |
+| `accounts` | `string[] \| null` | No | The list of linked accounts. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="spend_program full type">
+
+```text
+{
+  label?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spending_limits full type">
+
+```text
+{
+  single?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  day?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  week?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  month?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  quarter?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  year?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  all_time?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spending_period full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  end_date_action?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchant_controls full type">
+
+```text
+{
+  control_type?: string | null,
+  merchant_ids?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mcc_controls full type">
+
+```text
+{
+  control_type?: string | null,
+  mccs?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
