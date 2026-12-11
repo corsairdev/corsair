@@ -48,6 +48,30 @@ it('sends the automatic clock-out time as a timestamp', async () => {
 	});
 });
 
+it('sends fractional latitude when creating a location and clocking in', async () => {
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}, { status: 201 }))
+		.mockResolvedValueOnce(new Response(null, { status: 201 }));
+	const coordinates = { latitude: 37.5, longitude: -122.25 };
+	const location = { name: 'Fixture location', coordinates };
+	const clockIn = {
+		id: '3bfaa111-12a1-4257-a898-2ba5fe18cd30',
+		personId: 'fbb1572e-e9fc-46bc-9d28-c28828a61400',
+		clientType: 'Web',
+		coordinates,
+	};
+
+	await createJibbleOperation('locations.create')(ctx, location);
+	await createJibbleOperation('timeEntries.clockIn')(ctx, clockIn);
+
+	expect(JSON.parse(String(send.mock.calls[0]?.[1]?.body))).toEqual(location);
+	expect(JSON.parse(String(send.mock.calls[1]?.[1]?.body))).toEqual({
+		...clockIn,
+		type: 'In',
+	});
+});
+
 it('sends the documented hourly leave interval with its start date', async () => {
 	const send = jest
 		.spyOn(globalThis, 'fetch')
