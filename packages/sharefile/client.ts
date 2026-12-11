@@ -108,12 +108,7 @@ async function originFor(ctx: SharefileContext): Promise<string> {
 		(ctx.tenantId ?? 'default') === 'default'
 			? ctx.options.apiOrigin
 			: undefined;
-	const value = storedKey
-		? storedValue
-		: !ctx.database
-			? ((await tryGetStoredKey(() => ctx.keys?.get_api_origin?.())) ??
-				supplied)
-			: supplied;
+	const value = storedValue ?? supplied;
 	return validateSharefileOrigin(value);
 }
 

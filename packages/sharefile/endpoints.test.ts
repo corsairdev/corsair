@@ -220,7 +220,7 @@ it.each(
 		);
 });
 
-it('uses a configured credential with an empty vault and the stored credential after connection', async () => {
+it('resolves the stored credential and regional origin independently', async () => {
 	const { createCorsair } = await import('corsair/core');
 	const { createIntegrationAndAccount, createTestDatabase } = await import(
 		'corsair/tests'
@@ -246,12 +246,14 @@ it('uses a configured credential with an empty vault and the stored credential a
 		const outgoing = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response())
 			.mockResolvedValueOnce(response());
 		await corsair.sharefile.api.users.getCurrent({});
 		const keys = corsair.sharefile.keys;
 		await keys.issue_new_dek();
-		await keys.set_api_origin('https://other.sf-api.com');
 		await keys.set_api_key('mock-stored-credential');
+		await corsair.sharefile.api.users.getCurrent({});
+		await keys.set_api_origin('https://other.sf-api.com');
 		await corsair.sharefile.api.users.getCurrent({});
 		const expected = (kind: 'options' | 'stored') =>
 			'Bearer mock-' + kind + '-credential';
@@ -259,10 +261,14 @@ it('uses a configured credential with an empty vault and the stored credential a
 			outgoing.mock.calls.map(([, init]) =>
 				new Headers(init?.headers).get('authorization'),
 			),
-		).toEqual([expected('options'), expected('stored')]);
+		).toEqual([expected('options'), expected('stored'), expected('stored')]);
 		expect(
 			outgoing.mock.calls.map(([target]) => new URL(String(target)).origin),
-		).toEqual(['https://acme.sf-api.com', 'https://other.sf-api.com']);
+		).toEqual([
+			'https://acme.sf-api.com',
+			'https://acme.sf-api.com',
+			'https://other.sf-api.com',
+		]);
 	} finally {
 		testDb.cleanup();
 	}
