@@ -177,58 +177,61 @@ describe('Justworks API', () => {
 	});
 });
 
-it('refreshes a Justworks OAuth token after an expired-token 401 and replays the read once', async () => {
-	const db = createTestDatabase();
-	try {
-		await createIntegrationAndAccount(db.db, 'justworks', 'harbor');
-		const corsair = createCorsair({
-			plugins: [justworks()],
-			database: db.db,
-			kek: '0123456789abcdef0123456789abcdef',
-			multiTenancy: true,
-		});
-		await corsair.keys.justworks.issue_new_dek();
-		await corsair.keys.justworks.set_client_id('mock-client');
-		await corsair.keys.justworks.set_client_secret('mock-secret');
-		const tenant = corsair.withTenant('harbor').justworks;
-		await tenant.keys.issue_new_dek();
-		await tenant.keys.set_access_token('mock-expired-access');
-		await tenant.keys.set_refresh_token('mock-refresh');
-		const fetch = jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(
-				Response.json({ message: 'Access token expired.' }, { status: 401 }),
-			)
-			.mockResolvedValueOnce(
-				Response.json({
-					access_token: TOKEN,
-					refresh_token: 'mock-new-refresh',
-					expires_at: '2027-01-01T00:00:00Z',
-					token_type: 'bearer',
-					scope: 'company.basic:read',
-				}),
-			)
-			.mockResolvedValueOnce(
-				Response.json({ id: 'company_01j6feh5sp5jr16vtnp95kyqby' }),
+it.each(['harbor', 'default'])(
+	'refreshes a Justworks OAuth token after an expired-token 401 and replays the read once for %s',
+	async (tenantId) => {
+		const db = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db.db, 'justworks', tenantId);
+			const corsair = createCorsair({
+				plugins: [justworks({ key: 'mock-option-fallback' })],
+				database: db.db,
+				kek: '0123456789abcdef0123456789abcdef',
+				multiTenancy: true,
+			});
+			await corsair.keys.justworks.issue_new_dek();
+			await corsair.keys.justworks.set_client_id('mock-client');
+			await corsair.keys.justworks.set_client_secret('mock-secret');
+			const tenant = corsair.withTenant(tenantId).justworks;
+			await tenant.keys.issue_new_dek();
+			await tenant.keys.set_access_token('mock-expired-access');
+			await tenant.keys.set_refresh_token('mock-refresh');
+			const fetch = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					Response.json({ message: 'Access token expired.' }, { status: 401 }),
+				)
+				.mockResolvedValueOnce(
+					Response.json({
+						access_token: TOKEN,
+						refresh_token: 'mock-new-refresh',
+						expires_at: '2027-01-01T00:00:00Z',
+						token_type: 'bearer',
+						scope: 'company.basic:read',
+					}),
+				)
+				.mockResolvedValueOnce(
+					Response.json({ id: 'company_01j6feh5sp5jr16vtnp95kyqby' }),
+				);
+			await expect(tenant.api.company.get({})).resolves.toMatchObject({
+				id: 'company_01j6feh5sp5jr16vtnp95kyqby',
+			});
+			const [url, init] = fetch.mock.calls[1] ?? [];
+			expect(url).toBe(`${HOST}/oauth/token`);
+			expect(new URLSearchParams(String(init?.body)).get('refresh_token')).toBe(
+				'mock-refresh',
 			);
-		await expect(tenant.api.company.get({})).resolves.toMatchObject({
-			id: 'company_01j6feh5sp5jr16vtnp95kyqby',
-		});
-		const [url, init] = fetch.mock.calls[1] ?? [];
-		expect(url).toBe(`${HOST}/oauth/token`);
-		expect(new URLSearchParams(String(init?.body)).get('refresh_token')).toBe(
-			'mock-refresh',
-		);
-		expect(
-			new Headers(fetch.mock.calls[2]?.[1]?.headers).get('Authorization'),
-		).toBe(`Bearer ${TOKEN}`);
-		await expect(tenant.keys.get_refresh_token()).resolves.toBe(
-			'mock-new-refresh',
-		);
-	} finally {
-		db.cleanup();
-	}
-});
+			expect(
+				new Headers(fetch.mock.calls[2]?.[1]?.headers).get('Authorization'),
+			).toBe(`Bearer ${TOKEN}`);
+			await expect(tenant.keys.get_refresh_token()).resolves.toBe(
+				'mock-new-refresh',
+			);
+		} finally {
+			db.cleanup();
+		}
+	},
+);
 
 it('sends an empty filter object when requesting a time-off balance report', async () => {
 	const fetch = jest
@@ -271,14 +274,17 @@ it('uses configured credentials with an empty database and prefers saved credent
 		await account.keys.issue_new_dek();
 		await expect(account.keys.get_access_token()).resolves.toBeNull();
 		await account.api.company.get({});
+		await account.keys.set_access_token('   ');
+		await account.api.company.get({});
 		await account.keys.set_access_token('mock-stored-credential');
 		await account.api.company.get({});
-		expect(fetch).toHaveBeenCalledTimes(3);
-		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+		expect(fetch).toHaveBeenCalledTimes(4);
+		const [uninitialized, fallback, blank, saved] = fetch.mock.calls.map(
 			([, init]) => new Headers(init?.headers),
 		);
 		expect(uninitialized?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
 		expect(fallback?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(blank?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
 		expect(saved?.get('Authorization')).toBe('Bearer mock-stored-credential');
 	} finally {
 		db.cleanup();
