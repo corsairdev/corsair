@@ -113,6 +113,27 @@ it('routes tenant keys without falling back to a different site secret', async (
 	}
 });
 
+it('drops private fields from the dispatcher body of rejected signed events', async () => {
+	const instance = createCorsair({
+		plugins: [loyaltylion({ webhookRoute: route, webhookSecret: secret })],
+	});
+	const raw = JSON.stringify({
+		topic: 'customers/update',
+		customer: { email: 'test@example.com', name: 'Example Person' },
+		voucher_code: 'private-voucher',
+	});
+	const result = await processWebhook(instance, headers(raw), raw, query());
+	expect(result).toMatchObject({
+		action: 'customers.updated',
+		response: {
+			success: false,
+			statusCode: 400,
+			error: 'Invalid LoyaltyLion webhook payload.',
+		},
+	});
+	expect(result.body).toEqual({});
+});
+
 it('keeps public loyalty values and masks names and voucher codes in webhook data', async () => {
 	const c = createCorsair({
 		plugins: [loyaltylion({ webhookRoute: route, webhookSecret: secret })],

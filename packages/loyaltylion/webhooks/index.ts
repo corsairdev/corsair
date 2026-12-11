@@ -155,12 +155,15 @@ export function event<K extends keyof typeof topics>(name: K) {
 			const parsed = schema.safeParse(
 				maskWebhookFields(cleanLoyaltyLionOutput(payload, [secret])),
 			);
-			if (!parsed.success)
+			if (!parsed.success) {
+				// Core also returns the original delivery when the schema rejects it.
+				sanitizeDelivery(request.payload, {});
 				return {
 					success: false,
 					statusCode: 400,
 					error: 'Invalid LoyaltyLion webhook payload.',
 				};
+			}
 			// Core also returns the parsed dispatcher payload. Keep both public results sanitized.
 			if (!sanitizeDelivery(request.payload, parsed.data))
 				return {
