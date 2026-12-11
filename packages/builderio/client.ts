@@ -1,10 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import {
 	builderioDefinitions,
 	builderioOperations,
@@ -78,21 +74,6 @@ export type BuilderioRequest = {
 	timeoutMs?: number;
 };
 
-function configFor(base: string, key: string | undefined, timeoutMs?: number) {
-	return {
-		BASE: base,
-		VERSION: '1',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		ENCODE_PATH: encodeBuilderioPathValue,
-		TIMEOUT: Math.ceil(timeoutMs ?? BUILDERIO_DEFAULT_TIMEOUT_MS),
-		HEADERS: {
-			Accept: 'application/json',
-			...(key ? { Authorization: `Bearer ${key}` } : {}),
-		},
-	} satisfies OpenAPIConfig;
-}
-
 /**
  * A 429 is retried three times by withCappedRateLimitWaits: after `Retry-After` in seconds when it is a minute or less, with a backoff of 1, 2 and 4 seconds when the header is missing; a longer `Retry-After` fails at once.
  */
@@ -104,21 +85,20 @@ export const BUILDERIO_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'Retry-After' },
 };
 
-function mediaTypeFor(options: BuilderioRequest): string | undefined {
-	if (options.mediaType) return options.mediaType;
-	const body = options.body;
-	if (body === undefined) return undefined;
-	return 'application/json';
+function retryAfter(response: Response): number | undefined {
+	const value = response.headers.get('retry-after');
+	if (!value) return undefined;
+	const wait = /^\d+$/.test(value)
+		? Number(value) * 1000
+		: Date.parse(value) - Date.now();
+	return Number.isFinite(wait) ? Math.max(0, wait) : undefined;
 }
 
-/**
- * Sends one Builderio call through core's transport (a 429 is retried by
- * withCappedRateLimitWaits) and raises `ApiError` with the status.
- */
+/** Send credentials only to the configured Builderio HTTPS host. */
 export async function makeBuilderioRequest(
 	ctx: BuilderioCallContext,
 	options: BuilderioRequest,
-): Promise<unknown> {
+) {
 	if (!ctx.key) throw new AuthMissingError('builderio', 'api_key');
 	const keys = JSON.parse(ctx.key) as {
 		privateKey?: string;
@@ -131,39 +111,99 @@ export async function makeBuilderioRequest(
 	if (!content && !keys.privateKey)
 		throw new AuthMissingError('builderio', 'api_key');
 	const base = content || asset ? BUILDERIO_API_BASE : 'https://builder.io';
-	const config = configFor(
-		base,
-		content ? undefined : keys.privateKey,
-		options.timeoutMs,
+	const query = {
+		...options.query,
+		...(content || asset ? { apiKey: keys.publicKey } : {}),
+	};
+	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
+		encodeBuilderioPathValue(options.pathParameters?.[name] ?? ''),
 	);
-
+	const url = new URL(base + path);
+	for (const [name, value] of Object.entries(query)) {
+		for (const item of Array.isArray(value) ? value : [value])
+			url.searchParams.append(name, String(item));
+	}
+	const headers = new Headers(options.headers);
+	headers.set('Accept', 'application/json');
+	if (!content && keys.privateKey)
+		headers.set('Authorization', `Bearer ${keys.privateKey}`);
+	let body: string | Blob | undefined;
+	if (options.body instanceof Blob) {
+		body = options.body;
+		headers.set(
+			'Content-Type',
+			options.mediaType ?? options.body.type ?? 'application/octet-stream',
+		);
+	} else if (options.body !== undefined) {
+		body = JSON.stringify(options.body);
+		headers.set('Content-Type', 'application/json');
+	}
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
 		path: options.pathParameters,
-		query: {
-			...options.query,
-			...(content || asset ? { apiKey: keys.publicKey } : {}),
-		},
-		headers: options.headers,
+		query,
 		body: options.body,
-		mediaType: mediaTypeFor(options),
 	};
-	try {
-		const rateLimit = BUILDERIO_RATE_LIMIT_CONFIG;
-		return await withCappedRateLimitWaits(
-			() =>
-				request<unknown>(config, requestOptions, {
-					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
-				}),
-			rateLimit,
-		);
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, keys.privateKey ?? keys.publicKey, base);
-		}
-		throw error;
-	}
+	return withCappedRateLimitWaits(
+		async () => {
+			const result = await fetch(url.toString(), {
+				method: options.method,
+				headers,
+				body,
+				redirect: 'error',
+				credentials: 'omit',
+				signal: AbortSignal.timeout(
+					options.timeoutMs ?? BUILDERIO_DEFAULT_TIMEOUT_MS,
+				),
+			});
+			// Headers already report the write as accepted even if the connection
+			// fails while streaming the response body.
+			const raw = await result.text().catch(() => undefined);
+			if (raw === undefined && result.ok && options.method === 'GET') {
+				throw new Error('Builderio response body could not be read');
+			}
+			let data: unknown = raw;
+			if (raw?.trim()) {
+				try {
+					data = JSON.parse(raw);
+				} catch {
+					/* Some routes return plain text. */
+				}
+			} else {
+				data = undefined;
+			}
+			if (!result.ok) {
+				const error = new ApiError(
+					requestOptions,
+					{
+						url: base + options.path,
+						status: result.status,
+						statusText: result.statusText,
+						ok: false,
+						body: data,
+					},
+					'Builderio request failed',
+					{ retryAfter: retryAfter(result) },
+				);
+				throw withoutRequestData(
+					error,
+					keys.privateKey ?? keys.publicKey,
+					base,
+					keys.publicKey,
+				);
+			}
+			return {
+				data,
+				status: result.status,
+			};
+		},
+		{
+			...BUILDERIO_RATE_LIMIT_CONFIG,
+			maxRetries:
+				options.method === 'GET' ? BUILDERIO_RATE_LIMIT_CONFIG.maxRetries : 0,
+		},
+	);
 }
 
 /** The longest Retry-After this client waits out; a longer one fails at once. */
@@ -192,7 +232,10 @@ export async function withCappedRateLimitWaits<T>(
 					error.status === 429 ||
 					rateLimit.isRateLimitError?.(error.status, error.body) === true
 				) ||
-				attempt >= rateLimit.maxRetries
+				attempt >= rateLimit.maxRetries ||
+				/(?:daily|monthly).{0,40}(?:quota|limit).{0,40}(?:exceeded|exhausted|reached)/i.test(
+					builderioErrorMessage(error.status, '', error.body),
+				)
 			) {
 				throw error;
 			}
@@ -315,9 +358,11 @@ export function withoutRequestData(
 	error: ApiError,
 	key?: string,
 	base: string = BUILDERIO_API_BASE,
+	publicKey?: string,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
+		...(publicKey ? [{ text: publicKey, wholeWord: false }] : []),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
@@ -332,7 +377,7 @@ export function withoutRequestData(
 			formData: undefined,
 			headers: undefined,
 			path: redactedValues(error.request.path),
-			query: redactedValues(error.request.query),
+			query: undefined,
 		},
 		{
 			url: routeUrl(error.url, error.request.url, base),
@@ -368,11 +413,22 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(
+								(part) =>
+									(typeof part === 'string' || typeof part === 'number') &&
+									part !== 'body',
+							)
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path
+									.filter(
+										(part) =>
+											typeof part === 'string' || typeof part === 'number',
+									)
+									.join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -531,6 +587,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			);
 		});
 		for (const [key, inner] of Object.entries(fields)) {
+			if (['data', 'query', 'userAttributes', 'sort'].includes(key)) {
+				const custom = recordOf(inner);
+				if (custom)
+					for (const name of Object.keys(custom)) add(name, true, true);
+			}
 			const child = matching.flatMap((node) =>
 				schemaVariants(
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
@@ -552,6 +613,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		visit(request.body, root, 0, false);
 	}
 	visit(request.headers, root, 0, true);
+	for (const name of Object.keys(request.query ?? {})) {
+		if (/^(?:query|userAttributes|sort)\./.test(name)) add(name, true);
+	}
 	visit(request.query, root, 0, false);
 	visit(request.path, root, 0, true);
 	return [...found].map(([text, wholeWord]) => ({ text, wholeWord }));
@@ -586,12 +650,15 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' ? child : scrubSent(child, sent, depth + 1),
-			]),
-		);
+		let index = 0;
+		const result: Record<string, unknown> = Object.create(null);
+		for (const [field, child] of Object.entries(value)) {
+			const clean = scrubSent(field, sent, depth + 1);
+			const key =
+				clean === field ? field : replacementKey(result, value, () => ++index);
+			result[key] = scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }

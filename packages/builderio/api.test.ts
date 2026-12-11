@@ -15,6 +15,6 @@ if (!publicKey)
 			model: 'page',
 			limit: 1,
 		});
-		expect(result.results).toBeDefined();
+		expect(result).toHaveProperty('results');
 	});
 });

@@ -28,6 +28,7 @@ import {
 	builderioWebhooks,
 	matchBuilderioTenant,
 	matchBuilderioWebhook,
+	verifyBuilderioWebhook,
 } from './webhooks';
 
 export type BuilderioPluginOptions = {
@@ -98,6 +99,31 @@ export type InternalBuilderioPlugin =
 export type ExternalBuilderioPlugin<T extends BuilderioPluginOptions> =
 	BaseBuilderioPlugin<T>;
 
+type EventHooks = NonNullable<
+	NonNullable<
+		NonNullable<InternalBuilderioPlugin['webhookHooks']>['entries']
+	>['published']
+>;
+
+function verifiedHooks(hooks?: EventHooks): EventHooks {
+	return {
+		after: hooks?.after,
+		before: hooks?.before
+			? async (ctx, request) => {
+					if (await verifyBuilderioWebhook(ctx, request))
+						return (
+							hooks.before?.(ctx, request) ?? {
+								continue: true,
+								ctx,
+								args: request,
+							}
+						);
+					return { continue: true, ctx, args: request };
+				}
+			: undefined,
+	};
+}
+
 export function builderio<const T extends BuilderioPluginOptions>(
 	// Safe: every BuilderioPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: BuilderioPluginOptions & T = {} as BuilderioPluginOptions &
@@ -117,18 +143,16 @@ export function builderio<const T extends BuilderioPluginOptions>(
 		webhookSchemas: builderioWebhookSchemas,
 		webhookHooks: options.webhookHooks && {
 			entries: {
-				published: { after: options.webhookHooks.entries?.published?.after },
-				archived: { after: options.webhookHooks.entries?.archived?.after },
-				deleted: { after: options.webhookHooks.entries?.deleted?.after },
-				unpublished: {
-					after: options.webhookHooks.entries?.unpublished?.after,
-				},
-				scheduleStarted: {
-					after: options.webhookHooks.entries?.scheduleStarted?.after,
-				},
-				scheduleEnded: {
-					after: options.webhookHooks.entries?.scheduleEnded?.after,
-				},
+				published: verifiedHooks(options.webhookHooks.entries?.published),
+				archived: verifiedHooks(options.webhookHooks.entries?.archived),
+				deleted: verifiedHooks(options.webhookHooks.entries?.deleted),
+				unpublished: verifiedHooks(options.webhookHooks.entries?.unpublished),
+				scheduleStarted: verifiedHooks(
+					options.webhookHooks.entries?.scheduleStarted,
+				),
+				scheduleEnded: verifiedHooks(
+					options.webhookHooks.entries?.scheduleEnded,
+				),
 			},
 		},
 		authConfig: builderioAuthConfig,

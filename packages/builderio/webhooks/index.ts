@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
+import { tryGetStoredKey } from '../client';
 import type { BuilderioContext } from '../index';
 import { filterBuilderioOutput } from '../privacy';
 
@@ -72,6 +73,21 @@ function verified(
 	);
 }
 
+type BuilderioWebhook = CorsairWebhook<BuilderioContext, unknown, Event>;
+
+export async function verifyBuilderioWebhook(
+	ctx: BuilderioContext,
+	request: Parameters<BuilderioWebhook['handler']>[1],
+): Promise<boolean> {
+	if (request.hubVerified) return true;
+	const space = await tryGetStoredKey(() => ctx.keys?.get_webhook_space?.());
+	return (
+		Boolean(space) &&
+		verified(request.headers, ctx.key) &&
+		header(request.headers, spaceHeader) === space
+	);
+}
+
 function receive(
 	operation: Event['operation'],
 ): CorsairWebhook<BuilderioContext, unknown, Event> {
@@ -81,19 +97,12 @@ function receive(
 			return event.success && event.data.operation === operation;
 		},
 		handler: async (ctx, request) => {
-			if (!request.hubVerified) {
-				const space = await ctx.keys?.get_webhook_space?.();
-				if (
-					!space ||
-					!verified(request.headers, ctx.key) ||
-					header(request.headers, spaceHeader) !== space
-				) {
-					return {
-						success: false,
-						statusCode: 401,
-						error: 'Invalid Builder webhook credentials',
-					};
-				}
+			if (!(await verifyBuilderioWebhook(ctx, request))) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid Builder webhook credentials',
+				};
 			}
 			const event = payload.safeParse(
 				filterBuilderioOutput(decode(request.rawBody ?? request.payload)),

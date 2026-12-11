@@ -3,15 +3,19 @@ import { logEventFromContext } from 'corsair/core';
 import type { FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
 import type { BuilderioRequest } from '../client';
-import { BUILDERIO_UPLOAD_MAX_BYTES, makeBuilderioRequest } from '../client';
+import {
+	BUILDERIO_UPLOAD_MAX_BYTES,
+	makeBuilderioRequest,
+	scrubContacts,
+} from '../client';
 import type { BuilderioContext } from '../index';
 import { filterBuilderioOutput } from '../privacy';
 import type { BuilderioOperationDefinition } from './manifest';
 import {
 	builderioInputFields,
 	builderioOperationFor,
+	getBuilderioDocumentedOutputSchema,
 	getBuilderioInputSchema,
-	getBuilderioOutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
 } from './openapi-schema';
@@ -250,21 +254,26 @@ export function createBuilderioOperation<Id extends BuilderioOperationId>(
 		}
 
 		const result = await makeBuilderioRequest(ctx, request);
-		if (result === undefined)
-			return { success: true } as BuilderioOperationOutputs[Id];
-
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getBuilderioOutputSchema(id).safeParse(
-			filterBuilderioOutput(result),
-		);
-		if (!parsedOutput.success) {
-			if (operation.method !== 'GET')
-				return { success: true } as BuilderioOperationOutputs[Id];
+		const response = filterBuilderioOutput(result.data);
+		const parsedOutput =
+			getBuilderioDocumentedOutputSchema(id).safeParse(response);
+		const acknowledge =
+			response === undefined ||
+			(!parsedOutput.success && operation.method !== 'GET');
+		if (!parsedOutput.success && !acknowledge) {
 			throw new Error(
 				`Builderio ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
+		const output = acknowledge
+			? {
+					ok: true,
+					status: result.status,
+					...(response === undefined
+						? {}
+						: { response: scrubContacts(response) }),
+				}
+			: parsedOutput.data;
 
 		// Inputs and results hold content and assets: log only which operation ran.
 		await logEventFromContext(
@@ -273,6 +282,6 @@ export function createBuilderioOperation<Id extends BuilderioOperationId>(
 			{ operationId: id },
 			'completed',
 		);
-		return parsedOutput.data as BuilderioOperationOutputs[Id];
+		return output as BuilderioOperationOutputs[Id];
 	};
 }

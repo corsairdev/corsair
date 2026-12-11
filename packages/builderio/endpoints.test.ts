@@ -267,3 +267,28 @@ describe('errors', () => {
 		);
 	});
 });
+
+it('masks caller-defined body and query map keys in provider errors', async () => {
+	const mapKey = 'customer-reference-123';
+	const queryKey = 'data.customer@example.com';
+	reply(422, {
+		detail: [{ loc: ['body', 'data', mapKey], msg: 'Invalid value' }],
+		errors: { [mapKey]: 'Invalid value' },
+	});
+	const error = await endpointFor('entries.create')(ctx(), {
+		model: 'page',
+		data: { [mapKey]: 'test' },
+	}).catch((cause: unknown) => cause);
+	expect(error).toMatchObject({
+		status: 422,
+		message: expect.not.stringContaining(mapKey),
+	});
+	expect(JSON.stringify(error)).not.toContain(mapKey);
+	reply(401, { message: 'Not authorized' });
+	const readError = await endpointFor('entries.list')(ctx(), {
+		model: 'page',
+		query: { [queryKey]: { $exists: true } },
+	}).catch((cause: unknown) => cause);
+	expect(readError).toMatchObject({ status: 401 });
+	expect(JSON.stringify(readError)).not.toContain('customer@example.com');
+});

@@ -107,7 +107,7 @@ export type BuilderioOperationInputs = {
 	};
 };
 
-export type BuilderioOperationOutputs = {
+type DocumentedOutputs = {
 	'assets.deleteByUrl': {
 		url?: string | null;
 		id?: string | null;
@@ -159,4 +159,16 @@ export type BuilderioOperationOutputs = {
 		data?: Record<string, BuilderioJsonValue> | null;
 		query?: Array<Record<string, BuilderioJsonValue>> | null;
 	};
+};
+
+export type BuilderioAcknowledgement = {
+	ok: true;
+	status: number;
+	response?: BuilderioJsonValue;
+};
+
+export type BuilderioOperationOutputs = {
+	[Id in BuilderioOperationId]:
+		| DocumentedOutputs[Id]
+		| BuilderioAcknowledgement;
 };
