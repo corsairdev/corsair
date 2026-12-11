@@ -68,7 +68,13 @@ it('falls back to option credentials with a database and prefers stored credenti
 	try {
 		await createIntegrationAndAccount(db.db, 'workdayadaptiveplanning');
 		const c = createCredentialTestClient({
-			plugins: [workdayadaptiveplanning({ key: optionKey })],
+			plugins: [
+				workdayadaptiveplanning({
+					key: optionKey,
+					instanceCode: 'mock-option-instance',
+					baseUrl: 'https://planning.example.test',
+				}),
+			],
 			database: db.db,
 			kek: '0123456789abcdef0123456789abcdef',
 		});
@@ -81,7 +87,11 @@ it('falls back to option credentials with a database and prefers stored credenti
 		await c.workdayadaptiveplanning.api.versions.list({});
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 		for (const [i, key] of [optionKey, storedKey].entries()) {
-			const init = fetchMock.mock.calls[i]?.[1];
+			const [url, init] = fetchMock.mock.calls[i] ?? [];
+			expect(new URL(String(url)).hostname).toBe('planning.example.test');
+			expect(String(init?.body)).toContain(
+				'instanceCode="mock-option-instance"',
+			);
 			expect(String(init?.body)).toEqual(
 				expect.stringContaining('token="' + key + '"'),
 			);
@@ -92,7 +102,7 @@ it('falls back to option credentials with a database and prefers stored credenti
 	}
 });
 
-it('uses the option login pair until a stored login pair is configured', async () => {
+it('uses the option login with a stored password until a login is stored', async () => {
 	const db = createTestDatabase();
 	const fetchMock = jest
 		.spyOn(globalThis, 'fetch')
@@ -114,8 +124,9 @@ it('uses the option login pair until a stored login pair is configured', async (
 		const { keys } = c.workdayadaptiveplanning;
 		await keys.issue_new_dek();
 		await c.workdayadaptiveplanning.api.versions.list({});
-		await keys.set_login('mock-stored-login');
 		await keys.set_password('mock-stored-password');
+		await c.workdayadaptiveplanning.api.versions.list({});
+		await keys.set_login('mock-stored-login');
 		await c.workdayadaptiveplanning.api.versions.list({});
 		expect(fetchMock.mock.calls[0]?.[1]?.body).toEqual(
 			expect.stringContaining(
@@ -123,6 +134,11 @@ it('uses the option login pair until a stored login pair is configured', async (
 			),
 		);
 		expect(fetchMock.mock.calls[1]?.[1]?.body).toEqual(
+			expect.stringContaining(
+				'login="mock-option-login" password="mock-stored-password"',
+			),
+		);
+		expect(fetchMock.mock.calls[2]?.[1]?.body).toEqual(
 			expect.stringContaining(
 				'login="mock-stored-login" password="mock-stored-password"',
 			),

@@ -156,25 +156,25 @@ export function workdayadaptiveplanning<
 			const useOptions = (ctx.tenantId ?? 'default') === 'default';
 			const settings = {
 				instanceCode:
-					instanceCode || (useOptions ? options.instanceCode : undefined),
-				baseUrl: baseUrl || (useOptions ? options.baseUrl : undefined),
+					instanceCode ?? (useOptions ? options.instanceCode : undefined),
+				baseUrl: baseUrl ?? (useOptions ? options.baseUrl : undefined),
 			};
 			if (token) return JSON.stringify({ token, ...settings });
-			const [login, password] = await Promise.all([
+			const [storedLogin, storedPassword] = await Promise.all([
 				tryGetStoredKey(() => ctx.keys?.get_login?.()),
 				tryGetStoredKey(() => ctx.keys?.get_password?.()),
 			]);
-			if (login && password)
-				return JSON.stringify({ login, password, ...settings });
+			const login = storedLogin ?? (useOptions ? options.login : undefined);
+			if (login && storedPassword)
+				return JSON.stringify({ login, password: storedPassword, ...settings });
 			if (useOptions && options.key)
 				return JSON.stringify({ token: options.key, ...settings });
-			if (useOptions && options.login && options.password) {
+			if (login && useOptions && options.password)
 				return JSON.stringify({
-					login: options.login,
+					login,
 					password: options.password,
 					...settings,
 				});
-			}
 			throw new AuthMissingError('workdayadaptiveplanning', 'api_key');
 		},
 	} satisfies InternalWorkdayAdaptivePlanningPlugin;
