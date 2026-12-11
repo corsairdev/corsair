@@ -1,0 +1,331 @@
+---
+title: "Mnemoverse API reference"
+sidebarTitle: "API"
+description: "API reference for the Mnemoverse plugin in Corsair: every `mnemoverse.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Memory
+
+### feedback
+
+`memory.feedback`
+
+Rate recalled memories as helpful or misleading, which re-ranks later reads.
+
+**Risk:** `write`
+
+```ts
+await corsair.mnemoverse.api.memory.feedback({ atom_ids: ['3f2b8c1e-5d4a-4e6b-9c7d-1a2b3c4d5e6f'], outcome: 1, query_concepts: ['billing', 'deploys'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `atom_ids` | `string[]` | Yes | IDs of the memories being rated. |
+| `outcome` | `number` | Yes | -1 when the memories misled, 1 when they helped. |
+| `concepts` | `string[]` | No | Concepts to reinforce. |
+| `query_concepts` | `string[]` | No | `query_concepts` from the read that returned these memories; links them to the rated memories. |
+| `domain` | `string` | No | Domain for the feedback, default `general`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_count` | `number` | Yes | — |
+| `avg_valence` | `number` | Yes | Average valence of the rated memories after the update; 0 while it is applied in the background. |
+| `coactivation_edges` | `number` | Yes | Association links created or updated; 0 while the update is applied in the background. |
+
+
+
+---
+
+### read
+
+`memory.read`
+
+Search memories by meaning, expanded through learned concept associations.
+
+**Risk:** `read`
+
+```ts
+await corsair.mnemoverse.api.memory.read({ query: 'How do we deploy the billing service?', domain: 'project:billing', top_k: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to look for, in natural language. |
+| `top_k` | `number` | No | Requested number of results, default 10. Association expansion can return more. |
+| `domain` | `string` | No | Search one domain. Omit it to search all of your own domains. |
+| `min_relevance` | `number` | No | Minimum relevance, default 0.3. |
+| `include_associations` | `boolean` | No | Expand through learned concept associations, default true. |
+| `include_history` | `boolean` | No | Also return superseded revisions, default false. |
+| `diversity` | `number` | No | 0 to 1. Above 0, near-copies give their slot to the next distinct memory. |
+| `concepts` | `string[]` | No | Concept hints to bias the search. |
+| `order_by` | `relevance \| recency` | No | `relevance` (default) or `recency`, newest first. |
+| `since` | `string` | No | Only memories at or after this ISO 8601 instant. |
+| `until` | `string` | No | Only memories at or before this ISO 8601 instant. |
+| `author_principal` | `string` | No | Only memories written by this principal. |
+| `author_agent` | `string` | No | Only memories written by this agent id. |
+| `author_client_env` | `string` | No | Only memories written from this client: cursor, claude, chatgpt, chat, api or unknown. |
+| `author_is_external` | `boolean` | No | true for memories by authors outside the organization, false for the others. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `episodic_hit` | `boolean` | Yes | true when a fingerprint matched exactly. |
+| `query_concepts` | `string[]` | Yes | Concepts taken from the query. Pass them to `memory.feedback`. |
+| `expanded_concepts` | `string[]` | Yes | Concepts after expansion through associations. |
+| `search_time_ms` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  atom_id: string,
+  content: string,
+  relevance: number,
+  similarity: number,
+  valence: number,
+  importance: number,
+  source: string,
+  concepts: string[],
+  domain: string,
+  metadata: Record<string, any>,
+  provenance?: {
+    principal?: string | null,
+    agent?: string | null,
+    agent_name?: string | null,
+    client_env?: string | null,
+    is_external?: boolean
+  } | null,
+  created_at?: string | null,
+  occurred_at?: string | null,
+  supersedes?: string[],
+  superseded_by?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### recent
+
+`memory.recent`
+
+List memories newest first, with no search, paged by cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.mnemoverse.api.memory.recent({ domain: 'project:billing', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | List one domain, or a room as `xroom:<room_id>`. Omit it for all of your own domains. |
+| `since` | `string` | No | Only memories at or after this ISO 8601 instant. |
+| `until` | `string` | No | Only memories at or before this ISO 8601 instant. |
+| `exclude_author` | `string` | No | Leave out memories written by this author principal. |
+| `include_history` | `boolean` | No | Also list superseded revisions, default false. |
+| `limit` | `number` | No | Page size, 1 to 100, default 20. |
+| `cursor` | `string` | No | `next_cursor` from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | Pass back as `cursor` for the next page; null at the end. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  atom_id: string,
+  content: string,
+  domain: string,
+  created_at: string,
+  occurred_at?: string | null,
+  concepts: string[],
+  provenance?: {
+    principal?: string | null,
+    agent?: string | null,
+    agent_name?: string | null,
+    client_env?: string | null,
+    is_external?: boolean
+  } | null,
+  supersedes?: string[],
+  superseded_by?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### stats
+
+`memory.stats`
+
+Count stored memories and list domains. Does not use the daily quota.
+
+**Risk:** `read`
+
+```ts
+await corsair.mnemoverse.api.memory.stats({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_atoms` | `number` | Yes | Memories stored, replaced revisions included. The plan atom limit counts this number. |
+| `episodes` | `number` | Yes | — |
+| `prototypes` | `number` | Yes | — |
+| `singletons` | `number` | Yes | — |
+| `hebbian_edges` | `number` | Yes | — |
+| `episodic_fingerprints` | `number` | Yes | — |
+| `domains` | `string[]` | Yes | Domains that hold memories. |
+| `avg_valence` | `number` | Yes | — |
+| `avg_importance` | `number` | Yes | — |
+
+
+
+---
+
+### write
+
+`memory.write`
+
+Store one memory. With `supersedes`, it records a correction of earlier memories, which stay readable.
+
+**Risk:** `write`
+
+```ts
+await corsair.mnemoverse.api.memory.write({ content: 'Billing deploys go out on Tuesdays, after the 10:00 UTC freeze lifts.', concepts: ['billing', 'deploys'], domain: 'project:billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string` | Yes | The fact, lesson or decision to remember (1 to 10,000 characters). |
+| `concepts` | `string[]` | No | Key concepts for this memory. Concepts stored together are linked. |
+| `domain` | `string` | No | Namespace such as `general`, `user:alice` or `project:billing`. Defaults to `general`. |
+| `metadata` | `Record<string, any>` | No | Arbitrary key-value data, at most 65,536 bytes as UTF-8 JSON. |
+| `fingerprint` | `string` | No | Optional exact-match fingerprint for episodic recall. |
+| `external_ref` | `string` | No | Your own unique reference for this memory, so a repeated write can be recognised. |
+| `occurred_at` | `string` | No | When the remembered thing happened, ISO 8601. A value without an offset is read as UTC. |
+| `supersedes` | `string[]` | No | IDs of earlier memories this write corrects. They stay readable and gain `superseded_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stored` | `boolean` | Yes | false when the write was refused; nothing was stored. |
+| `atom_id` | `string \| null` | Yes | ID of the stored memory, null when refused. |
+| `importance` | `number` | Yes | Novelty from 0 to 1: how different the write is from the nearest memory in its domain. |
+| `reason` | `string` | Yes | Why it was stored or refused, for a person. Compare only with `exact_duplicate`. |
+| `duplicate_of` | `string \| null` | Yes | With `exact_duplicate`, the stored memory this write repeats. |
+| `superseded` | `string[]` | Yes | IDs this write marked as superseded. |
+
+
+
+---
+
+### writeBatch
+
+`memory.writeBatch`
+
+Store up to 500 memories in one call; pass `idempotency_key` to make a retry safe.
+
+**Risk:** `write`
+
+```ts
+await corsair.mnemoverse.api.memory.writeBatch({ items: [{ content: 'The staging database is reset every Sunday.', domain: 'project:billing' }, { content: 'Invoices are issued in EUR.', domain: 'project:billing' }], idempotency_key: 'import-2026-12-10-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | Memories to store, 1 to 500. `supersedes` is not accepted in a batch. |
+| `idempotency_key` | `string` | No | Sent as the Idempotency-Key header. For 24 hours a retry with the same key gets the first answer back instead of writing the batch twice. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  content: string,
+  concepts?: string[],
+  domain?: string,
+  metadata?: Record<string, any>,
+  fingerprint?: string,
+  external_ref?: string,
+  occurred_at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number` | Yes | — |
+| `stored_count` | `number` | Yes | Items that passed the novelty check and were stored. |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  index: number,
+  stored: boolean,
+  atom_id: string | null,
+  importance: number,
+  reason: string,
+  error: string | null,
+  duplicate_of?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
