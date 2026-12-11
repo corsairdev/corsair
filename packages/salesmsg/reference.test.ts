@@ -181,3 +181,35 @@ it('masks submitted contact names used as object keys in upstream errors', async
 		'Taylor Example',
 	);
 });
+
+it('uses the inline key for an empty default account and prefers its stored key', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'salesmsg', 'default');
+		const corsair = createCorsair({
+			plugins: [salesmsg({ key: 'mock-inline' })],
+			database: db.db,
+			kek: Buffer.alloc(32, 51).toString('base64'),
+		});
+		await corsair.keys.salesmsg.issue_new_dek();
+		const account = corsair.salesmsg;
+		await account.keys.issue_new_dek();
+
+		expect(await account.keys.get_api_key()).toBeNull();
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () =>
+				Response.json({ id: 12, first_name: 'Taylor' }),
+			);
+		await account.api.contacts.get({ contact: 12 });
+		await account.keys.set_api_key('mock-stored');
+		await account.api.contacts.get({ contact: 12 });
+		expect(
+			mock.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual(['Bearer mock-inline', 'Bearer mock-stored']);
+	} finally {
+		db.cleanup();
+	}
+});
