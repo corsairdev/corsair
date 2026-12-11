@@ -156,12 +156,27 @@ export function createSeqeraOperation<Id extends SeqeraOperationId>(
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
+		if (id === 'labels.create') {
+			const resource = body.resource === true;
+			const hasValue =
+				typeof body.value === 'string' && body.value.trim().length > 0;
+			if ((resource && !hasValue) || (!resource && body.value !== undefined)) {
+				throw new Error(
+					'Seqera resource labels require a value and simple labels accept only a name',
+				);
+			}
+		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		}
 
 		const result = await makeSeqeraRequest(ctx, request);
 		const response = result.data;
+		if (id === 'workspaces.validateName' && response !== undefined) {
+			throw new Error(
+				'Seqera did not return its documented empty workspace-name validation response',
+			);
+		}
 		const parsedOutput =
 			getSeqeraDocumentedOutputSchema(id).safeParse(response);
 		const acknowledge =
@@ -183,6 +198,10 @@ export function createSeqeraOperation<Id extends SeqeraOperationId>(
 					? {
 							ok: true,
 							status: result.status,
+							...(result.bodyUnavailable ||
+							(response !== undefined && !parsedOutput.success)
+								? { responseVerified: false as const }
+								: {}),
 							...(response === undefined
 								? {}
 								: { response: scrubContacts(response) }),

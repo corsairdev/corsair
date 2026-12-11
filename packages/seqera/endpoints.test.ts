@@ -324,6 +324,8 @@ describe('Seqera API contract', () => {
 				status: 'SUCCEEDED',
 				commandLine: 'redact me',
 				configText: 'redact me',
+				nextflowConfig: 'redact me',
+				preRunScript: 'redact me',
 				params: { private: 'redact me' },
 				accessToken: KEY,
 			},
@@ -345,7 +347,12 @@ describe('Seqera API contract', () => {
 		reply(200, [{ accessToken: KEY, labelId: 7 }]);
 		await expect(
 			endpointFor('labels.create')(ctx(), { name: 'reviewed' }),
-		).resolves.toEqual({ ok: true, status: 200, response: [{ labelId: 7 }] });
+		).resolves.toEqual({
+			ok: true,
+			status: 200,
+			responseVerified: false,
+			response: [{ labelId: 7 }],
+		});
 	});
 
 	it('does not retry a cancellation that receives a 429', async () => {
@@ -366,8 +373,53 @@ describe('Seqera API contract', () => {
 		async (value) => {
 			reply(400, { message: 'Invalid label name.' });
 			await expect(
-				endpointFor('labels.create')(ctx(), { name: 'reviewed', value }),
+				endpointFor('labels.update')(ctx(), {
+					labelId: 5,
+					name: 'reviewed',
+					value,
+				}),
 			).rejects.toThrow('Seqera 400: Invalid label name.');
 		},
 	);
+});
+
+it('validates a resource label value and passes query aliases and quota names', async () => {
+	reply(200, {});
+	await expect(
+		endpointFor('labels.create')(ctx(), { name: 'run-team', resource: true }),
+	).rejects.toThrow('require a value');
+	expect(calls).toHaveLength(0);
+	await endpointFor('labels.create')(ctx(), {
+		name: 'run-team',
+		resource: true,
+		value: 'engineering',
+	});
+	expect(JSON.parse(String(calls[0]?.body))).toMatchObject({
+		resource: true,
+		value: 'engineering',
+	});
+	reply(200, {});
+	await endpointFor('pipelines.list')(ctx(), { sortBy: 'MODIFIED' });
+	expect(new URL(calls[1]?.url ?? '').searchParams.get('sortBy')).toBe(
+		'MODIFIED',
+	);
+	reply(200, {});
+	await endpointFor('organizations.getQuotas')(ctx(), {
+		orgId: 7,
+		include: ['maxWorkspaces', 'maxTeams'],
+	});
+	expect(new URL(calls[2]?.url ?? '').searchParams.getAll('include')).toEqual([
+		'maxWorkspaces',
+		'maxTeams',
+	]);
+});
+
+it('rejects a malformed bearer without passing it into Headers or fetch', async () => {
+	await expect(
+		endpointFor('organizations.list')(
+			{ ...ctx(), key: 'mock-token\nprivate' },
+			{},
+		),
+	).rejects.toThrow('[auth-missing:seqera:api_key]');
+	expect(calls).toHaveLength(0);
 });

@@ -56,6 +56,8 @@ export type SeqeraDatasetQueryAttributeInput = 'labels';
 export type SeqeraLabelTypeInput = 'simple' | 'resource' | 'all';
 
 export type SeqeraPipelineListParamsSortByInput =
+	| 'CREATED'
+	| 'MODIFIED'
 	| 'CREATED_DATE'
 	| 'UPDATED_DATE'
 	| 'NAME';
@@ -730,14 +732,10 @@ export type SeqeraWorkflowDescribeResponseDto =
 		fusionVersion?: string | null;
 		globalCachePath?: string | null;
 		logFile?: string | null;
-		nextflowConfig?: string | null;
 		nextflowVersion?: string | null;
 		operationId?: string | null;
 		outFile?: string | null;
-		postRunScript?: string | null;
-		preRunScript?: string | null;
 		syntaxParser?: string | null;
-		towerConfig?: string | null;
 		wave?: SeqeraWfWaveMeta | null;
 	};
 
@@ -959,7 +957,7 @@ export type SeqeraOperationInputs = {
 		/** Organization numeric identifier */
 		orgId: number;
 		/** Optional list of quota names to include */
-		include?: Array<Record<string, SeqeraJsonValue>>;
+		include?: Array<string>;
 	};
 	'organizations.list': {
 		/** Organization user role identifier */
@@ -1213,6 +1211,7 @@ export type SeqeraAcknowledgement = {
 	ok: true;
 	status: number;
 	response?: SeqeraJsonValue;
+	responseVerified?: false;
 };
 
 export type SeqeraOperationOutputs = {

@@ -91,7 +91,8 @@ export async function makeSeqeraRequest(
 	ctx: SeqeraCallContext,
 	options: SeqeraRequest,
 ) {
-	if (!ctx.key) throw new AuthMissingError('seqera', 'api_key');
+	if (!ctx.key || /[^\x21-\x7e]/.test(ctx.key))
+		throw new AuthMissingError('seqera', 'api_key');
 	const key = ctx.key;
 	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
 		encodeSeqeraPathValue(options.pathParameters?.[name] ?? ''),
@@ -160,6 +161,7 @@ export async function makeSeqeraRequest(
 			}
 			return {
 				data: maskResponse(data, key),
+				bodyUnavailable: raw === undefined,
 				status: result.status,
 			};
 		},
@@ -172,7 +174,7 @@ export async function makeSeqeraRequest(
 }
 
 const CREDENTIAL_FIELD =
-	/^(?:access_?(?:key|token)|api_?key|authorization|commandLine|configFiles|configText|containerOptions|credentials|environment|env|errorMessage|errorReport|filePath|input|jobInfo|launch|launchConfig|launchDir|log|logFile|messages|params|password|privateKey|refreshToken|script|secret|secretKey|secrets|sessionToken|signedUrl|stderr|stdout|token)$/i;
+	/^(?:access_?(?:key|token)|api_?key|authorization|commandLine|configFiles|configText|nextflowConfig|towerConfig|preRunScript|postRunScript|containerOptions|credentials|environment|env|errorMessage|errorReport|filePath|input|jobInfo|launch|launchConfig|launchDir|log|logFile|messages|params|password|privateKey|refreshToken|script|secret|secretKey|secrets|sessionToken|signedUrl|stderr|stdout|token)$/i;
 
 function maskResponse(value: unknown, key: string, depth = 0): unknown {
 	if (typeof value === 'string') return value.replaceAll(key, '[REDACTED]');
@@ -512,7 +514,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const add = (text: string, secret: boolean, wholeWord = false) => {
 		if (
 			/[\p{L}\p{N}]/u.test(text) &&
-			text.length >= (secret ? 1 : 3) &&
+			text.length >= (secret ? 1 : 2) &&
 			!found.has(text)
 		) {
 			found.set(text, wholeWord || text.length < WHOLE_WORD_BELOW);
