@@ -388,3 +388,31 @@ it('surfaces an expired Amplify URL as a storage error', async () => {
 		client().amplifyLinks.downloadAsset({ id, assetId }),
 	).rejects.toThrow('Ordinal asset storage returned HTTP 403.');
 });
+
+it('returns an Amplify file larger than the default inline size to a standalone SDK caller', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	const id = '497f6eca-6276-4993-bfeb-53cbbbba6f08';
+	const assetId = '550e8400-e29b-41d4-a716-446655441210';
+	const file = Buffer.alloc(700001);
+	fetch.mockResolvedValueOnce(
+		Response.json({
+			id,
+			assets: [
+				{
+					id: assetId,
+					name: 'example.png',
+					url: 'https://storage.tryordinal.com/signed/example.png?token=unit-only',
+				},
+			],
+		}),
+	);
+	fetch.mockResolvedValueOnce(
+		new Response(file, { headers: { 'Content-Type': 'image/png' } }),
+	);
+	await expect(
+		client().amplifyLinks.downloadAsset({ id, assetId }),
+	).resolves.toMatchObject({
+		byteLength: file.length,
+		contentBase64: file.toString('base64'),
+	});
+});

@@ -1,7 +1,7 @@
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
 	/^(?:authorization|password|(?:api|access|secret|client)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|webhook[_-]?url|email|latitude|longitude)$/i;
-const email = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
+const email = /(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
 const phone =
 	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;
 const vendor =
@@ -36,7 +36,7 @@ export function errorRedactor(
 	for (const [name, value] of Object.entries(values)) visit(value, name);
 	const privateValues = [...sent].sort((a, b) => b.length - a.length);
 	return (source: string) => {
-		let result = source;
+		let result = source.length > 16_384 ? '[Details omitted]' : source;
 		for (const credential of credentials) {
 			if (!alphanumeric.test(credential)) continue;
 			result = result
@@ -88,10 +88,11 @@ export function maskOrdinalOutput(
 	value: unknown,
 	credentials: readonly string[],
 	stripActorNames = false,
+	person = false,
 ): unknown {
 	if (Array.isArray(value))
 		return value.map((item) =>
-			maskOrdinalOutput(item, credentials, stripActorNames),
+			maskOrdinalOutput(item, credentials, stripActorNames, person),
 		);
 	if (value !== null && typeof value === 'object') {
 		return Object.fromEntries(
@@ -99,11 +100,21 @@ export function maskOrdinalOutput(
 				.filter(
 					([key]) =>
 						!secretField.test(key) &&
-						!(stripActorNames && /^(?:first|last|full)[_-]?name$/i.test(key)),
+						!(stripActorNames && /^(?:first|last|full)[_-]?name$/i.test(key)) &&
+						!(
+							stripActorNames &&
+							person &&
+							/^(?:display[_-]?)?name$/i.test(key)
+						),
 				)
 				.map(([key, item]) => [
 					key,
-					maskOrdinalOutput(item, credentials, stripActorNames),
+					maskOrdinalOutput(
+						item,
+						credentials,
+						stripActorNames,
+						/^(?:author|actor|user|createdBy|updatedBy|member)$/i.test(key),
+					),
 				]),
 		);
 	}

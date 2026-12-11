@@ -197,3 +197,21 @@ it('omits actor names and emails from the authenticated approval hook', async ()
 	expect(observed[0]).not.toHaveProperty('data.approval.approvedBy.lastName');
 	expect(observed[0]).not.toHaveProperty('data.approval.approvedBy.email');
 });
+
+it('omits a monitoring comment author name while retaining the record reference', async () => {
+	const { maskOrdinalOutput } = await import('./privacy');
+	const cleaned = maskOrdinalOutput(
+		{
+			comment: {
+				author: { name: 'Sample Person', urn: 'urn:li:person:example' },
+			},
+			workspace: { name: 'Sample workspace' },
+		},
+		[],
+		true,
+	);
+	expect(cleaned).toEqual({
+		comment: { author: { urn: 'urn:li:person:example' } },
+		workspace: { name: 'Sample workspace' },
+	});
+});

@@ -87,11 +87,17 @@ export async function downloadAmplifyAsset(value: unknown, assetId: string) {
 			reader.releaseLock();
 		}
 	}
-	return toFileOutput(
+	const output = toFileOutput(
 		Buffer.concat(chunks, size),
 		response.headers.get('Content-Type'),
 		{
+			maxBytes,
 			filename: media.data.name?.split(/[\\/]/).at(-1),
 		},
 	);
+	if (output.contentOmitted === 'over_limit')
+		throw new Error(
+			'Ordinal could not return the file through the configured file storage.',
+		);
+	return output;
 }
