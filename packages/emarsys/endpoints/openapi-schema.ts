@@ -277,9 +277,10 @@ function schemaFromOpenApi(
 	if (value.format === 'binary') {
 		schema = strict ? EmarsysFileInputSchema : z.string();
 	} else if ('const' in value) {
-		schema = strict
-			? z.literal(value.const as string | number | boolean)
-			: openScalarSchema(type, [value.const]);
+		schema =
+			strict || typeof value.const === 'boolean'
+				? z.literal(value.const as string | number | boolean)
+				: openScalarSchema(type, [value.const]);
 	} else if (Array.isArray(value.enum)) {
 		if (value.enum.includes(null)) nullable = true;
 		const members = value.enum.filter((member) => member !== null);

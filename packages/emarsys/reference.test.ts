@@ -29,13 +29,13 @@ it('exchanges Basic client credentials and sends the documented contact fields',
 			fields: { '1': 'Jamie', '3': 'jamie@example.com' },
 		}),
 	).resolves.toMatchObject({ replyCode: 0, data: { ids: [42] } });
-	await expect(
-		corsair.emarsys.api.contacts.getData({
-			keyId: '3',
-			keyValues: ['jamie@example.com'],
-			fields: ['1', '3'],
-		}),
-	).resolves.toMatchObject({ data: { result: [{ id: 42, '1': 'Jamie' }] } });
+	const { data } = await corsair.emarsys.api.contacts.getData({
+		keyId: '3',
+		keyValues: ['jamie@example.com'],
+		fields: ['1', '3'],
+	});
+	expect(data).toMatchObject({ result: [{ id: 42, '1': 'Jamie' }] });
+	expect(Array.isArray(data?.result) && data.result[0]?.['1']).toBe('Jamie');
 	await expect(
 		corsair.emarsys.api.contacts.delete({
 			key_id: '3',
@@ -79,6 +79,29 @@ it('exchanges Basic client credentials and sends the documented contact fields',
 		],
 	]);
 });
+
+it.each([0, 200])(
+	'preserves a false contact result with provider reply code %s',
+	async (replyCode) => {
+		const { api } = createCorsair({ plugins: [emarsys(options)] }).emarsys;
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(token())
+			.mockResolvedValueOnce(
+				Response.json({
+					replyCode,
+					replyText: 'No contact found',
+					data: { result: false },
+				}),
+			);
+		await expect(
+			api.contacts.getData({
+				keyId: '3',
+				keyValues: ['bad-contact-id'],
+			}),
+		).resolves.toMatchObject({ data: { result: false } });
+	},
+);
 
 it.each(['', ' '])(
 	'preserves the error diagnostic when the field contains %j',

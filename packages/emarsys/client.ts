@@ -160,11 +160,16 @@ export async function makeEmarsysRequest(
 		const replyCode = fields?.replyCode;
 		// Codes 10001 and 9003 respectively mean evaluation is pending and the event already ran.
 		const partial = recordOf(fields?.data);
+		const noContact =
+			options.path === '/v3/contact/getdata' &&
+			replyCode === 200 &&
+			partial?.result === false;
 		if (
 			typeof replyCode === 'number' &&
 			replyCode !== 0 &&
 			replyCode !== 10001 &&
 			replyCode !== 9003 &&
+			!noContact &&
 			!(Array.isArray(partial?.ids) && partial.ids.length > 0)
 		) {
 			throw new ApiError(

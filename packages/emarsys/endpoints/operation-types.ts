@@ -1742,12 +1742,17 @@ export type EmarsysOperationOutputs = {
 		/** The requested data. */
 		data?: {
 			errors?: Array<Record<string, EmarsysJsonValue>> | null;
-			result?: Array<{
-				/** The numeric contact identifier. For details, see [concepts](docs/before-you-start/concepts.md). */
-				id?: number | null;
-				/** The string contact identifier. For details, see [concepts](docs/before-you-start/concepts.md). */
-				uid?: string | null;
-			}> | null;
+			result?:
+				| Array<{
+						/** Custom field values keyed by numeric field identifier. */
+						[fieldId: `${number}`]: string | null | undefined;
+						/** The numeric contact identifier. For details, see [concepts](docs/before-you-start/concepts.md). */
+						id?: number | null;
+						/** The string contact identifier. For details, see [concepts](docs/before-you-start/concepts.md). */
+						uid?: string | null;
+				  }>
+				| false
+				| null;
 		} | null;
 		/** The Emarsys [response code](docs/response-codes/error-codes.md). */
 		replyCode?: number | null;
@@ -1758,6 +1763,8 @@ export type EmarsysOperationOutputs = {
 		/** The requested data. */
 		data?: {
 			result?: Array<{
+				/** Custom field values keyed by numeric field identifier. */
+				[fieldId: `${number}`]: string | null | undefined;
 				/** The numeric contact identifier. For details, [concepts](docs/before-you-start/concepts.md). */
 				id?: number | null;
 			}> | null;
