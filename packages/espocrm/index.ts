@@ -30,11 +30,17 @@ import {
 	matchEspoCrmTenant,
 } from './webhooks';
 
+type AfterHooks<T> = {
+	[K in keyof T]?: 'after' extends keyof NonNullable<T[K]>
+		? Pick<NonNullable<T[K]>, 'after'>
+		: AfterHooks<NonNullable<T[K]>>;
+};
+
 export type EspoCrmPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Create an API User and use its API key. An HMAC API User also requires its stored secret. */
 	key?: string;
-	webhookHooks?: InternalEspoCrmPlugin['webhookHooks'];
+	webhookHooks?: AfterHooks<NonNullable<InternalEspoCrmPlugin['webhookHooks']>>;
 	/**
 	 * Override the EspoCRM API base URL for the default tenant, for example to use a proxy.
 	 */
@@ -120,7 +126,12 @@ export function espocrm<const T extends EspoCrmPluginOptions>(
 		hooks: options.hooks,
 		endpoints: espocrmEndpointsNested,
 		webhooks: espoCrmWebhooks,
-		webhookHooks: options.webhookHooks,
+		// Invoke caller hooks only after the handler authenticates a delivery.
+		webhookHooks: {
+			records: {
+				changed: { after: options.webhookHooks?.records?.changed?.after },
+			},
+		},
 		webhookSchemas: espoCrmWebhookSchemas,
 		authConfig: espocrmAuthConfig,
 		endpointMeta: espocrmEndpointMeta,
