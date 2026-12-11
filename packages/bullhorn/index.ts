@@ -142,7 +142,10 @@ export function bullhorn<const T extends BullhornPluginOptions>(
 			const dataCenter =
 				(await tryGetStoredKey(() => ctx.keys?.get_data_center())) ??
 				(tenantId === 'default' ? options.dataCenter : undefined);
-			const inlineAccess = tenantId === 'default' ? options.key : undefined;
+			const inlineAccess =
+				tenantId === 'default' && !ctx.keys ? options.key : undefined;
+			if (!inlineAccess && !ctx.keys)
+				throw new AuthMissingError('bullhorn', 'oauth_2');
 			const access =
 				inlineAccess ??
 				(await getOAuthAccessToken(ctx, {
@@ -152,18 +155,25 @@ export function bullhorn<const T extends BullhornPluginOptions>(
 			if (!access) throw new AuthMissingError('bullhorn', 'oauth_2');
 			const refreshable = ctx as typeof ctx & {
 				_refreshAuth?: () => Promise<string>;
+				_invalidateSession?: (token: string) => Promise<void>;
+				$getAccountId?: () => Promise<string>;
 			};
+			const cacheKey =
+				ctx.keys && refreshable.$getAccountId
+					? await refreshable.$getAccountId()
+					: tenantId;
+			refreshable._invalidateSession = (token) =>
+				session.invalidate(cacheKey, token);
 			const refresh = refreshable._refreshAuth;
 			refreshable._refreshAuth = async () =>
 				JSON.stringify(
-					await session(
-						tenantId,
+					await session.get(
+						cacheKey,
 						refresh ? await refresh() : access,
 						dataCenter,
-						true,
 					),
 				);
-			return JSON.stringify(await session(tenantId, access, dataCenter));
+			return JSON.stringify(await session.get(cacheKey, access, dataCenter));
 		},
 	} satisfies InternalBullhornPlugin;
 }

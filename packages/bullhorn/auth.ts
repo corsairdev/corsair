@@ -64,7 +64,9 @@ export async function exchangeBullhornSession(
 			throw new Error('Bullhorn REST login did not respond');
 		});
 		if (result.status === 307 && redirects === 0) {
-			const next = new URL(result.headers.get('location') ?? '', target);
+			const location = result.headers.get('location');
+			if (!location?.trim()) throw new Error('Invalid Bullhorn login redirect');
+			const next = new URL(location, target);
 			if (
 				next.protocol !== 'https:' ||
 				!hostName.test(next.hostname) ||
@@ -84,32 +86,21 @@ export async function exchangeBullhornSession(
 		if (!result.ok) {
 			const body: unknown = await result.json().catch(() => undefined);
 			const reason = z
-				.object({
-					errorMessage: z.string().optional(),
-					errorCode: z.union([z.string(), z.number()]).optional(),
-				})
+				.object({ errorCode: z.number().optional() })
 				.safeParse(body);
-			const safeReason = reason.success
-				? reason.data.errorMessage?.split(accessToken).join('[REDACTED]')
-				: undefined;
+			const code = reason.success ? reason.data.errorCode : undefined;
 			const message =
-				'Bullhorn REST login ' +
+				'Bullhorn REST login failed (' +
 				result.status +
-				(safeReason ? ': ' + safeReason : '') +
-				(reason.success && reason.data.errorCode
-					? ' (' +
-						String(reason.data.errorCode)
-							.split(accessToken)
-							.join('[REDACTED]') +
-						')'
-					: '');
+				(code === undefined ? '' : ', vendor code ' + code) +
+				')';
 			throw new ApiError(
 				{ method: 'POST', url: '/rest-services/login' },
 				{
 					url: target.origin + target.pathname,
 					ok: false,
 					status: result.status,
-					statusText: result.statusText,
+					statusText: 'Bullhorn REST login failed',
 					body: undefined,
 				},
 				message,
@@ -138,15 +129,9 @@ export function makeBullhornSessionCache() {
 			session: Promise<BullhornSession>;
 		}
 	>();
-	return (
-		tenantId: string,
-		accessToken: string,
-		dataCenter?: string,
-		force = false,
-	) => {
+	const get = (tenantId: string, accessToken: string, dataCenter?: string) => {
 		const cached = pending.get(tenantId);
 		if (
-			!force &&
 			cached?.accessToken === accessToken &&
 			cached.dataCenter === dataCenter &&
 			cached.expires > Date.now()
@@ -171,4 +156,12 @@ export function makeBullhornSessionCache() {
 		});
 		return session;
 	};
+	const invalidate = async (tenantId: string, token: string) => {
+		const cached = pending.get(tenantId);
+		if (!cached) return;
+		const session = await cached.session.catch(() => undefined);
+		if (session?.token === token && pending.get(tenantId) === cached)
+			pending.delete(tenantId);
+	};
+	return { get, invalidate };
 }

@@ -1,10 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import { sessionSchema } from './auth';
 import { bullhornDefinitions, bullhornOperations } from './endpoints/manifest';
 
@@ -42,6 +38,7 @@ export async function tryGetStoredKey(
 export type BullhornCallContext = {
 	key: string;
 	tenantId?: string;
+	_invalidateSession?: (token: string) => Promise<void>;
 };
 
 /**
@@ -72,21 +69,6 @@ export type BullhornRequest = {
 	timeoutMs?: number;
 };
 
-function configFor(base: string, key: string, timeoutMs?: number) {
-	return {
-		BASE: base,
-		VERSION: '1',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		ENCODE_PATH: encodeBullhornPathValue,
-		TIMEOUT: Math.ceil(timeoutMs ?? BULLHORN_DEFAULT_TIMEOUT_MS),
-		HEADERS: {
-			Accept: 'application/json',
-			BhRestToken: `${key}`,
-		},
-	} satisfies OpenAPIConfig;
-}
-
 /**
  * A 429 is retried three times by withCappedRateLimitWaits: after `Retry-After` in seconds when it is a minute or less, with a backoff of 1, 2 and 4 seconds when the header is missing; a longer `Retry-After` fails at once.
  */
@@ -97,12 +79,6 @@ export const BULLHORN_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	backoffMultiplier: 2,
 	headerNames: { retryAfter: 'Retry-After' },
 };
-
-function mediaTypeFor(options: BullhornRequest): string | undefined {
-	const body = options.body;
-	if (body === undefined) return undefined;
-	return 'application/json';
-}
 
 /**
  * Sends one Bullhorn call through core's transport (a 429 is retried by
@@ -116,31 +92,100 @@ export async function makeBullhornRequest(
 		throw new AuthMissingError('bullhorn', 'oauth_2');
 	}
 	const { baseUrl: base, token } = sessionSchema.parse(JSON.parse(ctx.key));
-	const config = configFor(base, token, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
 		path: options.pathParameters,
 		query: options.query,
-		headers: options.headers,
+		headers: { ...options.headers, BhRestToken: token },
 		body: options.body,
-		mediaType: mediaTypeFor(options),
 	};
 	try {
 		const rateLimit = BULLHORN_RATE_LIMIT_CONFIG;
 		return await withCappedRateLimitWaits(
-			() =>
-				request<unknown>(config, requestOptions, {
-					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
-				}),
+			() => sendRequest(base, requestOptions, options.timeoutMs),
 			rateLimit,
 		);
 	} catch (error) {
 		if (error instanceof ApiError) {
+			if (error.status === 401) await ctx._invalidateSession?.(token);
 			throw withoutRequestData(error, token, base);
 		}
 		throw error;
 	}
+}
+
+// This credential uses a custom header, which Fetch would preserve across redirects.
+async function sendRequest(
+	base: string,
+	request: ApiRequestOptions,
+	timeout = BULLHORN_DEFAULT_TIMEOUT_MS,
+): Promise<unknown> {
+	const path = request.url.replace(/\{([^}]+)\}/g, (_, name: string) =>
+		encodeBullhornPathValue(String(request.path?.[name] ?? '')),
+	);
+	const url = new URL(base + path);
+	for (const [name, value] of Object.entries(request.query ?? {})) {
+		if (value === undefined || value === null) continue;
+		if (Array.isArray(value)) {
+			for (const item of value) url.searchParams.append(name, String(item));
+		} else {
+			url.searchParams.set(name, String(value));
+		}
+	}
+	const headers = new Headers({
+		Accept: 'application/json',
+		...request.headers,
+	});
+	if (request.body !== undefined)
+		headers.set('Content-Type', 'application/json');
+	const response = await fetch(url.toString(), {
+		method: request.method,
+		headers,
+		body: request.body === undefined ? undefined : JSON.stringify(request.body),
+		redirect: 'manual',
+		credentials: 'omit',
+		signal: AbortSignal.timeout(timeout),
+	});
+	const text = await response.text().catch(() => undefined);
+	let body: unknown;
+	if (text) {
+		try {
+			body = JSON.parse(text);
+		} catch {
+			body = text;
+		}
+	}
+	if (!response.ok) {
+		const retryAfter = response.headers.get('Retry-After');
+		const seconds = retryAfter === null ? NaN : Number(retryAfter);
+		const date = retryAfter === null ? NaN : Date.parse(retryAfter);
+		throw new ApiError(
+			request,
+			{
+				url: url.toString(),
+				ok: false,
+				status: response.status,
+				statusText: response.statusText,
+				body,
+			},
+			'Provider request failed',
+			{
+				retryAfter:
+					Number.isFinite(seconds) && seconds >= 0
+						? seconds * 1000
+						: Number.isFinite(date)
+							? Math.max(0, date - Date.now())
+							: undefined,
+			},
+		);
+	}
+	if (
+		request.method === 'GET' &&
+		(body === undefined || typeof body === 'string')
+	)
+		throw new Error('Bullhorn returned no readable JSON');
+	return body;
 }
 
 /** The longest Retry-After this client waits out; a longer one fails at once. */

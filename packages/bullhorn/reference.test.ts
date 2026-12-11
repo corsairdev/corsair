@@ -218,3 +218,51 @@ it('uses the saved data-center value during a named tenant OAuth refresh', async
 		db.cleanup();
 	}
 });
+
+it('refuses a data-call redirect without sending the session token again', async () => {
+	const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(null, {
+			status: 307,
+			headers: { location: 'https://external.test/' },
+		}),
+	);
+	await expect(
+		op('candidates.get')(ctx, { id: 1, fields: ['id'] }),
+	).rejects.toMatchObject({ status: 307 });
+	expect(mock).toHaveBeenCalledTimes(1);
+	expect(mock.mock.calls[0]?.[1]?.redirect).toBe('manual');
+});
+
+it('rejects a login redirect with no location', async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 307 }));
+	await expect(exchangeBullhornSession('unit-access')).rejects.toThrow(
+		/Invalid Bullhorn login redirect/,
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('invalidates a session rejected on a write without replaying that write', async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ BhRestToken: 'unit-old', restUrl: rest }))
+		.mockResolvedValueOnce(response({ errorMessage: 'Unauthorized' }, 401))
+		.mockResolvedValueOnce(response({ BhRestToken: 'unit-new', restUrl: rest }))
+		.mockResolvedValueOnce(
+			response({ changedEntityId: 1, changeType: 'INSERT' }),
+		);
+	const api = createCorsair({ plugins: [bullhorn({ key: 'unit-access' })] })
+		.bullhorn.api;
+	await expect(
+		api.candidates.create({ firstName: 'Taylor', lastName: 'Example' }),
+	).rejects.toMatchObject({ status: 401 });
+	expect(mock).toHaveBeenCalledTimes(2);
+	await expect(
+		api.candidates.create({ firstName: 'Taylor', lastName: 'Example' }),
+	).resolves.toHaveProperty('changedEntityId', 1);
+	expect(mock).toHaveBeenCalledTimes(4);
+	expect(new Headers(mock.mock.calls[3]?.[1]?.headers).get('bhresttoken')).toBe(
+		'unit-new',
+	);
+});

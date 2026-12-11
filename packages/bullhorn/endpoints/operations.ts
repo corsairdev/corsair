@@ -141,12 +141,41 @@ export function createBullhornOperation<Id extends BullhornOperationId>(
 			}
 		}
 
-		const filter = [query.query, query.where, query.sort, query.orderBy]
-			.filter((item): item is string => typeof item === 'string')
-			.join(' ');
+		const lucene =
+			typeof query.query === 'string'
+				? query.query.replace(/"(?:\\.|[^"\\])*"/g, '')
+				: '';
+		const sql =
+			typeof query.where === 'string'
+				? query.where.replace(/'(?:''|[^'])*'/g, '')
+				: '';
+		const sorts = [query.sort, query.orderBy].filter(
+			(value): value is string => typeof value === 'string',
+		);
+		const fieldNames = [
+			...Array.from(
+				lucene.matchAll(/([a-zA-Z_][\w.]*)\s*:/g),
+				(match) => match[1] ?? '',
+			),
+			...Array.from(
+				sql.matchAll(
+					/([a-zA-Z_][\w.]*)\s*(?:<=|>=|!=|=|<|>|\b(?:LIKE|IN|IS|BETWEEN)\b)/gi,
+				),
+				(match) => match[1] ?? '',
+			),
+			...sorts.flatMap((value) =>
+				value
+					.split(',')
+					.map(
+						(sort) => sort.trim().replace(/^[-+]/, '').split(/\s+/)[0] ?? '',
+					),
+			),
+		];
 		if (
-			/ssn|socialSecurity|password|secret|apiKey|accessToken|bankAccount|taxId|passport|custom/i.test(
-				filter,
+			fieldNames.some((field) =>
+				/ssn|socialSecurity|password|secret|apiKey|accessToken|bankAccount|taxId|passport|custom/i.test(
+					field,
+				),
 			)
 		)
 			throw new Error(
