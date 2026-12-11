@@ -1,0 +1,225 @@
+---
+title: "Tailscale API: Oauth Apps"
+sidebarTitle: "Oauth Apps"
+description: "Tailscale API reference for Oauth Apps: 5 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`oauthApps.create`
+
+Register an OAuth app in the tailnet with its redirect URIs and scopes. The client secret is returned once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tailscale.api.oauthApps.create({
+	name: 'internal-agent',
+	redirectURIs: ['https://agent.example.com/callback'],
+	scopes: ['auth_keys:create:once'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `redirectURIs` | `string[]` | Yes | — |
+| `scopes` | `string[]` | Yes | — |
+| `allowedNodeAttributes` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the OAuth app. |
+| `name` | `string \| null` | No | The name of the OAuth app. Must be between 3 and 50 characters and contain only alphanumeric characters, dashes, periods, and underscores. |
+| `description` | `string \| null` | No | A human-readable description of the OAuth app. Must be at most 300 characters. |
+| `redirectURIs` | `string[] \| null` | No | The list of permitted redirect URIs for the OAuth authorization code flow. At least one redirect URI is required. Each URI must use the `https` scheme, except for `localhost`, `127.0.0.1`, and `::1`, which may use any scheme. Raw IP address hosts are not permitted. |
+| `scopes` | `string[] \| null` | No | The list of OAuth scopes granted to the app. Must be non-empty. Learn more about [OAuth clients and scopes](https://tailscale.com/docs/features/oauth-clients). |
+| `allowedNodeAttributes` | `string[] \| null` | No | The list of custom device attributes that the OAuth app is allowed to set. |
+| `clientSecret` | `string \| null` | No | The client secret for the OAuth app. Only populated when the app is created and cannot be retrieved afterwards. |
+| `created` | `string \| null` | No | The time the OAuth app was created. |
+| `updated` | `string \| null` | No | The time the OAuth app was last updated. |
+
+
+
+---
+
+## delete
+
+`oauthApps.delete`
+
+Delete an OAuth app; sign-ins and tokens issued through it stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tailscale.api.oauthApps.delete({ appId: 'a123456CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `appId` | `string` | Yes | The ID of the OAuth app. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`oauthApps.get`
+
+Get an OAuth app: name, redirect URIs, scopes. Never returns the secret.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.oauthApps.get({ appId: 'a123456CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `appId` | `string` | Yes | The ID of the OAuth app. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the OAuth app. |
+| `name` | `string \| null` | No | The name of the OAuth app. Must be between 3 and 50 characters and contain only alphanumeric characters, dashes, periods, and underscores. |
+| `description` | `string \| null` | No | A human-readable description of the OAuth app. Must be at most 300 characters. |
+| `redirectURIs` | `string[] \| null` | No | The list of permitted redirect URIs for the OAuth authorization code flow. At least one redirect URI is required. Each URI must use the `https` scheme, except for `localhost`, `127.0.0.1`, and `::1`, which may use any scheme. Raw IP address hosts are not permitted. |
+| `scopes` | `string[] \| null` | No | The list of OAuth scopes granted to the app. Must be non-empty. Learn more about [OAuth clients and scopes](https://tailscale.com/docs/features/oauth-clients). |
+| `allowedNodeAttributes` | `string[] \| null` | No | The list of custom device attributes that the OAuth app is allowed to set. |
+| `clientSecret` | `string \| null` | No | The client secret for the OAuth app. Only populated when the app is created and cannot be retrieved afterwards. |
+| `created` | `string \| null` | No | The time the OAuth app was created. |
+| `updated` | `string \| null` | No | The time the OAuth app was last updated. |
+
+
+
+---
+
+## list
+
+`oauthApps.list`
+
+List the OAuth apps registered in the tailnet (apps people in the tailnet sign in to so it can act on their behalf).
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.oauthApps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oauthApps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="oauthApps full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  redirectURIs?: string[] | null,
+  scopes?: string[] | null,
+  allowedNodeAttributes?: string[] | null,
+  clientSecret?: string | null,
+  created?: string | null,
+  updated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`oauthApps.update`
+
+Replace an OAuth app's name, redirect URIs or scopes.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.oauthApps.update({
+	appId: 'a123456CNTRL',
+	name: 'internal-agent',
+	redirectURIs: ['https://agent.example.com/callback'],
+	scopes: ['auth_keys:create:once'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `appId` | `string` | Yes | The ID of the OAuth app. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `redirectURIs` | `string[]` | Yes | — |
+| `scopes` | `string[]` | Yes | — |
+| `allowedNodeAttributes` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the OAuth app. |
+| `name` | `string \| null` | No | The name of the OAuth app. Must be between 3 and 50 characters and contain only alphanumeric characters, dashes, periods, and underscores. |
+| `description` | `string \| null` | No | A human-readable description of the OAuth app. Must be at most 300 characters. |
+| `redirectURIs` | `string[] \| null` | No | The list of permitted redirect URIs for the OAuth authorization code flow. At least one redirect URI is required. Each URI must use the `https` scheme, except for `localhost`, `127.0.0.1`, and `::1`, which may use any scheme. Raw IP address hosts are not permitted. |
+| `scopes` | `string[] \| null` | No | The list of OAuth scopes granted to the app. Must be non-empty. Learn more about [OAuth clients and scopes](https://tailscale.com/docs/features/oauth-clients). |
+| `allowedNodeAttributes` | `string[] \| null` | No | The list of custom device attributes that the OAuth app is allowed to set. |
+| `clientSecret` | `string \| null` | No | The client secret for the OAuth app. Only populated when the app is created and cannot be retrieved afterwards. |
+| `created` | `string \| null` | No | The time the OAuth app was created. |
+| `updated` | `string \| null` | No | The time the OAuth app was last updated. |
+
+
+
+---
+

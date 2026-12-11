@@ -1,0 +1,233 @@
+---
+title: "Zoho Projects API: User Permissions"
+sidebarTitle: "User Permissions"
+description: "Zoho Projects API reference for User Permissions: 5 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## editPermissionsForAUserInProject
+
+`userPermissions.editPermissionsForAUserInProject`
+
+Modify project permissions for a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.userPermissions.editPermissionsForAUserInProject({ portal_id: '123456789', project_id: '123456789', user_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `user_id` | `string` | Yes | Identifier of an user. Obtained from the [Get Users API](users#users-get_all_portal_users_client_users_and_contacts) - the "id" field in the response corresponds to user_id. |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  module: string,
+  actions: string[],
+  field_id?: string,
+  type: string,
+  operation: grant | revoke
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFieldPermissionsForAUserInProject
+
+`userPermissions.getFieldPermissionsForAUserInProject`
+
+Retrieve field permission details of a user in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.userPermissions.getFieldPermissionsForAUserInProject({
+	portal_id: '123456789',
+	project_id: '123456789',
+	user_id: '123456789',
+	access_fields: 'fields',
+	modules: 'Contacts',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `user_id` | `string` | Yes | Identifier of an user. Obtained from the [Get Users API](users#users-get_all_portal_users_client_users_and_contacts) - the "id" field in the response corresponds to user_id. |
+| `access_fields` | `fields \| bugfields \| flp` | Yes | Category of field level permissions to retrieve or change. Use "fields" for task and general module fields, "bugfields" for issue fields, and "flp" for the field level permission summary. The "modules" query parameter is required for "fields" and "bugfields", and optional for "flp". |
+| `modules` | `string` | Yes | Enter the module name. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getFieldPermissionsForUsersInProject
+
+`userPermissions.getFieldPermissionsForUsersInProject`
+
+Retrieve module field permissions of multiple users in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.userPermissions.getFieldPermissionsForUsersInProject({
+	portal_id: '123456789',
+	project_id: '123456789',
+	access_fields: 'fields',
+	user_ids: '3888833000000114027',
+	modules: 'Contacts',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `access_fields` | `fields \| bugfields \| flp` | Yes | Category of field level permissions to retrieve or change. Use "fields" for task and general module fields, "bugfields" for issue fields, and "flp" for the field level permission summary. The "modules" query parameter is required for "fields" and "bugfields", and optional for "flp". |
+| `user_ids` | `string` | Yes | IDs of the users to fetch. You can obtain it from the [Get Project Users API](users/project_users#users-project_users-get_all_users) (the "id" field in the response). |
+| `modules` | `string` | Yes | Enter the module name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  zpuid?: string | null,
+  module?: string | null,
+  api_name?: string | null,
+  module_display_name?: string | null,
+  field_id?: string | null,
+  actions?: string[] | null,
+  project_id?: string | null,
+  is_hidden?: boolean | null,
+  module_id?: string | null,
+  key_ref?: string | null,
+  display_name?: string | null,
+  field_category?: string | null,
+  field_type?: string | null,
+  module_type?: string | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPermissionsForUserInProject
+
+`userPermissions.getPermissionsForUserInProject`
+
+Retrieve project permission details of the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.userPermissions.getPermissionsForUserInProject({
+	portal_id: '123456789',
+	project_id: '123456789',
+	user_id: '123456789',
+	access_records: 'records',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `user_id` | `string` | Yes | Identifier of an user. Obtained from the [Get Users API](users#users-get_all_portal_users_client_users_and_contacts) - the "id" field in the response corresponds to user_id. |
+| `access_records` | `records \| others \| portal \| settings \| integrations \| globalreport \| projectreport \| custom \| project \| task \| timelog \| milestone \| issue \| dashboard \| any` | Yes | Category of module permissions to retrieve or change. Use "any" for every category, "records" for record level modules, or a single module name such as "task", "issue", "timelog", "milestone" or "dashboard". |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getPermissionsForUsersInProject
+
+`userPermissions.getPermissionsForUsersInProject`
+
+Retrieve module permission details of a user in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.userPermissions.getPermissionsForUsersInProject({ portal_id: '123456789', project_id: '123456789', access_records: 'records' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `access_records` | `records \| others \| portal \| settings \| integrations \| globalreport \| projectreport \| custom \| project \| task \| timelog \| milestone \| issue \| dashboard \| any` | Yes | Category of module permissions to retrieve or change. Use "any" for every category, "records" for record level modules, or a single module name such as "task", "issue", "timelog", "milestone" or "dashboard". |
+| `user_ids` | `string` | No | IDs of the users to fetch. You can obtain it from the [Get Project Users API](users/project_users#users-project_users-get_all_users) (the "id" field in the response). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  zpuid?: string | null,
+  module?: string | null,
+  actions?: string[] | null,
+  project_id?: string | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

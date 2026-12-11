@@ -1,0 +1,359 @@
+---
+title: "noCRM API: Prospecting Lists"
+sidebarTitle: "Prospecting Lists"
+description: "noCRM API reference for Prospecting Lists: 5 `nocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [noCRM API reference](/plugins/nocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`prospectingLists.assign`
+
+Assign a prospecting list to a collaborator. The user will be notified by email of the assignment if the preference to receive notifications is checked. noCRM emails the new owner when their assignment notifications are on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nocrm.api.prospectingLists.assign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Id. |
+| `userId` | `number \| string` | Yes | Prospecting list's user id or email. The new user id or user email of the prospecting list. This update corresponds to assign the prospecting list to a new user. |
+
+PUT /api/v2/spreadsheets/&#123;id&#125;/assign. The reference says POST, which answers 404 "Action not found" (checked live).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `column_count` | `number \| string \| null` | No | — |
+| `column_names` | `(string \| null)[] \| null` | No | — |
+| `privacy` | `number \| string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | string | null,
+  lastname?: string | null,
+  firstname?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile_phone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## comment
+
+`prospectingLists.comment`
+
+Create a comment on a prospecting list.
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.prospectingLists.comment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `number` | Yes | Prospecting list's identifier. |
+| `content` | `string` | Yes | Content of the comment. |
+| `userId` | `number \| string` | No | User’s email address or id to whom the comment should belong. This parameter is ignored in case of the login method to authenticate is used. (USER token) |
+| `attachments` | `object` | No | Attachment to add on the comment |
+| `activityId` | `number` | No | Activity's id to set on the comment |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  contentType: string,
+  base64: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `commented_item` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `attachments` | `any[] \| null` | No | — |
+| `activity_id` | `any \| null` | No | — |
+| `is_pinned` | `boolean \| null` | No | — |
+| `raw_content` | `string \| null` | No | — |
+| `extended_info` | `any \| null` | No | — |
+| `reactions` | `any[] \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commented_item full type">
+
+```text
+{
+  item?: string | null,
+  id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | string | null,
+  lastname?: string | null,
+  firstname?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile_phone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`prospectingLists.create`
+
+To create a new prospecting list, you have to pass the required parameters. With the required parameters the prospecting list will be created and will belong to: When using the API key authentication, if no user is set or if it does not correspond to any user in the account, the prospecting list will belong to the first administrator of the account. When using the USER token authentication, the user_id parameter is ignored. By default the privacy of the prospecting list is computed automatically according to the settings of the account. However, it is possible to set the privacy of the prospecting list to be shared with everyone in the account. In this case just pass off for the privacy. The number of rows is limited to 5000. The number of columns on each row is limited to 26.
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.prospectingLists.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Prospecting file's title. It could be the origin of the prospecting file. |
+| `content` | `(string \| number \| null)[][]` | Yes | Content of the prospecting file as a json string from the array of array of data. The first row should be the column header. |
+| `description` | `string` | No | Prospecting file's description. |
+| `tags` | `string[]` | No | An array of tags describing the prospecting file. If the tags don't exist they are automatically created. The tags could also include the Predefined tags of your account. |
+| `userId` | `number \| string` | No | Email address or id of the user owner of the prospecting_file. Required parameter if a privacy is set and API key authentication. |
+| `privacy` | `string` | No | If privacy is set to 'off' the prospecting list will be shared with everyone on the account. Otherwise the privacy is computed automatically with the settings of the account and the user used to create the list. Default: default. |
+
+POST /api/v2/spreadsheets. content is rows of cells; the first row is the column names. noCRM renames the first column to "Lead's name". The API has no route to delete a prospecting list.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `column_names` | `(string \| null)[] \| null` | No | — |
+| `privacy` | `number \| string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `spreadsheet_rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | string | null,
+  lastname?: string | null,
+  firstname?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile_phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spreadsheet_rows full type">
+
+```text
+{
+  id?: number | string | null,
+  lead_id?: any | null,
+  is_active?: boolean | null,
+  content?: (string | null)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`prospectingLists.get`
+
+Retrieve a prospecting list previously created with its id.
+
+**Risk:** `read`
+
+```ts
+await corsair.nocrm.api.prospectingLists.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Prospecting list's identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `column_names` | `(string \| null)[] \| null` | No | — |
+| `privacy` | `number \| string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `spreadsheet_rows` | `object[] \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | string | null,
+  lastname?: string | null,
+  firstname?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile_phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spreadsheet_rows full type">
+
+```text
+{
+  id?: number | string | null,
+  lead_id?: number | string | null,
+  is_active?: boolean | null,
+  content?: (string | null)[] | null,
+  comment_count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`prospectingLists.list`
+
+List the prospecting lists that the user can see
+
+**Risk:** `read`
+
+```ts
+await corsair.nocrm.api.prospectingLists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Filter the prospecting list by title (exact match) |
+| `order` | `string` | No | Attribute used to sort the prospecting lists. The value should be one of id or created_at or updated_at Default: id. |
+| `direction` | `asc \| desc` | No | Direction of data returned sorted out by ids. The value should be asc or desc Default: desc. |
+| `limit` | `number` | No | Limit the number of data returned Default: 100. |
+| `offset` | `number` | No | Shift the returned data by the offset value. Option used with the limit parameter in order to paginate the return. Default: 0. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  column_count?: number | string | null,
+  column_names?: (string | null)[] | null,
+  privacy?: number | string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  tags?: (string | null)[] | null,
+  permalink?: string | null,
+  is_archived?: boolean | null,
+  to_qualify_row_count?: number | string | null,
+  total_row_count?: number | string | null,
+  user?: {
+    id?: number | string | null,
+    lastname?: string | null,
+    firstname?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    mobile_phone?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

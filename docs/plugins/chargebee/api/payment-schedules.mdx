@@ -1,0 +1,122 @@
+---
+title: "Chargebee API: Payment Schedules"
+sidebarTitle: "Payment Schedules"
+description: "Chargebee API reference for Payment Schedules: 1 `chargebee.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`paymentSchedules.list`
+
+List payment schedules. Returns a list of payment schedules that match all the specified filter conditions. The list is sorted by updated_at in descending order. Use limit and offset to paginate through the results. Use invoice_id to restrict results to one or more invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.paymentSchedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `invoice_id` | `object` | No | optional, string filter The invoice number of the invoice this payment schedule belongs to. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *invoice_id\\[is\\] = "INV-001"* |
+| `id` | `object` | No | optional, string filter An auto-generated unique identifier for the payment schedule. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id\\[is\\] = "ps_123"* |
+| `updated_at` | `object` | No | optional, timestamp(UTC) in seconds filter To filter based on `updated_at`. This attribute will be present only if the resource has been updated after 2016-09-28. **Supported operators :** after, before, on, between **Example →** *updated_at\\[after\\] = "1435054328"* |
+
+<AccordionGroup>
+<Accordion title="invoice_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  payment_schedule?: {
+    id?: string | null,
+    scheme_id?: string | null,
+    entity_type?: string | null,
+    entity_id?: string | null,
+    amount?: number | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    currency_code?: string | null,
+    schedule_entries?: {
+      id?: string | null,
+      date?: number | null,
+      amount?: number | null,
+      scheduled_amount?: number | null,
+      status?: string | null
+    }[] | null,
+    reference_transactions?: {
+      schedule_entry_id?: string | null,
+      applied_amount?: number | null,
+      txn_id?: string | null,
+      txn_status?: string | null,
+      txn_date?: number | null,
+      txn_amount?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

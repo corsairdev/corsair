@@ -1,0 +1,91 @@
+---
+title: "Greenhouse API: Demographic Question Sets"
+sidebarTitle: "Demographic Question Sets"
+description: "Greenhouse API reference for Demographic Question Sets: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`demographicQuestionSets.list`
+
+Lists the groups of demographic questions that collect applicant self-identification data. Users who are not Site Admins get an empty list. To list a set's questions, filter `GET /v3/demographic_questions` by `demographic_question_set_ids`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:demographic_question_sets:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.demographicQuestionSets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `fields` | `(active \| created_at \| description \| enabled \| id \| title \| updated_at)[]` | No | Comma separated list of fields to return |
+| `active` | `boolean` | No | Filter by lifecycle state. `true` returns only live sets; `false` returns only soft-removed sets. Omit to return both. |
+| `enabled` | `boolean` | No | Filter by whether the set is available for selection on new job posts and candidate surveys. `true` returns sets that are explicitly enabled or have a `null` `enabled` value (legacy rows predate the column and are treated as enabled); `false` returns sets the organization has explicitly disabled. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  active?: boolean | null,
+  enabled?: boolean | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

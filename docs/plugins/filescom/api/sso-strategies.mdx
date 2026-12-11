@@ -1,0 +1,230 @@
+---
+title: "Files.com API: Sso Strategies"
+sidebarTitle: "Sso Strategies"
+description: "Files.com API reference for Sso Strategies: 3 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`ssoStrategies.get`
+
+Show SSO Strategy (GET /api/rest/v1/sso_strategies/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.ssoStrategies.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Sso Strategy ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocol` | `string \| null` | No | SSO Protocol |
+| `provider` | `string \| null` | No | Provider name |
+| `label` | `string \| null` | No | Custom label for the SSO provider on the login page. |
+| `logo_url` | `string \| null` | No | URL holding a custom logo for the SSO provider on the login page. |
+| `id` | `number \| null` | No | ID |
+| `enabled` | `boolean \| null` | No | Is strategy enabled? This may become automatically set to `false` after a high number and duration of failures. |
+| `user_count` | `number \| null` | No | Count of users with this SSO Strategy |
+| `saml_provider_cert_fingerprint` | `string \| null` | No | Identity provider sha256 cert fingerprint if saml_provider_metadata_url is not available. |
+| `saml_provider_issuer_url` | `string \| null` | No | Identity provider issuer url |
+| `saml_provider_metadata_content` | `string \| null` | No | Custom identity provider metadata |
+| `saml_provider_metadata_url` | `string \| null` | No | Metadata URL for the SAML identity provider |
+| `saml_provider_slo_target_url` | `string \| null` | No | Identity provider SLO endpoint |
+| `saml_provider_sso_target_url` | `string \| null` | No | Identity provider SSO endpoint if saml_provider_metadata_url is not available. |
+| `scim_authentication_method` | `string \| null` | No | SCIM authentication type. |
+| `scim_username` | `string \| null` | No | SCIM username. |
+| `scim_oauth_access_token` | `string \| null` | No | SCIM OAuth Access Token. Only returned when the token is first issued or reset. |
+| `scim_oauth_access_token_expires_at` | `string \| null` | No | SCIM OAuth Access Token Expiration Time. |
+| `subdomain` | `string \| null` | No | Subdomain or domain name for your auth provider. Example: `https://[subdomain].okta.com/` |
+| `provision_users` | `boolean \| null` | No | Auto-provision users? |
+| `provision_groups` | `boolean \| null` | No | Auto-provision group membership based on group memberships on the SSO side? |
+| `deprovision_users` | `boolean \| null` | No | Auto-deprovision users? |
+| `deprovision_groups` | `boolean \| null` | No | Auto-deprovision group membership based on group memberships on the SSO side? |
+| `deprovision_behavior` | `string \| null` | No | Method used for deprovisioning users. |
+| `provision_group_default` | `string \| null` | No | Comma-separated list of group names for groups to automatically add all auto-provisioned users to. |
+| `provision_group_exclusion` | `string \| null` | No | Comma-separated list of group names for groups (with optional wildcards) that will be excluded from auto-provisioning. |
+| `provision_group_inclusion` | `string \| null` | No | Comma-separated list of group names for groups (with optional wildcards) that will be auto-provisioned. |
+| `provision_group_required` | `string \| null` | No | Comma or newline separated list of group names (with optional wildcards) to require membership for user provisioning. |
+| `provision_email_signup_groups` | `string \| null` | No | Comma-separated list of group names whose members will be created with email_signup authentication. |
+| `provision_readonly_site_admin_groups` | `string \| null` | No | Comma-separated list of group names used to grant or remove Read-Only Site Admin access for users on this SSO provider. When this list is nonempty and a directory sync changes a user's group membership, membership in at least one listed group grants this access; membership in none removes it, including access granted manually. Directory syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do not affect administrator access. |
+| `provision_site_admin_groups` | `string \| null` | No | Comma-separated list of group names used to grant or remove Site Admin access for users on this SSO provider. When this list is nonempty and a directory sync changes a user's group membership, membership in at least one listed group grants this access; membership in none removes it, including access granted manually. Directory syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do not affect administrator access. |
+| `provision_group_admin_groups` | `string \| null` | No | Comma-separated list of group names whose members will be provisioned as Group Admins. |
+| `provision_attachments_permission` | `boolean \| null` | No | — |
+| `provision_dav_permission` | `boolean \| null` | No | Auto-provisioned users get WebDAV permission? |
+| `provision_ftp_permission` | `boolean \| null` | No | Auto-provisioned users get FTP permission? |
+| `provision_sftp_permission` | `boolean \| null` | No | Auto-provisioned users get SFTP permission? |
+| `provision_time_zone` | `string \| null` | No | Default time zone for auto provisioned users. |
+| `provision_company` | `string \| null` | No | Default company for auto provisioned users. |
+| `provision_require_2fa` | `string \| null` | No | 2FA required setting for auto provisioned users. `use_system_setting` uses the site-wide setting, including SSO exemptions. `always_require` and `never_require` override the site-wide setting when user-level overrides are allowed. |
+| `provision_filesystem_layout` | `string \| null` | No | File System layout to use for auto provisioned users. |
+| `provider_identifier` | `string \| null` | No | URL-friendly, unique identifier for Azure SAML configuration |
+| `ldap_base_dn` | `string \| null` | No | Base DN for looking up users in LDAP server |
+| `ldap_domain` | `string \| null` | No | Domain name that will be appended to LDAP usernames |
+| `display_on_login_page` | `boolean \| null` | No | Should this strategy be displayed on the login page? |
+| `public_sso_domain` | `string \| null` | No | Username domain that can publicly discover this SSO provider on this site. Set to null to turn off discovery. |
+| `ldap_host` | `string \| null` | No | LDAP host |
+| `ldap_host_2` | `string \| null` | No | LDAP backup host |
+| `ldap_host_3` | `string \| null` | No | LDAP backup host |
+| `ldap_port` | `number \| null` | No | LDAP port |
+| `ldap_provisioning_enabled` | `boolean \| null` | No | Use LDAP server settings for scheduled provisioning while using this SSO provider for authentication? |
+| `ldap_secure` | `boolean \| null` | No | Use secure LDAP? |
+| `ldap_server_certificate` | `string \| null` | No | How to validate the LDAP server certificate. `require_match` validates the certificate chain and hostname; `allow_any` disables certificate validation. |
+| `ldap_type` | `string \| null` | No | LDAP server type |
+| `ldap_username` | `string \| null` | No | Username for signing in to LDAP server. |
+| `ldap_username_field` | `string \| null` | No | LDAP username field |
+
+
+
+---
+
+## list
+
+`ssoStrategies.list`
+
+List SSO Strategies.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.ssoStrategies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are . |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  protocol?: string | null,
+  provider?: string | null,
+  label?: string | null,
+  logo_url?: string | null,
+  id?: number | null,
+  enabled?: boolean | null,
+  user_count?: number | null,
+  saml_provider_cert_fingerprint?: string | null,
+  saml_provider_issuer_url?: string | null,
+  saml_provider_metadata_content?: string | null,
+  saml_provider_metadata_url?: string | null,
+  saml_provider_slo_target_url?: string | null,
+  saml_provider_sso_target_url?: string | null,
+  scim_authentication_method?: string | null,
+  scim_username?: string | null,
+  scim_oauth_access_token?: string | null,
+  scim_oauth_access_token_expires_at?: string | null,
+  subdomain?: string | null,
+  provision_users?: boolean | null,
+  provision_groups?: boolean | null,
+  deprovision_users?: boolean | null,
+  deprovision_groups?: boolean | null,
+  deprovision_behavior?: string | null,
+  provision_group_default?: string | null,
+  provision_group_exclusion?: string | null,
+  provision_group_inclusion?: string | null,
+  provision_group_required?: string | null,
+  provision_email_signup_groups?: string | null,
+  provision_readonly_site_admin_groups?: string | null,
+  provision_site_admin_groups?: string | null,
+  provision_group_admin_groups?: string | null,
+  provision_attachments_permission?: boolean | null,
+  provision_dav_permission?: boolean | null,
+  provision_ftp_permission?: boolean | null,
+  provision_sftp_permission?: boolean | null,
+  provision_time_zone?: string | null,
+  provision_company?: string | null,
+  provision_require_2fa?: string | null,
+  provision_filesystem_layout?: string | null,
+  provider_identifier?: string | null,
+  ldap_base_dn?: string | null,
+  ldap_domain?: string | null,
+  display_on_login_page?: boolean | null,
+  public_sso_domain?: string | null,
+  ldap_host?: string | null,
+  ldap_host_2?: string | null,
+  ldap_host_3?: string | null,
+  ldap_port?: number | null,
+  ldap_provisioning_enabled?: boolean | null,
+  ldap_secure?: boolean | null,
+  ldap_server_certificate?: string | null,
+  ldap_type?: string | null,
+  ldap_username?: string | null,
+  ldap_username_field?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync.create
+
+`ssoStrategies.sync.create`
+
+Synchronize provisioning data with the SSO remote server.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.ssoStrategies.sync.create({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Sso Strategy ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+

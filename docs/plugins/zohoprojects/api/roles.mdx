@@ -1,0 +1,267 @@
+---
+title: "Zoho Projects API: Roles"
+sidebarTitle: "Roles"
+description: "Zoho Projects API reference for Roles: 6 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Create a new role in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.roles.create({ portal_id: '123456789', name: 'Zylker Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `name` | `string` | Yes | Enter the role name. |
+| `sequence` | `number` | No | Enter the sequence number for the role. |
+| `is_primary` | `boolean` | No | Specify whether the role is default.&lt;/br&gt;Accepted values: True or False. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_primary` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Remove a role from a Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.roles.delete({ portal_id: '123456789', role_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `role_id` | `string` | Yes | Identifier of a role. Obtained from the [Get Roles API](roles#roles-get_all_portal_roles) - the "id" field in the response corresponds to role_id. |
+| `alternate_role` | `number` | No | Enter the ID of the alternate role.&lt;/br&gt;If provided, users with the role being deleted will be migrated to this alternate role.&lt;/br&gt;If left blank, users will be migrated to the default role. You can obtain it from the [Get Roles API](roles#roles-get_all_portal_roles) (the "id" field in the response). |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`roles.get`
+
+Retrieve the details of a role from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.roles.get({ portal_id: '123456789', role_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `role_id` | `string` | Yes | Identifier of a role. Obtained from the [Get Roles API](roles#roles-get_all_portal_roles) - the "id" field in the response corresponds to role_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_primary` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`roles.list`
+
+Retrieves all roles from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.roles.list({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `sort_by` | `string` | No | Enter the sort order. &lt;/br&gt;Accepted values: &lt;code&gt;ASC(field_name)&lt;/code&gt; or &lt;code&gt;DESC(field_name)&lt;/code&gt;.&lt;/br&gt;Available fields: name, type, created_by, created_time, last_updated_by, default_role, last_updated_time |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `filter` | `object` | No | Enter the filter criteria. |
+| `ids` | `string` | No | Enter the role IDs. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  is_primary?: boolean | null,
+  name?: string | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: string | null,
+  has_next_page?: string | null,
+  count?: string | null,
+  page?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDefaultRole
+
+`roles.setDefaultRole`
+
+Set the default role in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.roles.setDefaultRole({ portal_id: '123456789', role_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `role_id` | `string` | Yes | Identifier of a role. Obtained from the [Get Roles API](roles#roles-get_all_portal_roles) - the "id" field in the response corresponds to role_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`roles.update`
+
+Modify the existing role in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.roles.update({ portal_id: '123456789', role_id: '123456789', name: 'Zylker Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `role_id` | `string` | Yes | Identifier of a role. Obtained from the [Get Roles API](roles#roles-get_all_portal_roles) - the "id" field in the response corresponds to role_id. |
+| `name` | `string` | Yes | Enter the role name. |
+| `sequence` | `number` | No | Enter the sequence number for the role. |
+| `is_primary` | `boolean` | No | Specify whether the role is default.&lt;/br&gt;Accepted values: True or False. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

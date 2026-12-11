@@ -1,0 +1,1020 @@
+---
+title: "Clover API: Refunds"
+sidebarTitle: "Refunds"
+description: "Clover API reference for Refunds: 5 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`refunds.create`
+
+Create a refund. Clover POST /v1/refunds.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.refunds.create({ charge: 'northwind-charge' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `charge` | `string` | Yes | Unique identifier (ID) of the charge to refund. The `charge` parameter is available in the [Get charges](https://docs.clover.com/reference/getcharges) and [Get a charge](https://docs.clover.com/reference/getchargescharge) endpoints. |
+| `amount` | `number` | No | Refund amount in cents from the remaining, unrefunded amount of the charge. |
+| `external_reference_id` | `string` | No | Unique dentifier (ID), such as an invoice or purchase order (PO) number, that is passed to the merchant's gateway and displays in settlement records. Format: Supported for US—alphanumeric characters with in-between spaces Length: Max 12, including spaces and alphanumeric characters. |
+| `reason` | `duplicate \| fraudulent \| requested_by_customer` | No | Reason for the refund. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Refund identifier. |
+| `amount` | `number \| null` | No | Refund amount from the balance of unrefunded amount of the charge. Format: Cents |
+| `additional_charges` | `object \| null` | No | Additional surcharge or other fee applied on the transaction. |
+| `created` | `number \| null` | No | Displays results based on the object's created field. Values: String with a Unix timestamp (in milliseconds). Dictionary of multiple options describing a time range. |
+| `currency` | `string \| null` | No | Three-letter [ISO 4217 currency code](https://www.iso.org/iso-4217-currency-codes.html). |
+| `description` | `string \| null` | No | Description about the refund. |
+| `external_reference_id` | `string \| null` | No | Unique identifier (ID), such as an invoice or purchase order (PO) number, that is sent to the merchant's gateway and displayed in settlement records. Format: Supported for US—alphanumeric characters with in-between spaces. Length: Max 12, including spaces and alphanumeric characters. |
+| `failure_reason` | `string \| null` | No | Reason of the cancellation of the refund. |
+| `charge` | `string \| null` | No | Charge identifier. |
+| `metadata` | `object \| null` | No | Indicates whether a US merchant with the gateway group Ids 40001 or 10001, and merchant category codes (MCC) 6012 or 6051 can process Visa&reg; consumer debit transactions that have an existing debt. Values: True - Merchant can process transactions that have an existing debt. False - Default; Transactions do not have an existing debt. |
+| `object` | `string \| null` | No | Object of the refund. |
+| `reason` | `string \| null \| null` | No | Reason for the refund. |
+| `receipt_number` | `string \| null \| null` | No | Transaction receipt number that appears on the receipt emailed for this charge |
+| `status` | `string \| null \| null` | No | Status of the refund. Values: For credit cards - succeeded or failed For other methods - pending, succeeded, failed, or canceled |
+
+<AccordionGroup>
+<Accordion title="additional_charges full type">
+
+```text
+{
+  amount?: number | null,
+  id?: string | null,
+  rate?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`refunds.get`
+
+Get a refund. Clover GET /v1/refunds/&#123;refundId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.refunds.get({ refundId: '3f118a33-bbe4-5bba-97bc-e1fc628f2145' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refundId` | `string` | Yes | Universal unique identifier (UUID) of the refund to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Refund identifier. |
+| `amount` | `number \| null` | No | Refund amount from the balance of unrefunded amount of the charge. Format: Cents |
+| `additional_charges` | `object \| null` | No | Additional surcharge or other fee applied on the transaction. |
+| `created` | `number \| null` | No | Displays results based on the object's created field. Values: String with a Unix timestamp (in milliseconds). Dictionary of multiple options describing a time range. |
+| `currency` | `string \| null` | No | Three-letter [ISO 4217 currency code](https://www.iso.org/iso-4217-currency-codes.html). |
+| `description` | `string \| null` | No | Description about the refund. |
+| `external_reference_id` | `string \| null` | No | Unique identifier (ID), such as an invoice or purchase order (PO) number, that is sent to the merchant's gateway and displayed in settlement records. Format: Supported for US—alphanumeric characters with in-between spaces. Length: Max 12, including spaces and alphanumeric characters. |
+| `failure_reason` | `string \| null` | No | Reason of the cancellation of the refund. |
+| `charge` | `string \| null` | No | Charge identifier. |
+| `metadata` | `object \| null` | No | Indicates whether a US merchant with the gateway group Ids 40001 or 10001, and merchant category codes (MCC) 6012 or 6051 can process Visa&reg; consumer debit transactions that have an existing debt. Values: True - Merchant can process transactions that have an existing debt. False - Default; Transactions do not have an existing debt. |
+| `object` | `string \| null` | No | Object of the refund. |
+| `reason` | `string \| null \| null` | No | Reason for the refund. |
+| `receipt_number` | `string \| null \| null` | No | Transaction receipt number that appears on the receipt emailed for this charge |
+| `status` | `string \| null \| null` | No | Status of the refund. Values: For credit cards - succeeded or failed For other methods - pending, succeeded, failed, or canceled |
+
+<AccordionGroup>
+<Accordion title="additional_charges full type">
+
+```text
+{
+  amount?: number | null,
+  id?: string | null,
+  rate?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRefund
+
+`refunds.getRefund`
+
+Get a single refund. Clover GET /v3/merchants/&#123;mId&#125;/refunds/&#123;refundId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.refunds.getRefund({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', refundId: '3f118a33-bbe4-5bba-97bc-e1fc628f2145' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier (mId). |
+| `refundId` | `string` | Yes | Refund identifier (refundId). |
+| `expand` | `string` | No | Fields that display when the list is expanded: [payment, germanInfo, appTracking, employee, overrideMerchantTender, serviceCharge, lineItems, transactionInfo, oceanGatewayInfo] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the refund. |
+| `orderRef` | `object \| null` | No | Reference number of the order with which the refund is associated. |
+| `device` | `object \| null` | No | Device which processed the transaction for this refund, a 128-bit UUID, not a normal base-13 Clover ID. |
+| `amount` | `number \| null` | No | Total amount refunded, including tax and tip |
+| `taxAmount` | `number \| null` | No | Tax amount refunded. |
+| `tipAmount` | `number \| null` | No | Tip amount refunded. |
+| `createdTime` | `number \| null` | No | Time when the refund was recorded on the server. |
+| `clientCreatedTime` | `number \| null` | No | Time when the refund was recorded on the client. |
+| `gatewayProcessingTime` | `number \| null` | No | Time when the refund was processed by the payment gateway. |
+| `payment` | `object \| null` | No | Payment with which the refund is associated. |
+| `employee` | `object \| null` | No | — |
+| `lineItems` | `object[] \| null` | No | — |
+| `overrideMerchantTender` | `object \| null` | No | Tender type associated with this payment, for example, credit card, cash, and so on. |
+| `taxableAmountRates` | `object[] \| null` | No | — |
+| `serviceChargeAmount` | `object \| null` | No | — |
+| `additionalCharges` | `object[] \| null` | No | — |
+| `attributes` | `object \| null` | No | Indicates the attributes if any. |
+| `germanInfo` | `object \| null` | No | German region-specific information. |
+| `appTracking` | `object \| null` | No | Tracking information for the app that created this refund. |
+| `voided` | `boolean \| null` | No | Indicates voided information. |
+| `voidReason` | `string \| null` | No | Indicates reason of voided. |
+| `cardTransaction` | `object \| null` | No | Information about the card used for credit or debit card refunds |
+| `transactionInfo` | `object \| null` | No | Transaction information. |
+| `merchant` | `object \| null` | No | — |
+| `externalReferenceId` | `string \| null` | No | External reference identifier, if associated with the refund. |
+| `authCode` | `string \| null` | No | Authorization code generated by the acquirer. |
+| `status` | `string \| null` | No | Status of the refund. It can be Fail/Success/Pending. |
+| `oceanGatewayInfo` | `object \| null` | No | India-region specific Ocean Gateway information. |
+| `reason` | `string \| null` | No | Reason why the refund initiated. |
+
+<AccordionGroup>
+<Accordion title="orderRef full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employee full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="overrideMerchantTender full type">
+
+```text
+{
+  id?: string | null,
+  editable?: boolean | null,
+  labelKey?: string | null,
+  label?: string | null,
+  opensCashDrawer?: boolean | null,
+  supportsTipping?: boolean | null,
+  enabled?: boolean | null,
+  visible?: boolean | null,
+  instructions?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxableAmountRates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  taxableAmount?: number | null,
+  rate?: number | null,
+  isVat?: boolean | null,
+  taxAmount?: number | null,
+  transactionRef?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="serviceChargeAmount full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  amount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalCharges full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  rate?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  default?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="germanInfo full type">
+
+```text
+{
+  cardTrack2?: string | null,
+  cardSequenceNumber?: string | null,
+  transactionCaseGermany?: string | null,
+  transactionTypeGermany?: string | null,
+  terminalID?: string | null,
+  traceNumber?: string | null,
+  oldTraceNumber?: string | null,
+  receiptNumber?: string | null,
+  transactionAID?: string | null,
+  transactionMSApp?: string | null,
+  transactionScriptResults?: string | null,
+  receiptType?: string | null,
+  customerTransactionDOLValues?: string | null,
+  merchantTransactionDOLValues?: string | null,
+  merchantJournalDOL?: string | null,
+  merchantJournalDOLValues?: string | null,
+  configMerchantId?: string | null,
+  configProductLabel?: string | null,
+  hostResponseAidParBMP53?: string | null,
+  hostResponsePrintDataBM60?: string | null,
+  sepaElvReceiptFormat?: string | null,
+  sepaElvExtAppLabel?: string | null,
+  sepaElvPreNotification?: string | null,
+  sepaElvMandate?: string | null,
+  sepaElvCreditorId?: string | null,
+  sepaElvMandateId?: string | null,
+  sepaElvIban?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appTracking full type">
+
+```text
+{
+  developerAppId?: string | null,
+  applicationName?: string | null,
+  applicationID?: string | null,
+  applicationVersion?: string | null,
+  sourceSDK?: string | null,
+  sourceSDKVersion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cardTransaction full type">
+
+```text
+{
+  cardType?: string | null,
+  entryType?: string | null,
+  first6?: string | null,
+  last4?: string | null,
+  type?: string | null,
+  authCode?: string | null,
+  referenceId?: string | null,
+  transactionNo?: string | null,
+  state?: string | null,
+  extra?: {
+    default?: string | null
+  } | null,
+  begBalance?: number | null,
+  endBalance?: number | null,
+  avsResult?: string | null,
+  cardholderName?: string | null,
+  token?: string | null,
+  vaultedCard?: {
+    first6?: string | null,
+    last4?: string | null,
+    cardholderName?: string | null,
+    expirationDate?: string | null,
+    token?: string | null
+  } | null,
+  gatewayTxState?: string | null,
+  currency?: string | null,
+  captured?: boolean | null,
+  debitRefund?: {
+    debitTransactionRouteInd?: string | null,
+    isDebitTransactionRefundable?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transactionInfo full type">
+
+```text
+{
+  languageIndicator?: string | null,
+  transactionLocale?: string | null,
+  accountSelection?: string | null,
+  fiscalInvoiceNumber?: string | null,
+  installmentsQuantity?: number | null,
+  installmentsPlanCode?: string | null,
+  installmentsPlanId?: string | null,
+  installmentsPlanDesc?: string | null,
+  cardTypeLabel?: string | null,
+  cardSymbol?: string | null,
+  stan?: number | null,
+  identityDocument?: {
+    id?: string | null,
+    type?: string | null,
+    number?: string | null,
+    createdTime?: number | null,
+    modifiedTime?: number | null,
+    deletedTime?: number | null,
+    payment?: {
+      id?: string | null
+    } | null
+  } | null,
+  batchNumber?: string | null,
+  receiptNumber?: string | null,
+  reversalStanRefNum?: string | null,
+  reversalStan?: number | null,
+  reversalMac?: string | null,
+  reversalMacKsn?: string | null,
+  terminalIdentification?: string | null,
+  externalTerminalId?: string | null,
+  merchantIdentifier?: string | null,
+  merchantNameLocation?: string | null,
+  maskedTrack2?: string | null,
+  receiptExtraData?: string | null,
+  selectedService?: string | null,
+  transactionResult?: string | null,
+  transactionTags?: string | null,
+  txFormat?: string | null,
+  panMask?: string | null,
+  transactionSequenceCounter?: string | null,
+  applicationPanSequenceNumber?: string | null,
+  reversalReason?: string | null,
+  isTokenBasedTx?: boolean | null,
+  origTransactionSequenceCounter?: string | null,
+  transactionSequenceCounterUpdate?: string | null,
+  emergencyFlag?: boolean | null,
+  entryType?: string | null,
+  promotionalMessage?: {
+    message?: string | null,
+    showOnMerchantReceipt?: boolean | null,
+    showOnCustomerReceipt?: boolean | null,
+    showOnDisplay?: boolean | null
+  } | null,
+  sepaElvTransactionInfo?: {
+    receiptFormat?: string | null,
+    extAppLabel?: string | null,
+    preNotification?: string | null,
+    mandate?: string | null,
+    creditorId?: string | null,
+    mandateId?: string | null,
+    iban?: string | null,
+    isMerchantForced?: boolean | null
+  } | null,
+  clientCardType?: string | null,
+  explicitlySelectedApp?: string | null,
+  isSepaElv?: boolean | null,
+  cardEntryType?: string | null,
+  printMessages?: {
+    destination?: string | null,
+    content?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oceanGatewayInfo full type">
+
+```text
+{
+  tranSource?: string | null,
+  tranChannel?: string | null,
+  transactionType?: string | null,
+  merchantId?: string | null,
+  terminalId?: string | null,
+  tenderType?: string | null,
+  entryMethod?: string | null,
+  transactionAmount?: string | null,
+  transactionCurrency?: string | null,
+  fpTransactionId?: string | null,
+  merchantTxnId?: string | null,
+  fpRefundTransactionId?: string | null,
+  transactionStatus?: string | null,
+  transactionStatusDescription?: string | null,
+  rrn?: string | null,
+  batchNo?: string | null,
+  invoiceNo?: string | null,
+  cardScheme?: string | null,
+  qrType?: string | null,
+  transactionDateTime?: string | null,
+  authCode?: string | null,
+  pan?: string | null,
+  customerMobile?: string | null,
+  customerName?: string | null,
+  customerRemarks?: string | null,
+  bankName?: string | null,
+  bankCode?: string | null,
+  emiDetails?: {
+    lenderName?: string | null,
+    tenure?: string | null,
+    interestRate?: string | null,
+    interest?: string | null,
+    emiAmount?: string | null,
+    lenderLoanId?: string | null,
+    fees?: string | null,
+    discountAmount?: string | null,
+    offerCashback?: string | null,
+    tranAmount?: string | null,
+    totalPayable?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRefunds
+
+`refunds.getRefunds`
+
+Get all refunds for a merchant. Clover GET /v3/merchants/&#123;mId&#125;/refunds.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.refunds.getRefunds({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier (mId). |
+| `filter` | `string` | No | Filters the results based on a set of criteria. For detailed syntax, see the [API filtering documentation](https://docs.clover.com/dev/docs/applying-filters). Filter fields to display search results: [id, voided, createdTime, clientCreatedTime, orderRef.id, payment.id, employee.id, device.id] **Important:** When filtering by `createdTime` or `clientCreatedTime`, the query is subject to the 90-day data retrieval limit outlined in the main endpoint description. |
+| `expand` | `string` | No | Fields that display when the list is expanded: [payment, germanInfo, appTracking, employee, overrideMerchantTender, serviceCharge, lineItems, transactionInfo, oceanGatewayInfo] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the refund. |
+| `orderRef` | `object \| null` | No | Reference number of the order with which the refund is associated. |
+| `device` | `object \| null` | No | Device which processed the transaction for this refund, a 128-bit UUID, not a normal base-13 Clover ID. |
+| `amount` | `number \| null` | No | Total amount refunded, including tax and tip |
+| `taxAmount` | `number \| null` | No | Tax amount refunded. |
+| `tipAmount` | `number \| null` | No | Tip amount refunded. |
+| `createdTime` | `number \| null` | No | Time when the refund was recorded on the server. |
+| `clientCreatedTime` | `number \| null` | No | Time when the refund was recorded on the client. |
+| `gatewayProcessingTime` | `number \| null` | No | Time when the refund was processed by the payment gateway. |
+| `payment` | `object \| null` | No | Payment with which the refund is associated. |
+| `employee` | `object \| null` | No | — |
+| `lineItems` | `object[] \| null` | No | — |
+| `overrideMerchantTender` | `object \| null` | No | Tender type associated with this payment, for example, credit card, cash, and so on. |
+| `taxableAmountRates` | `object[] \| null` | No | — |
+| `serviceChargeAmount` | `object \| null` | No | — |
+| `additionalCharges` | `object[] \| null` | No | — |
+| `attributes` | `object \| null` | No | Indicates the attributes if any. |
+| `germanInfo` | `object \| null` | No | German region-specific information. |
+| `appTracking` | `object \| null` | No | Tracking information for the app that created this refund. |
+| `voided` | `boolean \| null` | No | Indicates voided information. |
+| `voidReason` | `string \| null` | No | Indicates reason of voided. |
+| `cardTransaction` | `object \| null` | No | Information about the card used for credit or debit card refunds |
+| `transactionInfo` | `object \| null` | No | Transaction information. |
+| `merchant` | `object \| null` | No | — |
+| `externalReferenceId` | `string \| null` | No | External reference identifier, if associated with the refund. |
+| `authCode` | `string \| null` | No | Authorization code generated by the acquirer. |
+| `status` | `string \| null` | No | Status of the refund. It can be Fail/Success/Pending. |
+| `oceanGatewayInfo` | `object \| null` | No | India-region specific Ocean Gateway information. |
+| `reason` | `string \| null` | No | Reason why the refund initiated. |
+
+<AccordionGroup>
+<Accordion title="orderRef full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employee full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="overrideMerchantTender full type">
+
+```text
+{
+  id?: string | null,
+  editable?: boolean | null,
+  labelKey?: string | null,
+  label?: string | null,
+  opensCashDrawer?: boolean | null,
+  supportsTipping?: boolean | null,
+  enabled?: boolean | null,
+  visible?: boolean | null,
+  instructions?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxableAmountRates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  taxableAmount?: number | null,
+  rate?: number | null,
+  isVat?: boolean | null,
+  taxAmount?: number | null,
+  transactionRef?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="serviceChargeAmount full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  amount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalCharges full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  rate?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  default?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="germanInfo full type">
+
+```text
+{
+  cardTrack2?: string | null,
+  cardSequenceNumber?: string | null,
+  transactionCaseGermany?: string | null,
+  transactionTypeGermany?: string | null,
+  terminalID?: string | null,
+  traceNumber?: string | null,
+  oldTraceNumber?: string | null,
+  receiptNumber?: string | null,
+  transactionAID?: string | null,
+  transactionMSApp?: string | null,
+  transactionScriptResults?: string | null,
+  receiptType?: string | null,
+  customerTransactionDOLValues?: string | null,
+  merchantTransactionDOLValues?: string | null,
+  merchantJournalDOL?: string | null,
+  merchantJournalDOLValues?: string | null,
+  configMerchantId?: string | null,
+  configProductLabel?: string | null,
+  hostResponseAidParBMP53?: string | null,
+  hostResponsePrintDataBM60?: string | null,
+  sepaElvReceiptFormat?: string | null,
+  sepaElvExtAppLabel?: string | null,
+  sepaElvPreNotification?: string | null,
+  sepaElvMandate?: string | null,
+  sepaElvCreditorId?: string | null,
+  sepaElvMandateId?: string | null,
+  sepaElvIban?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appTracking full type">
+
+```text
+{
+  developerAppId?: string | null,
+  applicationName?: string | null,
+  applicationID?: string | null,
+  applicationVersion?: string | null,
+  sourceSDK?: string | null,
+  sourceSDKVersion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cardTransaction full type">
+
+```text
+{
+  cardType?: string | null,
+  entryType?: string | null,
+  first6?: string | null,
+  last4?: string | null,
+  type?: string | null,
+  authCode?: string | null,
+  referenceId?: string | null,
+  transactionNo?: string | null,
+  state?: string | null,
+  extra?: {
+    default?: string | null
+  } | null,
+  begBalance?: number | null,
+  endBalance?: number | null,
+  avsResult?: string | null,
+  cardholderName?: string | null,
+  token?: string | null,
+  vaultedCard?: {
+    first6?: string | null,
+    last4?: string | null,
+    cardholderName?: string | null,
+    expirationDate?: string | null,
+    token?: string | null
+  } | null,
+  gatewayTxState?: string | null,
+  currency?: string | null,
+  captured?: boolean | null,
+  debitRefund?: {
+    debitTransactionRouteInd?: string | null,
+    isDebitTransactionRefundable?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transactionInfo full type">
+
+```text
+{
+  languageIndicator?: string | null,
+  transactionLocale?: string | null,
+  accountSelection?: string | null,
+  fiscalInvoiceNumber?: string | null,
+  installmentsQuantity?: number | null,
+  installmentsPlanCode?: string | null,
+  installmentsPlanId?: string | null,
+  installmentsPlanDesc?: string | null,
+  cardTypeLabel?: string | null,
+  cardSymbol?: string | null,
+  stan?: number | null,
+  identityDocument?: {
+    id?: string | null,
+    type?: string | null,
+    number?: string | null,
+    createdTime?: number | null,
+    modifiedTime?: number | null,
+    deletedTime?: number | null,
+    payment?: {
+      id?: string | null
+    } | null
+  } | null,
+  batchNumber?: string | null,
+  receiptNumber?: string | null,
+  reversalStanRefNum?: string | null,
+  reversalStan?: number | null,
+  reversalMac?: string | null,
+  reversalMacKsn?: string | null,
+  terminalIdentification?: string | null,
+  externalTerminalId?: string | null,
+  merchantIdentifier?: string | null,
+  merchantNameLocation?: string | null,
+  maskedTrack2?: string | null,
+  receiptExtraData?: string | null,
+  selectedService?: string | null,
+  transactionResult?: string | null,
+  transactionTags?: string | null,
+  txFormat?: string | null,
+  panMask?: string | null,
+  transactionSequenceCounter?: string | null,
+  applicationPanSequenceNumber?: string | null,
+  reversalReason?: string | null,
+  isTokenBasedTx?: boolean | null,
+  origTransactionSequenceCounter?: string | null,
+  transactionSequenceCounterUpdate?: string | null,
+  emergencyFlag?: boolean | null,
+  entryType?: string | null,
+  promotionalMessage?: {
+    message?: string | null,
+    showOnMerchantReceipt?: boolean | null,
+    showOnCustomerReceipt?: boolean | null,
+    showOnDisplay?: boolean | null
+  } | null,
+  sepaElvTransactionInfo?: {
+    receiptFormat?: string | null,
+    extAppLabel?: string | null,
+    preNotification?: string | null,
+    mandate?: string | null,
+    creditorId?: string | null,
+    mandateId?: string | null,
+    iban?: string | null,
+    isMerchantForced?: boolean | null
+  } | null,
+  clientCardType?: string | null,
+  explicitlySelectedApp?: string | null,
+  isSepaElv?: boolean | null,
+  cardEntryType?: string | null,
+  printMessages?: {
+    destination?: string | null,
+    content?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oceanGatewayInfo full type">
+
+```text
+{
+  tranSource?: string | null,
+  tranChannel?: string | null,
+  transactionType?: string | null,
+  merchantId?: string | null,
+  terminalId?: string | null,
+  tenderType?: string | null,
+  entryMethod?: string | null,
+  transactionAmount?: string | null,
+  transactionCurrency?: string | null,
+  fpTransactionId?: string | null,
+  merchantTxnId?: string | null,
+  fpRefundTransactionId?: string | null,
+  transactionStatus?: string | null,
+  transactionStatusDescription?: string | null,
+  rrn?: string | null,
+  batchNo?: string | null,
+  invoiceNo?: string | null,
+  cardScheme?: string | null,
+  qrType?: string | null,
+  transactionDateTime?: string | null,
+  authCode?: string | null,
+  pan?: string | null,
+  customerMobile?: string | null,
+  customerName?: string | null,
+  customerRemarks?: string | null,
+  bankName?: string | null,
+  bankCode?: string | null,
+  emiDetails?: {
+    lenderName?: string | null,
+    tenure?: string | null,
+    interestRate?: string | null,
+    interest?: string | null,
+    emiAmount?: string | null,
+    lenderLoanId?: string | null,
+    fees?: string | null,
+    discountAmount?: string | null,
+    offerCashback?: string | null,
+    tranAmount?: string | null,
+    totalPayable?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`refunds.list`
+
+Get refunds list. Clover GET /v1/refunds.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.refunds.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `charge` | `string` | No | Retrieve refunds applied to a specific charge. |
+| `created` | `object` | No | Displays results based on an open- or closed-ended date and time range. Each filter part requires the parameter name, such as `created or status_transitions`, a comparison operator (`gt`, `gte`, `lt`, or `lte`), and a `date-time` or `Unix timestamp` (in milliseconds). The query string uses one of the following formats: `{parameterName}.{comparisonOperator}=yyyy-MM-dd HH:mm:ss` or `{parameterName}.{comparisonOperator}={timestamp}` For example, to filter the results for objects created after January 12, 2021 but before January 15 at 3 PM, add the following to the request: `created.gt=2021-01-12` & `created.lte=2021-01-15 15:00:00`. |
+| `ending_before` | `string` | No | Cursor used in pagination. The ending_before object ID sets your place in the list. For example, if you receive 100 objects in a list starting with obj_bar, add ending_before=obj_bar in your subsequent request to retrieve the previous page of the list. |
+| `limit` | `number` | No | The number of objects returned by the request, ranging between `1` and `100`. The default value is `10`. |
+| `starting_after` | `string` | No | Cursor used in pagination. The starting_after object ID sets your place in the list. For example, if you receive 100 objects in a list starting with obj_foo, add starting_after=obj_foo in your subsequent request to retrieve the next page of the list. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Refund identifier. |
+| `amount` | `number \| null` | No | Refund amount from the balance of unrefunded amount of the charge. Format: Cents |
+| `additional_charges` | `object \| null` | No | Additional surcharge or other fee applied on the transaction. |
+| `created` | `number \| null` | No | Displays results based on the object's created field. Values: String with a Unix timestamp (in milliseconds). Dictionary of multiple options describing a time range. |
+| `currency` | `string \| null` | No | Three-letter [ISO 4217 currency code](https://www.iso.org/iso-4217-currency-codes.html). |
+| `description` | `string \| null` | No | Description about the refund. |
+| `external_reference_id` | `string \| null` | No | Unique identifier (ID), such as an invoice or purchase order (PO) number, that is sent to the merchant's gateway and displayed in settlement records. Format: Supported for US—alphanumeric characters with in-between spaces. Length: Max 12, including spaces and alphanumeric characters. |
+| `failure_reason` | `string \| null` | No | Reason of the cancellation of the refund. |
+| `charge` | `string \| null` | No | Charge identifier. |
+| `metadata` | `object \| null` | No | Indicates whether a US merchant with the gateway group Ids 40001 or 10001, and merchant category codes (MCC) 6012 or 6051 can process Visa&reg; consumer debit transactions that have an existing debt. Values: True - Merchant can process transactions that have an existing debt. False - Default; Transactions do not have an existing debt. |
+| `object` | `string \| null` | No | Object of the refund. |
+| `reason` | `string \| null \| null` | No | Reason for the refund. |
+| `receipt_number` | `string \| null \| null` | No | Transaction receipt number that appears on the receipt emailed for this charge |
+| `status` | `string \| null \| null` | No | Status of the refund. Values: For credit cards - succeeded or failed For other methods - pending, succeeded, failed, or canceled |
+
+<AccordionGroup>
+<Accordion title="additional_charges full type">
+
+```text
+{
+  amount?: number | null,
+  id?: string | null,
+  rate?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

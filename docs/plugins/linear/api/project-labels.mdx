@@ -1,0 +1,670 @@
+---
+title: "Linear API: Project Labels"
+sidebarTitle: "Project Labels"
+description: "Linear API reference for Project Labels: 7 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectLabels.create`
+
+Creates a label or label group for projects. Workspace labels require workspace label-management permission; team labels require label-management permission in that team and a plan that supports team project labels. replaceTeamLabels can migrate matching labels into the new scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.projectLabels.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The project label to create. |
+| `replaceTeamLabels` | `boolean \| null` | No | Whether to replace all team-specific labels with the same name with this newly created workspace label (default: false). |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color?: string | null,
+  description?: string | null,
+  groupType?: multiSelect | singleSelect | null,
+  id?: string | null,
+  isGroup?: boolean | null,
+  name: string,
+  parentId?: string | null,
+  retiredAt?: string | null,
+  teamId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `projectLabel` | `object \| null` | No | The label that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="projectLabel full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  groupType?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isGroup?: boolean | null,
+  lastAppliedAt?: string | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  retiredBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projectLabels.delete`
+
+Deletes a project label, its children, and inherited copies, removing their assignments from projects.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.projectLabels.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the label to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`projectLabels.get`
+
+Returns a single project label by its identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.projectLabels.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The UUID of the project label. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `color` | `string \| null` | No | Hex color of the label, such as #EB5757. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `creator` | `object \| null` | No | The user who created the label. |
+| `description` | `string \| null` | No | The label's description. |
+| `groupType` | `string \| null` | No | The selection mode of this label group. Null for regular labels. Groups without a type use single-select behavior. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `inheritedFrom` | `object \| null` | No | The original workspace or parent-team label that this label was inherited from. Null if the label is not inherited. |
+| `isGroup` | `boolean \| null` | No | Whether this is a group of child labels. Groups cannot be applied directly to issues, projects, or initiatives. |
+| `lastAppliedAt` | `string \| null` | No | Time the label was last applied to an issue, project, or initiative. Null if it has never been applied. |
+| `name` | `string \| null` | No | The label's name. |
+| `organization` | `object \| null` | No | The workspace that the project label belongs to. |
+| `parent` | `object \| null` | No | The parent label group. Null for labels outside a group. The group’s groupType controls whether multiple children can be applied together. |
+| `retiredBy` | `object \| null` | No | The user who retired the label. Retired labels cannot be applied to new projects but remain on existing ones. Null if the label is active. |
+| `team` | `object \| null` | No | The team that the label is scoped to. If null, the label is a workspace-level label available to all teams in the workspace. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inheritedFrom full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retiredBy full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projectLabels.list`
+
+All project labels. Returns a paginated list of labels visible to the authenticated user, including both workspace-level and team-scoped labels, with optional filtering. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.projectLabels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filter returned project labels. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  creator?: Record<string, any> | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  isGroup?: {
+    eq?: boolean | null,
+    neq?: boolean | null
+  } | null,
+  name?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  or?: Record<string, any>[] | null,
+  parent?: Record<string, any> | null,
+  team?: Record<string, any> | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  groupType?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isGroup?: boolean | null,
+  lastAppliedAt?: string | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  retiredBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`projectLabels.restore`
+
+Restores a previously retired project label, making it available for use on new projects.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.projectLabels.restore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the label to restore. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `projectLabel` | `object \| null` | No | The label that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="projectLabel full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  groupType?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isGroup?: boolean | null,
+  lastAppliedAt?: string | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  retiredBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retire
+
+`projectLabels.retire`
+
+Retires a project label. Retired labels remain on existing projects but cannot be applied to new ones.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.projectLabels.retire({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the label to retire. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `projectLabel` | `object \| null` | No | The label that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="projectLabel full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  groupType?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isGroup?: boolean | null,
+  lastAppliedAt?: string | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  retiredBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectLabels.update`
+
+Updates the supplied project-label fields and propagates changes to inherited copies. Requires label-management permission for the label’s workspace or team. Update the source label rather than an inherited copy.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.projectLabels.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the label to update. |
+| `input` | `object` | Yes | A partial label object to update. |
+| `replaceTeamLabels` | `boolean \| null` | No | Whether to replace all team-specific labels with the same name with this updated workspace label (default: false). |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color?: string | null,
+  description?: string | null,
+  groupType?: multiSelect | singleSelect | null,
+  isGroup?: boolean | null,
+  name?: string | null,
+  parentId?: string | null,
+  retiredAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `projectLabel` | `object \| null` | No | The label that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="projectLabel full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  groupType?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isGroup?: boolean | null,
+  lastAppliedAt?: string | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  retiredBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

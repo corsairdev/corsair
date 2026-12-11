@@ -1,0 +1,5015 @@
+---
+title: "Zoho CRM API: Workflow Rules"
+sidebarTitle: "Workflow Rules"
+description: "Zoho CRM API reference for Workflow Rules: 13 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflowRules.create`
+
+Create a workflow rule for a module. To create a workflow rule for a specified module in your Zoho CRM organization. Each request accepts exactly one rule, defined within the workflow_rules array.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.workflowRules.create({
+	workflow_rules: [{
+		conditions: [{ sequence_number: 1 }],
+		execute_when: { type: 'create' },
+		module: { api_name: 'example', id: '4876876000000333001' },
+		name: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_rules` | `object[]` | Yes | Represents the array containing the workflow rule object to create. The array must contain exactly one object per request. |
+
+<AccordionGroup>
+<Accordion title="workflow_rules full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  module: {
+    api_name: string,
+    id: string
+  },
+  execute_when: {
+    type: create | edit | create_or_edit | delete | cancel | reschedule | reassign | anyaction | deactivate | activate | marked_as_complete | incoming_call_ring | incoming_call_start | incoming_call_createedit | incoming_call_edit | outgoing_call_ring | outgoing_call_start | outgoing_call_edit | outgoing_call_createedit | missed_call | scheduled_call_createedit | scheduled_call_edit | email_received | mail_sent | mail_sent_clicked | mail_sent_replied | mail_sent_opened | mail_sent_bounced | fb_post_on_page | fb_comment_on_page | fb_like_on_post | fb_send_message | tw_mention_on | tw_retweet_on_tweet | tw_comment_on_tweet | tw_send_message | voc_incoming_signal,
+    details?: {
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: field_update | incoming_call_field_update | outgoing_call_field_update | scheduled_call_field_update | stage_automation_field_update | rollup_summary_update,
+    details: {
+      criteria: {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: equal | not_equal | like | not_like | starts_with | ends_with | contains | not_contains | greater_than | greater_equal | less_equal | less_than | in | not_in | between | ${
+          ANYVALUE
+        },
+        value: string | number | boolean | {
+          id: string & any,
+          name?: string
+        },
+        type?: merge_field | pre_defined | value | field
+      } | {
+        group: (
+          {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: equal | not_equal | like | not_like | starts_with | ends_with | contains | not_contains | greater_than | greater_equal | less_equal | less_than | in | not_in | between | ${
+              ANYVALUE
+            },
+            value: string | number | boolean | {
+              id: string & any,
+              name?: string
+            },
+            type?: merge_field | pre_defined | value | field
+          } | {
+            group: (
+              {
+                field: {
+                  id?: string,
+                  api_name: string
+                },
+                comparator: equal | not_equal | like | not_like | starts_with | ends_with | contains | not_contains | greater_than | greater_equal | less_equal | less_than | in | not_in | between | ${
+                  ANYVALUE
+                },
+                value: string | number | boolean | {
+                  id: string & any,
+                  name?: string
+                },
+                type?: merge_field | pre_defined | value | field
+              } | (recursive)
+            )[],
+            group_operator: AND | OR
+          }
+        )[],
+        group_operator: AND | OR
+      },
+      match_all?: boolean,
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: section_update | incoming_call_section_update | outgoing_call_section_update | scheduled_call_section_update,
+    details: {
+      section_ids: string[],
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: string,
+    details: {
+      field: {
+        api_name: string,
+        id?: string
+      },
+      period: minutes | hours | days | weeks | months | years | b_hours | b_days,
+      unit: number | string,
+      execute_at?: string,
+      recur_cycle?: once | monthly | yearly,
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: overdue | email_received_notreplied | email_received_opened_notreplied | mail_sent_opened_notreplied | mail_sent_notreplied | mail_sent_notopened | recommendation_rebuy,
+    details: {
+      period: days | hours,
+      unit: number | string,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      },
+      field?: {
+        id?: string
+      }
+    }
+  } | {
+    type: score_increase | score_decrease | score_update | zia_scoring_rule,
+    details: {
+      type: All_Rules | Selective_Rules,
+      rules?: {
+        id: string
+      }[],
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: string,
+    details: {
+      period: days | hours,
+      unit: number | string,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  },
+  conditions: {
+    sequence_number: number | string,
+    instant_actions?: {
+      actions: (
+        {
+          name?: string,
+          type: assign_owner,
+          details: {
+            module: {
+              api_name?: string,
+              id?: string
+            },
+            assign_to: (
+              {
+                type: user | role | group | assignment_rule | profile,
+                resource: {
+                  id: string,
+                  name?: string,
+                  type?: user | role | group | assignment_rule | profile
+                },
+                allow_agent_user?: boolean,
+                associated_to?: string | null,
+                details?: null
+              } | {
+                type: merge_field,
+                details: {
+                  api_name: string
+                },
+                resource?: null,
+                allow_agent_user?: boolean
+              } | {
+                type: criteria,
+                details: {
+                  criteria: {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: string,
+                    value: (string | number | {
+                      id: string & any,
+                      name?: string
+                    } | {
+                      name: string
+                    } | {
+                      id: string,
+                      name?: string
+                    })[] | string | number | boolean | {
+                      id: string & any,
+                      name?: string
+                    } | {
+                      name: string
+                    } | {
+                      id: string,
+                      name?: string
+                    } | ${
+                      EMPTY
+                    } | ${
+                      NOTEMPTY
+                    } | ${
+                      TODAY
+                    } | ${
+                      TOMORROW
+                    } | ${
+                      TOMORROWPLUS
+                    } | ${
+                      YESTERDAY
+                    } | ${
+                      YESTERDAYMINUS
+                    } | ${
+                      LASTMONTH
+                    } | ${
+                      THISMONTH
+                    } | ${
+                      NEXTMONTH
+                    } | ${
+                      LASTWEEK
+                    } | ${
+                      THISWEEK
+                    } | ${
+                      NEXTWEEK
+                    } | ${
+                      THISYEAR
+                    } | ${
+                      THISFY
+                    } | ${
+                      THISFQ
+                    } | ${
+                      LASTYEAR
+                    } | ${
+                      PREVFY
+                    } | ${
+                      PREVFQ
+                    } | ${
+                      NEXTYEAR
+                    } | ${
+                      NEXTFY
+                    } | ${
+                      NEXTFQ
+                    } | ${
+                      EMPTY
+                    } | ${
+                      NOTEMPTY
+                    } | string | string,
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: string,
+                    value: (string | number | {
+                      id: string & any,
+                      name?: string
+                    } | {
+                      name: string
+                    } | {
+                      id: string,
+                      name?: string
+                    })[] | string | number | boolean | {
+                      id: string & any,
+                      name?: string
+                    } | {
+                      name: string
+                    } | {
+                      id: string,
+                      name?: string
+                    } | string,
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+                    value: string[] | string,
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: less_than | less_equal | greater_than | greater_equal,
+                    value: string | number | string,
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: between | not_between,
+                    value: (string | number)[],
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: in | not_in,
+                    value: (string | number)[],
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: include_all | include_any | exclude_all | exclude_any,
+                    value: {
+                      id: string & any,
+                      name?: string
+                    }[],
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    group: (
+                      {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: string,
+                        value: (string | number | {
+                          id: string & any,
+                          name?: string
+                        } | {
+                          name: string
+                        } | {
+                          id: string,
+                          name?: string
+                        })[] | string | number | boolean | {
+                          id: string & any,
+                          name?: string
+                        } | {
+                          name: string
+                        } | {
+                          id: string,
+                          name?: string
+                        } | ${
+                          EMPTY
+                        } | ${
+                          NOTEMPTY
+                        } | ${
+                          TODAY
+                        } | ${
+                          TOMORROW
+                        } | ${
+                          TOMORROWPLUS
+                        } | ${
+                          YESTERDAY
+                        } | ${
+                          YESTERDAYMINUS
+                        } | ${
+                          LASTMONTH
+                        } | ${
+                          THISMONTH
+                        } | ${
+                          NEXTMONTH
+                        } | ${
+                          LASTWEEK
+                        } | ${
+                          THISWEEK
+                        } | ${
+                          NEXTWEEK
+                        } | ${
+                          THISYEAR
+                        } | ${
+                          THISFY
+                        } | ${
+                          THISFQ
+                        } | ${
+                          LASTYEAR
+                        } | ${
+                          PREVFY
+                        } | ${
+                          PREVFQ
+                        } | ${
+                          NEXTYEAR
+                        } | ${
+                          NEXTFY
+                        } | ${
+                          NEXTFQ
+                        } | ${
+                          EMPTY
+                        } | ${
+                          NOTEMPTY
+                        } | string | string,
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: string,
+                        value: (string | number | {
+                          id: string & any,
+                          name?: string
+                        } | {
+                          name: string
+                        } | {
+                          id: string,
+                          name?: string
+                        })[] | string | number | boolean | {
+                          id: string & any,
+                          name?: string
+                        } | {
+                          name: string
+                        } | {
+                          id: string,
+                          name?: string
+                        } | string,
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+                        value: string[] | string,
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: less_than | less_equal | greater_than | greater_equal,
+                        value: string | number | string,
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: between | not_between,
+                        value: (string | number)[],
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: in | not_in,
+                        value: (string | number)[],
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: include_all | include_any | exclude_all | exclude_any,
+                        value: {
+                          id: string & any,
+                          name?: string
+                        }[],
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        group: (
+                          {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: string,
+                            value: (string | number | {
+                              id: string & any,
+                              name?: string
+                            } | {
+                              name: string
+                            } | {
+                              id: string,
+                              name?: string
+                            })[] | string | number | boolean | {
+                              id: string & any,
+                              name?: string
+                            } | {
+                              name: string
+                            } | {
+                              id: string,
+                              name?: string
+                            } | ${
+                              EMPTY
+                            } | ${
+                              NOTEMPTY
+                            } | ${
+                              TODAY
+                            } | ${
+                              TOMORROW
+                            } | ${
+                              TOMORROWPLUS
+                            } | ${
+                              YESTERDAY
+                            } | ${
+                              YESTERDAYMINUS
+                            } | ${
+                              LASTMONTH
+                            } | ${
+                              THISMONTH
+                            } | ${
+                              NEXTMONTH
+                            } | ${
+                              LASTWEEK
+                            } | ${
+                              THISWEEK
+                            } | ${
+                              NEXTWEEK
+                            } | ${
+                              THISYEAR
+                            } | ${
+                              THISFY
+                            } | ${
+                              THISFQ
+                            } | ${
+                              LASTYEAR
+                            } | ${
+                              PREVFY
+                            } | ${
+                              PREVFQ
+                            } | ${
+                              NEXTYEAR
+                            } | ${
+                              NEXTFY
+                            } | ${
+                              NEXTFQ
+                            } | ${
+                              EMPTY
+                            } | ${
+                              NOTEMPTY
+                            } | string | string,
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: string,
+                            value: (string | number | {
+                              id: string & any,
+                              name?: string
+                            } | {
+                              name: string
+                            } | {
+                              id: string,
+                              name?: string
+                            })[] | string | number | boolean | {
+                              id: string & any,
+                              name?: string
+                            } | {
+                              name: string
+                            } | {
+                              id: string,
+                              name?: string
+                            } | string,
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+                            value: string[] | string,
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: less_than | less_equal | greater_than | greater_equal,
+                            value: string | number | string,
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: between | not_between,
+                            value: (string | number)[],
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: in | not_in,
+                            value: (string | number)[],
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: include_all | include_any | exclude_all | exclude_any,
+                            value: {
+                              id: string & any,
+                              name?: string
+                            }[],
+                            type?: merge_field | pre_defined | value | field
+                          } | (recursive)
+                        )[],
+                        group_operator: AND | OR | and | or
+                      }
+                    )[],
+                    group_operator: AND | OR | and | or
+                  }
+                },
+                resource?: null,
+                allow_agent_user?: boolean
+              }
+            )[],
+            related_records?: {
+              api_name: Events | Calls | Tasks | Contacts | Deals,
+              id?: string
+            }[] | null,
+            notify?: boolean,
+            apply_assignment_threshold?: boolean,
+            user_availability_based_on?: string[] | null,
+            lookup_field?: {
+              api_name?: string,
+              id?: string
+            },
+            id?: string
+          },
+          related_details?: {
+            best_time?: boolean
+          } | {
+            followup_details?: {
+              condition?: string,
+              unit?: number | string,
+              period?: string
+            }
+          } | {
+            lookup_field?: {
+              api_name: string,
+              id: string
+            }
+          } | null,
+          id?: string,
+          _delete?: null
+        } | {
+          name?: string,
+          type: create_record,
+          details: {
+            module: {
+              api_name?: string,
+              id?: string
+            },
+            layout: {
+              id: string,
+              name?: string | null,
+              display_label?: string
+            },
+            field_mappings: (
+              {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: static,
+                value: string | string[] | {
+                  id: string,
+                  name?: string
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: merge_field,
+                value: string,
+                allow_agent_user?: boolean
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: execution_time,
+                value: {
+                  period: days | business_days | hours | minutes,
+                  unit: string,
+                  sign?: plus | minus,
+                  trigger_field: string,
+                  time?: string,
+                  notify_type?: popup | email | emailandpopup
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: composite,
+                value: {
+                }
+              }
+            )[],
+            apply_restriction?: boolean | null,
+            id?: string
+          },
+          related_details?: {
+            best_time?: boolean
+          } | {
+            followup_details?: {
+              condition?: string,
+              unit?: number | string,
+              period?: string
+            }
+          } | {
+            lookup_field?: {
+              api_name: string,
+              id: string
+            }
+          } | null,
+          id?: string,
+          _delete?: null
+        } | {
+          name?: string,
+          type: create_connected_record,
+          details: {
+            module: {
+              api_name: string,
+              id?: string
+            },
+            layout: {
+              id: string,
+              name?: string | null,
+              display_label?: string
+            },
+            field_mappings: (
+              {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: static,
+                value: string | string[] | {
+                  id: string,
+                  name?: string
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: merge_field,
+                value: string,
+                allow_agent_user?: boolean
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: execution_time,
+                value: {
+                  period: days | business_days | hours | minutes,
+                  unit: string,
+                  sign?: plus | minus,
+                  trigger_field: string,
+                  time?: string,
+                  notify_type?: popup | email | emailandpopup
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: composite,
+                value: {
+                }
+              }
+            )[],
+            apply_restriction?: boolean,
+            id?: string
+          },
+          related_details?: {
+            best_time?: boolean
+          } | {
+            followup_details?: {
+              condition?: string,
+              unit?: number | string,
+              period?: string
+            }
+          } | {
+            lookup_field?: {
+              api_name: string,
+              id: string
+            }
+          } | null,
+          id?: string,
+          _delete?: null
+        } | {
+          name?: string,
+          type: add_meeting,
+          details: {
+            module: {
+              api_name?: string,
+              id?: string
+            },
+            layout: {
+              id: string,
+              name?: string | null,
+              display_label?: string
+            },
+            field_mappings: (
+              {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: static,
+                value: string | string[] | {
+                  id: string,
+                  name?: string
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: merge_field,
+                value: string,
+                allow_agent_user?: boolean
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: execution_time,
+                value: {
+                  period: days | business_days | hours | minutes,
+                  unit: string,
+                  sign?: plus | minus,
+                  trigger_field: string,
+                  time?: string,
+                  notify_type?: popup | email | emailandpopup
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: composite,
+                value: {
+                }
+              }
+            )[],
+            meeting_duration: {
+              unit: number | string,
+              period: hours | minutes
+            },
+            host_unavailable?: {
+              assign_record_owner_as_host?: boolean,
+              assign_task?: {
+                name?: string,
+                id: string
+              } | null
+            },
+            apply_restriction?: boolean | null,
+            id?: string
+          },
+… 2,405 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_rules` | `object[] \| null` | No | Represents the array of workflow rule objects returned in the success response. |
+
+<AccordionGroup>
+<Accordion title="workflow_rules full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workflowRules.delete`
+
+Delete a workflow rule by ID. To delete a workflow rule from your Zoho CRM organization by its unique ID. Locked workflow rules cannot be deleted. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.workflowRules.delete({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Represents the unique 19-digit numeric ID of the workflow rule. Obtain valid IDs from the List Workflow Rules endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_rules` | `object[] \| null` | No | Represents the array of workflow rule objects returned in the success response. |
+
+<AccordionGroup>
+<Accordion title="workflow_rules full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`workflowRules.deleteMany`
+
+Delete One or More Workflow Rules. To delete one or more workflow rules from your Zoho CRM organization. You can delete up to ten workflow rules in a single API call; when some deletions succeed and others fail, the API responds with a 207 Multi-Status. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.workflowRules.deleteMany({ ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | Specifies one or more workflow rule IDs to filter the results. Provide multiple IDs as comma-separated values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow_rules?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  workflow_rules?: (
+    {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+        param_name?: string | null,
+        maximum_length?: number | null,
+        id?: string | null,
+        expected_data_type?: string | null,
+        api_name?: string | null
+      } | null
+    } | {
+      code?: string | null,
+      details?: {
+        id?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`workflowRules.get`
+
+Retrieve Workflow Rule by ID. To retrieve the complete configuration of a specific workflow rule in your Zoho CRM organization, including its trigger type, execution criteria, conditions, instant actions, scheduled actions, and lock status.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.workflowRules.get({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Represents the unique 19-digit numeric ID of the workflow rule. Obtain valid IDs from the List Workflow Rules endpoint. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow_rules?: {
+    created_time?: string | null,
+    execute_when?: {
+      type?: string | null,
+      details?: {
+        repeat?: boolean | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      details?: {
+        criteria?: {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: string | number | boolean | {
+            id?: string & any | null,
+            name?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          group?: (
+            {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: string | number | boolean | {
+                id?: string & any | null,
+                name?: string | null
+              } | null,
+              type?: string | null
+            } | {
+              group?: (
+                {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: string | number | boolean | {
+                    id?: string & any | null,
+                    name?: string | null
+                  } | null,
+                  type?: string | null
+                } | (recursive)
+              )[] | null,
+              group_operator?: string | null
+            }
+          )[] | null,
+          group_operator?: string | null
+        } | null,
+        match_all?: boolean | null,
+        repeat?: boolean | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      details?: {
+        section_ids?: string[] | null,
+        repeat?: boolean | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      details?: {
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null,
+        period?: string | null,
+        unit?: number | null,
+        execute_at?: string | null,
+        recur_cycle?: string | null,
+        repeat?: boolean | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      details?: {
+        period?: string | null,
+        unit?: number | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null,
+        field?: {
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      details?: {
+        type?: string | null,
+        rules?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null,
+        repeat?: boolean | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      details?: {
+        period?: string | null,
+        unit?: number | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | null,
+    editable?: boolean | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    deprecated?: boolean | null,
+    deletable?: boolean | null,
+    description?: string | null | null,
+    source?: string | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    last_executed_time?: string | null | null,
+    modified_time?: string | null | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    lock?: {
+      locked_by?: {
+        name?: string | null,
+        id?: string | null
+      } | null | null,
+      message?: string | null | null,
+      status?: boolean | null
+    } | null,
+    id?: string | null,
+    category?: string | null,
+    conditions?: {
+      sequence_number?: number | null,
+      instant_actions?: {
+        actions?: (
+          {
+            name?: string | null,
+            type?: string | null,
+            details?: {
+              module?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              assign_to?: (
+                {
+                  type?: string | null,
+                  resource?: {
+                    id?: string | null,
+                    name?: string | null,
+                    type?: string | null
+                  } | null,
+                  allow_agent_user?: boolean | null,
+                  associated_to?: string | null | null,
+                  details?: null | null
+                } | {
+                  type?: string | null,
+                  details?: {
+                    api_name?: string | null
+                  } | null,
+                  resource?: null | null,
+                  allow_agent_user?: boolean | null
+                } | {
+                  type?: string | null,
+                  details?: {
+                    criteria?: {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number | {
+                        id?: string & any | null,
+                        name?: string | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      })[] | string | number | boolean | {
+                        id?: string & any | null,
+                        name?: string | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      } | string | string | string | string | null,
+                      type?: string | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number | {
+                        id?: string & any | null,
+                        name?: string | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      })[] | string | number | boolean | {
+                        id?: string & any | null,
+                        name?: string | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      } | string | null,
+                      type?: string | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: string[] | string | null,
+                      type?: string | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: string | number | string | null,
+                      type?: string | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number)[] | null,
+                      type?: string | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number)[] | null,
+                      type?: string | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: {
+                        id?: string & any | null,
+                        name?: string | null
+                      }[] | null,
+                      type?: string | null
+                    } | {
+                      group?: (
+                        {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number | {
+                            id?: string & any | null,
+                            name?: string | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          })[] | string | number | boolean | {
+                            id?: string & any | null,
+                            name?: string | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          } | string | string | string | string | null,
+                          type?: string | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number | {
+                            id?: string & any | null,
+                            name?: string | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          })[] | string | number | boolean | {
+                            id?: string & any | null,
+                            name?: string | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          } | string | null,
+                          type?: string | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: string[] | string | null,
+                          type?: string | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: string | number | string | null,
+                          type?: string | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number)[] | null,
+                          type?: string | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number)[] | null,
+                          type?: string | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: {
+                            id?: string & any | null,
+                            name?: string | null
+                          }[] | null,
+                          type?: string | null
+                        } | {
+                          group?: (
+                            {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: (string | number | {
+                                id?: string & any | null,
+                                name?: string | null
+                              } | {
+                                name?: string | null
+                              } | {
+                                id?: string | null,
+                                name?: string | null
+                              })[] | string | number | boolean | {
+                                id?: string & any | null,
+                                name?: string | null
+                              } | {
+                                name?: string | null
+                              } | {
+                                id?: string | null,
+                                name?: string | null
+                              } | string | string | string | string | null,
+                              type?: string | null
+                            } | {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: (string | number | {
+                                id?: string & any | null,
+                                name?: string | null
+                              } | {
+                                name?: string | null
+                              } | {
+                                id?: string | null,
+                                name?: string | null
+                              })[] | string | number | boolean | {
+                                id?: string & any | null,
+                                name?: string | null
+                              } | {
+                                name?: string | null
+                              } | {
+                                id?: string | null,
+                                name?: string | null
+                              } | string | null,
+                              type?: string | null
+                            } | {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: string[] | string | null,
+                              type?: string | null
+                            } | {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: string | number | string | null,
+                              type?: string | null
+                            } | {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: (string | number)[] | null,
+                              type?: string | null
+                            } | {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: (string | number)[] | null,
+                              type?: string | null
+                            } | {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: {
+                                id?: string & any | null,
+                                name?: string | null
+                              }[] | null,
+                              type?: string | null
+                            } | (recursive)
+                          )[] | null,
+                          group_operator?: string | null
+                        }
+                      )[] | null,
+                      group_operator?: string | null
+                    } | null
+                  } | null,
+                  resource?: null | null,
+                  allow_agent_user?: boolean | null
+                }
+              )[] | null,
+              related_records?: {
+                api_name?: string | null,
+                id?: string | null
+              }[] | null | null,
+              notify?: boolean | null,
+              apply_assignment_threshold?: boolean | null,
+              user_availability_based_on?: string[] | null | null,
+              lookup_field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              id?: string | null
+            } | null,
+            related_details?: {
+              best_time?: boolean | null
+            } | {
+              followup_details?: {
+                condition?: string | null,
+                unit?: number | null,
+                period?: string | null
+              } | null
+            } | {
+              lookup_field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null
+            } | null | null,
+            id?: string | null,
+            _delete?: null | null
+          } | {
+            name?: string | null,
+            type?: string | null,
+            details?: {
+              module?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              layout?: {
+                id?: string | null,
+                name?: string | null | null,
+                display_label?: string | null
+              } | null,
+              field_mappings?: (
+                {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | string[] | {
+                    id?: string | null,
+                    name?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | null,
+                  allow_agent_user?: boolean | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                    period?: string | null,
+                    unit?: string | null,
+                    sign?: string | null,
+                    trigger_field?: string | null,
+                    time?: string | null,
+                    notify_type?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                  } | null
+                }
+              )[] | null,
+              apply_restriction?: boolean | null | null,
+              id?: string | null
+            } | null,
+            related_details?: {
+              best_time?: boolean | null
+            } | {
+              followup_details?: {
+                condition?: string | null,
+                unit?: number | null,
+                period?: string | null
+              } | null
+            } | {
+              lookup_field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null
+            } | null | null,
+            id?: string | null,
+            _delete?: null | null
+          } | {
+            name?: string | null,
+            type?: string | null,
+            details?: {
+              module?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              layout?: {
+                id?: string | null,
+                name?: string | null | null,
+                display_label?: string | null
+              } | null,
+              field_mappings?: (
+                {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | string[] | {
+                    id?: string | null,
+                    name?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | null,
+                  allow_agent_user?: boolean | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                    period?: string | null,
+                    unit?: string | null,
+                    sign?: string | null,
+                    trigger_field?: string | null,
+                    time?: string | null,
+                    notify_type?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                  } | null
+                }
+              )[] | null,
+              apply_restriction?: boolean | null,
+              id?: string | null
+            } | null,
+            related_details?: {
+              best_time?: boolean | null
+            } | {
+              followup_details?: {
+                condition?: string | null,
+                unit?: number | null,
+                period?: string | null
+              } | null
+            } | {
+              lookup_field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null
+            } | null | null,
+            id?: string | null,
+            _delete?: null | null
+          } | {
+            name?: string | null,
+            type?: string | null,
+            details?: {
+              module?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              layout?: {
+                id?: string | null,
+                name?: string | null | null,
+                display_label?: string | null
+              } | null,
+              field_mappings?: (
+                {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | string[] | {
+                    id?: string | null,
+                    name?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | null,
+                  allow_agent_user?: boolean | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                    period?: string | null,
+                    unit?: string | null,
+                    sign?: string | null,
+                    trigger_field?: string | null,
+                    time?: string | null,
+                    notify_type?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                  } | null
+                }
+              )[] | null,
+              meeting_duration?: {
+                unit?: number | null,
+                period?: string | null
+              } | null,
+              host_unavailable?: {
+                assign_record_owner_as_host?: boolean | null,
+                assign_task?: {
+                  name?: string | null,
+                  id?: string | null
+                } | null | null
+              } | null,
+              apply_restriction?: boolean | null | null,
+              id?: string | null
+            } | null,
+            related_details?: {
+              best_time?: boolean | null
+            } | {
+              followup_details?: {
+                condition?: string | null,
+                unit?: number | null,
+                period?: string | null
+              } | null
+            } | {
+              lookup_field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null
+            } | null | null,
+            id?: string | null,
+            _delete?: null | null
+          } | {
+            name?: string | null,
+            type?: string | null,
+            details?: {
+              module?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              layout?: {
+                id?: string | null,
+                name?: string | null | null,
+                display_label?: string | null
+              } | null,
+              field_mappings?: (
+                {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | string[] | {
+                    id?: string | null,
+                    name?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | null,
+                  allow_agent_user?: boolean | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                    period?: string | null,
+                    unit?: string | null,
+                    sign?: string | null,
+                    trigger_field?: string | null,
+                    time?: string | null,
+                    notify_type?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+… 1,907 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getActionsCount
+
+`workflowRules.getActionsCount`
+
+Get Workflow Rule Action Counts. To retrieve the total number of actions configured in the specified workflow rules in your Zoho CRM organization, including counts categorized by action type across both instant and scheduled actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.workflowRules.getActionsCount({ ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | Specifies one or more workflow rule IDs to filter the results. Provide multiple IDs as comma-separated values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow_rules?: {
+    id?: string | null,
+    conditions?: {
+      sequence_number?: number | null,
+      instant_actions?: {
+        actions_count?: {
+          type?: string | null,
+          value?: number | null
+        }[] | null
+      } | null | null,
+      scheduled_actions?: {
+        actions_count?: {
+          type?: string | null,
+          value?: number | null
+        }[] | null
+      }[] | null | null,
+      id?: string | null
+    }[] | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getConfigurations
+
+`workflowRules.getConfigurations`
+
+Workflow Configuration. Retrieves the available triggers, actions, and related trigger details for a specific module. Use this endpoint before creating or updating workflow rules to discover which triggers and actions are supported, their per-type limits, scheduling compatibility, and related module triggers.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.workflowRules.getConfigurations({ module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the CRM module for which you want to retrieve workflow configuration metadata. Must be a workflow-supported module (for example, Leads, Contacts, Deals, Accounts, Tasks, Cases, Products, Quotes, Sales_Orders, Purchase_Orders, Invoices, Campaigns, Vendors). Refer to the [Get Modules Metadata API](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow_configurations?: {
+    related_triggers_details?: {
+      api_name?: string | null,
+      module?: {
+        singular_label?: string | null,
+        plural_label?: string | null,
+        api_name?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      triggers?: {
+        api_name?: string | null,
+        deprecated?: boolean | null,
+        name?: string | null,
+        scheduled_actions_supported?: boolean | null,
+        actions?: string[] | null,
+        component_id?: string | null | null,
+        generated_type?: string | null | null
+      }[] | null
+    }[] | null,
+    triggers?: {
+      api_name?: string | null,
+      deprecated?: boolean | null,
+      name?: string | null,
+      scheduled_actions_supported?: boolean | null,
+      actions?: string[] | null,
+      component_id?: string | null | null,
+      generated_type?: string | null | null
+    }[] | null,
+    actions?: {
+      is_clickable?: boolean | null,
+      associate_action?: boolean | null,
+      limit_per_action?: number | null | null,
+      api_name?: string | null,
+      supported_in_scheduled_action?: boolean | null,
+      name?: string | null,
+      limit?: number | null
+    }[] | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCount
+
+`workflowRules.getCount`
+
+Get Workflow Rule Quota and Usage Counts. To retrieve the organization-level quota and current usage counts for workflow rules and actions in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.workflowRules.getCount({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rules_count?: {
+    scheduled_actions_per_rule_limit?: number | null,
+    total_rules_limit?: number | null,
+    active_rules_configured?: number | null,
+    rules_per_process_limit?: number | null,
+    total_actions_per_rule_limit?: number | null,
+    total_rules_limit_per_module?: number | null,
+    active_rules_limit?: number | null,
+    total_rules_configured?: number | null,
+    active_rules_limit_per_module?: number | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getModuleActionsCount
+
+`workflowRules.getModuleActionsCount`
+
+Get Active and Total Workflow Rule Counts by Module. To retrieve the count of active and total workflow rules configured for each module in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.workflowRules.getModuleActionsCount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | No | Specifies the CRM module API name to filter workflow rules by, such as Leads, Contacts, or Deals. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  module_specific_count?: {
+    active_rules_configured?: number | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    total_rules_configured?: number | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUsage
+
+`workflowRules.getUsage`
+
+Retrieve Action Usage for a Workflow Rule. To retrieve the action usage report for a specific workflow rule in your Zoho CRM organization, including trigger count and per-action success, failure, and queue metrics, as well as email engagement statistics. Results are scoped to a configurable date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.workflowRules.getUsage({ executed_from: 'example', executed_till: 'example', workflowRuleId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `executed_from` | `string` | Yes | Specifies the start date of the usage data query window in ISO 8601 format (yyyy-MM-dd). |
+| `executed_till` | `string` | Yes | Specifies the end date of the usage data query window in ISO 8601 format (yyyy-MM-dd). |
+| `workflowRuleId` | `string` | Yes | Represents the unique 19-digit numeric ID of the workflow rule to target. Obtain valid IDs from the List Workflow Rules endpoint. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow_rules?: {
+    trigger_count?: number | null,
+    name?: string | null,
+    id?: string | null,
+    conditions?: (
+      {
+        instant_actions?: {
+          actions?: (
+            {
+              queue_count?: number | null,
+              related_details?: {
+                bulk_mail?: boolean | null,
+                unopened?: number | null,
+                sent_percentage?: number | null,
+                opened?: number | null,
+                delivered?: number | null,
+                unsent?: number | null,
+                bounced?: number | null,
+                clicked?: number | null,
+                sent?: number | null
+              } | null,
+              name?: string | null,
+              success_count?: number | null,
+              failure_count?: number | null,
+              id?: string | null,
+              type?: string | null,
+              associated_time?: string | null
+            } | {
+              name?: string | null,
+              success_count?: number | null,
+              failure_count?: number | null,
+              id?: string | null,
+              type?: string | null,
+              associated_time?: string | null
+            }
+          )[] | null
+        } | null,
+        scheduled_actions?: {
+          id?: string | null,
+          actions?: {
+            queue_count?: number | null,
+            related_details?: {
+              bulk_mail?: boolean | null,
+              unopened?: number | null,
+              sent_percentage?: number | null,
+              opened?: number | null,
+              delivered?: number | null,
+              unsent?: number | null,
+              bounced?: number | null,
+              clicked?: number | null,
+              sent?: number | null
+            } | null,
+            name?: string | null,
+            success_count?: number | null,
+            failure_count?: number | null,
+            id?: string | null,
+            type?: string | null,
+            associated_time?: string | null
+          }[] | null
+        }[] | null,
+        usage_count?: number | null,
+        id?: string | null
+      } | {
+        instant_actions?: {
+          actions?: {
+            name?: string | null,
+            success_count?: number | null,
+            tag_id?: string | null,
+            failure_count?: number | null,
+            id?: string | null,
+            type?: string | null,
+            associated_time?: string | null
+          }[] | null
+        } | null,
+        scheduled_actions?: {
+          id?: string | null,
+          actions?: {
+            id?: string | null,
+            name?: string | null,
+            type?: string | null,
+            queue_count?: number | null,
+            success_count?: number | null,
+            failure_count?: number | null,
+            associated_time?: string | null,
+            related_details?: {
+            } | null
+          }[] | null
+        }[] | null,
+        usage_count?: number | null,
+        id?: string | null
+      }
+    )[] | null,
+    reset_time?: string | null | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`workflowRules.list`
+
+List Workflow Rules in your Zoho CRM Organization. To retrieve the list of workflow rules configured in your Zoho CRM organization, including their trigger conditions, module associations, and action configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.workflowRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string` | No | Specifies the page number for paginated results. Page numbering starts at 1. |
+| `per_page` | `number \| string` | No | Specifies the number of workflow rules to return per page. The default and maximum value is 200. |
+| `module` | `string` | No | Specifies the CRM module API name to filter workflow rules by, such as Leads, Contacts, or Deals. |
+| `status_active` | `boolean` | No | Filters workflow rules by activation status. Set to true to return only active rules, or false to return only inactive rules. |
+| `execute_on` | `string` | No | Specifies the trigger type to filter workflow rules by, such as create, edit, or delete events. |
+| `sort_order` | `asc \| desc` | No | Specifies the sort direction for the workflow rule list. Accepted values are `asc` and `desc`. |
+| `sort_by` | `string` | No | Specifies the field to sort workflow rules by. Only `modified_time` is supported. |
+| `include_inner_details` | `string` | No | Includes the `conditions` array with its criteria and action configurations in the response. Pass the complete list of keys, separated by commas: `conditions,conditions.instant_actions,conditions.criteria_details,conditions.scheduled_actions`. Omit this parameter to return only summary-level rule details. |
+| `filter` | `string` | No | Specifies a JSON filter expression to search workflow rules by name. Supports only contains-type matching on the rule name field. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow_rules?: {
+    created_time?: string | null,
+    execute_when?: {
+      type?: string | null,
+      details?: {
+        repeat?: boolean | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      details?: {
+        criteria?: {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: string | number | boolean | {
+            id?: string & any | null,
+            name?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          group?: (
+            {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: string | number | boolean | {
+                id?: string & any | null,
+                name?: string | null
+              } | null,
+              type?: string | null
+            } | {
+              group?: (
+                {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: string | number | boolean | {
+                    id?: string & any | null,
+                    name?: string | null
+                  } | null,
+                  type?: string | null
+                } | (recursive)
+              )[] | null,
+              group_operator?: string | null
+            }
+          )[] | null,
+          group_operator?: string | null
+        } | null,
+        match_all?: boolean | null,
+        repeat?: boolean | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      details?: {
+        section_ids?: string[] | null,
+        repeat?: boolean | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      details?: {
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null,
+        period?: string | null,
+        unit?: number | null,
+        execute_at?: string | null,
+        recur_cycle?: string | null,
+        repeat?: boolean | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      details?: {
+        period?: string | null,
+        unit?: number | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null,
+        field?: {
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      details?: {
+        type?: string | null,
+        rules?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null,
+        repeat?: boolean | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      details?: {
+        period?: string | null,
+        unit?: number | null,
+        trigger_module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | null,
+    editable?: boolean | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    deprecated?: boolean | null,
+    deletable?: boolean | null,
+    description?: string | null | null,
+    source?: string | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    last_executed_time?: string | null | null,
+    modified_time?: string | null | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    lock?: {
+      locked_by?: {
+        name?: string | null,
+        id?: string | null
+      } | null | null,
+      message?: string | null | null,
+      status?: boolean | null
+    } | null,
+    id?: string | null,
+    category?: string | null,
+    conditions?: {
+      sequence_number?: number | null,
+      instant_actions?: {
+        actions?: (
+          {
+            name?: string | null,
+            type?: string | null,
+            details?: {
+              module?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              assign_to?: (
+                {
+                  type?: string | null,
+                  resource?: {
+                    id?: string | null,
+                    name?: string | null,
+                    type?: string | null
+                  } | null,
+                  allow_agent_user?: boolean | null,
+                  associated_to?: string | null | null,
+                  details?: null | null
+                } | {
+                  type?: string | null,
+                  details?: {
+                    api_name?: string | null
+                  } | null,
+                  resource?: null | null,
+                  allow_agent_user?: boolean | null
+                } | {
+                  type?: string | null,
+                  details?: {
+                    criteria?: {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number | {
+                        id?: string & any | null,
+                        name?: string | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      })[] | string | number | boolean | {
+                        id?: string & any | null,
+                        name?: string | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      } | string | string | string | string | null,
+                      type?: string | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number | {
+                        id?: string & any | null,
+                        name?: string | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      })[] | string | number | boolean | {
+                        id?: string & any | null,
+                        name?: string | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      } | string | null,
+                      type?: string | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: string[] | string | null,
+                      type?: string | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: string | number | string | null,
+                      type?: string | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number)[] | null,
+                      type?: string | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number)[] | null,
+                      type?: string | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: {
+                        id?: string & any | null,
+                        name?: string | null
+                      }[] | null,
+                      type?: string | null
+                    } | {
+                      group?: (
+                        {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number | {
+                            id?: string & any | null,
+                            name?: string | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          })[] | string | number | boolean | {
+                            id?: string & any | null,
+                            name?: string | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          } | string | string | string | string | null,
+                          type?: string | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number | {
+                            id?: string & any | null,
+                            name?: string | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          })[] | string | number | boolean | {
+                            id?: string & any | null,
+                            name?: string | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          } | string | null,
+                          type?: string | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: string[] | string | null,
+                          type?: string | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: string | number | string | null,
+                          type?: string | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number)[] | null,
+                          type?: string | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number)[] | null,
+                          type?: string | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: {
+                            id?: string & any | null,
+                            name?: string | null
+                          }[] | null,
+                          type?: string | null
+                        } | {
+                          group?: (
+                            {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: (string | number | {
+                                id?: string & any | null,
+                                name?: string | null
+                              } | {
+                                name?: string | null
+                              } | {
+                                id?: string | null,
+                                name?: string | null
+                              })[] | string | number | boolean | {
+                                id?: string & any | null,
+                                name?: string | null
+                              } | {
+                                name?: string | null
+                              } | {
+                                id?: string | null,
+                                name?: string | null
+                              } | string | string | string | string | null,
+                              type?: string | null
+                            } | {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: (string | number | {
+                                id?: string & any | null,
+                                name?: string | null
+                              } | {
+                                name?: string | null
+                              } | {
+                                id?: string | null,
+                                name?: string | null
+                              })[] | string | number | boolean | {
+                                id?: string & any | null,
+                                name?: string | null
+                              } | {
+                                name?: string | null
+                              } | {
+                                id?: string | null,
+                                name?: string | null
+                              } | string | null,
+                              type?: string | null
+                            } | {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: string[] | string | null,
+                              type?: string | null
+                            } | {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: string | number | string | null,
+                              type?: string | null
+                            } | {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: (string | number)[] | null,
+                              type?: string | null
+                            } | {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: (string | number)[] | null,
+                              type?: string | null
+                            } | {
+                              field?: {
+                                id?: string | null,
+                                api_name?: string | null
+                              } | null,
+                              comparator?: string | null,
+                              value?: {
+                                id?: string & any | null,
+                                name?: string | null
+                              }[] | null,
+                              type?: string | null
+                            } | (recursive)
+                          )[] | null,
+                          group_operator?: string | null
+                        }
+                      )[] | null,
+                      group_operator?: string | null
+                    } | null
+                  } | null,
+                  resource?: null | null,
+                  allow_agent_user?: boolean | null
+                }
+              )[] | null,
+              related_records?: {
+                api_name?: string | null,
+                id?: string | null
+              }[] | null | null,
+              notify?: boolean | null,
+              apply_assignment_threshold?: boolean | null,
+              user_availability_based_on?: string[] | null | null,
+              lookup_field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              id?: string | null
+            } | null,
+            related_details?: {
+              best_time?: boolean | null
+            } | {
+              followup_details?: {
+                condition?: string | null,
+                unit?: number | null,
+                period?: string | null
+              } | null
+            } | {
+              lookup_field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null
+            } | null | null,
+            id?: string | null,
+            _delete?: null | null
+          } | {
+            name?: string | null,
+            type?: string | null,
+            details?: {
+              module?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              layout?: {
+                id?: string | null,
+                name?: string | null | null,
+                display_label?: string | null
+              } | null,
+              field_mappings?: (
+                {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | string[] | {
+                    id?: string | null,
+                    name?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | null,
+                  allow_agent_user?: boolean | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                    period?: string | null,
+                    unit?: string | null,
+                    sign?: string | null,
+                    trigger_field?: string | null,
+                    time?: string | null,
+                    notify_type?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                  } | null
+                }
+              )[] | null,
+              apply_restriction?: boolean | null | null,
+              id?: string | null
+            } | null,
+            related_details?: {
+              best_time?: boolean | null
+            } | {
+              followup_details?: {
+                condition?: string | null,
+                unit?: number | null,
+                period?: string | null
+              } | null
+            } | {
+              lookup_field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null
+            } | null | null,
+            id?: string | null,
+            _delete?: null | null
+          } | {
+            name?: string | null,
+            type?: string | null,
+            details?: {
+              module?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              layout?: {
+                id?: string | null,
+                name?: string | null | null,
+                display_label?: string | null
+              } | null,
+              field_mappings?: (
+                {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | string[] | {
+                    id?: string | null,
+                    name?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | null,
+                  allow_agent_user?: boolean | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                    period?: string | null,
+                    unit?: string | null,
+                    sign?: string | null,
+                    trigger_field?: string | null,
+                    time?: string | null,
+                    notify_type?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                  } | null
+                }
+              )[] | null,
+              apply_restriction?: boolean | null,
+              id?: string | null
+            } | null,
+            related_details?: {
+              best_time?: boolean | null
+            } | {
+              followup_details?: {
+                condition?: string | null,
+                unit?: number | null,
+                period?: string | null
+              } | null
+            } | {
+              lookup_field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null
+            } | null | null,
+            id?: string | null,
+            _delete?: null | null
+          } | {
+            name?: string | null,
+            type?: string | null,
+            details?: {
+              module?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              layout?: {
+                id?: string | null,
+                name?: string | null | null,
+                display_label?: string | null
+              } | null,
+              field_mappings?: (
+                {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | string[] | {
+                    id?: string | null,
+                    name?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | null,
+                  allow_agent_user?: boolean | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                    period?: string | null,
+                    unit?: string | null,
+                    sign?: string | null,
+                    trigger_field?: string | null,
+                    time?: string | null,
+                    notify_type?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                  } | null
+                }
+              )[] | null,
+              meeting_duration?: {
+                unit?: number | null,
+                period?: string | null
+              } | null,
+              host_unavailable?: {
+                assign_record_owner_as_host?: boolean | null,
+                assign_task?: {
+                  name?: string | null,
+                  id?: string | null
+                } | null | null
+              } | null,
+              apply_restriction?: boolean | null | null,
+              id?: string | null
+            } | null,
+            related_details?: {
+              best_time?: boolean | null
+            } | {
+              followup_details?: {
+                condition?: string | null,
+                unit?: number | null,
+                period?: string | null
+              } | null
+            } | {
+              lookup_field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null
+            } | null | null,
+            id?: string | null,
+            _delete?: null | null
+          } | {
+            name?: string | null,
+            type?: string | null,
+            details?: {
+              module?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              layout?: {
+                id?: string | null,
+                name?: string | null | null,
+                display_label?: string | null
+              } | null,
+              field_mappings?: (
+                {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | string[] | {
+                    id?: string | null,
+                    name?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: string | null,
+                  allow_agent_user?: boolean | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  } | null,
+                  type?: string | null,
+                  value?: {
+                    period?: string | null,
+                    unit?: string | null,
+                    sign?: string | null,
+                    trigger_field?: string | null,
+                    time?: string | null,
+                    notify_type?: string | null
+                  } | null
+                } | {
+                  display_value?: string | null,
+                  field?: {
+… 1,913 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reorder
+
+`workflowRules.reorder`
+
+Update Workflow Rule Execution Order for Module. To update the execution order of workflow rules for a specific module in your Zoho CRM organization. By default, rules execute in the order in which they were created. If any of the specified rule IDs are invalid, the entire request fails and no partial updates are applied.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.workflowRules.reorder({
+	reorder: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | No | Specifies the CRM module API name to filter workflow rules by, such as Leads, Contacts, or Deals. |
+| `reorder` | `object` | Yes | Represents the reorder payload containing the list of workflow rules and their updated execution order. |
+
+<AccordionGroup>
+<Accordion title="reorder full type">
+
+```text
+{
+  workflow_rules?: {
+    module_specific_sequence: number | string,
+    id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reorder` | `object[] \| null` | No | Represents the array of workflow rule objects with their updated execution order. |
+
+<AccordionGroup>
+<Accordion title="reorder full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workflowRules.update`
+
+Update Workflow Rule by ID. To update an existing workflow rule in your Zoho CRM organization, use this operation with the rule's unique ID. You can modify the rule's name, description, triggers, criteria, conditions, and actions, or activate and deactivate the rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.workflowRules.update({
+	id: '4876876000000333001',
+	workflow_rules: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Represents the unique 19-digit numeric ID of the workflow rule. Obtain valid IDs from the List Workflow Rules endpoint. |
+| `workflow_rules` | `object[]` | Yes | The request body must contain a **workflow_rules** array with one object. |
+
+<AccordionGroup>
+<Accordion title="workflow_rules full type">
+
+```text
+{
+  id?: string,
+  status?: {
+    active?: boolean,
+    delete_schedule_action?: boolean
+  },
+  execute_when?: {
+    type: create | edit | create_or_edit | delete | cancel | reschedule | reassign | anyaction | deactivate | activate | marked_as_complete | incoming_call_ring | incoming_call_start | incoming_call_createedit | incoming_call_edit | outgoing_call_ring | outgoing_call_start | outgoing_call_edit | outgoing_call_createedit | missed_call | scheduled_call_createedit | scheduled_call_edit | email_received | mail_sent | mail_sent_clicked | mail_sent_replied | mail_sent_opened | mail_sent_bounced | fb_post_on_page | fb_comment_on_page | fb_like_on_post | fb_send_message | tw_mention_on | tw_retweet_on_tweet | tw_comment_on_tweet | tw_send_message | voc_incoming_signal,
+    details?: {
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: field_update | incoming_call_field_update | outgoing_call_field_update | scheduled_call_field_update | stage_automation_field_update | rollup_summary_update,
+    details: {
+      criteria: {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: equal | not_equal | like | not_like | starts_with | ends_with | contains | not_contains | greater_than | greater_equal | less_equal | less_than | in | not_in | between | ${
+          ANYVALUE
+        },
+        value: string | number | boolean | {
+          id: string & any,
+          name?: string
+        },
+        type?: merge_field | pre_defined | value | field
+      } | {
+        group: (
+          {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: equal | not_equal | like | not_like | starts_with | ends_with | contains | not_contains | greater_than | greater_equal | less_equal | less_than | in | not_in | between | ${
+              ANYVALUE
+            },
+            value: string | number | boolean | {
+              id: string & any,
+              name?: string
+            },
+            type?: merge_field | pre_defined | value | field
+          } | {
+            group: (
+              {
+                field: {
+                  id?: string,
+                  api_name: string
+                },
+                comparator: equal | not_equal | like | not_like | starts_with | ends_with | contains | not_contains | greater_than | greater_equal | less_equal | less_than | in | not_in | between | ${
+                  ANYVALUE
+                },
+                value: string | number | boolean | {
+                  id: string & any,
+                  name?: string
+                },
+                type?: merge_field | pre_defined | value | field
+              } | (recursive)
+            )[],
+            group_operator: AND | OR
+          }
+        )[],
+        group_operator: AND | OR
+      },
+      match_all?: boolean,
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: section_update | incoming_call_section_update | outgoing_call_section_update | scheduled_call_section_update,
+    details: {
+      section_ids: string[],
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: string,
+    details: {
+      field: {
+        api_name: string,
+        id?: string
+      },
+      period: minutes | hours | days | weeks | months | years | b_hours | b_days,
+      unit: number | string,
+      execute_at?: string,
+      recur_cycle?: once | monthly | yearly,
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: overdue | email_received_notreplied | email_received_opened_notreplied | mail_sent_opened_notreplied | mail_sent_notreplied | mail_sent_notopened | recommendation_rebuy,
+    details: {
+      period: days | hours,
+      unit: number | string,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      },
+      field?: {
+        id?: string
+      }
+    }
+  } | {
+    type: score_increase | score_decrease | score_update | zia_scoring_rule,
+    details: {
+      type: All_Rules | Selective_Rules,
+      rules?: {
+        id: string
+      }[],
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: string,
+    details: {
+      period: days | hours,
+      unit: number | string,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  },
+  name?: string,
+  description?: string,
+  conditions?: {
+    sequence_number: number | string,
+    instant_actions?: {
+      actions: (
+        {
+          name?: string,
+          type: assign_owner,
+          details: {
+            module: {
+              api_name?: string,
+              id?: string
+            },
+            assign_to: (
+              {
+                type: user | role | group | assignment_rule | profile,
+                resource: {
+                  id: string,
+                  name?: string,
+                  type?: user | role | group | assignment_rule | profile
+                },
+                allow_agent_user?: boolean,
+                associated_to?: string | null,
+                details?: null
+              } | {
+                type: merge_field,
+                details: {
+                  api_name: string
+                },
+                resource?: null,
+                allow_agent_user?: boolean
+              } | {
+                type: criteria,
+                details: {
+                  criteria: {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: string,
+                    value: (string | number | {
+                      id: string & any,
+                      name?: string
+                    } | {
+                      name: string
+                    } | {
+                      id: string,
+                      name?: string
+                    })[] | string | number | boolean | {
+                      id: string & any,
+                      name?: string
+                    } | {
+                      name: string
+                    } | {
+                      id: string,
+                      name?: string
+                    } | ${
+                      EMPTY
+                    } | ${
+                      NOTEMPTY
+                    } | ${
+                      TODAY
+                    } | ${
+                      TOMORROW
+                    } | ${
+                      TOMORROWPLUS
+                    } | ${
+                      YESTERDAY
+                    } | ${
+                      YESTERDAYMINUS
+                    } | ${
+                      LASTMONTH
+                    } | ${
+                      THISMONTH
+                    } | ${
+                      NEXTMONTH
+                    } | ${
+                      LASTWEEK
+                    } | ${
+                      THISWEEK
+                    } | ${
+                      NEXTWEEK
+                    } | ${
+                      THISYEAR
+                    } | ${
+                      THISFY
+                    } | ${
+                      THISFQ
+                    } | ${
+                      LASTYEAR
+                    } | ${
+                      PREVFY
+                    } | ${
+                      PREVFQ
+                    } | ${
+                      NEXTYEAR
+                    } | ${
+                      NEXTFY
+                    } | ${
+                      NEXTFQ
+                    } | ${
+                      EMPTY
+                    } | ${
+                      NOTEMPTY
+                    } | string | string,
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: string,
+                    value: (string | number | {
+                      id: string & any,
+                      name?: string
+                    } | {
+                      name: string
+                    } | {
+                      id: string,
+                      name?: string
+                    })[] | string | number | boolean | {
+                      id: string & any,
+                      name?: string
+                    } | {
+                      name: string
+                    } | {
+                      id: string,
+                      name?: string
+                    } | string,
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+                    value: string[] | string,
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: less_than | less_equal | greater_than | greater_equal,
+                    value: string | number | string,
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: between | not_between,
+                    value: (string | number)[],
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: in | not_in,
+                    value: (string | number)[],
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: include_all | include_any | exclude_all | exclude_any,
+                    value: {
+                      id: string & any,
+                      name?: string
+                    }[],
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    group: (
+                      {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: string,
+                        value: (string | number | {
+                          id: string & any,
+                          name?: string
+                        } | {
+                          name: string
+                        } | {
+                          id: string,
+                          name?: string
+                        })[] | string | number | boolean | {
+                          id: string & any,
+                          name?: string
+                        } | {
+                          name: string
+                        } | {
+                          id: string,
+                          name?: string
+                        } | ${
+                          EMPTY
+                        } | ${
+                          NOTEMPTY
+                        } | ${
+                          TODAY
+                        } | ${
+                          TOMORROW
+                        } | ${
+                          TOMORROWPLUS
+                        } | ${
+                          YESTERDAY
+                        } | ${
+                          YESTERDAYMINUS
+                        } | ${
+                          LASTMONTH
+                        } | ${
+                          THISMONTH
+                        } | ${
+                          NEXTMONTH
+                        } | ${
+                          LASTWEEK
+                        } | ${
+                          THISWEEK
+                        } | ${
+                          NEXTWEEK
+                        } | ${
+                          THISYEAR
+                        } | ${
+                          THISFY
+                        } | ${
+                          THISFQ
+                        } | ${
+                          LASTYEAR
+                        } | ${
+                          PREVFY
+                        } | ${
+                          PREVFQ
+                        } | ${
+                          NEXTYEAR
+                        } | ${
+                          NEXTFY
+                        } | ${
+                          NEXTFQ
+                        } | ${
+                          EMPTY
+                        } | ${
+                          NOTEMPTY
+                        } | string | string,
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: string,
+                        value: (string | number | {
+                          id: string & any,
+                          name?: string
+                        } | {
+                          name: string
+                        } | {
+                          id: string,
+                          name?: string
+                        })[] | string | number | boolean | {
+                          id: string & any,
+                          name?: string
+                        } | {
+                          name: string
+                        } | {
+                          id: string,
+                          name?: string
+                        } | string,
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+                        value: string[] | string,
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: less_than | less_equal | greater_than | greater_equal,
+                        value: string | number | string,
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: between | not_between,
+                        value: (string | number)[],
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: in | not_in,
+                        value: (string | number)[],
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: include_all | include_any | exclude_all | exclude_any,
+                        value: {
+                          id: string & any,
+                          name?: string
+                        }[],
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        group: (
+                          {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: string,
+                            value: (string | number | {
+                              id: string & any,
+                              name?: string
+                            } | {
+                              name: string
+                            } | {
+                              id: string,
+                              name?: string
+                            })[] | string | number | boolean | {
+                              id: string & any,
+                              name?: string
+                            } | {
+                              name: string
+                            } | {
+                              id: string,
+                              name?: string
+                            } | ${
+                              EMPTY
+                            } | ${
+                              NOTEMPTY
+                            } | ${
+                              TODAY
+                            } | ${
+                              TOMORROW
+                            } | ${
+                              TOMORROWPLUS
+                            } | ${
+                              YESTERDAY
+                            } | ${
+                              YESTERDAYMINUS
+                            } | ${
+                              LASTMONTH
+                            } | ${
+                              THISMONTH
+                            } | ${
+                              NEXTMONTH
+                            } | ${
+                              LASTWEEK
+                            } | ${
+                              THISWEEK
+                            } | ${
+                              NEXTWEEK
+                            } | ${
+                              THISYEAR
+                            } | ${
+                              THISFY
+                            } | ${
+                              THISFQ
+                            } | ${
+                              LASTYEAR
+                            } | ${
+                              PREVFY
+                            } | ${
+                              PREVFQ
+                            } | ${
+                              NEXTYEAR
+                            } | ${
+                              NEXTFY
+                            } | ${
+                              NEXTFQ
+                            } | ${
+                              EMPTY
+                            } | ${
+                              NOTEMPTY
+                            } | string | string,
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: string,
+                            value: (string | number | {
+                              id: string & any,
+                              name?: string
+                            } | {
+                              name: string
+                            } | {
+                              id: string,
+                              name?: string
+                            })[] | string | number | boolean | {
+                              id: string & any,
+                              name?: string
+                            } | {
+                              name: string
+                            } | {
+                              id: string,
+                              name?: string
+                            } | string,
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+                            value: string[] | string,
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: less_than | less_equal | greater_than | greater_equal,
+                            value: string | number | string,
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: between | not_between,
+                            value: (string | number)[],
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: in | not_in,
+                            value: (string | number)[],
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: include_all | include_any | exclude_all | exclude_any,
+                            value: {
+                              id: string & any,
+                              name?: string
+                            }[],
+                            type?: merge_field | pre_defined | value | field
+                          } | (recursive)
+                        )[],
+                        group_operator: AND | OR | and | or
+                      }
+                    )[],
+                    group_operator: AND | OR | and | or
+                  }
+                },
+                resource?: null,
+                allow_agent_user?: boolean
+              }
+            )[],
+            related_records?: {
+              api_name: Events | Calls | Tasks | Contacts | Deals,
+              id?: string
+            }[] | null,
+            notify?: boolean,
+            apply_assignment_threshold?: boolean,
+            user_availability_based_on?: string[] | null,
+            lookup_field?: {
+              api_name?: string,
+              id?: string
+            },
+            id?: string
+          },
+          related_details?: {
+            best_time?: boolean
+          } | {
+            followup_details?: {
+              condition?: string,
+              unit?: number | string,
+              period?: string
+            }
+          } | {
+            lookup_field?: {
+              api_name: string,
+              id: string
+            }
+          } | null,
+          id?: string,
+          _delete?: null
+        } | {
+          name?: string,
+          type: create_record,
+          details: {
+            module: {
+              api_name?: string,
+              id?: string
+            },
+            layout: {
+              id: string,
+              name?: string | null,
+              display_label?: string
+            },
+            field_mappings: (
+              {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: static,
+                value: string | string[] | {
+                  id: string,
+                  name?: string
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: merge_field,
+                value: string,
+                allow_agent_user?: boolean
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: execution_time,
+                value: {
+                  period: days | business_days | hours | minutes,
+                  unit: string,
+                  sign?: plus | minus,
+                  trigger_field: string,
+                  time?: string,
+                  notify_type?: popup | email | emailandpopup
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: composite,
+                value: {
+                }
+              }
+            )[],
+            apply_restriction?: boolean | null,
+            id?: string
+          },
+          related_details?: {
+            best_time?: boolean
+          } | {
+            followup_details?: {
+              condition?: string,
+              unit?: number | string,
+              period?: string
+            }
+          } | {
+            lookup_field?: {
+              api_name: string,
+              id: string
+            }
+          } | null,
+          id?: string,
+          _delete?: null
+        } | {
+          name?: string,
+          type: create_connected_record,
+          details: {
+            module: {
+              api_name: string,
+              id?: string
+            },
+            layout: {
+              id: string,
+              name?: string | null,
+              display_label?: string
+            },
+            field_mappings: (
+              {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: static,
+                value: string | string[] | {
+                  id: string,
+                  name?: string
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: merge_field,
+                value: string,
+                allow_agent_user?: boolean
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: execution_time,
+                value: {
+                  period: days | business_days | hours | minutes,
+                  unit: string,
+                  sign?: plus | minus,
+                  trigger_field: string,
+                  time?: string,
+                  notify_type?: popup | email | emailandpopup
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: composite,
+                value: {
+                }
+              }
+            )[],
+            apply_restriction?: boolean,
+            id?: string
+          },
+          related_details?: {
+            best_time?: boolean
+          } | {
+            followup_details?: {
+              condition?: string,
+              unit?: number | string,
+              period?: string
+            }
+          } | {
+            lookup_field?: {
+              api_name: string,
+              id: string
+            }
+          } | null,
+          id?: string,
+          _delete?: null
+        } | {
+          name?: string,
+          type: add_meeting,
+          details: {
+            module: {
+              api_name?: string,
+              id?: string
+            },
+            layout: {
+              id: string,
+              name?: string | null,
+              display_label?: string
+            },
+            field_mappings: (
+              {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: static,
+                value: string | string[] | {
+                  id: string,
+                  name?: string
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: merge_field,
+                value: string,
+                allow_agent_user?: boolean
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: execution_time,
+                value: {
+                  period: days | business_days | hours | minutes,
+                  unit: string,
+                  sign?: plus | minus,
+                  trigger_field: string,
+                  time?: string,
+                  notify_type?: popup | email | emailandpopup
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: composite,
+                value: {
+                }
+              }
+            )[],
+            meeting_duration: {
+              unit: number | string,
+              period: hours | minutes
+            },
+            host_unavailable?: {
+              assign_record_owner_as_host?: boolean,
+              assign_task?: {
+                name?: string,
+                id: string
+              } | null
+            },
+            apply_restriction?: boolean | null,
+… 2,411 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_rules` | `object[] \| null` | No | Represents the array of workflow rule objects returned in the success response. |
+
+<AccordionGroup>
+<Accordion title="workflow_rules full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`workflowRules.updateMany`
+
+Update workflow rules by ID in the request body. To update one or more existing workflow rules in your Zoho CRM organization, submit a workflow_rules array in the request body with each entry containing the rule's id. You can modify a rule's name, description, criteria, conditions, actions, and active status.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.workflowRules.updateMany({
+	workflow_rules: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_rules` | `object[]` | Yes | The request body must contain a **workflow_rules** array with one object. |
+
+<AccordionGroup>
+<Accordion title="workflow_rules full type">
+
+```text
+{
+  id?: string,
+  status?: {
+    active?: boolean,
+    delete_schedule_action?: boolean
+  },
+  execute_when?: {
+    type: create | edit | create_or_edit | delete | cancel | reschedule | reassign | anyaction | deactivate | activate | marked_as_complete | incoming_call_ring | incoming_call_start | incoming_call_createedit | incoming_call_edit | outgoing_call_ring | outgoing_call_start | outgoing_call_edit | outgoing_call_createedit | missed_call | scheduled_call_createedit | scheduled_call_edit | email_received | mail_sent | mail_sent_clicked | mail_sent_replied | mail_sent_opened | mail_sent_bounced | fb_post_on_page | fb_comment_on_page | fb_like_on_post | fb_send_message | tw_mention_on | tw_retweet_on_tweet | tw_comment_on_tweet | tw_send_message | voc_incoming_signal,
+    details?: {
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: field_update | incoming_call_field_update | outgoing_call_field_update | scheduled_call_field_update | stage_automation_field_update | rollup_summary_update,
+    details: {
+      criteria: {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: equal | not_equal | like | not_like | starts_with | ends_with | contains | not_contains | greater_than | greater_equal | less_equal | less_than | in | not_in | between | ${
+          ANYVALUE
+        },
+        value: string | number | boolean | {
+          id: string & any,
+          name?: string
+        },
+        type?: merge_field | pre_defined | value | field
+      } | {
+        group: (
+          {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: equal | not_equal | like | not_like | starts_with | ends_with | contains | not_contains | greater_than | greater_equal | less_equal | less_than | in | not_in | between | ${
+              ANYVALUE
+            },
+            value: string | number | boolean | {
+              id: string & any,
+              name?: string
+            },
+            type?: merge_field | pre_defined | value | field
+          } | {
+            group: (
+              {
+                field: {
+                  id?: string,
+                  api_name: string
+                },
+                comparator: equal | not_equal | like | not_like | starts_with | ends_with | contains | not_contains | greater_than | greater_equal | less_equal | less_than | in | not_in | between | ${
+                  ANYVALUE
+                },
+                value: string | number | boolean | {
+                  id: string & any,
+                  name?: string
+                },
+                type?: merge_field | pre_defined | value | field
+              } | (recursive)
+            )[],
+            group_operator: AND | OR
+          }
+        )[],
+        group_operator: AND | OR
+      },
+      match_all?: boolean,
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: section_update | incoming_call_section_update | outgoing_call_section_update | scheduled_call_section_update,
+    details: {
+      section_ids: string[],
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: string,
+    details: {
+      field: {
+        api_name: string,
+        id?: string
+      },
+      period: minutes | hours | days | weeks | months | years | b_hours | b_days,
+      unit: number | string,
+      execute_at?: string,
+      recur_cycle?: once | monthly | yearly,
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: overdue | email_received_notreplied | email_received_opened_notreplied | mail_sent_opened_notreplied | mail_sent_notreplied | mail_sent_notopened | recommendation_rebuy,
+    details: {
+      period: days | hours,
+      unit: number | string,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      },
+      field?: {
+        id?: string
+      }
+    }
+  } | {
+    type: score_increase | score_decrease | score_update | zia_scoring_rule,
+    details: {
+      type: All_Rules | Selective_Rules,
+      rules?: {
+        id: string
+      }[],
+      repeat?: boolean,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  } | {
+    type: string,
+    details: {
+      period: days | hours,
+      unit: number | string,
+      trigger_module?: {
+        api_name: string,
+        id: string
+      }
+    }
+  },
+  name?: string,
+  description?: string,
+  conditions?: {
+    sequence_number: number | string,
+    instant_actions?: {
+      actions: (
+        {
+          name?: string,
+          type: assign_owner,
+          details: {
+            module: {
+              api_name?: string,
+              id?: string
+            },
+            assign_to: (
+              {
+                type: user | role | group | assignment_rule | profile,
+                resource: {
+                  id: string,
+                  name?: string,
+                  type?: user | role | group | assignment_rule | profile
+                },
+                allow_agent_user?: boolean,
+                associated_to?: string | null,
+                details?: null
+              } | {
+                type: merge_field,
+                details: {
+                  api_name: string
+                },
+                resource?: null,
+                allow_agent_user?: boolean
+              } | {
+                type: criteria,
+                details: {
+                  criteria: {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: string,
+                    value: (string | number | {
+                      id: string & any,
+                      name?: string
+                    } | {
+                      name: string
+                    } | {
+                      id: string,
+                      name?: string
+                    })[] | string | number | boolean | {
+                      id: string & any,
+                      name?: string
+                    } | {
+                      name: string
+                    } | {
+                      id: string,
+                      name?: string
+                    } | ${
+                      EMPTY
+                    } | ${
+                      NOTEMPTY
+                    } | ${
+                      TODAY
+                    } | ${
+                      TOMORROW
+                    } | ${
+                      TOMORROWPLUS
+                    } | ${
+                      YESTERDAY
+                    } | ${
+                      YESTERDAYMINUS
+                    } | ${
+                      LASTMONTH
+                    } | ${
+                      THISMONTH
+                    } | ${
+                      NEXTMONTH
+                    } | ${
+                      LASTWEEK
+                    } | ${
+                      THISWEEK
+                    } | ${
+                      NEXTWEEK
+                    } | ${
+                      THISYEAR
+                    } | ${
+                      THISFY
+                    } | ${
+                      THISFQ
+                    } | ${
+                      LASTYEAR
+                    } | ${
+                      PREVFY
+                    } | ${
+                      PREVFQ
+                    } | ${
+                      NEXTYEAR
+                    } | ${
+                      NEXTFY
+                    } | ${
+                      NEXTFQ
+                    } | ${
+                      EMPTY
+                    } | ${
+                      NOTEMPTY
+                    } | string | string,
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: string,
+                    value: (string | number | {
+                      id: string & any,
+                      name?: string
+                    } | {
+                      name: string
+                    } | {
+                      id: string,
+                      name?: string
+                    })[] | string | number | boolean | {
+                      id: string & any,
+                      name?: string
+                    } | {
+                      name: string
+                    } | {
+                      id: string,
+                      name?: string
+                    } | string,
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+                    value: string[] | string,
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: less_than | less_equal | greater_than | greater_equal,
+                    value: string | number | string,
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: between | not_between,
+                    value: (string | number)[],
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: in | not_in,
+                    value: (string | number)[],
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    field: {
+                      id?: string,
+                      api_name: string
+                    },
+                    comparator: include_all | include_any | exclude_all | exclude_any,
+                    value: {
+                      id: string & any,
+                      name?: string
+                    }[],
+                    type?: merge_field | pre_defined | value | field
+                  } | {
+                    group: (
+                      {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: string,
+                        value: (string | number | {
+                          id: string & any,
+                          name?: string
+                        } | {
+                          name: string
+                        } | {
+                          id: string,
+                          name?: string
+                        })[] | string | number | boolean | {
+                          id: string & any,
+                          name?: string
+                        } | {
+                          name: string
+                        } | {
+                          id: string,
+                          name?: string
+                        } | ${
+                          EMPTY
+                        } | ${
+                          NOTEMPTY
+                        } | ${
+                          TODAY
+                        } | ${
+                          TOMORROW
+                        } | ${
+                          TOMORROWPLUS
+                        } | ${
+                          YESTERDAY
+                        } | ${
+                          YESTERDAYMINUS
+                        } | ${
+                          LASTMONTH
+                        } | ${
+                          THISMONTH
+                        } | ${
+                          NEXTMONTH
+                        } | ${
+                          LASTWEEK
+                        } | ${
+                          THISWEEK
+                        } | ${
+                          NEXTWEEK
+                        } | ${
+                          THISYEAR
+                        } | ${
+                          THISFY
+                        } | ${
+                          THISFQ
+                        } | ${
+                          LASTYEAR
+                        } | ${
+                          PREVFY
+                        } | ${
+                          PREVFQ
+                        } | ${
+                          NEXTYEAR
+                        } | ${
+                          NEXTFY
+                        } | ${
+                          NEXTFQ
+                        } | ${
+                          EMPTY
+                        } | ${
+                          NOTEMPTY
+                        } | string | string,
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: string,
+                        value: (string | number | {
+                          id: string & any,
+                          name?: string
+                        } | {
+                          name: string
+                        } | {
+                          id: string,
+                          name?: string
+                        })[] | string | number | boolean | {
+                          id: string & any,
+                          name?: string
+                        } | {
+                          name: string
+                        } | {
+                          id: string,
+                          name?: string
+                        } | string,
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+                        value: string[] | string,
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: less_than | less_equal | greater_than | greater_equal,
+                        value: string | number | string,
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: between | not_between,
+                        value: (string | number)[],
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: in | not_in,
+                        value: (string | number)[],
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        field: {
+                          id?: string,
+                          api_name: string
+                        },
+                        comparator: include_all | include_any | exclude_all | exclude_any,
+                        value: {
+                          id: string & any,
+                          name?: string
+                        }[],
+                        type?: merge_field | pre_defined | value | field
+                      } | {
+                        group: (
+                          {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: string,
+                            value: (string | number | {
+                              id: string & any,
+                              name?: string
+                            } | {
+                              name: string
+                            } | {
+                              id: string,
+                              name?: string
+                            })[] | string | number | boolean | {
+                              id: string & any,
+                              name?: string
+                            } | {
+                              name: string
+                            } | {
+                              id: string,
+                              name?: string
+                            } | ${
+                              EMPTY
+                            } | ${
+                              NOTEMPTY
+                            } | ${
+                              TODAY
+                            } | ${
+                              TOMORROW
+                            } | ${
+                              TOMORROWPLUS
+                            } | ${
+                              YESTERDAY
+                            } | ${
+                              YESTERDAYMINUS
+                            } | ${
+                              LASTMONTH
+                            } | ${
+                              THISMONTH
+                            } | ${
+                              NEXTMONTH
+                            } | ${
+                              LASTWEEK
+                            } | ${
+                              THISWEEK
+                            } | ${
+                              NEXTWEEK
+                            } | ${
+                              THISYEAR
+                            } | ${
+                              THISFY
+                            } | ${
+                              THISFQ
+                            } | ${
+                              LASTYEAR
+                            } | ${
+                              PREVFY
+                            } | ${
+                              PREVFQ
+                            } | ${
+                              NEXTYEAR
+                            } | ${
+                              NEXTFY
+                            } | ${
+                              NEXTFQ
+                            } | ${
+                              EMPTY
+                            } | ${
+                              NOTEMPTY
+                            } | string | string,
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: string,
+                            value: (string | number | {
+                              id: string & any,
+                              name?: string
+                            } | {
+                              name: string
+                            } | {
+                              id: string,
+                              name?: string
+                            })[] | string | number | boolean | {
+                              id: string & any,
+                              name?: string
+                            } | {
+                              name: string
+                            } | {
+                              id: string,
+                              name?: string
+                            } | string,
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+                            value: string[] | string,
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: less_than | less_equal | greater_than | greater_equal,
+                            value: string | number | string,
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: between | not_between,
+                            value: (string | number)[],
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: in | not_in,
+                            value: (string | number)[],
+                            type?: merge_field | pre_defined | value | field
+                          } | {
+                            field: {
+                              id?: string,
+                              api_name: string
+                            },
+                            comparator: include_all | include_any | exclude_all | exclude_any,
+                            value: {
+                              id: string & any,
+                              name?: string
+                            }[],
+                            type?: merge_field | pre_defined | value | field
+                          } | (recursive)
+                        )[],
+                        group_operator: AND | OR | and | or
+                      }
+                    )[],
+                    group_operator: AND | OR | and | or
+                  }
+                },
+                resource?: null,
+                allow_agent_user?: boolean
+              }
+            )[],
+            related_records?: {
+              api_name: Events | Calls | Tasks | Contacts | Deals,
+              id?: string
+            }[] | null,
+            notify?: boolean,
+            apply_assignment_threshold?: boolean,
+            user_availability_based_on?: string[] | null,
+            lookup_field?: {
+              api_name?: string,
+              id?: string
+            },
+            id?: string
+          },
+          related_details?: {
+            best_time?: boolean
+          } | {
+            followup_details?: {
+              condition?: string,
+              unit?: number | string,
+              period?: string
+            }
+          } | {
+            lookup_field?: {
+              api_name: string,
+              id: string
+            }
+          } | null,
+          id?: string,
+          _delete?: null
+        } | {
+          name?: string,
+          type: create_record,
+          details: {
+            module: {
+              api_name?: string,
+              id?: string
+            },
+            layout: {
+              id: string,
+              name?: string | null,
+              display_label?: string
+            },
+            field_mappings: (
+              {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: static,
+                value: string | string[] | {
+                  id: string,
+                  name?: string
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: merge_field,
+                value: string,
+                allow_agent_user?: boolean
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: execution_time,
+                value: {
+                  period: days | business_days | hours | minutes,
+                  unit: string,
+                  sign?: plus | minus,
+                  trigger_field: string,
+                  time?: string,
+                  notify_type?: popup | email | emailandpopup
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: composite,
+                value: {
+                }
+              }
+            )[],
+            apply_restriction?: boolean | null,
+            id?: string
+          },
+          related_details?: {
+            best_time?: boolean
+          } | {
+            followup_details?: {
+              condition?: string,
+              unit?: number | string,
+              period?: string
+            }
+          } | {
+            lookup_field?: {
+              api_name: string,
+              id: string
+            }
+          } | null,
+          id?: string,
+          _delete?: null
+        } | {
+          name?: string,
+          type: create_connected_record,
+          details: {
+            module: {
+              api_name: string,
+              id?: string
+            },
+            layout: {
+              id: string,
+              name?: string | null,
+              display_label?: string
+            },
+            field_mappings: (
+              {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: static,
+                value: string | string[] | {
+                  id: string,
+                  name?: string
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: merge_field,
+                value: string,
+                allow_agent_user?: boolean
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: execution_time,
+                value: {
+                  period: days | business_days | hours | minutes,
+                  unit: string,
+                  sign?: plus | minus,
+                  trigger_field: string,
+                  time?: string,
+                  notify_type?: popup | email | emailandpopup
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: composite,
+                value: {
+                }
+              }
+            )[],
+            apply_restriction?: boolean,
+            id?: string
+          },
+          related_details?: {
+            best_time?: boolean
+          } | {
+            followup_details?: {
+              condition?: string,
+              unit?: number | string,
+              period?: string
+            }
+          } | {
+            lookup_field?: {
+              api_name: string,
+              id: string
+            }
+          } | null,
+          id?: string,
+          _delete?: null
+        } | {
+          name?: string,
+          type: add_meeting,
+          details: {
+            module: {
+              api_name?: string,
+              id?: string
+            },
+            layout: {
+              id: string,
+              name?: string | null,
+              display_label?: string
+            },
+            field_mappings: (
+              {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: static,
+                value: string | string[] | {
+                  id: string,
+                  name?: string
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: merge_field,
+                value: string,
+                allow_agent_user?: boolean
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: execution_time,
+                value: {
+                  period: days | business_days | hours | minutes,
+                  unit: string,
+                  sign?: plus | minus,
+                  trigger_field: string,
+                  time?: string,
+                  notify_type?: popup | email | emailandpopup
+                }
+              } | {
+                display_value?: string,
+                field: {
+                  api_name: string,
+                  id: string
+                },
+                type: composite,
+                value: {
+                }
+              }
+            )[],
+            meeting_duration: {
+              unit: number | string,
+              period: hours | minutes
+            },
+            host_unavailable?: {
+              assign_record_owner_as_host?: boolean,
+              assign_task?: {
+                name?: string,
+                id: string
+              } | null
+            },
+            apply_restriction?: boolean | null,
+… 2,411 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_rules` | `object[] \| null` | No | Represents the array of workflow rule objects returned in the success response. |
+
+<AccordionGroup>
+<Accordion title="workflow_rules full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

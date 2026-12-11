@@ -1,0 +1,355 @@
+---
+title: "Mixpanel API: Events"
+sidebarTitle: "Events"
+description: "Mixpanel API reference for Events: 8 `mixpanel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixpanel API reference](/plugins/mixpanel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## counts
+
+`events.counts`
+
+Aggregate counts of one or more events over time
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.events.counts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `string[]` | Yes | Event names. |
+| `type` | `general \| unique \| average` | Yes | general counts every event, unique counts users, average is per user. |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | — |
+| `interval` | `number` | No | — |
+| `from_date` | `string` | Yes | — |
+| `to_date` | `string` | Yes | — |
+| `workspace_id` | `number` | No | The workspace (data view) to run in; omit for the project default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `legend_size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  series?: string[] | null,
+  values?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`events.import`
+
+Import up to 2000 server-side events (service account auth, any age), validated per event unless strict is 0
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.events.import({ events: [{ event: 'Signed up', properties: { time: 1618716477000, distinct_id: '91304156-cafc-4673-a237-623d1129c801', $insert_id: '29fc2962-6d9c-455d-95ad-95b84f09b9e4' } }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `strict` | `0 \| 1` | No | Defaults to '1': Mixpanel validates the batch and rejects it with per-event errors instead of ingesting silently. |
+| `events` | `object[]` | Yes | Up to 2000 events and 10 MB uncompressed per request. Mixpanel deduplicates on (event, time, distinct_id, $insert_id). |
+
+`POST /import` on the ingestion host with the service account and
+`project_id`. Every event needs `time`, `distinct_id` and `$insert_id`;
+Mixpanel deduplicates on those plus the event name, so a retried batch
+cannot double-count. With the default `strict: '1'` a 400 lists the
+rejected events in `failed_records`; the error quotes the first message.
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event: string,
+  properties: {
+    time: number | string,
+    distinct_id: string,
+    $insert_id: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `num_records_imported` | `number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## names
+
+`events.names`
+
+The most common event names over the last 31 days
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.events.names({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `general \| unique \| average` | Yes | general counts every event, unique counts users, average is per user. |
+| `limit` | `number` | No | — |
+| `workspace_id` | `number` | No | The workspace (data view) to run in; omit for the project default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[]` | Yes | — |
+
+
+
+---
+
+## propertyCounts
+
+`events.propertyCounts`
+
+Aggregate counts of an event broken down by the values of one property
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.events.propertyCounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `name` | `string` | Yes | The property name. |
+| `values` | `string[]` | No | Only these property values. |
+| `type` | `general \| unique \| average` | Yes | general counts every event, unique counts users, average is per user. |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | — |
+| `interval` | `number` | No | — |
+| `from_date` | `string` | Yes | — |
+| `to_date` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `workspace_id` | `number` | No | The workspace (data view) to run in; omit for the project default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `legend_size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  series?: string[] | null,
+  values?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## top
+
+`events.top`
+
+Today's top events with counts and change against yesterday
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.events.top({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `general \| unique \| average` | Yes | general counts every event, unique counts users, average is per user. |
+| `limit` | `number` | No | — |
+| `workspace_id` | `number` | No | The workspace (data view) to run in; omit for the project default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  amount?: number | null,
+  event?: string | null,
+  percent_change?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topProperties
+
+`events.topProperties`
+
+The top property names of an event with their counts
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.events.topProperties({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `workspace_id` | `number` | No | The workspace (data view) to run in; omit for the project default. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## topPropertyValues
+
+`events.topPropertyValues`
+
+The top values of one event property
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.events.topPropertyValues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `name` | `string` | Yes | The property name. |
+| `limit` | `number` | No | — |
+| `workspace_id` | `number` | No | The workspace (data view) to run in; omit for the project default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `string[]` | Yes | — |
+
+
+
+---
+
+## track
+
+`events.track`
+
+Track up to 2000 recent events (last 5 days) with the project token, the client-side ingestion route
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.events.track({ events: [{ event: 'Viewed pricing', properties: { distinct_id: 'user-42' } }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `ip` | `boolean` | No | True to geolocate from the sender IP (the server running Corsair). |
+
+`POST /track` with the project token added to each event. Takes events
+from the last five days only; use events.import for older data.
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event: string,
+  properties?: {
+    distinct_id?: string,
+    time?: number,
+    $insert_id?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+

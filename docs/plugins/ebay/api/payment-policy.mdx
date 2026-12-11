@@ -1,0 +1,705 @@
+---
+title: "eBay API: Payment Policy"
+sidebarTitle: "Payment Policy"
+description: "eBay API reference for Payment Policy: 6 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentPolicy.create`
+
+paymentPolicy.create. eBay POST /sell/account/v1/payment_policy.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.paymentPolicy.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[]` | No | This container is used to specify whether the payment business policy applies to motor vehicle listings, or if it applies to non-motor vehicle listings. |
+| `deposit` | `object` | No | This type is used to specify/indicate that an initial deposit is required for a motor vehicle listing. |
+| `description` | `string` | No | A seller-defined description of the payment business policy. This description is only for the seller's use, and is not exposed on any eBay pages. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `fullPaymentDueIn` | `object` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `immediatePay` | `boolean` | No | This field should be included and set to &lt;code&gt;true&lt;/code&gt; if the seller wants to require immediate payment from the buyer for: &lt;ul&gt;&lt;li&gt;A fixed-price item&lt;/li&gt;&lt;li&gt;An auction item where the buyer is using the 'Buy it Now' option&lt;/li&gt;&lt;li&gt;A deposit for a motor vehicle listing&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;&lt;b&gt;Default:&lt;/b&gt; False |
+| `marketplaceId` | `string` | No | The ID of the eBay marketplace to which this payment business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string` | No | A seller-defined name for this payment business policy. Names must be unique for policies assigned to the same marketplace.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 64 |
+| `paymentInstructions` | `string` | No | &lt;p class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; DO NOT USE THIS FIELD. Payment instructions are no longer supported by payment business policies.&lt;/p&gt;A free-form string field that allows sellers to add detailed payment instructions to their listings. |
+| `paymentMethods` | `object[]` | No | &lt;p class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; This field applies only when the seller needs to specify one or more offline payment methods. eBay now manages the electronic payment options available to buyers to pay for the item.&lt;/p&gt;This array is used to specify one or more offline payment methods that will be accepted for payment that occurs off of eBay's platform. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="deposit full type">
+
+```text
+{
+  amount?: {
+    currency?: string,
+    value?: string
+  },
+  dueIn?: {
+    unit?: string,
+    value?: number
+  },
+  paymentMethods?: {
+    brands?: string[],
+    paymentMethodType?: string,
+    recipientAccountReference?: {
+      referenceId?: string,
+      referenceType?: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="fullPaymentDueIn full type">
+
+```text
+{
+  unit?: string,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="paymentMethods full type">
+
+```text
+{
+  brands?: string[],
+  paymentMethodType?: string,
+  recipientAccountReference?: {
+    referenceId?: string,
+    referenceType?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[] \| null` | No | This container indicates whether the payment business policy applies to motor vehicle listings, or if it applies to non-motor vehicle listings. |
+| `deposit` | `object \| null` | No | This type is used to specify/indicate that an initial deposit is required for a motor vehicle listing. |
+| `description` | `string \| null` | No | A seller-defined description of the payment business policy. This description is only for the seller's use, and is not exposed on any eBay pages. This field is returned if set for the policy. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `fullPaymentDueIn` | `object \| null` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `immediatePay` | `boolean \| null` | No | The value returned in this field will reflect the value set by the seller in the &lt;b&gt;immediatePay&lt;/b&gt; request field. A value of &lt;code&gt;true&lt;/code&gt; indicates that immediate payment is required from the buyer for: &lt;ul&gt;&lt;li&gt;A fixed-price item&lt;/li&gt;&lt;li&gt;An auction item where the buyer is using the 'Buy it Now' option&lt;/li&gt;&lt;li&gt;A deposit for a motor vehicle listing&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;It is possible for the seller to set this field as &lt;code&gt;true&lt;/code&gt; in the payment business policy, but it will not apply in some scenarios. For example, immediate payment is not applicable for auction listings that have a winning bidder, for buyer purchases that involve the Best Offer feature, or for transactions that happen offline between the buyer and seller. |
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace to which this payment business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string \| null` | No | A seller-defined name for this payment business policy. Names must be unique for policies assigned to the same marketplace.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 64 |
+| `paymentInstructions` | `string \| null` | No | &lt;p class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; NO LONGER SUPPORTED. Although this field may be returned for some older payment business policies, payment instructions are no longer supported by payment business policies. If this field is returned, it can be ignored and these payment instructions will not appear in any listings that use the corresponding business policy.&lt;/p&gt;A free-form string field that allows sellers to add detailed payment instructions to their listings. |
+| `paymentMethods` | `object[] \| null` | No | This array shows the available payment methods that the seller has set for the payment business policy.&lt;br&gt;&lt;br&gt;Sellers do not have to specify any electronic payment methods for listings, so this array will often be returned empty unless the payment business policy is intended for motor vehicle listings or other items in categories where offline payments are required or supported. |
+| `paymentPolicyId` | `string \| null` | No | A unique eBay-assigned ID for a payment business policy. This ID is generated when the policy is created. |
+| `warnings` | `object[] \| null` | No | An array of one or more errors or warnings that were generated during the processing of the request. If there were no issues with the request, this array will return empty. |
+| `location` | `string \| null \| null` | No | URL of the created eBay resource. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deposit full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  dueIn?: {
+    unit?: string | null,
+    value?: number | null
+  } | null,
+  paymentMethods?: {
+    brands?: string[] | null,
+    paymentMethodType?: string | null,
+    recipientAccountReference?: {
+      referenceId?: string | null,
+      referenceType?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fullPaymentDueIn full type">
+
+```text
+{
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentMethods full type">
+
+```text
+{
+  brands?: string[] | null,
+  paymentMethodType?: string | null,
+  recipientAccountReference?: {
+    referenceId?: string | null,
+    referenceType?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`paymentPolicy.delete`
+
+paymentPolicy.delete. eBay DELETE /sell/account/v1/payment_policy/&#123;payment_policy_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.paymentPolicy.delete({ payment_policy_id: 'af27e435-dba2-5fe1-b09b-4084a3f8a541' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_policy_id` | `string` | Yes | This path parameter specifies the unique identifier of the payment policy you want to delete.&lt;br&gt;&lt;br&gt; This ID can be retrieved for a payment policy by using the &lt;a href="/api-docs/sell/account/resources/payment_policy/methods/getPaymentPolicies" target="_blank "&gt;getPaymentPolices&lt;/a&gt; method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | eBay accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`paymentPolicy.get`
+
+paymentPolicy.get. eBay GET /sell/account/v1/payment_policy/&#123;payment_policy_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.paymentPolicy.get({ payment_policy_id: 'af27e435-dba2-5fe1-b09b-4084a3f8a541' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_policy_id` | `string` | Yes | This path parameter specifies the ID of the payment policy you want to retrieve. &lt;br&gt;&lt;br&gt; This ID can be retrieved for a payment policy by using the &lt;a href="/api-docs/sell/account/resources/payment_policy/methods/getPaymentPolicies" target="_blank "&gt;getPaymentPolices&lt;/a&gt; method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[] \| null` | No | This container indicates whether the payment policy applies to motor vehicle listings, or if it applies to non-motor vehicle listings. |
+| `deposit` | `object \| null` | No | This type is used to specify/indicate that an initial deposit is required for a motor vehicle listing. |
+| `description` | `string \| null` | No | A seller-defined description of the payment policy. This description is only for the seller's use, and is not exposed on any eBay pages. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `fullPaymentDueIn` | `object \| null` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `immediatePay` | `boolean \| null` | No | If this field is returned as &lt;code&gt;true&lt;/code&gt;, immediate payment is required from the buyer for: &lt;ul&gt;&lt;li&gt;A fixed-price item&lt;/li&gt;&lt;li&gt;An auction item where the buyer uses the 'Buy it Now' option&lt;/li&gt;&lt;li&gt;A deposit for a motor vehicle listing&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;It is possible for the seller to set this field as &lt;code&gt;true&lt;/code&gt; in the payment business policy, but it will not apply in some scenarios. For example, immediate payment is not applicable for auction listings that have a winning bidder, for buyer purchases that involve the Best Offer feature, or for transactions that happen offline between the buyer and seller. |
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace to which the payment business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string \| null` | No | A seller-defined name for this payment policy. Names must be unique for policies assigned to the same marketplace. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 64 |
+| `paymentInstructions` | `string \| null` | No | Although this field may be returned for some older payment business policies, payment instructions are no longer supported by payment business policies. If this field is returned, it can be ignored and these payment instructions will not appear in any listings that use the corresponding business policy. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 1000 |
+| `paymentMethods` | `object[] \| null` | No | This container is returned to show the payment methods that are accepted for the payment business policy. &lt;br&gt;&lt;br&gt;Sellers do not have to specify any electronic payment methods for listings, so this array will often be returned empty unless the payment business policy is intended for motor vehicle listings or other items in categories where offline payments are required or supported. |
+| `paymentPolicyId` | `string \| null` | No | A unique eBay-assigned ID for a payment business policy. This ID is generated when the policy is created. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deposit full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  dueIn?: {
+    unit?: string | null,
+    value?: number | null
+  } | null,
+  paymentMethods?: {
+    brands?: string[] | null,
+    paymentMethodType?: string | null,
+    recipientAccountReference?: {
+      referenceId?: string | null,
+      referenceType?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fullPaymentDueIn full type">
+
+```text
+{
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentMethods full type">
+
+```text
+{
+  brands?: string[] | null,
+  paymentMethodType?: string | null,
+  recipientAccountReference?: {
+    referenceId?: string | null,
+    referenceType?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaymentPolicyByName
+
+`paymentPolicy.getPaymentPolicyByName`
+
+paymentPolicy.getPaymentPolicyByName. eBay GET /sell/account/v1/payment_policy/get_by_policy_name.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.paymentPolicy.getPaymentPolicyByName({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329', name: 'Spring collection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content-language` | `string` | No | Get the correct policy for a marketplace that supports multiple locales using the &lt;code&gt;Content-Language&lt;/code&gt; request header. For example, get a policy for the French locale of the Canadian marketplace by specifying &lt;code&gt;fr-CA&lt;/code&gt; for the &lt;code&gt;Content-Language&lt;/code&gt; header. Likewise, target the Dutch locale of the Belgium marketplace by setting &lt;code&gt;Content-Language: nl-BE&lt;/code&gt;. For details on header values, see &lt;a href="/api-docs/static/rest-request-components.html#HTTP"&gt;HTTP request headers&lt;/a&gt;. |
+| `marketplace_id` | `string` | Yes | This query parameter specifies the eBay marketplace of the policy you want to retrieve. For implementation help, refer to eBay API documentation at https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum |
+| `name` | `string` | Yes | This query parameter specifies the seller-defined name of the payment policy you want to retrieve.&lt;br&gt;&lt;br&gt; This value can be retrieved for a payment policy by using the &lt;a href="/api-docs/sell/account/resources/payment_policy/methods/getPaymentPolicies" target="_blank "&gt;getPaymentPolicies&lt;/a&gt; method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[] \| null` | No | This container indicates whether the payment policy applies to motor vehicle listings, or if it applies to non-motor vehicle listings. |
+| `deposit` | `object \| null` | No | This type is used to specify/indicate that an initial deposit is required for a motor vehicle listing. |
+| `description` | `string \| null` | No | A seller-defined description of the payment policy. This description is only for the seller's use, and is not exposed on any eBay pages. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `fullPaymentDueIn` | `object \| null` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `immediatePay` | `boolean \| null` | No | If this field is returned as &lt;code&gt;true&lt;/code&gt;, immediate payment is required from the buyer for: &lt;ul&gt;&lt;li&gt;A fixed-price item&lt;/li&gt;&lt;li&gt;An auction item where the buyer uses the 'Buy it Now' option&lt;/li&gt;&lt;li&gt;A deposit for a motor vehicle listing&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;It is possible for the seller to set this field as &lt;code&gt;true&lt;/code&gt; in the payment business policy, but it will not apply in some scenarios. For example, immediate payment is not applicable for auction listings that have a winning bidder, for buyer purchases that involve the Best Offer feature, or for transactions that happen offline between the buyer and seller. |
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace to which the payment business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string \| null` | No | A seller-defined name for this payment policy. Names must be unique for policies assigned to the same marketplace. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 64 |
+| `paymentInstructions` | `string \| null` | No | Although this field may be returned for some older payment business policies, payment instructions are no longer supported by payment business policies. If this field is returned, it can be ignored and these payment instructions will not appear in any listings that use the corresponding business policy. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 1000 |
+| `paymentMethods` | `object[] \| null` | No | This container is returned to show the payment methods that are accepted for the payment business policy. &lt;br&gt;&lt;br&gt;Sellers do not have to specify any electronic payment methods for listings, so this array will often be returned empty unless the payment business policy is intended for motor vehicle listings or other items in categories where offline payments are required or supported. |
+| `paymentPolicyId` | `string \| null` | No | A unique eBay-assigned ID for a payment business policy. This ID is generated when the policy is created. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deposit full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  dueIn?: {
+    unit?: string | null,
+    value?: number | null
+  } | null,
+  paymentMethods?: {
+    brands?: string[] | null,
+    paymentMethodType?: string | null,
+    recipientAccountReference?: {
+      referenceId?: string | null,
+      referenceType?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fullPaymentDueIn full type">
+
+```text
+{
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentMethods full type">
+
+```text
+{
+  brands?: string[] | null,
+  paymentMethodType?: string | null,
+  recipientAccountReference?: {
+    referenceId?: string | null,
+    referenceType?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentPolicy.list`
+
+paymentPolicy.list. eBay GET /sell/account/v1/payment_policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.paymentPolicy.list({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplace_id` | `string` | Yes | This query parameter specifies the eBay marketplace of the policies you want to retrieve. For implementation help, refer to eBay API documentation at https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum |
+| `content-language` | `string` | No | Get the correct policies for a marketplace that supports multiple locales using the &lt;code&gt;Content-Language&lt;/code&gt; request header. For example, get the policies for the French locale of the Canadian marketplace by specifying &lt;code&gt;fr-CA&lt;/code&gt; for the &lt;code&gt;Content-Language&lt;/code&gt; header. Likewise, target the Dutch locale of the Belgium marketplace by setting &lt;code&gt;Content-Language: nl-BE&lt;/code&gt;. For details on header values, see &lt;a href="/api-docs/static/rest-request-components.html#HTTP" target="_blank"&gt;HTTP request headers&lt;/a&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | This field is for future use. |
+| `limit` | `number \| null` | No | This field is for future use. |
+| `next` | `string \| null` | No | This field is for future use. |
+| `offset` | `number \| null` | No | This field is for future use. |
+| `paymentPolicies` | `object[] \| null` | No | A list of all of the seller's payment business policies defined for the specified marketplace. This array will be returned as empty if no payment business policies are defined for the specified marketplace. |
+| `prev` | `string \| null` | No | This field is for future use. |
+| `total` | `number \| null` | No | The total number of payment business policies retrieved in the result set. &lt;br&gt;&lt;br&gt;If no payment business policies are defined for the specified marketplace, this field is returned with a value of &lt;code&gt;0&lt;/code&gt;. |
+
+<AccordionGroup>
+<Accordion title="paymentPolicies full type">
+
+```text
+{
+  categoryTypes?: {
+    default?: boolean | null,
+    name?: string | null
+  }[] | null,
+  deposit?: {
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    dueIn?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    paymentMethods?: {
+      brands?: string[] | null,
+      paymentMethodType?: string | null,
+      recipientAccountReference?: {
+        referenceId?: string | null,
+        referenceType?: string | null
+      } | null
+    }[] | null
+  } | null,
+  description?: string | null,
+  fullPaymentDueIn?: {
+    unit?: string | null,
+    value?: number | null
+  } | null,
+  immediatePay?: boolean | null,
+  marketplaceId?: string | null,
+  name?: string | null,
+  paymentInstructions?: string | null,
+  paymentMethods?: {
+    brands?: string[] | null,
+    paymentMethodType?: string | null,
+    recipientAccountReference?: {
+      referenceId?: string | null,
+      referenceType?: string | null
+    } | null
+  }[] | null,
+  paymentPolicyId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`paymentPolicy.update`
+
+paymentPolicy.update. eBay PUT /sell/account/v1/payment_policy/&#123;payment_policy_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.paymentPolicy.update({ payment_policy_id: 'af27e435-dba2-5fe1-b09b-4084a3f8a541' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_policy_id` | `string` | Yes | This path parameter specifies the ID of the payment policy you want to update. &lt;br&gt;&lt;br&gt; This ID can be retrieved for a payment policy by using the &lt;a href="/api-docs/sell/account/resources/payment_policy/methods/getPaymentPolicies" target="_blank "&gt;getPaymentPolices&lt;/a&gt; method. |
+| `categoryTypes` | `object[]` | No | This container is used to specify whether the payment business policy applies to motor vehicle listings, or if it applies to non-motor vehicle listings. |
+| `deposit` | `object` | No | This type is used to specify/indicate that an initial deposit is required for a motor vehicle listing. |
+| `description` | `string` | No | A seller-defined description of the payment business policy. This description is only for the seller's use, and is not exposed on any eBay pages. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `fullPaymentDueIn` | `object` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `immediatePay` | `boolean` | No | This field should be included and set to &lt;code&gt;true&lt;/code&gt; if the seller wants to require immediate payment from the buyer for: &lt;ul&gt;&lt;li&gt;A fixed-price item&lt;/li&gt;&lt;li&gt;An auction item where the buyer is using the 'Buy it Now' option&lt;/li&gt;&lt;li&gt;A deposit for a motor vehicle listing&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;&lt;b&gt;Default:&lt;/b&gt; False |
+| `marketplaceId` | `string` | No | The ID of the eBay marketplace to which this payment business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string` | No | A seller-defined name for this payment business policy. Names must be unique for policies assigned to the same marketplace.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 64 |
+| `paymentInstructions` | `string` | No | &lt;p class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; DO NOT USE THIS FIELD. Payment instructions are no longer supported by payment business policies.&lt;/p&gt;A free-form string field that allows sellers to add detailed payment instructions to their listings. |
+| `paymentMethods` | `object[]` | No | &lt;p class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; This field applies only when the seller needs to specify one or more offline payment methods. eBay now manages the electronic payment options available to buyers to pay for the item.&lt;/p&gt;This array is used to specify one or more offline payment methods that will be accepted for payment that occurs off of eBay's platform. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="deposit full type">
+
+```text
+{
+  amount?: {
+    currency?: string,
+    value?: string
+  },
+  dueIn?: {
+    unit?: string,
+    value?: number
+  },
+  paymentMethods?: {
+    brands?: string[],
+    paymentMethodType?: string,
+    recipientAccountReference?: {
+      referenceId?: string,
+      referenceType?: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="fullPaymentDueIn full type">
+
+```text
+{
+  unit?: string,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="paymentMethods full type">
+
+```text
+{
+  brands?: string[],
+  paymentMethodType?: string,
+  recipientAccountReference?: {
+    referenceId?: string,
+    referenceType?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[] \| null` | No | This container indicates whether the payment business policy applies to motor vehicle listings, or if it applies to non-motor vehicle listings. |
+| `deposit` | `object \| null` | No | This type is used to specify/indicate that an initial deposit is required for a motor vehicle listing. |
+| `description` | `string \| null` | No | A seller-defined description of the payment business policy. This description is only for the seller's use, and is not exposed on any eBay pages. This field is returned if set for the policy. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `fullPaymentDueIn` | `object \| null` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `immediatePay` | `boolean \| null` | No | The value returned in this field will reflect the value set by the seller in the &lt;b&gt;immediatePay&lt;/b&gt; request field. A value of &lt;code&gt;true&lt;/code&gt; indicates that immediate payment is required from the buyer for: &lt;ul&gt;&lt;li&gt;A fixed-price item&lt;/li&gt;&lt;li&gt;An auction item where the buyer is using the 'Buy it Now' option&lt;/li&gt;&lt;li&gt;A deposit for a motor vehicle listing&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;It is possible for the seller to set this field as &lt;code&gt;true&lt;/code&gt; in the payment business policy, but it will not apply in some scenarios. For example, immediate payment is not applicable for auction listings that have a winning bidder, for buyer purchases that involve the Best Offer feature, or for transactions that happen offline between the buyer and seller. |
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace to which this payment business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string \| null` | No | A seller-defined name for this payment business policy. Names must be unique for policies assigned to the same marketplace.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 64 |
+| `paymentInstructions` | `string \| null` | No | &lt;p class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; NO LONGER SUPPORTED. Although this field may be returned for some older payment business policies, payment instructions are no longer supported by payment business policies. If this field is returned, it can be ignored and these payment instructions will not appear in any listings that use the corresponding business policy.&lt;/p&gt;A free-form string field that allows sellers to add detailed payment instructions to their listings. |
+| `paymentMethods` | `object[] \| null` | No | This array shows the available payment methods that the seller has set for the payment business policy.&lt;br&gt;&lt;br&gt;Sellers do not have to specify any electronic payment methods for listings, so this array will often be returned empty unless the payment business policy is intended for motor vehicle listings or other items in categories where offline payments are required or supported. |
+| `paymentPolicyId` | `string \| null` | No | A unique eBay-assigned ID for a payment business policy. This ID is generated when the policy is created. |
+| `warnings` | `object[] \| null` | No | An array of one or more errors or warnings that were generated during the processing of the request. If there were no issues with the request, this array will return empty. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deposit full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  dueIn?: {
+    unit?: string | null,
+    value?: number | null
+  } | null,
+  paymentMethods?: {
+    brands?: string[] | null,
+    paymentMethodType?: string | null,
+    recipientAccountReference?: {
+      referenceId?: string | null,
+      referenceType?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fullPaymentDueIn full type">
+
+```text
+{
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentMethods full type">
+
+```text
+{
+  brands?: string[] | null,
+  paymentMethodType?: string | null,
+  recipientAccountReference?: {
+    referenceId?: string | null,
+    referenceType?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

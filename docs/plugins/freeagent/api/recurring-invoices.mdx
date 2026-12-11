@@ -1,0 +1,182 @@
+---
+title: "FreeAgent API: Recurring Invoices"
+sidebarTitle: "Recurring Invoices"
+description: "FreeAgent API reference for Recurring Invoices: 2 `freeagent.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreeAgent API reference](/plugins/freeagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`recurringInvoices.get`
+
+Get a recurring invoice by its FreeAgent ID
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.recurringInvoices.get({ id: 'record/with space?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_invoice` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="recurring_invoice full type">
+
+```text
+{
+  url: string,
+  contact: string,
+  contact_name?: string,
+  reference?: string,
+  dated_on: string,
+  frequency: Weekly | Two Weekly | Four Weekly | Monthly | Two Monthly | Quarterly | Biannually | Annually | 2-Yearly,
+  next_recurs_on: string,
+  recurring_end_date?: string | "",
+  recurring_status: Draft | Active,
+  currency?: string,
+  exchange_rate?: string,
+  net_value?: string,
+  sales_tax_value?: string,
+  total_value?: string,
+  omit_header?: boolean,
+  always_show_bic_and_iban?: boolean,
+  payment_terms_in_days?: number,
+  invoice_items?: {
+    url?: string,
+    position?: number,
+    description?: string,
+    item_type?: string,
+    price?: string | number,
+    quantity?: string | number,
+    sales_tax_rate?: string | number,
+    sales_tax_status?: TAXABLE | EXEMPT,
+    category?: string
+  }[],
+  payment_methods?: Record<string, boolean>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recurringInvoices.list`
+
+List recurring invoices with documented filters and pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.recurringInvoices.list({
+	query: {
+		view: 'active',
+		page: 2,
+		per_page: 10,
+		contact: 'https://api.freeagent.com/v2/contacts/1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+Supports the documented draft, active, or inactive view filter and a contact URL filter. Collection pagination uses the standard page and per_page parameters.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  per_page?: number,
+  view?: draft | active | inactive,
+  contact?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_invoices` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="recurring_invoices full type">
+
+```text
+{
+  url: string,
+  contact: string,
+  contact_name?: string,
+  reference?: string,
+  dated_on: string,
+  frequency: Weekly | Two Weekly | Four Weekly | Monthly | Two Monthly | Quarterly | Biannually | Annually | 2-Yearly,
+  next_recurs_on: string,
+  recurring_end_date?: string | "",
+  recurring_status: Draft | Active,
+  currency?: string,
+  exchange_rate?: string,
+  net_value?: string,
+  sales_tax_value?: string,
+  total_value?: string,
+  omit_header?: boolean,
+  always_show_bic_and_iban?: boolean,
+  payment_terms_in_days?: number,
+  invoice_items?: {
+    url?: string,
+    position?: number,
+    description?: string,
+    item_type?: string,
+    price?: string | number,
+    quantity?: string | number,
+    sales_tax_rate?: string | number,
+    sales_tax_status?: TAXABLE | EXEMPT,
+    category?: string
+  }[],
+  payment_methods?: Record<string, boolean>
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  link: string | null,
+  total_count: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

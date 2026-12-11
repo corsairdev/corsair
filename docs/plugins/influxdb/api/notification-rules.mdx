@@ -1,0 +1,1717 @@
+---
+title: "InfluxDB API: Notification Rules"
+sidebarTitle: "Notification Rules"
+description: "InfluxDB API reference for Notification Rules: 10 `influxdb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InfluxDB API reference](/plugins/influxdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notificationRules.create`
+
+Add a notification rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.notificationRules.create({
+	endpointID: '09cfb87051cbe000',
+	orgID: '1a2b3c4d5e6f7a8b',
+	status: 'active',
+	name: 'get-started',
+	statusRules: [{}],
+	type: 'slack',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointID` | `string` | Yes | — |
+| `orgID` | `string` | Yes | The ID of the organization that owns this notification rule. |
+| `taskID` | `string` | No | The ID of the task associated with this notification rule. |
+| `status` | `active \| inactive` | Yes | `inactive` cancels scheduled runs and prevents manual runs of the task. |
+| `name` | `string` | Yes | Human-readable name describing the notification rule. |
+| `sleepUntil` | `string` | No | — |
+| `every` | `string` | No | The notification repetition interval. |
+| `offset` | `string` | No | Duration to delay after the schedule, before executing check. |
+| `runbookLink` | `string` | No | — |
+| `limitEvery` | `number` | No | Don't notify me more than &lt;limit&gt; times every &lt;limitEvery&gt; seconds. If set, limit cannot be empty. |
+| `limit` | `number` | No | Don't notify me more than &lt;limit&gt; times every &lt;limitEvery&gt; seconds. If set, limitEvery cannot be empty. |
+| `tagRules` | `object[]` | No | List of tag rules the notification rule attempts to match. |
+| `description` | `string` | No | An optional description of the notification rule. |
+| `statusRules` | `object[]` | Yes | List of status rules the notification rule attempts to match. |
+| `labels` | `object[]` | No | — |
+| `type` | `slack \| smtp \| pagerduty \| http \| telegram` | Yes | — |
+| `channel` | `string` | No | — |
+| `messageTemplate` | `string \| string` | No | — |
+| `subjectTemplate` | `string` | No | — |
+| `bodyTemplate` | `string` | No | — |
+| `to` | `string` | No | — |
+| `url` | `string` | No | — |
+| `parseMode` | `MarkdownV2 \| HTML \| Markdown` | No | Parse mode of the message text per https://core.telegram.org/bots/api#formatting-options. Defaults to "MarkdownV2". |
+| `disableWebPagePreview` | `boolean` | No | Disables preview of web links in the sent messages when "true". Defaults to "false". |
+
+<AccordionGroup>
+<Accordion title="tagRules full type">
+
+```text
+{
+  key?: string,
+  value?: string,
+  operator?: equal | notequal | equalregex | notequalregex
+}[]
+```
+</Accordion>
+
+<Accordion title="statusRules full type">
+
+```text
+{
+  currentLevel?: UNKNOWN | OK | INFO | CRIT | WARN | ANY,
+  previousLevel?: UNKNOWN | OK | INFO | CRIT | WARN | ANY,
+  count?: number,
+  period?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string,
+  properties?: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  channel?: string | null,
+  messageTemplate?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  subjectTemplate?: string | null,
+  bodyTemplate?: string | null,
+  to?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  messageTemplate?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  url?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  messageTemplate?: string | null,
+  parseMode?: string | null,
+  disableWebPagePreview?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`notificationRules.delete`
+
+Delete a notification rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.notificationRules.delete({ ruleID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleID` | `string` | Yes | The notification rule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`notificationRules.get`
+
+Retrieve a notification rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.notificationRules.get({ ruleID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleID` | `string` | Yes | The notification rule ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  channel?: string | null,
+  messageTemplate?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  subjectTemplate?: string | null,
+  bodyTemplate?: string | null,
+  to?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  messageTemplate?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  url?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  messageTemplate?: string | null,
+  parseMode?: string | null,
+  disableWebPagePreview?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getQuery
+
+`notificationRules.getQuery`
+
+Retrieve a notification rule query.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.notificationRules.getQuery({ ruleID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleID` | `string` | Yes | The notification rule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flux` | `string \| null` | No | — |
+
+
+
+---
+
+## labels.add
+
+`notificationRules.labels.add`
+
+Add a label to a notification rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.notificationRules.labels.add({ ruleID: '09cfb87051cbe000', labelID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleID` | `string` | Yes | The notification rule ID. |
+| `labelID` | `string` | Yes | A label ID. Specifies the label to attach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `object \| null` | No | — |
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+
+<AccordionGroup>
+<Accordion title="label full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## labels.delete
+
+`notificationRules.labels.delete`
+
+Delete label from a notification rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.notificationRules.labels.delete({ ruleID: '09cfb87051cbe000', labelID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleID` | `string` | Yes | The notification rule ID. |
+| `labelID` | `string` | Yes | The ID of the label to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## labels.list
+
+`notificationRules.labels.list`
+
+List all labels for a notification rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.notificationRules.labels.list({ ruleID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleID` | `string` | Yes | The notification rule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labels` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notificationRules.list`
+
+List all notification rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.notificationRules.list({ orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | The offset for pagination. The number of records to skip. For more information about pagination parameters, see [Pagination](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/api/#tag/Pagination). |
+| `limit` | `number` | No | Limits the number of records returned. Default is `20`. |
+| `orgID` | `string` | Yes | Only show notification rules that belong to a specific organization ID. |
+| `checkID` | `string` | No | Only show notifications that belong to the specific check ID. |
+| `tag` | `string` | No | Only return notification rules that "would match" statuses which contain the tag key value pairs provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationRules` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+
+<AccordionGroup>
+<Accordion title="notificationRules full type">
+
+```text
+(
+  {
+    latestCompleted?: string | null,
+    lastRunStatus?: string | null,
+    lastRunError?: string | null,
+    id?: string | null,
+    endpointID?: string | null,
+    orgID?: string | null,
+    taskID?: string | null,
+    ownerID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    status?: string | null,
+    name?: string | null,
+    sleepUntil?: string | null,
+    every?: string | null,
+    offset?: string | null,
+    runbookLink?: string | null,
+    limitEvery?: number | null,
+    limit?: number | null,
+    tagRules?: {
+      key?: string | null,
+      value?: string | null,
+      operator?: string | null
+    }[] | null,
+    description?: string | null,
+    statusRules?: {
+      currentLevel?: string | null,
+      previousLevel?: string | null,
+      count?: number | null,
+      period?: string | null
+    }[] | null,
+    labels?: {
+      id?: string | null,
+      orgID?: string | null,
+      name?: string | null,
+      properties?: Record<string, string> | null
+    }[] | null,
+    links?: {
+      self?: string | null,
+      labels?: string | null,
+      members?: string | null,
+      owners?: string | null,
+      query?: string | null
+    } | null,
+    type?: string | null,
+    channel?: string | null,
+    messageTemplate?: string | null
+  } | {
+    latestCompleted?: string | null,
+    lastRunStatus?: string | null,
+    lastRunError?: string | null,
+    id?: string | null,
+    endpointID?: string | null,
+    orgID?: string | null,
+    taskID?: string | null,
+    ownerID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    status?: string | null,
+    name?: string | null,
+    sleepUntil?: string | null,
+    every?: string | null,
+    offset?: string | null,
+    runbookLink?: string | null,
+    limitEvery?: number | null,
+    limit?: number | null,
+    tagRules?: {
+      key?: string | null,
+      value?: string | null,
+      operator?: string | null
+    }[] | null,
+    description?: string | null,
+    statusRules?: {
+      currentLevel?: string | null,
+      previousLevel?: string | null,
+      count?: number | null,
+      period?: string | null
+    }[] | null,
+    labels?: {
+      id?: string | null,
+      orgID?: string | null,
+      name?: string | null,
+      properties?: Record<string, string> | null
+    }[] | null,
+    links?: {
+      self?: string | null,
+      labels?: string | null,
+      members?: string | null,
+      owners?: string | null,
+      query?: string | null
+    } | null,
+    type?: string | null,
+    subjectTemplate?: string | null,
+    bodyTemplate?: string | null,
+    to?: string | null
+  } | {
+    latestCompleted?: string | null,
+    lastRunStatus?: string | null,
+    lastRunError?: string | null,
+    id?: string | null,
+    endpointID?: string | null,
+    orgID?: string | null,
+    taskID?: string | null,
+    ownerID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    status?: string | null,
+    name?: string | null,
+    sleepUntil?: string | null,
+    every?: string | null,
+    offset?: string | null,
+    runbookLink?: string | null,
+    limitEvery?: number | null,
+    limit?: number | null,
+    tagRules?: {
+      key?: string | null,
+      value?: string | null,
+      operator?: string | null
+    }[] | null,
+    description?: string | null,
+    statusRules?: {
+      currentLevel?: string | null,
+      previousLevel?: string | null,
+      count?: number | null,
+      period?: string | null
+    }[] | null,
+    labels?: {
+      id?: string | null,
+      orgID?: string | null,
+      name?: string | null,
+      properties?: Record<string, string> | null
+    }[] | null,
+    links?: {
+      self?: string | null,
+      labels?: string | null,
+      members?: string | null,
+      owners?: string | null,
+      query?: string | null
+    } | null,
+    type?: string | null,
+    messageTemplate?: string | null
+  } | {
+    latestCompleted?: string | null,
+    lastRunStatus?: string | null,
+    lastRunError?: string | null,
+    id?: string | null,
+    endpointID?: string | null,
+    orgID?: string | null,
+    taskID?: string | null,
+    ownerID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    status?: string | null,
+    name?: string | null,
+    sleepUntil?: string | null,
+    every?: string | null,
+    offset?: string | null,
+    runbookLink?: string | null,
+    limitEvery?: number | null,
+    limit?: number | null,
+    tagRules?: {
+      key?: string | null,
+      value?: string | null,
+      operator?: string | null
+    }[] | null,
+    description?: string | null,
+    statusRules?: {
+      currentLevel?: string | null,
+      previousLevel?: string | null,
+      count?: number | null,
+      period?: string | null
+    }[] | null,
+    labels?: {
+      id?: string | null,
+      orgID?: string | null,
+      name?: string | null,
+      properties?: Record<string, string> | null
+    }[] | null,
+    links?: {
+      self?: string | null,
+      labels?: string | null,
+      members?: string | null,
+      owners?: string | null,
+      query?: string | null
+    } | null,
+    type?: string | null,
+    url?: string | null
+  } | {
+    latestCompleted?: string | null,
+    lastRunStatus?: string | null,
+    lastRunError?: string | null,
+    id?: string | null,
+    endpointID?: string | null,
+    orgID?: string | null,
+    taskID?: string | null,
+    ownerID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    status?: string | null,
+    name?: string | null,
+    sleepUntil?: string | null,
+    every?: string | null,
+    offset?: string | null,
+    runbookLink?: string | null,
+    limitEvery?: number | null,
+    limit?: number | null,
+    tagRules?: {
+      key?: string | null,
+      value?: string | null,
+      operator?: string | null
+    }[] | null,
+    description?: string | null,
+    statusRules?: {
+      currentLevel?: string | null,
+      previousLevel?: string | null,
+      count?: number | null,
+      period?: string | null
+    }[] | null,
+    labels?: {
+      id?: string | null,
+      orgID?: string | null,
+      name?: string | null,
+      properties?: Record<string, string> | null
+    }[] | null,
+    links?: {
+      self?: string | null,
+      labels?: string | null,
+      members?: string | null,
+      owners?: string | null,
+      query?: string | null
+    } | null,
+    type?: string | null,
+    messageTemplate?: string | null,
+    parseMode?: string | null,
+    disableWebPagePreview?: boolean | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`notificationRules.replace`
+
+Update a notification rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.notificationRules.replace({
+	ruleID: '09cfb87051cbe000',
+	endpointID: '09cfb87051cbe000',
+	orgID: '1a2b3c4d5e6f7a8b',
+	status: 'active',
+	name: 'get-started',
+	statusRules: [{}],
+	type: 'slack',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleID` | `string` | Yes | The notification rule ID. |
+| `endpointID` | `string` | Yes | — |
+| `orgID` | `string` | Yes | The ID of the organization that owns this notification rule. |
+| `taskID` | `string` | No | The ID of the task associated with this notification rule. |
+| `status` | `active \| inactive` | Yes | `inactive` cancels scheduled runs and prevents manual runs of the task. |
+| `name` | `string` | Yes | Human-readable name describing the notification rule. |
+| `sleepUntil` | `string` | No | — |
+| `every` | `string` | No | The notification repetition interval. |
+| `offset` | `string` | No | Duration to delay after the schedule, before executing check. |
+| `runbookLink` | `string` | No | — |
+| `limitEvery` | `number` | No | Don't notify me more than &lt;limit&gt; times every &lt;limitEvery&gt; seconds. If set, limit cannot be empty. |
+| `limit` | `number` | No | Don't notify me more than &lt;limit&gt; times every &lt;limitEvery&gt; seconds. If set, limitEvery cannot be empty. |
+| `tagRules` | `object[]` | No | List of tag rules the notification rule attempts to match. |
+| `description` | `string` | No | An optional description of the notification rule. |
+| `statusRules` | `object[]` | Yes | List of status rules the notification rule attempts to match. |
+| `labels` | `object[]` | No | — |
+| `type` | `slack \| smtp \| pagerduty \| http \| telegram` | Yes | — |
+| `channel` | `string` | No | — |
+| `messageTemplate` | `string \| string` | No | — |
+| `subjectTemplate` | `string` | No | — |
+| `bodyTemplate` | `string` | No | — |
+| `to` | `string` | No | — |
+| `url` | `string` | No | — |
+| `parseMode` | `MarkdownV2 \| HTML \| Markdown` | No | Parse mode of the message text per https://core.telegram.org/bots/api#formatting-options. Defaults to "MarkdownV2". |
+| `disableWebPagePreview` | `boolean` | No | Disables preview of web links in the sent messages when "true". Defaults to "false". |
+
+<AccordionGroup>
+<Accordion title="tagRules full type">
+
+```text
+{
+  key?: string,
+  value?: string,
+  operator?: equal | notequal | equalregex | notequalregex
+}[]
+```
+</Accordion>
+
+<Accordion title="statusRules full type">
+
+```text
+{
+  currentLevel?: UNKNOWN | OK | INFO | CRIT | WARN | ANY,
+  previousLevel?: UNKNOWN | OK | INFO | CRIT | WARN | ANY,
+  count?: number,
+  period?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string,
+  properties?: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  channel?: string | null,
+  messageTemplate?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  subjectTemplate?: string | null,
+  bodyTemplate?: string | null,
+  to?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  messageTemplate?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  url?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  messageTemplate?: string | null,
+  parseMode?: string | null,
+  disableWebPagePreview?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`notificationRules.update`
+
+Update a notification rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.notificationRules.update({ ruleID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleID` | `string` | Yes | The notification rule ID. |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `status` | `active \| inactive` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  channel?: string | null,
+  messageTemplate?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  subjectTemplate?: string | null,
+  bodyTemplate?: string | null,
+  to?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  messageTemplate?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  url?: string | null
+} | {
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  id?: string | null,
+  endpointID?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  name?: string | null,
+  sleepUntil?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  runbookLink?: string | null,
+  limitEvery?: number | null,
+  limit?: number | null,
+  tagRules?: {
+    key?: string | null,
+    value?: string | null,
+    operator?: string | null
+  }[] | null,
+  description?: string | null,
+  statusRules?: {
+    currentLevel?: string | null,
+    previousLevel?: string | null,
+    count?: number | null,
+    period?: string | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  messageTemplate?: string | null,
+  parseMode?: string | null,
+  disableWebPagePreview?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

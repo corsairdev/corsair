@@ -1,0 +1,933 @@
+---
+title: "PingOne API: Risk Evaluations"
+sidebarTitle: "Risk Evaluations"
+description: "PingOne API reference for Risk Evaluations: 3 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`riskEvaluations.create`
+
+Creates a new risk evaluation resource associated with the environment specified in the request URL. The request body defines the event that is processed for risk evaluation. This request uses the `sdk.signals.data` field to provide the additional risk input provided by the Signals (Protect) SDK. For more information, refer to the Signals (Protect) SDK documentation. Needs the PingOne permission `risk:create:evaluation`. The reference documents these request shapes: includes device trust predictor; using targeted risk policies; with custom input.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.riskEvaluations.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	event: {
+		targetResource: { id: '2c4fe392-5d58-5e8c-9f1a-32d67f0189b3', name: 'Jira' },
+		ip: '156.35.85.124',
+		flow: { type: 'AUTHENTICATION', subtype: 'ACTIVE_SESSION' },
+		session: { id: 'fface113-8d58-58d1-90aa-5f406cbb0786' },
+		user: {
+			id: 'john',
+			name: 'John DeMock',
+			type: 'EXTERNAL',
+			email: 'john@pingidentity.com',
+			phone: '+1.5125551111',
+			groups: [{ name: 'dev' }, { name: 'sre' }],
+		},
+		sharingType: 'SHARED',
+		browser: { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.122 Safari/537.36' },
+	},
+	riskPolicySet: { id: '2c5de3b8-fafc-507a-aad9-a686e3222dde', name: 'ExamplePolicy' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `details` | `object` | No | — |
+| `environment` | `object` | No | — |
+| `event` | `object` | Yes | — |
+| `riskPolicySet` | `object` | No | — |
+| `result` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  ipAddressReputation?: {
+    level?: LOW | MEDIUM | HIGH,
+    score?: number
+  },
+  ipVelocityByUser?: {
+    level?: LOW | MEDIUM | HIGH,
+    reason?: string,
+    threshold?: {
+      high?: number,
+      medium?: number,
+      source?: MIN_NOT_REACHED | CALCULATED | ENVIRONMENT_FALLBACK | DEFAULT_FALLBACK,
+      calculatedAt?: string,
+      expiresAt?: string
+    },
+    velocity?: {
+      distinctCount?: number,
+      during?: number
+    }
+  },
+  userVelocityByIp?: {
+    level?: LOW | MEDIUM | HIGH,
+    reason?: string,
+    threshold?: {
+      high?: number,
+      medium?: number,
+      source?: MIN_NOT_REACHED | CALCULATED | ENVIRONMENT_FALLBACK | DEFAULT_FALLBACK,
+      calculatedAt?: string,
+      expiresAt?: string
+    },
+    velocity?: {
+      distinctCount?: number,
+      during?: number
+    }
+  },
+  impossibleTravel?: boolean,
+  estimatedSpeed?: number,
+  anonymousNetworkDetected?: boolean,
+  country?: string,
+  state?: string,
+  city?: string,
+  longitude?: number,
+  latitude?: number,
+  previousSuccessfulTransaction?: {
+    anonymousNetworkDetected?: boolean,
+    country?: string,
+    state?: string,
+    city?: string,
+    ip?: string,
+    timestamp?: string
+  },
+  userBasedRiskBehavior?: {
+    level?: LOW | MEDIUM | HIGH,
+    reason?: string
+  },
+  userRiskBehavior?: {
+    level?: LOW | MEDIUM | HIGH,
+    reason?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  browser?: {
+    userAgent?: string,
+    cookie?: string,
+    language?: string,
+    colorDepth?: number,
+    deviceMemory?: number,
+    hardwareConcurrency?: number,
+    screenResolution?: number[],
+    availableScreenResolution?: number[],
+    timezoneOffset?: number,
+    timezone?: string,
+    sessionStorage?: boolean,
+    localStorage?: boolean,
+    indexedDb?: boolean,
+    addBehaviour?: {
+    },
+    openDatabase?: boolean,
+    cpuClass?: string,
+    platform?: string,
+    plugins?: {
+    }[],
+    webglVendorAndRenderer?: string,
+    webgl?: string[],
+    adBlock?: boolean,
+    hasLiedLanguages?: boolean,
+    hasLiedResolution?: boolean,
+    hasLiedOs?: boolean,
+    hasLiedBrowser?: boolean,
+    touchSupport?: string[],
+    fonts?: string[],
+    audio?: string
+  },
+  completionStatus?: FAILED | IN_PROGRESS | SUCCESS,
+  evaluatedFactors?: {
+    status?: FAILED | IN_PROGRESS | SUCCESS,
+    type?: string
+  },
+  ip: string,
+  flow?: {
+    type?: AUTHENTICATION | REGISTRATION | ACCESS | AUTHORIZATION | TRANSACTION
+  },
+  origin?: string,
+  session?: {
+    id: string
+  },
+  targetResource?: {
+    id?: string,
+    name?: string
+  },
+  user: {
+    id: string,
+    name?: string,
+    type: EXTERNAL,
+    groups?: {
+      name?: string
+    }[]
+  },
+  sharingType?: UNSPECIFIED | SHARED | PRIVATE
+}
+```
+</Accordion>
+
+<Accordion title="riskPolicySet full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  type?: VALUE | MITIGATION | MITIGATION_FALLBACK,
+  level?: LOW | MEDIUM | HIGH
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created (format ISO-8061). |
+| `details` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `riskPolicySet` | `object \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated (format ISO-8061). |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+  ipAddressReputation?: {
+    level?: string | null,
+    score?: number | null
+  } | null,
+  ipVelocityByUser?: {
+    level?: string | null,
+    reason?: string | null,
+    threshold?: {
+      high?: number | null,
+      medium?: number | null,
+      source?: string | null,
+      calculatedAt?: string | null,
+      expiresAt?: string | null
+    } | null,
+    velocity?: {
+      distinctCount?: number | null,
+      during?: number | null
+    } | null
+  } | null,
+  userVelocityByIp?: {
+    level?: string | null,
+    reason?: string | null,
+    threshold?: {
+      high?: number | null,
+      medium?: number | null,
+      source?: string | null,
+      calculatedAt?: string | null,
+      expiresAt?: string | null
+    } | null,
+    velocity?: {
+      distinctCount?: number | null,
+      during?: number | null
+    } | null
+  } | null,
+  impossibleTravel?: boolean | null,
+  estimatedSpeed?: number | null,
+  anonymousNetworkDetected?: boolean | null,
+  country?: string | null,
+  state?: string | null,
+  city?: string | null,
+  longitude?: number | null,
+  latitude?: number | null,
+  previousSuccessfulTransaction?: {
+    anonymousNetworkDetected?: boolean | null,
+    country?: string | null,
+    state?: string | null,
+    city?: string | null,
+    ip?: string | null,
+    timestamp?: string | null
+  } | null,
+  userBasedRiskBehavior?: {
+    level?: string | null,
+    reason?: string | null
+  } | null,
+  userRiskBehavior?: {
+    level?: string | null,
+    reason?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  browser?: {
+    userAgent?: string | null,
+    cookie?: string | null,
+    language?: string | null,
+    colorDepth?: number | null,
+    deviceMemory?: number | null,
+    hardwareConcurrency?: number | null,
+    screenResolution?: number[] | null,
+    availableScreenResolution?: number[] | null,
+    timezoneOffset?: number | null,
+    timezone?: string | null,
+    sessionStorage?: boolean | null,
+    localStorage?: boolean | null,
+    indexedDb?: boolean | null,
+    addBehaviour?: {
+    } | null,
+    openDatabase?: boolean | null,
+    cpuClass?: string | null,
+    platform?: string | null,
+    plugins?: {
+    }[] | null,
+    webglVendorAndRenderer?: string | null,
+    webgl?: string[] | null,
+    adBlock?: boolean | null,
+    hasLiedLanguages?: boolean | null,
+    hasLiedResolution?: boolean | null,
+    hasLiedOs?: boolean | null,
+    hasLiedBrowser?: boolean | null,
+    touchSupport?: string[] | null,
+    fonts?: string[] | null,
+    audio?: string | null
+  } | null,
+  completionStatus?: string | null,
+  evaluatedFactors?: {
+    status?: string | null,
+    type?: string | null
+  } | null,
+  ip?: string | null,
+  flow?: {
+    type?: string | null
+  } | null,
+  origin?: string | null,
+  session?: {
+    id?: string | null
+  } | null,
+  targetResource?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    groups?: {
+      name?: string | null
+    }[] | null
+  } | null,
+  sharingType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="riskPolicySet full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  type?: string | null,
+  level?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`riskEvaluations.get`
+
+Returns information about the risk evaluation resource identified by its ID in the request URL. Note: The risk evaluation information associated with a specific risk evaluation ID is available for only 30 minutes after the initial `POST` request that created it. Needs the PingOne permission `risk:read:evaluation`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.riskEvaluations.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', riskEvaluationID: '2bbde3c5-660c-5e37-8ef1-9584bcf34d79' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `riskEvaluationID` | `string` | Yes | The ID of the risk evaluation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created (format ISO-8061). |
+| `details` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `riskPolicySet` | `object \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated (format ISO-8061). |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+  ipAddressReputation?: {
+    level?: string | null,
+    score?: number | null
+  } | null,
+  ipVelocityByUser?: {
+    level?: string | null,
+    reason?: string | null,
+    threshold?: {
+      high?: number | null,
+      medium?: number | null,
+      source?: string | null,
+      calculatedAt?: string | null,
+      expiresAt?: string | null
+    } | null,
+    velocity?: {
+      distinctCount?: number | null,
+      during?: number | null
+    } | null
+  } | null,
+  userVelocityByIp?: {
+    level?: string | null,
+    reason?: string | null,
+    threshold?: {
+      high?: number | null,
+      medium?: number | null,
+      source?: string | null,
+      calculatedAt?: string | null,
+      expiresAt?: string | null
+    } | null,
+    velocity?: {
+      distinctCount?: number | null,
+      during?: number | null
+    } | null
+  } | null,
+  impossibleTravel?: boolean | null,
+  estimatedSpeed?: number | null,
+  anonymousNetworkDetected?: boolean | null,
+  country?: string | null,
+  state?: string | null,
+  city?: string | null,
+  longitude?: number | null,
+  latitude?: number | null,
+  previousSuccessfulTransaction?: {
+    anonymousNetworkDetected?: boolean | null,
+    country?: string | null,
+    state?: string | null,
+    city?: string | null,
+    ip?: string | null,
+    timestamp?: string | null
+  } | null,
+  userBasedRiskBehavior?: {
+    level?: string | null,
+    reason?: string | null
+  } | null,
+  userRiskBehavior?: {
+    level?: string | null,
+    reason?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  browser?: {
+    userAgent?: string | null,
+    cookie?: string | null,
+    language?: string | null,
+    colorDepth?: number | null,
+    deviceMemory?: number | null,
+    hardwareConcurrency?: number | null,
+    screenResolution?: number[] | null,
+    availableScreenResolution?: number[] | null,
+    timezoneOffset?: number | null,
+    timezone?: string | null,
+    sessionStorage?: boolean | null,
+    localStorage?: boolean | null,
+    indexedDb?: boolean | null,
+    addBehaviour?: {
+    } | null,
+    openDatabase?: boolean | null,
+    cpuClass?: string | null,
+    platform?: string | null,
+    plugins?: {
+    }[] | null,
+    webglVendorAndRenderer?: string | null,
+    webgl?: string[] | null,
+    adBlock?: boolean | null,
+    hasLiedLanguages?: boolean | null,
+    hasLiedResolution?: boolean | null,
+    hasLiedOs?: boolean | null,
+    hasLiedBrowser?: boolean | null,
+    touchSupport?: string[] | null,
+    fonts?: string[] | null,
+    audio?: string | null
+  } | null,
+  completionStatus?: string | null,
+  evaluatedFactors?: {
+    status?: string | null,
+    type?: string | null
+  } | null,
+  ip?: string | null,
+  flow?: {
+    type?: string | null
+  } | null,
+  origin?: string | null,
+  session?: {
+    id?: string | null
+  } | null,
+  targetResource?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    groups?: {
+      name?: string | null
+    }[] | null
+  } | null,
+  sharingType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="riskPolicySet full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  type?: string | null,
+  level?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEvent
+
+`riskEvaluations.updateEvent`
+
+Updates the risk evaluation configuration, and to modify the completion status of the resource when the risk evaluation is still in progress. Note: The update operation is important to provide more accurate risk evaluations.You can update the transaction up to 30 minutes after the successful `POST` request. Transactions that are not updated maintain a `completionStatus` of `IN_PROGRESS`. If you attempt to update the transaction after 30 minutes, the response returns an error. Needs the PingOne permission `risk:update:evaluation`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.riskEvaluations.updateEvent({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', riskEvaluationID: '2bbde3c5-660c-5e37-8ef1-9584bcf34d79', completionStatus: 'SUCCESS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `riskEvaluationID` | `string` | Yes | The ID of the risk evaluation. |
+| `browser` | `object` | No | An object that specifies the browser fingerprint attributes. Browser data can be retrieved using browser fingerprint JS. For more information, see Overview of the PingOne Risk Integration Kit. |
+| `completionStatus` | `FAILED \| IN_PROGRESS \| SUCCESS` | No | A string that specifies the state of the transaction. Options are `FAILED`, `IN_PROGRESS`, and `SUCCESS`. If a value is not provided, the value defaults to `IN_PROGRESS`. The value of this property can be changed only if its current state is `IN_PROGRESS`. |
+| `evaluatedFactors` | `object` | No | — |
+| `ip` | `string` | No | A string that specifies the origin IP address of the authentication flow. This is a required property. |
+| `flow` | `object` | No | — |
+| `origin` | `string` | No | A string that specifies the calling service. |
+| `session` | `object` | No | — |
+| `targetResource` | `object` | No | — |
+| `user` | `object` | No | — |
+| `sharingType` | `UNSPECIFIED \| SHARED \| PRIVATE` | No | A string that specifies the device sharing type. Options are `UNSPECIFIED`, `SHARED`, and `PRIVATE`. |
+
+<AccordionGroup>
+<Accordion title="browser full type">
+
+```text
+{
+  userAgent?: string,
+  cookie?: string,
+  language?: string,
+  colorDepth?: number,
+  deviceMemory?: number,
+  hardwareConcurrency?: number,
+  screenResolution?: number[],
+  availableScreenResolution?: number[],
+  timezoneOffset?: number,
+  timezone?: string,
+  sessionStorage?: boolean,
+  localStorage?: boolean,
+  indexedDb?: boolean,
+  addBehaviour?: {
+  },
+  openDatabase?: boolean,
+  cpuClass?: string,
+  platform?: string,
+  plugins?: {
+  }[],
+  webglVendorAndRenderer?: string,
+  webgl?: string[],
+  adBlock?: boolean,
+  hasLiedLanguages?: boolean,
+  hasLiedResolution?: boolean,
+  hasLiedOs?: boolean,
+  hasLiedBrowser?: boolean,
+  touchSupport?: string[],
+  fonts?: string[],
+  audio?: string
+}
+```
+</Accordion>
+
+<Accordion title="evaluatedFactors full type">
+
+```text
+{
+  status?: FAILED | IN_PROGRESS | SUCCESS,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="flow full type">
+
+```text
+{
+  type?: AUTHENTICATION | REGISTRATION | ACCESS | AUTHORIZATION | TRANSACTION
+}
+```
+</Accordion>
+
+<Accordion title="session full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="targetResource full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  type: EXTERNAL,
+  groups?: {
+    name?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created (format ISO-8061). |
+| `details` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `riskPolicySet` | `object \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated (format ISO-8061). |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+  ipAddressReputation?: {
+    level?: string | null,
+    score?: number | null
+  } | null,
+  ipVelocityByUser?: {
+    level?: string | null,
+    reason?: string | null,
+    threshold?: {
+      high?: number | null,
+      medium?: number | null,
+      source?: string | null,
+      calculatedAt?: string | null,
+      expiresAt?: string | null
+    } | null,
+    velocity?: {
+      distinctCount?: number | null,
+      during?: number | null
+    } | null
+  } | null,
+  userVelocityByIp?: {
+    level?: string | null,
+    reason?: string | null,
+    threshold?: {
+      high?: number | null,
+      medium?: number | null,
+      source?: string | null,
+      calculatedAt?: string | null,
+      expiresAt?: string | null
+    } | null,
+    velocity?: {
+      distinctCount?: number | null,
+      during?: number | null
+    } | null
+  } | null,
+  impossibleTravel?: boolean | null,
+  estimatedSpeed?: number | null,
+  anonymousNetworkDetected?: boolean | null,
+  country?: string | null,
+  state?: string | null,
+  city?: string | null,
+  longitude?: number | null,
+  latitude?: number | null,
+  previousSuccessfulTransaction?: {
+    anonymousNetworkDetected?: boolean | null,
+    country?: string | null,
+    state?: string | null,
+    city?: string | null,
+    ip?: string | null,
+    timestamp?: string | null
+  } | null,
+  userBasedRiskBehavior?: {
+    level?: string | null,
+    reason?: string | null
+  } | null,
+  userRiskBehavior?: {
+    level?: string | null,
+    reason?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  browser?: {
+    userAgent?: string | null,
+    cookie?: string | null,
+    language?: string | null,
+    colorDepth?: number | null,
+    deviceMemory?: number | null,
+    hardwareConcurrency?: number | null,
+    screenResolution?: number[] | null,
+    availableScreenResolution?: number[] | null,
+    timezoneOffset?: number | null,
+    timezone?: string | null,
+    sessionStorage?: boolean | null,
+    localStorage?: boolean | null,
+    indexedDb?: boolean | null,
+    addBehaviour?: {
+    } | null,
+    openDatabase?: boolean | null,
+    cpuClass?: string | null,
+    platform?: string | null,
+    plugins?: {
+    }[] | null,
+    webglVendorAndRenderer?: string | null,
+    webgl?: string[] | null,
+    adBlock?: boolean | null,
+    hasLiedLanguages?: boolean | null,
+    hasLiedResolution?: boolean | null,
+    hasLiedOs?: boolean | null,
+    hasLiedBrowser?: boolean | null,
+    touchSupport?: string[] | null,
+    fonts?: string[] | null,
+    audio?: string | null
+  } | null,
+  completionStatus?: string | null,
+  evaluatedFactors?: {
+    status?: string | null,
+    type?: string | null
+  } | null,
+  ip?: string | null,
+  flow?: {
+    type?: string | null
+  } | null,
+  origin?: string | null,
+  session?: {
+    id?: string | null
+  } | null,
+  targetResource?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    groups?: {
+      name?: string | null
+    }[] | null
+  } | null,
+  sharingType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="riskPolicySet full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  type?: string | null,
+  level?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

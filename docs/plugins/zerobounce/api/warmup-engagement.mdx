@@ -1,0 +1,217 @@
+---
+title: "ZeroBounce API: Warmup Engagement"
+sidebarTitle: "Warmup Engagement"
+description: "ZeroBounce API reference for Warmup Engagement: 6 `zerobounce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ZeroBounce API reference](/plugins/zerobounce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustom
+
+`warmupEngagement.createCustom`
+
+Create a custom engagement rule for a from address: reply, important and click percentages. Starts a 7-day cooldown; 409 if one exists.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupEngagement.createCustom({
+	c_from: 'sales@example.com',
+	reply_pct: 20,
+	important_pct: 20,
+	click_pct: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `c_from` | `string` | Yes | The sending address. |
+| `reply_pct` | `number` | Yes | Share of warmup mail answered, 5 to 45. |
+| `important_pct` | `number` | Yes | Share marked important, 5 to 40. |
+| `click_pct` | `number` | Yes | Share with a link clicked, 0 to 70 and at most important_pct × 1.75. |
+
+`click_pct` can be at most `important_pct` × 1.75. Starts a 7-day cooldown.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_update` | `boolean \| null` | No | — |
+| `remaining_seconds` | `number \| null` | No | Seconds left in the 7-day cooldown before the next change. |
+
+
+
+---
+
+## deleteCustom
+
+`warmupEngagement.deleteCustom`
+
+Delete a from address’s custom engagement rule and fall back to a standard one (1-4).
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupEngagement.deleteCustom({ c_from: 'sales@example.com', engagement_rule_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `c_from` | `string` | Yes | The sending address. |
+| `engagement_rule_id` | `number` | Yes | Rule to fall back to: 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getCustom
+
+`warmupEngagement.getCustom`
+
+Get a from address’s custom engagement rule and whether it can be changed yet (seconds left in the 7-day cooldown).
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupEngagement.getCustom({ c_from: 'sales@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `c_from` | `string` | Yes | The sending address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_update` | `boolean \| null` | No | — |
+| `remaining_seconds` | `number \| null` | No | Seconds left in the 7-day cooldown before the next change. |
+
+
+
+---
+
+## listRules
+
+`warmupEngagement.listRules`
+
+List the Warmup engagement rules: -1 Custom, 0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect, each with a description.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupEngagement.listRules({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setRule
+
+`warmupEngagement.setRule`
+
+Set the engagement rule (0-4) of a Warmup from address.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupEngagement.setRule({ c_from: 'sales@example.com', rule_id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `c_from` | `string` | Yes | The sending address. |
+| `rule_id` | `number` | Yes | 0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## updateCustom
+
+`warmupEngagement.updateCustom`
+
+Change a from address’s custom engagement rule. Answers 429 during the 7-day cooldown.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupEngagement.updateCustom({
+	c_from: 'sales@example.com',
+	reply_pct: 25,
+	important_pct: 20,
+	click_pct: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `c_from` | `string` | Yes | The sending address. |
+| `reply_pct` | `number` | Yes | Share of warmup mail answered, 5 to 45. |
+| `important_pct` | `number` | Yes | Share marked important, 5 to 40. |
+| `click_pct` | `number` | Yes | Share with a link clicked, 0 to 70 and at most important_pct × 1.75. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_update` | `boolean \| null` | No | — |
+| `remaining_seconds` | `number \| null` | No | Seconds left in the 7-day cooldown before the next change. |
+
+
+
+---
+

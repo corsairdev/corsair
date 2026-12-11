@@ -1,0 +1,105 @@
+---
+title: "incident.io API: Schedule Entries"
+sidebarTitle: "Schedule Entries"
+description: "incident.io API reference for Schedule Entries: 1 `incidentio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`scheduleEntries.list`
+
+ListScheduleEntries Schedules V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.scheduleEntries.list({ schedule_id: '01FDAG4SAP5TYPT98WGR2N7W91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string` | Yes | The ID of the schedule to get entries for. |
+| `entry_window_start` | `string` | No | The start of the window to get entries for. May also carry an opaque pagination cursor previously returned in `pagination_meta.after` — pass it back here unchanged to fetch the next page (leave `entry_window_end` unchanged from the original request). |
+| `entry_window_end` | `string` | No | The end of the window to get entries for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination_meta` | `object \| null` | No | — |
+| `schedule_entries` | `object \| null` | No | The schedule entries for a window of time, grouped by where they come from. `scheduled` are the entries produced by the schedule's rotation rules before any overrides are taken into account. `overrides` are the one-off changes that apply within the window. `final` is the effective schedule after overrides have been merged in — this is normally the list to use when working out who is on-call. |
+
+<AccordionGroup>
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  after_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule_entries full type">
+
+```text
+{
+  final?: {
+    end_at?: string | null,
+    entry_id?: string | null,
+    fingerprint?: string | null,
+    rotation_id?: string | null,
+    start_at?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null
+  }[] | null,
+  overrides?: {
+    end_at?: string | null,
+    entry_id?: string | null,
+    fingerprint?: string | null,
+    rotation_id?: string | null,
+    start_at?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null
+  }[] | null,
+  scheduled?: {
+    end_at?: string | null,
+    entry_id?: string | null,
+    fingerprint?: string | null,
+    rotation_id?: string | null,
+    start_at?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

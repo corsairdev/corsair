@@ -1,0 +1,198 @@
+---
+title: "HiBob API: Bank Accounts"
+sidebarTitle: "Bank Accounts"
+description: "HiBob API reference for Bank Accounts: 4 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bankAccounts.create`
+
+Create a new bank account entry for a given employee
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.bankAccounts.create({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the employee for whom you want to add the bank account entry. The employee ID is returned in the 'id' field when retrieving an employee's data. &lt;br /&gt; For **testing purposes** you can obtain the Employee ID from the URL in the user interface. |
+| `bankAccountType` | `Checking \| Savings` | No | The list of bank accounts type comes with the above out-of-the-box values. To obtain additional user-defined values, you should fetch the list values call the &lt;a href="https://apidocs.hibob.com/reference/get_company-named-lists-listname"&gt; Get all company lists Metadata API&lt;/a&gt; with `bankaccounttype` in the listname path parameter. |
+| `routingNumber` | `string` | No | The routing number indicates what bank this account is held in. Relevant for US and Canada. |
+| `accountNickname` | `string` | No | The nickname in Bob to easily identify and personalize this account in Online Banking. |
+| `accountNumber` | `string` | No | The account number is the unique identifier at this bank. |
+| `bankName` | `string` | No | The name of the specific financial institution. |
+| `branchAddress` | `string` | No | The bank's address. |
+| `bicOrSwift` | `string` | No | The SWIFT Address assigned to the bank in order to send automated international transfers. |
+| `iban` | `string` | No | The international bank account number (IBAN) for international transfers. |
+| `allocation` | `percent \| amount \| remaining` | No | The salary portion allocated for this account. It can be defined as a percentage of the salary, as a fixed amount, or to allocate all of the remaining funds. The list of possible values cannot be modified. The values that correspond to this field should be provided in the 'amount' field. |
+| `amount` | `number` | No | Use this field to provide the values that correspond to the ‘allocation’ field. If allocation is 'percent' this value represents the percentage of the salary portion to allocate. If allocation is 'amount' this value represents the fixed amount of the salary portion to allocate. If allocation is 'remaining' then the amount field should remain empty. This indicates that all of the remaining funds will be allocated to this account. |
+| `useForBonus` | `boolean` | No | An indication whether this bank account is used for bonuses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`bankAccounts.delete`
+
+Deletes a bank account entry from a given employee's bank accounts table
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.bankAccounts.delete({ id: '1001', entry_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the employee for whom you want to delete the bank account entry. The employee ID is returned in the 'id' field when retrieving an employee's data. &lt;br /&gt; For **testing purposes** you can obtain the Employee ID from the URL in the user interface. |
+| `entry_id` | `number` | Yes | The ID of the entry in the bank accounts table which you want to delete. To obtain the bank account entry use the GET /people/&#123;id&#125;/bank-accounts endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`bankAccounts.list`
+
+&lt;p&gt;Returns a list of the bank accounts table entries for a given employee.&lt;/p&gt; &lt;p&gt;&lt;b&gt;Important:&lt;/b&gt;&lt;br&gt;The Bank Account details are listed under the 'Financial' category in Bob's UI. They include basic bank account details, and may include also a list of bank accounts (if using more than a single bank account). &lt;br&gt;&lt;br&gt; &lt;b&gt;If you are using a list of Bank Accounts&lt;/b&gt;: &lt;br&gt; Use this endpoint will fetch the &lt;b&gt;list of bank accounts&lt;/b&gt;.&lt;br&gt; Use the &lt;a href="https://apidocs.hibob.com/reference/get_people-custom-tables-metadata-custom-table-id"&gt; Read metadata for specific custom table&lt;/a&gt; endpoint and provide the table name: `bankAccounts` to fetch the table's metadata. &lt;/p&gt; &lt;p&gt;&lt;b&gt;If you are using only a single Bank Account&lt;/b&gt;: &lt;br&gt; To fetch the basic bank account details (not the table), use the &lt;a href="https://apidocs.hibob.com/reference/people" target="_blank"&gt;employee's search endpoint&lt;/a&gt; instead, and specify the fields you want to fetch (e.g. 'financial.bankName'). To learn more, s
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.bankAccounts.list({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the employee for whom you want to fetch the bank account entries. The employee ID is returned in the 'id' field when retrieving an employee's data. &lt;br /&gt; For **testing purposes** you can obtain the Employee ID from the URL in the user interface. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[] \| null` | No | — |
+| `restricted_columns` | `object \| null` | No | Indicates which columns were filtered from the response due to field-level permissions. This object is only present when the service user has partial column permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/employee-data-api-field-level-permissions#detecting-restricted-columns-in-api-responses" target="_blank"&gt;Field level permissions&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  bankAccountType?: string | null,
+  routingNumber?: string | null,
+  accountNickname?: string | null,
+  accountNumber?: string | null,
+  bankName?: string | null,
+  branchAddress?: string | null,
+  bicOrSwift?: string | null,
+  iban?: string | null,
+  allocation?: string | null,
+  amount?: number | null,
+  useForBonus?: boolean | null,
+  id?: number | null,
+  changedBy?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restricted_columns full type">
+
+```text
+{
+  no_view_permission?: string[] | null,
+  no_view_history_permission?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bankAccounts.update`
+
+This endpoint updates an entry in the employee’s Bank accounts table.&lt;br&gt; The unique identifier for the bank account entry is the entry id. To obtain the employee's bank account entries use the GET /people/&#123;employee-id&#125;/bank-accounts endpoint.&lt;br&gt; &lt;p&gt;**Notes**: &lt;br /&gt; 1. **Out-of-the-box columns**: These columns will be completely overwritten with the data provided in your payload. Any columns not included in the payload will be cleared (set to empty values). 2. **Custom columns**: These columns will remain unchanged unless explicitly included in the payload. &lt;/p&gt;
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.bankAccounts.update({
+	id: '1001',
+	entry_id: 1,
+	bankAccountType: 'Checking',
+	accountNickname: 'Payroll',
+	accountNumber: '0000000001',
+	routingNumber: '000000000',
+	bankName: 'Example Bank',
+	allocation: 'remaining',
+	useForBonus: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the employee for whom you want to update the bank account entry. The employee ID is returned in the 'id' field when retrieving an employee's data. &lt;br /&gt; For **testing purposes** you can obtain the Employee ID from the URL in the user interface. |
+| `entry_id` | `number` | Yes | The ID of the entry in the bank accounts table which you are updating. To obtain the bank account entry use the GET /people/&#123;id&#125;/bank-accounts endpoint. |
+| `bankAccountType` | `Checking \| Savings` | No | The list of bank accounts type comes with the above out-of-the-box values. To obtain additional user-defined values, you should fetch the list values call the &lt;a href="https://apidocs.hibob.com/reference/get_company-named-lists-listname"&gt; Get all company lists Metadata API&lt;/a&gt; with `bankaccounttype` in the listname path parameter. |
+| `routingNumber` | `string` | No | The routing number indicates what bank this account is held in. Relevant for US and Canada. |
+| `accountNickname` | `string` | No | The nickname in Bob to easily identify and personalize this account in Online Banking. |
+| `accountNumber` | `string` | No | The account number is the unique identifier at this bank. |
+| `bankName` | `string` | No | The name of the specific financial institution. |
+| `branchAddress` | `string` | No | The bank's address. |
+| `bicOrSwift` | `string` | No | The SWIFT Address assigned to the bank in order to send automated international transfers. |
+| `iban` | `string` | No | The international bank account number (IBAN) for international transfers. |
+| `allocation` | `percent \| amount \| remaining` | No | The salary portion allocated for this account. It can be defined as a percentage of the salary, as a fixed amount, or to allocate all of the remaining funds. The list of possible values cannot be modified. The values that correspond to this field should be provided in the 'amount' field. |
+| `amount` | `number` | No | Use this field to provide the values that correspond to the ‘allocation’ field. If allocation is 'percent' this value represents the percentage of the salary portion to allocate. If allocation is 'amount' this value represents the fixed amount of the salary portion to allocate. If allocation is 'remaining' then the amount field should remain empty. This indicates that all of the remaining funds will be allocated to this account. |
+| `useForBonus` | `boolean` | No | An indication whether this bank account is used for bonuses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

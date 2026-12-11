@@ -1,0 +1,472 @@
+---
+title: "Zoho CRM API: Notifications"
+sidebarTitle: "Notifications"
+description: "Zoho CRM API reference for Notifications: 5 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## disable
+
+`notifications.disable`
+
+Disable notification channels. To disable one or more notification channels in your Zoho CRM organization. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.notifications.disable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_ids` | `string` | No | Specify a comma-separated list of channel IDs identifying the notification channels to disable. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  watch?: {
+    code?: string | null,
+    details?: {
+      resource_uri?: string | null,
+      resource_id?: string | null,
+      channel_id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  watch?: (
+    {
+      code?: string | null,
+      details?: {
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        expected_data_type?: string | null,
+        json_path?: string | null,
+        ambiguity_due_to?: {
+          api_name?: string | null,
+          json_path?: string | null
+        }[] | null,
+        expected_fields?: {
+          api_name?: string | null,
+          json_path?: string | null
+        }[] | null,
+        dependee?: {
+          api_name?: string | null,
+          json_path?: string | null
+        } | null,
+        supported_values?: string[] | null,
+        maximum_length?: number | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enable
+
+`notifications.enable`
+
+Create notification channels. To create one or more notification channels in your Zoho CRM organization. Zoho posts change events to notify_url until channel_expiry (at most one day ahead; one week for some modules).
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.notifications.enable({
+	watch: [{
+		notify_url: 'https://example.com/callback',
+		events: ['example'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watch` | `object[]` | Yes | Specify the list of notification channels to create. |
+
+<AccordionGroup>
+<Accordion title="watch full type">
+
+```text
+{
+  notify_url: string,
+  channel_id?: string,
+  channel_expiry?: string,
+  events: string[],
+  token?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  watch?: {
+    code?: string | null,
+    details?: {
+      events?: {
+        channel_expiry?: string | null,
+        resource_uri?: string | null,
+        resource_id?: string | null,
+        resource_name?: string | null,
+        channel_id?: string | null
+      }[] | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  watch?: (
+    {
+      code?: string | null,
+      details?: {
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        expected_data_type?: string | null,
+        json_path?: string | null,
+        ambiguity_due_to?: {
+          api_name?: string | null,
+          json_path?: string | null
+        }[] | null,
+        expected_fields?: {
+          api_name?: string | null,
+          json_path?: string | null
+        }[] | null,
+        dependee?: {
+          api_name?: string | null,
+          json_path?: string | null
+        } | null,
+        supported_values?: string[] | null,
+        maximum_length?: number | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`notifications.list`
+
+List active notification channels. To retrieve the list of active notification channels configured for your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.notifications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | No | Specify the API name of the CRM module to filter the notification channel list. Refer to the [Get Modules](https://www.zoho.com/crm/developer/docs/api/v8/modules-api.html) resource for valid values. |
+| `channel_id` | `string` | No | Specify the unique identifier of a single notification channel to filter the results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  watch?: {
+    notify_on_related_action?: boolean | null,
+    channel_expiry?: string | null,
+    return_affected_field_values?: boolean | null,
+    resource_uri?: string | null,
+    resource_id?: string | null,
+    notify_url?: string | null,
+    resource_name?: string | null,
+    fields?: any[] | null | null,
+    notification_condition?: {
+      field_selection?: {
+        group_operator?: string | null,
+        group?: {
+          field?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null,
+          group_operator?: string | null | null,
+          group?: any[] | null | null
+        }[] | null
+      } | null,
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      type?: string | null
+    }[] | null | null,
+    channel_id?: string | null,
+    events?: string[] | null,
+    token?: string | null | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`notifications.update`
+
+Update full notification details. To replace all properties of an existing notification channel in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.notifications.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watch` | `object[]` | No | Specify the list of notification channel replacements. |
+
+<AccordionGroup>
+<Accordion title="watch full type">
+
+```text
+{
+  channel_id: string,
+  notify_url: string,
+  channel_expiry?: string,
+  events: string[],
+  notification_condition?: {
+    type: string
+  }[],
+  notify_on_related_action?: boolean,
+  return_affected_field_values?: boolean,
+  token?: string,
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  watch?: {
+    code?: string | null,
+    details?: {
+      events?: {
+        channel_expiry?: string | null,
+        resource_uri?: string | null,
+        resource_id?: string | null,
+        resource_name?: string | null,
+        channel_id?: string | null
+      }[] | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  watch?: (
+    {
+      code?: string | null,
+      details?: {
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        expected_data_type?: string | null,
+        json_path?: string | null,
+        ambiguity_due_to?: {
+          api_name?: string | null,
+          json_path?: string | null
+        }[] | null,
+        expected_fields?: {
+          api_name?: string | null,
+          json_path?: string | null
+        }[] | null,
+        dependee?: {
+          api_name?: string | null,
+          json_path?: string | null
+        } | null,
+        supported_values?: string[] | null,
+        maximum_length?: number | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateInfo
+
+`notifications.updateInfo`
+
+Update notification channel information. To partially update the properties of a notification channel in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.notifications.updateInfo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | No | Specify the unique identifier of a single notification channel to filter the results. |
+| `watch` | `object[]` | No | Specify the list of notification channel replacements. |
+
+<AccordionGroup>
+<Accordion title="watch full type">
+
+```text
+{
+  channel_id: string,
+  notify_url: string,
+  channel_expiry?: string,
+  events: string[],
+  notification_condition?: {
+    type: string
+  }[],
+  notify_on_related_action?: boolean,
+  return_affected_field_values?: boolean,
+  token?: string,
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  watch?: {
+    code?: string | null,
+    details?: {
+      events?: {
+        channel_expiry?: string | null,
+        resource_uri?: string | null,
+        resource_id?: string | null,
+        resource_name?: string | null,
+        channel_id?: string | null
+      }[] | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  watch?: (
+    {
+      code?: string | null,
+      details?: {
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        expected_data_type?: string | null,
+        json_path?: string | null,
+        ambiguity_due_to?: {
+          api_name?: string | null,
+          json_path?: string | null
+        }[] | null,
+        expected_fields?: {
+          api_name?: string | null,
+          json_path?: string | null
+        }[] | null,
+        dependee?: {
+          api_name?: string | null,
+          json_path?: string | null
+        } | null,
+        supported_values?: string[] | null,
+        maximum_length?: number | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

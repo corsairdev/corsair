@@ -1,0 +1,70 @@
+---
+title: "CometAPI API: Embeddings"
+sidebarTitle: "Embeddings"
+description: "CometAPI API reference for Embeddings: 1 `cometapi.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`embeddings.create`
+
+Create embeddings for the supplied inputs. Input tokens are billed at the model rate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.embeddings.create({ model: 'text-embedding-3-small', input: 'The food was delicious and the waiter was friendly.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The embedding model to use. See the [Models page](/overview/models) for current embedding model IDs. |
+| `input` | `string \| string[] \| number[][]` | Yes | The text to embed. Can be a single string, an array of strings, or an array of token arrays. Each input must not exceed the model's maximum token limit (8,191 tokens for `text-embedding-3-*` models). |
+| `encoding_format` | `float \| base64` | No | The format of the returned embedding vectors. `float` returns an array of floating-point numbers. `base64` returns a base64-encoded string representation, which can reduce response size for large batches. |
+| `dimensions` | `number` | No | The number of dimensions for the output embedding vector. Only supported by `text-embedding-3-*` models. Reducing dimensions can lower storage costs while maintaining most of the embedding's utility. |
+| `user` | `string` | No | A unique identifier for your end-user, which can help monitor and detect abuse. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type, always `list`. |
+| `data` | `object[] \| null` | No | An array of embedding objects, one per input text. When multiple inputs are provided, results are returned in the same order as the input. |
+| `model` | `string \| null` | No | The model used to generate the embeddings. |
+| `usage` | `object \| null` | No | Token usage statistics for this request. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  index?: number | null,
+  embedding?: number[] | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  total_tokens?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

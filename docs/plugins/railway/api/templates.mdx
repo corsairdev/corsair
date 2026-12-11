@@ -1,0 +1,1304 @@
+---
+title: "Railway API: Templates"
+sidebarTitle: "Templates"
+description: "Railway API reference for Templates: 15 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`templates.clone`
+
+Duplicates an existing template
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.templates.clone({
+	input: { code: 'postgres' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  code: string,
+  workspaceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeProjects` | `number \| null` | No | — |
+| `canvasConfig` | `any \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `communityThreadSlug` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `demoProjectId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `guides` | `object \| null` | No | — |
+| `health` | `number \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `isApproved` | `boolean \| null` | No | — |
+| `isOuterEdge` | `boolean \| null` | No | — |
+| `isV2Template` | `boolean \| null` | No | — |
+| `isVerified` | `boolean \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `maintainer` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projects` | `number \| null` | No | — |
+| `publishingAllowance` | `object \| null` | No | How many templates this template's workspace may have live, and how many it has. New publishes are also rate limited per day; that limit is not reported here and surfaces as an error when hit. See https://docs.railway.com/templates/publish-and-share#publishing-limits |
+| `publishingRestrictionId` | `string \| null` | No | The active restriction stopping this workspace publishing templates, so a restricted author can be sent to the page that explains it and takes the appeal. Null when publishing is not restricted, and for anyone but the template's owner: the `template` query is public, and whether a workspace is under an abuse restriction is not. |
+| `readme` | `string \| null` | No | — |
+| `recentProjects` | `number \| null` | No | — |
+| `serializedConfig` | `any \| null` | No | — |
+| `similarTemplates` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `supportHealthMetrics` | `any \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `totalPayout` | `number \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  avatar?: string | null,
+  hasPublicProfile?: boolean | null,
+  name?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guides full type">
+
+```text
+{
+  post?: string | null,
+  video?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="maintainer full type">
+
+```text
+{
+  avatar?: string | null,
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishingAllowance full type">
+
+```text
+{
+  blockedReason?: string | null,
+  deployingWorkspaces?: number | null,
+  deployingWorkspacesPerExtraLive?: number | null,
+  liveLimit?: number | null,
+  liveTemplates?: number | null,
+  status?: string | null,
+  workspaceAgeDays?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="similarTemplates full type">
+
+```text
+{
+  code?: string | null,
+  createdAt?: string | null,
+  deploys?: number | null,
+  description?: string | null,
+  health?: number | null,
+  image?: string | null,
+  name?: string | null,
+  userId?: string | null,
+  workspaceId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`templates.count`
+
+Count all published templates
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.templates.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `number`
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Deletes a template
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.templates.delete({
+	id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  workspaceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## deploy
+
+`templates.deploy`
+
+Deploy a template (by id or code) into a project and environment; the services it creates run on usage-billed compute
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.templates.deploy({
+	input: { serializedConfig: 'example', templateId: '0000000b-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId?: string,
+  existingRootServiceId?: string,
+  projectId?: string,
+  serializedConfig: any,
+  stageOnly?: boolean,
+  templateId: string,
+  workspaceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `workflowId` | `string \| null` | No | — |
+
+
+
+---
+
+## ejectServiceSource
+
+`templates.ejectServiceSource`
+
+Ejects a service from the template and creates a new repo in the provided org
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.templates.ejectServiceSource({
+	input: {
+		projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17',
+		repoName: 'example',
+		repoOwner: 'example',
+		serviceIds: ['00000004-5c1e-4d8a-9f43-2b6e1c0a9d17'],
+		upstreamUrl: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  projectId: string,
+  repoName: string,
+  repoOwner: string,
+  serviceIds: string[],
+  upstreamUrl: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## generate
+
+`templates.generate`
+
+Generate a template for a project
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.templates.generate({
+	input: { projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId?: string,
+  projectId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeProjects` | `number \| null` | No | — |
+| `canvasConfig` | `any \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `communityThreadSlug` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `demoProjectId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `guides` | `object \| null` | No | — |
+| `health` | `number \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `isApproved` | `boolean \| null` | No | — |
+| `isOuterEdge` | `boolean \| null` | No | — |
+| `isV2Template` | `boolean \| null` | No | — |
+| `isVerified` | `boolean \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `maintainer` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projects` | `number \| null` | No | — |
+| `publishingAllowance` | `object \| null` | No | How many templates this template's workspace may have live, and how many it has. New publishes are also rate limited per day; that limit is not reported here and surfaces as an error when hit. See https://docs.railway.com/templates/publish-and-share#publishing-limits |
+| `publishingRestrictionId` | `string \| null` | No | The active restriction stopping this workspace publishing templates, so a restricted author can be sent to the page that explains it and takes the appeal. Null when publishing is not restricted, and for anyone but the template's owner: the `template` query is public, and whether a workspace is under an abuse restriction is not. |
+| `readme` | `string \| null` | No | — |
+| `recentProjects` | `number \| null` | No | — |
+| `serializedConfig` | `any \| null` | No | — |
+| `similarTemplates` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `supportHealthMetrics` | `any \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `totalPayout` | `number \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  avatar?: string | null,
+  hasPublicProfile?: boolean | null,
+  name?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guides full type">
+
+```text
+{
+  post?: string | null,
+  video?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="maintainer full type">
+
+```text
+{
+  avatar?: string | null,
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishingAllowance full type">
+
+```text
+{
+  blockedReason?: string | null,
+  deployingWorkspaces?: number | null,
+  deployingWorkspacesPerExtraLive?: number | null,
+  liveLimit?: number | null,
+  liveTemplates?: number | null,
+  status?: string | null,
+  workspaceAgeDays?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="similarTemplates full type">
+
+```text
+{
+  code?: string | null,
+  createdAt?: string | null,
+  deploys?: number | null,
+  description?: string | null,
+  health?: number | null,
+  image?: string | null,
+  name?: string | null,
+  userId?: string | null,
+  workspaceId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`templates.get`
+
+Get a template by code or ID or GitHub owner and repo
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.templates.get({ code: 'postgres' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | No | — |
+| `id` | `string` | No | — |
+| `owner` | `string` | No | — |
+| `repo` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeProjects` | `number \| null` | No | — |
+| `canvasConfig` | `any \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `communityThreadSlug` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `demoProjectId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `guides` | `object \| null` | No | — |
+| `health` | `number \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `isApproved` | `boolean \| null` | No | — |
+| `isOuterEdge` | `boolean \| null` | No | — |
+| `isV2Template` | `boolean \| null` | No | — |
+| `isVerified` | `boolean \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `maintainer` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projects` | `number \| null` | No | — |
+| `publishingAllowance` | `object \| null` | No | How many templates this template's workspace may have live, and how many it has. New publishes are also rate limited per day; that limit is not reported here and surfaces as an error when hit. See https://docs.railway.com/templates/publish-and-share#publishing-limits |
+| `publishingRestrictionId` | `string \| null` | No | The active restriction stopping this workspace publishing templates, so a restricted author can be sent to the page that explains it and takes the appeal. Null when publishing is not restricted, and for anyone but the template's owner: the `template` query is public, and whether a workspace is under an abuse restriction is not. |
+| `readme` | `string \| null` | No | — |
+| `recentProjects` | `number \| null` | No | — |
+| `serializedConfig` | `any \| null` | No | — |
+| `similarTemplates` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `supportHealthMetrics` | `any \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `totalPayout` | `number \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  avatar?: string | null,
+  hasPublicProfile?: boolean | null,
+  name?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guides full type">
+
+```text
+{
+  post?: string | null,
+  video?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="maintainer full type">
+
+```text
+{
+  avatar?: string | null,
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishingAllowance full type">
+
+```text
+{
+  blockedReason?: string | null,
+  deployingWorkspaces?: number | null,
+  deployingWorkspacesPerExtraLive?: number | null,
+  liveLimit?: number | null,
+  liveTemplates?: number | null,
+  status?: string | null,
+  workspaceAgeDays?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="similarTemplates full type">
+
+```text
+{
+  code?: string | null,
+  createdAt?: string | null,
+  deploys?: number | null,
+  description?: string | null,
+  health?: number | null,
+  image?: string | null,
+  name?: string | null,
+  userId?: string | null,
+  workspaceId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+Get all published templates, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `first` | `number` | No | — |
+| `last` | `number` | No | — |
+| `recommended` | `boolean` | No | If set to true, only recommended templates will be returned. |
+| `verified` | `boolean` | No | If set to true, only verified templates will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  activeProjects?: number | null,
+  canvasConfig?: any | null,
+  category?: string | null,
+  code?: string | null,
+  communityThreadSlug?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    avatar?: string | null,
+    hasPublicProfile?: boolean | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  demoProjectId?: string | null,
+  description?: string | null,
+  guides?: {
+    post?: string | null,
+    video?: string | null
+  } | null,
+  health?: number | null,
+  id?: string | null,
+  image?: string | null,
+  isApproved?: boolean | null,
+  isOuterEdge?: boolean | null,
+  isV2Template?: boolean | null,
+  isVerified?: boolean | null,
+  languages?: string[] | null,
+  maintainer?: {
+    avatar?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  projects?: number | null,
+  publishingAllowance?: {
+    blockedReason?: string | null,
+    deployingWorkspaces?: number | null,
+    deployingWorkspacesPerExtraLive?: number | null,
+    liveLimit?: number | null,
+    liveTemplates?: number | null,
+    status?: string | null,
+    workspaceAgeDays?: number | null
+  } | null,
+  publishingRestrictionId?: string | null,
+  readme?: string | null,
+  recentProjects?: number | null,
+  serializedConfig?: any | null,
+  similarTemplates?: {
+    code?: string | null,
+    createdAt?: string | null,
+    deploys?: number | null,
+    description?: string | null,
+    health?: number | null,
+    image?: string | null,
+    name?: string | null,
+    userId?: string | null,
+    workspaceId?: string | null
+  }[] | null,
+  status?: string | null,
+  supportHealthMetrics?: any | null,
+  tags?: string[] | null,
+  totalPayout?: number | null,
+  updatedAt?: string | null,
+  workspaceId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics
+
+`templates.metrics`
+
+Get the metrics for a template
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.templates.metrics({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeDeployments` | `number \| null` | No | — |
+| `deploymentsLast90Days` | `number \| null` | No | — |
+| `earningsLast30Days` | `number \| null` | No | — |
+| `earningsLast90Days` | `number \| null` | No | — |
+| `eligibleForSupportBonus` | `boolean \| null` | No | — |
+| `supportHealth` | `number \| null` | No | — |
+| `templateHealth` | `number \| null` | No | — |
+| `totalDeployments` | `number \| null` | No | — |
+| `totalEarnings` | `number \| null` | No | — |
+
+
+
+---
+
+## publish
+
+`templates.publish`
+
+Publishes a template
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.templates.publish({
+	id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	input: { category: 'example', description: 'Corsair example', readme: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  category: string,
+  demoProjectId?: string,
+  description: string,
+  image?: string,
+  readme: string,
+  workspaceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeProjects` | `number \| null` | No | — |
+| `canvasConfig` | `any \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `communityThreadSlug` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `demoProjectId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `guides` | `object \| null` | No | — |
+| `health` | `number \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `isApproved` | `boolean \| null` | No | — |
+| `isOuterEdge` | `boolean \| null` | No | — |
+| `isV2Template` | `boolean \| null` | No | — |
+| `isVerified` | `boolean \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `maintainer` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projects` | `number \| null` | No | — |
+| `publishingAllowance` | `object \| null` | No | How many templates this template's workspace may have live, and how many it has. New publishes are also rate limited per day; that limit is not reported here and surfaces as an error when hit. See https://docs.railway.com/templates/publish-and-share#publishing-limits |
+| `publishingRestrictionId` | `string \| null` | No | The active restriction stopping this workspace publishing templates, so a restricted author can be sent to the page that explains it and takes the appeal. Null when publishing is not restricted, and for anyone but the template's owner: the `template` query is public, and whether a workspace is under an abuse restriction is not. |
+| `readme` | `string \| null` | No | — |
+| `recentProjects` | `number \| null` | No | — |
+| `serializedConfig` | `any \| null` | No | — |
+| `similarTemplates` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `supportHealthMetrics` | `any \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `totalPayout` | `number \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  avatar?: string | null,
+  hasPublicProfile?: boolean | null,
+  name?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guides full type">
+
+```text
+{
+  post?: string | null,
+  video?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="maintainer full type">
+
+```text
+{
+  avatar?: string | null,
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishingAllowance full type">
+
+```text
+{
+  blockedReason?: string | null,
+  deployingWorkspaces?: number | null,
+  deployingWorkspacesPerExtraLive?: number | null,
+  liveLimit?: number | null,
+  liveTemplates?: number | null,
+  status?: string | null,
+  workspaceAgeDays?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="similarTemplates full type">
+
+```text
+{
+  code?: string | null,
+  createdAt?: string | null,
+  deploys?: number | null,
+  description?: string | null,
+  health?: number | null,
+  image?: string | null,
+  name?: string | null,
+  userId?: string | null,
+  workspaceId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revert
+
+`templates.revert`
+
+Reverts an HA cluster to standalone mode using template metadata to derive variables to remove
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.templates.revert({
+	input: {
+		environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17',
+		projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17',
+		rootServiceId: 'example',
+		templateCode: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId: string,
+  groupId?: string,
+  projectId: string,
+  rootServiceId: string,
+  stageOnly?: boolean,
+  templateCode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `workflowId` | `string \| null` | No | — |
+
+
+
+---
+
+## search
+
+`templates.search`
+
+Search published templates using the backend-ranked template search index, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.templates.search({ query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `category` | `string` | No | If set, only templates in this category will be returned. |
+| `first` | `number` | No | — |
+| `last` | `number` | No | — |
+| `query` | `string` | Yes | Search term to filter templates. Empty query returns browse-style results. |
+| `verified` | `boolean` | No | If set, only templates matching this verification state will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  code?: string | null,
+  creatorName?: string | null,
+  deploymentCount?: number | null,
+  description?: string | null,
+  healthScore?: number | null,
+  id?: string | null,
+  image?: string | null,
+  isVerified?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sourceForProject
+
+`templates.sourceForProject`
+
+Get the source template for a project
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.templates.sourceForProject({ projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeProjects` | `number \| null` | No | — |
+| `canvasConfig` | `any \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `communityThreadSlug` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `demoProjectId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `guides` | `object \| null` | No | — |
+| `health` | `number \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `isApproved` | `boolean \| null` | No | — |
+| `isOuterEdge` | `boolean \| null` | No | — |
+| `isV2Template` | `boolean \| null` | No | — |
+| `isVerified` | `boolean \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `maintainer` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projects` | `number \| null` | No | — |
+| `publishingAllowance` | `object \| null` | No | How many templates this template's workspace may have live, and how many it has. New publishes are also rate limited per day; that limit is not reported here and surfaces as an error when hit. See https://docs.railway.com/templates/publish-and-share#publishing-limits |
+| `publishingRestrictionId` | `string \| null` | No | The active restriction stopping this workspace publishing templates, so a restricted author can be sent to the page that explains it and takes the appeal. Null when publishing is not restricted, and for anyone but the template's owner: the `template` query is public, and whether a workspace is under an abuse restriction is not. |
+| `readme` | `string \| null` | No | — |
+| `recentProjects` | `number \| null` | No | — |
+| `serializedConfig` | `any \| null` | No | — |
+| `similarTemplates` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `supportHealthMetrics` | `any \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `totalPayout` | `number \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  avatar?: string | null,
+  hasPublicProfile?: boolean | null,
+  name?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guides full type">
+
+```text
+{
+  post?: string | null,
+  video?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="maintainer full type">
+
+```text
+{
+  avatar?: string | null,
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishingAllowance full type">
+
+```text
+{
+  blockedReason?: string | null,
+  deployingWorkspaces?: number | null,
+  deployingWorkspacesPerExtraLive?: number | null,
+  liveLimit?: number | null,
+  liveTemplates?: number | null,
+  status?: string | null,
+  workspaceAgeDays?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="similarTemplates full type">
+
+```text
+{
+  code?: string | null,
+  createdAt?: string | null,
+  deploys?: number | null,
+  description?: string | null,
+  health?: number | null,
+  image?: string | null,
+  name?: string | null,
+  userId?: string | null,
+  workspaceId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unpublish
+
+`templates.unpublish`
+
+Unpublishes a template
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.templates.unpublish({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## updateVolume
+
+`templates.updateVolume`
+
+Sets the default size (in MB) for a volume mount in a template's config. New volumes created when the template is deployed are provisioned at this size, clamped to the deployer's plan maximum. Pass sizeMB: null to clear the pre-size and fall back to the plan default. Editing a template requires maintainer access
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.templates.updateVolume({ serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17', templateId: '0000000b-5c1e-4d8a-9f43-2b6e1c0a9d17', volumeId: '00000007-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceId` | `string` | Yes | — |
+| `sizeMB` | `number` | No | — |
+| `templateId` | `string` | Yes | — |
+| `volumeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeProjects` | `number \| null` | No | — |
+| `canvasConfig` | `any \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `communityThreadSlug` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `demoProjectId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `guides` | `object \| null` | No | — |
+| `health` | `number \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `isApproved` | `boolean \| null` | No | — |
+| `isOuterEdge` | `boolean \| null` | No | — |
+| `isV2Template` | `boolean \| null` | No | — |
+| `isVerified` | `boolean \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `maintainer` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projects` | `number \| null` | No | — |
+| `publishingAllowance` | `object \| null` | No | How many templates this template's workspace may have live, and how many it has. New publishes are also rate limited per day; that limit is not reported here and surfaces as an error when hit. See https://docs.railway.com/templates/publish-and-share#publishing-limits |
+| `publishingRestrictionId` | `string \| null` | No | The active restriction stopping this workspace publishing templates, so a restricted author can be sent to the page that explains it and takes the appeal. Null when publishing is not restricted, and for anyone but the template's owner: the `template` query is public, and whether a workspace is under an abuse restriction is not. |
+| `readme` | `string \| null` | No | — |
+| `recentProjects` | `number \| null` | No | — |
+| `serializedConfig` | `any \| null` | No | — |
+| `similarTemplates` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `supportHealthMetrics` | `any \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `totalPayout` | `number \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  avatar?: string | null,
+  hasPublicProfile?: boolean | null,
+  name?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guides full type">
+
+```text
+{
+  post?: string | null,
+  video?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="maintainer full type">
+
+```text
+{
+  avatar?: string | null,
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishingAllowance full type">
+
+```text
+{
+  blockedReason?: string | null,
+  deployingWorkspaces?: number | null,
+  deployingWorkspacesPerExtraLive?: number | null,
+  liveLimit?: number | null,
+  liveTemplates?: number | null,
+  status?: string | null,
+  workspaceAgeDays?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="similarTemplates full type">
+
+```text
+{
+  code?: string | null,
+  createdAt?: string | null,
+  deploys?: number | null,
+  description?: string | null,
+  health?: number | null,
+  image?: string | null,
+  name?: string | null,
+  userId?: string | null,
+  workspaceId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

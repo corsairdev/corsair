@@ -1,0 +1,475 @@
+---
+title: "TikTok Ads API: Reports"
+sidebarTitle: "Reports"
+description: "TikTok Ads API reference for Reports: 7 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelTask
+
+`reports.cancelTask`
+
+Use this endpoint to cancel an asynchronous report task that is either queued or currently being processed. Canceling an incorrect or long-running task can help save you time by allowing other queued tasks to proceed to the processing stage. Permission scope: Reporting &gt; Consolidated Report.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.reports.cancelTask({ advertiser_id: '7012345678901234567', task_id: '7089012345678901234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. Note : If you use `advertiser_ids` when calling /report/task/create/ (POST method), you need to set this field to one of the Advertiser IDs specified via `advertiser_ids`. |
+| `task_id` | `string` | Yes | The ID of an asynchronous report task that is either queued or currently being processed. To obtain such a task ID, first use /report/task/create/ to create an asynchronous report task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkTask
+
+`reports.checkTask`
+
+Use this endpoint to check the status of an asynchronous report task. Permission scope: Reporting &gt; Consolidated Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.reports.checkTask({ advertiser_id: '7012345678901234567', task_id: '1a69fcf3-9d1f-5885-8e6b-1f5b62840205' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. Note : If you use `advertiser_ids` when calling /report/task/create/ (POST method), you need to set this field to one of the Advertiser IDs specified via `advertiser_ids`. |
+| `task_id` | `string` | Yes | The ID of the asynchronous report task. You can get the ID via the response of /report/task/create/ endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: any | null,
+  message?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTask
+
+`reports.createTask`
+
+Use this endpoint to create an asynchronous report task. See Run an asynchronous report to learn about how to run an asynchronous report. You can use different endpoints to create a standard (synchronous) report and an asynchrounous report. To find out the supported dimensions, metrics, and use cases for different report types, see Report types. Permission scope: Reporting &gt; Consolidated Report.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.reports.createTask({
+	report_type: 'BASIC',
+	dimensions: ['campaign_id', 'stat_time_day'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | No | Either `advertiser_id` or `advertiser_ids` has to be set. If you pass in both `advertiser_id` and `advertiser_ids`, `advertiser_id` will be ignored. Advertiser ID. |
+| `advertiser_ids` | `string[]` | No | Either `advertiser_id` or `advertiser_ids` has to be set. If you pass in both `advertiser_id` and `advertiser_ids`, `advertiser_id` will be ignored. A list of advertiser IDs. Max size: 5. Note : - This field is only valid when `report_type` is `BASIC` or `AUDIENCE`. |
+| `service_type` | `string` | No | Ad service type. Enum values: - `AUCTION`: auction ads, or both auction ads and reservation ads. - `RESERVATION` ( deprecated ) : reservation ads. Default value: `AUCTION`. |
+| `report_type` | `string` | Yes | Report type. Enum values: `BASIC` (basic report), `AUDIENCE` (audience report), `PLAYABLE_MATERIAL` (playable ads report), `CATALOG` (DSA report). When `service_type` is `AUCTION`, `BASIC`, `AUDIENCE`, `PLAYABLE_MATERIAL`, and `CATALOG` reports are all supported. |
+| `data_level` | `string` | No | The data level that you'd like to query in reports. Required when `report_type` is `BASIC`,`AUDIENCE` or `CATALOG`. Enum values: - `AUCTION_AD`: auction ads or both auction ads and reservation ads, ad level. - `AUCTION_ADGROUP`: auction ads or both auction ads and reservation ads, ad group level. |
+| `dimensions` | `string[]` | Yes | Grouping conditions. For example: `["campaign_id", "stat_time_day"]` indicates that both `campaign_id` and `stat_time_day` (days) are grouped. Different report types support different dimensions. |
+| `metrics` | `string[]` | No | Metrics to query. Different report types support different metrics. For supported metrics for each report type, see the corresponding articles under Report types. Default value: `["spend", "impressions"]`. |
+| `start_date` | `string` | No | This field is required when `query_lifetime` is `false` or not specified. Query start date (closed interval) in the format of `YYYY-MM-DD`. The date is based on the ad account time zone. Note : Asynchronous reports have no time range limitations. |
+| `end_date` | `string` | No | This field is required when `query_lifetime` is `false` or not specified. Query end date (closed interval) in the format of `YYYY-MM-DD`. The date is based on the ad account time zone. Note : Asynchronous reports have no time range limitations. |
+| `query_lifetime` | `boolean` | No | Whether to request the lifetime metrics. Default value: `false`. If `query_lifetime` = `true`, the `start_date` and `end_date` parameters will be ignored. The lifetime metric name is the same as the normal one. |
+| `order_field` | `string` | No | Sorting field. All supported metrics (excluding attribute metrics) support sorting. Not sorting by default. |
+| `order_type` | `string` | No | Sorting order. Enum values: `ASC`, `DESC`. Default value: `DESC`. |
+| `enable_report_title_translation` | `boolean` | No | Whether to enable the translation of the title row of the asynchronous report (including dimension names and metric names). For instance, if this field is set to `false`, a report title can be `ad_id` (untranslated title) rather than `AD ID` (translated title). Default value: `true`. |
+| `output_format` | `string` | No | Format of output. Enum values: `CSV_STRING`, `CSV_DOWNLOAD`, `XLSX_DOWNLOAD`. Default value: `CSV_STRING`. |
+| `file_name` | `string` | No | Customized download file name, which is optional to pass when `output_format` is `CSV_DOWNLOAD` or `XLSX_DOWNLOAD`. The maximum length is 255 characters. The file name needs to exclude the following special characters: ['/', '\\t', '\\b', '@', '#', '$', '%', '^', '&', '*', '(', ')', '[', ']']. |
+| `filtering` | `object[]` | No | Filtering conditions. Supported filtering conditions vary based on `service_type` and `data_level`. For filters supported in different report types, refer to the articles under Report types. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  field_name?: string,
+  filter_type?: string,
+  filter_value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadTask
+
+`reports.downloadTask`
+
+Use this endpoint to download the output of the report after an asynchronous report task has completed. Permission scope: Reporting &gt; Consolidated Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.reports.downloadTask({ advertiser_id: '7012345678901234567', task_id: '1a69fcf3-9d1f-5885-8e6b-1f5b62840205' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. Note : If you use `advertiser_ids` when calling /report/task/create/ (POST method), you need to set this field to one of the Advertiser IDs specified via `advertiser_ids`. |
+| `task_id` | `string` | Yes | The ID of the asynchronous report task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  download_url?: any | null,
+  file_name?: any | null,
+  output_format?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdBenchmark
+
+`reports.getAdBenchmark`
+
+Use this endpoint to get the performance data of ads against benchmarks. Note: All data returned via this endpoint has a latency of 30-48 hours. Permission scope: Reporting &gt; Ad Insight Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.reports.getAdBenchmark({
+	advertiser_id: '7012345678901234567',
+	dimensions: ['LOCATION'],
+	filtering: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `compare_time_window` | `string` | No | Time window for comparison (in days). Enum: `7` (default), `14`, `30`, `60` |
+| `dimensions` | `string[]` | Yes | List of dimensions to compare. 1-4 dimensions are allowed. Enum: `LOCATION`, `AD_CATEGORY`, `EXTERNAL_ACTION`, `PLACEMENT` |
+| `metrics_fields` | `string[]` | No | Metrics that you want to get. By default, all metrics will be returned. See the Supported metrics section for supported metrics. |
+| `filtering` | `object` | Yes | Filtering conditions. You must specify one and only one out of the three conditions allowed |
+| `sort_field` | `string` | No | Field to sort by. By default, results will be sorted by `CREATE_TIME` |
+| `sort_type` | `string` | No | Sorting type. Enum: `ASC` (starting from the one that was created earliest), `DES` (starting from the one that was created latest) |
+| `page` | `number` | No | Page number |
+| `page_size` | `number` | No | Page size |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  ad_ids?: string[],
+  adgroup_ids?: string[],
+  campaign_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  compare_date?: any | null,
+  list?: {
+    info?: {
+      ad_id?: any | null,
+      location?: any | null,
+      placement?: any | null,
+      ad_category?: any | null,
+      external_action?: any | null
+    } | null | null,
+    metrics?: {
+      metric_name?: any | null
+    } | null | null
+  } | null | null,
+  page_info?: {
+    page?: any | null,
+    total_page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIntegrated
+
+`reports.getIntegrated`
+
+Use this endpoint to create a synchronous report task. This endpoint can currently return the reporting data of up to 20,000 advertisements. If your number of advertisements exceeds 20,000, please use `campaign_ids` / `adgroup_ids` / `ad_ids` as a filter to obtain the reporting data of all advertisements in batches. Permission scope: Reporting &gt; Consolidated Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.reports.getIntegrated({
+	report_type: 'BASIC',
+	dimensions: ['campaign_id', 'stat_time_day'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | No | You need to pass in either `advertiser_id`/`advertiser_ids` or `bc_id`. - When `report_type` is set to `BASIC` or `AUDIENCE`, pass in `advertiser_id` or `advertiser_ids`. If you pass in both `advertiser_id` and `advertiser_ids`, `advertiser_id` will be ignored. |
+| `advertiser_ids` | `string[]` | No | When `report_type` is set to `BASIC` or `AUDIENCE`, you need to pass in either `advertiser_id` or `advertiser_ids`. If you pass in both `advertiser_id` and `advertiser_ids`, `advertiser_id` will be ignored. Valid when `report_type` is `BASIC` or `AUDIENCE`. A list of advertiser IDs. Max size: 5. |
+| `bc_id` | `string` | No | You need to pass in either `advertiser_id`/`advertiser_ids` or `bc_id`. - When `report_type` is set to `BASIC` or `AUDIENCE`,, pass in `advertiser_id`or `advertiser_ids`. - When `report_type` is set to `PLAYABLE_MATERIAL`, `CATALOG`, or `TT_SHOP`, pass in `advertiser_id`. |
+| `service_type` | `string` | No | Not supported when `report_type` is `BC`. Ad service type. Enum values: - `AUCTION`: auction ads, or both auction ads and reservation ads. - `RESERVATION` ( deprecated ) : reservation ads. Default value when `report_type` is not set to `BC`: `AUCTION`. |
+| `report_type` | `string` | Yes | Report type. Enum values: - `BASIC`: basic report. - `AUDIENCE`: audience report. - `PLAYABLE_MATERIAL`: playable ads report. - `CATALOG`: DSA report. - `BC`: Business Center report. - `TT_SHOP` ( to-be-deprecated ): GMV max ads report. |
+| `data_level` | `string` | No | Not supported when `report_type` is `BC`. Required when `report_type` is `BASIC`,`AUDIENCE` or `CATALOG`. The data level that you'd like to query in reports. Enum values: - `AUCTION_AD`: auction ads or both auction ads and reservation ads, ad level. |
+| `dimensions` | `string[]` | Yes | Grouping conditions. For example: `["campaign_id", "stat_time_day"]` indicates that both `campaign_id` and `stat_time_day` (days) are grouped. Different report types support different dimensions. |
+| `metrics` | `string[]` | No | Metrics to query. Different report types support different metrics. For supported metrics for each report type, see the corresponding articles under Report types. - When `report_type` is set to `BASIC`, `AUDIENCE`, `PLAYABLE_MATERIAL`, or `CATALOG`, the default value is `["spend", "impressions"]`. |
+| `enable_total_metrics` | `boolean` | No | Whether to enable the total added-up data for your requested metrics. When `enable_total_metrics` is enabled, we will provide the aggregate data for all pages as you query different pages. Under this condition, you only need to specify this field when requesting data for the first page. |
+| `start_date` | `string` | No | This field is required when `query_lifetime` is `false` or not specified. Query start date (closed interval) in the format of `YYYY-MM-DD`. The date is based on the ad account time zone. |
+| `end_date` | `string` | No | This field is required when `query_lifetime` is `false` or not specified. Query end date (closed interval) in the format of `YYYY-MM-DD`. The date is based on the ad account time zone. |
+| `query_lifetime` | `boolean` | No | Supported when `report_type` is `BASIC` or `PLAYABLE_MATERIAL`. Whether to request the lifetime metrics. Default value: `False`. If `query_lifetime` = `True`, the `start_date` and `end_date` parameters will be ignored. The lifetime metric name is the same as the normal one. |
+| `multi_adv_report_in_utc_time` | `boolean` | No | Supported when you have used `advertiser_ids` in your request. Whether to set the returned metrics in the local timezone of each respective advertiser. Default value: `false`. If it is set to `true`, the returned metrics will be set to the UTC+0 timezone for all advertisers. |
+| `order_field` | `string` | No | Sorting field. All supported metrics (excluding attribute metrics) support sorting. Not sorting by default. |
+| `order_type` | `string` | No | Sorting order. Enum values: `ASC`, `DESC`. Default value: `DESC`. |
+| `filtering` | `object[]` | No | - Supported when `report_type` is `BASIC`, `AUDIENCE`, `PLAYABLE_MATERIAL`, `CATALOG`, or `BC`. - Not supported when `report_type` is `TT_SHOP`. Filtering conditions. Supported filtering conditions vary based on `service_type` and `data_level`. |
+| `query_mode` | `string` | No | Not supported when `report_type` is `BC`. The way data is queried. Enum values: `REGULAR`, `CHUNK`. Default value: `REGULAR`. With `CHUNK` mode on, data can be returned much faster in a more stable way. Meanwhile, pagination will not be working with `CHUNK`. |
+| `page` | `number` | No | Current page number. Default value: `1`. |
+| `page_size` | `number` | No | Pagination size. Value range: 1-1,000. Default value: `10`. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  field_name?: string,
+  filter_type?: string,
+  filter_value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `X` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVideoPerformance
+
+`reports.getVideoPerformance`
+
+Use this endpoint to get in-second performance data about ads, or Video Insights data about a video. To find out about how Video Insights data can be used, see Creative insights-Video insights data. Permission scope: Reporting &gt; Ad Insight Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.reports.getVideoPerformance({
+	advertiser_id: '7012345678901234567',
+	filtering: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `report_type` | `string` | No | Report type. Enum values: - `AD` to-be-deprecated : A report that provides in-seconds performance data on ads. - `VIDEO`: A Video Insights report on a video. Default value: `AD`. Note : The enum value `AD` will be deprecated in the next API version. We recommend that you use `VIDEO` instead. |
+| `metrics_fields` | `string[]` | No | Metrics that you want to get. By default, all metrics supported for the `report_type` that you specify will be returned. See the Supported metrics section for supported metrics. |
+| `filtering` | `object` | Yes | Filtering conditions. - When `report_type` is set to `AD` or not passed, you need to specify `ad_ids`, `adgroup_ids`, or `campaign_ids`. - When `report_type` is set to `VIDEO`, you need to specify either `material_ids` or `video_ids`. |
+| `sort_field` | `string` | No | Field to sort by. By default, results will be sorted by `CREATE_TIME`. |
+| `sort_type` | `string` | No | Sorting type. Enum values: `ASC` (starting from the one that was created earliest), `DES` (starting from the one that was created latest). |
+| `page` | `number` | No | Page number. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-500. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  ad_ids?: string[],
+  adgroup_ids?: string[],
+  campaign_ids?: string[],
+  material_ids?: string[],
+  video_ids?: string[],
+  start_time?: string,
+  end_time?: string,
+  lifetime?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: {
+    info?: {
+      ad_id?: any | null,
+      video_id?: any | null,
+      duration?: any | null
+    } | null | null,
+    metrics?: {
+      metric_name?: any[] | null | null
+    } | null | null
+  } | null | null,
+  page_info?: {
+    page?: any | null,
+    total_page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

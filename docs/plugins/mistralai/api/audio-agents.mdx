@@ -1,0 +1,353 @@
+---
+title: "Mistral AI API: Audio Agents"
+sidebarTitle: "Audio Agents"
+description: "Mistral AI API reference for Audio Agents: 7 `mistralai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mistral AI API reference](/plugins/mistralai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`audioAgents.create`
+
+Create a voice agent: speech-to-text, LLM and text-to-speech settings, instructions and tools
+
+**Risk:** `write`
+
+```ts
+await corsair.mistralai.api.audioAgents.create({ name: 'Receptionist', configuration: { llm: { model: 'mistral-small-latest' }, tts: { voice_id: '<voice id>' }, instructions: 'Greet callers and take a message.' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `configuration` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  llm?: {
+    model?: string
+  },
+  tts?: {
+    model?: string,
+    voice_id?: string,
+    expressiveness?: number
+  },
+  stt?: Record<string, any>,
+  turn?: Record<string, any>,
+  instructions?: string,
+  tools?: Record<string, any>[],
+  welcome_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `owner_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `version` | `number \| null` | No | — |
+| `configuration` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`audioAgents.delete`
+
+Delete a voice agent; cannot be undone
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mistralai.api.audioAgents.delete({ agent_id: '<audio agent id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Audio agent id (uuid), from audioAgents.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`audioAgents.get`
+
+Get a voice agent, optionally at a given version
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.audioAgents.get({ agent_id: '<audio agent id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Audio agent id (uuid), from audioAgents.list. |
+| `version` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `owner_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `version` | `number \| null` | No | — |
+| `configuration` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`audioAgents.list`
+
+List voice agents; page with page_token
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.audioAgents.list({ page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | next_page_token from the previous page. |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  owner_id: string,
+  name?: string | null,
+  description?: string | null,
+  created_at: string,
+  updated_at: string,
+  version?: number | null,
+  configuration?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSessions
+
+`audioAgents.listSessions`
+
+List a voice agent's sessions; page with page_token
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.audioAgents.listSessions({ agent_id: '<audio agent id>', page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Audio agent id (uuid), from audioAgents.list. |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | next_page_token from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  agent_id: string,
+  started_at?: string | null,
+  duration?: number | null,
+  phone_number_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`audioAgents.listVersions`
+
+List a voice agent's versions; page with page_token
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.audioAgents.listVersions({ agent_id: '<audio agent id>', page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Audio agent id (uuid), from audioAgents.list. |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | next_page_token from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  owner_id: string,
+  name?: string | null,
+  description?: string | null,
+  created_at: string,
+  updated_at: string,
+  version?: number | null,
+  configuration?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`audioAgents.update`
+
+Replace a voice agent's name, description and configuration
+
+**Risk:** `write`
+
+```ts
+await corsair.mistralai.api.audioAgents.update({ agent_id: '<audio agent id>', name: 'Receptionist', configuration: { welcome_message: 'Hello, how can I help?' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Audio agent id (uuid), from audioAgents.list. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `configuration` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  llm?: {
+    model?: string
+  },
+  tts?: {
+    model?: string,
+    voice_id?: string,
+    expressiveness?: number
+  },
+  stt?: Record<string, any>,
+  turn?: Record<string, any>,
+  instructions?: string,
+  tools?: Record<string, any>[],
+  welcome_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `owner_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `version` | `number \| null` | No | — |
+| `configuration` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+

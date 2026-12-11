@@ -1,0 +1,241 @@
+---
+title: "Tailscale API: Policy File"
+sidebarTitle: "Policy File"
+description: "Tailscale API reference for Policy File: 4 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`policyFile.get`
+
+Get the tailnet's policy file (ACLs or grants, groups, tagOwners, autoApprovers, postures, tests). format "hujson" (the default) keeps comments and returns the text; "json" returns an object without comments. etag is the version: pass it as ifMatch to policyFile.set so another edit made in between is not overwritten. details: true also returns warnings and errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.policyFile.get({ format: 'hujson' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `details` | `boolean` | No | Request a detailed description of the tailnet policy file by providing `details=true` in the URL query string. Supplying any other value for `details`, or not sending the param, is treated as sending `details=false`. If using this, do not supply an `Accept` parameter in the header. The response will contain a JSON object with the fields: - `acl`: a base64-encoded string representation of the huJSON format. - `warnings`: array of strings for syntactically valid but nonsensical entries. - `errors`: an array of strings for parsing failures. |
+| `format` | `hujson \| json` | No | "hujson" (default): the policy as text, comments kept. "json": the policy as an object, comments dropped. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `string \| object \| null` | No | The policy file: HuJSON text for format "hujson" or details, an object for "json". |
+| `etag` | `string \| null \| null` | No | The version of the file; pass it as ifMatch to policyFile.set. |
+| `warnings` | `string[] \| null` | No | With details: entries that parse but look wrong. |
+| `errors` | `string[] \| null` | No | With details: parse errors. |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`policyFile.preview`
+
+Show which rules of the policy file you pass apply to a user (type "user", previewFor their email) or a destination (type "ipport", previewFor "100.101.102.103:443"), without saving anything. policy is required: pass a draft, or the text from policyFile.get to preview the current file.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.policyFile.preview({ type: 'ipport', previewFor: '100.80.0.1:443', policy: '{\n  // Agents tagged tag:agent may reach MCP servers on port 443 only.\n  "tagOwners": { "tag:agent": ["autogroup:admin"], "tag:mcp": ["autogroup:admin"] },\n  "grants": [\n    { "src": ["autogroup:member"], "dst": ["*"], "ip": ["*"] },\n    { "src": ["tag:agent"], "dst": ["tag:mcp"], "ip": ["tcp:443"] }\n  ],\n  "tests": [{ "src": "tag:agent", "accept": ["tag:mcp:443"], "deny": ["tag:mcp:22"] }]\n}\n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `type` | `user \| ipport` | Yes | Specify for which type of resource (user or IP port) matching rules are to be fetched. Read about [previewing changes in the admin console](https://tailscale.com/docs/features/tailnet-policy-file/manage-tailnet-policies#preview-changes). OAuth Scope: `policy_file:read`. |
+| `previewFor` | `string` | Yes | - If `type` is `user`, provide the email of a valid user with registered machines. - If `type` is `ipport`, provide an IP address + port: `10.0.0.1:80`. The supplied policy file is queried with this parameter to determine which rules match. |
+| `policy` | `string \| object` | Yes | The whole policy file: HuJSON text (keeps comments) or a JSON object. |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+string | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matches` | `object[] \| null` | No | — |
+| `type` | `string \| null` | No | Echoes the `type` provided in the request. |
+| `previewFor` | `string \| null` | No | Echoes the `previewFor` provided in the request. |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+{
+  users?: string[] | null,
+  ports?: string[] | null,
+  lineNumber?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`policyFile.set`
+
+Replace the tailnet's policy file, as HuJSON text (keeps comments) or a JSON object. It controls who can reach what across the whole tailnet, so run policyFile.validate first, and pass ifMatch with the etag from policyFile.get: Tailscale then refuses the write if the file changed since. Tests in the file must pass or nothing is saved.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tailscale.api.policyFile.set({ policy: '{\n  // Agents tagged tag:agent may reach MCP servers on port 443 only.\n  "tagOwners": { "tag:agent": ["autogroup:admin"], "tag:mcp": ["autogroup:admin"] },\n  "grants": [\n    { "src": ["autogroup:member"], "dst": ["*"], "ip": ["*"] },\n    { "src": ["tag:agent"], "dst": ["tag:mcp"], "ip": ["tcp:443"] }\n  ],\n  "tests": [{ "src": "tag:agent", "accept": ["tag:mcp:443"], "deny": ["tag:mcp:22"] }]\n}\n', ifMatch: '"e0b2816b418b3f266309d94426ac7668"' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `ifMatch` | `string` | No | The etag from policyFile.get. Tailscale saves only if the file is still that version, so a change someone made in between is not overwritten. "ts-default" saves only over the untouched default policy. |
+| `policy` | `string \| object` | Yes | The whole policy file: HuJSON text (keeps comments) or a JSON object. |
+| `format` | `hujson \| json` | No | "hujson" (default): the policy as text, comments kept. "json": the policy as an object, comments dropped. |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+string | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `string \| object \| null` | No | The policy file: HuJSON text for format "hujson" or details, an object for "json". |
+| `etag` | `string \| null \| null` | No | The version of the file; pass it as ifMatch to policyFile.set. |
+| `warnings` | `string[] \| null` | No | With details: entries that parse but look wrong. |
+| `errors` | `string[] \| null` | No | With details: parse errors. |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`policyFile.validate`
+
+Check a draft policy file without saving it: pass policy (HuJSON text or object) to parse it and run its tests, or tests (at least one) to run ACL tests against the current file. null or an empty message means everything passed. Problems still answer 200: message holds the parse error, or "test(s) failed" with each failing test in data.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.policyFile.validate({
+	tests: [{
+		src: 'tag:agent',
+		accept: ['tag:mcp:443'],
+		deny: ['tag:mcp:22'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `policy` | `string \| object` | No | A draft policy file to parse and test, HuJSON text or an object. Give either policy or tests. |
+| `tests` | `object[]` | No | ACL tests to run against the current policy file, e.g. [&#123; "src": "dave@example.com", "accept": ["tag:mcp:443"], "deny": ["tag:db:5432"] &#125;]. Give either tests or policy. |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+string | {
+}
+```
+</Accordion>
+
+<Accordion title="tests full type">
+
+```text
+{
+  src: string,
+  srcPostureAttrs?: Record<string, string | number | boolean>,
+  proto?: string,
+  accept?: string[],
+  deny?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

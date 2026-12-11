@@ -1,0 +1,154 @@
+---
+title: "Podio API: Statuses"
+sidebarTitle: "Statuses"
+description: "Podio API reference for Statuses: 4 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`statuses.create`
+
+Add new status message. Creates a new status message for a user on a specific space. A status update is simply a short text message that the user wishes to share with the rest of the space. It posts where other people see it, and Podio notifies them. Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.statuses.create({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `alert_invite` | `boolean` | No | True if any mentioned user should be automatically invited to the workspace if the user does not have access to the object and access cannot be granted to the object. |
+| `value` | `any` | No | The actual status message |
+| `file_ids` | `number[]` | No | [OPTIONAL] Temporary files that have been uploaded and should be attached to this item |
+| `embed_id` | `number` | No | [OPTIONAL] The id of an embedded link that has been created with the Add an mebed operation in the Embed area |
+| `embed_url` | `string` | No | The url to be attached |
+| `question` | `object` | No | "Any question to be attached |
+
+<AccordionGroup>
+<Accordion title="question full type">
+
+```text
+{
+  text?: string,
+  options?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`statuses.delete`
+
+Delete a status message. This is used to delete a status message. This is normally only done if the user regrets his status update. After deletion the status message will no longer be viewable by anyone. Podio's API has no way to restore it. Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.statuses.delete({ status_id: 229411883 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`statuses.get`
+
+Get status message. Retrieves a status message by its id. The id of the status message is usually gotten from the stream.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.statuses.get({ status_id: 229411883 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`statuses.update`
+
+Update a status message. This will update an existing status message. This will normally only be used to correct spelling and grammatical mistakes. Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.statuses.update({ status_id: 229411883 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `number` | Yes | — |
+| `value` | `any` | No | The updated status message |
+| `file_ids` | `number[]` | No | [OPTIONAL] Temporary files that have been uploaded and should be attached to this item |
+| `embed_id` | `number` | No | The id of an embedded link that has been created with the Add an mebed operation in the Embed area (if omitted any existing link will be removed) |
+| `embed_url` | `string` | No | The url to be attached |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

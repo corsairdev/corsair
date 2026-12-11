@@ -1,0 +1,561 @@
+---
+title: "Vercel API: Deployments"
+sidebarTitle: "Deployments"
+description: "Vercel API reference for Deployments: 7 `vercel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vercel API reference](/plugins/vercel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelDeployment
+
+`deployments.cancelDeployment`
+
+Stop a deployment that is still queued or building. Fails with 400 once it is READY, ERROR or already CANCELED. Redeploy to build it again.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.deployments.cancelDeployment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `deploymentId` | `string` | Yes | Deployment (dpl_…) that is still queued or building. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `ownerId` | `string \| null` | No | — |
+| `readyState` | `string \| null` | No | — |
+| `readySubstate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `buildingAt` | `number \| null` | No | — |
+| `ready` | `number \| null` | No | — |
+| `canceledAt` | `number \| null` | No | — |
+| `inspectorUrl` | `string \| null` | No | — |
+| `errorCode` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `alias` | `string[] \| null` | No | — |
+| `automaticAliases` | `string[] \| null` | No | — |
+| `aliasAssigned` | `boolean \| number \| null` | No | — |
+| `aliasError` | `object \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `meta` | `Record<string, any> \| null` | No | — |
+| `gitSource` | `Record<string, any> \| null` | No | — |
+| `projectSettings` | `Record<string, any> \| null` | No | — |
+| `regions` | `any[] \| null` | No | — |
+| `public` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aliasError full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  uid?: string | null,
+  username?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDeployment
+
+`deployments.createDeployment`
+
+Start a deployment from a Git ref, from inline files, or as a redeploy of an existing deployment. It builds in the background: follow readyState with getDeployment. target production replaces the live site once ready.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vercel.api.deployments.createDeployment({ name: 'my-site', project: 'my-site', target: 'production', gitSource: { type: 'github', org: 'acme', repo: 'my-site', ref: 'main' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `name` | `string` | Yes | Project name used in the deployment URL. Required even when project is set. |
+| `project` | `string` | No | Project id or name to deploy into. Overrides name for the project. |
+| `target` | `string` | No | production, staging, or a custom environment. Omit for a preview deployment. production updates the live site. |
+| `customEnvironmentSlugOrId` | `string` | No | Custom environment to deploy to, overriding target. |
+| `deploymentId` | `string` | No | Redeploy this existing deployment (dpl_…): settings and env are inherited unless overridden here. |
+| `withLatestCommit` | `boolean` | No | With deploymentId: build the latest commit instead of the original one. |
+| `gitSource` | `object` | No | Git source to build: github by repoId or org+repo, gitlab by projectId, bitbucket by repoUuid or owner+slug. Not with files. |
+| `files` | `object[]` | No | Files for a deployment without Git: inline small files (file + data), or reference uploaded ones (file + sha). Not with gitSource. |
+| `projectSettings` | `object` | No | Build settings for this deployment. Needed on the first deployment of a new project, then saved. |
+| `meta` | `Record<string, string>` | No | Key-value metadata to attach to the deployment. |
+| `monorepoManager` | `string \| null` | No | — |
+| `forceNew` | `boolean` | No | true: always build, even when an identical deployment exists. |
+| `skipAutoDetectionConfirmation` | `boolean` | No | true: proceed when the detected framework differs from the project setting instead of failing with 400. |
+
+<AccordionGroup>
+<Accordion title="gitSource full type">
+
+```text
+{
+  type: github,
+  repoId: string | number,
+  ref: string,
+  sha?: string
+} | {
+  type: github,
+  org: string,
+  repo: string,
+  ref: string,
+  sha?: string
+} | {
+  type: gitlab,
+  projectId: string | number,
+  ref: string,
+  sha?: string
+} | {
+  type: bitbucket,
+  repoUuid: string,
+  workspaceUuid?: string,
+  ref: string,
+  sha?: string
+} | {
+  type: bitbucket,
+  owner: string,
+  slug: string,
+  ref: string,
+  sha?: string
+}
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+(
+  {
+    file: string,
+    data: string,
+    encoding?: utf-8 | base64
+  } | {
+    file: string,
+    sha: string,
+    size?: number
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="projectSettings full type">
+
+```text
+{
+  framework?: string | null,
+  buildCommand?: string | null,
+  devCommand?: string | null,
+  installCommand?: string | null,
+  outputDirectory?: string | null,
+  rootDirectory?: string | null,
+  commandForIgnoringBuildStep?: string | null,
+  nodeVersion?: 26.x | 24.x | 22.x | 20.x | 18.x,
+  serverlessFunctionRegion?: string | null,
+  sourceFilesOutsideRootDirectory?: boolean,
+  skipGitConnectDuringLink?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `ownerId` | `string \| null` | No | — |
+| `readyState` | `string \| null` | No | — |
+| `readySubstate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `buildingAt` | `number \| null` | No | — |
+| `ready` | `number \| null` | No | — |
+| `canceledAt` | `number \| null` | No | — |
+| `inspectorUrl` | `string \| null` | No | — |
+| `errorCode` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `alias` | `string[] \| null` | No | — |
+| `automaticAliases` | `string[] \| null` | No | — |
+| `aliasAssigned` | `boolean \| number \| null` | No | — |
+| `aliasError` | `object \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `meta` | `Record<string, any> \| null` | No | — |
+| `gitSource` | `Record<string, any> \| null` | No | — |
+| `projectSettings` | `Record<string, any> \| null` | No | — |
+| `regions` | `any[] \| null` | No | — |
+| `public` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aliasError full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  uid?: string | null,
+  username?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDeployment
+
+`deployments.deleteDeployment`
+
+Delete a deployment by id or hostname. Its URL stops serving and its build output and logs are gone. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vercel.api.deployments.deleteDeployment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `deploymentId` | `string` | No | Deployment id (dpl_…). |
+| `url` | `string` | No | Deployment or alias hostname to delete by, instead of deploymentId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `state` | `string \| null` | No | — |
+
+
+
+---
+
+## getDeployment
+
+`deployments.getDeployment`
+
+Get one deployment by id or hostname: readyState (QUEUED, BUILDING, READY, ERROR, CANCELED), URL, aliases, creator, Git metadata and error details.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.deployments.getDeployment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrUrl` | `string` | Yes | Deployment id (dpl_…) or its hostname, e.g. my-app-abc123.vercel.app. |
+| `withGitRepoInfo` | `boolean` | No | Include gitSource (commit SHA, branch, repo) in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `ownerId` | `string \| null` | No | — |
+| `readyState` | `string \| null` | No | — |
+| `readySubstate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `buildingAt` | `number \| null` | No | — |
+| `ready` | `number \| null` | No | — |
+| `canceledAt` | `number \| null` | No | — |
+| `inspectorUrl` | `string \| null` | No | — |
+| `errorCode` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `alias` | `string[] \| null` | No | — |
+| `automaticAliases` | `string[] \| null` | No | — |
+| `aliasAssigned` | `boolean \| number \| null` | No | — |
+| `aliasError` | `object \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `meta` | `Record<string, any> \| null` | No | — |
+| `gitSource` | `Record<string, any> \| null` | No | — |
+| `projectSettings` | `Record<string, any> \| null` | No | — |
+| `regions` | `any[] \| null` | No | — |
+| `public` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aliasError full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  uid?: string | null,
+  username?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeploymentEvents
+
+`deployments.getDeploymentEvents`
+
+Read the build logs of a deployment: stdout/stderr lines and state changes, oldest first by default. Returns what has been logged so far; it does not wait for new lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.deployments.getDeploymentEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrUrl` | `string` | Yes | Deployment id (dpl_…) or its hostname, e.g. my-app-abc123.vercel.app. |
+| `direction` | `forward \| backward` | No | forward: oldest first (default). backward: newest first. |
+| `limit` | `-1 \| number` | No | Maximum number of events; -1 returns all of them. |
+| `since` | `number` | No | Only events from this timestamp (ms). |
+| `until` | `number` | No | Only events up to this timestamp (ms). |
+| `name` | `string` | No | Only events of this build id. |
+| `statusCode` | `number \| string` | No | Only request events with this HTTP status or range, e.g. 500 or 5xx. |
+| `builds` | `boolean` | No | Include build events. |
+| `delimiter` | `boolean` | No | Include delimiter events between steps. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type: string,
+  created?: number | null,
+  date?: number | null,
+  id?: string | null,
+  deploymentId?: string | null,
+  serial?: string | null,
+  text?: string | null,
+  level?: string | null,
+  info?: Record<string, any> | null,
+  payload?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDeploymentFiles
+
+`deployments.getDeploymentFiles`
+
+Get the source file tree of a deployment made with the CLI or the API files field. Git deployments have no file tree and return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.deployments.getDeploymentFiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `deploymentId` | `string` | Yes | Deployment id (dpl_…). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  type?: string | null,
+  mode?: number | null,
+  uid?: string | null,
+  contentType?: string | null,
+  children?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDeployments
+
+`deployments.getDeployments`
+
+List deployments, newest first, filtered by project, environment, state, branch, commit or creator. Page with until = pagination.next.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.deployments.getDeployments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `since` | `number` | No | Only results created after this timestamp (ms). |
+| `until` | `number` | No | Only results created before this timestamp (ms). Pass the previous page’s pagination.next to get the next page. |
+| `projectId` | `string` | No | Only deployments of this project (id or name). |
+| `projectIds` | `string[]` | No | Only deployments of these project ids. Not with projectId. |
+| `app` | `string` | No | Only deployments with this name. |
+| `target` | `string` | No | Environment: production, preview, or a custom environment. |
+| `state` | `BLOCKED \| BUILDING \| CANCELED \| ERROR \| INITIALIZING \| QUEUED \| READY \| (BLOCKED \| BUILDING \| CANCELED \| ERROR \| INITIALIZING \| QUEUED \| READY)[]` | No | Only deployments in this state, or any of these states. |
+| `branch` | `string` | No | Only deployments of this Git branch. |
+| `sha` | `string` | No | Only deployments of this commit SHA. |
+| `users` | `string` | No | Only deployments created by these user ids (comma-separated). |
+| `rollbackCandidate` | `boolean` | No | true: only deployments production can roll back to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployments` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deployments full type">
+
+```text
+{
+  uid: string,
+  name?: string | null,
+  url?: string | null,
+  projectId?: string | null,
+  state?: string | null,
+  readyState?: string | null,
+  readySubstate?: string | null,
+  target?: string | null,
+  type?: string | null,
+  source?: string | null,
+  created?: number | null,
+  createdAt?: number | null,
+  buildingAt?: number | null,
+  ready?: number | null,
+  inspectorUrl?: string | null,
+  errorCode?: string | null,
+  errorMessage?: string | null,
+  isRollbackCandidate?: boolean | null,
+  aliasAssigned?: boolean | number | null,
+  aliasError?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  creator?: {
+    uid?: string | null,
+    username?: string | null,
+    email?: string | null
+  } | null,
+  meta?: Record<string, any> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number,
+  next?: number | null,
+  prev?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

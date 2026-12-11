@@ -1,0 +1,413 @@
+---
+title: "Deepline API: Tools"
+sidebarTitle: "Tools"
+description: "Deepline API reference for Tools: 7 `deepline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deepline API reference](/plugins/deepline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## describeModel
+
+`tools.describeModel`
+
+Describe an AI Gateway model: metadata, provider options and an example input
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.tools.describeModel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Exact lowercase AI Gateway model id, for example openai/gpt-4o-mini. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemaVersion` | `1` | Yes | — |
+| `model` | `string` | Yes | — |
+| `provider` | `string` | Yes | — |
+| `modelMetadata` | `Record<string, any> \| null` | Yes | — |
+| `providerOptions` | `object` | Yes | — |
+| `exampleInput` | `object` | Yes | — |
+| `caveats` | `string[]` | Yes | — |
+| `sources` | `string[]` | Yes | — |
+| `inferencePricing` | `Record<string, any>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="providerOptions full type">
+
+```text
+{
+  gateway: Record<string, any>,
+  selectedProvider?: Record<string, any> | null
+}
+```
+</Accordion>
+
+<Accordion title="exampleInput full type">
+
+```text
+{
+  model: string,
+  providerOptions: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## execute
+
+`tools.execute`
+
+Execute one provider-backed tool (may spend credits or perform external actions)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.tools.execute({ toolId: 'free_simple_company_search', idempotencyKey: 'company-lookup-001', payload: { sql: "SELECT company_name, normalized_domain FROM companies WHERE normalized_domain = 'example.com' LIMIT 1" } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolId` | `string` | Yes | The toolId returned by the related Deepline API call. |
+| `idempotencyKey` | `string` | No | Optional caller-owned execution key. Case-sensitive, 1–200 ASCII letters, digits, period, underscore, colon, or hyphen. Persist before dispatch. Changed input conflicts; expired keys cannot be reused. |
+| `payload` | `Record<string, any>` | Yes | Input matching the selected tool input schema. |
+
+May spend credits or perform external actions. Send the provider input under payload. Preserve idempotencyKey before dispatch and reuse it for recovery.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `job_id` | `string \| null` | No | — |
+| `meta` | `Record<string, any> \| null` | No | — |
+| `result` | `any` | No | — |
+| `toolResponse` | `object \| null` | No | — |
+| `extractedLists` | `Record<string, any> \| null` | No | — |
+| `extractedValues` | `Record<string, any> \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="toolResponse full type">
+
+```text
+{
+  rawV2?: any | null,
+  view?: string | null,
+  responseMeta?: Record<string, any> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  credits_charged?: number | null,
+  cost_usd?: number | null,
+  pricing_status?: string | null,
+  settlement_status?: string | null,
+  estimated_credits?: number | null,
+  estimated_cost_usd?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tools.get`
+
+Describe one provider-backed tool
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.tools.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolId` | `string` | Yes | The toolId returned by the related Deepline API call. |
+
+Returns the tool's input contract, output contract, access requirements and pricing. Read it before tools.execute.
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  toolId: string,
+  provider: string,
+  operationId: string,
+  description: string,
+  inputSchema?: Record<string, any> | null,
+  outputSchema?: Record<string, any> | null
+} | {
+  toolId: string,
+  provider: string,
+  description: string,
+  kind: string,
+  callable: false,
+  payload_schema?: Record<string, any> | null,
+  streams?: Record<string, any>[] | null,
+  variants?: Record<string, any>[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tools.list`
+
+List callable provider tools
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.tools.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `string` | No | Comma-separated tool categories to include. |
+| `tags` | `string` | No | Comma-separated tool tags to include. |
+| `grep` | `string` | No | Literal terms to match against tool metadata. |
+| `compact` | `boolean` | No | Set false to include input and output schemas. |
+| `grep_mode` | `all \| any \| phrase` | No | How to combine literal grep terms. |
+
+Use a narrow grep or categories filter for large catalogs. compact false includes provider schemas.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tools` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  toolId: string,
+  provider: string,
+  operationId: string,
+  description: string,
+  inputSchema?: Record<string, any> | null,
+  outputSchema?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## providers
+
+`tools.providers`
+
+List discoverable providers with tool counts and categories, or only recent additions
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.tools.providers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean` | No | Set true to list only recently added providers, with their catalog version and release date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+{
+  provider: string,
+  displayName: string,
+  toolCount: number,
+  categories: string[],
+  version?: string | null,
+  releasedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quote
+
+`tools.quote`
+
+Price an ai_inference, deeplineagent or ai_evaluate payload without running it
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.tools.quote({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolId` | `ai_inference \| deeplineagent \| ai_evaluate` | Yes | Inference tool to price. Dynamic quotes exist only for ai_inference, deeplineagent and ai_evaluate. |
+| `payload` | `Record<string, any>` | Yes | The exact tool payload you plan to execute (for example model, prompt or messages, maxOutputTokens). Nothing runs; only the price is computed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quality` | `bounded_max \| estimate_only \| unavailable` | Yes | — |
+| `estimate` | `object` | Yes | — |
+| `authorization` | `object` | Yes | — |
+| `settlement` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="estimate full type">
+
+```text
+{
+  quality: bounded_max | estimate_only | unavailable,
+  credits?: number,
+  assumptions: {
+    modelCallCount: number,
+    estimatedInputTokens: number,
+    estimatedOutputTokens: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="authorization full type">
+
+```text
+{
+  quality: bounded_max | estimate_only | unavailable,
+  maximumCredits?: number,
+  assumptions: {
+    modelCallCount: number,
+    estimatedInputTokens: number,
+    estimatedOutputTokens: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`tools.search`
+
+Search callable provider tools
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.tools.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | The task or capability to search for. Omit when filtering only by categories or search_terms. |
+| `categories` | `string` | No | Comma-separated tool categories to filter. |
+| `search_terms` | `string` | No | Comma-separated capability terms to rank and filter by, including when q is empty. |
+| `limit` | `number` | No | Maximum ranked tools to return. |
+| `offset` | `number` | No | Zero-based offset into the ranked result set. |
+| `task` | `string` | No | Optional. What the caller is trying to accomplish, in one sentence: the input it has and the result it needs, not a restatement of q. Used to rank candidates; up to 300 characters are used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tools` | `object[]` | Yes | — |
+| `count` | `number` | No | — |
+| `total` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `next_offset` | `number \| null` | No | — |
+| `truncated` | `boolean` | No | — |
+| `total_is_exact` | `boolean` | No | — |
+| `may_have_more` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  toolId: string,
+  provider: string,
+  operation: string,
+  description: string,
+  inputFields?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

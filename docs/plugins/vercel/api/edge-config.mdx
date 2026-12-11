@@ -1,0 +1,240 @@
+---
+title: "Vercel API: Edge Config"
+sidebarTitle: "Edge Config"
+description: "Vercel API reference for Edge Config: 5 `vercel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vercel API reference](/plugins/vercel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getEdgeConfig
+
+`edgeConfig.getEdgeConfig`
+
+Get one Edge Config (Global Config) by id: slug, item count, size and digest.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.edgeConfig.getEdgeConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `edgeConfigId` | `string` | Yes | Edge Config id (ecfg_…), as listed by getEdgeConfigs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `ownerId` | `string \| null` | No | — |
+| `digest` | `string \| null` | No | — |
+| `itemCount` | `number \| null` | No | — |
+| `sizeInBytes` | `number \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+
+
+
+---
+
+## getEdgeConfigItem
+
+`edgeConfig.getEdgeConfigItem`
+
+Read one Edge Config (Global Config) item by key. Returns found: false when the key does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.edgeConfig.getEdgeConfigItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `edgeConfigId` | `string` | Yes | Edge Config id (ecfg_…), as listed by getEdgeConfigs. |
+| `key` | `string` | Yes | Key of the item to read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found` | `boolean` | Yes | false when the Edge Config has no item with this key. |
+| `item` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  key: string,
+  value?: any,
+  description?: string | null,
+  edgeConfigId?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEdgeConfigItems
+
+`edgeConfig.getEdgeConfigItems`
+
+List every item (key, JSON value, description) stored in an Edge Config (Global Config).
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.edgeConfig.getEdgeConfigItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `edgeConfigId` | `string` | Yes | Edge Config id (ecfg_…), as listed by getEdgeConfigs. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key: string,
+  value?: any,
+  description?: string | null,
+  edgeConfigId?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEdgeConfigs
+
+`edgeConfig.getEdgeConfigs`
+
+List the team’s Edge Configs (called Global Config in Vercel’s API): id, slug, item count and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.edgeConfig.getEdgeConfigs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  slug?: string | null,
+  ownerId?: string | null,
+  digest?: string | null,
+  itemCount?: number | null,
+  sizeInBytes?: number | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  createdBy?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEdgeConfigItems
+
+`edgeConfig.updateEdgeConfigItems`
+
+Change several Edge Config (Global Config) items in one request: create, update, upsert or delete items by key. A delete removes the item and its value for good.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.edgeConfig.updateEdgeConfigItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `edgeConfigId` | `string` | Yes | Edge Config id (ecfg_…), as listed by getEdgeConfigs. |
+| `items` | `object[]` | Yes | Changes applied together: create (fails if the key exists), update (fails if it doesn’t), upsert, or delete. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    operation: create,
+    key: string,
+    value: any,
+    description?: string | null
+  } | {
+    operation: update | upsert,
+    key: string,
+    value?: any,
+    description?: string | null
+  } | {
+    operation: delete,
+    key: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

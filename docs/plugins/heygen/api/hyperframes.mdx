@@ -1,0 +1,236 @@
+---
+title: "HeyGen API: Hyperframes"
+sidebarTitle: "Hyperframes"
+description: "HeyGen API reference for Hyperframes: 4 `heygen.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyGen API reference](/plugins/heygen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`hyperframes.create`
+
+Create a HyperFrames cloud render from an HTML/motion-graphics project
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.hyperframes.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object` | Yes | — |
+| `fps` | `number \| null` | No | — |
+| `quality` | `draft \| standard \| high` | No | — |
+| `format` | `mp4 \| webm \| mov` | No | — |
+| `resolution` | `1080p \| 4k` | No | — |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1` | No | — |
+| `composition` | `string \| null` | No | — |
+| `variables` | `Record<string, any> \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `callback_id` | `string \| null` | No | — |
+| `callback_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  type: url,
+  url: string
+} | {
+  type: asset_id,
+  asset_id: string
+} | {
+  type: base64,
+  media_type: string,
+  data: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  render_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`hyperframes.delete`
+
+Permanently delete a HyperFrames render
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heygen.api.hyperframes.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `render_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  render_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`hyperframes.get`
+
+Retrieve the status and details of a HyperFrames render
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.hyperframes.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `render_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  render_id: string,
+  status: queued | rendering | completed | failed,
+  format: mp4 | webm | mov,
+  title?: string | null,
+  callback_id?: string | null,
+  video_url?: string | null,
+  thumbnail_url?: string | null,
+  duration?: number | null,
+  fps?: number | null,
+  quality?: draft | standard | high | null,
+  resolution?: 1080p | 4k | null,
+  aspect_ratio?: 16:9 | 9:16 | 1:1 | null,
+  composition?: string | null,
+  created_at?: number | null,
+  completed_at?: number | null,
+  failure_message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`hyperframes.list`
+
+Retrieve a cursor-paginated list of HyperFrames renders
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.hyperframes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_token` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  render_id: string,
+  status: queued | rendering | completed | failed,
+  format: mp4 | webm | mov,
+  title?: string | null,
+  callback_id?: string | null,
+  video_url?: string | null,
+  thumbnail_url?: string | null,
+  duration?: number | null,
+  fps?: number | null,
+  quality?: draft | standard | high | null,
+  resolution?: 1080p | 4k | null,
+  aspect_ratio?: 16:9 | 9:16 | 1:1 | null,
+  composition?: string | null,
+  created_at?: number | null,
+  completed_at?: number | null,
+  failure_message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

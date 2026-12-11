@@ -1,0 +1,288 @@
+---
+title: "Auth0 API: Jobs"
+sidebarTitle: "Jobs"
+description: "Auth0 API reference for Jobs: 5 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## errors.get
+
+`jobs.errors.get`
+
+Get job error details.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.jobs.errors.get({ id: 'job_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the job. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user?: {
+  } | null,
+  errors?: {
+    code?: string | null,
+    message?: string | null,
+    path?: string | null
+  }[] | null
+}[] | {
+  status?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  connection_id?: string | null,
+  status_details?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`jobs.get`
+
+Get a job (GET /jobs/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.jobs.get({ id: 'job_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of this job. |
+| `type` | `string \| null` | No | Type of job this is. |
+| `created_at` | `string \| null` | No | When this job was created. |
+| `id` | `string \| null` | No | ID of this job. |
+| `connection_id` | `string \| null` | No | connection_id of the connection this job uses. |
+| `location` | `string \| null` | No | URL to download the result of this job. |
+| `percentage_done` | `number \| null` | No | Completion percentage of this job. |
+| `time_left_seconds` | `number \| null` | No | Estimated time remaining before job completes. |
+| `format` | `string \| null` | No | Format of the file. Must be `json` or `csv`. |
+| `status_details` | `string \| null` | No | Status details. |
+| `summary` | `object \| null` | No | Job execution summary. |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  failed?: number | null,
+  updated?: number | null,
+  inserted?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## usersExports.create
+
+`jobs.usersExports.create`
+
+Create export users job.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.jobs.usersExports.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | No | connection_id of the connection from which users will be exported. |
+| `format` | `json \| csv` | No | Format of the file. Must be `json` or `csv`. |
+| `limit` | `number` | No | Limit the number of records. |
+| `fields` | `object[]` | No | List of fields to be included in the CSV. Defaults to a predefined set of fields. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name: string,
+  export_as?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of this job. |
+| `type` | `string \| null` | No | Type of job this is. |
+| `created_at` | `string \| null` | No | When this job was created. |
+| `id` | `string \| null` | No | ID of this job. |
+| `connection_id` | `string \| null` | No | connection_id of the connection from which users will be exported. |
+| `format` | `string \| null` | No | Format of the file. Must be `json` or `csv`. |
+| `limit` | `number \| null` | No | Limit the number of records. |
+| `fields` | `object[] \| null` | No | List of fields to be included in the CSV. Defaults to a predefined set of fields. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  export_as?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## usersImports.create
+
+`jobs.usersImports.create`
+
+Create import users job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.jobs.usersImports.create({
+	connection_id: 'con_1234567890abcdef',
+	users: { base64: 'W3siZW1haWwiOiJzdXBwb3J0QGV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJnaXZlbl9uYW1lIjoiU3VwcG9ydCIsImZhbWlseV9uYW1lIjoiQWdlbnQifV0=', filename: 'users.json', contentType: 'application/json' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `connection_id` | `string` | Yes | connection_id of the connection to which users will be imported. |
+| `upsert` | `boolean` | No | Whether to update users if they already exist (true) or to ignore them (false). |
+| `external_id` | `string` | No | Customer-defined ID. |
+| `send_completion_email` | `boolean` | No | Whether to send a completion email to all tenant owners when the job is finished (true) or not (false). |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of this job. |
+| `type` | `string \| null` | No | Type of job this is. |
+| `created_at` | `string \| null` | No | When this job was created. |
+| `id` | `string \| null` | No | ID of this job. |
+| `connection_id` | `string \| null` | No | connection_id of the connection to which users will be imported. |
+| `external_id` | `string \| null` | No | Customer-defined ID. |
+
+
+
+---
+
+## verificationEmail.create
+
+`jobs.verificationEmail.create`
+
+Send an email address verification email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.jobs.verificationEmail.create({ user_id: 'google-oauth2|1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customDomain` | `string` | No | Custom domain to be used for this request |
+| `user_id` | `string` | Yes | user_id of the user to send the verification email to. |
+| `client_id` | `string` | No | client_id of the client (application). If no value provided, the global Client ID will be used. |
+| `identity` | `object` | No | This must be provided to verify primary social, enterprise and passwordless email identities. Also, is needed to verify secondary identities. |
+| `organization_id` | `string` | No | (Optional) Organization ID – the ID of the Organization. If provided, organization parameters will be made available to the email template and organization branding will be applied to the prompt. In addition, the redirect link in the prompt will include organization_id and organization_name query string parameters. |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  user_id: string,
+  provider: ad | adfs | amazon | apple | dropbox | bitbucket | auth0-oidc | auth0 | baidu | bitly | box | custom | daccount | dwolla | email | evernote-sandbox | evernote | exact | facebook | fitbit | github | google-apps | google-oauth2 | instagram | ip | line | linkedin | oauth1 | oauth2 | office365 | oidc | okta | paypal | paypal-sandbox | pingfederate | planningcenter | salesforce-community | salesforce-sandbox | salesforce | samlp | sharepoint | shopify | shop | sms | soundcloud | thirtysevensignals | twitter | untappd | vkontakte | waad | weibo | windowslive | wordpress | yahoo | yandex,
+  connection_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of this job. |
+| `type` | `string \| null` | No | Type of job this is. |
+| `created_at` | `string \| null` | No | When this job was created. |
+| `id` | `string \| null` | No | ID of this job. |
+
+
+
+---
+

@@ -1,0 +1,574 @@
+---
+title: "HighLevel API: Objects"
+sidebarTitle: "Objects"
+description: "HighLevel API reference for Objects: 9 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`objects.create`
+
+Create Custom Object.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.objects.create({
+	labels: { singular: 'Pet', plural: 'Pets' },
+	key: 'custom_objects.pet',
+	locationId: '5DP41231LkQsiKESj6rh',
+	primaryDisplayPropertyDetails: { key: 'custom_objects.pet', name: 'Quarterly planning', dataType: 'TEXT' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labels` | `object` | Yes | This is what your custom object will be called. These labels will be used to display your custom object on the UI |
+| `key` | `string` | Yes | key that would be used to refer the Custom Object internally (lowercase + underscore_separated). 'custom_objects.' would be added as prefix by default |
+| `description` | `string` | No | Pet Object`s description |
+| `locationId` | `string` | Yes | Location Id |
+| `primaryDisplayPropertyDetails` | `object` | Yes | Primary property which will be displayed on the record page |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  singular: string,
+  plural: string
+}
+```
+</Accordion>
+
+<Accordion title="primaryDisplayPropertyDetails full type">
+
+```text
+{
+  key: string,
+  name: string,
+  dataType: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id?: string | null,
+  standard?: boolean | null,
+  key?: string | null,
+  labels?: {
+    singular?: string | null,
+    plural?: string | null
+  } | null,
+  description?: string | null,
+  locationId?: string | null,
+  primaryDisplayProperty?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  type?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`objects.get`
+
+Get Object Schema by key / id.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.objects.get({ key: 'custom_objects.pet', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | key of the custom or standard object. For custom objects, the key must include the prefix “custom_objects.”. This key can be found on the Object Details page under Settings in the UI. |
+| `locationId` | `string` | Yes | location id of the sub account |
+| `fetchProperties` | `string` | No | Fetch Properties , Fetches all the standard / custom fields of the object when set to true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `object \| null` | No | — |
+| `cache` | `boolean \| null` | No | Is the response served from cache |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id?: string | null,
+  standard?: boolean | null,
+  key?: string | null,
+  labels?: {
+    singular?: string | null,
+    plural?: string | null
+  } | null,
+  description?: string | null,
+  locationId?: string | null,
+  primaryDisplayProperty?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  type?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  locationId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  placeholder?: string | null,
+  showInForms?: boolean | null,
+  options?: {
+    key?: string | null,
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  acceptedFormats?: string | null,
+  id?: string | null,
+  objectKey?: string | null,
+  dataType?: string | null,
+  parentId?: string | null,
+  fieldKey?: string | null,
+  allowCustomOption?: boolean | null,
+  maxFileLimit?: number | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`objects.list`
+
+Get all objects for a location.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.objects.list({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | location id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  id?: string | null,
+  standard?: boolean | null,
+  key?: string | null,
+  labels?: {
+    singular?: string | null,
+    plural?: string | null
+  } | null,
+  description?: string | null,
+  locationId?: string | null,
+  primaryDisplayProperty?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  type?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## records.create
+
+`objects.records.create`
+
+Create Record (POST /objects/&#123;schemaKey&#125;/records).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.objects.records.create({
+	schemaKey: 'custom_objects.pet',
+	locationId: '5DP41231LkQsiKESj6rh',
+	properties: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemaKey` | `string` | Yes | The key of the Custom Object / Standard Object Schema. For custom objects, the key must include the “custom_objects.” prefix, while standard objects use their respective object keys. This information is available on the Custom Objects Details page under Settings. |
+| `locationId` | `string` | Yes | Location Id |
+| `properties` | `object` | Yes | Properties of the custom object record. Keys are the object field names; values are the field values (string, number, or a monetary &#123; currency, value &#125; object). |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: string | null,
+  owner?: string[] | null,
+  followers?: string[] | null,
+  properties?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## records.delete
+
+`objects.records.delete`
+
+Delete Record (DELETE /objects/&#123;schemaKey&#125;/records/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.objects.records.delete({ schemaKey: 'custom_objects.pet', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemaKey` | `string` | Yes | The key of the Custom Object / Standard Object Schema. For custom objects, the key must include the “custom_objects.” prefix, while standard objects use their respective object keys. This information is available on the Custom Objects Details page under Settings. |
+| `id` | `string` | Yes | id of the record to be updated. Available on the Record details page under the 3 dots or in the url |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | id of the deleted object |
+| `success` | `boolean \| null` | No | boolean that defines if the operation was a success or not |
+
+
+
+---
+
+## records.get
+
+`objects.records.get`
+
+Get Record By Id (GET /objects/&#123;schemaKey&#125;/records/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.objects.records.get({ schemaKey: 'custom_objects.pet', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemaKey` | `string` | Yes | The key of the Custom Object / Standard Object Schema. For custom objects, the key must include the “custom_objects.” prefix, while standard objects use their respective object keys. This information is available on the Custom Objects Details page under Settings. |
+| `id` | `string` | Yes | id of the record to be updated. Available on the Record details page under the 3 dots or in the url |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: string | null,
+  owner?: string[] | null,
+  followers?: string[] | null,
+  properties?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## records.search
+
+`objects.records.search`
+
+Search Object Records.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.objects.records.search({
+	schemaKey: 'custom_objects.pet',
+	locationId: '5DP41231LkQsiKESj6rh',
+	page: 1,
+	pageLimit: 1,
+	query: 'fitness',
+	searchAfter: ['sx6wyHhbFdRXh302Lunr'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemaKey` | `string` | Yes | custom object key |
+| `locationId` | `string` | Yes | Location Id |
+| `page` | `number` | Yes | Page |
+| `pageLimit` | `number` | Yes | Page Limit |
+| `query` | `string` | Yes | Pass this query parameter to search using your searchable properties. For example, if you have a custom object called “Pets” and have configured “name” as a searchable property, you can pass name:Buddy to search for pets with the name “Buddy.” |
+| `searchAfter` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | Records |
+| `total` | `number \| null` | No | Total Number of records |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  owner?: string[] | null,
+  followers?: string[] | null,
+  properties?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  locationId?: string | null,
+  objectId?: string | null,
+  objectKey?: string | null,
+  createdBy?: {
+    channel?: string | null,
+    createdAt?: string | null,
+    source?: string | null,
+    sourceId?: string | null
+  } | null,
+  lastUpdatedBy?: {
+    channel?: string | null,
+    createdAt?: string | null,
+    source?: string | null,
+    sourceId?: string | null
+  } | null,
+  searchAfter?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## records.update
+
+`objects.records.update`
+
+Update Record (PUT /objects/&#123;schemaKey&#125;/records/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.objects.records.update({ schemaKey: 'custom_objects.pet', id: 'doc_8f2k1x9q', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemaKey` | `string` | Yes | The key of the Custom Object / Standard Object Schema. For custom objects, the key must include the “custom_objects.” prefix, while standard objects use their respective object keys. This information is available on the Custom Objects Details page under Settings. |
+| `id` | `string` | Yes | id of the record to be updated. Available on the Record details page under the 3 dots or in the url |
+| `locationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: string | null,
+  owner?: string[] | null,
+  followers?: string[] | null,
+  properties?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`objects.update`
+
+Update Object Schema By Key / Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.objects.update({
+	key: 'custom_objects.pet',
+	locationId: '5DP41231LkQsiKESj6rh',
+	searchableProperties: ['Quarterly planning'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | key of the custom or standard object. For custom objects, the key must include the prefix “custom_objects.”. This key can be found on the Object Details page under Settings in the UI. |
+| `labels` | `object` | No | This is how your custom object will be displayed |
+| `description` | `string \| null` | No | Pet Object`s description |
+| `locationId` | `string` | Yes | location id |
+| `searchableProperties` | `string[]` | Yes | Searchable Fields: Provide the field key of your object that you want to search on, using the format (custom_object.&lt;object_name&gt;.&lt;field_key&gt;). |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  singular?: string,
+  plural?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id?: string | null,
+  standard?: boolean | null,
+  key?: string | null,
+  labels?: {
+    singular?: string | null,
+    plural?: string | null
+  } | null,
+  description?: string | null,
+  locationId?: string | null,
+  primaryDisplayProperty?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  type?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

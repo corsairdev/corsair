@@ -1,0 +1,245 @@
+---
+title: "Pinterest API: Ad Account Requests"
+sidebarTitle: "Ad Account Requests"
+description: "Pinterest API reference for Ad Account Requests: 6 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`adAccountRequests.accept`
+
+Bulk accept agency owned ad account (AOAA) requests on behalf of the requesting business. Each accepted request transitions to ACCEPTED and the owning business's biz admins/owner are notified by email.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.adAccountRequests.accept({
+	business_id: '689613899099765649',
+	request_ids: ['2680059592705'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `request_ids` | `string[]` | Yes | A list of agency owned ad account request ids to accept. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pinterest accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`adAccountRequests.create`
+
+Create a request for an Agency Owned Ad Account (AOAA).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.adAccountRequests.create({
+	business_id: '689613899099765649',
+	partner_id: '879750245867626567',
+	name: 'Summer collection',
+	country: 'US',
+	business_id_to_permissions: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `partner_id` | `string` | Yes | The partner id to be bound to the Business |
+| `business_id_to_permissions` | `Record<string, (ADMIN \| ANALYST \| AUDIENCE_MANAGER \| FINANCE_MANAGER \| FINANCE_EDIT \| FINANCE_VIEW \| CAMPAIGN_MANAGER \| CATALOGS_MANAGER \| CATALOGS_VIEWER \| PROFILE_PUBLISHER \| CONSUMER_USER \| BIZ_PINNER_LIST_SHARER \| BIZ_CONVERSION_SEGMENT_SHARER \| BIZ_CONVERSION_SEGMENT_RESTRICTED_SHARER)[]>` | Yes | Business id to permissions mapping. |
+| `country` | `string` | Yes | Ad account country. |
+| `currency` | `UNK \| USD \| GBP \| CAD \| EUR \| AUD \| NZD \| SEK \| ILS \| CHF \| HKD \| JPY \| SGD \| KRW \| NOK \| DKK \| PLN \| RON \| HUF \| CZK \| BRL \| MXN \| ARS \| CLP \| COP \| INR \| TRY` | No | Ad account currency. Defaults to the default currency of the ad account country when omitted. |
+| `name` | `string` | Yes | Ad account name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string \| null` | No | Business id where request was created. |
+| `data` | `Record<string, string> \| null` | No | Partner id to created request id mapping. |
+
+
+
+---
+
+## delete
+
+`adAccountRequests.delete`
+
+Deletes the Agency Owned Ad Account (AOAA) request created by the business. The underlying request transitions to CANCELED rather than being hard-deleted, preserving history.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.adAccountRequests.delete({ business_id: '689613899099765649', partner_id: '879750245867626567', agency_owned_ad_account_request_id: '5229509131303' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `partner_id` | `string` | Yes | The partner id to be bound to the Business |
+| `agency_owned_ad_account_request_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pinterest accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`adAccountRequests.list`
+
+Get Agency Owned Ad Account (AOAA) requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.adAccountRequests.list({ business_id: '689613899099765649' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `partner_id` | `string` | No | — |
+| `request_ids` | `string[]` | No | A list of agency owned ad account request ids. |
+| `statuses` | `(PENDING \| ACCEPTED \| DECLINED \| CANCELED \| EXPIRED)[]` | No | A list of agency owned ad account request statuses. |
+| `request_direction` | `SENT \| RECEIVED \| ALL` | No | AOAA request direction. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  client_business?: {
+    full_name?: string | null,
+    id?: string | null,
+    image_medium_url?: string | null,
+    image_small_url?: string | null,
+    username?: string | null
+  } | null,
+  country?: string | null,
+  currency?: string | null,
+  name?: string | null,
+  owner_business?: {
+    full_name?: string | null,
+    id?: string | null,
+    image_medium_url?: string | null,
+    image_small_url?: string | null,
+    username?: string | null
+  } | null,
+  permissions?: Record<string, string[]>[] | null,
+  request_id?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reject
+
+`adAccountRequests.reject`
+
+Bulk reject agency owned ad account (AOAA) requests on behalf of the requesting business. Each rejected request transitions to DECLINED and the owning business's biz admins/owner are notified by email.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.adAccountRequests.reject({
+	business_id: '689613899099765649',
+	request_ids: ['2680059592705'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `request_ids` | `string[]` | Yes | A list of agency owned ad account request ids to reject. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pinterest accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`adAccountRequests.update`
+
+Update a request for an Agency Owned Ad Account (AOAA). If status is updated to PENDING, the invite will be resent. Provide either business_request_status or business_id_to_permissions, but not both.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.adAccountRequests.update({ business_id: '689613899099765649', partner_id: '879750245867626567', agency_owned_ad_account_request_id: '5229509131303' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `partner_id` | `string` | Yes | The partner id to be bound to the Business |
+| `agency_owned_ad_account_request_id` | `string` | Yes | — |
+| `business_id_to_permissions` | `Record<string, (ADMIN \| ANALYST \| AUDIENCE_MANAGER \| FINANCE_MANAGER \| FINANCE_EDIT \| FINANCE_VIEW \| CAMPAIGN_MANAGER \| CATALOGS_MANAGER \| CATALOGS_VIEWER \| PROFILE_PUBLISHER \| CONSUMER_USER \| BIZ_PINNER_LIST_SHARER \| BIZ_CONVERSION_SEGMENT_SHARER \| BIZ_CONVERSION_SEGMENT_RESTRICTED_SHARER)[]>` | No | Business id to permissions mapping. |
+| `business_request_status` | `PENDING \| ACCEPTED \| DECLINED \| CANCELED \| EXPIRED` | No | New status for the request. If set to PENDING, the invite will be resent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pinterest accepted the call; it answered with no body. |
+
+
+
+---
+

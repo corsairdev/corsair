@@ -1,0 +1,612 @@
+---
+title: "MailerSend API: Domains"
+sidebarTitle: "Domains"
+description: "MailerSend API reference for Domains: 8 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`domains.create`
+
+Add a new domain. Requires `name` in the body; returns the record: `id`, `name`, `dkim`, `spf`, `mx`, `tracking` and more.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailersend.api.domains.create({ name: 'mail.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Limits: Must be unique and lowercase. Domain must be available and resolvable. Must not start with `www.`. |
+| `return_path_subdomain` | `string` | No | Limits: Must be alphanumeric. |
+| `custom_tracking_subdomain` | `string` | No | Limits: Must be alphanumeric. |
+| `inbound_routing_subdomain` | `string` | No | Limits: Must be alphanumeric. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  dkim?: any | null,
+  spf?: any | null,
+  mx?: any | null,
+  tracking?: any | null,
+  is_verified?: boolean | null,
+  is_dns_active?: boolean | null,
+  is_trial_domain?: boolean | null,
+  domain_settings?: {
+    send_paused?: boolean | null,
+    send_paused_by_downgrade?: boolean | null,
+    track_clicks?: boolean | null,
+    track_opens?: boolean | null,
+    track_opens_pixel_on_top?: boolean | null,
+    track_unsubscribe?: boolean | null,
+    track_unsubscribe_html?: string | null,
+    track_unsubscribe_html_enabled?: boolean | null,
+    track_unsubscribe_plain?: string | null,
+    track_unsubscribe_plain_enabled?: boolean | null,
+    track_content?: boolean | null,
+    custom_tracking_enabled?: boolean | null,
+    custom_tracking_subdomain?: string | null,
+    return_path_subdomain?: string | null,
+    inbound_routing_enabled?: boolean | null,
+    inbound_routing_subdomain?: string | null,
+    precedence_bulk?: boolean | null,
+    ignore_duplicated_recipients?: boolean | null
+  } | null,
+  can?: {
+    manage?: boolean | null
+  } | null,
+  totals?: any[] | null,
+  is_being_verified?: boolean | null,
+  is_custom_links_available?: boolean | null,
+  needs_dkim_migration?: boolean | null,
+  dkim_deprecation_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`domains.delete`
+
+Delete a domain name. Answers 204 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.domains.delete({ domain_id: '7nxe3yjmeq28vp0k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Retrieve information about a single domain name.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.domains.get({ domain_id: '7nxe3yjmeq28vp0k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  dkim?: boolean | null,
+  spf?: boolean | null,
+  tracking?: boolean | null,
+  is_verified?: boolean | null,
+  is_cname_verified?: boolean | null,
+  is_dns_active?: boolean | null,
+  is_cname_active?: boolean | null,
+  is_tracking_allowed?: boolean | null,
+  domain_stats?: {
+    total?: number | null,
+    queued?: number | null,
+    sent?: number | null,
+    rejected?: number | null,
+    delivered?: number | null
+  } | null,
+  has_not_queued_messages?: boolean | null,
+  not_queued_messages_count?: number | null,
+  domain_settings?: {
+    send_paused?: boolean | null,
+    track_clicks?: boolean | null,
+    track_opens?: boolean | null,
+    track_opens_pixel_on_top?: boolean | null,
+    track_unsubscribe?: boolean | null,
+    track_unsubscribe_html?: string | null,
+    track_unsubscribe_html_enabled?: boolean | null,
+    track_unsubscribe_plain?: string | null,
+    track_unsubscribe_plain_enabled?: boolean | null,
+    track_content?: boolean | null,
+    custom_tracking_enabled?: boolean | null,
+    custom_tracking_subdomain?: string | null,
+    return_path_subdomain?: string | null,
+    inbound_routing_enabled?: boolean | null,
+    inbound_routing_subdomain?: string | null,
+    precedence_bulk?: boolean | null,
+    ignore_duplicated_recipients?: boolean | null
+  } | null,
+  is_sending_paused?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  totals?: {
+    sent?: number | null,
+    delivered?: number | null,
+    soft_bounced?: number | null,
+    hard_bounced?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDnsRecords
+
+`domains.getDnsRecords`
+
+Retrieve the domain's DNS records. Returns the record: `id`, `spf`, `dkim_ms1`, `dkim_ms2`, `dkim`, `return_path` and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.domains.getDnsRecords({ domain_id: '7nxe3yjmeq28vp0k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  spf?: {
+    hostname?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | null,
+  dkim_ms1?: {
+    hostname?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | null,
+  dkim_ms2?: {
+    hostname?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | null,
+  dkim?: {
+    hostname?: any | null,
+    type?: any | null,
+    value?: any | null
+  } | null,
+  return_path?: {
+    hostname?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | null,
+  custom_tracking?: {
+    hostname?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | null,
+  inbound_routing?: {
+    hostname?: string | null,
+    type?: string | null,
+    value?: string | null,
+    priority?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVerificationStatus
+
+`domains.getVerificationStatus`
+
+Retrieve the verification status for a domain. Returns the record: `dkim`, `spf`, `mx`, `tracking`, `cname`, `rp_cname`.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.domains.getVerificationStatus({ domain_id: '7nxe3yjmeq28vp0k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dkim?: boolean | null,
+  spf?: boolean | null,
+  mx?: boolean | null,
+  tracking?: boolean | null,
+  cname?: boolean | null,
+  rp_cname?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domains.list`
+
+Retrieve information about multiple domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.domains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Limits: Min: `1` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `100` |
+| `verified` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  dkim?: boolean | null,
+  spf?: boolean | null,
+  tracking?: boolean | null,
+  is_verified?: boolean | null,
+  is_cname_verified?: boolean | null,
+  is_dns_active?: boolean | null,
+  is_cname_active?: boolean | null,
+  is_tracking_allowed?: boolean | null,
+  domain_stats?: {
+    total?: number | null,
+    queued?: number | null,
+    sent?: number | null,
+    rejected?: number | null,
+    delivered?: number | null
+  } | null,
+  has_not_queued_messages?: boolean | null,
+  not_queued_messages_count?: number | null,
+  domain_settings?: {
+    send_paused?: boolean | null,
+    track_clicks?: boolean | null,
+    track_opens?: boolean | null,
+    track_opens_pixel_on_top?: boolean | null,
+    track_unsubscribe?: boolean | null,
+    track_unsubscribe_html?: string | null,
+    track_unsubscribe_html_enabled?: boolean | null,
+    track_unsubscribe_plain?: string | null,
+    track_unsubscribe_plain_enabled?: boolean | null,
+    track_content?: boolean | null,
+    custom_tracking_enabled?: boolean | null,
+    custom_tracking_subdomain?: string | null,
+    return_path_subdomain?: string | null,
+    inbound_routing_enabled?: boolean | null,
+    inbound_routing_subdomain?: string | null,
+    precedence_bulk?: boolean | null,
+    ignore_duplicated_recipients?: boolean | null
+  } | null,
+  is_sending_paused?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  totals?: any[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecipients
+
+`domains.listRecipients`
+
+Retrieve information (creation date, update date, deletion date) about the recipients for a domain name.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.domains.listRecipients({ domain_id: '7nxe3yjmeq28vp0k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`domains.updateSettings`
+
+Update the domain name settings. Takes `send_paused`, `track_clicks`, `track_opens`, `track_unsubscribe`, `track_unsubscribe_html`, `track_unsubscribe_plain` and more in the body; returns the record: `id`, `name`, `dkim`, `spf`, `tracking`, `is_verified` and more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.domains.updateSettings({ domain_id: '7nxe3yjmeq28vp0k', track_opens: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `send_paused` | `boolean` | No | — |
+| `track_clicks` | `boolean` | No | — |
+| `track_opens` | `boolean` | No | — |
+| `track_unsubscribe` | `boolean` | No | — |
+| `track_unsubscribe_html` | `string` | No | — |
+| `track_unsubscribe_plain` | `string` | No | — |
+| `track_content` | `boolean` | No | — |
+| `custom_tracking_enabled` | `boolean` | No | — |
+| `custom_tracking_subdomain` | `string` | No | — |
+| `precedence_bulk` | `boolean` | No | — |
+| `ignore_duplicated_recipients` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  dkim?: boolean | null,
+  spf?: boolean | null,
+  tracking?: boolean | null,
+  is_verified?: boolean | null,
+  is_cname_verified?: boolean | null,
+  is_dns_active?: boolean | null,
+  is_cname_active?: boolean | null,
+  is_tracking_allowed?: boolean | null,
+  domain_stats?: {
+    total?: number | null,
+    queued?: number | null,
+    sent?: number | null,
+    rejected?: number | null,
+    delivered?: number | null
+  } | null,
+  has_not_queued_messages?: boolean | null,
+  not_queued_messages_count?: number | null,
+  domain_settings?: {
+    send_paused?: boolean | null,
+    track_clicks?: boolean | null,
+    track_opens?: boolean | null,
+    track_opens_pixel_on_top?: boolean | null,
+    track_unsubscribe?: boolean | null,
+    track_unsubscribe_html?: string | null,
+    track_unsubscribe_html_enabled?: boolean | null,
+    track_unsubscribe_plain?: string | null,
+    track_unsubscribe_plain_enabled?: boolean | null,
+    track_content?: boolean | null,
+    custom_tracking_enabled?: boolean | null,
+    custom_tracking_subdomain?: string | null,
+    return_path_subdomain?: string | null,
+    inbound_routing_enabled?: boolean | null,
+    inbound_routing_subdomain?: string | null,
+    precedence_bulk?: boolean | null,
+    ignore_duplicated_recipients?: boolean | null
+  } | null,
+  is_sending_paused?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  totals?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

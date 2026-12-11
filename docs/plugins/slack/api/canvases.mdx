@@ -1,0 +1,272 @@
+---
+title: "Slack API: Canvases"
+sidebarTitle: "Canvases"
+description: "Slack API reference for Canvases: 7 `slack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Slack API reference](/plugins/slack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accessDelete
+
+`canvases.accessDelete`
+
+Remove access to a canvas for specified entities
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.canvases.accessDelete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | Encoded ID of the canvas Example: F1234ABCD. |
+| `channel_ids` | `any[] \| string` | No | List of channels you wish to update access for _Minimum:_ `1` _Maximum:_ `1` |
+| `user_ids` | `any[] \| string` | No | List of users you wish to update access for _Minimum:_ `1` _Maximum:_ `1` |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## accessSet
+
+`canvases.accessSet`
+
+Sets the access level to a canvas for specified entities
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.canvases.accessSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | Encoded ID of the canvas Example: F1234ABCD. |
+| `access_level` | `read \| write \| owner` | Yes | Desired level of access |
+| `channel_ids` | `any[] \| string` | No | List of channels you wish to update access for. Can only be used if user\\_ids is not provided. _Minimum:_ `1` _Maximum:_ `20` |
+| `user_ids` | `any[] \| string` | No | List of users you wish to update access for. Can only be used if channel\\_ids is not provided. _Minimum:_ `1` _Maximum:_ `20` |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## create
+
+`canvases.create`
+
+Create canvas for a user
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.canvases.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Title of the newly created canvas Example: Your Brilliant Title. |
+| `document_content` | `object \| string` | No | Structure describing the type and value of the content to create. The markdown content is limited to 1 MiB (1,048,576 characters). |
+| `channel_id` | `string` | No | Channel ID of the channel the canvas will be tabbed in. This is a required field for free teams. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+<AccordionGroup>
+<Accordion title="document_content full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `canvas_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`canvases.delete`
+
+Deletes a canvas
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.canvases.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | Encoded ID of the canvas Example: F1234ABCD. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## edit
+
+`canvases.edit`
+
+Update an existing canvas
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.canvases.edit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | Encoded ID of the canvas Example: F1234ABCD. |
+| `changes` | `any[] \| string` | Yes | List of changes to apply on the specified canvas. The markdown content of each change is limited to 1 MiB (1,048,576 characters). _Minimum:_ `1` _Maximum:_ `1` |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## findSections
+
+`canvases.findSections`
+
+Find sections matching the provided criteria
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.canvases.findSections({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | Encoded ID of the canvas Example: F1234ABCD. |
+| `criteria` | `object \| string` | Yes | Filtering criteria |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `sections` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sections full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContent
+
+`canvases.getContent`
+
+Get the content of a canvas as markdown (default) or HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.canvases.getContent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | Encoded ID of the canvas Example: F1234ABCD. |
+| `content_type` | `html \| markdown` | No | Format in which to return the canvas content. Defaults to markdown. Example: markdown. |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `content` | `string \| number \| null` | No | — |
+
+
+
+---
+

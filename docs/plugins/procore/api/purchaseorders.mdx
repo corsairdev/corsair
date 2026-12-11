@@ -1,0 +1,1804 @@
+---
+title: "Procore API: Purchaseorders"
+sidebarTitle: "Purchaseorders"
+description: "Procore API reference for Purchaseorders: 24 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAttachmentsToPurchaseOrderResource
+
+`purchaseorders.addAttachmentsToPurchaseOrderResource`
+
+Adds attachments to a purchase order resource. Either provide a file_id already obtained from the File Access Service (FAS), or omit it to have FAS create a new file record. The response includes the file_id and, when FAS creates the record, an upload URL the client uses to upload the file content.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.purchaseorders.addAttachmentsToPurchaseOrderResource({
+	id: '00000000-0000-0000-4000-000124ae1e47',
+	company_id: '8',
+	project_id: '6778',
+	items: [{ file_id: '633071' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Id of the purchase order |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  file_id?: string | null,
+  file_name?: string | null,
+  attach_type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    url?: string | number | null | null,
+    type?: string | number | null | null,
+    url_expires_at?: number | string | null,
+    status?: string | number | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addUpTo100CommentsTo
+
+`purchaseorders.addUpTo100CommentsTo`
+
+Add up to 100 comments to a purchase order. Adds one or more comments to a purchase order document. A maximum of 100 comments can be added in a single request.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.purchaseorders.addUpTo100CommentsTo({
+	id: '00000000-0000-0000-4000-000124ae1e47',
+	company_id: '8',
+	project_id: '6778',
+	items: ['Purchaseorder item'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Purchase order ID |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `items` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAttachmentsFromPurchaseOrderResource
+
+`purchaseorders.deleteAttachmentsFromPurchaseOrderResource`
+
+Deletes attachments from a purchase order resource. Removes one or more attachments from the purchase order by their file IDs. The attachment records are removed from the database. The system attempts to delete the underlying files from storage; storage deletion failures are not surfaced to the caller.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.purchaseorders.deleteAttachmentsFromPurchaseOrderResource({
+	id: '00000000-0000-0000-4000-000124ae1e47',
+	company_id: '8',
+	project_id: '6778',
+	items: ['Purchaseorder item'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Id of the purchase order |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `items` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    file_id?: string | number | null | null,
+    deleted?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePurchaseOrderOptionallyResources
+
+`purchaseorders.deletePurchaseOrderOptionallyResources`
+
+Deletes a purchase order and optionally its resources. This endpoint performs a soft delete of a purchase order. The deletion follows these rules: 1. If deleteResources is false: Only deletes the document if there are no connected documents 2. If deleteResources is true: Deletes both document and resources if there are no connected documents or resources 3. The deletion is performed as a soft delete (sets deleted = true)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.purchaseorders.deletePurchaseOrderOptionallyResources({ id: '00000000-0000-0000-4000-000124ae1e47', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The GUID of the purchase order to delete |
+| `delete_resources` | `boolean` | No | Whether to also delete the resources within the document |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getAssociatedDocumentsForPurchaseOrder
+
+`purchaseorders.getAssociatedDocumentsForPurchaseOrder`
+
+Gets associated documents for a purchase order. Returns a list of documents that can be associated with purchase orders. Supports searching by document name to help locate specific records.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.getAssociatedDocumentsForPurchaseOrder({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number |
+| `per_page` | `number` | No | The page size between 1 and 100. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    totalCount?: number | string | null,
+    result?: {
+      id?: string | number | null,
+      name?: string | number | null | null,
+      document_type_id?: string | number | null | null,
+      created_at?: string | number | null | null,
+      description?: string | number | null | null
+    }[] | null | null
+  } | {
+    totalCount?: number | string | null,
+    result?: {
+      id?: string | number | null,
+      name?: string | number | null | null,
+      document_type_id?: string | number | null | null,
+      created_at?: string | number | null | null,
+      description?: string | number | null | null
+    }[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChangeHistoryForPurchaseOrder
+
+`purchaseorders.getChangeHistoryForPurchaseOrder`
+
+Get change history for a purchase order. Returns a paginated list of change history events for the specified purchase order. Each entry describes what changed, when it changed, and who made the change.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.getChangeHistoryForPurchaseOrder({ id: '00000000-0000-0000-4000-000124ae1e47', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Purchase order ID |
+| `page` | `number` | No | The page number |
+| `per_page` | `number` | No | The page size between 1 and 100. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  activity_type?: string,
+  display_line_changes?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    activity_type?: string | null,
+    description?: string | number | null | null,
+    activity_timestamp?: string | number | null | null,
+    old_data?: Record<string, string | number> | null | null,
+    new_data?: Record<string, string | number> | null | null,
+    user_id?: string | number | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetailsAttachmentForPurchaseOrder
+
+`purchaseorders.getDetailsAttachmentForPurchaseOrder`
+
+Get details of an attachment for a purchase order. Returns the details of a single attachment on a purchase order.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.getDetailsAttachmentForPurchaseOrder({
+	purchase_order_id: '00000000-0000-0000-4000-000056eeaaa1',
+	id: '620073',
+	company_id: '8',
+	project_id: '6778',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_order_id` | `string` | Yes | The purchase order ID |
+| `id` | `string` | Yes | The file ID |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  attachments?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    mime_type?: string | number | null | null,
+    upload_url?: string | number | null | null,
+    download_url?: string | number | null | null,
+    url_expires_at?: number | string | null,
+    status?: string | number | null | null,
+    uploaded_at?: string | number | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetailsAttachmentsForPurchaseOrder
+
+`purchaseorders.getDetailsAttachmentsForPurchaseOrder`
+
+Get details of attachments for a purchase order. Returns the details of all attachments associated with a specific purchase order.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.getDetailsAttachmentsForPurchaseOrder({ id: '00000000-0000-0000-4000-000124ae1e47', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The purchase order ID |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  attachments?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    mime_type?: string | number | null | null,
+    upload_url?: string | number | null | null,
+    download_url?: string | number | null | null,
+    url_expires_at?: number | string | null,
+    status?: string | number | null | null,
+    uploaded_at?: string | number | null | null
+  }[] | null | null
+} | {
+  id?: string | number | null,
+  attachments?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    mime_type?: string | number | null | null,
+    upload_url?: string | number | null | null,
+    download_url?: string | number | null | null,
+    url_expires_at?: number | string | null,
+    status?: string | number | null | null,
+    uploaded_at?: string | number | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPurchaseOrderHeaderDetails
+
+`purchaseorders.getPurchaseOrderHeaderDetails`
+
+Get purchase order header details. Returns the header information for a purchase order including status, dates, title, notes, and properties. Supports Normal (default) and Extended view types.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.getPurchaseOrderHeaderDetails({ id: '00000000-0000-0000-4000-000124ae1e47', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Purchase order ID |
+| `view` | `Normal \| Extended` | No | Response view type |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null | null,
+  description?: string | number | null | null,
+  total_line_count?: number | string | null,
+  created_at?: string | number | null,
+  status?: string | null,
+  vendor?: string | number | null | null,
+  state?: string | null,
+  properties?: {
+    key?: string | number | null | null,
+    value?: string | number | null | null,
+    property_type?: string | null
+  }[] | null | null,
+  original_contract_delivery_at?: string | number | null | null,
+  forecasted_delivery_at?: string | number | null | null,
+  order_type?: string | number | null | null
+} | {
+  id?: string | number | null,
+  name?: string | number | null | null,
+  description?: string | number | null | null,
+  total_line_count?: number | string | null,
+  created_at?: string | number | null,
+  status?: string | null,
+  vendor?: string | number | null | null,
+  state?: string | null,
+  properties?: {
+    key?: string | number | null | null,
+    value?: string | number | null | null,
+    property_type?: string | null
+  }[] | null | null,
+  original_contract_delivery_at?: string | number | null | null,
+  forecasted_delivery_at?: string | number | null | null,
+  order_type?: string | number | null | null,
+  connected_document_count?: number | string | null | null,
+  attachment_count?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRelatedDocumentsForPurchaseOrder
+
+`purchaseorders.getRelatedDocumentsForPurchaseOrder`
+
+Gets related documents for a purchase order. Returns documents that are connected to this purchase order (e.g., receipts, shipments, defects). Supports filtering by document type and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.getRelatedDocumentsForPurchaseOrder({ id: '00000000-0000-0000-4000-000124ae1e47', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The source document GUID to find related documents for |
+| `sort` | `string` | No | The sort string |
+| `page` | `number` | No | The page number |
+| `per_page` | `number` | No | The page size between 1 and 100. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  source_document_type?: string,
+  created_at?: string,
+  state?: (DRAFT | FINAL | CLOSED | READY_FOR_REVIEW)[],
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    totalCount?: number | string | null,
+    result?: {
+      id?: string | number | null,
+      name?: string | number | null | null,
+      document_type?: string | number | null | null,
+      subtype?: string | number | null | null,
+      created_at?: string | number | null | null,
+      state?: string | null,
+      description?: string | number | null | null
+    }[] | null | null
+  } | {
+    totalCount?: number | string | null,
+    result?: {
+      id?: string | number | null,
+      name?: string | number | null | null,
+      document_type?: string | number | null | null,
+      subtype?: string | number | null | null,
+      created_at?: string | number | null | null,
+      state?: string | null,
+      description?: string | number | null | null
+    }[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVendorsForCompany
+
+`purchaseorders.getVendorsForCompany`
+
+Get vendors for a company. Returns a list of vendors available for the company. Supports filtering by vendor name to narrow results.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.getVendorsForCompany({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Base64-encoded JSON cursor token for pagination. Example: "eyJjcmVhdGVkX2RhdGUiOiIyMDI0LTAxLTE1IiwiaWQiOjEyM30=" Decodes to: &#123;"created_date":"2024-01-15","id":123&#125; |
+| `per_page` | `number` | No | Number of elements per page. Must be between 1 and 100. Defaults to 20. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  vendor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    vendor?: string | number | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConfigurableColumns
+
+`purchaseorders.listConfigurableColumns`
+
+Get all configurable columns. Returns the list of configurable columns available for purchase order records.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.listConfigurableColumns({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Summary \| LineItems \| Items \| Locations` | No | Response view type |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  properties?: {
+    name?: string | number | null | null,
+    type?: string | null
+  }[] | null | null,
+  optional_columns?: {
+    name?: string | number | null | null,
+    sortable?: boolean | null | null
+  }[] | null | null
+} | {
+  properties?: {
+    name?: string | number | null | null,
+    type?: string | null
+  }[] | null | null,
+  optional_columns?: {
+    name?: string | number | null | null,
+    sortable?: boolean | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLineItemsForPurchaseOrder
+
+`purchaseorders.listLineItemsForPurchaseOrder`
+
+Get all line items for a specific purchase order. Returns a paginated list of line items for the specified purchase order. Supports Normal (default), Receiving, and Id view types. The Receiving view returns receipt-specific details for each line item.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.listLineItemsForPurchaseOrder({ id: '00000000-0000-0000-4000-000124ae1e47', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Purchase order ID |
+| `view` | `Normal \| Receiving` | No | Response view type |
+| `per_page` | `number` | No | The page size between 1 and 100. For Ids view the maximum page size is 5000. |
+| `overdue_po_lines` | `string` | No | Filter for overdue purchase order lines |
+| `sort` | `estimated_delivery_at \| line_number \| quantity_outstanding \| contract_delivery_at \| created_at` | No | Sort results by field. Prefix with '-' for descending order (e.g. '-created_at'). |
+| `page` | `number` | No | The page number |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  estimated_delivery_at?: string,
+  id?: string,
+  updated_at?: string,
+  created_at?: string,
+  material_property_key?: string,
+  material_property_value?: string,
+  show_void?: boolean,
+  status?: (ORDERED | PARTIALLY_SHIPPED | FULLY_SHIPPED | PARTIALLY_RECEIVED | FULLY_RECEIVED | DELAYED | DEFECTS | OVER_RECEIVED | OVER_SHIPPED | VOID)[],
+  po_guids?: string,
+  property_key?: string,
+  property_value?: string,
+  columns?: string,
+  search?: string,
+  associated_doc_ids?: string,
+  labels?: string,
+  vendors?: string,
+  material_types?: string,
+  receipt_id?: string,
+  shipment_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    item?: {
+      name?: string | number | null | null,
+      id?: string | number | null | null,
+      description?: string | number | null | null,
+      uom?: string | number | null | null
+    } | null,
+    external_data?: {
+      origin_id?: string | number | null | null,
+      origin_data?: string | number | null | null
+    } | null,
+    purchase_order?: {
+      name?: string | number | null | null,
+      id?: string | number | null | null
+    } | null,
+    status?: string | number | null | null,
+    vendor?: string | number | null | null,
+    estimated_delivery_at?: string | number | null | null,
+    unit_of_measure?: string | number | null | null,
+    line_number?: string | number | null | null,
+    quantity_ordered?: number | string | null | null,
+    quantity_shipped?: number | string | null | null,
+    quantity_received?: number | string | null | null,
+    quantity_outstanding?: number | string | null | null,
+    contract_delivery_at?: string | number | null | null,
+    created_at?: string | number | null | null,
+    updated_at?: string | number | null | null,
+    labels?: (string | number)[] | null | null,
+    properties?: Record<string, string | number> | null | null,
+    order_type?: string | number | null | null,
+    previous_quantity?: number | string | null | null,
+    shipment?: {
+      id?: string | number | null,
+      name?: string | number | null | null
+    }[] | null | null,
+    receipt?: {
+      id?: string | number | null,
+      name?: string | number | null | null
+    }[] | null | null
+  }[] | {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null,
+    line_number?: string | number | null | null,
+    subline_number?: number | string | null | null,
+    remaining_to_be_received?: number | string | null,
+    is_already_received?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProperties
+
+`purchaseorders.listProperties`
+
+Get all properties. Returns the list of custom property definitions available for purchase orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.listProperties({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Normal \| Keys` | No | Response view type |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | number | null | null
+}[] | {
+  resourceId?: string | number | null,
+  key?: string | number | null | null,
+  value?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPropertiesForResource
+
+`purchaseorders.listPropertiesForResource`
+
+Get all properties for a resource. Project-level: takes the project id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.listPropertiesForResource({ id: '00000000-0000-0000-4000-000124ae1e47', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Resource ID |
+| `view` | `Normal \| Keys` | No | Response view type |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| (string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resourceId?: string | number | null,
+  property?: {
+    key?: string | number | null | null,
+    value?: string | number | null | null,
+    property_type?: string | null
+  } | null
+}[] | (string | number)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPurchaseOrderLineItems
+
+`purchaseorders.listPurchaseOrderLineItems`
+
+Get all purchase order line items. Returns a paginated list of purchase order line items across all purchase orders. Supports Normal, Mobile, and Id view types. Results can be filtered by associated document IDs, labels, vendors, and material types.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.listPurchaseOrderLineItems({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Id \| Compact \| Short \| Normal \| Extended \| Mobile` | No | Response view type |
+| `per_page` | `number` | No | The page size between 1 and 100. For Ids view the maximum page size is 5000. |
+| `overdue_po_lines` | `string` | No | Filter for overdue purchase order lines |
+| `sort` | `estimated_delivery_at \| line_number \| quantity_outstanding \| contract_delivery_at \| created_at` | No | Sort results by field. Prefix with '-' for descending order (e.g. '-created_at'). |
+| `page` | `number` | No | The page number |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  estimated_delivery_at?: string,
+  id?: string,
+  updated_at?: string,
+  created_at?: string,
+  material_property_key?: string,
+  material_property_value?: string,
+  show_void?: boolean,
+  status?: (ORDERED | PARTIALLY_SHIPPED | FULLY_SHIPPED | PARTIALLY_RECEIVED | FULLY_RECEIVED | DELAYED | DEFECTS | OVER_RECEIVED | OVER_SHIPPED | VOID)[],
+  po_guids?: string,
+  property_key?: string,
+  property_value?: string,
+  columns?: string,
+  search?: string,
+  associated_doc_ids?: string,
+  labels?: string,
+  vendor?: string,
+  material_types?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    item?: {
+      name?: string | number | null | null,
+      id?: string | number | null | null,
+      description?: string | number | null | null,
+      uom?: string | number | null | null
+    } | null,
+    external_data?: {
+      origin_id?: string | number | null | null,
+      origin_data?: string | number | null | null
+    } | null,
+    purchase_order?: {
+      name?: string | number | null | null,
+      id?: string | number | null | null
+    } | null,
+    status?: string | number | null | null,
+    vendor?: string | number | null | null,
+    estimated_delivery_at?: string | number | null | null,
+    unit_of_measure?: string | number | null | null,
+    line_number?: string | number | null | null,
+    quantity_ordered?: number | string | null | null,
+    quantity_shipped?: number | string | null | null,
+    quantity_received?: number | string | null | null,
+    quantity_outstanding?: number | string | null | null,
+    contract_delivery_at?: string | number | null | null,
+    created_at?: string | number | null | null,
+    updated_at?: string | number | null | null,
+    labels?: (string | number)[] | null | null,
+    properties?: Record<string, string | number> | null | null,
+    order_type?: string | number | null | null,
+    previous_quantity?: number | string | null | null
+  }[] | {
+    id?: string | number | null,
+    item?: {
+      name?: string | number | null | null,
+      id?: string | number | null | null,
+      description?: string | number | null | null,
+      uom?: string | number | null | null
+    } | null,
+    purchase_order?: {
+      name?: string | number | null | null,
+      id?: string | number | null | null
+    } | null,
+    unit_of_measure?: string | number | null | null,
+    line_number?: string | number | null | null,
+    quantity_ordered?: number | string | null | null,
+    quantity_shipped?: number | string | null | null,
+    quantity_received?: number | string | null | null,
+    quantity_outstanding?: number | string | null | null,
+    created_at?: string | number | null | null,
+    updated_at?: string | number | null | null
+  }[] | (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPurchaseOrders
+
+`purchaseorders.listPurchaseOrders`
+
+Get all purchase orders. Returns a paginated list of purchase orders with filtering and sorting options. Supports multiple view types: Normal (default), Short, Compact, Extended, Mobile, and Id. Results can be filtered by associated document IDs, labels, and vendors.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.listPurchaseOrders({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Id \| Compact \| Short \| Normal \| Extended \| Mobile` | No | Response view type |
+| `per_page` | `number` | No | The page size between 1 and 100. For Ids view the maximum page size is 5000. |
+| `overdue_po_lines` | `string` | No | Filter for overdue purchase order lines |
+| `sort` | `created_at \| line_items_count \| original_contract_delivery_date \| estimated_delivery_at \| name` | No | Sort results by field. Prefix with '-' for descending order (e.g. '-created_at'). |
+| `page` | `number` | No | The page number |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  updated_at?: string,
+  id?: string,
+  origin_id?: string,
+  include_deleted?: with | only,
+  include_fully_received?: boolean,
+  include_fully_shipped?: boolean,
+  receipt_id?: string,
+  shipment_id?: string,
+  status?: (ORDERED | PARTIALLY_SHIPPED | FULLY_SHIPPED | PARTIALLY_RECEIVED | FULLY_RECEIVED | DELAYED | DEFECTS | OVER_RECEIVED | OVER_SHIPPED | VOID)[],
+  po_guids?: string,
+  property_key?: string,
+  property_value?: string,
+  columns?: string,
+  search?: string,
+  associated_doc_ids?: string,
+  labels?: string,
+  vendor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null
+  }[] | {
+    id?: string | number | null
+  }[] | {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null,
+    vendor?: string | number | null | null,
+    status?: string | number | null | null,
+    order_type?: string | number | null | null,
+    created_at?: string | number | null | null,
+    updated_at?: string | number | null | null,
+    line_items_count?: number | string | null | null,
+    properties?: Record<string, string | number> | null | null,
+    original_contract_delivery_date?: string | number | null | null,
+    estimated_delivery_at?: string | number | null | null
+  }[] | {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null,
+    status?: string | number | null | null
+  }[] | {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null,
+    status?: string | number | null | null,
+    created_at?: string | number | null | null,
+    updated_at?: string | number | null | null
+  }[] | {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null,
+    vendor?: string | number | null | null,
+    status?: string | number | null | null,
+    order_type?: string | number | null | null,
+    created_at?: string | number | null | null,
+    updated_at?: string | number | null | null,
+    line_items_count?: number | string | null | null,
+    properties?: Record<string, string | number> | null | null,
+    original_contract_delivery_date?: string | number | null | null,
+    estimated_delivery_at?: string | number | null | null,
+    external_data?: {
+      origin_id?: string | number | null | null,
+      origin_data?: string | number | null | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVerifiesIfPurchaseOrderCan
+
+`purchaseorders.listVerifiesIfPurchaseOrderCan`
+
+Verifies if a purchase order can be deleted. This endpoint checks if a purchase order can be safely deleted by examining: 1. Documents directly connected to this purchase order 2. Resources within this purchase order that are connected to other documents 3. Document is not a commitment. If connected documents are found, only those are returned (rule #1). If no connected documents but connected resources are found, those are returned with their connected documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.purchaseorders.listVerifiesIfPurchaseOrderCan({ id: '00000000-0000-0000-4000-000124ae1e47', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Id of the purchase order to verify for deletion |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  can_delete?: boolean | null,
+  connected_documents?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    resource_type?: string | null,
+    subtype?: number | string | null | null
+  }[] | null | null,
+  connected_resources?: {
+    resource_guid?: string | number | null,
+    resource_name?: string | number | null | null,
+    connected_documents?: {
+      id?: string | number | null,
+      name?: string | number | null | null
+    }[] | null | null
+  }[] | null | null
+} | {
+  can_delete?: boolean | null,
+  connected_documents?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    resource_type?: string | null,
+    subtype?: number | string | null | null
+  }[] | null | null,
+  connected_resources?: {
+    resource_guid?: string | number | null,
+    resource_name?: string | number | null | null,
+    connected_documents?: {
+      id?: string | number | null,
+      name?: string | number | null | null
+    }[] | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncPurchaseOrderHeaders
+
+`purchaseorders.syncPurchaseOrderHeaders`
+
+Sync Purchase Order headers. Creates or updates Purchase Order headers identified using either ids or origin_ids. The maximum number of entities per request is 1000. Exceeding this limit will result in a 413 response. See https://developers.procore.com/documentation/using-sync-actions for more information.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.purchaseorders.syncPurchaseOrderHeaders({
+	company_id: '8',
+	project_id: '6778',
+	items: [{ id: '00000000-0000-0000-4000-0000e9cd7ba9' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  name?: string | null,
+  description?: string | null,
+  notes?: string | null,
+  order_type?: ERP | FIELD_AD_HOC | REQUEST | null,
+  vendor?: string | null,
+  original_contract_delivery_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entities?: {
+    id?: string | number | null | null,
+    origin_id?: string | number | null | null,
+    origin_data?: string | number | null | null,
+    errors?: Record<string, (string | number)[]> | null | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null,
+    notes?: string | number | null | null,
+    order_type?: string | number | null | null,
+    vendor?: string | number | null | null,
+    original_contract_delivery_at?: string | number | null | null
+  }[] | null | null,
+  errors?: {
+    id?: string | number | null | null,
+    origin_id?: string | number | null | null,
+    origin_data?: string | number | null | null,
+    errors?: Record<string, (string | number)[]> | null | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null,
+    notes?: string | number | null | null,
+    order_type?: string | number | null | null,
+    vendor?: string | number | null | null,
+    original_contract_delivery_at?: string | number | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncPurchaseOrderLines
+
+`purchaseorders.syncPurchaseOrderLines`
+
+Sync Purchase Order lines. Creates or updates Purchase Order lines identified using either ids or origin_ids. The material on the line must already exist and can be specified using either item_id or item_origin_id. The connected Purchase Order header must already exist. The maximum number of entities per request is 1000. Exceeding this limit will result in a 413 response. See https://developers.procore.com/documentation/using-sync-actions for more information.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.purchaseorders.syncPurchaseOrderLines({
+	id: '00000000-0000-0000-4000-000124ae1e47',
+	company_id: '8',
+	project_id: '6778',
+	items: [{ id: '00000000-0000-0000-4000-0000e9cd7ba9' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Purchase order ID |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  item_id?: string | null,
+  item_origin_id?: string | null,
+  line_number?: string | null,
+  subline_number?: number | null,
+  quantity?: number | null,
+  warning?: string | null,
+  note?: string | null,
+  contract_delivery_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entities?: {
+    id?: string | number | null | null,
+    origin_id?: string | number | null | null,
+    origin_data?: string | number | null | null,
+    errors?: Record<string, (string | number)[]> | null | null,
+    item_id?: string | number | null | null,
+    item_origin_id?: string | number | null | null,
+    line_number?: string | number | null | null,
+    subline_number?: number | string | null | null,
+    quantity?: number | string | null | null,
+    warning?: string | number | null | null,
+    note?: string | number | null | null,
+    contract_delivery_at?: string | number | null | null
+  }[] | null | null,
+  errors?: {
+    id?: string | number | null | null,
+    origin_id?: string | number | null | null,
+    origin_data?: string | number | null | null,
+    errors?: Record<string, (string | number)[]> | null | null,
+    item_id?: string | number | null | null,
+    item_origin_id?: string | number | null | null,
+    line_number?: string | number | null | null,
+    subline_number?: number | string | null | null,
+    quantity?: number | string | null | null,
+    warning?: string | number | null | null,
+    note?: string | number | null | null,
+    contract_delivery_at?: string | number | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAttachmentForPurchaseOrderResource
+
+`purchaseorders.updateAttachmentForPurchaseOrderResource`
+
+Updates an attachment for a purchase order resource. Updates the metadata of an existing attachment on a purchase order resource, such as its description or name.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.purchaseorders.updateAttachmentForPurchaseOrderResource({
+	id: '00000000-0000-0000-4000-000124ae1e47',
+	company_id: '8',
+	project_id: '6778',
+	file_id: '633071',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Id of the purchase order |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `file_id` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `attach_type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  attachments?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    mime_type?: string | number | null | null,
+    upload_url?: string | number | null | null,
+    download_url?: string | number | null | null,
+    url_expires_at?: number | string | null,
+    status?: string | number | null | null,
+    uploaded_at?: string | number | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePropertiesOnMultiplePurchaseOrder
+
+`purchaseorders.updatePropertiesOnMultiplePurchaseOrder`
+
+Updates properties on multiple purchase order line items. Updates properties across multiple purchase order line items in a single request. Each update in the array must include the line item GUID and the fields to update.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.purchaseorders.updatePropertiesOnMultiplePurchaseOrder({
+	company_id: '8',
+	project_id: '6778',
+	items: [{ line_item_guid: '00000000-0000-0000-4000-0000a5109e45' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  line_item_guid?: string,
+  quantity?: number | null,
+  contract_delivery_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## updatePurchaseOrder
+
+`purchaseorders.updatePurchaseOrder`
+
+Update a purchase order. Updates header fields on a purchase order document such as title, delivery date, notes, and status. Use status transitions to move the purchase order through its workflow states. Needs approval: it can delete nested records (properties_to_delete).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.purchaseorders.updatePurchaseOrder({
+	id: '00000000-0000-0000-4000-000124ae1e47',
+	company_id: '8',
+	project_id: '6778',
+	properties_to_add: [{ key: 'Purchaseorder key' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Purchase order ID |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `properties_to_add` | `object[] \| null` | No | Collection of resource parameters to add to the document header. |
+| `properties_to_update` | `object[] \| null` | No | Collection of resource parameters to update in the document header. |
+| `properties_to_delete` | `object[] \| null` | No | Collection of resource parameters to delete from the document header. |
+| `name` | `string \| null` | No | Name of the document header. |
+| `description` | `string \| null` | No | Description of the document header. |
+| `notes` | `string \| null` | No | Notes associated with the document header. |
+| `vendor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties_to_add full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  property_type?: BOOLEAN | DATE | NUMBER | LOCATION | TEXT | HIDDEN | PERSON
+}[] | null
+```
+</Accordion>
+
+<Accordion title="properties_to_update full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  property_type?: BOOLEAN | DATE | NUMBER | LOCATION | TEXT | HIDDEN | PERSON
+}[] | null
+```
+</Accordion>
+
+<Accordion title="properties_to_delete full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  property_type?: BOOLEAN | DATE | NUMBER | LOCATION | TEXT | HIDDEN | PERSON
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null,
+    total_line_count?: number | string | null,
+    created_at?: string | number | null,
+    status?: string | null,
+    vendor?: string | number | null | null,
+    state?: string | null,
+    properties?: {
+      key?: string | number | null | null,
+      value?: string | number | null | null,
+      property_type?: string | null
+    }[] | null | null,
+    original_contract_delivery_at?: string | number | null | null,
+    forecasted_delivery_at?: string | number | null | null,
+    order_type?: string | number | null | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePurchaseOrderLineItem
+
+`purchaseorders.updatePurchaseOrderLineItem`
+
+Updates a single purchase order line item. This endpoint allows updating properties (such as date and quantity) for a specific purchase order line item. The line item must belong to the specified purchase order. If the input is invalid or the line item doesn't exist, a 400 Bad Request response is returned.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.purchaseorders.updatePurchaseOrderLineItem({
+	purchase_order_id: '00000000-0000-0000-4000-000056eeaaa1',
+	id: '00000000-0000-0000-4000-000124ae1e47',
+	company_id: '8',
+	project_id: '6778',
+	line_item_guid: '00000000-0000-0000-4000-0000a5109e45',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_order_id` | `string` | Yes | The unique identifier of the purchase order containing the line item. |
+| `id` | `string` | Yes | The unique identifier of the line item to update. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `line_item_guid` | `string` | No | — |
+| `quantity` | `number \| null` | No | — |
+| `contract_delivery_at` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item?: {
+    name?: string | number | null | null,
+    id?: string | number | null | null,
+    description?: string | number | null | null,
+    uom?: string | number | null | null
+  } | null,
+  external_data?: {
+    origin_id?: string | number | null | null,
+    origin_data?: string | number | null | null
+  } | null,
+  purchase_order?: {
+    name?: string | number | null | null,
+    id?: string | number | null | null
+  } | null,
+  status?: string | number | null | null,
+  vendor?: string | number | null | null,
+  estimated_delivery_at?: string | number | null | null,
+  unit_of_measure?: string | number | null | null,
+  line_number?: string | number | null | null,
+  quantity_ordered?: number | string | null | null,
+  quantity_shipped?: number | string | null | null,
+  quantity_received?: number | string | null | null,
+  quantity_outstanding?: number | string | null | null,
+  contract_delivery_at?: string | number | null | null,
+  created_at?: string | number | null | null,
+  updated_at?: string | number | null | null,
+  labels?: (string | number)[] | null | null,
+  properties?: Record<string, string | number> | null | null,
+  order_type?: string | number | null | null,
+  previous_quantity?: number | string | null | null,
+  shipment?: {
+    id?: string | number | null,
+    name?: string | number | null | null
+  }[] | null | null,
+  receipt?: {
+    id?: string | number | null,
+    name?: string | number | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,783 @@
+---
+title: "Fish Audio API: Tools"
+sidebarTitle: "Tools"
+description: "Fish Audio API reference for Tools: 10 `fishaudio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fish Audio API reference](/plugins/fishaudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tools.create`
+
+Create Tool on the Fish Audio account.
+
+**Risk:** `write`
+
+```ts
+await corsair.fishaudio.api.tools.create({ name: 'Support agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tool_type` | `webhook \| client` | No | — |
+| `arguments` | `object[]` | No | Older shape of `parameters`: each entry becomes a required string parameter. Mutually exclusive with `parameters` in one request. Reads return both, `arguments` being the string parameters of the schema. |
+| `parameters` | `Record<string, any> \| null` | No | Call parameters as a JSON Schema object (draft 2020-12): `type: object` (filled in when omitted), `properties`, `required`. Standard meaning throughout: `required` means the key must be present, `type: ["string", "null"]` allows null, `minLength: 1` makes a string non-empty, `enum` and `pattern` constrain the value, `default` fills a key the model left out. Mutually exclusive with `arguments` in one request. A tool created with `parameters` starts in `parameter_mode: strict`. |
+| `parameter_mode` | `legacy \| strict \| null` | No | Whether the agent runtime checks each call's arguments against `parameters` before running the tool. `legacy` (the default for tools created with `arguments`, and every tool from before this field existed): no check, the model's arguments run as sent. `strict` (the default for tools created with `parameters`): a call that does not satisfy the schema is refused and the model is told to ask the caller for the missing information, and the LLM provider's constrained decoding is turned on where the model supports it (OpenAI models and a custom OpenAI-compatible endpoint receive the tool with `strict: true`, Gemini on the platform's native channel runs validated function calling). Changing `parameters` never changes the mode, and the mode can be changed on its own. |
+| `method` | `GET \| POST \| PUT \| PATCH \| DELETE` | No | — |
+| `url` | `string` | No | — |
+| `content_type` | `string` | No | — |
+| `body_template` | `string` | No | Request body sent for non-GET calls. `{{argument}}`, `{{system.*}}` and custom session variable placeholders are filled in at call time; a missing or null value becomes empty, except outside a JSON string, as described next. When the body's content type is JSON (the default `application/json`, any `+json` type, or a `Content-Type` header saying so), a placeholder inside a JSON string, such as `{"note": "{{note}}"}`, is JSON-escaped, so quotes, backslashes and newlines in the value keep the body valid JSON. A placeholder outside a string, such as `{"count": {{count}}}`, is inserted as is, so it can carry a number, boolean or object; when its value is missing or null it becomes `null`, as in `{"count": null}`, so an optional parameter the agent leaves out keeps the body valid JSON; a template that is only one placeholder sends no body then. Other content types are filled in as is. The body is only this template: parameters are not added on their own. With an empty template a non-GET call sends no body, and a parameter that `url` and `headers` do not reference either never reaches the endpoint. |
+| `headers` | `object[]` | No | — |
+| `timeout_seconds` | `number` | No | — |
+| `error_handling` | `passthrough \| hide` | No | — |
+| `mock_responses` | `object[]` | No | — |
+| `expects_response` | `boolean` | No | — |
+| `execution_mode` | `blocking \| fire_and_forget \| background` | No | — |
+| `pre_tool_speech` | `object \| null` | No | What the caller hears as this tool starts, when the agent's own reply has not said anything yet. `auto` (the default for a new tool): the platform decides for each call whether a line is worth saying, and the model writes the line when one is said. `static`: the agent says `message` as written (required, one language). `off`: nothing (what a tool created before this field reads as). Applies to blocking webhook tools and to client tools with `expects_response: true`. It is stored but not used for other tools. |
+
+<AccordionGroup>
+<Accordion title="arguments full type">
+
+```text
+{
+  name: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  name: string,
+  value: string,
+  kind?: custom | authorization_bearer | authorization_basic
+}[]
+```
+</Accordion>
+
+<Accordion title="mock_responses full type">
+
+```text
+{
+  name?: string,
+  status_code?: number,
+  content_type?: string,
+  body?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pre_tool_speech full type">
+
+```text
+{
+  mode: auto | off | static,
+  message?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `tool_type` | `string \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `used_by` | `number \| null` | No | How many agents reference this tool in their draft configuration. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `arguments` | `object[] \| null` | No | Older shape of `parameters`: each entry becomes a required string parameter. Mutually exclusive with `parameters` in one request. Reads return both, `arguments` being the string parameters of the schema. |
+| `parameters` | `Record<string, any> \| null` | No | Call parameters as a JSON Schema object (draft 2020-12): `type: object` (filled in when omitted), `properties`, `required`. Standard meaning throughout: `required` means the key must be present, `type: ["string", "null"]` allows null, `minLength: 1` makes a string non-empty, `enum` and `pattern` constrain the value, `default` fills a key the model left out. Mutually exclusive with `arguments` in one request. A tool created with `parameters` starts in `parameter_mode: strict`. |
+| `parameter_mode` | `string \| null` | No | Whether the agent runtime checks each call's arguments against `parameters` before running the tool. `legacy` (the default for tools created with `arguments`, and every tool from before this field existed): no check, the model's arguments run as sent. `strict` (the default for tools created with `parameters`): a call that does not satisfy the schema is refused and the model is told to ask the caller for the missing information, and the LLM provider's constrained decoding is turned on where the model supports it (OpenAI models and a custom OpenAI-compatible endpoint receive the tool with `strict: true`, Gemini on the platform's native channel runs validated function calling). Changing `parameters` never changes the mode, and the mode can be changed on its own. |
+| `content_type` | `string \| null` | No | — |
+| `body_template` | `string \| null` | No | — |
+| `headers` | `object[] \| null` | No | — |
+| `timeout_seconds` | `number \| null` | No | — |
+| `error_handling` | `string \| null` | No | — |
+| `mock_responses` | `object[] \| null` | No | — |
+| `expects_response` | `boolean \| null` | No | — |
+| `execution_mode` | `string \| null` | No | — |
+| `pre_tool_speech` | `object \| null` | No | — |
+| `signing` | `object \| null` | No | Request signing state of a webhook tool. Secret values never appear in reads: the rotate call returns the new secret once. |
+| `warnings` | `object[] \| null` | No | Problems with a saved tool that do not stop it from being saved. Empty when there are none. |
+
+<AccordionGroup>
+<Accordion title="arguments full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  name?: string | null,
+  kind?: string | null,
+  value?: string | null | null,
+  has_secret?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mock_responses full type">
+
+```text
+{
+  name?: string | null,
+  status_code?: number | null,
+  content_type?: string | null,
+  body?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pre_tool_speech full type">
+
+```text
+{
+  mode?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signing full type">
+
+```text
+{
+  enabled?: boolean | null,
+  secret_created_at?: string | null | null,
+  previous_secret_expires_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  parameters?: string[] | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tools.delete`
+
+Delete Tool on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.tools.delete({ tool_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fishaudio accepted the call; it answered with no body. |
+
+
+
+---
+
+## deletePreviousSecret
+
+`tools.deletePreviousSecret`
+
+Revoke Previous Tool Signing Secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.tools.deletePreviousSecret({ tool_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether requests carry `X-Fish-Webhook-Signature` (HMAC-SHA256 over `{t}.{body}`, the post-call webhook scheme). |
+| `secret_created_at` | `string \| null \| null` | No | — |
+| `previous_secret_expires_at` | `string \| null \| null` | No | Set while the rotated-out secret still signs as a second `v1`; null once it expired or was revoked. |
+
+
+
+---
+
+## deleteSigningSecret
+
+`tools.deleteSigningSecret`
+
+Disable Tool Signing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.tools.deleteSigningSecret({ tool_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether requests carry `X-Fish-Webhook-Signature` (HMAC-SHA256 over `{t}.{body}`, the post-call webhook scheme). |
+| `secret_created_at` | `string \| null \| null` | No | — |
+| `previous_secret_expires_at` | `string \| null \| null` | No | Set while the rotated-out secret still signs as a second `v1`; null once it expired or was revoked. |
+
+
+
+---
+
+## get
+
+`tools.get`
+
+Get Tool on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.tools.get({ tool_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `tool_type` | `string \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `used_by` | `number \| null` | No | How many agents reference this tool in their draft configuration. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `arguments` | `object[] \| null` | No | Older shape of `parameters`: each entry becomes a required string parameter. Mutually exclusive with `parameters` in one request. Reads return both, `arguments` being the string parameters of the schema. |
+| `parameters` | `Record<string, any> \| null` | No | Call parameters as a JSON Schema object (draft 2020-12): `type: object` (filled in when omitted), `properties`, `required`. Standard meaning throughout: `required` means the key must be present, `type: ["string", "null"]` allows null, `minLength: 1` makes a string non-empty, `enum` and `pattern` constrain the value, `default` fills a key the model left out. Mutually exclusive with `arguments` in one request. A tool created with `parameters` starts in `parameter_mode: strict`. |
+| `parameter_mode` | `string \| null` | No | Whether the agent runtime checks each call's arguments against `parameters` before running the tool. `legacy` (the default for tools created with `arguments`, and every tool from before this field existed): no check, the model's arguments run as sent. `strict` (the default for tools created with `parameters`): a call that does not satisfy the schema is refused and the model is told to ask the caller for the missing information, and the LLM provider's constrained decoding is turned on where the model supports it (OpenAI models and a custom OpenAI-compatible endpoint receive the tool with `strict: true`, Gemini on the platform's native channel runs validated function calling). Changing `parameters` never changes the mode, and the mode can be changed on its own. |
+| `content_type` | `string \| null` | No | — |
+| `body_template` | `string \| null` | No | — |
+| `headers` | `object[] \| null` | No | — |
+| `timeout_seconds` | `number \| null` | No | — |
+| `error_handling` | `string \| null` | No | — |
+| `mock_responses` | `object[] \| null` | No | — |
+| `expects_response` | `boolean \| null` | No | — |
+| `execution_mode` | `string \| null` | No | — |
+| `pre_tool_speech` | `object \| null` | No | — |
+| `signing` | `object \| null` | No | Request signing state of a webhook tool. Secret values never appear in reads: the rotate call returns the new secret once. |
+| `warnings` | `object[] \| null` | No | Problems with a saved tool that do not stop it from being saved. Empty when there are none. |
+
+<AccordionGroup>
+<Accordion title="arguments full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  name?: string | null,
+  kind?: string | null,
+  value?: string | null | null,
+  has_secret?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mock_responses full type">
+
+```text
+{
+  name?: string | null,
+  status_code?: number | null,
+  content_type?: string | null,
+  body?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pre_tool_speech full type">
+
+```text
+{
+  mode?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signing full type">
+
+```text
+{
+  enabled?: boolean | null,
+  secret_created_at?: string | null | null,
+  previous_secret_expires_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  parameters?: string[] | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tools.list`
+
+List Tools on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.tools.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string \| null` | No | Case-insensitive match on name. |
+| `agent_id` | `string \| null` | No | Only tools attached to this agent's draft config. |
+| `cursor` | `string \| null` | No | — |
+| `page` | `number \| null` | No | 1-based page number; mutually exclusive with cursor. |
+| `include_total` | `boolean` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tools` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `total` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  tool_id?: string | null,
+  workspace_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  tool_type?: string | null,
+  method?: string | null,
+  url?: string | null,
+  used_by?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAgents
+
+`tools.listAgents`
+
+List Agents Using Tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.tools.listAgents({ tool_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | Agents that reference this resource in their configuration. |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  agent_id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateSigningSecret
+
+`tools.rotateSigningSecret`
+
+Rotate Tool Signing Secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.tools.rotateSigningSecret({ tool_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string` | Yes | — |
+| `secret` | `string \| null` | No | The new signing secret. Omit it to have one generated (`whsec_` plus 256 random bits), which is the recommended way. |
+| `previous_secret_expires_in_seconds` | `number` | No | How long the replaced secret keeps signing next to the new one, as a second `v1`. Default 24 hours, at most 7 days. 0 switches at once. Ignored when signing was off. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `string \| null` | No | The new signing secret. Store it now: it is never returned again. |
+| `signing` | `object \| null` | No | Request signing state of a webhook tool. Secret values never appear in reads: the rotate call returns the new secret once. |
+
+<AccordionGroup>
+<Accordion title="signing full type">
+
+```text
+{
+  enabled?: boolean | null,
+  secret_created_at?: string | null | null,
+  previous_secret_expires_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`tools.test`
+
+Test Tool on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.tools.test({ tool_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string` | Yes | — |
+| `arguments` | `object` | No | Values for the tool's arguments, as the agent would supply them during a call. Omit for none. |
+
+<AccordionGroup>
+<Accordion title="arguments full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_code` | `number \| null \| null` | No | HTTP status your endpoint returned; null when it was never reached. |
+| `status_text` | `string \| null` | No | Reason phrase that came with the status, if any. |
+| `latency_ms` | `number \| null` | No | Time from sending the request to the response, in milliseconds. |
+| `response_body` | `string \| null` | No | Response body as text, cut to a size limit (see `response_truncated`). |
+| `response_headers` | `Record<string, string> \| null` | No | Response headers from your endpoint. |
+| `response_truncated` | `boolean \| null` | No | True when `response_body` was cut because the response was larger than the limit. |
+| `error` | `string \| null \| null` | No | Short reason when the request could not be completed; null when your endpoint answered. |
+
+
+
+---
+
+## update
+
+`tools.update`
+
+Update Tool on the Fish Audio account.
+
+**Risk:** `write`
+
+```ts
+await corsair.fishaudio.api.tools.update({ tool_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `arguments` | `object[] \| null` | No | Older shape of `parameters`: each entry becomes a required string parameter. Mutually exclusive with `parameters` in one request. Reads return both, `arguments` being the string parameters of the schema. |
+| `parameters` | `Record<string, any> \| null` | No | Call parameters as a JSON Schema object (draft 2020-12): `type: object` (filled in when omitted), `properties`, `required`. Standard meaning throughout: `required` means the key must be present, `type: ["string", "null"]` allows null, `minLength: 1` makes a string non-empty, `enum` and `pattern` constrain the value, `default` fills a key the model left out. Mutually exclusive with `arguments` in one request. A tool created with `parameters` starts in `parameter_mode: strict`. |
+| `parameter_mode` | `legacy \| strict \| null` | No | Whether the agent runtime checks each call's arguments against `parameters` before running the tool. `legacy` (the default for tools created with `arguments`, and every tool from before this field existed): no check, the model's arguments run as sent. `strict` (the default for tools created with `parameters`): a call that does not satisfy the schema is refused and the model is told to ask the caller for the missing information, and the LLM provider's constrained decoding is turned on where the model supports it (OpenAI models and a custom OpenAI-compatible endpoint receive the tool with `strict: true`, Gemini on the platform's native channel runs validated function calling). Changing `parameters` never changes the mode, and the mode can be changed on its own. |
+| `method` | `GET \| POST \| PUT \| PATCH \| DELETE \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `body_template` | `string \| null` | No | Request body sent for non-GET calls. `{{argument}}`, `{{system.*}}` and custom session variable placeholders are filled in at call time; a missing or null value becomes empty, except outside a JSON string, as described next. When the body's content type is JSON (the default `application/json`, any `+json` type, or a `Content-Type` header saying so), a placeholder inside a JSON string, such as `{"note": "{{note}}"}`, is JSON-escaped, so quotes, backslashes and newlines in the value keep the body valid JSON. A placeholder outside a string, such as `{"count": {{count}}}`, is inserted as is, so it can carry a number, boolean or object; when its value is missing or null it becomes `null`, as in `{"count": null}`, so an optional parameter the agent leaves out keeps the body valid JSON; a template that is only one placeholder sends no body then. Other content types are filled in as is. The body is only this template: parameters are not added on their own. With an empty template a non-GET call sends no body, and a parameter that `url` and `headers` do not reference either never reaches the endpoint. |
+| `headers` | `object[] \| null` | No | Replaces the whole header list; a header left out is deleted. Send back what Get Tool returned, changed where you want: a write-only header read back with `value: null` keeps its stored value. |
+| `timeout_seconds` | `number \| null` | No | — |
+| `error_handling` | `passthrough \| hide \| null` | No | — |
+| `mock_responses` | `object[] \| null` | No | — |
+| `expects_response` | `boolean \| null` | No | — |
+| `execution_mode` | `blocking \| fire_and_forget \| background \| null` | No | — |
+| `pre_tool_speech` | `object \| null` | No | What the caller hears as this tool starts, when the agent's own reply has not said anything yet. `auto` (the default for a new tool): the platform decides for each call whether a line is worth saying, and the model writes the line when one is said. `static`: the agent says `message` as written (required, one language). `off`: nothing (what a tool created before this field reads as). Applies to blocking webhook tools and to client tools with `expects_response: true`. It is stored but not used for other tools. |
+
+<AccordionGroup>
+<Accordion title="arguments full type">
+
+```text
+{
+  name: string,
+  description?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  name: string,
+  value: string | null,
+  kind?: custom | authorization_bearer | authorization_basic
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mock_responses full type">
+
+```text
+{
+  name?: string,
+  status_code?: number,
+  content_type?: string,
+  body?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pre_tool_speech full type">
+
+```text
+{
+  mode: auto | off | static,
+  message?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `tool_type` | `string \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `used_by` | `number \| null` | No | How many agents reference this tool in their draft configuration. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `arguments` | `object[] \| null` | No | Older shape of `parameters`: each entry becomes a required string parameter. Mutually exclusive with `parameters` in one request. Reads return both, `arguments` being the string parameters of the schema. |
+| `parameters` | `Record<string, any> \| null` | No | Call parameters as a JSON Schema object (draft 2020-12): `type: object` (filled in when omitted), `properties`, `required`. Standard meaning throughout: `required` means the key must be present, `type: ["string", "null"]` allows null, `minLength: 1` makes a string non-empty, `enum` and `pattern` constrain the value, `default` fills a key the model left out. Mutually exclusive with `arguments` in one request. A tool created with `parameters` starts in `parameter_mode: strict`. |
+| `parameter_mode` | `string \| null` | No | Whether the agent runtime checks each call's arguments against `parameters` before running the tool. `legacy` (the default for tools created with `arguments`, and every tool from before this field existed): no check, the model's arguments run as sent. `strict` (the default for tools created with `parameters`): a call that does not satisfy the schema is refused and the model is told to ask the caller for the missing information, and the LLM provider's constrained decoding is turned on where the model supports it (OpenAI models and a custom OpenAI-compatible endpoint receive the tool with `strict: true`, Gemini on the platform's native channel runs validated function calling). Changing `parameters` never changes the mode, and the mode can be changed on its own. |
+| `content_type` | `string \| null` | No | — |
+| `body_template` | `string \| null` | No | — |
+| `headers` | `object[] \| null` | No | — |
+| `timeout_seconds` | `number \| null` | No | — |
+| `error_handling` | `string \| null` | No | — |
+| `mock_responses` | `object[] \| null` | No | — |
+| `expects_response` | `boolean \| null` | No | — |
+| `execution_mode` | `string \| null` | No | — |
+| `pre_tool_speech` | `object \| null` | No | — |
+| `signing` | `object \| null` | No | Request signing state of a webhook tool. Secret values never appear in reads: the rotate call returns the new secret once. |
+| `warnings` | `object[] \| null` | No | Problems with a saved tool that do not stop it from being saved. Empty when there are none. |
+
+<AccordionGroup>
+<Accordion title="arguments full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  name?: string | null,
+  kind?: string | null,
+  value?: string | null | null,
+  has_secret?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mock_responses full type">
+
+```text
+{
+  name?: string | null,
+  status_code?: number | null,
+  content_type?: string | null,
+  body?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pre_tool_speech full type">
+
+```text
+{
+  mode?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signing full type">
+
+```text
+{
+  enabled?: boolean | null,
+  secret_created_at?: string | null | null,
+  previous_secret_expires_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  parameters?: string[] | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

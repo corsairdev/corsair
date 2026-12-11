@@ -1,0 +1,132 @@
+---
+title: "Cloudsmith API: Audit Log"
+sidebarTitle: "Audit Log"
+description: "Cloudsmith API reference for Audit Log: 2 `cloudsmith.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listForRepo
+
+`auditLog.listForRepo`
+
+Lists a repository's audit log: who did what and when (actor, IP address and location, event, the object it touched), newest first, filterable with a search query. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.auditLog.listForRepo({ owner: 'acme-corp', repo: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `query` | `string` | No | A search term for querying events, actors, or timestamps of log records. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  actor?: string | null | null,
+  actor_ip_address?: string | null | null,
+  actor_kind?: string | null,
+  actor_location?: {
+    city?: string | null | null,
+    continent?: string | null | null,
+    country?: string | null | null,
+    country_code?: string | null,
+    latitude?: string | null | null,
+    longitude?: string | null | null,
+    postal_code?: string | null | null
+  } | null,
+  actor_slug_perm?: string | null | null,
+  actor_url?: string | null | null,
+  context?: string | null,
+  event?: string | null,
+  event_at?: string | null,
+  object?: string | null,
+  object_kind?: string | null,
+  object_slug_perm?: string | null,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForWorkspace
+
+`auditLog.listForWorkspace`
+
+Lists the workspace's audit log: who did what and when (actor, IP address and location, event, the object and target it touched), newest first, filterable with a search query. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.auditLog.listForWorkspace({ owner: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `query` | `string` | No | A search term for querying events, actors, or timestamps of log records. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  actor?: string | null | null,
+  actor_ip_address?: string | null | null,
+  actor_kind?: string | null,
+  actor_location?: {
+    city?: string | null | null,
+    continent?: string | null | null,
+    country?: string | null | null,
+    country_code?: string | null,
+    latitude?: string | null | null,
+    longitude?: string | null | null,
+    postal_code?: string | null | null
+  } | null,
+  actor_slug_perm?: string | null | null,
+  actor_url?: string | null | null,
+  context?: string | null,
+  event?: string | null,
+  event_at?: string | null,
+  object?: string | null,
+  object_kind?: string | null,
+  object_slug_perm?: string | null,
+  target?: string | null,
+  target_kind?: string | null,
+  target_slug_perm?: string | null | null,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

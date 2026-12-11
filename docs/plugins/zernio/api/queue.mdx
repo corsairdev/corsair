@@ -1,0 +1,339 @@
+---
+title: "Zernio API: Queue"
+sidebarTitle: "Queue"
+description: "Zernio API reference for Queue: 6 `zernio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zernio API reference](/plugins/zernio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`queue.create`
+
+Create an additional queue for a profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.zernio.api.queue.create({
+	profileId: '507f1f77bcf86cd799439011',
+	name: 'example',
+	timezone: 'Europe/London',
+	slots: [{ dayOfWeek: 1, time: '09:00' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | Profile ID |
+| `name` | `string` | Yes | Queue name (e.g., Evening Posts) |
+| `timezone` | `string` | Yes | IANA timezone |
+| `slots` | `object[]` | Yes | — |
+| `active` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="slots full type">
+
+```text
+{
+  dayOfWeek?: number,
+  time?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `nextSlots` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  _id?: string | null,
+  profileId?: string | null,
+  name?: string | null,
+  timezone?: string | null,
+  slots?: {
+    dayOfWeek?: number | null,
+    time?: string | null
+  }[] | null,
+  active?: boolean | null,
+  isDefault?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`queue.delete`
+
+Delete the selected queue, or all queues for the profile when queueId is omitted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.queue.delete({ profileId: '507f1f77bcf86cd799439011', queueId: '507f191e810c19729de860ea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `queueId` | `string` | No | Queue ID to delete. Omit to delete all queues for the profile |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `deletedCount` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`queue.list`
+
+Returns queue schedules for a profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.queue.list({ profileId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | Profile ID to get queues for |
+| `queueId` | `string` | No | Specific queue ID to retrieve (optional) |
+| `all` | `true \| false` | No | Set to 'true' to list all queues for the profile |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  exists?: boolean | null,
+  schedule?: {
+    _id?: string | null,
+    profileId?: string | null,
+    name?: string | null,
+    timezone?: string | null,
+    slots?: {
+      dayOfWeek?: number | null,
+      time?: string | null
+    }[] | null,
+    active?: boolean | null,
+    isDefault?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  nextSlots?: string[] | null
+} | {
+  queues?: {
+    _id?: string | null,
+    profileId?: string | null,
+    name?: string | null,
+    timezone?: string | null,
+    slots?: {
+      dayOfWeek?: number | null,
+      time?: string | null
+    }[] | null,
+    active?: boolean | null,
+    isDefault?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## nextSlot
+
+`queue.nextSlot`
+
+Returns the next available queue slot for preview purposes.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.queue.nextSlot({ profileId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `queueId` | `string` | No | Specific queue ID (optional, defaults to profile's default queue) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string \| null` | No | — |
+| `nextSlot` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `queueId` | `string \| null` | No | Queue ID this slot belongs to |
+| `queueName` | `string \| null` | No | Queue name |
+
+
+
+---
+
+## preview
+
+`queue.preview`
+
+Returns the next N upcoming queue slot times for a profile as ISO datetime strings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.queue.preview({ profileId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `queueId` | `string` | No | Filter by specific queue ID. Omit to use the default queue. |
+| `count` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string \| null` | No | — |
+| `queueId` | `string \| null` | No | — |
+| `queueName` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `slots` | `string[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`queue.update`
+
+Create a new queue or update an existing one.
+
+**Risk:** `write`
+
+```ts
+await corsair.zernio.api.queue.update({
+	profileId: '507f1f77bcf86cd799439011',
+	timezone: 'Europe/London',
+	slots: [{ dayOfWeek: 1, time: '09:00' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `queueId` | `string` | No | Queue ID to update (optional) |
+| `name` | `string` | No | Queue name |
+| `timezone` | `string` | Yes | — |
+| `slots` | `object[]` | Yes | — |
+| `active` | `boolean` | No | — |
+| `setAsDefault` | `boolean` | No | Make this queue the default |
+| `reshuffleExisting` | `boolean` | No | Whether to reschedule existing queued posts to match new slots |
+
+<AccordionGroup>
+<Accordion title="slots full type">
+
+```text
+{
+  dayOfWeek?: number,
+  time?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `nextSlots` | `string[] \| null` | No | — |
+| `reshuffledCount` | `number \| null` | No | — |
+| `skippedDailyLimit` | `number \| null` | No | — |
+| `isNewQueue` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  _id?: string | null,
+  profileId?: string | null,
+  name?: string | null,
+  timezone?: string | null,
+  slots?: {
+    dayOfWeek?: number | null,
+    time?: string | null
+  }[] | null,
+  active?: boolean | null,
+  isDefault?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

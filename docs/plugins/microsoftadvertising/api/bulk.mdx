@@ -1,0 +1,276 @@
+---
+title: "Microsoft Advertising API: Bulk"
+sidebarTitle: "Bulk"
+description: "Microsoft Advertising API reference for Bulk: 5 `microsoftadvertising.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Advertising API reference](/plugins/microsoftadvertising/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadCampaignsByAccountIds
+
+`bulk.downloadCampaignsByAccountIds`
+
+Downloads settings and performance data for all of the account's campaigns. You can request all campaign data or only the data that has changed since the last time you downloaded the account. You must use the same user credentials for the download request operation (either DownloadCampaignsByAccountIds or DownloadCampaignsByCampaignIds) and the GetBulkDownloadStatus polling operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.bulk.downloadCampaignsByAccountIds({
+	AccountIds: ['180512345'],
+	DataScope: 'EntityData',
+	DownloadEntities: ['Campaigns', 'AdGroups', 'Keywords'],
+	DownloadFileType: 'Csv',
+	FormatVersion: '6.0',
+	CompressionType: 'Zip',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AccountIds` | `string[] \| null` | No | The identifier of the account that contains the campaign data to download. The maximum number of accounts that you can specify is one. The size of the account that you can download is limited to four million keywords. |
+| `LastSyncTimeInUTC` | `string \| null` | No | The last time that you requested a download. The date and time is expressed in Coordinated Universal Time (UTC). If you specify the last sync time, only those entities that have changed (added, updated, or deleted) since the specified date and time will be downloaded. |
+| `DownloadEntities` | `(None \| Campaigns \| AdGroups \| Ads \| Keywords \| CampaignNegativeKeywords \| AdGroupNegativeKeywords \| CampaignTargetCriterions \| AdGroupTargetCriterions \| CampaignNegativeSites \| AdGroupNegativeSites \| CampaignLocationAdExtensions \| CampaignCallAdExtensions \| LocationAdExtensions \| CallAdExtensions \| NegativeKeywordLists \| SharedNegativeKeywords \| CampaignNegativeKeywordListAssociations \| ImageAdExtensions \| CampaignImageAdExtensions \| AdGroupImageAdExtensions \| AppAdExtensions \| AdGroupAppAdExtensions \| CampaignAppAdExtensions \| PriceAdExtensions \| ReviewAdExtensions \| CampaignNegativeDynamicSearchAdTargets \| AdGroupProductPartitions \| CampaignProductScopes \| CampaignReviewAdExtensions \| AdGroupReviewAdExtensions \| CalloutAdExtensions \| CampaignCalloutAdExtensions \| AdGroupCalloutAdExtensions \| SitelinkAdExtensions \| CampaignSitelinkAdExtensions \| AdGroupSitelinkAdExtensions \| StructuredSnippetAdExtensions \| CampaignStructuredSnippetAdExtensions \| AdGroupStructuredSnippetAdExtensions \| RemarketingLists \| AdGroupRemarketingListAssociations \| Budgets \| TextAds \| ProductAds \| AppInstallAds \| ExpandedTextAds \| DynamicSearchAds \| AdGroupDynamicSearchAdTargets \| AdGroupNegativeDynamicSearchAdTargets \| CampaignPriceAdExtensions \| AdGroupPriceAdExtensions \| Labels \| CampaignLabels \| AdGroupLabels \| TextAdLabels \| KeywordLabels \| AdGroupNegativeRemarketingListAssociations \| CustomAudiences \| AdGroupCustomAudienceAssociations \| AdGroupNegativeCustomAudienceAssociations \| InMarketAudiences \| AdGroupInMarketAudienceAssociations \| AdGroupNegativeInMarketAudienceAssociations \| Audiences \| AdGroupAudienceAssociations \| AdGroupNegativeAudienceAssociations \| ProductAdLabels \| AppInstallAdLabels \| ExpandedTextAdLabels \| DynamicSearchAdLabels \| AccountLocationAdExtensions \| AccountImageAdExtensions \| AccountAppAdExtensions \| AccountPriceAdExtensions \| AccountReviewAdExtensions \| AccountCalloutAdExtensions \| AccountSitelinkAdExtensions \| AccountStructuredSnippetAdExtensions \| ResponsiveAds \| ResponsiveAdLabels \| ProductAudiences \| AdGroupProductAudienceAssociations \| AdGroupNegativeProductAudienceAssociations \| SimilarRemarketingLists \| AdGroupSimilarRemarketingListAssociations \| AdGroupNegativeSimilarRemarketingListAssociations \| Experiments \| ActionAdExtensions \| CampaignActionAdExtensions \| AdGroupActionAdExtensions \| AccountActionAdExtensions \| ResponsiveSearchAds \| ResponsiveSearchAdLabels \| CampaignAudienceAssociations \| CampaignNegativeAudienceAssociations \| CampaignCustomAudienceAssociations \| CampaignNegativeCustomAudienceAssociations \| CampaignInMarketAudienceAssociations \| CampaignNegativeInMarketAudienceAssociations \| CampaignProductAudienceAssociations \| CampaignNegativeProductAudienceAssociations \| CampaignRemarketingListAssociations \| CampaignNegativeRemarketingListAssociations \| CampaignSimilarRemarketingListAssociations \| CampaignNegativeSimilarRemarketingListAssociations \| Feeds \| FeedItems \| CampaignNegativeStoreCriterions \| PromotionAdExtensions \| AccountPromotionAdExtensions \| CampaignPromotionAdExtensions \| AdGroupPromotionAdExtensions \| CombinedLists \| AdGroupCombinedListAssociations \| AdGroupNegativeCombinedListAssociations \| CampaignCombinedListAssociations \| CampaignNegativeCombinedListAssociations \| Images \| CustomerLists \| AdGroupCustomerListAssociations \| AdGroupNegativeCustomerListAssociations \| CampaignCustomerListAssociations \| CampaignNegativeCustomerListAssociations \| FilterLinkAdExtensions \| AccountFilterLinkAdExtensions \| CampaignFilterLinkAdExtensions \| AdGroupFilterLinkAdExtensions \| FlyerAdExtensions \| AccountFlyerAdExtensions \| CampaignFlyerAdExtensions \| AdGroupFlyerAdExtensions \| BidStrategies \| VideoAdExtensions \| AccountVideoAdExtensions \| CampaignVideoAdExtensions \| AdGroupVideoAdExtensions \| Videos \| DisclaimerAdExtensions \| CampaignDisclaimerAdExtensions \| AdcustomizerAttribute \| CampaignAdcustomizerAttribute \| AdGroupAdcustomizerAttribute \| KeywordAdcustomizerAttribute \| CampaignConversionGoal \| AdGroupHotelListingGroups \| AssetGroups \| AudienceGroups \| CampaignNegativeWebpages \| AudienceGroupAssetGroupAssociations \| AssetGroupListingGroups \| LogoAdExtensions \| AccountLogoAdExtensions \| CampaignLogoAdExtensions \| AdGroupLogoAdExtensions \| LeadFormAdExtensions \| AccountLeadFormAdExtensions \| CampaignLeadFormAdExtensions \| AccountNegativeKeywordList \| AccountNegativeKeywordListAssociation \| AccountNegativeKeyword \| ConversionGoal \| EventGoal \| AppInstallGoal \| MultiStageGoal \| DurationGoal \| OfflineConversionGoal \| UrlGoal \| InStoreTransactionGoal \| PagesViewedPerVisitGoal \| SmartGoal \| InStoreVisitGoal \| ProductGoal \| SeasonalityAdjustments \| DataExclusions \| BrandList \| BrandItem \| CampaignBrandListAssociation \| AssetGroupSearchThemes \| ImpressionBasedRemarketingList \| AdGroupImpressionBasedRemarketingListAssociations \| AdGroupNegativeImpressionBasedRemarketingListAssociations \| CampaignImpressionBasedRemarketingListAssociations \| CampaignNegativeImpressionBasedRemarketingListAssociations \| AssetGroupUrlTargets \| NewCustomerAcquisitionGoal \| ConversionValueRule \| AccountPlacementExclusionList \| AccountPlacementExclusionListItem \| CampaignAccountPlacementExclusionListAssociation \| AccountPlacementInclusionList \| AccountPlacementInclusionListItem \| CampaignAccountPlacementInclusionListAssociation \| Topic \| ContentPlacement \| BrandKit \| CustomSegment \| AdGroupCustomSegmentAssociations \| AccountContentNegativeKeywordList \| AccountContentNegativeKeywordListAssociation \| AccountContentNegativeKeyword \| AssetGroupNegativeKeywords \| CompanyList \| CompanyItem \| AdGroupUrlTargets \| AdGroupAIPromptAssociations \| AIPromptAudiences \| null)[] \| null` | No | The entities to include in the download. For a list of entities that you can download, see the DownloadEntity value set. You must specify at least one download entity, and otherwise the operation will error. |
+| `DataScope` | `string \| null` | No | You may include quality score data such as ad relevance, in addition to entity data such as campaign settings. The default value is EntityData. You may include multiple values as flags. How you specify multiple flags depends on the programming language that you use. |
+| `DownloadFileType` | `Csv \| Tsv \| null` | No | The file type of the download file. For possible values, see DownloadFileType. The default is CSV. |
+| `FormatVersion` | `string \| null` | No | The format for records of the download file. As a best practice you should always specify the latest format version. Currently the only supported format version for Bing Ads API Version 13 is 6.0. You should manage records according to the Bulk File Schema for the corresponding format version. |
+| `CompressionType` | `Zip \| GZip \| null` | No | The compression type of the download file. For possible values, see CompressionType. The default compression type is Zip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DownloadRequestId` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## downloadCampaignsByCampaignIds
+
+`bulk.downloadCampaignsByCampaignIds`
+
+Downloads settings and performance data for the specified campaigns. You can request all campaign data or only the data that has changed since the last time you downloaded the campaign. You must use the same user credentials for the download request operation (either DownloadCampaignsByAccountIds or DownloadCampaignsByCampaignIds) and the GetBulkDownloadStatus polling operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.bulk.downloadCampaignsByCampaignIds({
+	Campaigns: [{ CampaignId: '804003141', ParentAccountId: '180512345' }],
+	DataScope: 'EntityData',
+	DownloadEntities: ['Campaigns', 'AdGroups', 'Keywords'],
+	DownloadFileType: 'Csv',
+	FormatVersion: '6.0',
+	CompressionType: 'Zip',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Campaigns` | `object[] \| null` | No | The campaigns to download. You can specify a maximum of 1,000 campaigns. The campaigns that you specify must belong to the same account. |
+| `LastSyncTimeInUTC` | `string \| null` | No | The last time that you requested a download. The date and time is expressed in Coordinated Universal Time (UTC). If you specify the last sync time, only those entities that have changed (added, updated, or deleted) since the specified date and time will be downloaded. |
+| `DownloadEntities` | `(None \| Campaigns \| AdGroups \| Ads \| Keywords \| CampaignNegativeKeywords \| AdGroupNegativeKeywords \| CampaignTargetCriterions \| AdGroupTargetCriterions \| CampaignNegativeSites \| AdGroupNegativeSites \| CampaignLocationAdExtensions \| CampaignCallAdExtensions \| LocationAdExtensions \| CallAdExtensions \| NegativeKeywordLists \| SharedNegativeKeywords \| CampaignNegativeKeywordListAssociations \| ImageAdExtensions \| CampaignImageAdExtensions \| AdGroupImageAdExtensions \| AppAdExtensions \| AdGroupAppAdExtensions \| CampaignAppAdExtensions \| PriceAdExtensions \| ReviewAdExtensions \| CampaignNegativeDynamicSearchAdTargets \| AdGroupProductPartitions \| CampaignProductScopes \| CampaignReviewAdExtensions \| AdGroupReviewAdExtensions \| CalloutAdExtensions \| CampaignCalloutAdExtensions \| AdGroupCalloutAdExtensions \| SitelinkAdExtensions \| CampaignSitelinkAdExtensions \| AdGroupSitelinkAdExtensions \| StructuredSnippetAdExtensions \| CampaignStructuredSnippetAdExtensions \| AdGroupStructuredSnippetAdExtensions \| RemarketingLists \| AdGroupRemarketingListAssociations \| Budgets \| TextAds \| ProductAds \| AppInstallAds \| ExpandedTextAds \| DynamicSearchAds \| AdGroupDynamicSearchAdTargets \| AdGroupNegativeDynamicSearchAdTargets \| CampaignPriceAdExtensions \| AdGroupPriceAdExtensions \| Labels \| CampaignLabels \| AdGroupLabels \| TextAdLabels \| KeywordLabels \| AdGroupNegativeRemarketingListAssociations \| CustomAudiences \| AdGroupCustomAudienceAssociations \| AdGroupNegativeCustomAudienceAssociations \| InMarketAudiences \| AdGroupInMarketAudienceAssociations \| AdGroupNegativeInMarketAudienceAssociations \| Audiences \| AdGroupAudienceAssociations \| AdGroupNegativeAudienceAssociations \| ProductAdLabels \| AppInstallAdLabels \| ExpandedTextAdLabels \| DynamicSearchAdLabels \| AccountLocationAdExtensions \| AccountImageAdExtensions \| AccountAppAdExtensions \| AccountPriceAdExtensions \| AccountReviewAdExtensions \| AccountCalloutAdExtensions \| AccountSitelinkAdExtensions \| AccountStructuredSnippetAdExtensions \| ResponsiveAds \| ResponsiveAdLabels \| ProductAudiences \| AdGroupProductAudienceAssociations \| AdGroupNegativeProductAudienceAssociations \| SimilarRemarketingLists \| AdGroupSimilarRemarketingListAssociations \| AdGroupNegativeSimilarRemarketingListAssociations \| Experiments \| ActionAdExtensions \| CampaignActionAdExtensions \| AdGroupActionAdExtensions \| AccountActionAdExtensions \| ResponsiveSearchAds \| ResponsiveSearchAdLabels \| CampaignAudienceAssociations \| CampaignNegativeAudienceAssociations \| CampaignCustomAudienceAssociations \| CampaignNegativeCustomAudienceAssociations \| CampaignInMarketAudienceAssociations \| CampaignNegativeInMarketAudienceAssociations \| CampaignProductAudienceAssociations \| CampaignNegativeProductAudienceAssociations \| CampaignRemarketingListAssociations \| CampaignNegativeRemarketingListAssociations \| CampaignSimilarRemarketingListAssociations \| CampaignNegativeSimilarRemarketingListAssociations \| Feeds \| FeedItems \| CampaignNegativeStoreCriterions \| PromotionAdExtensions \| AccountPromotionAdExtensions \| CampaignPromotionAdExtensions \| AdGroupPromotionAdExtensions \| CombinedLists \| AdGroupCombinedListAssociations \| AdGroupNegativeCombinedListAssociations \| CampaignCombinedListAssociations \| CampaignNegativeCombinedListAssociations \| Images \| CustomerLists \| AdGroupCustomerListAssociations \| AdGroupNegativeCustomerListAssociations \| CampaignCustomerListAssociations \| CampaignNegativeCustomerListAssociations \| FilterLinkAdExtensions \| AccountFilterLinkAdExtensions \| CampaignFilterLinkAdExtensions \| AdGroupFilterLinkAdExtensions \| FlyerAdExtensions \| AccountFlyerAdExtensions \| CampaignFlyerAdExtensions \| AdGroupFlyerAdExtensions \| BidStrategies \| VideoAdExtensions \| AccountVideoAdExtensions \| CampaignVideoAdExtensions \| AdGroupVideoAdExtensions \| Videos \| DisclaimerAdExtensions \| CampaignDisclaimerAdExtensions \| AdcustomizerAttribute \| CampaignAdcustomizerAttribute \| AdGroupAdcustomizerAttribute \| KeywordAdcustomizerAttribute \| CampaignConversionGoal \| AdGroupHotelListingGroups \| AssetGroups \| AudienceGroups \| CampaignNegativeWebpages \| AudienceGroupAssetGroupAssociations \| AssetGroupListingGroups \| LogoAdExtensions \| AccountLogoAdExtensions \| CampaignLogoAdExtensions \| AdGroupLogoAdExtensions \| LeadFormAdExtensions \| AccountLeadFormAdExtensions \| CampaignLeadFormAdExtensions \| AccountNegativeKeywordList \| AccountNegativeKeywordListAssociation \| AccountNegativeKeyword \| ConversionGoal \| EventGoal \| AppInstallGoal \| MultiStageGoal \| DurationGoal \| OfflineConversionGoal \| UrlGoal \| InStoreTransactionGoal \| PagesViewedPerVisitGoal \| SmartGoal \| InStoreVisitGoal \| ProductGoal \| SeasonalityAdjustments \| DataExclusions \| BrandList \| BrandItem \| CampaignBrandListAssociation \| AssetGroupSearchThemes \| ImpressionBasedRemarketingList \| AdGroupImpressionBasedRemarketingListAssociations \| AdGroupNegativeImpressionBasedRemarketingListAssociations \| CampaignImpressionBasedRemarketingListAssociations \| CampaignNegativeImpressionBasedRemarketingListAssociations \| AssetGroupUrlTargets \| NewCustomerAcquisitionGoal \| ConversionValueRule \| AccountPlacementExclusionList \| AccountPlacementExclusionListItem \| CampaignAccountPlacementExclusionListAssociation \| AccountPlacementInclusionList \| AccountPlacementInclusionListItem \| CampaignAccountPlacementInclusionListAssociation \| Topic \| ContentPlacement \| BrandKit \| CustomSegment \| AdGroupCustomSegmentAssociations \| AccountContentNegativeKeywordList \| AccountContentNegativeKeywordListAssociation \| AccountContentNegativeKeyword \| AssetGroupNegativeKeywords \| CompanyList \| CompanyItem \| AdGroupUrlTargets \| AdGroupAIPromptAssociations \| AIPromptAudiences \| null)[] \| null` | No | The entities to include in the download. For a list of entities that you can download, see the DownloadEntity value set. You must specify at least one download entity, and otherwise the operation will error. |
+| `DataScope` | `string \| null` | No | You may include quality score data such as ad relevance, in addition to entity data such as campaign settings. The default value is EntityData. You may include multiple values as flags. How you specify multiple flags depends on the programming language that you use. |
+| `DownloadFileType` | `Csv \| Tsv \| null` | No | The format of the download file. For possible values, see DownloadFileType. The default is CSV. |
+| `FormatVersion` | `string \| null` | No | The format for records of the download file. As a best practice you should always specify the latest format version. Currently the only supported format version for Bing Ads API Version 13 is 6.0. You should manage records according to the Bulk File Schema for the corresponding format version. |
+| `CompressionType` | `Zip \| GZip \| null` | No | The compression type of the download file. For possible values, see CompressionType. The default compression type is Zip. |
+
+<AccordionGroup>
+<Accordion title="Campaigns full type">
+
+```text
+(
+  {
+    CampaignId?: string | null,
+    ParentAccountId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DownloadRequestId` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## getDownloadStatus
+
+`bulk.getDownloadStatus`
+
+Reads the status of a bulk download (`RequestId`, the `DownloadRequestId` from a download call; valid for two days): `RequestStatus` (InProgress, Completed or Failed), `PercentComplete`, and when done a `ResultFileUrl` to fetch within five minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.bulk.getDownloadStatus({ RequestId: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `RequestId` | `string \| null` | No | The identifier of the download request. The DownloadCampaignsByAccountIds and DownloadCampaignsByCampaignIds operations return this element as the *DownloadRequestId*. The identifier is valid for a maximum of two days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequestStatus` | `string \| null \| null` | No | — |
+| `ResultFileUrl` | `string \| null \| null` | No | — |
+| `PercentComplete` | `number \| null \| null` | No | — |
+| `ForwardCompatibilityMap` | `object[] \| null` | No | — |
+| `Errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ForwardCompatibilityMap full type">
+
+```text
+(
+  {
+    Key?: string | null | null,
+    Value?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+(
+  {
+    Code?: number | null | null,
+    ErrorCode?: string | null | null,
+    Details?: string | null | null,
+    Message?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUploadStatus
+
+`bulk.getUploadStatus`
+
+Gets the status and completion progress of a bulk upload request.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.bulk.getUploadStatus({ RequestId: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `RequestId` | `string \| null` | No | The identifier of the upload request. The identifier is valid for up to 15 minutes. If you have not successfully uploaded the file within this period, you will need to get a new request identifier and upload URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequestStatus` | `string \| null \| null` | No | — |
+| `ResultFileUrl` | `string \| null \| null` | No | — |
+| `PercentComplete` | `number \| null \| null` | No | — |
+| `ForwardCompatibilityMap` | `object[] \| null` | No | — |
+| `Errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ForwardCompatibilityMap full type">
+
+```text
+(
+  {
+    Key?: string | null | null,
+    Value?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+(
+  {
+    Code?: number | null | null,
+    ErrorCode?: string | null | null,
+    Details?: string | null | null,
+    Message?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUploadUrl
+
+`bulk.getUploadUrl`
+
+Submits a request for a URL where a bulk upload file may be posted.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftadvertising.api.bulk.getUploadUrl({ ResponseMode: 'ErrorsOnly', AccountId: '180512345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `ResponseMode` | `ErrorsOnly \| ErrorsAndResults \| null` | No | Specify whether to return errors and their corresponding data, or only the errors in the results file. The default is *ErrorsOnly*. |
+| `AccountId` | `string \| null` | No | The account identifier corresponding to the data that will be uploaded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UploadUrl` | `string \| null \| null` | No | — |
+| `RequestId` | `string \| null \| null` | No | — |
+
+
+
+---
+

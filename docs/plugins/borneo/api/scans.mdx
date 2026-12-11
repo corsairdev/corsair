@@ -1,0 +1,1317 @@
+---
+title: "Borneo API: Scans"
+sidebarTitle: "Scans"
+description: "Borneo API reference for Scans: 18 `borneo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Borneo API reference](/plugins/borneo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accessScanIterationById
+
+`scans.accessScanIterationById`
+
+Access scan iteration by id
+
+**Risk:** `read`
+
+```ts
+await corsair.borneo.api.scans.accessScanIterationById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanIterationId` | `string` | Yes | The unique resource ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndScheduleCloudResourceScan
+
+`scans.createAndScheduleCloudResourceScan`
+
+Create and schedule cloud resource scan
+
+**Risk:** `write`
+
+```ts
+await corsair.borneo.api.scans.createAndScheduleCloudResourceScan({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cron` | `*/30 * * * * \| 0 */1 * * * \| 0 */12 * * * \| 0 */4 * * * \| 0 */6 * * * \| 0 */8 * * * \| 0 0 * * * \| 0 0 * * 0 \| 0 0 1 * * \| 0 0 1 1,4,7,10 * \| 0 0 1 1,7 *` | No | The cron schedule expression to use for a recurring scan. Only a fixed set of cron expressions can be used to run scans at 30 minute, 1 hour, 1 day, or 1 week intervals. |
+| `name` | `string` | No | The name of the scan. |
+| `scanType` | `full \| sample` | No | The type of scan to perform, i.e. either full scan or sample scan. |
+| `scanFilter` | `object[]` | No | Filter conditions to apply to the scan. |
+| `connectorId` | `string` | No | The ID of the connector to use for the scan. The connector type must match the resource type. |
+| `resourceType` | `string` | No | The type of resource to scan. |
+| `scheduleType` | `cron \| once` | Yes | A schedule type of "once" indicates that the scan will be executed once immediately at the time it is created or once as per the scheduled calendar time. A schedule type of "cron" creates a recurring scan that will be executed at the specified cron schedule. |
+| `resources__all` | `boolean` | No | Set this to `true` to determine the set of resources to scan based on the filter conditions in the `resources` property. If set to `false`, a static set of `resourceIds` must be specified. |
+| `resources__name` | `string[]` | No | Name |
+| `resources__tags` | `object[]` | No | Filter the resources which have teh tags |
+| `resources__region` | `string` | No | The region of the cloud account to which the resoure belongs. |
+| `resources__schema` | `string[]` | No | Filter the resources with the list of schemas for selected connector types |
+| `resources__search` | `string` | No | Free-text search on the resource name. |
+| `resources__teamId` | `string` | No | Slack Workspace id in Slack Enterprise Connector |
+| `resources__dataset` | `string[]` | No | Filter the resources with the list of datasetss for selected connector types |
+| `resources__driveId` | `string[]` | No | Filter the resources with the list of driveIds for gdrive connector types |
+| `resources__regions` | `string[]` | No | List of regions to which the resoure belongs to in that cloud account. |
+| `resources__teamUrl` | `string` | No | Slack Workspace URL in Slack Enterprise Connector |
+| `schedule__timezone` | `string` | No | time zone to be considered for the schedule |
+| `resources__database` | `string[]` | No | Filter the resources with the list of databaseses for selected connector types |
+| `resources__isPublic` | `boolean` | No | Filter the resources which are public. |
+| `resources__parentId` | `string` | No | Filter the resources which has the specified parent id. |
+| `resources__teamName` | `string` | No | Slack Workspace name in Slack Enterprise Connector |
+| `schedule__calendars` | `object[]` | No | List of schedules |
+| `resources__accountId` | `string` | No | The account ID of the cloud account to which the resoure belongs. E.g. a 12-digit AWS account ID. |
+| `resources__driveType` | `string[]` | No | Filter the resources with the list of driveTypes for gdrive connector types |
+| `resources__isPrivate` | `boolean` | No | Private channels, for Slack Enterprise Connector |
+| `resources__orgUnitId` | `string[]` | No | Filter the resources with the list of orgUnits for gdrive connector types |
+| `resources__spaceType` | `string[]` | No | Filter conlfluences based on type |
+| `resources__isArchived` | `boolean` | No | Filter the channels marked as archived for Slack connector types |
+| `resources__isExternal` | `boolean` | No | Filter the channels marked as external for Slack connector types |
+| `resources__resourceIds` | `string[]` | No | One or more resource IDs to return. |
+| `resources__spaceStatus` | `string[]` | No | Filter conlfluences based on status |
+| `resources__googleGroups` | `string[]` | No | Googlegroups |
+| `resources__resourceType` | `string` | No | Filter the resources based on the resource type. |
+| `resources__isUnencrypted` | `boolean` | No | Filter the resources which are un-unencrypted. |
+| `resources__infoTypes__ops` | `AND \| OR` | No | Ops |
+| `resources__zendeskGroupId` | `number[]` | No | Zendeskgroupid |
+| `scanLimits__itemsPerBatch` | `number` | No | Maximum number of item (records, objects, etc.) to scan per resource. Supported for sample scans on the following resource types: S3, DynamoDB, PostgreSQL, MySQL, Presto, MongoDB, BigQuery, Cassandra. |
+| `inspectionPolicy__infotypes` | `string[]` | No | List of infotypes to scan for. If empty, all enabled infotypes will be included. |
+| `inspectionPolicy__compliance` | `string[]` | No | List of infotype categories to scan for. All enabled infotypes included in the specified categories will be used in the scan. If `infotypes` is also specified, this list of infotype categories will be ignored. |
+| `scanLimits__samplePercentage` | `number` | No | Percentage of data to scan per resource. Supported for full scans on the following resource types: S3, BigQuery. |
+| `inspectionPolicy__maskDetails` | `boolean` | No | If true, the matched tokens captured as part of the detailed scan results will be masked. If false, the raw, unmasked tokens will be captured. Use with caution. Only applicable if `detailed` scan results are enabled. |
+| `inspectionPolicy__collectTokens` | `boolean` | No | If true, the scan will capture details about every infotype match, including the matched token, and exact location of the token. If false, the scan will capture only aggregate results (a.k.a. "snapshot" results). |
+| `resources__infoTypes__infoTypes` | `string[]` | No | The list of infotypes to filter on. |
+| `resources__isSlackDirectMessages` | `boolean` | No | Fetch DMs, for Slack Enterprise Connector |
+| `scanLimits__sampleDurationMinutes` | `number` | No | Sampledurationminutes |
+| `scanLimits__maxCumulativeDataSizeMb` | `number` | No | Maximum data size to scan per resource in MB. Supported for full scans on the following resource types: PostgreSQL, MySQL. |
+
+<AccordionGroup>
+<Accordion title="scanFilter full type">
+
+```text
+{
+  type?: fileExtensions | internalDomains | jiraProjects | lastModifiedGreaterThan | lastModifiedLessThan | onlyIncludeKeys | prefix | scanAttachments | visibilityFilter | zendeskGroups,
+  filters?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="resources__tags full type">
+
+```text
+{
+  action: exclude | include,
+  tagKey: string,
+  tagValue?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="schedule__calendars full type">
+
+```text
+{
+  hour?: number,
+  year?: number,
+  month?: APRIL | AUGUST | DECEMBER | FEBRUARY | JANUARY | JULY | JUNE | MARCH | MAY | NOVEMBER | OCTOBER | SEPTEMBER,
+  minute?: number,
+  second?: number,
+  dayOfMonth?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    cron?: string,
+    scanType?: string,
+    scanFilter?: string,
+    connectorId?: string,
+    resourceType?: string,
+    scheduleType?: string,
+    resources__all?: boolean,
+    resources__tags?: string,
+    resources__region?: string,
+    resources__schema?: string,
+    resources__search?: string,
+    resources__teamId?: string,
+    resources__dataset?: string,
+    resources__driveId?: string,
+    resources__regions?: string,
+    resources__teamUrl?: string,
+    schedule__timezone?: string,
+    resources__database?: string,
+    resources__isPublic?: boolean,
+    resources__parentId?: string,
+    resources__teamName?: string,
+    schedule__calendars?: number,
+    resources__accountId?: string,
+    resources__driveType?: string,
+    resources__isPrivate?: boolean,
+    resources__orgUnitId?: string,
+    resources__spaceType?: string,
+    resources__isArchived?: boolean,
+    resources__isExternal?: boolean,
+    resources__resourceIds?: string,
+    resources__spaceStatus?: string,
+    resources__googleGroups?: string,
+    resources__resourceType?: string,
+    resources__isUnencrypted?: boolean,
+    resources__infoTypes__ops?: string,
+    resources__zendeskGroupId?: number,
+    scanLimits__itemsPerBatch?: number,
+    inspectionPolicy__infotypes?: string,
+    inspectionPolicy__compliance?: string,
+    scanLimits__samplePercentage?: number,
+    inspectionPolicy__maskDetails?: boolean,
+    inspectionPolicy__collectTokens?: boolean,
+    resources__infoTypes__infoTypes?: string,
+    resources__isSlackDirectMessages?: boolean,
+    scanLimits__sampleDurationMinutes?: number,
+    scanLimits__maxCumulativeDataSizeMb?: number
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportInsightPageUsingScanId
+
+`scans.exportInsightPageUsingScanId`
+
+Export insight page using scanid
+
+**Risk:** `read`
+
+```ts
+await corsair.borneo.api.scans.exportInsightPageUsingScanId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanId` | `string` | Yes | The unique scan ID. |
+| `detailed` | `boolean` | No | Set to `true` if the results exported to have detailed column level information of the detected infotypes  with masked tokens if captured. |
+| `filter__pageId` | `string` | No | Unique page ID. Only applicable to page-level results. |
+| `filter__scanId` | `string` | No | Unique scan ID. |
+| `filter__search` | `string` | No | Free-text search on the resource name. |
+| `filter__status` | `(deleted \| failed \| paused \| scanning \| success \| terminated)[]` | No | Status |
+| `filter__categories` | `string[]` | No | infotype categories |
+| `filter__userEmails` | `string[]` | No | Useremails |
+| `filter__resourceIds` | `string[]` | No | One or more resource IDs for which to retrieve results. Only applicable to page-level results. |
+| `filter__resourceType` | `string` | No | Resource type to filter results by. |
+| `filter__fileExtension` | `string[]` | No | Fileextension |
+| `filter__infoTypes__ops` | `AND \| OR` | No | Ops |
+| `filter__scanIterationId` | `string` | No | Unique scan iteration ID to fetch results for a specific run of |
+| `filter__infotypeConfidence` | `(certain \| likely \| potential)[]` | No | Infotypeconfidence |
+| `filter__infoTypes__infoTypes` | `string[]` | No | The list of infotypes to filter on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    detailed?: boolean,
+    filter__pageId?: string,
+    filter__search?: string,
+    filter__status?: string,
+    filter__categories?: string,
+    filter__resourceIds?: string,
+    filter__resourceType?: string,
+    filter__fileExtension?: string,
+    filter__scanIterationId?: string,
+    filter__infotypeConfidence?: string,
+    filter__infoTypes__infoTypes?: string,
+    nextToken?: string,
+    items?: string[]
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## filterAndListInspectionResults
+
+`scans.filterAndListInspectionResults`
+
+Filter and list inspection results
+
+**Risk:** `read`
+
+```ts
+await corsair.borneo.api.scans.filterAndListInspectionResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `page \| scan` | Yes | Type of inspection result, i.e. scan-level or page-level results. |
+| `pageSize` | `number` | No | The maximum number of records to return per API call. If more records are available, the response will be truncated and will contain a "nextToken" value, which can be used to return additional records. |
+| `nextToken` | `string` | No | The `nextToken` from the last page of results to retrieve the next page of results. |
+| `sort__order` | `ASC \| DESC` | No | Order |
+| `sort__column` | `string` | No | The column name to sort on. |
+| `filter__pageId` | `string` | No | Unique page ID. Only applicable to page-level results. |
+| `filter__scanId` | `string` | No | Unique scan ID. |
+| `filter__search` | `string` | No | Free-text search on the resource name. |
+| `filter__status` | `(deleted \| failed \| paused \| scanning \| success \| terminated)[]` | No | Status |
+| `filter__categories` | `string[]` | No | infotype categories |
+| `filter__userEmails` | `string[]` | No | Useremails |
+| `filter__resourceIds` | `string[]` | No | One or more resource IDs for which to retrieve results. Only applicable to page-level results. |
+| `filter__resourceType` | `string` | No | Resource type to filter results by. |
+| `filter__fileExtension` | `string[]` | No | Fileextension |
+| `filter__infoTypes__ops` | `AND \| OR` | No | Ops |
+| `filter__scanIterationId` | `string` | No | Unique scan iteration ID to fetch results for a specific run of |
+| `filter__infotypeConfidence` | `(certain \| likely \| potential)[]` | No | Infotypeconfidence |
+| `filter__infoTypes__infoTypes` | `string[]` | No | The list of infotypes to filter on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    type?: string,
+    pageSize?: number,
+    nextToken?: string,
+    sort__column?: string,
+    filter__pageId?: string,
+    filter__search?: string,
+    filter__status?: string,
+    filter__categories?: string,
+    filter__resourceIds?: string,
+    filter__resourceType?: string,
+    filter__fileExtension?: string,
+    filter__scanIterationId?: string,
+    filter__infotypeConfidence?: string,
+    filter__infoTypes__infoTypes?: string,
+    items?: string[]
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInsightByTypeAndId
+
+`scans.getInsightByTypeAndId`
+
+Get insight by type and id
+
+**Risk:** `read`
+
+```ts
+await corsair.borneo.api.scans.getInsightByTypeAndId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the inspection result to fetch. |
+| `type` | `page \| scan` | Yes | The type of inspection result to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string,
+    type?: string
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScanByScanId
+
+`scans.getScanByScanId`
+
+Get scan by scanid
+
+**Risk:** `read`
+
+```ts
+await corsair.borneo.api.scans.getScanByScanId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanId` | `string` | Yes | Scanid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    scanId?: string
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listErrorDetailsFromFilteredScanIterations
+
+`scans.listErrorDetailsFromFilteredScanIterations`
+
+List error details from filtered scan iterations
+
+**Risk:** `read`
+
+```ts
+await corsair.borneo.api.scans.listErrorDetailsFromFilteredScanIterations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string[]` | No | List of column names to include in the response. |
+| `pageSize` | `number` | No | The maximum number of records to return per API call. If more records are available, the response will be truncated and will contain a "nextToken" value, which can be used to return additional records. |
+| `nextToken` | `string` | No | The `nextToken` from the last page of results to retrieve the next page of results. |
+| `sort__order` | `ASC \| DESC` | No | Order |
+| `sort__column` | `string` | No | The column name to sort on. |
+| `filter__scanId` | `string` | No | Scanid |
+| `filter__accountId` | `string` | No | Accountid |
+| `filter__resourceId` | `string` | No | Resourceid |
+| `filter__scanExecutionId` | `string` | No | Scanexecutionid |
+| `filter__scanIterationId` | `string` | No | Scaniterationid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    select?: string,
+    pageSize?: number,
+    nextToken?: string,
+    sort__column?: string,
+    filter__scanExecutionId?: string,
+    filter__scanIterationId?: string,
+    items?: string[]
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInsightFilters
+
+`scans.listInsightFilters`
+
+List insight filters
+
+**Risk:** `read`
+
+```ts
+await corsair.borneo.api.scans.listInsightFilters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanId` | `string` | No | Scanid |
+| `filterType` | `fileExtension` | No | Filtertype |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    nextToken?: string,
+    items?: string[]
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listScanExecutionResults
+
+`scans.listScanExecutionResults`
+
+List scan execution results
+
+**Risk:** `read`
+
+```ts
+await corsair.borneo.api.scans.listScanExecutionResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of records to return per API call. If more records are available, the response will be truncated and will contain a "nextToken" value, which can be used to return additional records. |
+| `nextToken` | `string` | No | Nexttoken |
+| `sort__order` | `ASC \| DESC` | No | Order |
+| `sort__column` | `string` | No | The column name to sort on. |
+| `filter__scanId` | `string` | No | Unique scan ID. |
+| `filter__search` | `string` | No | Free-text search on the resource name. |
+| `filter__statuses` | `(deleted \| failed \| paused \| scanning \| success \| terminated)[]` | No | Statuses |
+| `filter__resourceIds` | `string[]` | No | One or more resource IDs for which to retrieve results. Only applicable to page-level results. |
+| `filter__infoTypes__ops` | `AND \| OR` | No | Ops |
+| `filter__scanIterationId` | `string` | No | Scaniterationid |
+| `filter__infotypeConfidence` | `(certain \| likely \| potential)[]` | No | One or more confidence matches for the scan. |
+| `filter__infoTypes__infoTypes` | `string[]` | No | The list of infotypes to filter on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    pageSize?: number,
+    sort__column?: string,
+    filter__search?: string,
+    filter__statuses?: string,
+    filter__resourceIds?: string,
+    filter__scanIterationId?: string,
+    filter__infotypeConfidence?: string,
+    filter__infoTypes__infoTypes?: string,
+    nextToken?: string,
+    items?: string[]
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listScanIterationsWithFilter
+
+`scans.listScanIterationsWithFilter`
+
+List scan iterations with filter
+
+**Risk:** `read`
+
+```ts
+await corsair.borneo.api.scans.listScanIterationsWithFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string[]` | No | List of column names to include in the response. |
+| `pageSize` | `number` | No | The maximum number of records to return per API call. If more records are available, the response will be truncated and will contain a "nextToken" value, which can be used to return additional records. |
+| `nextToken` | `string` | No | The `nextToken` from the last page of results to retrieve the next page of results. |
+| `sort__order` | `ASC \| DESC` | No | Order |
+| `sort__column` | `string` | No | The column name to sort on. |
+| `filter__scanId` | `string` | No | Scanid |
+| `filter__resourceId` | `string` | No | Resourceid |
+| `filter__scanIterationId` | `string` | No | Scaniterationid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    select?: string,
+    pageSize?: number,
+    nextToken?: string,
+    sort__column?: string,
+    filter__scanIterationId?: string,
+    items?: string[]
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listScansWithFilters
+
+`scans.listScansWithFilters`
+
+List scans with filters
+
+**Risk:** `read`
+
+```ts
+await corsair.borneo.api.scans.listScansWithFilters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string[]` | No | List of column names to include in the response. |
+| `pageSize` | `number` | No | The maximum number of records to return per API call. If more records are available, the response will be truncated and will contain a "nextToken" value, which can be used to return additional records. |
+| `nextToken` | `string` | No | The `nextToken` from the last page of results to retrieve the next page of results. |
+| `sort__order` | `ASC \| DESC` | No | Order |
+| `sort__column` | `string` | No | The column name to sort on. |
+| `filter__search` | `string` | No | Free-form text search to apply to the scan name. |
+| `filter__status` | `string[]` | No | One or more scan statuses (e.g. `inprogress`, `completed`, etc.) to filter results by. |
+| `filter__scanType` | `string[]` | No | One or more scan types (i.e. "full" or "sample") to filter results by. |
+| `getNextExecution` | `boolean` | No | IF true, nextExecution will be populated for postponed and repeated scans |
+| `filter__accountId` | `string[]` | No | One or more AWS accounts to filter results by. |
+| `filter__resources` | `string[]` | No | One or more resource IDs to filter results by. |
+| `filter__connectorId` | `string[]` | No | One or more connector IDs to filter results by. |
+| `filter__dataPlaneId` | `string[]` | No | One or more data plane IDs to filter results by. |
+| `filter__gcpProjectId` | `string[]` | No | One or more GCP projects to filter results by. |
+| `filter__resourceType` | `string[]` | No | One or moreresource types to filter results by. |
+| `filter__dataPlaneName` | `string[]` | No | One or more data plane names to filter results by. |
+| `filter__infoTypes__ops` | `AND \| OR` | No | Ops |
+| `filter__infoTypes__infoTypes` | `string[]` | No | The list of infotypes to filter on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    select?: string,
+    pageSize?: number,
+    nextToken?: string,
+    sort__column?: string,
+    filter__search?: string,
+    filter__status?: string,
+    filter__scanType?: string,
+    getNextExecution?: boolean,
+    filter__accountId?: string,
+    filter__resources?: string,
+    filter__connectorId?: string,
+    filter__dataPlaneId?: string,
+    filter__gcpProjectId?: string,
+    filter__resourceType?: string,
+    filter__dataPlaneName?: string,
+    filter__infoTypes__infoTypes?: string,
+    items?: string[]
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markScanFalsePositivesById
+
+`scans.markScanFalsePositivesById`
+
+Mark scan false positives by id
+
+**Risk:** `write`
+
+```ts
+await corsair.borneo.api.scans.markScanFalsePositivesById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanId` | `string` | Yes | The unique scan ID. |
+| `reports` | `string[]` | No | Reports |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseScanById
+
+`scans.pauseScanById`
+
+Pause scan by id
+
+**Risk:** `write`
+
+```ts
+await corsair.borneo.api.scans.pauseScanById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanId` | `string` | Yes | The unique scan ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postScanResourceStatus
+
+`scans.postScanResourceStatus`
+
+Post scan resource status
+
+**Risk:** `read`
+
+```ts
+await corsair.borneo.api.scans.postScanResourceStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanId` | `string` | Yes | The unique scan ID. |
+| `pageSize` | `number` | No | The maximum number of records to return per API call. If more records are available, the response will be truncated and will contain a "nextToken" value, which can be used to return additional records. |
+| `nextToken` | `string` | No | The `nextToken` from the last page of results to retrieve the next page of results. |
+| `filter__name` | `string` | No | Name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    pageSize?: number,
+    nextToken?: string
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resumeScanById
+
+`scans.resumeScanById`
+
+Resume scan by id
+
+**Risk:** `write`
+
+```ts
+await corsair.borneo.api.scans.resumeScanById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanId` | `string` | Yes | The unique scan ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scanLegalDocumentById
+
+`scans.scanLegalDocumentById`
+
+Scan legal document byid
+
+**Risk:** `write`
+
+```ts
+await corsair.borneo.api.scans.scanLegalDocumentById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | Documentid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopScanViaScanId
+
+`scans.stopScanViaScanId`
+
+Stop scan via scanid
+
+**Risk:** `write`
+
+```ts
+await corsair.borneo.api.scans.stopScanViaScanId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanId` | `string` | Yes | The unique scan ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitDetailedScanResults
+
+`scans.submitDetailedScanResults`
+
+Submit detailed scan results
+
+**Risk:** `write`
+
+```ts
+await corsair.borneo.api.scans.submitDetailedScanResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | No | Page ID for one of the pages produced by the scan. |
+| `scanId` | `string` | Yes | Scan ID of the scan that produced the inspection result. |
+| `resourceId` | `string` | Yes | Resource ID for the resource for which the page was produced. |
+| `scanIterationId` | `string` | Yes | ScanIteration ID of the scan that produced the inspection result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `string \| object` | No | — |
+| `successful` | `true` | Yes | — |
+| `log_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    pageId?: string,
+    scanId?: string,
+    resourceId?: string,
+    scanIterationId?: string
+  },
+  error?: string,
+  successful?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,615 @@
+---
+title: "Baserow API: Role Assignments"
+sidebarTitle: "Role Assignments"
+description: "Baserow API reference for Role Assignments: 13 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`roleAssignments.assign`
+
+You can assign a role to a subject into the given workspace for the given scope with this endpoint. If you want to remove the role you can omit the role property.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.roleAssignments.assign({
+	workspace_id: 101,
+	role: 'example',
+	scope_id: 1,
+	scope_type: 'core',
+	subject_id: 1,
+	subject_type: 'auth.User',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | The workspace in which the role assignment takes place. |
+| `subject_id` | `number` | Yes | The subject ID. A subject is an actor that can do operations. |
+| `subject_type` | `auth.User \| anonymous \| user_source.user \| core.Token \| builder_preview_actor \| baserow_enterprise.Team` | Yes | The subject type. * `auth.User` - auth.User * `anonymous` - anonymous * `user_source.user` - user_source.user * `core.Token` - core.Token * `builder_preview_actor` - builder_preview_actor * `baserow_enterprise.Team` - baserow_enterprise.Team |
+| `role` | `string \| null` | Yes | The uid of the role you want to assign to the user or team in the given workspace. You can omit this property if you want to remove the role. |
+| `scope_id` | `number` | Yes | The ID of the scope object. The scope object limit the role assignment to this scope and all its descendants. |
+| `scope_type` | `core \| application \| workspace \| workspace_invitation \| workspace_invitation_link \| snapshot \| workspace_user \| integration \| user_source \| database \| database_table \| database_field \| database_view \| database_view_decoration \| database_view_sort \| database_view_group \| database_view_filter \| database_view_filter_group \| token \| builder \| builder_page \| builder_element \| builder_domain \| builder_data_source \| builder_workflow_action \| dashboard \| dashboard_data_source \| dashboard_widget \| automation \| automation_workflow \| automation_node \| team \| team_subject \| license` | Yes | The scope object type. * `core` - core * `application` - application * `workspace` - workspace * `workspace_invitation` - workspace_invitation * `workspace_invitation_link` - workspace_invitation_link * `snapshot` - snapshot * `workspace_user` - workspace_user * `integration` - integration * `user_source` - user_source * `database` - database * `database_table` - database_table * `database_field` - database_field * `database_view` - database_view * `database_view_decoration` - database_view_decoration * `database_view_sort` - database_view_sort * `database_view_group` - database_view_group * `database_view_filter` - database_view_filter * `database_view_filter_group` - database_view_filter_group * `token` - token * `builder` - builder * `builder_page` - builder_page * `builder_element` - builder_element * `builder_domain` - builder_domain * `builder_data_source` - builder_data_source * `builder_workflow_action` - builder_workflow_action * `dashboard` - dashboard * `dashboard_data_source` - dashboard_data_source * `dashboard_widget` - dashboard_widget * `automation` - automation * `automation_workflow` - automation_workflow * `automation_node` - automation_node * `team` - team * `team_subject` - team_subject * `license` - license |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  role?: string | null,
+  subject?: {
+    id?: number | null
+  } | null,
+  subject_id?: number | null,
+  scope_id?: number | null,
+  subject_type?: string | null,
+  scope_type?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## batchAssign
+
+`roleAssignments.batchAssign`
+
+You can assign a role to a multiple subjects into the given workspace for the given scopes with this endpoint. If you want to remove the role you can omit the role property.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.roleAssignments.batchAssign({
+	workspace_id: 101,
+	items: [{
+		role: 'example',
+		scope_id: 1,
+		scope_type: 'core',
+		subject_id: 1,
+		subject_type: 'auth.User',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | The workspace in which the role assignment takes place. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  subject_id: number,
+  subject_type: auth.User | anonymous | user_source.user | core.Token | builder_preview_actor | baserow_enterprise.Team,
+  role: string | null,
+  scope_id: number,
+  scope_type: core | application | workspace | workspace_invitation | workspace_invitation_link | snapshot | workspace_user | integration | user_source | database | database_table | database_field | database_view | database_view_decoration | database_view_sort | database_view_group | database_view_filter | database_view_filter_group | token | builder | builder_page | builder_element | builder_domain | builder_data_source | builder_workflow_action | dashboard | dashboard_data_source | dashboard_widget | automation | automation_workflow | automation_node | team | team_subject | license
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  role?: string | null,
+  subject?: {
+    id?: number | null
+  } | null,
+  subject_id?: number | null,
+  scope_id?: number | null,
+  subject_type?: string | null,
+  scope_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createScopedInvitation
+
+`roleAssignments.createScopedInvitation`
+
+Invites an email address to one scope of the workspace. The person joins the workspace without a workspace role and gets the given role on the scope once they accept. If a pending invitation already exists for the address, the scope is added to it. The invitation email is sent out immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baserow.api.roleAssignments.createScopedInvitation({
+	workspace_id: 101,
+	email: 'ada@example.com',
+	role: 'example',
+	scope_id: 1,
+	scope_type: 'core',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | The workspace the scope belongs to. |
+| `email` | `string` | Yes | The email address of the person that is invited to the scope. |
+| `role` | `string` | Yes | The uid of the role granted on the scope once the invitation is accepted. |
+| `scope_id` | `number` | Yes | The ID of the scope object the role is granted on. |
+| `scope_type` | `core \| application \| workspace \| workspace_invitation \| workspace_invitation_link \| snapshot \| workspace_user \| integration \| user_source \| database \| database_table \| database_field \| database_view \| database_view_decoration \| database_view_sort \| database_view_group \| database_view_filter \| database_view_filter_group \| token \| builder \| builder_page \| builder_element \| builder_domain \| builder_data_source \| builder_workflow_action \| dashboard \| dashboard_data_source \| dashboard_widget \| automation \| automation_workflow \| automation_node \| team \| team_subject \| license` | Yes | The scope object type. * `core` - core * `application` - application * `workspace` - workspace * `workspace_invitation` - workspace_invitation * `workspace_invitation_link` - workspace_invitation_link * `snapshot` - snapshot * `workspace_user` - workspace_user * `integration` - integration * `user_source` - user_source * `database` - database * `database_table` - database_table * `database_field` - database_field * `database_view` - database_view * `database_view_decoration` - database_view_decoration * `database_view_sort` - database_view_sort * `database_view_group` - database_view_group * `database_view_filter` - database_view_filter * `database_view_filter_group` - database_view_filter_group * `token` - token * `builder` - builder * `builder_page` - builder_page * `builder_element` - builder_element * `builder_domain` - builder_domain * `builder_data_source` - builder_data_source * `builder_workflow_action` - builder_workflow_action * `dashboard` - dashboard * `dashboard_data_source` - dashboard_data_source * `dashboard_widget` - dashboard_widget * `automation` - automation * `automation_workflow` - automation_workflow * `automation_node` - automation_node * `team` - team * `team_subject` - team_subject * `license` - license |
+| `captcha_token` | `string` | No | The captcha token proving the request comes from a person, only required if a captcha provider is enabled for workspace invitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `invitation_id` | `number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | The uid of the role granted on the scope once the invitation is accepted. |
+| `scope_id` | `number \| null` | No | The unique scope ID. |
+| `scope_type` | `string \| null` | No | The scope object type. * `core` - core * `application` - application * `workspace` - workspace * `workspace_invitation` - workspace_invitation * `workspace_invitation_link` - workspace_invitation_link * `snapshot` - snapshot * `workspace_user` - workspace_user * `integration` - integration * `user_source` - user_source * `database` - database * `database_table` - database_table * `database_field` - database_field * `database_view` - database_view * `database_view_decoration` - database_view_decoration * `database_view_sort` - database_view_sort * `database_view_group` - database_view_group * `database_view_filter` - database_view_filter * `database_view_filter_group` - database_view_filter_group * `token` - token * `builder` - builder * `builder_page` - builder_page * `builder_element` - builder_element * `builder_domain` - builder_domain * `builder_data_source` - builder_data_source * `builder_workflow_action` - builder_workflow_action * `dashboard` - dashboard * `dashboard_data_source` - dashboard_data_source * `dashboard_widget` - dashboard_widget * `automation` - automation * `automation_workflow` - automation_workflow * `automation_node` - automation_node * `team` - team * `team_subject` - team_subject * `license` - license |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+
+## createScopedInvitationLink
+
+`roleAssignments.createScopedInvitationLink`
+
+Creates a permanent invitation link that gives the chosen role on one scope of the workspace. People who aren't a member yet join the workspace without a workspace role. Admins of the workspace and admins of the scope can create them. Links can't be created while both new signups and signups via….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.roleAssignments.createScopedInvitationLink({
+	workspace_id: 101,
+	permissions: 'example',
+	scope_id: 1,
+	scope_type: 'core',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | The workspace the scope belongs to. |
+| `name` | `string` | No | A name that reminds the admins what the link is for. |
+| `permissions` | `string` | Yes | The uid of the role people get on the scope when they join through the link. |
+| `scope_id` | `number` | Yes | The ID of the scope object the link gives a role on. |
+| `scope_type` | `core \| application \| workspace \| workspace_invitation \| workspace_invitation_link \| snapshot \| workspace_user \| integration \| user_source \| database \| database_table \| database_field \| database_view \| database_view_decoration \| database_view_sort \| database_view_group \| database_view_filter \| database_view_filter_group \| token \| builder \| builder_page \| builder_element \| builder_domain \| builder_data_source \| builder_workflow_action \| dashboard \| dashboard_data_source \| dashboard_widget \| automation \| automation_workflow \| automation_node \| team \| team_subject \| license` | Yes | The scope object type. * `core` - core * `application` - application * `workspace` - workspace * `workspace_invitation` - workspace_invitation * `workspace_invitation_link` - workspace_invitation_link * `snapshot` - snapshot * `workspace_user` - workspace_user * `integration` - integration * `user_source` - user_source * `database` - database * `database_table` - database_table * `database_field` - database_field * `database_view` - database_view * `database_view_decoration` - database_view_decoration * `database_view_sort` - database_view_sort * `database_view_group` - database_view_group * `database_view_filter` - database_view_filter * `database_view_filter_group` - database_view_filter_group * `token` - token * `builder` - builder * `builder_page` - builder_page * `builder_element` - builder_element * `builder_domain` - builder_domain * `builder_data_source` - builder_data_source * `builder_workflow_action` - builder_workflow_action * `dashboard` - dashboard * `dashboard_data_source` - dashboard_data_source * `dashboard_widget` - dashboard_widget * `automation` - automation * `automation_workflow` - automation_workflow * `automation_node` - automation_node * `team` - team * `team_subject` - team_subject * `license` - license |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `workspace` | `number \| null` | No | The workspace that people join through the link. |
+| `name` | `any \| null` | No | A name that reminds the admins what the link is for. |
+| `slug` | `string \| null` | No | The unique slug of the public link URL. |
+| `permissions` | `any \| null` | No | The uid of the role people get on the scope when they join through the link. |
+| `scope_id` | `number \| null \| null` | No | The id of the object the link gives a role on. |
+| `scope_type` | `string \| null` | No | The scope object type. * `core` - core * `application` - application * `workspace` - workspace * `workspace_invitation` - workspace_invitation * `workspace_invitation_link` - workspace_invitation_link * `snapshot` - snapshot * `workspace_user` - workspace_user * `integration` - integration * `user_source` - user_source * `database` - database * `database_table` - database_table * `database_field` - database_field * `database_view` - database_view * `database_view_decoration` - database_view_decoration * `database_view_sort` - database_view_sort * `database_view_group` - database_view_group * `database_view_filter` - database_view_filter * `database_view_filter_group` - database_view_filter_group * `token` - token * `builder` - builder * `builder_page` - builder_page * `builder_element` - builder_element * `builder_domain` - builder_domain * `builder_data_source` - builder_data_source * `builder_workflow_action` - builder_workflow_action * `dashboard` - dashboard * `dashboard_data_source` - dashboard_data_source * `dashboard_widget` - dashboard_widget * `automation` - automation * `automation_workflow` - automation_workflow * `automation_node` - automation_node * `team` - team * `team_subject` - team_subject * `license` - license |
+| `has_password` | `boolean \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteScopedInvitation
+
+`roleAssignments.deleteScopedInvitation`
+
+Revokes the role a pending invitation grants on its scope. The invitation itself and its other scopes are kept.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.roleAssignments.deleteScopedInvitation({ scoped_invitation_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scoped_invitation_id` | `number \| string` | Yes | The scoped invitation to revoke. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteScopedInvitationLink
+
+`roleAssignments.deleteScopedInvitationLink`
+
+Deletes a permanent invitation link to a scope, after which it can't be used anymore. People who joined through it keep their role.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.roleAssignments.deleteScopedInvitationLink({ invitation_link_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation_link_id` | `number \| string` | Yes | The invitation link to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`roleAssignments.list`
+
+You can list the role assignments within a workspace, optionally filtered downto a specific scope inside of that workspace. If the scope isn't specified,the workspace will be considered the scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.roleAssignments.list({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope_id` | `number \| string` | No | The id of the scope you are trying to get all roleassignments for. |
+| `scope_type` | `string` | No | The type of scope you are trying to get all roleassignments for. |
+| `workspace_id` | `number \| string` | Yes | The workspace in which the role assignments are related to. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  role?: string | null,
+  subject?: {
+    id?: number | null
+  } | null,
+  subject_id?: number | null,
+  scope_id?: number | null,
+  subject_type?: string | null,
+  scope_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEffectiveAccess
+
+`roleAssignments.listEffectiveAccess`
+
+Lists the role every user and identity of the workspace effectively holds on the given scope, and the scope it comes from: the given scope itself or one above it, held by the subject themselves or through their teams. Subjects without access to the scope are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.roleAssignments.listEffectiveAccess({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope_id` | `number \| string` | No | The id of the scope to resolve the access on. |
+| `scope_type` | `string` | No | The type of the scope to resolve the access on. |
+| `workspace_id` | `number \| string` | Yes | The workspace the scope belongs to. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  subject_type?: any | null,
+  subject_id?: number | null,
+  user_type?: any | null,
+  role?: any | null,
+  source_scope_type?: any | null,
+  source_scope_id?: number | null,
+  through_teams?: boolean | null,
+  teams?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScopedInvitationLinks
+
+`roleAssignments.listScopedInvitationLinks`
+
+Lists the permanent invitation links that give a role on the given scope to everyone who joins through them.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.roleAssignments.listScopedInvitationLinks({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope_id` | `number \| string` | No | The id of the scope to list the invitation links of. |
+| `scope_type` | `string` | No | The type of the scope to list the invitation links of. |
+| `workspace_id` | `number \| string` | Yes | The workspace the scope belongs to. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  workspace?: number | null,
+  name?: any | null,
+  slug?: string | null,
+  permissions?: any | null,
+  scope_id?: number | null | null,
+  scope_type?: string | null,
+  has_password?: boolean | null,
+  created_on?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScopedInvitations
+
+`roleAssignments.listScopedInvitations`
+
+Lists the pending invitations that grant a role on the given scope once they are accepted.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.roleAssignments.listScopedInvitations({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope_id` | `number \| string` | No | The id of the scope to list the pending invitations of. |
+| `scope_type` | `string` | No | The type of the scope to list the pending invitations of. |
+| `workspace_id` | `number \| string` | Yes | The workspace the scope belongs to. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  invitation_id?: number | null,
+  email?: string | null,
+  role?: string | null,
+  scope_id?: number | null,
+  scope_type?: string | null,
+  created_on?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSubject
+
+`roleAssignments.listSubject`
+
+Lists the roles a user, identity or team holds on databases, tables and restricted views of the workspace, limited to the objects whose roles the requesting user may read. A role is locked when the subject is an admin of the workspace, or of a database or table the object is in, which makes the….
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.roleAssignments.listSubject({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many roles to return, 10 by default and 100 at most. |
+| `offset` | `number` | No | How many roles to skip. |
+| `subject_id` | `number \| string` | No | The id of the subject. |
+| `subject_type` | `string` | No | The type of the subject: a user, an identity or a team. |
+| `workspace_id` | `number \| string` | Yes | The workspace the roles are held in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  scope_type?: any | null,
+  scope_id?: number | null,
+  name?: string | null,
+  type?: any | null,
+  parents?: {
+    scope_type?: any | null,
+    scope_id?: number | null,
+    name?: string | null
+  }[] | null,
+  role?: any | null,
+  locked_by?: {
+    scope_type?: any | null,
+    scope_id?: number | null,
+    name?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateScopedInvitation
+
+`roleAssignments.updateScopedInvitation`
+
+Changes the role a pending invitation grants on its scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.roleAssignments.updateScopedInvitation({ scoped_invitation_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scoped_invitation_id` | `number \| string` | Yes | The scoped invitation to change. |
+| `role` | `string` | No | The uid of the role granted on the scope once the invitation is accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `invitation_id` | `number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | The uid of the role granted on the scope once the invitation is accepted. |
+| `scope_id` | `number \| null` | No | The unique scope ID. |
+| `scope_type` | `string \| null` | No | The scope object type. * `core` - core * `application` - application * `workspace` - workspace * `workspace_invitation` - workspace_invitation * `workspace_invitation_link` - workspace_invitation_link * `snapshot` - snapshot * `workspace_user` - workspace_user * `integration` - integration * `user_source` - user_source * `database` - database * `database_table` - database_table * `database_field` - database_field * `database_view` - database_view * `database_view_decoration` - database_view_decoration * `database_view_sort` - database_view_sort * `database_view_group` - database_view_group * `database_view_filter` - database_view_filter * `database_view_filter_group` - database_view_filter_group * `token` - token * `builder` - builder * `builder_page` - builder_page * `builder_element` - builder_element * `builder_domain` - builder_domain * `builder_data_source` - builder_data_source * `builder_workflow_action` - builder_workflow_action * `dashboard` - dashboard * `dashboard_data_source` - dashboard_data_source * `dashboard_widget` - dashboard_widget * `automation` - automation * `automation_workflow` - automation_workflow * `automation_node` - automation_node * `team` - team * `team_subject` - team_subject * `license` - license |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+
+## updateScopedInvitationLink
+
+`roleAssignments.updateScopedInvitationLink`
+
+Changes the name of a permanent invitation link to a scope, or the role people get on the scope when they join through it. People who already joined keep their role.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.roleAssignments.updateScopedInvitationLink({ invitation_link_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation_link_id` | `number \| string` | Yes | The invitation link to change. |
+| `password` | `string \| string` | No | The password people must enter before they can use the link, or an empty string to remove it. |
+| `name` | `string` | No | A name that reminds the admins what the link is for. |
+| `permissions` | `string` | No | The uid of the role people get on the scope when they join through the link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `workspace` | `number \| null` | No | The workspace that people join through the link. |
+| `name` | `any \| null` | No | A name that reminds the admins what the link is for. |
+| `slug` | `string \| null` | No | The unique slug of the public link URL. |
+| `permissions` | `any \| null` | No | The uid of the role people get on the scope when they join through the link. |
+| `scope_id` | `number \| null \| null` | No | The id of the object the link gives a role on. |
+| `scope_type` | `string \| null` | No | The scope object type. * `core` - core * `application` - application * `workspace` - workspace * `workspace_invitation` - workspace_invitation * `workspace_invitation_link` - workspace_invitation_link * `snapshot` - snapshot * `workspace_user` - workspace_user * `integration` - integration * `user_source` - user_source * `database` - database * `database_table` - database_table * `database_field` - database_field * `database_view` - database_view * `database_view_decoration` - database_view_decoration * `database_view_sort` - database_view_sort * `database_view_group` - database_view_group * `database_view_filter` - database_view_filter * `database_view_filter_group` - database_view_filter_group * `token` - token * `builder` - builder * `builder_page` - builder_page * `builder_element` - builder_element * `builder_domain` - builder_domain * `builder_data_source` - builder_data_source * `builder_workflow_action` - builder_workflow_action * `dashboard` - dashboard * `dashboard_data_source` - dashboard_data_source * `dashboard_widget` - dashboard_widget * `automation` - automation * `automation_workflow` - automation_workflow * `automation_node` - automation_node * `team` - team * `team_subject` - team_subject * `license` - license |
+| `has_password` | `boolean \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+

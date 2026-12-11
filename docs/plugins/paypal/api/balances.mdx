@@ -1,0 +1,68 @@
+---
+title: "PayPal API: Balances"
+sidebarTitle: "Balances"
+description: "PayPal API reference for Balances: 1 `paypal.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [PayPal API reference](/plugins/paypal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`balances.get`
+
+Get the account balances per currency, optionally as of a date
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.balances.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `as_of_time` | `string` | No | List balances in the response at the date time provided, will return the last refreshed balance in the system when not provided. |
+| `currency_code` | `string` | No | Filters the transactions in the response by a [three-character ISO-4217 currency code](/api/rest/reference/currency-codes/) for the PayPal transaction currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balances` | `object[] \| null` | No | An array of balance detail objects. |
+| `account_id` | `string \| null` | No | The PayPal payer ID, which is a masked version of the PayPal account number intended for use with third parties. The account number is reversibly encrypted and a proprietary variant of Base32 is used to encode the result. |
+| `as_of_time` | `string \| null` | No | The date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required while fractional seconds are optional.Note: The regular expression provides guidance but does not reject all invalid dates. |
+| `last_refresh_time` | `string \| null` | No | The date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required while fractional seconds are optional.Note: The regular expression provides guidance but does not reject all invalid dates. |
+
+<AccordionGroup>
+<Accordion title="balances full type">
+
+```text
+{
+  currency?: string | null,
+  primary?: boolean | null,
+  total_balance?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  available_balance?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  withheld_balance?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

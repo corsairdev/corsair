@@ -1,0 +1,146 @@
+---
+title: "Inkbox API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Inkbox API reference for Api Keys: 3 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Creates an API key (`label`): set `scoped_identity_id` for an agent-scoped key, or omit it for an admin key with full organization access. The key value is returned only once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.apiKeys.create({ label: 'support-agent key', scoped_identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `scoped_identity_id` | `string \| null` | No | Scope this key to a specific agent identity. Omit or null for an admin (unscoped) key with full org-wide authority. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `string \| null` | No | Full API key string. Shown once, cannot be retrieved later. |
+| `record` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  created_by?: string | null,
+  creator_type?: string | null,
+  scoped_identity_id?: string | null | null,
+  label?: string | null,
+  description?: string | null | null,
+  status?: string | null,
+  last4?: string | null,
+  display_prefix?: string | null,
+  last_used_at?: string | null | null,
+  expires_at?: string | null | null,
+  revoked_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCurrent
+
+`apiKeys.getCurrent`
+
+Returns metadata for the API key making the call (scope, label, status, last four characters, expiry). The key value itself is never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.apiKeys.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `creator_type` | `string \| null` | No | — |
+| `scoped_identity_id` | `string \| null \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `last4` | `string \| null` | No | — |
+| `display_prefix` | `string \| null` | No | — |
+| `last_used_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `revoked_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## revokeCurrent
+
+`apiKeys.revokeCurrent`
+
+Revokes the API key making the call, permanently, so later requests with it fail. Create a replacement key before revoking.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.apiKeys.revokeCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `creator_type` | `string \| null` | No | — |
+| `scoped_identity_id` | `string \| null \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `last4` | `string \| null` | No | — |
+| `display_prefix` | `string \| null` | No | — |
+| `last_used_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `revoked_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

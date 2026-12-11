@@ -1,0 +1,5739 @@
+---
+title: "PingOne API: Sign On Policies"
+sidebarTitle: "Sign On Policies"
+description: "PingOne API reference for Sign On Policies: 10 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## actions.create
+
+`signOnPolicies.actions.create`
+
+Creates a new sign-on policy action resource. Needs the PingOne permission `authn:create:signOnPolicy`. The reference documents these request shapes: IDENTIFIER_FIRST; IDENTITY_PROVIDER; MFA; PINGID_AUTHENTICATION; PROGRESSIVE_PROFILING; PROGRESSIVE_PROFILING_FORM; agreement; login.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.signOnPolicies.actions.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	policyID: '5d709ad0-997c-51eb-8439-7e10ec93d499',
+	priority: 1,
+	type: 'LOGIN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `policyID` | `string` | Yes | The ID of the sign-on policy. |
+| `condition` | `object` | No | — |
+| `environment` | `object` | No | — |
+| `priority` | `number` | Yes | An integer that specifies the order in which the policy referenced by this assignment is evaluated during an authentication flow relative to other policies. An assignment with a lower priority will be evaluated first. This is a required property. |
+| `signOnPolicy` | `object` | No | The sign-on policy associated with this sign-on policy assignment |
+| `type` | `LOGIN \| MULTI_FACTOR_AUTHENTICATION \| IDENTIFIER_FIRST \| IDENTITY_PROVIDER \| PROGRESSIVE_PROFILING \| AGREEMENT \| PINGID_WINLOGIN_PASSWORDLESS_AUTHENTICATION \| PINGID_AUTHENTICATION` | Yes | A string that specifies the type of action. Options are `LOGIN`, `MULTI_FACTOR_AUTHENTICATION`, `IDENTIFIER_FIRST`, `IDENTITY_PROVIDER` `AGREEMENT` and `PROGRESSIVE_PROFILING`. Workforce environments also include `PINGID_WINLOGIN_PASSWORDLESS_AUTHENTICATION` and `PINGID_AUTHENTICATION` |
+| `enforceLockoutForIdentityProviders` | `boolean` | No | A boolean that if set to true and if the user's account is locked (the account.canAuthenticate attribute is set to false), then social sign on with an external identity provider is prevented. |
+| `newUserProvisioning` | `object` | No | Enables user entries existing outside of PingOne to be provisioned in PingDirectory during login, using an external integration solution (such as a Gateway). |
+| `recovery` | `object` | No | Specifies the account recovery options. |
+| `registration` | `object` | No | — |
+| `socialProviders` | `object[]` | No | An array of strings that specifies the IDs of the identity providers that can be used for the social login sign-on flow. |
+| `authenticator` | `object` | No | Specifies MFA through a Time-based One-time Password (TOTP) option over a third-party authenticator application. |
+| `boundBiometrics` | `object` | No | Specifies MFA through a FIDO2 biometrics platform device. |
+| `email` | `object` | No | Specifies MFA through email options. |
+| `securityKey` | `object` | No | Specifies MFA using a FIDO2 or U2F security key device. |
+| `sms` | `object` | No | Specifies MFA through SMS text messaging options. |
+| `voice` | `object` | No | Specifies MFA through voice messaging options. |
+| `applications` | `object[]` | No | The applications collection specifies all the native native applications that are allowed in the sign-on policy action. If the applications collection is empty, a push notification is not allowed for the action. |
+| `deviceAuthenticationPolicy` | `object` | No | Details of the MFA policy that should be used. If it is omitted, the environment default MFA policy is used. |
+| `noDevicesMode` | `BYPASS \| BLOCK` | No | A string that specifies the device mode for the MFA flow. Options are `BYPASS` to allow MFA without a specified device, or `BLOCK` to block the MFA flow if no device is specified. To use this configuration option, the authorize request must include a signed `login_hint_token` property. For more information, see Authorize (Browserless and MFA Only Flows) |
+| `discoveryRules` | `object[]` | No | The list of IDP discovery rules that are evaluated in order when no user is associated with the user identifier. The maximum number of rules is 100. The condition on which this identity provider is used to authenticate the user is expressed using the PingOne policy condition language |
+| `acrValues` | `string` | No | A string that designates the sign-on policies included in the authorization flow request. Options can include the PingOne predefined sign-on policies, Single_Factor and Multi_Factor, or any custom defined sign-on policy names. Sign-on policy names should be listed in order of preference, and they must be assigned to the application. This property can be configured on the identity provider action and is passed to the identity provider if the identity provider is of type `SAML` or `OPENID_CONNECT`. |
+| `identityProvider` | `object` | No | A reference to the external identity provider that is used to authenticate the user. This property is required. |
+| `passUserContext` | `boolean` | No | A boolean that specifies whether to pass in a login hint to the identity provider on the authentication request. Based on user context, the login hint is set if (1) the user is set on the flow, and (2) the user already has an account link for the identity provider. If both of these conditions are true, then the user is sent to the identity provider with a login hint equal to their externalId for the identity provider (saved on the account link). If these conditions are not true, then the API checks see if there is an OIDC login hint on the flow. If so, that login hint is used. If none of these conditions are true, the login hint parameter is not included on the authorization request to the identity provider. |
+| `agreement` | `object` | No | The relationship to the agreement to which the user must consent. The agreement must exist and be enabled. An agreement cannot be disabed if an action uses it. An enabled agreement must always support the default language. This property is required. |
+| `disableDeclineOption` | `boolean` | No | When enabled, the `Do Not Accept` button will terminate the Flow and display an error message to the user. |
+| `attributes` | `object[]` | No | — |
+| `preventMultiplePromptsPerFlow` | `boolean` | No | A boolean that specifies whether the progressive profiling action will not be executed if another progressive profiling action has already been executed during the flow. This property is required. |
+| `promptIntervalSeconds` | `number` | No | An integer that specifies how often to prompt the user to provide profile data for the configured attributes for which they do not have values. This property is required. |
+| `promptText` | `string` | No | A string that specifies text to display to the user when prompting for attribute values. This property is required. |
+| `uniqueUserAttribute` | `object` | No | — |
+| `offlineMode` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="condition full type">
+
+```text
+{
+  and?: (
+    {
+      and?: (recursive)[]
+    } | {
+      or?: (
+        {
+          and?: (recursive)[]
+        } | {
+          or?: (recursive)[]
+        } | {
+          not?: {
+            greater: number,
+            secondsSince: string
+          } | {
+            ipRisk: {
+              minScore: number,
+              maxScore: number
+            },
+            valid: string
+          } | {
+            contains: string,
+            ipRange: string[]
+          } | {
+            geoVelocity: string,
+            valid: {
+              previousSuccessfulAuthenticationIp: string,
+              previousSuccessfulAuthenticationTime: string
+            }
+          } | {
+            anonymousNetwork: string[],
+            valid: string
+          } | {
+            value: string,
+            equals: string | boolean
+          }
+        } | {
+          greater: number,
+          secondsSince: string
+        } | {
+          ipRisk: {
+            minScore: number,
+            maxScore: number
+          },
+          valid: string
+        } | {
+          contains: string,
+          ipRange: string[]
+        } | {
+          geoVelocity: string,
+          valid: {
+            previousSuccessfulAuthenticationIp: string,
+            previousSuccessfulAuthenticationTime: string
+          }
+        } | {
+          anonymousNetwork: string[],
+          valid: string
+        } | {
+          value: string,
+          equals: string | boolean
+        }
+      )[]
+    } | {
+      not?: {
+        greater: number,
+        secondsSince: string
+      } | {
+        ipRisk: {
+          minScore: number,
+          maxScore: number
+        },
+        valid: string
+      } | {
+        contains: string,
+        ipRange: string[]
+      } | {
+        geoVelocity: string,
+        valid: {
+          previousSuccessfulAuthenticationIp: string,
+          previousSuccessfulAuthenticationTime: string
+        }
+      } | {
+        anonymousNetwork: string[],
+        valid: string
+      } | {
+        value: string,
+        equals: string | boolean
+      }
+    } | {
+      greater: number,
+      secondsSince: string
+    } | {
+      ipRisk: {
+        minScore: number,
+        maxScore: number
+      },
+      valid: string
+    } | {
+      contains: string,
+      ipRange: string[]
+    } | {
+      geoVelocity: string,
+      valid: {
+        previousSuccessfulAuthenticationIp: string,
+        previousSuccessfulAuthenticationTime: string
+      }
+    } | {
+      anonymousNetwork: string[],
+      valid: string
+    } | {
+      value: string,
+      equals: string | boolean
+    }
+  )[]
+} | {
+  or?: (
+    {
+      and?: (
+        {
+          and?: (recursive)[]
+        } | {
+          or?: (recursive)[]
+        } | {
+          not?: {
+            greater: number,
+            secondsSince: string
+          } | {
+            ipRisk: {
+              minScore: number,
+              maxScore: number
+            },
+            valid: string
+          } | {
+            contains: string,
+            ipRange: string[]
+          } | {
+            geoVelocity: string,
+            valid: {
+              previousSuccessfulAuthenticationIp: string,
+              previousSuccessfulAuthenticationTime: string
+            }
+          } | {
+            anonymousNetwork: string[],
+            valid: string
+          } | {
+            value: string,
+            equals: string | boolean
+          }
+        } | {
+          greater: number,
+          secondsSince: string
+        } | {
+          ipRisk: {
+            minScore: number,
+            maxScore: number
+          },
+          valid: string
+        } | {
+          contains: string,
+          ipRange: string[]
+        } | {
+          geoVelocity: string,
+          valid: {
+            previousSuccessfulAuthenticationIp: string,
+            previousSuccessfulAuthenticationTime: string
+          }
+        } | {
+          anonymousNetwork: string[],
+          valid: string
+        } | {
+          value: string,
+          equals: string | boolean
+        }
+      )[]
+    } | {
+      or?: (recursive)[]
+    } | {
+      not?: {
+        greater: number,
+        secondsSince: string
+      } | {
+        ipRisk: {
+          minScore: number,
+          maxScore: number
+        },
+        valid: string
+      } | {
+        contains: string,
+        ipRange: string[]
+      } | {
+        geoVelocity: string,
+        valid: {
+          previousSuccessfulAuthenticationIp: string,
+          previousSuccessfulAuthenticationTime: string
+        }
+      } | {
+        anonymousNetwork: string[],
+        valid: string
+      } | {
+        value: string,
+        equals: string | boolean
+      }
+    } | {
+      greater: number,
+      secondsSince: string
+    } | {
+      ipRisk: {
+        minScore: number,
+        maxScore: number
+      },
+      valid: string
+    } | {
+      contains: string,
+      ipRange: string[]
+    } | {
+      geoVelocity: string,
+      valid: {
+        previousSuccessfulAuthenticationIp: string,
+        previousSuccessfulAuthenticationTime: string
+      }
+    } | {
+      anonymousNetwork: string[],
+      valid: string
+    } | {
+      value: string,
+      equals: string | boolean
+    }
+  )[]
+} | {
+  not?: {
+    greater: number,
+    secondsSince: string
+  } | {
+    ipRisk: {
+      minScore: number,
+      maxScore: number
+    },
+    valid: string
+  } | {
+    contains: string,
+    ipRange: string[]
+  } | {
+    geoVelocity: string,
+    valid: {
+      previousSuccessfulAuthenticationIp: string,
+      previousSuccessfulAuthenticationTime: string
+    }
+  } | {
+    anonymousNetwork: string[],
+    valid: string
+  } | {
+    value: string,
+    equals: string | boolean
+  }
+} | {
+  greater: number,
+  secondsSince: string
+} | {
+  ipRisk: {
+    minScore: number,
+    maxScore: number
+  },
+  valid: string
+} | {
+  contains: string,
+  ipRange: string[]
+} | {
+  geoVelocity: string,
+  valid: {
+    previousSuccessfulAuthenticationIp: string,
+    previousSuccessfulAuthenticationTime: string
+  }
+} | {
+  anonymousNetwork: string[],
+  valid: string
+} | {
+  value: string,
+  equals: string | boolean
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="signOnPolicy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="newUserProvisioning full type">
+
+```text
+{
+  gateways: {
+    id: string,
+    type: LDAP,
+    userType: {
+      id: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="recovery full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="registration full type">
+
+```text
+{
+  enabled: boolean,
+  external?: {
+    href: string
+  },
+  population?: {
+    id: string
+  },
+  confirmIdentityProviderAttributes?: boolean
+} | {
+  confirmIdentityProviderAttributes?: boolean,
+  enabled: boolean,
+  population?: {
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="socialProviders full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="authenticator full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="boundBiometrics full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="securityKey full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sms full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="applications full type">
+
+```text
+{
+  id: string,
+  autoEnrollment?: {
+    enabled?: boolean
+  },
+  deviceAuthorization?: {
+    enabled?: boolean,
+    extraVerification?: disabled | permissive | restrictive
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="deviceAuthenticationPolicy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="discoveryRules full type">
+
+```text
+{
+  condition: {
+    contains: string,
+    value: string
+  },
+  identityProvider: {
+    id: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="identityProvider full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="agreement full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  required: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="uniqueUserAttribute full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="offlineMode full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    and?: (
+      {
+        and?: (recursive)[] | null
+      } | {
+        or?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    or?: (
+      {
+        and?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        or?: (recursive)[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    not?: {
+      greater?: number | null,
+      secondsSince?: string | null
+    } | {
+      ipRisk?: {
+        minScore?: number | null,
+        maxScore?: number | null
+      } | null,
+      valid?: string | null
+    } | {
+      contains?: string | null,
+      ipRange?: string[] | null
+    } | {
+      geoVelocity?: string | null,
+      valid?: {
+        previousSuccessfulAuthenticationIp?: string | null,
+        previousSuccessfulAuthenticationTime?: string | null
+      } | null
+    } | {
+      anonymousNetwork?: string[] | null,
+      valid?: string | null
+    } | {
+      value?: string | null,
+      equals?: string | boolean | null
+    } | null
+  } | {
+    greater?: number | null,
+    secondsSince?: string | null
+  } | {
+    ipRisk?: {
+      minScore?: number | null,
+      maxScore?: number | null
+    } | null,
+    valid?: string | null
+  } | {
+    contains?: string | null,
+    ipRange?: string[] | null
+  } | {
+    geoVelocity?: string | null,
+    valid?: {
+      previousSuccessfulAuthenticationIp?: string | null,
+      previousSuccessfulAuthenticationTime?: string | null
+    } | null
+  } | {
+    anonymousNetwork?: string[] | null,
+    valid?: string | null
+  } | {
+    value?: string | null,
+    equals?: string | boolean | null
+  } | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  priority?: number | null,
+  signOnPolicy?: {
+    id?: string | null
+  } | null,
+  type?: string | null,
+  enforceLockoutForIdentityProviders?: boolean | null,
+  newUserProvisioning?: {
+    gateways?: {
+      id?: string | null,
+      type?: string | null,
+      userType?: {
+        id?: string | null
+      } | null
+    }[] | null
+  } | null,
+  recovery?: {
+    enabled?: boolean | null
+  } | null,
+  registration?: {
+    enabled?: boolean | null,
+    external?: {
+      href?: string | null
+    } | null,
+    population?: {
+      id?: string | null
+    } | null,
+    confirmIdentityProviderAttributes?: boolean | null
+  } | null,
+  socialProviders?: {
+    id?: string | null
+  }[] | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    and?: (
+      {
+        and?: (recursive)[] | null
+      } | {
+        or?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    or?: (
+      {
+        and?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        or?: (recursive)[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    not?: {
+      greater?: number | null,
+      secondsSince?: string | null
+    } | {
+      ipRisk?: {
+        minScore?: number | null,
+        maxScore?: number | null
+      } | null,
+      valid?: string | null
+    } | {
+      contains?: string | null,
+      ipRange?: string[] | null
+    } | {
+      geoVelocity?: string | null,
+      valid?: {
+        previousSuccessfulAuthenticationIp?: string | null,
+        previousSuccessfulAuthenticationTime?: string | null
+      } | null
+    } | {
+      anonymousNetwork?: string[] | null,
+      valid?: string | null
+    } | {
+      value?: string | null,
+      equals?: string | boolean | null
+    } | null
+  } | {
+    greater?: number | null,
+    secondsSince?: string | null
+  } | {
+    ipRisk?: {
+      minScore?: number | null,
+      maxScore?: number | null
+    } | null,
+    valid?: string | null
+  } | {
+    contains?: string | null,
+    ipRange?: string[] | null
+  } | {
+    geoVelocity?: string | null,
+    valid?: {
+      previousSuccessfulAuthenticationIp?: string | null,
+      previousSuccessfulAuthenticationTime?: string | null
+    } | null
+  } | {
+    anonymousNetwork?: string[] | null,
+    valid?: string | null
+  } | {
+    value?: string | null,
+    equals?: string | boolean | null
+  } | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  priority?: number | null,
+  signOnPolicy?: {
+    id?: string | null
+  } | null,
+  type?: string | null,
+  authenticator?: {
+    enabled?: boolean | null
+  } | null,
+  boundBiometrics?: {
+    enabled?: boolean | null
+  } | null,
+  email?: {
+    enabled?: boolean | null
+  } | null,
+  securityKey?: {
+    enabled?: boolean | null
+  } | null,
+  sms?: {
+    enabled?: boolean | null
+  } | null,
+  voice?: {
+    enabled?: boolean | null
+  } | null,
+  applications?: {
+    id?: string | null,
+    autoEnrollment?: {
+      enabled?: boolean | null
+    } | null,
+    deviceAuthorization?: {
+      enabled?: boolean | null,
+      extraVerification?: string | null
+    } | null
+  }[] | null,
+  deviceAuthenticationPolicy?: {
+    id?: string | null
+  } | null,
+  noDevicesMode?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    and?: (
+      {
+        and?: (recursive)[] | null
+      } | {
+        or?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    or?: (
+      {
+        and?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        or?: (recursive)[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    not?: {
+      greater?: number | null,
+      secondsSince?: string | null
+    } | {
+      ipRisk?: {
+        minScore?: number | null,
+        maxScore?: number | null
+      } | null,
+      valid?: string | null
+    } | {
+      contains?: string | null,
+      ipRange?: string[] | null
+    } | {
+      geoVelocity?: string | null,
+      valid?: {
+        previousSuccessfulAuthenticationIp?: string | null,
+        previousSuccessfulAuthenticationTime?: string | null
+      } | null
+    } | {
+      anonymousNetwork?: string[] | null,
+      valid?: string | null
+    } | {
+      value?: string | null,
+      equals?: string | boolean | null
+    } | null
+  } | {
+    greater?: number | null,
+    secondsSince?: string | null
+  } | {
+    ipRisk?: {
+      minScore?: number | null,
+      maxScore?: number | null
+    } | null,
+    valid?: string | null
+  } | {
+    contains?: string | null,
+    ipRange?: string[] | null
+  } | {
+    geoVelocity?: string | null,
+    valid?: {
+      previousSuccessfulAuthenticationIp?: string | null,
+      previousSuccessfulAuthenticationTime?: string | null
+    } | null
+  } | {
+    anonymousNetwork?: string[] | null,
+    valid?: string | null
+  } | {
+    value?: string | null,
+    equals?: string | boolean | null
+  } | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  priority?: number | null,
+  signOnPolicy?: {
+    id?: string | null
+  } | null,
+  type?: string | null,
+  discoveryRules?: {
+    condition?: {
+      contains?: string | null,
+      value?: string | null
+    } | null,
+    identityProvider?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  enforceLockoutForIdentityProviders?: boolean | null,
+  recovery?: {
+    enabled?: boolean | null
+  } | null,
+  registration?: {
+    enabled?: boolean | null,
+    external?: {
+      href?: string | null
+    } | null,
+    population?: {
+      id?: string | null
+    } | null,
+    confirmIdentityProviderAttributes?: boolean | null
+  } | null,
+  socialProviders?: {
+    id?: string | null
+  }[] | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    and?: (
+      {
+        and?: (recursive)[] | null
+      } | {
+        or?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+… 1,378 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## actions.delete
+
+`signOnPolicies.actions.delete`
+
+Deletes the sign-on policy action. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `authn:delete:signOnPolicy`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.signOnPolicies.actions.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', policyID: '5d709ad0-997c-51eb-8439-7e10ec93d499', actionID: '54a64572-b0cc-566f-8d5d-db1ef576a0aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `policyID` | `string` | Yes | The ID of the sign-on policy. |
+| `actionID` | `string` | Yes | The ID of the action. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## actions.get
+
+`signOnPolicies.actions.get`
+
+To get data about a single action associated with a specific sign-on policy, this call returns information about the identified action associated with the specified sign-on policy resource. Needs the PingOne permission `authn:read:signOnPolicy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.signOnPolicies.actions.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', policyID: '5d709ad0-997c-51eb-8439-7e10ec93d499', actionID: '54a64572-b0cc-566f-8d5d-db1ef576a0aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `policyID` | `string` | Yes | The ID of the sign-on policy. |
+| `actionID` | `string` | Yes | The ID of the action. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    and?: (
+      {
+        and?: (recursive)[] | null
+      } | {
+        or?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    or?: (
+      {
+        and?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        or?: (recursive)[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    not?: {
+      greater?: number | null,
+      secondsSince?: string | null
+    } | {
+      ipRisk?: {
+        minScore?: number | null,
+        maxScore?: number | null
+      } | null,
+      valid?: string | null
+    } | {
+      contains?: string | null,
+      ipRange?: string[] | null
+    } | {
+      geoVelocity?: string | null,
+      valid?: {
+        previousSuccessfulAuthenticationIp?: string | null,
+        previousSuccessfulAuthenticationTime?: string | null
+      } | null
+    } | {
+      anonymousNetwork?: string[] | null,
+      valid?: string | null
+    } | {
+      value?: string | null,
+      equals?: string | boolean | null
+    } | null
+  } | {
+    greater?: number | null,
+    secondsSince?: string | null
+  } | {
+    ipRisk?: {
+      minScore?: number | null,
+      maxScore?: number | null
+    } | null,
+    valid?: string | null
+  } | {
+    contains?: string | null,
+    ipRange?: string[] | null
+  } | {
+    geoVelocity?: string | null,
+    valid?: {
+      previousSuccessfulAuthenticationIp?: string | null,
+      previousSuccessfulAuthenticationTime?: string | null
+    } | null
+  } | {
+    anonymousNetwork?: string[] | null,
+    valid?: string | null
+  } | {
+    value?: string | null,
+    equals?: string | boolean | null
+  } | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  priority?: number | null,
+  signOnPolicy?: {
+    id?: string | null
+  } | null,
+  type?: string | null,
+  enforceLockoutForIdentityProviders?: boolean | null,
+  newUserProvisioning?: {
+    gateways?: {
+      id?: string | null,
+      type?: string | null,
+      userType?: {
+        id?: string | null
+      } | null
+    }[] | null
+  } | null,
+  recovery?: {
+    enabled?: boolean | null
+  } | null,
+  registration?: {
+    enabled?: boolean | null,
+    external?: {
+      href?: string | null
+    } | null,
+    population?: {
+      id?: string | null
+    } | null,
+    confirmIdentityProviderAttributes?: boolean | null
+  } | null,
+  socialProviders?: {
+    id?: string | null
+  }[] | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    and?: (
+      {
+        and?: (recursive)[] | null
+      } | {
+        or?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    or?: (
+      {
+        and?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        or?: (recursive)[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    not?: {
+      greater?: number | null,
+      secondsSince?: string | null
+    } | {
+      ipRisk?: {
+        minScore?: number | null,
+        maxScore?: number | null
+      } | null,
+      valid?: string | null
+    } | {
+      contains?: string | null,
+      ipRange?: string[] | null
+    } | {
+      geoVelocity?: string | null,
+      valid?: {
+        previousSuccessfulAuthenticationIp?: string | null,
+        previousSuccessfulAuthenticationTime?: string | null
+      } | null
+    } | {
+      anonymousNetwork?: string[] | null,
+      valid?: string | null
+    } | {
+      value?: string | null,
+      equals?: string | boolean | null
+    } | null
+  } | {
+    greater?: number | null,
+    secondsSince?: string | null
+  } | {
+    ipRisk?: {
+      minScore?: number | null,
+      maxScore?: number | null
+    } | null,
+    valid?: string | null
+  } | {
+    contains?: string | null,
+    ipRange?: string[] | null
+  } | {
+    geoVelocity?: string | null,
+    valid?: {
+      previousSuccessfulAuthenticationIp?: string | null,
+      previousSuccessfulAuthenticationTime?: string | null
+    } | null
+  } | {
+    anonymousNetwork?: string[] | null,
+    valid?: string | null
+  } | {
+    value?: string | null,
+    equals?: string | boolean | null
+  } | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  priority?: number | null,
+  signOnPolicy?: {
+    id?: string | null
+  } | null,
+  type?: string | null,
+  authenticator?: {
+    enabled?: boolean | null
+  } | null,
+  boundBiometrics?: {
+    enabled?: boolean | null
+  } | null,
+  email?: {
+    enabled?: boolean | null
+  } | null,
+  securityKey?: {
+    enabled?: boolean | null
+  } | null,
+  sms?: {
+    enabled?: boolean | null
+  } | null,
+  voice?: {
+    enabled?: boolean | null
+  } | null,
+  applications?: {
+    id?: string | null,
+    autoEnrollment?: {
+      enabled?: boolean | null
+    } | null,
+    deviceAuthorization?: {
+      enabled?: boolean | null,
+      extraVerification?: string | null
+    } | null
+  }[] | null,
+  deviceAuthenticationPolicy?: {
+    id?: string | null
+  } | null,
+  noDevicesMode?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    and?: (
+      {
+        and?: (recursive)[] | null
+      } | {
+        or?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    or?: (
+      {
+        and?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        or?: (recursive)[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    not?: {
+      greater?: number | null,
+      secondsSince?: string | null
+    } | {
+      ipRisk?: {
+        minScore?: number | null,
+        maxScore?: number | null
+      } | null,
+      valid?: string | null
+    } | {
+      contains?: string | null,
+      ipRange?: string[] | null
+    } | {
+      geoVelocity?: string | null,
+      valid?: {
+        previousSuccessfulAuthenticationIp?: string | null,
+        previousSuccessfulAuthenticationTime?: string | null
+      } | null
+    } | {
+      anonymousNetwork?: string[] | null,
+      valid?: string | null
+    } | {
+      value?: string | null,
+      equals?: string | boolean | null
+    } | null
+  } | {
+    greater?: number | null,
+    secondsSince?: string | null
+  } | {
+    ipRisk?: {
+      minScore?: number | null,
+      maxScore?: number | null
+    } | null,
+    valid?: string | null
+  } | {
+    contains?: string | null,
+    ipRange?: string[] | null
+  } | {
+    geoVelocity?: string | null,
+    valid?: {
+      previousSuccessfulAuthenticationIp?: string | null,
+      previousSuccessfulAuthenticationTime?: string | null
+    } | null
+  } | {
+    anonymousNetwork?: string[] | null,
+    valid?: string | null
+  } | {
+    value?: string | null,
+    equals?: string | boolean | null
+  } | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  priority?: number | null,
+  signOnPolicy?: {
+    id?: string | null
+  } | null,
+  type?: string | null,
+  discoveryRules?: {
+    condition?: {
+      contains?: string | null,
+      value?: string | null
+    } | null,
+    identityProvider?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  enforceLockoutForIdentityProviders?: boolean | null,
+  recovery?: {
+    enabled?: boolean | null
+  } | null,
+  registration?: {
+    enabled?: boolean | null,
+    external?: {
+      href?: string | null
+    } | null,
+    population?: {
+      id?: string | null
+    } | null,
+    confirmIdentityProviderAttributes?: boolean | null
+  } | null,
+  socialProviders?: {
+    id?: string | null
+  }[] | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    and?: (
+      {
+        and?: (recursive)[] | null
+      } | {
+        or?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+… 1,378 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## actions.list
+
+`signOnPolicies.actions.list`
+
+Returns information about all actions associated with the specified sign-on policy resource. Needs the PingOne permission `authn:read:signOnPolicy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.signOnPolicies.actions.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', policyID: '5d709ad0-997c-51eb-8439-7e10ec93d499' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `policyID` | `string` | Yes | The ID of the sign-on policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  actions?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      condition?: {
+        and?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (
+              {
+                and?: (recursive)[] | null
+              } | {
+                or?: (recursive)[] | null
+              } | {
+                not?: {
+                  greater?: number | null,
+                  secondsSince?: string | null
+                } | {
+                  ipRisk?: {
+                    minScore?: number | null,
+                    maxScore?: number | null
+                  } | null,
+                  valid?: string | null
+                } | {
+                  contains?: string | null,
+                  ipRange?: string[] | null
+                } | {
+                  geoVelocity?: string | null,
+                  valid?: {
+                    previousSuccessfulAuthenticationIp?: string | null,
+                    previousSuccessfulAuthenticationTime?: string | null
+                  } | null
+                } | {
+                  anonymousNetwork?: string[] | null,
+                  valid?: string | null
+                } | {
+                  value?: string | null,
+                  equals?: string | boolean | null
+                } | null
+              } | {
+                greater?: number | null,
+                secondsSince?: string | null
+              } | {
+                ipRisk?: {
+                  minScore?: number | null,
+                  maxScore?: number | null
+                } | null,
+                valid?: string | null
+              } | {
+                contains?: string | null,
+                ipRange?: string[] | null
+              } | {
+                geoVelocity?: string | null,
+                valid?: {
+                  previousSuccessfulAuthenticationIp?: string | null,
+                  previousSuccessfulAuthenticationTime?: string | null
+                } | null
+              } | {
+                anonymousNetwork?: string[] | null,
+                valid?: string | null
+              } | {
+                value?: string | null,
+                equals?: string | boolean | null
+              }
+            )[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        or?: (
+          {
+            and?: (
+              {
+                and?: (recursive)[] | null
+              } | {
+                or?: (recursive)[] | null
+              } | {
+                not?: {
+                  greater?: number | null,
+                  secondsSince?: string | null
+                } | {
+                  ipRisk?: {
+                    minScore?: number | null,
+                    maxScore?: number | null
+                  } | null,
+                  valid?: string | null
+                } | {
+                  contains?: string | null,
+                  ipRange?: string[] | null
+                } | {
+                  geoVelocity?: string | null,
+                  valid?: {
+                    previousSuccessfulAuthenticationIp?: string | null,
+                    previousSuccessfulAuthenticationTime?: string | null
+                  } | null
+                } | {
+                  anonymousNetwork?: string[] | null,
+                  valid?: string | null
+                } | {
+                  value?: string | null,
+                  equals?: string | boolean | null
+                } | null
+              } | {
+                greater?: number | null,
+                secondsSince?: string | null
+              } | {
+                ipRisk?: {
+                  minScore?: number | null,
+                  maxScore?: number | null
+                } | null,
+                valid?: string | null
+              } | {
+                contains?: string | null,
+                ipRange?: string[] | null
+              } | {
+                geoVelocity?: string | null,
+                valid?: {
+                  previousSuccessfulAuthenticationIp?: string | null,
+                  previousSuccessfulAuthenticationTime?: string | null
+                } | null
+              } | {
+                anonymousNetwork?: string[] | null,
+                valid?: string | null
+              } | {
+                value?: string | null,
+                equals?: string | boolean | null
+              }
+            )[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      } | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      priority?: number | null,
+      signOnPolicy?: {
+        id?: string | null
+      } | null,
+      type?: string | null,
+      enforceLockoutForIdentityProviders?: boolean | null,
+      newUserProvisioning?: {
+        gateways?: {
+          id?: string | null,
+          type?: string | null,
+          userType?: {
+            id?: string | null
+          } | null
+        }[] | null
+      } | null,
+      recovery?: {
+        enabled?: boolean | null
+      } | null,
+      registration?: {
+        enabled?: boolean | null,
+        external?: {
+          href?: string | null
+        } | null,
+        population?: {
+          id?: string | null
+        } | null,
+        confirmIdentityProviderAttributes?: boolean | null
+      } | null,
+      socialProviders?: {
+        id?: string | null
+      }[] | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      condition?: {
+        and?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (
+              {
+                and?: (recursive)[] | null
+              } | {
+                or?: (recursive)[] | null
+              } | {
+                not?: {
+                  greater?: number | null,
+                  secondsSince?: string | null
+                } | {
+                  ipRisk?: {
+                    minScore?: number | null,
+                    maxScore?: number | null
+                  } | null,
+                  valid?: string | null
+                } | {
+                  contains?: string | null,
+                  ipRange?: string[] | null
+                } | {
+                  geoVelocity?: string | null,
+                  valid?: {
+                    previousSuccessfulAuthenticationIp?: string | null,
+                    previousSuccessfulAuthenticationTime?: string | null
+                  } | null
+                } | {
+                  anonymousNetwork?: string[] | null,
+                  valid?: string | null
+                } | {
+                  value?: string | null,
+                  equals?: string | boolean | null
+                } | null
+              } | {
+                greater?: number | null,
+                secondsSince?: string | null
+              } | {
+                ipRisk?: {
+                  minScore?: number | null,
+                  maxScore?: number | null
+                } | null,
+                valid?: string | null
+              } | {
+                contains?: string | null,
+                ipRange?: string[] | null
+              } | {
+                geoVelocity?: string | null,
+                valid?: {
+                  previousSuccessfulAuthenticationIp?: string | null,
+                  previousSuccessfulAuthenticationTime?: string | null
+                } | null
+              } | {
+                anonymousNetwork?: string[] | null,
+                valid?: string | null
+              } | {
+                value?: string | null,
+                equals?: string | boolean | null
+              }
+            )[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        or?: (
+          {
+            and?: (
+              {
+                and?: (recursive)[] | null
+              } | {
+                or?: (recursive)[] | null
+              } | {
+                not?: {
+                  greater?: number | null,
+                  secondsSince?: string | null
+                } | {
+                  ipRisk?: {
+                    minScore?: number | null,
+                    maxScore?: number | null
+                  } | null,
+                  valid?: string | null
+                } | {
+                  contains?: string | null,
+                  ipRange?: string[] | null
+                } | {
+                  geoVelocity?: string | null,
+                  valid?: {
+                    previousSuccessfulAuthenticationIp?: string | null,
+                    previousSuccessfulAuthenticationTime?: string | null
+                  } | null
+                } | {
+                  anonymousNetwork?: string[] | null,
+                  valid?: string | null
+                } | {
+                  value?: string | null,
+                  equals?: string | boolean | null
+                } | null
+              } | {
+                greater?: number | null,
+                secondsSince?: string | null
+              } | {
+                ipRisk?: {
+                  minScore?: number | null,
+                  maxScore?: number | null
+                } | null,
+                valid?: string | null
+              } | {
+                contains?: string | null,
+                ipRange?: string[] | null
+              } | {
+                geoVelocity?: string | null,
+                valid?: {
+                  previousSuccessfulAuthenticationIp?: string | null,
+                  previousSuccessfulAuthenticationTime?: string | null
+                } | null
+              } | {
+                anonymousNetwork?: string[] | null,
+                valid?: string | null
+              } | {
+                value?: string | null,
+                equals?: string | boolean | null
+              }
+            )[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      } | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      priority?: number | null,
+      signOnPolicy?: {
+        id?: string | null
+      } | null,
+      type?: string | null,
+      authenticator?: {
+        enabled?: boolean | null
+      } | null,
+      boundBiometrics?: {
+        enabled?: boolean | null
+      } | null,
+      email?: {
+        enabled?: boolean | null
+      } | null,
+      securityKey?: {
+        enabled?: boolean | null
+      } | null,
+      sms?: {
+        enabled?: boolean | null
+      } | null,
+      voice?: {
+        enabled?: boolean | null
+      } | null,
+      applications?: {
+        id?: string | null,
+        autoEnrollment?: {
+          enabled?: boolean | null
+        } | null,
+        deviceAuthorization?: {
+          enabled?: boolean | null,
+          extraVerification?: string | null
+        } | null
+      }[] | null,
+      deviceAuthenticationPolicy?: {
+        id?: string | null
+      } | null,
+      noDevicesMode?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      condition?: {
+        and?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (
+              {
+                and?: (recursive)[] | null
+              } | {
+                or?: (recursive)[] | null
+              } | {
+                not?: {
+                  greater?: number | null,
+                  secondsSince?: string | null
+                } | {
+                  ipRisk?: {
+                    minScore?: number | null,
+                    maxScore?: number | null
+                  } | null,
+                  valid?: string | null
+                } | {
+                  contains?: string | null,
+                  ipRange?: string[] | null
+                } | {
+                  geoVelocity?: string | null,
+                  valid?: {
+                    previousSuccessfulAuthenticationIp?: string | null,
+                    previousSuccessfulAuthenticationTime?: string | null
+                  } | null
+                } | {
+                  anonymousNetwork?: string[] | null,
+                  valid?: string | null
+                } | {
+                  value?: string | null,
+                  equals?: string | boolean | null
+                } | null
+              } | {
+                greater?: number | null,
+                secondsSince?: string | null
+              } | {
+                ipRisk?: {
+                  minScore?: number | null,
+                  maxScore?: number | null
+                } | null,
+                valid?: string | null
+              } | {
+                contains?: string | null,
+                ipRange?: string[] | null
+              } | {
+                geoVelocity?: string | null,
+                valid?: {
+                  previousSuccessfulAuthenticationIp?: string | null,
+                  previousSuccessfulAuthenticationTime?: string | null
+                } | null
+              } | {
+                anonymousNetwork?: string[] | null,
+                valid?: string | null
+              } | {
+                value?: string | null,
+                equals?: string | boolean | null
+              }
+            )[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        or?: (
+          {
+            and?: (
+              {
+                and?: (recursive)[] | null
+              } | {
+                or?: (recursive)[] | null
+              } | {
+                not?: {
+                  greater?: number | null,
+                  secondsSince?: string | null
+                } | {
+                  ipRisk?: {
+                    minScore?: number | null,
+                    maxScore?: number | null
+                  } | null,
+                  valid?: string | null
+                } | {
+                  contains?: string | null,
+                  ipRange?: string[] | null
+                } | {
+                  geoVelocity?: string | null,
+                  valid?: {
+                    previousSuccessfulAuthenticationIp?: string | null,
+                    previousSuccessfulAuthenticationTime?: string | null
+                  } | null
+                } | {
+                  anonymousNetwork?: string[] | null,
+                  valid?: string | null
+                } | {
+                  value?: string | null,
+                  equals?: string | boolean | null
+                } | null
+              } | {
+                greater?: number | null,
+                secondsSince?: string | null
+              } | {
+                ipRisk?: {
+                  minScore?: number | null,
+                  maxScore?: number | null
+                } | null,
+                valid?: string | null
+              } | {
+                contains?: string | null,
+                ipRange?: string[] | null
+              } | {
+                geoVelocity?: string | null,
+                valid?: {
+                  previousSuccessfulAuthenticationIp?: string | null,
+                  previousSuccessfulAuthenticationTime?: string | null
+                } | null
+              } | {
+                anonymousNetwork?: string[] | null,
+                valid?: string | null
+              } | {
+                value?: string | null,
+                equals?: string | boolean | null
+              }
+            )[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      } | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      priority?: number | null,
+      signOnPolicy?: {
+        id?: string | null
+      } | null,
+      type?: string | null,
+      discoveryRules?: {
+        condition?: {
+          contains?: string | null,
+          value?: string | null
+        } | null,
+        identityProvider?: {
+… 1,512 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## actions.update
+
+`signOnPolicies.actions.update`
+
+Updates the sign-on policy action resource specified by its ID in the request URL. Needs the PingOne permission `authn:update:signOnPolicy`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.signOnPolicies.actions.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	policyID: '5d709ad0-997c-51eb-8439-7e10ec93d499',
+	actionID: '54a64572-b0cc-566f-8d5d-db1ef576a0aa',
+	priority: 1,
+	type: 'LOGIN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `policyID` | `string` | Yes | The ID of the sign-on policy. |
+| `actionID` | `string` | Yes | The ID of the action. |
+| `condition` | `object` | No | — |
+| `environment` | `object` | No | — |
+| `priority` | `number` | Yes | An integer that specifies the order in which the policy referenced by this assignment is evaluated during an authentication flow relative to other policies. An assignment with a lower priority will be evaluated first. This is a required property. |
+| `signOnPolicy` | `object` | No | The sign-on policy associated with this sign-on policy assignment |
+| `type` | `LOGIN \| MULTI_FACTOR_AUTHENTICATION \| IDENTIFIER_FIRST \| IDENTITY_PROVIDER \| PROGRESSIVE_PROFILING \| AGREEMENT \| PINGID_WINLOGIN_PASSWORDLESS_AUTHENTICATION \| PINGID_AUTHENTICATION` | Yes | A string that specifies the type of action. Options are `LOGIN`, `MULTI_FACTOR_AUTHENTICATION`, `IDENTIFIER_FIRST`, `IDENTITY_PROVIDER` `AGREEMENT` and `PROGRESSIVE_PROFILING`. Workforce environments also include `PINGID_WINLOGIN_PASSWORDLESS_AUTHENTICATION` and `PINGID_AUTHENTICATION` |
+| `enforceLockoutForIdentityProviders` | `boolean` | No | A boolean that if set to true and if the user's account is locked (the account.canAuthenticate attribute is set to false), then social sign on with an external identity provider is prevented. |
+| `newUserProvisioning` | `object` | No | Enables user entries existing outside of PingOne to be provisioned in PingDirectory during login, using an external integration solution (such as a Gateway). |
+| `recovery` | `object` | No | Specifies the account recovery options. |
+| `registration` | `object` | No | — |
+| `socialProviders` | `object[]` | No | An array of strings that specifies the IDs of the identity providers that can be used for the social login sign-on flow. |
+| `authenticator` | `object` | No | Specifies MFA through a Time-based One-time Password (TOTP) option over a third-party authenticator application. |
+| `boundBiometrics` | `object` | No | Specifies MFA through a FIDO2 biometrics platform device. |
+| `email` | `object` | No | Specifies MFA through email options. |
+| `securityKey` | `object` | No | Specifies MFA using a FIDO2 or U2F security key device. |
+| `sms` | `object` | No | Specifies MFA through SMS text messaging options. |
+| `voice` | `object` | No | Specifies MFA through voice messaging options. |
+| `applications` | `object[]` | No | The applications collection specifies all the native native applications that are allowed in the sign-on policy action. If the applications collection is empty, a push notification is not allowed for the action. |
+| `deviceAuthenticationPolicy` | `object` | No | Details of the MFA policy that should be used. If it is omitted, the environment default MFA policy is used. |
+| `noDevicesMode` | `BYPASS \| BLOCK` | No | A string that specifies the device mode for the MFA flow. Options are `BYPASS` to allow MFA without a specified device, or `BLOCK` to block the MFA flow if no device is specified. To use this configuration option, the authorize request must include a signed `login_hint_token` property. For more information, see Authorize (Browserless and MFA Only Flows) |
+| `discoveryRules` | `object[]` | No | The list of IDP discovery rules that are evaluated in order when no user is associated with the user identifier. The maximum number of rules is 100. The condition on which this identity provider is used to authenticate the user is expressed using the PingOne policy condition language |
+| `acrValues` | `string` | No | A string that designates the sign-on policies included in the authorization flow request. Options can include the PingOne predefined sign-on policies, Single_Factor and Multi_Factor, or any custom defined sign-on policy names. Sign-on policy names should be listed in order of preference, and they must be assigned to the application. This property can be configured on the identity provider action and is passed to the identity provider if the identity provider is of type `SAML` or `OPENID_CONNECT`. |
+| `identityProvider` | `object` | No | A reference to the external identity provider that is used to authenticate the user. This property is required. |
+| `passUserContext` | `boolean` | No | A boolean that specifies whether to pass in a login hint to the identity provider on the authentication request. Based on user context, the login hint is set if (1) the user is set on the flow, and (2) the user already has an account link for the identity provider. If both of these conditions are true, then the user is sent to the identity provider with a login hint equal to their externalId for the identity provider (saved on the account link). If these conditions are not true, then the API checks see if there is an OIDC login hint on the flow. If so, that login hint is used. If none of these conditions are true, the login hint parameter is not included on the authorization request to the identity provider. |
+| `agreement` | `object` | No | The relationship to the agreement to which the user must consent. The agreement must exist and be enabled. An agreement cannot be disabed if an action uses it. An enabled agreement must always support the default language. This property is required. |
+| `disableDeclineOption` | `boolean` | No | When enabled, the `Do Not Accept` button will terminate the Flow and display an error message to the user. |
+| `attributes` | `object[]` | No | — |
+| `preventMultiplePromptsPerFlow` | `boolean` | No | A boolean that specifies whether the progressive profiling action will not be executed if another progressive profiling action has already been executed during the flow. This property is required. |
+| `promptIntervalSeconds` | `number` | No | An integer that specifies how often to prompt the user to provide profile data for the configured attributes for which they do not have values. This property is required. |
+| `promptText` | `string` | No | A string that specifies text to display to the user when prompting for attribute values. This property is required. |
+| `uniqueUserAttribute` | `object` | No | — |
+| `offlineMode` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="condition full type">
+
+```text
+{
+  and?: (
+    {
+      and?: (recursive)[]
+    } | {
+      or?: (
+        {
+          and?: (recursive)[]
+        } | {
+          or?: (recursive)[]
+        } | {
+          not?: {
+            greater: number,
+            secondsSince: string
+          } | {
+            ipRisk: {
+              minScore: number,
+              maxScore: number
+            },
+            valid: string
+          } | {
+            contains: string,
+            ipRange: string[]
+          } | {
+            geoVelocity: string,
+            valid: {
+              previousSuccessfulAuthenticationIp: string,
+              previousSuccessfulAuthenticationTime: string
+            }
+          } | {
+            anonymousNetwork: string[],
+            valid: string
+          } | {
+            value: string,
+            equals: string | boolean
+          }
+        } | {
+          greater: number,
+          secondsSince: string
+        } | {
+          ipRisk: {
+            minScore: number,
+            maxScore: number
+          },
+          valid: string
+        } | {
+          contains: string,
+          ipRange: string[]
+        } | {
+          geoVelocity: string,
+          valid: {
+            previousSuccessfulAuthenticationIp: string,
+            previousSuccessfulAuthenticationTime: string
+          }
+        } | {
+          anonymousNetwork: string[],
+          valid: string
+        } | {
+          value: string,
+          equals: string | boolean
+        }
+      )[]
+    } | {
+      not?: {
+        greater: number,
+        secondsSince: string
+      } | {
+        ipRisk: {
+          minScore: number,
+          maxScore: number
+        },
+        valid: string
+      } | {
+        contains: string,
+        ipRange: string[]
+      } | {
+        geoVelocity: string,
+        valid: {
+          previousSuccessfulAuthenticationIp: string,
+          previousSuccessfulAuthenticationTime: string
+        }
+      } | {
+        anonymousNetwork: string[],
+        valid: string
+      } | {
+        value: string,
+        equals: string | boolean
+      }
+    } | {
+      greater: number,
+      secondsSince: string
+    } | {
+      ipRisk: {
+        minScore: number,
+        maxScore: number
+      },
+      valid: string
+    } | {
+      contains: string,
+      ipRange: string[]
+    } | {
+      geoVelocity: string,
+      valid: {
+        previousSuccessfulAuthenticationIp: string,
+        previousSuccessfulAuthenticationTime: string
+      }
+    } | {
+      anonymousNetwork: string[],
+      valid: string
+    } | {
+      value: string,
+      equals: string | boolean
+    }
+  )[]
+} | {
+  or?: (
+    {
+      and?: (
+        {
+          and?: (recursive)[]
+        } | {
+          or?: (recursive)[]
+        } | {
+          not?: {
+            greater: number,
+            secondsSince: string
+          } | {
+            ipRisk: {
+              minScore: number,
+              maxScore: number
+            },
+            valid: string
+          } | {
+            contains: string,
+            ipRange: string[]
+          } | {
+            geoVelocity: string,
+            valid: {
+              previousSuccessfulAuthenticationIp: string,
+              previousSuccessfulAuthenticationTime: string
+            }
+          } | {
+            anonymousNetwork: string[],
+            valid: string
+          } | {
+            value: string,
+            equals: string | boolean
+          }
+        } | {
+          greater: number,
+          secondsSince: string
+        } | {
+          ipRisk: {
+            minScore: number,
+            maxScore: number
+          },
+          valid: string
+        } | {
+          contains: string,
+          ipRange: string[]
+        } | {
+          geoVelocity: string,
+          valid: {
+            previousSuccessfulAuthenticationIp: string,
+            previousSuccessfulAuthenticationTime: string
+          }
+        } | {
+          anonymousNetwork: string[],
+          valid: string
+        } | {
+          value: string,
+          equals: string | boolean
+        }
+      )[]
+    } | {
+      or?: (recursive)[]
+    } | {
+      not?: {
+        greater: number,
+        secondsSince: string
+      } | {
+        ipRisk: {
+          minScore: number,
+          maxScore: number
+        },
+        valid: string
+      } | {
+        contains: string,
+        ipRange: string[]
+      } | {
+        geoVelocity: string,
+        valid: {
+          previousSuccessfulAuthenticationIp: string,
+          previousSuccessfulAuthenticationTime: string
+        }
+      } | {
+        anonymousNetwork: string[],
+        valid: string
+      } | {
+        value: string,
+        equals: string | boolean
+      }
+    } | {
+      greater: number,
+      secondsSince: string
+    } | {
+      ipRisk: {
+        minScore: number,
+        maxScore: number
+      },
+      valid: string
+    } | {
+      contains: string,
+      ipRange: string[]
+    } | {
+      geoVelocity: string,
+      valid: {
+        previousSuccessfulAuthenticationIp: string,
+        previousSuccessfulAuthenticationTime: string
+      }
+    } | {
+      anonymousNetwork: string[],
+      valid: string
+    } | {
+      value: string,
+      equals: string | boolean
+    }
+  )[]
+} | {
+  not?: {
+    greater: number,
+    secondsSince: string
+  } | {
+    ipRisk: {
+      minScore: number,
+      maxScore: number
+    },
+    valid: string
+  } | {
+    contains: string,
+    ipRange: string[]
+  } | {
+    geoVelocity: string,
+    valid: {
+      previousSuccessfulAuthenticationIp: string,
+      previousSuccessfulAuthenticationTime: string
+    }
+  } | {
+    anonymousNetwork: string[],
+    valid: string
+  } | {
+    value: string,
+    equals: string | boolean
+  }
+} | {
+  greater: number,
+  secondsSince: string
+} | {
+  ipRisk: {
+    minScore: number,
+    maxScore: number
+  },
+  valid: string
+} | {
+  contains: string,
+  ipRange: string[]
+} | {
+  geoVelocity: string,
+  valid: {
+    previousSuccessfulAuthenticationIp: string,
+    previousSuccessfulAuthenticationTime: string
+  }
+} | {
+  anonymousNetwork: string[],
+  valid: string
+} | {
+  value: string,
+  equals: string | boolean
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="signOnPolicy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="newUserProvisioning full type">
+
+```text
+{
+  gateways: {
+    id: string,
+    type: LDAP,
+    userType: {
+      id: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="recovery full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="registration full type">
+
+```text
+{
+  enabled: boolean,
+  external?: {
+    href: string
+  },
+  population?: {
+    id: string
+  },
+  confirmIdentityProviderAttributes?: boolean
+} | {
+  confirmIdentityProviderAttributes?: boolean,
+  enabled: boolean,
+  population?: {
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="socialProviders full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="authenticator full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="boundBiometrics full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="securityKey full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sms full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="applications full type">
+
+```text
+{
+  id: string,
+  autoEnrollment?: {
+    enabled?: boolean
+  },
+  deviceAuthorization?: {
+    enabled?: boolean,
+    extraVerification?: disabled | permissive | restrictive
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="deviceAuthenticationPolicy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="discoveryRules full type">
+
+```text
+{
+  condition: {
+    contains: string,
+    value: string
+  },
+  identityProvider: {
+    id: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="identityProvider full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="agreement full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  required: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="uniqueUserAttribute full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="offlineMode full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    and?: (
+      {
+        and?: (recursive)[] | null
+      } | {
+        or?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    or?: (
+      {
+        and?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        or?: (recursive)[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    not?: {
+      greater?: number | null,
+      secondsSince?: string | null
+    } | {
+      ipRisk?: {
+        minScore?: number | null,
+        maxScore?: number | null
+      } | null,
+      valid?: string | null
+    } | {
+      contains?: string | null,
+      ipRange?: string[] | null
+    } | {
+      geoVelocity?: string | null,
+      valid?: {
+        previousSuccessfulAuthenticationIp?: string | null,
+        previousSuccessfulAuthenticationTime?: string | null
+      } | null
+    } | {
+      anonymousNetwork?: string[] | null,
+      valid?: string | null
+    } | {
+      value?: string | null,
+      equals?: string | boolean | null
+    } | null
+  } | {
+    greater?: number | null,
+    secondsSince?: string | null
+  } | {
+    ipRisk?: {
+      minScore?: number | null,
+      maxScore?: number | null
+    } | null,
+    valid?: string | null
+  } | {
+    contains?: string | null,
+    ipRange?: string[] | null
+  } | {
+    geoVelocity?: string | null,
+    valid?: {
+      previousSuccessfulAuthenticationIp?: string | null,
+      previousSuccessfulAuthenticationTime?: string | null
+    } | null
+  } | {
+    anonymousNetwork?: string[] | null,
+    valid?: string | null
+  } | {
+    value?: string | null,
+    equals?: string | boolean | null
+  } | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  priority?: number | null,
+  signOnPolicy?: {
+    id?: string | null
+  } | null,
+  type?: string | null,
+  enforceLockoutForIdentityProviders?: boolean | null,
+  newUserProvisioning?: {
+    gateways?: {
+      id?: string | null,
+      type?: string | null,
+      userType?: {
+        id?: string | null
+      } | null
+    }[] | null
+  } | null,
+  recovery?: {
+    enabled?: boolean | null
+  } | null,
+  registration?: {
+    enabled?: boolean | null,
+    external?: {
+      href?: string | null
+    } | null,
+    population?: {
+      id?: string | null
+    } | null,
+    confirmIdentityProviderAttributes?: boolean | null
+  } | null,
+  socialProviders?: {
+    id?: string | null
+  }[] | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    and?: (
+      {
+        and?: (recursive)[] | null
+      } | {
+        or?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    or?: (
+      {
+        and?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        or?: (recursive)[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    not?: {
+      greater?: number | null,
+      secondsSince?: string | null
+    } | {
+      ipRisk?: {
+        minScore?: number | null,
+        maxScore?: number | null
+      } | null,
+      valid?: string | null
+    } | {
+      contains?: string | null,
+      ipRange?: string[] | null
+    } | {
+      geoVelocity?: string | null,
+      valid?: {
+        previousSuccessfulAuthenticationIp?: string | null,
+        previousSuccessfulAuthenticationTime?: string | null
+      } | null
+    } | {
+      anonymousNetwork?: string[] | null,
+      valid?: string | null
+    } | {
+      value?: string | null,
+      equals?: string | boolean | null
+    } | null
+  } | {
+    greater?: number | null,
+    secondsSince?: string | null
+  } | {
+    ipRisk?: {
+      minScore?: number | null,
+      maxScore?: number | null
+    } | null,
+    valid?: string | null
+  } | {
+    contains?: string | null,
+    ipRange?: string[] | null
+  } | {
+    geoVelocity?: string | null,
+    valid?: {
+      previousSuccessfulAuthenticationIp?: string | null,
+      previousSuccessfulAuthenticationTime?: string | null
+    } | null
+  } | {
+    anonymousNetwork?: string[] | null,
+    valid?: string | null
+  } | {
+    value?: string | null,
+    equals?: string | boolean | null
+  } | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  priority?: number | null,
+  signOnPolicy?: {
+    id?: string | null
+  } | null,
+  type?: string | null,
+  authenticator?: {
+    enabled?: boolean | null
+  } | null,
+  boundBiometrics?: {
+    enabled?: boolean | null
+  } | null,
+  email?: {
+    enabled?: boolean | null
+  } | null,
+  securityKey?: {
+    enabled?: boolean | null
+  } | null,
+  sms?: {
+    enabled?: boolean | null
+  } | null,
+  voice?: {
+    enabled?: boolean | null
+  } | null,
+  applications?: {
+    id?: string | null,
+    autoEnrollment?: {
+      enabled?: boolean | null
+    } | null,
+    deviceAuthorization?: {
+      enabled?: boolean | null,
+      extraVerification?: string | null
+    } | null
+  }[] | null,
+  deviceAuthenticationPolicy?: {
+    id?: string | null
+  } | null,
+  noDevicesMode?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    and?: (
+      {
+        and?: (recursive)[] | null
+      } | {
+        or?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    or?: (
+      {
+        and?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        or?: (recursive)[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+        valid?: string | null
+      } | {
+        value?: string | null,
+        equals?: string | boolean | null
+      }
+    )[] | null
+  } | {
+    not?: {
+      greater?: number | null,
+      secondsSince?: string | null
+    } | {
+      ipRisk?: {
+        minScore?: number | null,
+        maxScore?: number | null
+      } | null,
+      valid?: string | null
+    } | {
+      contains?: string | null,
+      ipRange?: string[] | null
+    } | {
+      geoVelocity?: string | null,
+      valid?: {
+        previousSuccessfulAuthenticationIp?: string | null,
+        previousSuccessfulAuthenticationTime?: string | null
+      } | null
+    } | {
+      anonymousNetwork?: string[] | null,
+      valid?: string | null
+    } | {
+      value?: string | null,
+      equals?: string | boolean | null
+    } | null
+  } | {
+    greater?: number | null,
+    secondsSince?: string | null
+  } | {
+    ipRisk?: {
+      minScore?: number | null,
+      maxScore?: number | null
+    } | null,
+    valid?: string | null
+  } | {
+    contains?: string | null,
+    ipRange?: string[] | null
+  } | {
+    geoVelocity?: string | null,
+    valid?: {
+      previousSuccessfulAuthenticationIp?: string | null,
+      previousSuccessfulAuthenticationTime?: string | null
+    } | null
+  } | {
+    anonymousNetwork?: string[] | null,
+    valid?: string | null
+  } | {
+    value?: string | null,
+    equals?: string | boolean | null
+  } | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  priority?: number | null,
+  signOnPolicy?: {
+    id?: string | null
+  } | null,
+  type?: string | null,
+  discoveryRules?: {
+    condition?: {
+      contains?: string | null,
+      value?: string | null
+    } | null,
+    identityProvider?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  enforceLockoutForIdentityProviders?: boolean | null,
+  recovery?: {
+    enabled?: boolean | null
+  } | null,
+  registration?: {
+    enabled?: boolean | null,
+    external?: {
+      href?: string | null
+    } | null,
+    population?: {
+      id?: string | null
+    } | null,
+    confirmIdentityProviderAttributes?: boolean | null
+  } | null,
+  socialProviders?: {
+    id?: string | null
+  }[] | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    and?: (
+      {
+        and?: (recursive)[] | null
+      } | {
+        or?: (
+          {
+            and?: (recursive)[] | null
+          } | {
+            or?: (recursive)[] | null
+          } | {
+            not?: {
+              greater?: number | null,
+              secondsSince?: string | null
+            } | {
+              ipRisk?: {
+                minScore?: number | null,
+                maxScore?: number | null
+              } | null,
+              valid?: string | null
+            } | {
+              contains?: string | null,
+              ipRange?: string[] | null
+            } | {
+              geoVelocity?: string | null,
+              valid?: {
+                previousSuccessfulAuthenticationIp?: string | null,
+                previousSuccessfulAuthenticationTime?: string | null
+              } | null
+            } | {
+              anonymousNetwork?: string[] | null,
+              valid?: string | null
+            } | {
+              value?: string | null,
+              equals?: string | boolean | null
+            } | null
+          } | {
+            greater?: number | null,
+            secondsSince?: string | null
+          } | {
+            ipRisk?: {
+              minScore?: number | null,
+              maxScore?: number | null
+            } | null,
+            valid?: string | null
+          } | {
+            contains?: string | null,
+            ipRange?: string[] | null
+          } | {
+            geoVelocity?: string | null,
+            valid?: {
+              previousSuccessfulAuthenticationIp?: string | null,
+              previousSuccessfulAuthenticationTime?: string | null
+            } | null
+          } | {
+            anonymousNetwork?: string[] | null,
+            valid?: string | null
+          } | {
+            value?: string | null,
+            equals?: string | boolean | null
+          }
+        )[] | null
+      } | {
+        not?: {
+          greater?: number | null,
+          secondsSince?: string | null
+        } | {
+          ipRisk?: {
+            minScore?: number | null,
+            maxScore?: number | null
+          } | null,
+          valid?: string | null
+        } | {
+          contains?: string | null,
+          ipRange?: string[] | null
+        } | {
+          geoVelocity?: string | null,
+          valid?: {
+            previousSuccessfulAuthenticationIp?: string | null,
+            previousSuccessfulAuthenticationTime?: string | null
+          } | null
+        } | {
+          anonymousNetwork?: string[] | null,
+          valid?: string | null
+        } | {
+          value?: string | null,
+          equals?: string | boolean | null
+        } | null
+      } | {
+        greater?: number | null,
+        secondsSince?: string | null
+      } | {
+        ipRisk?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        valid?: string | null
+      } | {
+        contains?: string | null,
+        ipRange?: string[] | null
+      } | {
+        geoVelocity?: string | null,
+        valid?: {
+          previousSuccessfulAuthenticationIp?: string | null,
+          previousSuccessfulAuthenticationTime?: string | null
+        } | null
+      } | {
+        anonymousNetwork?: string[] | null,
+… 1,378 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`signOnPolicies.create`
+
+Creates a new sign-on policy resource. In the request body, the `name` property is required, and the sign-on policy name must be unique within the environment. All other properties are optional. The `default` property is set automatically to `false`. You can't set `default` to true when you first create the sign-on policy. You'll need to use signOnPolicies.update to set `default` to true. Needs the PingOne permission `authn:create:signOnPolicy`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.signOnPolicies.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Simple_Login',
+	default: false,
+	description: 'A new basic sign-on policy.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `default` | `boolean` | No | A boolean that specifies whether this sign-on policy is the environment's default that is used by applications that do not have application-specific sign-on policy assignments. This property can only be set to true, in which case the isDefault property of all other sign-on policies are set to false. |
+| `description` | `string` | No | A string that specifies the description of the sign-on policy. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies the resource name. The name must be unique within the environment, and can consist of either a string of alphanumeric letters, underscore, hyphen, period `^[a-zA-Z0-9_. -]+$` or an absolute URI if the string contains a `:` character. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The date and time the resource was created (format ISO-8061). |
+| `default` | `boolean \| null` | No | A boolean that specifies whether this sign-on policy is the environment's default that is used by applications that do not have application-specific sign-on policy assignments. This property can only be set to true, in which case the isDefault property of all other sign-on policies are set to false. |
+| `description` | `string \| null` | No | A string that specifies the description of the sign-on policy. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the sign-on policy resource’s unique identifier. |
+| `name` | `string \| null` | No | A string that specifies the resource name. The name must be unique within the environment, and can consist of either a string of alphanumeric letters, underscore, hyphen, period `^[a-zA-Z0-9_. -]+$` or an absolute URI if the string contains a `:` character. |
+| `updatedAt` | `string \| null` | No | The date and time the resource was last updated (format ISO-8061). |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`signOnPolicies.delete`
+
+Deletes the sign-on policy resource. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `authn:delete:signOnPolicy`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.signOnPolicies.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', policyID: '5d709ad0-997c-51eb-8439-7e10ec93d499' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `policyID` | `string` | Yes | The ID of the sign-on policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`signOnPolicies.get`
+
+To get data for a specific sign-on policy, this call returns data for the sign-on policy resource with the specified ID. Needs the PingOne permission `authn:read:signOnPolicy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.signOnPolicies.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', policyID: '5d709ad0-997c-51eb-8439-7e10ec93d499' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `policyID` | `string` | Yes | The ID of the sign-on policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The date and time the resource was created (format ISO-8061). |
+| `default` | `boolean \| null` | No | A boolean that specifies whether this sign-on policy is the environment's default that is used by applications that do not have application-specific sign-on policy assignments. This property can only be set to true, in which case the isDefault property of all other sign-on policies are set to false. |
+| `description` | `string \| null` | No | A string that specifies the description of the sign-on policy. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the sign-on policy resource’s unique identifier. |
+| `name` | `string \| null` | No | A string that specifies the resource name. The name must be unique within the environment, and can consist of either a string of alphanumeric letters, underscore, hyphen, period `^[a-zA-Z0-9_. -]+$` or an absolute URI if the string contains a `:` character. |
+| `updatedAt` | `string \| null` | No | The date and time the resource was last updated (format ISO-8061). |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`signOnPolicies.list`
+
+Returns a list of all sign-on policy resources for the specified environment. Needs the PingOne permission `authn:read:signOnPolicy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.signOnPolicies.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  signOnPolicies?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    createdAt?: string | null,
+    default?: boolean | null,
+    description?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    updatedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`signOnPolicies.update`
+
+Updates the sign-on policy resource specified by its ID in the request URL. Needs the PingOne permission `authn:update:signOnPolicy`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.signOnPolicies.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	policyID: '5d709ad0-997c-51eb-8439-7e10ec93d499',
+	name: 'Updated_Policy',
+	description: 'a sign-on policy that has been updated',
+	default: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `policyID` | `string` | Yes | The ID of the sign-on policy. |
+| `default` | `boolean` | No | A boolean that specifies whether this sign-on policy is the environment's default that is used by applications that do not have application-specific sign-on policy assignments. This property can only be set to true, in which case the isDefault property of all other sign-on policies are set to false. |
+| `description` | `string` | No | A string that specifies the description of the sign-on policy. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies the resource name. The name must be unique within the environment, and can consist of either a string of alphanumeric letters, underscore, hyphen, period `^[a-zA-Z0-9_. -]+$` or an absolute URI if the string contains a `:` character. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The date and time the resource was created (format ISO-8061). |
+| `default` | `boolean \| null` | No | A boolean that specifies whether this sign-on policy is the environment's default that is used by applications that do not have application-specific sign-on policy assignments. This property can only be set to true, in which case the isDefault property of all other sign-on policies are set to false. |
+| `description` | `string \| null` | No | A string that specifies the description of the sign-on policy. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the sign-on policy resource’s unique identifier. |
+| `name` | `string \| null` | No | A string that specifies the resource name. The name must be unique within the environment, and can consist of either a string of alphanumeric letters, underscore, hyphen, period `^[a-zA-Z0-9_. -]+$` or an absolute URI if the string contains a `:` character. |
+| `updatedAt` | `string \| null` | No | The date and time the resource was last updated (format ISO-8061). |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

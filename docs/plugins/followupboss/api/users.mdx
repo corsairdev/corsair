@@ -1,0 +1,197 @@
+---
+title: "Follow Up Boss API: Users"
+sidebarTitle: "Users"
+description: "Follow Up Boss API reference for Users: 3 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`users.delete`
+
+Permanently remove a user from the account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.followupboss.api.users.delete({ id: 14, assignTo: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The user ID to delete. |
+| `assignTo` | `number` | Yes | ID of another user to reassign the deleted user’s leads to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get one user by ID with their role and contact details
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.users.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The user ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `beta` | `boolean \| number \| null` | No | — |
+| `picture` | `any \| null` | No | — |
+| `pauseLeadDistribution` | `boolean \| number \| null` | No | — |
+| `lastSeenIos` | `string \| null` | No | — |
+| `lastSeenAndroid` | `string \| null` | No | — |
+| `lastSeenFub2` | `string \| null` | No | — |
+| `canExport` | `boolean \| number \| null` | No | — |
+| `canCreateApiKeys` | `boolean \| number \| null` | No | — |
+| `isOwner` | `boolean \| number \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+| `teamIds` | `number[] \| null` | No | — |
+| `teamLeaderOf` | `number[] \| null` | No | — |
+| `leadEmailAddress` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List the users of the account with their roles
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+| `sort` | `string` | No | Sort by `id`, `name` or `created`, optionally prefixed with `-` for descending. |
+| `role` | `string` | No | Find users by role, e.g. `Broker`, `Agent` or `Lender`. |
+| `name` | `string` | No | Exact full-name match; no partial matching. |
+| `email` | `string` | No | — |
+| `fields` | `string` | No | Comma separated fields to return (e.g. `id,name`), or `allFields`. |
+| `includeDeleted` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | null,
+  created?: string | null,
+  updated?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  role?: string | null,
+  status?: string | null,
+  timezone?: string | null,
+  beta?: boolean | number | null,
+  picture?: any | null,
+  pauseLeadDistribution?: boolean | number | null,
+  lastSeenIos?: string | null,
+  lastSeenAndroid?: string | null,
+  lastSeenFub2?: string | null,
+  canExport?: boolean | number | null,
+  canCreateApiKeys?: boolean | number | null,
+  isOwner?: boolean | number | null,
+  groups?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  teamIds?: number[] | null,
+  teamLeaderOf?: number[] | null,
+  leadEmailAddress?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,453 @@
+---
+title: "Coda API: Pack Listings"
+sidebarTitle: "Pack Listings"
+description: "Coda API reference for Pack Listings: 3 `coda.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coda API reference](/plugins/coda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteDraft
+
+`packListings.deleteDraft`
+
+Delete the listing draft of a Pack
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.coda.api.packListings.deleteDraft({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`packListings.get`
+
+Get the public listing of a Pack
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.packListings.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `workspaceId` | `string` | No | ID of the target workspace (if applicable) for checking installation privileges. |
+| `docId` | `string` | No | ID of the target document for checking installation privileges |
+| `ingestionId` | `string` | No | ID of the target ingestion for checking limit settings |
+| `installContext` | `workspace \| doc` | No | Type of installation context for which Pack information is being requested. |
+| `releaseChannel` | `LIVE \| LATEST` | No | Release channel for which Pack information is being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | — |
+| `packVersion` | `string` | Yes | — |
+| `releaseId` | `number` | No | — |
+| `lastReleasedAt` | `string` | No | — |
+| `logoUrl` | `string` | Yes | — |
+| `logo` | `object` | Yes | — |
+| `coverUrl` | `string` | No | — |
+| `cover` | `object` | No | — |
+| `exampleImages` | `object[]` | No | — |
+| `agentImages` | `object[]` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `shortDescription` | `string` | Yes | — |
+| `agentShortDescription` | `string` | No | — |
+| `agentDescription` | `string` | No | — |
+| `supportEmail` | `string` | No | — |
+| `termsOfServiceUrl` | `string` | No | — |
+| `privacyPolicyUrl` | `string` | No | — |
+| `categories` | `object[]` | Yes | — |
+| `makers` | `object[]` | Yes | — |
+| `certified` | `boolean` | No | — |
+| `certifiedAgent` | `boolean` | No | — |
+| `minimumFeatureSet` | `Basic \| Pro \| Team \| Enterprise` | No | — |
+| `unrestrictedFeatureSet` | `Basic \| Pro \| Team \| Enterprise` | No | — |
+| `externalMetadataUrl` | `string` | Yes | — |
+| `standardPackPlan` | `object` | No | — |
+| `bundledPackPlan` | `object` | No | — |
+| `sourceCodeVisibility` | `private \| shared` | No | — |
+| `sdkVersion` | `string` | Yes | — |
+| `packCategoryType` | `connector \| agent \| customAgent` | Yes | — |
+| `discoverability` | `public \| nomosOrganization \| group \| grammarlyInstitution \| workspace \| private` | Yes | — |
+| `userAccess` | `object` | Yes | — |
+| `codaHelpCenterUrl` | `string` | No | — |
+| `configuration` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="logo full type">
+
+```text
+{
+  filename: string,
+  imageUrl: string,
+  assetId: string,
+  altText?: string,
+  mimeType?: string
+}
+```
+</Accordion>
+
+<Accordion title="cover full type">
+
+```text
+{
+  filename: string,
+  imageUrl: string,
+  assetId: string,
+  altText?: string,
+  mimeType?: string
+}
+```
+</Accordion>
+
+<Accordion title="exampleImages full type">
+
+```text
+{
+  filename: string,
+  imageUrl: string,
+  assetId: string,
+  altText?: string,
+  mimeType?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="agentImages full type">
+
+```text
+{
+  filename: string,
+  imageUrl: string,
+  assetId: string,
+  altText?: string,
+  mimeType?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  categoryId: string,
+  categoryName: string,
+  categorySlug?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="makers full type">
+
+```text
+{
+  name: string,
+  pictureLink?: string,
+  slug?: string,
+  jobTitle?: string,
+  employer?: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="standardPackPlan full type">
+
+```text
+{
+  packPlanId: string,
+  packId: number,
+  pricing: {
+    type: Free
+  } | {
+    type: MonthlyDocMaker,
+    amount: number,
+    currency: USD
+  },
+  createdAt: string
+}
+```
+</Accordion>
+
+<Accordion title="bundledPackPlan full type">
+
+```text
+{
+  packPlanId: string,
+  packId: number,
+  pricing: {
+    type: BundledWithTier,
+    minimumFeatureSet: Pro | Team | Enterprise
+  },
+  createdAt: string
+}
+```
+</Accordion>
+
+<Accordion title="userAccess full type">
+
+```text
+{
+  canEdit: boolean,
+  canTest: boolean,
+  canView: boolean,
+  canInstall: boolean,
+  canPurchase: boolean,
+  requiresTrial: boolean,
+  canConnectAccount: boolean,
+  usesSystemConnection?: boolean,
+  organization?: {
+    canRequestAccess: boolean,
+    hasRequestedAccess: boolean,
+    requiresConfiguration: boolean,
+    allowedConfigurations?: {
+      configurationId: string,
+      name: string,
+      policy?: Record<string, JsonValue>,
+      hasSharedConnection?: boolean
+    }[],
+    allowedPackIds?: number[],
+    incompatibleDocPermissions?: {
+      principal: {
+        type: email,
+        email: string
+      } | {
+        type: group,
+        groupId: string,
+        groupName: string
+      } | {
+        type: domain,
+        domain: string
+      } | {
+        type: workspace,
+        workspaceId: string
+      } | {
+        type: anyone
+      } | {
+        type: internalAccess,
+        internalAccessType: string
+      },
+      id: string,
+      access: readonly | write | comment | none
+    }[],
+    incompatibleDocOwner?: {
+      name: string,
+      loginId: string,
+      type: user,
+      pictureLink?: string
+    },
+    incompatibleDocFolder?: {
+      id: string,
+      type: folder,
+      browserLink: string,
+      name?: string
+    },
+    isDocOwner?: boolean
+  } | {
+    canRequestAccess: boolean,
+    hasRequestedAccess: boolean,
+    requiresConfiguration: boolean,
+    allowedConfigurations?: {
+      configurationId: string,
+      name: string,
+      policy?: Record<string, JsonValue>,
+      hasSharedConnection?: boolean
+    }[],
+    allowedPackIds?: number[]
+  },
+  ingestionLimitSettings?: {
+    tableSettings?: Record<string, {
+      maxBytesPerSyncTableOverride?: number | null,
+      excludeIngestionByDefault?: boolean,
+      parameterLimits?: Record<string, {
+        default: string,
+        allowed: string[]
+      }>
+    }>,
+    maxBytesPerSyncTableDefault: number | null,
+    allowedTablesCount: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  configurationId: string,
+  name: string,
+  policy?: Record<string, JsonValue>,
+  hasSharedConnection?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`packListings.list`
+
+List the Pack listings the user can access
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.packListings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packAccessTypes` | `(none \| view \| test \| edit \| admin)[]` | No | Pack access types. |
+| `packIds` | `number[]` | No | Which Pack IDs to fetch. |
+| `onlyWorkspaceId` | `string` | No | Use only this workspace (not all of a user's workspaces) to check for Packs shared via workspace ACL. |
+| `parentWorkspaceIds` | `string[]` | No | Filter to only Packs whose parent workspace is one of the given IDs. |
+| `excludePublicPacks` | `boolean` | No | Only get Packs shared with users/workspaces, not publicly. |
+| `packEntrypoint` | `go \| docs` | No | Entrypoint for which this Pack call is being made. Used to filter non relevant Packs |
+| `certifiedAgentsOnly` | `boolean` | No | Only include Packs that are certified for agent use. Depending on server configuration, may also include Packs that the user is an admin of. |
+| `packCategories` | `(connector \| agent \| customAgent)[]` | No | Filter Packs by one or more category types. |
+| `sortBy` | `packId \| name \| packVersion \| packVersionModifiedAt \| agentDirectorySort` | No | Specify a sort order for the returned Pack listings returned. |
+| `orderBy` | `packId \| name \| packVersion \| packVersionModifiedAt \| agentDirectorySort` | No | Deprecated: use sortBy instead. |
+| `direction` | `ascending \| descending` | No | Direction to sort results in. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `installContext` | `workspace \| doc` | No | Type of installation context for which Pack information is being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  packId: number,
+  packVersion: string,
+  releaseId?: number,
+  lastReleasedAt?: string,
+  logoUrl: string,
+  logo: {
+    filename: string,
+    imageUrl: string,
+    assetId: string,
+    altText?: string,
+    mimeType?: string
+  },
+  coverUrl?: string,
+  cover?: {
+    filename: string,
+    imageUrl: string,
+    assetId: string,
+    altText?: string,
+    mimeType?: string
+  },
+  exampleImages?: {
+    filename: string,
+    imageUrl: string,
+    assetId: string,
+    altText?: string,
+    mimeType?: string
+  }[],
+  agentImages?: {
+    filename: string,
+    imageUrl: string,
+    assetId: string,
+    altText?: string,
+    mimeType?: string
+  }[],
+  name: string,
+  description: string,
+  shortDescription: string,
+  agentShortDescription?: string,
+  agentDescription?: string,
+  supportEmail?: string,
+  termsOfServiceUrl?: string,
+  privacyPolicyUrl?: string,
+  categories: {
+    categoryId: string,
+    categoryName: string,
+    categorySlug?: string
+  }[],
+  makers: {
+    name: string,
+    pictureLink?: string,
+    slug?: string,
+    jobTitle?: string,
+    employer?: string,
+    description?: string
+  }[],
+  certified?: boolean,
+  certifiedAgent?: boolean,
+  minimumFeatureSet?: Basic | Pro | Team | Enterprise,
+  unrestrictedFeatureSet?: Basic | Pro | Team | Enterprise,
+  externalMetadataUrl: string,
+  standardPackPlan?: {
+    packPlanId: string,
+    packId: number,
+    pricing: {
+      type: Free
+    } | {
+      type: MonthlyDocMaker,
+      amount: number,
+      currency: USD
+    },
+    createdAt: string
+  },
+  bundledPackPlan?: {
+    packPlanId: string,
+    packId: number,
+    pricing: {
+      type: BundledWithTier,
+      minimumFeatureSet: Pro | Team | Enterprise
+    },
+    createdAt: string
+  },
+  sourceCodeVisibility?: private | shared,
+  sdkVersion: string,
+  packCategoryType: connector | agent | customAgent
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,479 @@
+---
+title: "Bird API: Email Seeding"
+sidebarTitle: "Email Seeding"
+description: "Bird API reference for Email Seeding: 7 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelAutomaticSeedingRun
+
+`emailSeeding.cancelAutomaticSeedingRun`
+
+Cancel a seeding run.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailSeeding.cancelAutomaticSeedingRun({ run_id: 'esrun_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | Execution state, separate from delivery and inbox placement: - `pending`: the run is recorded and registration has not started. - `registering`: registration is in progress. A stop request can coexist with an in-flight registration. - `registration_uncertain`: the registration result is unknown. Registration is not automatically repeated, and uncertainty remains visible after a stop. - `ready`: registration has produced a retained seed plan; dispatch scheduling has not started. - `dispatching`: the scheduler is admitting planned copies or recovering earlier handoffs. - `dispatch_complete`: scheduler work is acknowledged. Uncertain admission and pending delivery can remain. - `stopped`: new admissions are closed by a stop request, settings or trigger changes, or the dispatch deadline. Already granted copies may still send. - `failed`: registration failed or the source control was refused. New admissions cannot proceed; retained progress describes any copies already granted. Inspect progress and stop_requested_at alongside this state. A terminal run state does not recall previously granted or queued copies. |
+| `source` | `object \| null` | No | Original customer source. This never identifies a generated seed copy. Scheduled means an API-scheduled email. |
+| `label` | `string \| null` | No | Label from a trigger address, such as `spring-launch` in `<token>+spring-launch@...`. It is a display name and selects nothing. |
+| `source_created_at` | `string \| null` | No | Original source execution time. |
+| `retain_until` | `string \| null` | No | Time after which this run is no longer available. |
+| `progress` | `object \| null` | No | Delivered, failed, not_sent, unknown and pending partition planned copies. Admitted and provider_accepted overlap those buckets and must not be added to them. Late outcomes can move a copy between buckets. |
+| `sending_domain` | `string \| null` | No | Present after registration establishes the sending domain. |
+| `list_type` | `string \| null` | No | Which pool of seed addresses a test uses. Which pools an account can use depends on what has been provisioned for it, so read the usable set from the seed-test options rather than assuming these are the only values. |
+| `engagement_profile` | `string \| null` | No | Which engagement behaviour the seed addresses simulate. `all` mixes engaged and dormant seeds, which is what makes an engagement split measurable; single-cohort profiles exist too, and the usable set comes from the seed-test options rather than from this list. |
+| `regions` | `string[] \| null` | No | Regions frozen at run admission. |
+| `registration_started_at` | `string \| null` | No | Registration admission time. |
+| `registration_finished_at` | `string \| null` | No | Time the registration response was persisted. |
+| `dispatch_deadline` | `string \| null` | No | Fixed deadline for new seed admissions. |
+| `dispatch_finished_at` | `string \| null` | No | Time scheduler work completed; uncertain admission or delivery may remain. |
+| `stop_requested_at` | `string \| null` | No | First durable stop, whether requested explicitly or imposed automatically. Already granted copies may still send. |
+| `reason` | `string \| null` | No | A reason for a run or source outcome, or a seed-copy delivery or admission outcome. - `registration_rejected` means the seed-list registration was refused; no seed plan was created. - `allowance_exhausted` means the organization's seed-test allowance for this billing period was used up before registration; no seed plan was created. - `selection_unavailable` means the saved seed-list type, engagement profile or region is no longer offered for the sending domain; no seed plan was created. - `sending_domain_not_measured` means Inbox Insights is not measuring the example's sending domain; no seed plan was created. - `vendor_outcome_unknown` means the seed-list registration result is unknown; automatic registration retries are stopped and investigation is required. - `invalid_registration_response` means the returned seed list could not be used; no copies will be sent from that response. - `canceled_or_expired` means new seed admissions stopped because the run was canceled or its eligibility expired. - `run_stopped` means a stop request ended future seed admissions; already granted copies may still send. - `settings_disabled` means automatic seeding was disabled before the copy was granted. - `trigger_rotated` means the run's cancellation generation changed before the copy was granted, either through trigger rotation or disabling seeding. Re-enabling does not advance the generation or undo that fence. This code alone does not establish that the trigger address changed. - `dispatch_deadline_exceeded` means the deadline for admitting this copy passed. - `control_rejected` means the trigger message was rejected. - `source_stopped` means the original source no longer authorizes seed sending. - `conflicting_examples` means the source contained conflicting examples, so none was selected. - `unsupported_source` means capture is unavailable for this source type. - `mixed_recipients` means the original message did not have exactly one recipient consisting of the trigger address. - `invalid_trigger` means the trigger address was invalid or no longer valid for this workspace. - `seeding_unavailable` means automatic-seeding capture was unavailable for this source. - `contact_template_unsupported` means the source template uses contact values that this capture path cannot freeze. - `source_not_authorized` means the source failed sending authorization during capture or registration. - `content_blocked` means the source content was rejected before capture. - `capture_expired` means the example capture deadline passed. - `capture_failed` means the example could not be captured. - `preparation_unavailable` means the frozen example could not be used for registration or preparation of a seed copy. - `policy_refused` means the seed copy failed sending-policy checks. - `unavailable` means a more specific reason cannot be shown. - `bounced` means the seed copy received a bounce outcome. - `rejected` means the seed copy received a rejection outcome. - `blocked` means the seed copy was blocked from sending. - `canceled` means the seed copy was canceled before sending. - `provider_outcome_unknown` means a provider submission may have occurred, but its result is unknown; the copy is not automatically resent. - `admission_uncertain` means the seed copy may have entered sending, but admission is unconfirmed; it is not automatically admitted again. - `admission_refused` means the seed copy was refused before entering sending. |
+| `issues` | `object[] \| null` | No | Counts of sanitized terminal or uncertain copy outcomes. No seed addresses or provider error text. Counts overlap the progress buckets. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  kind?: string | null,
+  email_id?: string | null
+} | {
+  kind?: string | null,
+  broadcast_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  planned?: number | null,
+  admitted?: number | null,
+  provider_accepted?: number | null,
+  delivered?: number | null,
+  failed?: number | null,
+  not_sent?: number | null,
+  unknown?: number | null,
+  pending?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issues full type">
+
+```text
+{
+  code?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAutomaticSeedingRun
+
+`emailSeeding.getAutomaticSeedingRun`
+
+Get a seeding run using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailSeeding.getAutomaticSeedingRun({ run_id: 'esrun_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | Execution state, separate from delivery and inbox placement: - `pending`: the run is recorded and registration has not started. - `registering`: registration is in progress. A stop request can coexist with an in-flight registration. - `registration_uncertain`: the registration result is unknown. Registration is not automatically repeated, and uncertainty remains visible after a stop. - `ready`: registration has produced a retained seed plan; dispatch scheduling has not started. - `dispatching`: the scheduler is admitting planned copies or recovering earlier handoffs. - `dispatch_complete`: scheduler work is acknowledged. Uncertain admission and pending delivery can remain. - `stopped`: new admissions are closed by a stop request, settings or trigger changes, or the dispatch deadline. Already granted copies may still send. - `failed`: registration failed or the source control was refused. New admissions cannot proceed; retained progress describes any copies already granted. Inspect progress and stop_requested_at alongside this state. A terminal run state does not recall previously granted or queued copies. |
+| `source` | `object \| null` | No | Original customer source. This never identifies a generated seed copy. Scheduled means an API-scheduled email. |
+| `label` | `string \| null` | No | Label from a trigger address, such as `spring-launch` in `<token>+spring-launch@...`. It is a display name and selects nothing. |
+| `source_created_at` | `string \| null` | No | Original source execution time. |
+| `retain_until` | `string \| null` | No | Time after which this run is no longer available. |
+| `progress` | `object \| null` | No | Delivered, failed, not_sent, unknown and pending partition planned copies. Admitted and provider_accepted overlap those buckets and must not be added to them. Late outcomes can move a copy between buckets. |
+| `sending_domain` | `string \| null` | No | Present after registration establishes the sending domain. |
+| `list_type` | `string \| null` | No | Which pool of seed addresses a test uses. Which pools an account can use depends on what has been provisioned for it, so read the usable set from the seed-test options rather than assuming these are the only values. |
+| `engagement_profile` | `string \| null` | No | Which engagement behaviour the seed addresses simulate. `all` mixes engaged and dormant seeds, which is what makes an engagement split measurable; single-cohort profiles exist too, and the usable set comes from the seed-test options rather than from this list. |
+| `regions` | `string[] \| null` | No | Regions frozen at run admission. |
+| `registration_started_at` | `string \| null` | No | Registration admission time. |
+| `registration_finished_at` | `string \| null` | No | Time the registration response was persisted. |
+| `dispatch_deadline` | `string \| null` | No | Fixed deadline for new seed admissions. |
+| `dispatch_finished_at` | `string \| null` | No | Time scheduler work completed; uncertain admission or delivery may remain. |
+| `stop_requested_at` | `string \| null` | No | First durable stop, whether requested explicitly or imposed automatically. Already granted copies may still send. |
+| `reason` | `string \| null` | No | A reason for a run or source outcome, or a seed-copy delivery or admission outcome. - `registration_rejected` means the seed-list registration was refused; no seed plan was created. - `allowance_exhausted` means the organization's seed-test allowance for this billing period was used up before registration; no seed plan was created. - `selection_unavailable` means the saved seed-list type, engagement profile or region is no longer offered for the sending domain; no seed plan was created. - `sending_domain_not_measured` means Inbox Insights is not measuring the example's sending domain; no seed plan was created. - `vendor_outcome_unknown` means the seed-list registration result is unknown; automatic registration retries are stopped and investigation is required. - `invalid_registration_response` means the returned seed list could not be used; no copies will be sent from that response. - `canceled_or_expired` means new seed admissions stopped because the run was canceled or its eligibility expired. - `run_stopped` means a stop request ended future seed admissions; already granted copies may still send. - `settings_disabled` means automatic seeding was disabled before the copy was granted. - `trigger_rotated` means the run's cancellation generation changed before the copy was granted, either through trigger rotation or disabling seeding. Re-enabling does not advance the generation or undo that fence. This code alone does not establish that the trigger address changed. - `dispatch_deadline_exceeded` means the deadline for admitting this copy passed. - `control_rejected` means the trigger message was rejected. - `source_stopped` means the original source no longer authorizes seed sending. - `conflicting_examples` means the source contained conflicting examples, so none was selected. - `unsupported_source` means capture is unavailable for this source type. - `mixed_recipients` means the original message did not have exactly one recipient consisting of the trigger address. - `invalid_trigger` means the trigger address was invalid or no longer valid for this workspace. - `seeding_unavailable` means automatic-seeding capture was unavailable for this source. - `contact_template_unsupported` means the source template uses contact values that this capture path cannot freeze. - `source_not_authorized` means the source failed sending authorization during capture or registration. - `content_blocked` means the source content was rejected before capture. - `capture_expired` means the example capture deadline passed. - `capture_failed` means the example could not be captured. - `preparation_unavailable` means the frozen example could not be used for registration or preparation of a seed copy. - `policy_refused` means the seed copy failed sending-policy checks. - `unavailable` means a more specific reason cannot be shown. - `bounced` means the seed copy received a bounce outcome. - `rejected` means the seed copy received a rejection outcome. - `blocked` means the seed copy was blocked from sending. - `canceled` means the seed copy was canceled before sending. - `provider_outcome_unknown` means a provider submission may have occurred, but its result is unknown; the copy is not automatically resent. - `admission_uncertain` means the seed copy may have entered sending, but admission is unconfirmed; it is not automatically admitted again. - `admission_refused` means the seed copy was refused before entering sending. |
+| `issues` | `object[] \| null` | No | Counts of sanitized terminal or uncertain copy outcomes. No seed addresses or provider error text. Counts overlap the progress buckets. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  kind?: string | null,
+  email_id?: string | null
+} | {
+  kind?: string | null,
+  broadcast_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  planned?: number | null,
+  admitted?: number | null,
+  provider_accepted?: number | null,
+  delivered?: number | null,
+  failed?: number | null,
+  not_sent?: number | null,
+  unknown?: number | null,
+  pending?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issues full type">
+
+```text
+{
+  code?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAutomaticSeedingSettings
+
+`emailSeeding.getAutomaticSeedingSettings`
+
+Get automatic seeding settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailSeeding.getAutomaticSeedingSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revision` | `number \| null` | No | Current settings revision. Supply it when updating settings. Initialize settings before rotating the trigger address. |
+| `trigger_address` | `string \| null` | No | Workspace trigger address for seeding examples. Absent before the first settings update. Using it requires authenticated sending access to this workspace; the address itself grants no access. |
+| `enabled` | `boolean \| null` | No | Saved automatic-seeding preference. |
+| `list_type` | `string \| null` | No | Which pool of seed addresses a test uses. Which pools an account can use depends on what has been provisioned for it, so read the usable set from the seed-test options rather than assuming these are the only values. |
+| `engagement_profile` | `string \| null` | No | Which engagement behaviour the seed addresses simulate. `all` mixes engaged and dormant seeds, which is what makes an engagement split measurable; single-cohort profiles exist too, and the usable set comes from the seed-test options rather than from this list. |
+| `regions` | `string[] \| null` | No | Saved regions to place seeds in, as `regions[].value` names from `GET /v1/email/inbox-insights/seed-tests/configuration`. They are not checked against that list when saved. |
+
+
+
+---
+
+## listAutomaticSeedingRuns
+
+`emailSeeding.listAutomaticSeedingRuns`
+
+List seeding runs using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailSeeding.listAutomaticSeedingRuns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `created_at` | No | Automatic seeding run ordering field. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `source_kind` | `api \| smtp \| scheduled \| broadcast` | No | Origin of the source: `api` is an immediate API submission; `smtp` is an immediate SMTP submission; `scheduled` is an API-scheduled email; `broadcast` is a broadcast. This identifies origin regardless of capture outcome or run creation, including skipped unsupported broadcasts. Scheduled examples can be captured only when due. SMTP submissions cannot be scheduled. |
+| `source_email_id` | `string` | No | — |
+| `source_broadcast_id` | `string` | No | — |
+| `created_after` | `string` | No | Limits the response to resources created at or after this timestamp. Combine it with `created_before` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `created_before` | `string` | No | Limits the response to resources created before this timestamp. Combine it with `created_after` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `state` | `pending \| registering \| registration_uncertain \| ready \| dispatching \| dispatch_complete \| stopped \| failed` | No | Execution state, separate from delivery and inbox placement: - `pending`: the run is recorded and registration has not started. - `registering`: registration is in progress. A stop request can coexist with an in-flight registration. - `registration_uncertain`: the registration result is unknown. Registration is not automatically repeated, and uncertainty remains visible after a stop. - `ready`: registration has produced a retained seed plan; dispatch scheduling has not started. - `dispatching`: the scheduler is admitting planned copies or recovering earlier handoffs. - `dispatch_complete`: scheduler work is acknowledged. Uncertain admission and pending delivery can remain. - `stopped`: new admissions are closed by a stop request, settings or trigger changes, or the dispatch deadline. Already granted copies may still send. - `failed`: registration failed or the source control was refused. New admissions cannot proceed; retained progress describes any copies already granted. Inspect progress and stop_requested_at alongside this state. A terminal run state does not recall previously granted or queued copies. |
+| `sending_domain` | `string` | No | Match the exact sending domain recorded during registration. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null,
+  source?: {
+    kind?: string | null,
+    email_id?: string | null
+  } | {
+    kind?: string | null,
+    broadcast_id?: string | null
+  } | null,
+  label?: string | null,
+  source_created_at?: string | null,
+  retain_until?: string | null,
+  progress?: {
+    planned?: number | null,
+    admitted?: number | null,
+    provider_accepted?: number | null,
+    delivered?: number | null,
+    failed?: number | null,
+    not_sent?: number | null,
+    unknown?: number | null,
+    pending?: number | null
+  } | null,
+  sending_domain?: string | null,
+  list_type?: string | null,
+  engagement_profile?: string | null,
+  regions?: string[] | null,
+  registration_started_at?: string | null,
+  registration_finished_at?: string | null,
+  dispatch_deadline?: string | null,
+  dispatch_finished_at?: string | null,
+  stop_requested_at?: string | null,
+  reason?: string | null,
+  issues?: {
+    code?: string | null,
+    count?: number | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAutomaticSeedingSources
+
+`emailSeeding.listAutomaticSeedingSources`
+
+List automatic seeding source observations.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailSeeding.listAutomaticSeedingSources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `created_at` | No | Automatic seeding source ordering field. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `source_kind` | `api \| smtp \| scheduled \| broadcast` | No | Origin of the source: `api` is an immediate API submission; `smtp` is an immediate SMTP submission; `scheduled` is an API-scheduled email; `broadcast` is a broadcast. This identifies origin regardless of capture outcome or run creation, including skipped unsupported broadcasts. Scheduled examples can be captured only when due. SMTP submissions cannot be scheduled. |
+| `source_email_id` | `string` | No | — |
+| `source_broadcast_id` | `string` | No | — |
+| `created_after` | `string` | No | Limits the response to resources created at or after this timestamp. Combine it with `created_before` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `created_before` | `string` | No | Limits the response to resources created before this timestamp. Combine it with `created_after` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `state` | `scheduled \| capturing \| captured \| skipped \| stopped \| failed` | No | State of the source example, separate from the run's sending progress: - `scheduled`: the API-scheduled source is waiting for its due time; capture has not started. - `capturing`: capture is in progress and can already have an associated run. - `captured`: immutable example content was committed for a run; this does not mean seeds were sent. - `skipped`: the source did not complete eligible capture. The reason explains the refusal; a run can exist if refusal occurred after admission. - `stopped`: the scheduled source was canceled; capture will not continue. - `failed`: the scheduled source failed; capture will not continue. Source observations can exist without a run. run_id is present only while an associated run is retained. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  source?: {
+    kind?: string | null,
+    email_id?: string | null
+  } | {
+    kind?: string | null,
+    broadcast_id?: string | null
+  } | null,
+  source_created_at?: string | null,
+  retain_until?: string | null,
+  state?: string | null,
+  reason?: string | null,
+  run_id?: string | null,
+  label?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateAutomaticSeedingAddress
+
+`emailSeeding.rotateAutomaticSeedingAddress`
+
+Rotate the automatic seeding address.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.emailSeeding.rotateAutomaticSeedingAddress({ expected_revision: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `expected_revision` | `number` | Yes | Revision from the latest settings read after initial setup. Revision zero from an unconfigured workspace cannot be used to rotate an address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revision` | `number \| null` | No | Current settings revision. Supply it when updating settings. Initialize settings before rotating the trigger address. |
+| `trigger_address` | `string \| null` | No | Workspace trigger address for seeding examples. Absent before the first settings update. Using it requires authenticated sending access to this workspace; the address itself grants no access. |
+| `enabled` | `boolean \| null` | No | Saved automatic-seeding preference. |
+| `list_type` | `string \| null` | No | Which pool of seed addresses a test uses. Which pools an account can use depends on what has been provisioned for it, so read the usable set from the seed-test options rather than assuming these are the only values. |
+| `engagement_profile` | `string \| null` | No | Which engagement behaviour the seed addresses simulate. `all` mixes engaged and dormant seeds, which is what makes an engagement split measurable; single-cohort profiles exist too, and the usable set comes from the seed-test options rather than from this list. |
+| `regions` | `string[] \| null` | No | Saved regions to place seeds in, as `regions[].value` names from `GET /v1/email/inbox-insights/seed-tests/configuration`. They are not checked against that list when saved. |
+
+
+
+---
+
+## updateAutomaticSeedingSettings
+
+`emailSeeding.updateAutomaticSeedingSettings`
+
+Update automatic seeding settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailSeeding.updateAutomaticSeedingSettings({ expected_revision: 1, enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `expected_revision` | `number` | Yes | Revision from the latest settings read, or zero for initial setup. |
+| `enabled` | `boolean` | Yes | Saved automatic-seeding preference. |
+| `list_type` | `string` | No | Which pool of seed addresses a test uses. Which pools an account can use depends on what has been provisioned for it, so read the usable set from the seed-test options rather than assuming these are the only values. |
+| `engagement_profile` | `string` | No | Which engagement behaviour the seed addresses simulate. `all` mixes engaged and dormant seeds, which is what makes an engagement split measurable; single-cohort profiles exist too, and the usable set comes from the seed-test options rather than from this list. |
+| `regions` | `string[]` | No | Regions to place seeds in. Use `regions[].value` exactly as returned by `GET /v1/email/inbox-insights/seed-tests/configuration` for the sending domain your examples come from. Whitespace-only names are rejected, but names are not checked against that list when saved; a name it does not offer makes a later run end with `selection_unavailable`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revision` | `number \| null` | No | Current settings revision. Supply it when updating settings. Initialize settings before rotating the trigger address. |
+| `trigger_address` | `string \| null` | No | Workspace trigger address for seeding examples. Absent before the first settings update. Using it requires authenticated sending access to this workspace; the address itself grants no access. |
+| `enabled` | `boolean \| null` | No | Saved automatic-seeding preference. |
+| `list_type` | `string \| null` | No | Which pool of seed addresses a test uses. Which pools an account can use depends on what has been provisioned for it, so read the usable set from the seed-test options rather than assuming these are the only values. |
+| `engagement_profile` | `string \| null` | No | Which engagement behaviour the seed addresses simulate. `all` mixes engaged and dormant seeds, which is what makes an engagement split measurable; single-cohort profiles exist too, and the usable set comes from the seed-test options rather than from this list. |
+| `regions` | `string[] \| null` | No | Saved regions to place seeds in, as `regions[].value` names from `GET /v1/email/inbox-insights/seed-tests/configuration`. They are not checked against that list when saved. |
+
+
+
+---
+

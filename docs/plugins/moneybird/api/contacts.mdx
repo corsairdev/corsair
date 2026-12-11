@@ -1,0 +1,1987 @@
+---
+title: "Moneybird API: Contacts"
+sidebarTitle: "Contacts"
+description: "Moneybird API reference for Contacts: 23 `moneybird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moneybird API reference](/plugins/moneybird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## additionalCharges.create
+
+`contacts.additionalCharges.create`
+
+Create an additional charge to be invoiced at start of next period: at the end of the current period, the additional charges for a contact are merged where possible and an invoice will be created for them (scope: sales_invoices)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.contacts.additionalCharges.create({
+	id: '458026356994737217',
+	product_id: '440009337465900001',
+	amount: '121.00',
+	period: '202604',
+	description: 'Consulting April',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `product_id` | `string \| number` | Yes | A unique record identifier |
+| `amount` | `string \| number` | Yes | The quantity on the invoice line, e.g. `1` or `5 x`. |
+| `price` | `string \| number \| null` | No | An amount of money. Both a decimal and a string '10,95' are accepted. A string is bound to the same range as a number, -1,000,000,000 &lt;= *n* &lt;= 1,000,000,000. |
+| `period` | `string` | Yes | The period the charge applies to, e.g. `20250101..20250131`, `202501..202503` or `this_month`. |
+| `description` | `string` | Yes | — |
+| `identifier` | `string` | No | Your own reference for this charge. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `contact_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `subscription_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `product_id` | `string \| number \| null` | No | A unique record identifier |
+| `detail_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `amount` | `string \| null \| null` | No | — |
+| `price` | `string \| null` | No | — |
+| `period` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+## additionalCharges.list
+
+`contacts.additionalCharges.list`
+
+Get additional charges: get the additional charges of the given contact (scope: sales_invoices)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.contacts.additionalCharges.list({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `include_billed` | `boolean \| string` | No | If true, includes the additional charges that have already been billed. Default is false. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  contact_id?: string | number | null | null,
+  subscription_id?: string | number | null | null,
+  product_id?: string | number | null,
+  detail_id?: string | number | null | null,
+  amount?: string | null | null,
+  price?: string | null,
+  period?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## archive
+
+`contacts.archive`
+
+Archive a contact: archives a contact (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.contacts.archive({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## contactPeople.create
+
+`contacts.contactPeople.create`
+
+Create a new contact person: creating a new contact person in the administration requires at least a `contact_person` hash including `firstname` and `lastname` (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.contacts.contactPeople.create({
+	contact_id: '387172987357643188',
+	contact_person: { firstname: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `contact_id` | `string \| number` | Yes | A unique record identifier |
+| `contact_person` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact_person full type">
+
+```text
+{
+  firstname?: string,
+  lastname?: string,
+  phone?: string,
+  email?: string,
+  department?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `contact_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `firstname` | `string \| null \| null` | No | — |
+| `lastname` | `string \| null \| null` | No | — |
+| `phone` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `department` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `version` | `number \| null` | No | — |
+
+
+
+---
+
+## contactPeople.delete
+
+`contacts.contactPeople.delete`
+
+Delete a contact person (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.contacts.contactPeople.delete({ contact_id: '387172987357643188', id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `contact_id` | `string \| number` | Yes | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## contactPeople.get
+
+`contacts.contactPeople.get`
+
+Get contact person (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.contacts.contactPeople.get({ contact_id: '387172987357643188', id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `contact_id` | `string \| number` | Yes | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `contact_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `firstname` | `string \| null \| null` | No | — |
+| `lastname` | `string \| null \| null` | No | — |
+| `phone` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `department` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `version` | `number \| null` | No | — |
+
+
+
+---
+
+## contactPeople.update
+
+`contacts.contactPeople.update`
+
+Update a contact person: when updating a contact, you only need to provide the information you want to change (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.contacts.contactPeople.update({
+	contact_id: '387172987357643188',
+	id: '458026356994737217',
+	contact_person: { firstname: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `contact_id` | `string \| number` | Yes | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `contact_person` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact_person full type">
+
+```text
+{
+  firstname?: string,
+  lastname?: string,
+  phone?: string,
+  email?: string,
+  department?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `contact_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `firstname` | `string \| null \| null` | No | — |
+| `lastname` | `string \| null \| null` | No | — |
+| `phone` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `department` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `version` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Create a new contact: creating a new contact in the administration requires at least a `company_name` or a `firstname` and `lastname` (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.contacts.create({
+	contact: {
+		company_name: 'Beachy BV',
+		firstname: 'Jana',
+		lastname: 'Berger',
+		country: 'NL',
+		send_invoices_to_email: 'billing@example.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  company_name?: string,
+  address1?: string,
+  address2?: string,
+  zipcode?: string,
+  city?: string,
+  country?: string,
+  phone?: string,
+  delivery_method?: string,
+  customer_id?: string,
+  tax_number?: string,
+  firstname?: string,
+  lastname?: string,
+  chamber_of_commerce?: string,
+  bank_account?: string,
+  send_invoices_to_attention?: string,
+  send_invoices_to_email?: string,
+  send_estimates_to_attention?: string,
+  send_estimates_to_email?: string,
+  send_reminders_to_attention?: string,
+  send_reminders_to_email?: string,
+  sepa_active?: boolean | string,
+  sepa_iban?: string,
+  sepa_iban_account_name?: string,
+  sepa_bic?: string,
+  sepa_mandate_id?: string,
+  sepa_mandate_date?: string,
+  sepa_sequence_type?: string,
+  si_identifier_type?: string,
+  si_identifier?: string,
+  invoice_workflow_id?: string | number,
+  estimate_workflow_id?: string | number,
+  email_ubl?: boolean | string,
+  direct_debit?: boolean | string,
+  custom_fields_attributes?: Record<string, {
+    id: string | number,
+    value: string
+  }> | {
+    id?: string | number,
+    value?: string
+  }[],
+  contact_person?: {
+    firstname: string,
+    lastname: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `company_name` | `any \| null` | No | — |
+| `firstname` | `string \| null \| null` | No | — |
+| `lastname` | `string \| null \| null` | No | — |
+| `address1` | `string \| null \| null` | No | — |
+| `address2` | `string \| null \| null` | No | — |
+| `zipcode` | `string \| null \| null` | No | — |
+| `city` | `string \| null \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `phone` | `string \| null \| null` | No | — |
+| `delivery_method` | `string \| null \| null` | No | — |
+| `customer_id` | `string \| null` | No | Will be assigned automatically if empty |
+| `tax_number` | `string \| null \| null` | No | — |
+| `chamber_of_commerce` | `string \| null \| null` | No | — |
+| `bank_account` | `string \| null \| null` | No | The SEPA IBAN of the contact, can be empty if no SEPA IBAN is set |
+| `is_trusted` | `boolean \| null` | No | — |
+| `max_transfer_amount` | `string \| null \| null` | No | — |
+| `attention` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `email_ubl` | `boolean \| null` | No | — |
+| `send_invoices_to_attention` | `string \| null \| null` | No | — |
+| `send_invoices_to_email` | `string \| null \| null` | No | — |
+| `send_estimates_to_attention` | `string \| null \| null` | No | — |
+| `send_estimates_to_email` | `string \| null \| null` | No | — |
+| `send_reminders_to_attention` | `string \| null \| null` | No | — |
+| `send_reminders_to_email` | `string \| null \| null` | No | — |
+| `direct_debit` | `boolean \| null` | No | — |
+| `sepa_active` | `boolean \| null \| null` | No | — |
+| `sepa_iban` | `string \| null \| null` | No | — |
+| `sepa_iban_account_name` | `string \| null \| null` | No | — |
+| `sepa_bic` | `string \| null \| null` | No | — |
+| `sepa_mandate_id` | `string \| null \| null` | No | — |
+| `sepa_mandate_date` | `string \| null \| null` | No | — |
+| `sepa_sequence_type` | `string \| null` | No | — |
+| `credit_card_number` | `string \| null \| null` | No | — |
+| `credit_card_reference` | `string \| null \| null` | No | — |
+| `credit_card_type` | `string \| null \| null` | No | — |
+| `tax_number_validated_at` | `string \| null \| null` | No | — |
+| `tax_number_valid` | `boolean \| null \| null` | No | — |
+| `invoice_workflow_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `estimate_workflow_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `si_identifier` | `string \| null \| null` | No | — |
+| `si_identifier_type` | `string \| null \| null` | No | — |
+| `moneybird_payments_mandate` | `boolean \| null` | No | Whether the contact has a valid Moneybird Payments mandate |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `sales_invoices_url` | `string \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `contact_people` | `object[] \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `events` | `object[] \| null` | No | Use `GET /{administration_id}/events` with `entity_type` and `entity_id` instead. |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  entity_id?: string | number | null | null,
+  entity_type?: string | null,
+  user_id?: string | number | null,
+  assignee_id?: string | number | null | null,
+  todo?: boolean | string | null | null,
+  note?: string | null | null,
+  completed_at?: string | null | null,
+  completed_by_id?: string | number | null | null,
+  todo_type?: string | null | null,
+  data?: {
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contact_people full type">
+
+```text
+{
+  id?: string | number | null | null,
+  contact_id?: string | number | null | null,
+  administration_id?: string | number | null,
+  firstname?: string | null | null,
+  lastname?: string | null | null,
+  phone?: string | null | null,
+  email?: string | null | null,
+  department?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null | null,
+  user_id?: string | number | null,
+  action?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | number | null | null,
+  link_entity_id?: string | number | null | null,
+  link_entity_type?: string | null | null,
+  data?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.contacts.delete({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## fetchByIds
+
+`contacts.fetchByIds`
+
+Fetch contacts with given ids: given a list of contact ids, returns the contact information belonging to the contacts (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.contacts.fetchByIds({
+	ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `ids` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  company_name?: any | null,
+  firstname?: string | null | null,
+  lastname?: string | null | null,
+  address1?: string | null | null,
+  address2?: string | null | null,
+  zipcode?: string | null | null,
+  city?: string | null | null,
+  country?: string | null,
+  phone?: string | null | null,
+  delivery_method?: string | null | null,
+  customer_id?: string | null,
+  tax_number?: string | null | null,
+  chamber_of_commerce?: string | null | null,
+  bank_account?: string | null | null,
+  is_trusted?: boolean | null,
+  max_transfer_amount?: string | null | null,
+  attention?: string | null | null,
+  email?: string | null | null,
+  email_ubl?: boolean | null,
+  send_invoices_to_attention?: string | null | null,
+  send_invoices_to_email?: string | null | null,
+  send_estimates_to_attention?: string | null | null,
+  send_estimates_to_email?: string | null | null,
+  send_reminders_to_attention?: string | null | null,
+  send_reminders_to_email?: string | null | null,
+  direct_debit?: boolean | null,
+  sepa_active?: boolean | null | null,
+  sepa_iban?: string | null | null,
+  sepa_iban_account_name?: string | null | null,
+  sepa_bic?: string | null | null,
+  sepa_mandate_id?: string | null | null,
+  sepa_mandate_date?: string | null | null,
+  sepa_sequence_type?: string | null,
+  credit_card_number?: string | null | null,
+  credit_card_reference?: string | null | null,
+  credit_card_type?: string | null | null,
+  tax_number_validated_at?: string | null | null,
+  tax_number_valid?: boolean | null | null,
+  invoice_workflow_id?: string | number | null | null,
+  estimate_workflow_id?: string | number | null | null,
+  si_identifier?: string | null | null,
+  si_identifier_type?: string | null | null,
+  moneybird_payments_mandate?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  sales_invoices_url?: string | null,
+  notes?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    entity_id?: string | number | null | null,
+    entity_type?: string | null,
+    user_id?: string | number | null,
+    assignee_id?: string | number | null | null,
+    todo?: boolean | string | null | null,
+    note?: string | null | null,
+    completed_at?: string | null | null,
+    completed_by_id?: string | number | null | null,
+    todo_type?: string | null | null,
+    data?: {
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  custom_fields?: {
+    id?: string | number | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  contact_people?: {
+    id?: string | number | null | null,
+    contact_id?: string | number | null | null,
+    administration_id?: string | number | null,
+    firstname?: string | null | null,
+    lastname?: string | null | null,
+    phone?: string | null | null,
+    email?: string | null | null,
+    department?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    version?: number | null
+  }[] | null,
+  archived?: boolean | null,
+  events?: {
+    id?: string | number | null,
+    administration_id?: string | number | null | null,
+    user_id?: string | number | null,
+    action?: string | null,
+    entity_type?: string | null,
+    entity_id?: string | number | null | null,
+    link_entity_id?: string | number | null | null,
+    link_entity_type?: string | null | null,
+    data?: {
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## filter
+
+`contacts.filter`
+
+Filter contacts, one page at a time (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.contacts.filter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `filter` | `string` | No | Filters are `key:value` terms separated by commas (e.g. `first_name:henk,contact_type:company`). Any filter you pass replaces the defaults below entirely, so include every key you need. Available filters: \| **Filter** \| **Type** \| **Default** \| **Description** \| \| - \| - \| - \| - \| \| created_after \| `String` \| \| Select contacts created after the given time (exclusive). ISO 8601 formatted string. The time to compare with is in UTC timezone \| \| updated_after \| `String` \| \| Select contacts updated after the given time (exclusive). ISO 8601 formatted string. The time to compare with is in UTC timezone \| \| first_name \| `String` \| \| Select contacts with the given first name. Case-insensitive \| \| last_name \| `String` \| \| Select contacts with the given last name. Case-insensitive \| \| estimate_workflow_id \| `Integer` \| \| Filters contacts by a single Estimate workflow \| \| invoice_workflow_id \| `Integer` \| \| Filters contacts by a single Invoice workflow \| \| contact_type \| `String` \| \| The contact type. Possible values `all`, `company`, `private_individual` \| \| delivery_method \| `String` \| \| The delivery method for invoices. Possible values. Possible values `all`, `email`, `post`, `manual`, `peppol`, `simplerinvoicing` \| \| trusted_type \| `String` \| \| Whether the contact is trusted. Possible values `all`, `trusted`, `not_trusted` \| \| mandate_type \| `String` \| \| The direct debit mandate of the contact. Possible values `all`, `manual` (the SEPA mandate fields are filled in), `adyen` (an accepted Moneybird mandate), `none` (no mandate at all) \| |
+| `query` | `string` | No | Free-text search across name, contact people, email, phone, customer id, tax number, chamber of commerce, IBAN, and address fields. |
+| `include_archived` | `boolean \| string` | No | — |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page; 100 when left out), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  company_name?: any | null,
+  firstname?: string | null | null,
+  lastname?: string | null | null,
+  address1?: string | null | null,
+  address2?: string | null | null,
+  zipcode?: string | null | null,
+  city?: string | null | null,
+  country?: string | null,
+  phone?: string | null | null,
+  delivery_method?: string | null | null,
+  customer_id?: string | null,
+  tax_number?: string | null | null,
+  chamber_of_commerce?: string | null | null,
+  bank_account?: string | null | null,
+  is_trusted?: boolean | null,
+  max_transfer_amount?: string | null | null,
+  attention?: string | null | null,
+  email?: string | null | null,
+  email_ubl?: boolean | null,
+  send_invoices_to_attention?: string | null | null,
+  send_invoices_to_email?: string | null | null,
+  send_estimates_to_attention?: string | null | null,
+  send_estimates_to_email?: string | null | null,
+  send_reminders_to_attention?: string | null | null,
+  send_reminders_to_email?: string | null | null,
+  direct_debit?: boolean | null,
+  sepa_active?: boolean | null | null,
+  sepa_iban?: string | null | null,
+  sepa_iban_account_name?: string | null | null,
+  sepa_bic?: string | null | null,
+  sepa_mandate_id?: string | null | null,
+  sepa_mandate_date?: string | null | null,
+  sepa_sequence_type?: string | null,
+  credit_card_number?: string | null | null,
+  credit_card_reference?: string | null | null,
+  credit_card_type?: string | null | null,
+  tax_number_validated_at?: string | null | null,
+  tax_number_valid?: boolean | null | null,
+  invoice_workflow_id?: string | number | null | null,
+  estimate_workflow_id?: string | number | null | null,
+  si_identifier?: string | null | null,
+  si_identifier_type?: string | null | null,
+  moneybird_payments_mandate?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  sales_invoices_url?: string | null,
+  notes?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    entity_id?: string | number | null | null,
+    entity_type?: string | null,
+    user_id?: string | number | null,
+    assignee_id?: string | number | null | null,
+    todo?: boolean | string | null | null,
+    note?: string | null | null,
+    completed_at?: string | null | null,
+    completed_by_id?: string | number | null | null,
+    todo_type?: string | null | null,
+    data?: {
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  custom_fields?: {
+    id?: string | number | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  contact_people?: {
+    id?: string | number | null | null,
+    contact_id?: string | number | null | null,
+    administration_id?: string | number | null,
+    firstname?: string | null | null,
+    lastname?: string | null | null,
+    phone?: string | null | null,
+    email?: string | null | null,
+    department?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    version?: number | null
+  }[] | null,
+  archived?: boolean | null,
+  events?: {
+    id?: string | number | null,
+    administration_id?: string | number | null | null,
+    user_id?: string | number | null,
+    action?: string | null,
+    entity_type?: string | null,
+    entity_id?: string | number | null | null,
+    link_entity_id?: string | number | null | null,
+    link_entity_type?: string | null | null,
+    data?: {
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get contact (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.contacts.get({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `include_archived` | `boolean \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `company_name` | `any \| null` | No | — |
+| `firstname` | `string \| null \| null` | No | — |
+| `lastname` | `string \| null \| null` | No | — |
+| `address1` | `string \| null \| null` | No | — |
+| `address2` | `string \| null \| null` | No | — |
+| `zipcode` | `string \| null \| null` | No | — |
+| `city` | `string \| null \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `phone` | `string \| null \| null` | No | — |
+| `delivery_method` | `string \| null \| null` | No | — |
+| `customer_id` | `string \| null` | No | Will be assigned automatically if empty |
+| `tax_number` | `string \| null \| null` | No | — |
+| `chamber_of_commerce` | `string \| null \| null` | No | — |
+| `bank_account` | `string \| null \| null` | No | The SEPA IBAN of the contact, can be empty if no SEPA IBAN is set |
+| `is_trusted` | `boolean \| null` | No | — |
+| `max_transfer_amount` | `string \| null \| null` | No | — |
+| `attention` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `email_ubl` | `boolean \| null` | No | — |
+| `send_invoices_to_attention` | `string \| null \| null` | No | — |
+| `send_invoices_to_email` | `string \| null \| null` | No | — |
+| `send_estimates_to_attention` | `string \| null \| null` | No | — |
+| `send_estimates_to_email` | `string \| null \| null` | No | — |
+| `send_reminders_to_attention` | `string \| null \| null` | No | — |
+| `send_reminders_to_email` | `string \| null \| null` | No | — |
+| `direct_debit` | `boolean \| null` | No | — |
+| `sepa_active` | `boolean \| null \| null` | No | — |
+| `sepa_iban` | `string \| null \| null` | No | — |
+| `sepa_iban_account_name` | `string \| null \| null` | No | — |
+| `sepa_bic` | `string \| null \| null` | No | — |
+| `sepa_mandate_id` | `string \| null \| null` | No | — |
+| `sepa_mandate_date` | `string \| null \| null` | No | — |
+| `sepa_sequence_type` | `string \| null` | No | — |
+| `credit_card_number` | `string \| null \| null` | No | — |
+| `credit_card_reference` | `string \| null \| null` | No | — |
+| `credit_card_type` | `string \| null \| null` | No | — |
+| `tax_number_validated_at` | `string \| null \| null` | No | — |
+| `tax_number_valid` | `boolean \| null \| null` | No | — |
+| `invoice_workflow_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `estimate_workflow_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `si_identifier` | `string \| null \| null` | No | — |
+| `si_identifier_type` | `string \| null \| null` | No | — |
+| `moneybird_payments_mandate` | `boolean \| null` | No | Whether the contact has a valid Moneybird Payments mandate |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `sales_invoices_url` | `string \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `contact_people` | `object[] \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `events` | `object[] \| null` | No | Use `GET /{administration_id}/events` with `entity_type` and `entity_id` instead. |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  entity_id?: string | number | null | null,
+  entity_type?: string | null,
+  user_id?: string | number | null,
+  assignee_id?: string | number | null | null,
+  todo?: boolean | string | null | null,
+  note?: string | null | null,
+  completed_at?: string | null | null,
+  completed_by_id?: string | number | null | null,
+  todo_type?: string | null | null,
+  data?: {
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contact_people full type">
+
+```text
+{
+  id?: string | number | null | null,
+  contact_id?: string | number | null | null,
+  administration_id?: string | number | null,
+  firstname?: string | null | null,
+  lastname?: string | null | null,
+  phone?: string | null | null,
+  email?: string | null | null,
+  department?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null | null,
+  user_id?: string | number | null,
+  action?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | number | null | null,
+  link_entity_id?: string | number | null | null,
+  link_entity_type?: string | null | null,
+  data?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByCustomerId
+
+`contacts.getByCustomerId`
+
+Get contact by customer id (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.contacts.getByCustomerId({ customer_id: 'C-1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `customer_id` | `string` | Yes | The customer number of the contact, not the contact's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `company_name` | `any \| null` | No | — |
+| `firstname` | `string \| null \| null` | No | — |
+| `lastname` | `string \| null \| null` | No | — |
+| `address1` | `string \| null \| null` | No | — |
+| `address2` | `string \| null \| null` | No | — |
+| `zipcode` | `string \| null \| null` | No | — |
+| `city` | `string \| null \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `phone` | `string \| null \| null` | No | — |
+| `delivery_method` | `string \| null \| null` | No | — |
+| `customer_id` | `string \| null` | No | Will be assigned automatically if empty |
+| `tax_number` | `string \| null \| null` | No | — |
+| `chamber_of_commerce` | `string \| null \| null` | No | — |
+| `bank_account` | `string \| null \| null` | No | The SEPA IBAN of the contact, can be empty if no SEPA IBAN is set |
+| `is_trusted` | `boolean \| null` | No | — |
+| `max_transfer_amount` | `string \| null \| null` | No | — |
+| `attention` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `email_ubl` | `boolean \| null` | No | — |
+| `send_invoices_to_attention` | `string \| null \| null` | No | — |
+| `send_invoices_to_email` | `string \| null \| null` | No | — |
+| `send_estimates_to_attention` | `string \| null \| null` | No | — |
+| `send_estimates_to_email` | `string \| null \| null` | No | — |
+| `send_reminders_to_attention` | `string \| null \| null` | No | — |
+| `send_reminders_to_email` | `string \| null \| null` | No | — |
+| `direct_debit` | `boolean \| null` | No | — |
+| `sepa_active` | `boolean \| null \| null` | No | — |
+| `sepa_iban` | `string \| null \| null` | No | — |
+| `sepa_iban_account_name` | `string \| null \| null` | No | — |
+| `sepa_bic` | `string \| null \| null` | No | — |
+| `sepa_mandate_id` | `string \| null \| null` | No | — |
+| `sepa_mandate_date` | `string \| null \| null` | No | — |
+| `sepa_sequence_type` | `string \| null` | No | — |
+| `credit_card_number` | `string \| null \| null` | No | — |
+| `credit_card_reference` | `string \| null \| null` | No | — |
+| `credit_card_type` | `string \| null \| null` | No | — |
+| `tax_number_validated_at` | `string \| null \| null` | No | — |
+| `tax_number_valid` | `boolean \| null \| null` | No | — |
+| `invoice_workflow_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `estimate_workflow_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `si_identifier` | `string \| null \| null` | No | — |
+| `si_identifier_type` | `string \| null \| null` | No | — |
+| `moneybird_payments_mandate` | `boolean \| null` | No | Whether the contact has a valid Moneybird Payments mandate |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `sales_invoices_url` | `string \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `contact_people` | `object[] \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `events` | `object[] \| null` | No | Use `GET /{administration_id}/events` with `entity_type` and `entity_id` instead. |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  entity_id?: string | number | null | null,
+  entity_type?: string | null,
+  user_id?: string | number | null,
+  assignee_id?: string | number | null | null,
+  todo?: boolean | string | null | null,
+  note?: string | null | null,
+  completed_at?: string | null | null,
+  completed_by_id?: string | number | null | null,
+  todo_type?: string | null | null,
+  data?: {
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contact_people full type">
+
+```text
+{
+  id?: string | number | null | null,
+  contact_id?: string | number | null | null,
+  administration_id?: string | number | null,
+  firstname?: string | null | null,
+  lastname?: string | null | null,
+  phone?: string | null | null,
+  email?: string | null | null,
+  department?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null | null,
+  user_id?: string | number | null,
+  action?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | number | null | null,
+  link_entity_id?: string | number | null | null,
+  link_entity_type?: string | null | null,
+  data?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List all contacts, one page at a time (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.contacts.list({ per_page: 100, query: 'Beachy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `per_page` | `number \| string` | No | — |
+| `page` | `number \| string` | No | — |
+| `query` | `string` | No | Free-text search across name, contact people, email, phone, customer id, tax number, chamber of commerce, IBAN, and address fields. |
+| `include_archived` | `boolean \| string` | No | — |
+| `todo` | `string` | No | — |
+| `contact_field` | `string` | No | — |
+| `contact_value` | `string` | No | — |
+| `contact_import_id` | `number \| string` | No | Restrict to contacts created by the given contact import batch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page; 100 when left out), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  company_name?: any | null,
+  firstname?: string | null | null,
+  lastname?: string | null | null,
+  address1?: string | null | null,
+  address2?: string | null | null,
+  zipcode?: string | null | null,
+  city?: string | null | null,
+  country?: string | null,
+  phone?: string | null | null,
+  delivery_method?: string | null | null,
+  customer_id?: string | null,
+  tax_number?: string | null | null,
+  chamber_of_commerce?: string | null | null,
+  bank_account?: string | null | null,
+  is_trusted?: boolean | null,
+  max_transfer_amount?: string | null | null,
+  attention?: string | null | null,
+  email?: string | null | null,
+  email_ubl?: boolean | null,
+  send_invoices_to_attention?: string | null | null,
+  send_invoices_to_email?: string | null | null,
+  send_estimates_to_attention?: string | null | null,
+  send_estimates_to_email?: string | null | null,
+  send_reminders_to_attention?: string | null | null,
+  send_reminders_to_email?: string | null | null,
+  direct_debit?: boolean | null,
+  sepa_active?: boolean | null | null,
+  sepa_iban?: string | null | null,
+  sepa_iban_account_name?: string | null | null,
+  sepa_bic?: string | null | null,
+  sepa_mandate_id?: string | null | null,
+  sepa_mandate_date?: string | null | null,
+  sepa_sequence_type?: string | null,
+  credit_card_number?: string | null | null,
+  credit_card_reference?: string | null | null,
+  credit_card_type?: string | null | null,
+  tax_number_validated_at?: string | null | null,
+  tax_number_valid?: boolean | null | null,
+  invoice_workflow_id?: string | number | null | null,
+  estimate_workflow_id?: string | number | null | null,
+  si_identifier?: string | null | null,
+  si_identifier_type?: string | null | null,
+  moneybird_payments_mandate?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  sales_invoices_url?: string | null,
+  notes?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    entity_id?: string | number | null | null,
+    entity_type?: string | null,
+    user_id?: string | number | null,
+    assignee_id?: string | number | null | null,
+    todo?: boolean | string | null | null,
+    note?: string | null | null,
+    completed_at?: string | null | null,
+    completed_by_id?: string | number | null | null,
+    todo_type?: string | null | null,
+    data?: {
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  custom_fields?: {
+    id?: string | number | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  contact_people?: {
+    id?: string | number | null | null,
+    contact_id?: string | number | null | null,
+    administration_id?: string | number | null,
+    firstname?: string | null | null,
+    lastname?: string | null | null,
+    phone?: string | null | null,
+    email?: string | null | null,
+    department?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    version?: number | null
+  }[] | null,
+  archived?: boolean | null,
+  events?: {
+    id?: string | number | null,
+    administration_id?: string | number | null | null,
+    user_id?: string | number | null,
+    action?: string | null,
+    entity_type?: string | null,
+    entity_id?: string | number | null | null,
+    link_entity_id?: string | number | null | null,
+    link_entity_type?: string | null | null,
+    data?: {
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDuplicates
+
+`contacts.listDuplicates`
+
+List possible duplicate contacts, one page at a time (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.contacts.listDuplicates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page; 100 when left out), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  contacts?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    company_name?: string | null | null,
+    firstname?: string | null | null,
+    lastname?: string | null | null,
+    address1?: string | null | null,
+    address2?: string | null | null,
+    zipcode?: string | null | null,
+    city?: string | null | null,
+    country?: string | null,
+    phone?: string | null | null,
+    delivery_method?: string | null | null,
+    customer_id?: string | null,
+    tax_number?: string | null | null,
+    chamber_of_commerce?: string | null | null,
+    bank_account?: string | null | null,
+    is_trusted?: boolean | null,
+    max_transfer_amount?: string | null | null,
+    attention?: string | null | null,
+    email?: string | null | null,
+    email_ubl?: boolean | null,
+    send_invoices_to_attention?: string | null | null,
+    send_invoices_to_email?: string | null | null,
+    send_estimates_to_attention?: string | null | null,
+    send_estimates_to_email?: string | null | null,
+    send_reminders_to_attention?: string | null | null,
+    send_reminders_to_email?: string | null | null,
+    direct_debit?: boolean | null,
+    sepa_active?: boolean | null | null,
+    sepa_iban?: string | null | null,
+    sepa_iban_account_name?: string | null | null,
+    sepa_bic?: string | null | null,
+    sepa_mandate_id?: string | null | null,
+    sepa_mandate_date?: string | null | null,
+    sepa_sequence_type?: string | null,
+    credit_card_number?: string | null | null,
+    credit_card_reference?: string | null | null,
+    credit_card_type?: string | null | null,
+    tax_number_validated_at?: string | null | null,
+    tax_number_valid?: boolean | null | null,
+    invoice_workflow_id?: string | number | null | null,
+    estimate_workflow_id?: string | number | null | null,
+    si_identifier?: string | null | null,
+    si_identifier_type?: string | null | null,
+    moneybird_payments_mandate?: boolean | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    version?: number | null,
+    sales_invoices_url?: string | null,
+    notes?: {
+      id?: string | number | null,
+      administration_id?: string | number | null,
+      entity_id?: string | number | null | null,
+      entity_type?: string | null,
+      user_id?: string | number | null,
+      assignee_id?: string | number | null | null,
+      todo?: boolean | string | null | null,
+      note?: string | null | null,
+      completed_at?: string | null | null,
+      completed_by_id?: string | number | null | null,
+      todo_type?: string | null | null,
+      data?: {
+      } | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    custom_fields?: {
+      id?: string | number | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    contact_people?: {
+      id?: string | number | null | null,
+      contact_id?: string | number | null | null,
+      administration_id?: string | number | null,
+      firstname?: string | null | null,
+      lastname?: string | null | null,
+      phone?: string | null | null,
+      email?: string | null | null,
+      department?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      version?: number | null
+    }[] | null,
+    archived?: boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`contacts.listVersions`
+
+List all ids and versions (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.contacts.listVersions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `filter` | `string` | No | Comma-separated `key:value` filter terms. Same syntax as `GET /contacts/filter` — see that operation's description for the available keys. |
+| `include_archived` | `boolean \| string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  version?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## notes.create
+
+`contacts.notes.create`
+
+Adds note to entity: adds a note to the contact (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.contacts.notes.create({
+	contact_id: '387172987357643188',
+	note: { note: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `contact_id` | `string \| number` | Yes | A unique record identifier |
+| `note` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="note full type">
+
+```text
+{
+  note?: string,
+  todo?: boolean | string,
+  assignee_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `entity_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `entity_type` | `string \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | A unique record identifier |
+| `assignee_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `todo` | `boolean \| string \| null \| null` | No | — |
+| `note` | `string \| null \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `completed_by_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `todo_type` | `string \| null \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notes.delete
+
+`contacts.notes.delete`
+
+Destroys note from entity (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.contacts.notes.delete({ contact_id: '387172987357643188', id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `contact_id` | `string \| number` | Yes | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## paymentsMandate.createUrl
+
+`contacts.paymentsMandate.createUrl`
+
+Request an URL for setting up a Moneybird Payments mandate: obtains an URL for setting up a Moneybird Payments mandate (scopes: sales_invoices and settings)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.contacts.paymentsMandate.createUrl({
+	contact_id: '387172987357643188',
+	mandate_request: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `contact_id` | `string \| number` | Yes | A unique record identifier |
+| `mandate_request` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="mandate_request full type">
+
+```text
+{
+  identity_id?: string | number,
+  workflow_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## paymentsMandate.delete
+
+`contacts.paymentsMandate.delete`
+
+Delete a stored Moneybird Payments mandate (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.contacts.paymentsMandate.delete({ contact_id: '387172987357643188' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `contact_id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## paymentsMandate.get
+
+`contacts.paymentsMandate.get`
+
+Get Moneybird Payments mandate (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.contacts.paymentsMandate.get({ contact_id: '387172987357643188' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `contact_id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null \| null` | No | — |
+| `sepa_mandate` | `boolean \| null` | No | — |
+| `bank` | `string \| null \| null` | No | — |
+| `iban` | `string \| null \| null` | No | — |
+| `bic` | `string \| null \| null` | No | — |
+| `iban_account_name` | `string \| null \| null` | No | — |
+| `card_expiry_month` | `string \| null \| null` | No | — |
+| `card_expiry_year` | `string \| null \| null` | No | — |
+| `card_final_digits` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## paymentsMandate.request
+
+`contacts.paymentsMandate.request`
+
+Email the contact a request to set up a Moneybird Payments direct debit mandate (they pay 15 cents to confirm) (scopes: sales_invoices and settings)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.contacts.paymentsMandate.request({
+	contact_id: '387172987357643188',
+	mandate_request: { email_message: 'jana.berger@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `contact_id` | `string \| number` | Yes | A unique record identifier |
+| `mandate_request` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="mandate_request full type">
+
+```text
+{
+  email_message?: string,
+  identity_id?: string | number,
+  workflow_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a contact: when updating a contact, you only need to provide the information you want to change (scopes: any of estimates, sales_invoices, documents, bank or settings)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.contacts.update({
+	id: '387172987357643188',
+	contact: { city: 'Amsterdam' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  company_name?: string,
+  address1?: string,
+  address2?: string,
+  zipcode?: string,
+  city?: string,
+  country?: string,
+  phone?: string,
+  delivery_method?: string,
+  email_ubl?: boolean | string,
+  customer_id?: string,
+  tax_number?: string,
+  firstname?: string,
+  lastname?: string,
+  chamber_of_commerce?: string,
+  bank_account?: string,
+  send_invoices_to_attention?: string,
+  send_invoices_to_email?: string,
+  send_estimates_to_attention?: string,
+  send_estimates_to_email?: string,
+  send_reminders_to_attention?: string,
+  send_reminders_to_email?: string,
+  sepa_active?: boolean | string,
+  sepa_iban?: string,
+  sepa_iban_account_name?: string,
+  sepa_bic?: string,
+  sepa_mandate_id?: string,
+  sepa_mandate_date?: string,
+  sepa_sequence_type?: string,
+  invoice_workflow_id?: string | number,
+  estimate_workflow_id?: string | number,
+  si_identifier_type?: string,
+  si_identifier?: string,
+  direct_debit?: boolean | string,
+  custom_fields_attributes?: Record<string, {
+    id: string | number,
+    value: string
+  }> | {
+    id?: string | number,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `company_name` | `any \| null` | No | — |
+| `firstname` | `string \| null \| null` | No | — |
+| `lastname` | `string \| null \| null` | No | — |
+| `address1` | `string \| null \| null` | No | — |
+| `address2` | `string \| null \| null` | No | — |
+| `zipcode` | `string \| null \| null` | No | — |
+| `city` | `string \| null \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `phone` | `string \| null \| null` | No | — |
+| `delivery_method` | `string \| null \| null` | No | — |
+| `customer_id` | `string \| null` | No | Will be assigned automatically if empty |
+| `tax_number` | `string \| null \| null` | No | — |
+| `chamber_of_commerce` | `string \| null \| null` | No | — |
+| `bank_account` | `string \| null \| null` | No | The SEPA IBAN of the contact, can be empty if no SEPA IBAN is set |
+| `is_trusted` | `boolean \| null` | No | — |
+| `max_transfer_amount` | `string \| null \| null` | No | — |
+| `attention` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `email_ubl` | `boolean \| null` | No | — |
+| `send_invoices_to_attention` | `string \| null \| null` | No | — |
+| `send_invoices_to_email` | `string \| null \| null` | No | — |
+| `send_estimates_to_attention` | `string \| null \| null` | No | — |
+| `send_estimates_to_email` | `string \| null \| null` | No | — |
+| `send_reminders_to_attention` | `string \| null \| null` | No | — |
+| `send_reminders_to_email` | `string \| null \| null` | No | — |
+| `direct_debit` | `boolean \| null` | No | — |
+| `sepa_active` | `boolean \| null \| null` | No | — |
+| `sepa_iban` | `string \| null \| null` | No | — |
+| `sepa_iban_account_name` | `string \| null \| null` | No | — |
+| `sepa_bic` | `string \| null \| null` | No | — |
+| `sepa_mandate_id` | `string \| null \| null` | No | — |
+| `sepa_mandate_date` | `string \| null \| null` | No | — |
+| `sepa_sequence_type` | `string \| null` | No | — |
+| `credit_card_number` | `string \| null \| null` | No | — |
+| `credit_card_reference` | `string \| null \| null` | No | — |
+| `credit_card_type` | `string \| null \| null` | No | — |
+| `tax_number_validated_at` | `string \| null \| null` | No | — |
+| `tax_number_valid` | `boolean \| null \| null` | No | — |
+| `invoice_workflow_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `estimate_workflow_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `si_identifier` | `string \| null \| null` | No | — |
+| `si_identifier_type` | `string \| null \| null` | No | — |
+| `moneybird_payments_mandate` | `boolean \| null` | No | Whether the contact has a valid Moneybird Payments mandate |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `sales_invoices_url` | `string \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `contact_people` | `object[] \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `events` | `object[] \| null` | No | Use `GET /{administration_id}/events` with `entity_type` and `entity_id` instead. |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  entity_id?: string | number | null | null,
+  entity_type?: string | null,
+  user_id?: string | number | null,
+  assignee_id?: string | number | null | null,
+  todo?: boolean | string | null | null,
+  note?: string | null | null,
+  completed_at?: string | null | null,
+  completed_by_id?: string | number | null | null,
+  todo_type?: string | null | null,
+  data?: {
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contact_people full type">
+
+```text
+{
+  id?: string | number | null | null,
+  contact_id?: string | number | null | null,
+  administration_id?: string | number | null,
+  firstname?: string | null | null,
+  lastname?: string | null | null,
+  phone?: string | null | null,
+  email?: string | null | null,
+  department?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null | null,
+  user_id?: string | number | null,
+  action?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | number | null | null,
+  link_entity_id?: string | number | null | null,
+  link_entity_type?: string | null | null,
+  data?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

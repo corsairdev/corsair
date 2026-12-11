@@ -1,0 +1,723 @@
+---
+title: "Neo4j API: Graphql Apis"
+sidebarTitle: "Graphql Apis"
+description: "Neo4j API reference for Graphql Apis: 12 `neo4j.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Neo4j API reference](/plugins/neo4j/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## authProviders.create
+
+`graphqlApis.authProviders.create`
+
+Creates an Authentication Provider for a GraphQL Data API. (v1beta5) Needs approval: Adds a way to call the GraphQL API and returns its API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.graphqlApis.authProviders.create({
+	instanceId: 'db1d1234',
+	dataApiId: '2a4c8e1f',
+	name: 'storefront-key',
+	type: 'api-key',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `dataApiId` | `string` | Yes | Data API ID |
+| `name` | `string` | Yes | The name of the authentication provider. |
+| `type` | `api-key \| jwks` | Yes | The type of the authentication provider. |
+| `enabled` | `boolean` | No | Indicates if the authentication provider is allowed to access the Data API. Default is true. |
+| `url` | `string` | No | The JWKS URL that you want the bearer tokens in incoming Data API requests to be validated against. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details of a newly created authentication provider for a Data API. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  key?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authProviders.delete
+
+`graphqlApis.authProviders.delete`
+
+Deletes an authentication provider. (v1beta5) Needs approval: Deletes the auth provider; its API key or JWKS sign-ins stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.graphqlApis.authProviders.delete({ instanceId: 'db1d1234', dataApiId: '2a4c8e1f', authProviderId: '1ad1b4e5-7f2c-4e3b-9a6d-0c8f2e7b5d13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `dataApiId` | `string` | Yes | Data API ID |
+| `authProviderId` | `string` | Yes | Authentication provider ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details of an authentication provider for a Data API. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  enabled?: boolean | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authProviders.get
+
+`graphqlApis.authProviders.get`
+
+Returns details of an authentication provider of a GraphQL Data API. (v1beta5)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.graphqlApis.authProviders.get({ instanceId: 'db1d1234', dataApiId: '2a4c8e1f', authProviderId: '1ad1b4e5-7f2c-4e3b-9a6d-0c8f2e7b5d13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `dataApiId` | `string` | Yes | Data API ID |
+| `authProviderId` | `string` | Yes | Authentication provider ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details of an authentication provider for a Data API. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  enabled?: boolean | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authProviders.list
+
+`graphqlApis.authProviders.list`
+
+Returns Authentication Providers of a GraphQL Data API. (v1beta5)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.graphqlApis.authProviders.list({ instanceId: 'db1d1234', dataApiId: '2a4c8e1f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `dataApiId` | `string` | Yes | Data API ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authProviders.update
+
+`graphqlApis.authProviders.update`
+
+Edits an authentication provider configuration. (v1beta5) Needs approval: Can turn an auth provider on or off or change its JWKS URL, which decides who can call the GraphQL API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.graphqlApis.authProviders.update({
+	instanceId: 'db1d1234',
+	dataApiId: '2a4c8e1f',
+	authProviderId: '1ad1b4e5-7f2c-4e3b-9a6d-0c8f2e7b5d13',
+	name: 'storefront-key-2026',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `dataApiId` | `string` | Yes | Data API ID |
+| `authProviderId` | `string` | Yes | Authentication provider ID |
+| `name` | `string` | No | The name of the authentication provider. |
+| `enabled` | `boolean` | No | Indicates if the authentication provider is allowed to access the Data API. |
+| `url` | `string` | No | The JWKS URL that you want the bearer tokens in incoming Data API requests to be validated against. Only applicable for JWKS type providers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details of an authentication provider for a Data API. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  enabled?: boolean | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`graphqlApis.create`
+
+This endpoint starts the creation process of an Aura GraphQL Data API. Creating a GraphQL Data API is an asynchronous operation. You can poll the current status of this operation by periodically getting the GraphQL Data API details for the GraphQL Data API ID using the GET /data-apis/graphql/&#123;data-apiId&#125; endpoint. Once the status transitions from "creating" to "ready" you may begin to use your GraphQL Data API. This endpoint returns your GraphQL Data API ID, any API keys, and connection URL in the response body for you to use once the GraphQL Data API is running. It is important to store any API keys as you cannot get the value of these API keys again. (v1beta5) Needs approval: Creates a GraphQL API callable from the internet and returns the key of each API-key auth provider it creates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.graphqlApis.create({
+	instanceId: 'db1d1234',
+	name: 'products-api',
+	type_definitions: 'dHlwZSBQcm9kdWN0IEBub2RlIHsKICAgIHByb2R1Y3ROYW1lOiBTdHJpbmcKICAgIGNhdGVnb3J5OiBbQ2F0ZWdvcnkhXSEgQHJlbGF0aW9uc2hpcCh0eXBlOiAiUEFSVF9PRiIsIGRpcmVjdGlvbjogT1VUKQp9Cgp0eXBlIENhdGVnb3J5IEBub2RlIHsKICAgIGNhdGVnb3J5TmFtZTogU3RyaW5nCiAgICBwcm9kdWN0czogW1Byb2R1Y3QhXSEgQHJlbGF0aW9uc2hpcCh0eXBlOiAiUEFSVF9PRiIsIGRpcmVjdGlvbjogSU4pCn0K',
+	aura_instance: { username: 'neo4j', password: 'aura-instance-password' },
+	security: {
+		authentication_providers: [{ name: 'products-api', type: 'api-key' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `name` | `string` | Yes | The name of the Data API. |
+| `aura_instance` | `object` | Yes | — |
+| `type_definitions` | `string` | Yes | Your base64-encoded @neo4j/graphql type definitions. These should be compatabile with version 7 of the library. You can validate your type definitions by visiting https://graphql-toolbox.neo4j.io/. |
+| `features` | `object` | No | — |
+| `security` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="aura_instance full type">
+
+```text
+{
+  username: string,
+  password: string
+}
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  subgraph?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="security full type">
+
+```text
+{
+  cors_policy?: {
+    allowed_origins: string[]
+  },
+  authentication_providers: (
+    {
+      name: string,
+      type: api-key,
+      enabled?: boolean
+    } | {
+      name: string,
+      type: jwks,
+      enabled?: boolean,
+      url: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  url?: string | null,
+  authentication_providers?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      enabled?: boolean | null,
+      key?: string | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      enabled?: boolean | null,
+      url?: string | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`graphqlApis.delete`
+
+Deletes a GraphQL Data API. (v1beta5) Needs approval: Deletes the GraphQL API; its URL and keys stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.graphqlApis.delete({ instanceId: 'db1d1234', dataApiId: '2a4c8e1f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `dataApiId` | `string` | Yes | Data API ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Summary of an Aura GraphQL Data API. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`graphqlApis.get`
+
+Returns GraphQL Data API details. (v1beta5)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.graphqlApis.get({ instanceId: 'db1d1234', dataApiId: '2a4c8e1f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `dataApiId` | `string` | Yes | Data API ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Describes an Aura GraphQL Data API. |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  url?: string | null,
+  type_definitions?: string | null,
+  features?: {
+    subgraph?: boolean | null
+  } | null,
+  security?: {
+    cors_policy?: {
+      allowed_origins?: string[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  message?: string | null,
+  reason?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`graphqlApis.list`
+
+Returns a list of GraphQL Data APIs. (v1beta5)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.graphqlApis.list({ instanceId: 'db1d1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`graphqlApis.pause`
+
+This endpoint starts the pausing process of an existing Aura GraphQL Data API. Pausing a GraphQL Data API is an asynchronous operation. You can poll the current status of this operation by periodically getting the GraphQL Data API details for the GraphQL Data API ID using the GET /data-apis/graphql/&#123;data-apiId&#125; endpoint. The GraphQL Data API will only be paused once the status transitions from "pausing" to "paused". (v1beta5)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.graphqlApis.pause({ instanceId: 'db1d1234', dataApiId: '2a4c8e1f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `dataApiId` | `string` | Yes | Data API ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Summary of an Aura GraphQL Data API. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`graphqlApis.resume`
+
+This endpoint starts the resuming process of an existing Aura GraphQL Data API. Resuming a GraphQL Data API is an asynchronous operation. You can poll the current status of this operation by periodically getting the GraphQL Data API details for the GraphQL Data API ID using the GET /data-apis/graphql/&#123;data-apiId&#125; endpoint. Once the status transitions from "resuming" to "ready" you may begin to use your GraphQL Data API. (v1beta5)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.graphqlApis.resume({ instanceId: 'db1d1234', dataApiId: '2a4c8e1f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `dataApiId` | `string` | Yes | Data API ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Summary of an Aura GraphQL Data API. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`graphqlApis.update`
+
+Edits a GraphQL Data API. (v1beta5) Needs approval: Can change the CORS origins allowed to call the GraphQL API and the type definitions it exposes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.graphqlApis.update({ instanceId: 'db1d1234', dataApiId: '2a4c8e1f', name: 'products-api-v2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `dataApiId` | `string` | Yes | Data API ID |
+| `name` | `string` | No | The name of the GraphQL Data API. |
+| `type_definitions` | `string` | No | Your base64-encoded @neo4j/graphql type definitions. These must be compatible with version 7 of the library. You can validate your type definitions by visiting https://graphql-toolbox.neo4j.io/. |
+| `features` | `object` | No | — |
+| `aura_instance` | `object` | No | — |
+| `security` | `object` | No | Security configuration options for the Data API. |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  subgraph?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="aura_instance full type">
+
+```text
+{
+  username?: string,
+  password?: string
+}
+```
+</Accordion>
+
+<Accordion title="security full type">
+
+```text
+{
+  cors_policy?: {
+    allowed_origins?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Summary of an Aura GraphQL Data API. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

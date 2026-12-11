@@ -1,0 +1,1013 @@
+---
+title: "Basecamp API: Campfire And Chatbots"
+sidebarTitle: "Campfire And Chatbots"
+description: "Basecamp API reference for Campfire And Chatbots: 16 `basecamp.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Basecamp API reference](/plugins/basecamp/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createChatbot
+
+`campfireAndChatbots.createChatbot`
+
+Tool to create a new chatbot in a Basecamp Campfire chat. Use when you need to add an automated bot to a chat room for posting messages and responding to commands.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.createChatbot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+| `campfireId` | `number` | Yes | — |
+| `service_name` | `string` | Yes | — |
+| `command_url` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `service_name` | `string` | Yes | — |
+| `command_url` | `string \| null` | No | — |
+| `url` | `string` | No | — |
+| `app_url` | `string` | No | — |
+| `lines_url` | `string` | No | — |
+
+
+
+---
+
+## createChatbotLine
+
+`campfireAndChatbots.createChatbotLine`
+
+Tool to post a message as a chatbot to a Basecamp Campfire. Use when you need to post messages via a chatbot integration without OAuth authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.createChatbotLine({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatbotKey` | `string` | Yes | — |
+| `bucketId` | `number` | Yes | — |
+| `campfireId` | `number` | Yes | — |
+| `content_param` | `string` | No | — |
+| `content` | `string \| null` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteCampfireLine
+
+`campfireAndChatbots.deleteCampfireLine`
+
+Tool to delete a Campfire line from a chat conversation. Use when removing a specific message from a Basecamp Campfire chat.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.deleteCampfireLine({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campfireId` | `number` | Yes | — |
+| `lineId` | `number` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteChatbot
+
+`campfireAndChatbots.deleteChatbot`
+
+Tool to delete a chatbot from a Campfire chat. Use when removing a chatbot from the account. Note: Deletion is account-wide and only account administrators can delete chatbots.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.deleteChatbot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+| `campfireId` | `number` | Yes | — |
+| `chatbotId` | `number` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getBucketsChatsIntegrations
+
+`campfireAndChatbots.getBucketsChatsIntegrations`
+
+Tool to retrieve all chatbot integrations from a Campfire chat. Use when you need to get the list of chatbots accessible to the account with chat-specific line URLs for posting messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.getBucketsChatsIntegrations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+| `campfireId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  created_at: string,
+  updated_at: string,
+  service_name: string,
+  command_url?: string | null,
+  url?: string,
+  app_url?: string,
+  lines_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBucketsChatsLines
+
+`campfireAndChatbots.getBucketsChatsLines`
+
+Tool to retrieve a paginated list of Campfire lines from a specific chat. Use when you need to fetch messages from a Campfire conversation in a Basecamp project.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.getBucketsChatsLines({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campfireId` | `number` | Yes | — |
+| `sort` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  status: string,
+  visible_to_clients: boolean,
+  created_at: string,
+  updated_at: string,
+  title: string | null,
+  inherits_status: boolean,
+  type: string,
+  url: string,
+  app_url: string,
+  bookmark_url?: string,
+  content?: string | null,
+  attachments?: {
+    title?: string | null,
+    url?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    byte_size?: number | null,
+    download_url?: string | null
+  }[],
+  parent: {
+    id: number,
+    title: string | null,
+    type: string,
+    url: string,
+    app_url: string,
+    bucket?: {
+      id: string | number,
+      name: string | null,
+      type: string | null
+    }
+  },
+  bucket: {
+    id: number,
+    name: string,
+    type: string
+  },
+  creator: {
+    id: number,
+    attachable_sgid?: string,
+    name: string,
+    email_address?: string | null,
+    personable_type?: string,
+    title?: string | null,
+    bio?: string | null,
+    tagline?: string | null,
+    location?: string | null,
+    created_at?: string,
+    updated_at?: string,
+    admin?: boolean,
+    owner?: boolean,
+    client?: boolean,
+    employee?: boolean,
+    time_zone?: string,
+    avatar_url?: string,
+    company?: {
+      id: string | number,
+      name: string | null
+    },
+    can_manage_projects?: boolean,
+    can_manage_people?: boolean,
+    can_ping?: boolean,
+    can_access_timesheet?: boolean,
+    can_access_hill_charts?: boolean
+  },
+  boosts_count?: number,
+  boosts_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCampfire
+
+`campfireAndChatbots.getCampfire`
+
+Tool to retrieve a specific Campfire (chat room) by ID from a Basecamp project. Use when you need to get complete Campfire details including metadata, URLs, topic, and creator information.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.getCampfire({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campfireId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `visible_to_clients` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `inherits_status` | `boolean` | Yes | — |
+| `type` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `app_url` | `string` | Yes | — |
+| `bookmark_url` | `string` | No | — |
+| `subscription_url` | `string` | No | — |
+| `position` | `number \| null` | No | — |
+| `bucket` | `object` | Yes | — |
+| `creator` | `object` | Yes | — |
+| `topic` | `string` | No | — |
+| `lines_url` | `string` | No | — |
+| `files_url` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="bucket full type">
+
+```text
+{
+  id: number,
+  name: string,
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id: number,
+  attachable_sgid?: string,
+  name: string,
+  email_address?: string | null,
+  personable_type?: string,
+  title?: string | null,
+  bio?: string | null,
+  tagline?: string | null,
+  location?: string | null,
+  created_at?: string,
+  updated_at?: string,
+  admin?: boolean,
+  owner?: boolean,
+  client?: boolean,
+  employee?: boolean,
+  time_zone?: string,
+  avatar_url?: string,
+  company?: {
+    id: number,
+    name: string
+  },
+  can_manage_projects?: boolean,
+  can_manage_people?: boolean,
+  can_ping?: boolean,
+  can_access_timesheet?: boolean,
+  can_access_hill_charts?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCampfireLine
+
+`campfireAndChatbots.getCampfireLine`
+
+Tool to retrieve a specific Campfire line by ID from a Basecamp project. Use when you need to fetch a single message from a chat transcript.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.getCampfireLine({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campfireId` | `number` | Yes | — |
+| `lineId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `visible_to_clients` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `inherits_status` | `boolean` | Yes | — |
+| `type` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `app_url` | `string` | Yes | — |
+| `bookmark_url` | `string` | No | — |
+| `content` | `string \| null` | No | — |
+| `attachments` | `object[]` | No | — |
+| `parent` | `object` | Yes | — |
+| `bucket` | `object` | Yes | — |
+| `creator` | `object` | Yes | — |
+| `boosts_count` | `number` | No | — |
+| `boosts_url` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  title?: string | null,
+  url?: string,
+  filename?: string,
+  content_type?: string,
+  byte_size?: number,
+  download_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id: number,
+  title: string | null,
+  type: string,
+  url: string,
+  app_url: string,
+  bucket?: {
+    id: number,
+    name: string,
+    type: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="bucket full type">
+
+```text
+{
+  id: number,
+  name: string,
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id: number,
+  attachable_sgid?: string,
+  name: string,
+  email_address?: string | null,
+  personable_type?: string,
+  title?: string | null,
+  bio?: string | null,
+  tagline?: string | null,
+  location?: string | null,
+  created_at?: string,
+  updated_at?: string,
+  admin?: boolean,
+  owner?: boolean,
+  client?: boolean,
+  employee?: boolean,
+  time_zone?: string,
+  avatar_url?: string,
+  company?: {
+    id: number,
+    name: string
+  },
+  can_manage_projects?: boolean,
+  can_manage_people?: boolean,
+  can_ping?: boolean,
+  can_access_timesheet?: boolean,
+  can_access_hill_charts?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChatbot
+
+`campfireAndChatbots.getChatbot`
+
+Tool to get a specific chatbot by ID from a Basecamp Campfire chat. Use when you need to retrieve details about a chatbot, including its service name, command URL, and lines URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.getChatbot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+| `campfireId` | `number` | Yes | — |
+| `chatbotId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `service_name` | `string` | Yes | — |
+| `command_url` | `string \| null` | No | — |
+| `url` | `string` | No | — |
+| `app_url` | `string` | No | — |
+| `lines_url` | `string` | No | — |
+
+
+
+---
+
+## getChats
+
+`campfireAndChatbots.getChats`
+
+Tool to retrieve a paginated list of all active Campfires (chats) visible to the current user. Use when you need to list all available chat rooms in Basecamp.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.getChats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  status: string,
+  visible_to_clients: boolean,
+  created_at: string,
+  updated_at: string,
+  title: string | null,
+  inherits_status: boolean,
+  type: string,
+  url: string,
+  app_url: string,
+  bookmark_url?: string,
+  subscription_url?: string,
+  position?: number | null,
+  bucket: {
+    id: number,
+    name: string,
+    type: string
+  },
+  creator: {
+    id: number,
+    attachable_sgid?: string,
+    name: string,
+    email_address?: string | null,
+    personable_type?: string,
+    title?: string | null,
+    bio?: string | null,
+    tagline?: string | null,
+    location?: string | null,
+    created_at?: string,
+    updated_at?: string,
+    admin?: boolean,
+    owner?: boolean,
+    client?: boolean,
+    employee?: boolean,
+    time_zone?: string,
+    avatar_url?: string,
+    company?: {
+      id: string | number,
+      name: string | null
+    },
+    can_manage_projects?: boolean,
+    can_manage_people?: boolean,
+    can_ping?: boolean,
+    can_access_timesheet?: boolean,
+    can_access_hill_charts?: boolean
+  },
+  topic?: string,
+  lines_url?: string,
+  files_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCampfireLines
+
+`campfireAndChatbots.listCampfireLines`
+
+Tool to get all lines (messages) in a Campfire chat. Use when you need to fetch paginated messages from a Campfire conversation in a Basecamp project.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.listCampfireLines({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campfireId` | `number` | Yes | — |
+| `sort` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  status: string,
+  visible_to_clients: boolean,
+  created_at: string,
+  updated_at: string,
+  title: string | null,
+  inherits_status: boolean,
+  type: string,
+  url: string,
+  app_url: string,
+  bookmark_url?: string,
+  content?: string | null,
+  attachments?: {
+    title?: string | null,
+    url?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    byte_size?: number | null,
+    download_url?: string | null
+  }[],
+  parent: {
+    id: number,
+    title: string | null,
+    type: string,
+    url: string,
+    app_url: string,
+    bucket?: {
+      id: string | number,
+      name: string | null,
+      type: string | null
+    }
+  },
+  bucket: {
+    id: number,
+    name: string,
+    type: string
+  },
+  creator: {
+    id: number,
+    attachable_sgid?: string,
+    name: string,
+    email_address?: string | null,
+    personable_type?: string,
+    title?: string | null,
+    bio?: string | null,
+    tagline?: string | null,
+    location?: string | null,
+    created_at?: string,
+    updated_at?: string,
+    admin?: boolean,
+    owner?: boolean,
+    client?: boolean,
+    employee?: boolean,
+    time_zone?: string,
+    avatar_url?: string,
+    company?: {
+      id: string | number,
+      name: string | null
+    },
+    can_manage_projects?: boolean,
+    can_manage_people?: boolean,
+    can_ping?: boolean,
+    can_access_timesheet?: boolean,
+    can_access_hill_charts?: boolean
+  },
+  boosts_count?: number,
+  boosts_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listChatbots
+
+`campfireAndChatbots.listChatbots`
+
+Tool to get all chatbots for a chat/campfire. Use when you need to retrieve the list of chatbot integrations with their line URLs for posting messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.listChatbots({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+| `campfireId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  created_at: string,
+  updated_at: string,
+  service_name: string,
+  command_url?: string | null,
+  url?: string,
+  app_url?: string,
+  lines_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## postBucketsChatsLines
+
+`campfireAndChatbots.postBucketsChatsLines`
+
+Tool to create a line in a Basecamp Campfire chat. Use when you need to post a message to a specific Campfire chat within a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.postBucketsChatsLines({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campfireId` | `number` | Yes | — |
+| `content` | `string \| null` | Yes | — |
+| `content_type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `visible_to_clients` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `inherits_status` | `boolean` | Yes | — |
+| `type` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `app_url` | `string` | Yes | — |
+| `bookmark_url` | `string` | No | — |
+| `content` | `string \| null` | No | — |
+| `attachments` | `object[]` | No | — |
+| `parent` | `object` | Yes | — |
+| `bucket` | `object` | Yes | — |
+| `creator` | `object` | Yes | — |
+| `boosts_count` | `number` | No | — |
+| `boosts_url` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  title?: string | null,
+  url?: string,
+  filename?: string,
+  content_type?: string,
+  byte_size?: number,
+  download_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id: number,
+  title: string | null,
+  type: string,
+  url: string,
+  app_url: string,
+  bucket?: {
+    id: number,
+    name: string,
+    type: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="bucket full type">
+
+```text
+{
+  id: number,
+  name: string,
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id: number,
+  attachable_sgid?: string,
+  name: string,
+  email_address?: string | null,
+  personable_type?: string,
+  title?: string | null,
+  bio?: string | null,
+  tagline?: string | null,
+  location?: string | null,
+  created_at?: string,
+  updated_at?: string,
+  admin?: boolean,
+  owner?: boolean,
+  client?: boolean,
+  employee?: boolean,
+  time_zone?: string,
+  avatar_url?: string,
+  company?: {
+    id: number,
+    name: string
+  },
+  can_manage_projects?: boolean,
+  can_manage_people?: boolean,
+  can_ping?: boolean,
+  can_access_timesheet?: boolean,
+  can_access_hill_charts?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postIntegrationsChatbotKeyBucketsChatsLines
+
+`campfireAndChatbots.postIntegrationsChatbotKeyBucketsChatsLines`
+
+Tool to create a line in a Basecamp Campfire chat using a chatbot key. Use when you need to post messages via a chatbot integration without OAuth authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.postIntegrationsChatbotKeyBucketsChatsLines({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatbotKey` | `string` | Yes | — |
+| `bucketId` | `number` | Yes | — |
+| `campfireId` | `number` | Yes | — |
+| `content_param` | `string` | No | — |
+| `content` | `string \| null` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## putBucketsChatsIntegrations
+
+`campfireAndChatbots.putBucketsChatsIntegrations`
+
+Tool to update an existing chatbot integration in a Basecamp Campfire chat. Use when you need to change the service name or command URL of a chatbot.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.putBucketsChatsIntegrations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+| `campfireId` | `number` | Yes | — |
+| `chatbotId` | `number` | Yes | — |
+| `service_name` | `string` | Yes | — |
+| `command_url` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `service_name` | `string` | Yes | — |
+| `command_url` | `string \| null` | No | — |
+| `url` | `string` | No | — |
+| `app_url` | `string` | No | — |
+| `lines_url` | `string` | No | — |
+
+
+
+---
+
+## updateChatbot
+
+`campfireAndChatbots.updateChatbot`
+
+Tool to update a chatbot's service name or command URL in a Basecamp Campfire chat. Use when you need to modify an existing chatbot integration.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.campfireAndChatbots.updateChatbot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+| `campfireId` | `number` | Yes | — |
+| `chatbotId` | `number` | Yes | — |
+| `service_name` | `string` | Yes | — |
+| `command_url` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `service_name` | `string` | Yes | — |
+| `command_url` | `string \| null` | No | — |
+| `url` | `string` | No | — |
+| `app_url` | `string` | No | — |
+| `lines_url` | `string` | No | — |
+
+
+
+---
+

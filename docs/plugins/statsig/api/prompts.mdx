@@ -1,0 +1,1335 @@
+---
+title: "Statsig API: Prompts"
+sidebarTitle: "Prompts"
+description: "Statsig API reference for Prompts: 17 `statsig.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`prompts.create`
+
+Create Prompt (POST /console/v1/prompts).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.prompts.create({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name for the AI Config. |
+| `displayName` | `string` | No | Optional display name for the AI Config. |
+| `description` | `string` | No | Description for the AI Config. |
+| `targetApps` | `string \| string[]` | No | Target app names. Required, with at least one app, when the project has target apps configured; otherwise omit it. |
+| `team` | `string` | No | Team name. |
+| `teamID` | `string` | No | Team ID. |
+| `tags` | `string[]` | No | Optional tags to associate with the AI Config. |
+| `creatorID` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | Schema for owner data including ID, type, name. |
+| `creatorEmail` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  ownerID?: string,
+  ownerType?: string,
+  ownerName?: string,
+  ownerEmail?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`prompts.delete`
+
+Delete Prompt (DELETE /console/v1/prompts/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.prompts.delete({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## evalSettings.get
+
+`prompts.evalSettings.get`
+
+Get Prompt Eval Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.prompts.evalSettings.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  graders?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    isPrimary?: boolean | null,
+    isCritical?: boolean | null,
+    runScoreWeight?: number | null | null
+  }[] | null,
+  dataset?: {
+    id?: string | null,
+    name?: string | null,
+    isGlobal?: boolean | null
+  } | null | null,
+  runScore?: {
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## evalSettings.update
+
+`prompts.evalSettings.update`
+
+Update Prompt Eval Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.prompts.evalSettings.update({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `graders` | `object[]` | No | Graders attached to the prompt, replacing the current list; a grader left out is detached. Omit to keep the current graders. Flags left out on a grader keep their current values. |
+| `dataset` | `string \| null` | No | Eval dataset name or ID to score offline evals against. Null leaves the dataset unchanged. |
+| `runScore` | `object` | No | How grader scores combine into each run's run score. Statsig scores every run, past runs included, with the current setting. Graders without a score in a run are left out, and a critical grader that scores 0 makes the run score 0. Omit to keep the current setting. |
+
+<AccordionGroup>
+<Accordion title="graders full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  isPrimary?: boolean,
+  isCritical?: boolean,
+  runScoreWeight?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="runScore full type">
+
+```text
+{
+  type: primary | average | weighted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`prompts.get`
+
+Get Prompt (GET /console/v1/prompts/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.prompts.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`prompts.list`
+
+List Prompts (GET /console/v1/prompts).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.prompts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`prompts.update`
+
+Update Prompt (partial).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.prompts.update({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `description` | `string` | No | Updated description. |
+| `targetApps` | `string \| string[]` | No | Updated list of target app names. |
+| `team` | `string` | No | Updated team name. |
+| `teamID` | `string` | No | Updated team ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.create
+
+`prompts.versions.create`
+
+Create Prompt Version.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.prompts.versions.create({ id: 'checkout_redesign', name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `prompts` | `object[]` | No | — |
+| `temperature` | `number` | No | — |
+| `model` | `string` | No | — |
+| `name` | `string` | Yes | The Prompt Version display name |
+| `provider` | `string` | No | — |
+| `workflow_body` | `object \| null` | No | — |
+| `workflow_url` | `string \| null` | No | Offline-eval workflow URL. Empty or null removes it. Changing it clears the stored workflow_headers and auth_workflow_headers unless they are sent in the same request. |
+| `workflow_headers` | `object[]` | No | Headers sent with each workflow request. Replaces the stored list when present. |
+| `auth_workflow_headers` | `object[]` | No | Secret headers sent with each workflow request, such as an API key. Replaces the stored list when present, so send every header with its value. Statsig doesn't return them. |
+| `workflow_output_json_field` | `string \| null` | No | JSON path to the completion in the workflow response, such as `output.text`. |
+| `workflow_input_tokens_json_field` | `string \| null` | No | JSON path to the input token count in the workflow response. |
+| `workflow_output_tokens_json_field` | `string \| null` | No | JSON path to the output token count in the workflow response. |
+| `workflow_batch_size` | `number \| null` | No | Rows sent per workflow request. |
+| `output_format` | `text \| json_object \| json_schema` | No | `text` returns plain text, `json_object` returns any JSON object, and `json_schema` returns JSON that matches `structured_output_schema`. |
+| `structured_output_schema` | `object \| null` | No | Structured output schema, used when `output_format` is `json_schema`. Example: `{"name": "verdict", "strict": true, "schema": {"type": "object", "properties": {"approved": {"type": "boolean"}}, "required": ["approved"], "additionalProperties": false}}`. |
+| `eval_model` | `string` | No | — |
+| `top_p` | `number` | No | — |
+| `frequency_penalty` | `number` | No | — |
+| `presence_penalty` | `number` | No | — |
+| `max_tokens` | `number` | No | Most tokens a completion can generate: a whole number from 1 to the model's output limit. A higher value returns a 400. Without your own API key for `provider`, Start Prompt Version Evaluation Job also returns a 400 when `max_tokens` is above 16,384. |
+| `description` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="prompts full type">
+
+```text
+{
+  content: string,
+  role: system | user | assistant
+}[]
+```
+</Accordion>
+
+<Accordion title="workflow_body full type">
+
+```text
+{
+  type: JSON,
+  value: string
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow_headers full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="auth_workflow_headers full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="structured_output_schema full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  strict?: boolean,
+  schema: {
+    type: object,
+    properties: Record<string, any>
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  version?: number | null,
+  prompts?: {
+    role?: string | null,
+    content?: string | null
+  }[] | null,
+  model?: string | null,
+  provider?: string | null,
+  eval_model?: string | null,
+  temperature?: number | null,
+  top_p?: number | null,
+  max_tokens?: number | null,
+  frequency_penalty?: number | null,
+  presence_penalty?: number | null,
+  output_format?: string | null,
+  structured_output_schema?: Record<string, any> | null | null,
+  workflow_url?: string | null | null,
+  workflow_body?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  workflow_headers?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  auth_workflow_header_names?: string[] | null,
+  workflow_output_json_field?: string | null | null,
+  workflow_input_tokens_json_field?: string | null | null,
+  workflow_output_tokens_json_field?: string | null | null,
+  workflow_batch_size?: number | null | null,
+  createdTime?: number | null,
+  lastModifiedTime?: number | null,
+  eval_run_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.delete
+
+`prompts.versions.delete`
+
+Delete Prompt Version.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.prompts.versions.delete({ versionId: 'version_01HXYZ', id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string` | Yes | — |
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## versions.get
+
+`prompts.versions.get`
+
+Get Prompt Version (GET /console/v1/prompts/&#123;id&#125;/versions/&#123;versionId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.prompts.versions.get({ versionId: 'version_01HXYZ', id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string` | Yes | — |
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  version?: number | null,
+  prompts?: {
+    role?: string | null,
+    content?: string | null
+  }[] | null,
+  model?: string | null,
+  provider?: string | null,
+  eval_model?: string | null,
+  temperature?: number | null,
+  top_p?: number | null,
+  max_tokens?: number | null,
+  frequency_penalty?: number | null,
+  presence_penalty?: number | null,
+  output_format?: string | null,
+  structured_output_schema?: Record<string, any> | null | null,
+  workflow_url?: string | null | null,
+  workflow_body?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  workflow_headers?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  auth_workflow_header_names?: string[] | null,
+  workflow_output_json_field?: string | null | null,
+  workflow_input_tokens_json_field?: string | null | null,
+  workflow_output_tokens_json_field?: string | null | null,
+  workflow_batch_size?: number | null | null,
+  createdTime?: number | null,
+  lastModifiedTime?: number | null,
+  eval_run_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.list
+
+`prompts.versions.list`
+
+List Prompt Versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.prompts.versions.list({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  version?: number | null,
+  prompts?: {
+    role?: string | null,
+    content?: string | null
+  }[] | null,
+  model?: string | null,
+  provider?: string | null,
+  eval_model?: string | null,
+  temperature?: number | null,
+  top_p?: number | null,
+  max_tokens?: number | null,
+  frequency_penalty?: number | null,
+  presence_penalty?: number | null,
+  output_format?: string | null,
+  structured_output_schema?: Record<string, any> | null | null,
+  workflow_url?: string | null | null,
+  workflow_body?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  workflow_headers?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  auth_workflow_header_names?: string[] | null,
+  workflow_output_json_field?: string | null | null,
+  workflow_input_tokens_json_field?: string | null | null,
+  workflow_output_tokens_json_field?: string | null | null,
+  workflow_batch_size?: number | null | null,
+  createdTime?: number | null,
+  lastModifiedTime?: number | null,
+  eval_run_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.update
+
+`prompts.versions.update`
+
+Update Prompt Version (partial).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.prompts.versions.update({ versionId: 'version_01HXYZ', id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string` | Yes | — |
+| `id` | `string` | Yes | id |
+| `prompts` | `object[]` | No | — |
+| `temperature` | `number` | No | — |
+| `model` | `string` | No | — |
+| `name` | `string` | No | — |
+| `provider` | `string` | No | — |
+| `workflow_body` | `object \| null` | No | — |
+| `workflow_url` | `string \| null` | No | Offline-eval workflow URL. Empty or null removes it. Changing it clears the stored workflow_headers and auth_workflow_headers unless they are sent in the same request. |
+| `workflow_headers` | `object[]` | No | Headers sent with each workflow request. Replaces the stored list when present. |
+| `auth_workflow_headers` | `object[]` | No | Secret headers sent with each workflow request, such as an API key. Replaces the stored list when present, so send every header with its value. Statsig doesn't return them. |
+| `workflow_output_json_field` | `string \| null` | No | JSON path to the completion in the workflow response, such as `output.text`. |
+| `workflow_input_tokens_json_field` | `string \| null` | No | JSON path to the input token count in the workflow response. |
+| `workflow_output_tokens_json_field` | `string \| null` | No | JSON path to the output token count in the workflow response. |
+| `workflow_batch_size` | `number \| null` | No | Rows sent per workflow request. |
+| `output_format` | `text \| json_object \| json_schema` | No | `text` returns plain text, `json_object` returns any JSON object, and `json_schema` returns JSON that matches `structured_output_schema`. |
+| `structured_output_schema` | `object \| null` | No | Structured output schema, used when `output_format` is `json_schema`. Example: `{"name": "verdict", "strict": true, "schema": {"type": "object", "properties": {"approved": {"type": "boolean"}}, "required": ["approved"], "additionalProperties": false}}`. |
+| `eval_model` | `string` | No | — |
+| `top_p` | `number` | No | — |
+| `frequency_penalty` | `number` | No | — |
+| `presence_penalty` | `number` | No | — |
+| `max_tokens` | `number` | No | Most tokens a completion can generate: a whole number from 1 to the model's output limit. A higher value returns a 400. Without your own API key for `provider`, Start Prompt Version Evaluation Job also returns a 400 when `max_tokens` is above 16,384. |
+| `type` | `Live \| Candidate \| Archive \| Draft` | No | Set to Live to promote the version, Candidate to serve it to code for shadow runs, Archive to retire it, or Draft to stop serving it. |
+
+<AccordionGroup>
+<Accordion title="prompts full type">
+
+```text
+{
+  content: string,
+  role: system | user | assistant
+}[]
+```
+</Accordion>
+
+<Accordion title="workflow_body full type">
+
+```text
+{
+  type: JSON,
+  value: string
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow_headers full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="auth_workflow_headers full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="structured_output_schema full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  strict?: boolean,
+  schema: {
+    type: object,
+    properties: Record<string, any>
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  version?: number | null,
+  prompts?: {
+    role?: string | null,
+    content?: string | null
+  }[] | null,
+  model?: string | null,
+  provider?: string | null,
+  eval_model?: string | null,
+  temperature?: number | null,
+  top_p?: number | null,
+  max_tokens?: number | null,
+  frequency_penalty?: number | null,
+  presence_penalty?: number | null,
+  output_format?: string | null,
+  structured_output_schema?: Record<string, any> | null | null,
+  workflow_url?: string | null | null,
+  workflow_body?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  workflow_headers?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  auth_workflow_header_names?: string[] | null,
+  workflow_output_json_field?: string | null | null,
+  workflow_input_tokens_json_field?: string | null | null,
+  workflow_output_tokens_json_field?: string | null | null,
+  workflow_batch_size?: number | null | null,
+  createdTime?: number | null,
+  lastModifiedTime?: number | null,
+  eval_run_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versionsEvalRuns.get
+
+`prompts.versionsEvalRuns.get`
+
+Get Prompt Version Eval Run.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.prompts.versionsEvalRuns.get({ id: 'checkout_redesign', versionId: 'version_01HXYZ', runId: 'run_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Prompt id or name |
+| `versionId` | `string` | Yes | Prompt version ID |
+| `runId` | `string` | Yes | Eval run ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  createdTime?: number | null,
+  finishTime?: number | null | null,
+  runTime?: number | null | null,
+  model?: string | null | null,
+  provider?: string | null | null,
+  datasetVersion?: number | null | null,
+  errorReason?: string | null | null,
+  progress?: {
+    completedRows?: number | null,
+    totalRows?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versionsEvalRuns.list
+
+`prompts.versionsEvalRuns.list`
+
+List Prompt Version Eval Runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.prompts.versionsEvalRuns.list({ versionId: 'version_01HXYZ', id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string` | Yes | — |
+| `id` | `string` | Yes | id |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  createdTime?: number | null,
+  finishTime?: number | null | null,
+  runTime?: number | null | null,
+  model?: string | null | null,
+  provider?: string | null | null,
+  datasetVersion?: number | null | null,
+  errorReason?: string | null | null,
+  progress?: {
+    completedRows?: number | null,
+    totalRows?: number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versionsEvalRunsResults.list
+
+`prompts.versionsEvalRunsResults.list`
+
+List Prompt Version Eval Run Results.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.prompts.versionsEvalRunsResults.list({ id: 'checkout_redesign', versionId: 'version_01HXYZ', runId: 'run_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Prompt id or name |
+| `versionId` | `string` | Yes | Prompt version ID |
+| `runId` | `string` | Yes | Eval run ID |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  rowID?: string | null,
+  graderID?: string | null,
+  score?: number | null | null,
+  error?: string | null | null,
+  columns?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  resolvedPrompts?: {
+    role?: string | null,
+    content?: string | null
+  }[] | null,
+  output?: string | null,
+  judgeResponse?: string | null,
+  groups?: string[] | null,
+  traceID?: string | null | null,
+  spanID?: string | null | null,
+  runTime?: number | null,
+  latencyMs?: number | null | null,
+  inputTokens?: number | null | null,
+  outputTokens?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versionsStartEvals.create
+
+`prompts.versionsStartEvals.create`
+
+Start Prompt Version Evaluation Job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.statsig.api.prompts.versionsStartEvals.create({ versionId: 'version_01HXYZ', id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string` | Yes | — |
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  version?: number | null,
+  prompts?: {
+    role?: string | null,
+    content?: string | null
+  }[] | null,
+  model?: string | null,
+  provider?: string | null,
+  eval_model?: string | null,
+  temperature?: number | null,
+  top_p?: number | null,
+  max_tokens?: number | null,
+  frequency_penalty?: number | null,
+  presence_penalty?: number | null,
+  output_format?: string | null,
+  structured_output_schema?: Record<string, any> | null | null,
+  workflow_url?: string | null | null,
+  workflow_body?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  workflow_headers?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  auth_workflow_header_names?: string[] | null,
+  workflow_output_json_field?: string | null | null,
+  workflow_input_tokens_json_field?: string | null | null,
+  workflow_output_tokens_json_field?: string | null | null,
+  workflow_batch_size?: number | null | null,
+  createdTime?: number | null,
+  lastModifiedTime?: number | null,
+  eval_run_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versionsStopEvals.create
+
+`prompts.versionsStopEvals.create`
+
+Stop Prompt Version Evaluation Job.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.prompts.versionsStopEvals.create({ versionId: 'version_01HXYZ', id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string` | Yes | — |
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  version?: number | null,
+  prompts?: {
+    role?: string | null,
+    content?: string | null
+  }[] | null,
+  model?: string | null,
+  provider?: string | null,
+  eval_model?: string | null,
+  temperature?: number | null,
+  top_p?: number | null,
+  max_tokens?: number | null,
+  frequency_penalty?: number | null,
+  presence_penalty?: number | null,
+  output_format?: string | null,
+  structured_output_schema?: Record<string, any> | null | null,
+  workflow_url?: string | null | null,
+  workflow_body?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  workflow_headers?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  auth_workflow_header_names?: string[] | null,
+  workflow_output_json_field?: string | null | null,
+  workflow_input_tokens_json_field?: string | null | null,
+  workflow_output_tokens_json_field?: string | null | null,
+  workflow_batch_size?: number | null | null,
+  createdTime?: number | null,
+  lastModifiedTime?: number | null,
+  eval_run_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

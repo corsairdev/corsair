@@ -1,0 +1,378 @@
+---
+title: "RingCentral API: Caller Blocking"
+sidebarTitle: "Caller Blocking"
+description: "RingCentral API reference for Caller Blocking: 7 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNumber
+
+`callerBlocking.addNumber`
+
+Add Blocked/Allowed Number. Updates either blocked or allowed phone number list with a new phone number. It changes which callers are blocked or allowed. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callerBlocking.addNumber({
+	accountId: '~',
+	extensionId: '~',
+	phoneNumber: '+18005550199',
+	label: 'Robocaller',
+	status: 'Blocked',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `phoneNumber` | `string` | No | A blocked/allowed phone number in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format |
+| `label` | `string` | No | Custom name of a blocked/allowed phone number |
+| `status` | `Blocked \| Allowed` | No | Status of a phone number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a blocked/allowed phone number |
+| `id` | `string \| null` | No | Internal identifier of a blocked/allowed phone number |
+| `phoneNumber` | `string \| null` | No | A blocked/allowed phone number in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format |
+| `label` | `string \| null` | No | Custom name of a blocked/allowed phone number |
+| `status` | `string \| null` | No | Status of a phone number |
+
+
+
+---
+
+## deleteNumber
+
+`callerBlocking.deleteNumber`
+
+Delete Blocked/Allowed Number. Deletes blocked or allowed phone number(s) by their ID(s). Batch request is supported. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callerBlocking.deleteNumber({ accountId: '~', extensionId: '~', blockedNumberId: '1724280012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `blockedNumberId` | `string` | Yes | Internal identifier of a blocked number entry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`callerBlocking.get`
+
+Get Caller Blocking Settings. Returns the current caller blocking settings of a user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.callerBlocking.get({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string \| null` | No | Call blocking options: either specific or all calls and faxes |
+| `noCallerId` | `string \| null` | No | Determines how to handle calls with no caller ID in `Specific` mode |
+| `payPhones` | `string \| null` | No | Blocking settings for pay phones |
+| `greetings` | `object[] \| null` | No | List of greetings played for blocked callers |
+
+<AccordionGroup>
+<Accordion title="greetings full type">
+
+```text
+{
+  type?: string | null,
+  preset?: {
+    uri?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNumber
+
+`callerBlocking.getNumber`
+
+Get Blocked/Allowed Number. Returns blocked or allowed phone number(s) by their ID(s). Batch request syntax is supported. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.callerBlocking.getNumber({ accountId: '~', extensionId: '~', blockedNumberId: '1724280012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `blockedNumberId` | `string` | Yes | Internal identifier of a blocked number entry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a blocked/allowed phone number |
+| `id` | `string \| null` | No | Internal identifier of a blocked/allowed phone number |
+| `phoneNumber` | `string \| null` | No | A blocked/allowed phone number in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format |
+| `label` | `string \| null` | No | Custom name of a blocked/allowed phone number |
+| `status` | `string \| null` | No | Status of a phone number |
+
+
+
+---
+
+## listNumbers
+
+`callerBlocking.listNumbers`
+
+List Blocked/Allowed Phone Numbers. Returns the lists of blocked and allowed phone numbers. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.callerBlocking.listNumbers({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `page` | `number` | No | The result set page number (1-indexed) to return |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `status` | `Blocked \| Allowed` | No | Status of a phone number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a list of blocked/allowed phone numbers resource |
+| `records` | `object[] \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  phoneNumber?: string | null,
+  label?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`callerBlocking.update`
+
+Update Caller Blocking Settings. Updates the current caller blocking settings of a user. It changes which callers are blocked. App permission: EditExtensions. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callerBlocking.update({
+	accountId: '~',
+	extensionId: '~',
+	mode: 'Specific',
+	noCallerId: 'BlockFaxes',
+	payPhones: 'Block',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `mode` | `Specific \| All` | No | Call blocking options: either specific or all calls and faxes |
+| `noCallerId` | `BlockCallsAndFaxes \| BlockFaxes \| Allow` | No | Determines how to handle calls with no caller ID in 'Specific' mode |
+| `payPhones` | `Block \| Allow` | No | Blocking settings for pay phones |
+| `greetings` | `object[]` | No | List of greetings played for blocked callers |
+
+<AccordionGroup>
+<Accordion title="greetings full type">
+
+```text
+{
+  type?: string,
+  preset?: {
+    uri?: string,
+    id?: string,
+    name?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string \| null` | No | Call blocking options: either specific or all calls and faxes |
+| `noCallerId` | `string \| null` | No | Determines how to handle calls with no caller ID in `Specific` mode |
+| `payPhones` | `string \| null` | No | Blocking settings for pay phones |
+| `greetings` | `object[] \| null` | No | List of greetings played for blocked callers |
+
+<AccordionGroup>
+<Accordion title="greetings full type">
+
+```text
+{
+  type?: string | null,
+  preset?: {
+    uri?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNumber
+
+`callerBlocking.updateNumber`
+
+Update Blocked/Allowed Number. Updates blocked or allowed phone number(s) by their ID(s). Batch request syntax is supported. It changes whether the number is blocked. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callerBlocking.updateNumber({
+	accountId: '~',
+	extensionId: '~',
+	blockedNumberId: '1724280012',
+	label: 'Known robocaller',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `blockedNumberId` | `string` | Yes | Internal identifier of a blocked number entry |
+| `phoneNumber` | `string` | No | A blocked/allowed phone number in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format |
+| `label` | `string` | No | Custom name of a blocked/allowed phone number |
+| `status` | `Blocked \| Allowed` | No | Status of a phone number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a blocked/allowed phone number |
+| `id` | `string \| null` | No | Internal identifier of a blocked/allowed phone number |
+| `phoneNumber` | `string \| null` | No | A blocked/allowed phone number in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format |
+| `label` | `string \| null` | No | Custom name of a blocked/allowed phone number |
+| `status` | `string \| null` | No | Status of a phone number |
+
+
+
+---
+

@@ -1,0 +1,3893 @@
+---
+title: "Daytona API: Toolbox"
+sidebarTitle: "Toolbox"
+description: "Daytona API reference for Toolbox: 101 `daytona.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daytona API reference](/plugins/daytona/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## computerUse.click
+
+`toolbox.computerUse.click`
+
+Click mouse button
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.click({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `button` | `string` | No | left, right, middle |
+| `clicks` | `number` | No | Clicks is a pointer so an omitted value is distinguishable from an explicit 0, which must be rejected rather than silently defaulted. |
+| `double` | `boolean` | No | — |
+| `modifiers` | `string[]` | No | — |
+| `x` | `number` | No | — |
+| `y` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x` | `number \| null` | No | — |
+| `y` | `number \| null` | No | — |
+
+
+
+---
+
+## computerUse.deleteRecording
+
+`toolbox.computerUse.deleteRecording`
+
+Delete a recording
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.deleteRecording({ sandbox_id: 'my-sandbox', id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `id` | `string` | Yes | Recording ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## computerUse.downloadRecording
+
+`toolbox.computerUse.downloadRecording`
+
+Download a recording (returned as a file)
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.downloadRecording({ sandbox_id: 'my-sandbox', id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `id` | `string` | Yes | Recording ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## computerUse.drag
+
+`toolbox.computerUse.drag`
+
+Drag mouse
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.drag({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `button` | `string` | No | — |
+| `endX` | `number` | No | — |
+| `endY` | `number` | No | — |
+| `modifiers` | `string[]` | No | — |
+| `startX` | `number` | No | — |
+| `startY` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x` | `number \| null` | No | — |
+| `y` | `number \| null` | No | — |
+
+
+
+---
+
+## computerUse.findAccessibilityNodes
+
+`toolbox.computerUse.findAccessibilityNodes`
+
+Find accessibility nodes
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.findAccessibilityNodes({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `limit` | `number` | No | — |
+| `name` | `string` | No | — |
+| `nameMatch` | `string` | No | "exact" \| "substring" \| "regex" |
+| `pid` | `number` | No | — |
+| `role` | `string` | No | — |
+| `scope` | `string` | No | — |
+| `states` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matches` | `object[] \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+{
+  actions?: string[] | null,
+  bounds?: {
+    height?: number | null,
+    width?: number | null,
+    x?: number | null,
+    y?: number | null
+  } | null,
+  children?: {
+    actions?: string[] | null,
+    bounds?: {
+      height?: number | null,
+      width?: number | null,
+      x?: number | null,
+      y?: number | null
+    } | null,
+    children?: (recursive)[] | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    role?: string | null,
+    states?: string[] | null
+  }[] | null,
+  description?: string | null,
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  states?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## computerUse.focusAccessibilityNode
+
+`toolbox.computerUse.focusAccessibilityNode`
+
+Focus an accessibility node
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.focusAccessibilityNode({ sandbox_id: 'my-sandbox', id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## computerUse.getAccessibilityTree
+
+`toolbox.computerUse.getAccessibilityTree`
+
+Get accessibility tree
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.getAccessibilityTree({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `scope` | `string` | No | Scope: focused \| pid \| all (default: focused) |
+| `pid` | `number` | No | Process ID when scope=pid |
+| `maxDepth` | `number` | No | Max tree depth (-1 unbounded, 0 root only; default -1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `root` | `object \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="root full type">
+
+```text
+{
+  actions?: string[] | null,
+  bounds?: {
+    height?: number | null,
+    width?: number | null,
+    x?: number | null,
+    y?: number | null
+  } | null,
+  children?: {
+    actions?: string[] | null,
+    bounds?: {
+      height?: number | null,
+      width?: number | null,
+      x?: number | null,
+      y?: number | null
+    } | null,
+    children?: (recursive)[] | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    role?: string | null,
+    states?: string[] | null
+  }[] | null,
+  description?: string | null,
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  states?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## computerUse.getComputerUseStatus
+
+`toolbox.computerUse.getComputerUseStatus`
+
+Get computer use process status
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.getComputerUseStatus({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## computerUse.getComputerUseSystemStatus
+
+`toolbox.computerUse.getComputerUseSystemStatus`
+
+Get computer use status
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.getComputerUseSystemStatus({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## computerUse.getDisplayInfo
+
+`toolbox.computerUse.getDisplayInfo`
+
+Get display information
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.getDisplayInfo({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displays` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="displays full type">
+
+```text
+{
+  height?: number | null,
+  id?: number | null,
+  isActive?: boolean | null,
+  width?: number | null,
+  x?: number | null,
+  y?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## computerUse.getMousePosition
+
+`toolbox.computerUse.getMousePosition`
+
+Get mouse position
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.getMousePosition({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x` | `number \| null` | No | — |
+| `y` | `number \| null` | No | — |
+
+
+
+---
+
+## computerUse.getProcessErrors
+
+`toolbox.computerUse.getProcessErrors`
+
+Get process errors
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.getProcessErrors({ sandbox_id: 'my-sandbox', processName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `processName` | `string` | Yes | Process name to get errors for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `string \| null` | No | — |
+| `processName` | `string \| null` | No | — |
+
+
+
+---
+
+## computerUse.getProcessLogs
+
+`toolbox.computerUse.getProcessLogs`
+
+Get process logs
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.getProcessLogs({ sandbox_id: 'my-sandbox', processName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `processName` | `string` | Yes | Process name to get logs for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `string \| null` | No | — |
+| `processName` | `string \| null` | No | — |
+
+
+
+---
+
+## computerUse.getProcessStatus
+
+`toolbox.computerUse.getProcessStatus`
+
+Get specific process status
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.getProcessStatus({ sandbox_id: 'my-sandbox', processName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `processName` | `string` | Yes | Process name to check |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processName` | `string \| null` | No | — |
+| `running` | `boolean \| null` | No | — |
+
+
+
+---
+
+## computerUse.getRecording
+
+`toolbox.computerUse.getRecording`
+
+Get recording details
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.getRecording({ sandbox_id: 'my-sandbox', id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `id` | `string` | Yes | Recording ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `durationSeconds` | `number \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `fileName` | `string \| null` | No | — |
+| `filePath` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `sizeBytes` | `number \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## computerUse.getWindows
+
+`toolbox.computerUse.getWindows`
+
+Get windows information
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.getWindows({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `windows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="windows full type">
+
+```text
+{
+  height?: number | null,
+  id?: number | null,
+  isActive?: boolean | null,
+  title?: string | null,
+  width?: number | null,
+  x?: number | null,
+  y?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## computerUse.invokeAccessibilityNode
+
+`toolbox.computerUse.invokeAccessibilityNode`
+
+Invoke an action on an accessibility node
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.invokeAccessibilityNode({ sandbox_id: 'my-sandbox', id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `action` | `string` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## computerUse.keyDown
+
+`toolbox.computerUse.keyDown`
+
+Press and hold a keyboard key
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.keyDown({ sandbox_id: 'my-sandbox', key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `key` | `string` | Yes | e.g., "ctrl", "shift", "a" |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## computerUse.keyUp
+
+`toolbox.computerUse.keyUp`
+
+Release a held keyboard key
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.keyUp({ sandbox_id: 'my-sandbox', key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `key` | `string` | Yes | e.g., "ctrl", "shift", "a" |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## computerUse.listRecordings
+
+`toolbox.computerUse.listRecordings`
+
+List all recordings
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.listRecordings({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recordings full type">
+
+```text
+{
+  durationSeconds?: number | null,
+  endTime?: string | null,
+  fileName?: string | null,
+  filePath?: string | null,
+  id?: string | null,
+  sizeBytes?: number | null,
+  startTime?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## computerUse.mouseDown
+
+`toolbox.computerUse.mouseDown`
+
+Press mouse button
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.mouseDown({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `button` | `string` | No | left, right, middle |
+| `x` | `number` | No | — |
+| `y` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x` | `number \| null` | No | — |
+| `y` | `number \| null` | No | — |
+
+
+
+---
+
+## computerUse.mouseUp
+
+`toolbox.computerUse.mouseUp`
+
+Release mouse button
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.mouseUp({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `button` | `string` | No | left, right, middle |
+| `x` | `number` | No | — |
+| `y` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x` | `number \| null` | No | — |
+| `y` | `number \| null` | No | — |
+
+
+
+---
+
+## computerUse.moveMouse
+
+`toolbox.computerUse.moveMouse`
+
+Move mouse cursor
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.moveMouse({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `x` | `number` | No | — |
+| `y` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x` | `number \| null` | No | — |
+| `y` | `number \| null` | No | — |
+
+
+
+---
+
+## computerUse.pressHotkey
+
+`toolbox.computerUse.pressHotkey`
+
+Press hotkey
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.pressHotkey({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `keys` | `string` | No | e.g., "ctrl+c", "cmd+v" |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## computerUse.pressKey
+
+`toolbox.computerUse.pressKey`
+
+Press key
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.pressKey({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `key` | `string` | No | — |
+| `modifiers` | `string[]` | No | ctrl, alt, shift, cmd |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## computerUse.restartProcess
+
+`toolbox.computerUse.restartProcess`
+
+Restart specific process
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.restartProcess({ sandbox_id: 'my-sandbox', processName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `processName` | `string` | Yes | Process name to restart |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `processName` | `string \| null` | No | — |
+
+
+
+---
+
+## computerUse.scroll
+
+`toolbox.computerUse.scroll`
+
+Scroll mouse wheel
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.scroll({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `amount` | `number` | No | — |
+| `direction` | `string` | No | up, down, left, right |
+| `modifiers` | `string[]` | No | — |
+| `x` | `number` | No | — |
+| `y` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## computerUse.setAccessibilityNodeValue
+
+`toolbox.computerUse.setAccessibilityNodeValue`
+
+Set the value of an accessibility node
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.setAccessibilityNodeValue({ sandbox_id: 'my-sandbox', id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `id` | `string` | Yes | — |
+| `value` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## computerUse.startComputerUse
+
+`toolbox.computerUse.startComputerUse`
+
+Start computer use processes
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.startComputerUse({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+Record<string, {
+  autoRestart?: boolean | null,
+  pid?: number | null,
+  priority?: number | null,
+  running?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## computerUse.startRecording
+
+`toolbox.computerUse.startRecording`
+
+Start a new recording
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.startRecording({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `label` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `durationSeconds` | `number \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `fileName` | `string \| null` | No | — |
+| `filePath` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `sizeBytes` | `number \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## computerUse.stopComputerUse
+
+`toolbox.computerUse.stopComputerUse`
+
+Stop computer use processes
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.stopComputerUse({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+Record<string, {
+  autoRestart?: boolean | null,
+  pid?: number | null,
+  priority?: number | null,
+  running?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## computerUse.stopRecording
+
+`toolbox.computerUse.stopRecording`
+
+Stop a recording
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.stopRecording({ sandbox_id: 'my-sandbox', id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `durationSeconds` | `number \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `fileName` | `string \| null` | No | — |
+| `filePath` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `sizeBytes` | `number \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## computerUse.takeCompressedRegionScreenshot
+
+`toolbox.computerUse.takeCompressedRegionScreenshot`
+
+Take a compressed region screenshot
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.takeCompressedRegionScreenshot({
+	sandbox_id: 'my-sandbox',
+	x: 1,
+	y: 1,
+	width: 1,
+	height: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `x` | `number` | Yes | X coordinate of the region |
+| `y` | `number` | Yes | Y coordinate of the region |
+| `width` | `number` | Yes | Width of the region |
+| `height` | `number` | Yes | Height of the region |
+| `showCursor` | `boolean` | No | Whether to show cursor in screenshot |
+| `format` | `string` | No | Image format (png or jpeg) |
+| `quality` | `number` | No | JPEG quality (1-100) |
+| `scale` | `number` | No | Scale factor (0.1-1.0) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursorPosition` | `object \| null` | No | — |
+| `screenshot` | `string \| null` | No | — |
+| `sizeBytes` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cursorPosition full type">
+
+```text
+{
+  x?: number | null,
+  y?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## computerUse.takeCompressedScreenshot
+
+`toolbox.computerUse.takeCompressedScreenshot`
+
+Take a compressed screenshot
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.takeCompressedScreenshot({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `showCursor` | `boolean` | No | Whether to show cursor in screenshot |
+| `format` | `string` | No | Image format (png or jpeg) |
+| `quality` | `number` | No | JPEG quality (1-100) |
+| `scale` | `number` | No | Scale factor (0.1-1.0) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursorPosition` | `object \| null` | No | — |
+| `screenshot` | `string \| null` | No | — |
+| `sizeBytes` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cursorPosition full type">
+
+```text
+{
+  x?: number | null,
+  y?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## computerUse.takeRegionScreenshot
+
+`toolbox.computerUse.takeRegionScreenshot`
+
+Take a region screenshot
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.takeRegionScreenshot({
+	sandbox_id: 'my-sandbox',
+	x: 1,
+	y: 1,
+	width: 1,
+	height: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `x` | `number` | Yes | X coordinate of the region |
+| `y` | `number` | Yes | Y coordinate of the region |
+| `width` | `number` | Yes | Width of the region |
+| `height` | `number` | Yes | Height of the region |
+| `showCursor` | `boolean` | No | Whether to show cursor in screenshot |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursorPosition` | `object \| null` | No | — |
+| `screenshot` | `string \| null` | No | — |
+| `sizeBytes` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cursorPosition full type">
+
+```text
+{
+  x?: number | null,
+  y?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## computerUse.takeScreenshot
+
+`toolbox.computerUse.takeScreenshot`
+
+Take a screenshot
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.takeScreenshot({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `showCursor` | `boolean` | No | Whether to show cursor in screenshot |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursorPosition` | `object \| null` | No | — |
+| `screenshot` | `string \| null` | No | — |
+| `sizeBytes` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cursorPosition full type">
+
+```text
+{
+  x?: number | null,
+  y?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## computerUse.typeText
+
+`toolbox.computerUse.typeText`
+
+Type text
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.computerUse.typeText({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `delay` | `number` | No | milliseconds between keystrokes |
+| `text` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## files.createFolder
+
+`toolbox.files.createFolder`
+
+Create a folder
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.files.createFolder({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md', mode: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `path` | `string` | Yes | Folder path to create |
+| `mode` | `string` | Yes | Octal permission mode (default: 0755) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## files.delete
+
+`toolbox.files.delete`
+
+Delete a file or directory
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.toolbox.files.delete({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `path` | `string` | Yes | File or directory path to delete |
+| `recursive` | `boolean` | No | Enable recursive deletion for directories |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## files.download
+
+`toolbox.files.download`
+
+Download a file from a sandbox (returned as a file)
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.files.download({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `path` | `string` | Yes | File path to download |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## files.findIn
+
+`toolbox.files.findIn`
+
+Find text in files
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.files.findIn({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md', pattern: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `path` | `string` | Yes | Directory path to search in |
+| `pattern` | `string` | Yes | Text pattern to search for |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content?: string | null,
+  file?: string | null,
+  line?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## files.getInfo
+
+`toolbox.files.getInfo`
+
+Get file information
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.files.getInfo({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `path` | `string` | Yes | File or directory path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string \| null` | No | — |
+| `isDir` | `boolean \| null` | No | — |
+| `modTime` | `string \| null` | No | Deprecated: ModTime uses Go's time.String() layout which is not a standard format. Use ModifiedAt instead, which is serialized as ISO 8601 / RFC 3339. |
+| `mode` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `path` | `string \| null` | No | Full path of the entry |
+| `permissions` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+
+
+---
+
+## files.list
+
+`toolbox.files.list`
+
+List files and directories
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.files.list({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `path` | `string` | No | Directory path to list (defaults to working directory) |
+| `depth` | `number` | No | How many levels deep to list (default: 1, must be &gt;= 1) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group?: string | null,
+  isDir?: boolean | null,
+  modTime?: string | null,
+  mode?: string | null,
+  modifiedAt?: string | null,
+  name?: string | null,
+  owner?: string | null,
+  path?: string | null,
+  permissions?: string | null,
+  size?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## files.move
+
+`toolbox.files.move`
+
+Move or rename file/directory
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.files.move({ sandbox_id: 'my-sandbox', source: 'example', destination: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `source` | `string` | Yes | Source file or directory path |
+| `destination` | `string` | Yes | Destination file or directory path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## files.replaceIn
+
+`toolbox.files.replaceIn`
+
+Replace text in files
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.files.replaceIn({
+	sandbox_id: 'my-sandbox',
+	files: ['example'],
+	newValue: 'example',
+	pattern: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `files` | `string[]` | Yes | — |
+| `newValue` | `string` | Yes | — |
+| `pattern` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  error?: string | null,
+  file?: string | null,
+  success?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## files.search
+
+`toolbox.files.search`
+
+Search files by pattern
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.files.search({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md', pattern: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `path` | `string` | Yes | Directory path to search in |
+| `pattern` | `string` | Yes | File pattern to match (e.g., *.txt, *.go) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `string[] \| null` | No | — |
+
+
+
+---
+
+## files.setPermissions
+
+`toolbox.files.setPermissions`
+
+Set file permissions
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.files.setPermissions({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `path` | `string` | Yes | File or directory path |
+| `owner` | `string` | No | Owner (username or UID) |
+| `group` | `string` | No | Group (group name or GID) |
+| `mode` | `string` | No | File mode in octal format (e.g., 0755) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## files.upload
+
+`toolbox.files.upload`
+
+Upload a file into a sandbox
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.files.upload({
+	sandbox_id: 'my-sandbox',
+	path: '/home/daytona/notes.md',
+	file: { base64: 'aGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.md', contentType: 'text/markdown' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `path` | `string` | Yes | Destination path for the uploaded file |
+| `file` | `string \| object \| custom` | No | File to upload (multipart/form-data) |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## git.addFiles
+
+`toolbox.git.addFiles`
+
+Add files to Git staging
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.git.addFiles({
+	sandbox_id: 'my-sandbox',
+	files: ['example'],
+	path: '/home/daytona/notes.md',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `files` | `string[]` | Yes | files to add (use . for all files) |
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## git.addRemote
+
+`toolbox.git.addRemote`
+
+Add a remote
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.git.addRemote({
+	sandbox_id: 'my-sandbox',
+	name: 'my-sandbox',
+	path: '/home/daytona/notes.md',
+	url: 'https://github.com/daytonaio/daytona.git',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `fetch` | `boolean` | No | Fetch fetches from the remote immediately after adding it. |
+| `name` | `string` | Yes | — |
+| `overwrite` | `boolean` | No | Overwrite replaces an existing remote with the same name. |
+| `path` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## git.authenticate
+
+`toolbox.git.authenticate`
+
+Authenticate Git
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.git.authenticate({ sandbox_id: 'my-sandbox', password: 'example', username: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `host` | `string` | No | Host defaults to github.com. |
+| `password` | `string` | Yes | — |
+| `protocol` | `string` | No | Protocol defaults to https. |
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## git.checkoutBranch
+
+`toolbox.git.checkoutBranch`
+
+Checkout branch or commit
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.git.checkoutBranch({ sandbox_id: 'my-sandbox', branch: 'example', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `branch` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## git.cloneRepository
+
+`toolbox.git.cloneRepository`
+
+Clone a Git repository
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.git.cloneRepository({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md', url: 'https://github.com/daytonaio/daytona.git' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `branch` | `string` | No | — |
+| `commit_id` | `string` | No | — |
+| `depth` | `number` | No | Depth creates a shallow clone truncated to the given number of commits. |
+| `insecure_skip_tls` | `boolean` | No | Skip TLS certificate verification for this clone. Defaults to false (verify). Set to true ONLY for trusted internal Git servers with self-signed or private-CA certs; credentials, if supplied, will be transmitted over an unverified TLS connection and are exposed to any MITM on the route. |
+| `password` | `string` | No | — |
+| `path` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `username` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## git.commitChanges
+
+`toolbox.git.commitChanges`
+
+Commit changes
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.git.commitChanges({
+	sandbox_id: 'my-sandbox',
+	author: 'example',
+	email: 'ops@example.com',
+	message: 'example',
+	path: '/home/daytona/notes.md',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `allow_empty` | `boolean` | No | — |
+| `author` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string \| null` | No | — |
+
+
+
+---
+
+## git.configureUser
+
+`toolbox.git.configureUser`
+
+Configure Git user
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.git.configureUser({ sandbox_id: 'my-sandbox', email: 'ops@example.com', name: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `email` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `path` | `string` | No | Path is the repository path, required when scope is "local". |
+| `scope` | `string` | No | Scope is one of global (default), local or system. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## git.createBranch
+
+`toolbox.git.createBranch`
+
+Create a new branch
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.git.createBranch({ sandbox_id: 'my-sandbox', name: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `name` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## git.deleteBranch
+
+`toolbox.git.deleteBranch`
+
+Delete a branch
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.toolbox.git.deleteBranch({ sandbox_id: 'my-sandbox', name: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `name` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## git.getCommitHistory
+
+`toolbox.git.getCommitHistory`
+
+Get commit history
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.git.getCommitHistory({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `path` | `string` | Yes | Repository path |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  author?: string | null,
+  email?: string | null,
+  hash?: string | null,
+  message?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## git.getConfig
+
+`toolbox.git.getConfig`
+
+Get a Git config value
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.git.getConfig({ sandbox_id: 'my-sandbox', key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `key` | `string` | Yes | Config key (e.g. user.name) |
+| `path` | `string` | No | Repository path (required for local scope) |
+| `scope` | `string` | No | Config scope: global (default), local or system |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string \| null` | No | Value is the config value, null when the key is not set. |
+
+
+
+---
+
+## git.getStatus
+
+`toolbox.git.getStatus`
+
+Get Git status
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.git.getStatus({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `path` | `string` | Yes | Repository path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ahead` | `number \| null` | No | — |
+| `behind` | `number \| null` | No | — |
+| `branchPublished` | `boolean \| null` | No | — |
+| `currentBranch` | `string \| null` | No | — |
+| `detached` | `boolean \| null` | No | Detached is true when HEAD is not on a branch (detached HEAD state). |
+| `fileStatus` | `object[] \| null` | No | — |
+| `upstream` | `string \| null` | No | Upstream is the upstream tracking branch (e.g. "origin/main"), empty when unset. |
+
+<AccordionGroup>
+<Accordion title="fileStatus full type">
+
+```text
+{
+  extra?: string | null,
+  name?: string | null,
+  staging?: string | null,
+  worktree?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## git.initRepository
+
+`toolbox.git.initRepository`
+
+Initialize a Git repository
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.git.initRepository({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `bare` | `boolean` | No | Bare creates a repository without a working tree. |
+| `initial_branch` | `string` | No | InitialBranch sets the name of the initial branch. |
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## git.listBranches
+
+`toolbox.git.listBranches`
+
+List branches
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.git.listBranches({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `path` | `string` | Yes | Repository path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branches` | `string[] \| null` | No | — |
+| `current` | `string \| null` | No | Current is the name of the checked out branch (empty when HEAD is detached). |
+
+
+
+---
+
+## git.listRemotes
+
+`toolbox.git.listRemotes`
+
+List remotes
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.git.listRemotes({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `path` | `string` | Yes | Repository path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remotes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="remotes full type">
+
+```text
+{
+  name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## git.pullChanges
+
+`toolbox.git.pullChanges`
+
+Pull changes from remote
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.git.pullChanges({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `branch` | `string` | No | Branch to pull (defaults to the current branch's upstream). |
+| `password` | `string` | No | — |
+| `path` | `string` | Yes | — |
+| `remote` | `string` | No | Remote to pull from (defaults to "origin"). |
+| `username` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## git.pushChanges
+
+`toolbox.git.pushChanges`
+
+Push changes to remote
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.toolbox.git.pushChanges({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `branch` | `string` | No | Branch to push (defaults to the current branch). |
+| `password` | `string` | No | — |
+| `path` | `string` | Yes | — |
+| `remote` | `string` | No | Remote to push to (defaults to "origin"). |
+| `set_upstream` | `boolean` | No | SetUpstream records the pushed branch as the upstream tracking branch. |
+| `username` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## git.resetChanges
+
+`toolbox.git.resetChanges`
+
+Reset repository
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.toolbox.git.resetChanges({ sandbox_id: 'my-sandbox', path: '/home/daytona/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `files` | `string[]` | No | Files constrains the reset to the given paths. |
+| `mode` | `string` | No | Mode is one of soft, mixed (default), hard, merge or keep. |
+| `path` | `string` | Yes | — |
+| `target` | `string` | No | Target is the revision to reset to (defaults to HEAD). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## git.restoreFiles
+
+`toolbox.git.restoreFiles`
+
+Restore files
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.toolbox.git.restoreFiles({
+	sandbox_id: 'my-sandbox',
+	files: ['example'],
+	path: '/home/daytona/notes.md',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `files` | `string[]` | Yes | — |
+| `path` | `string` | Yes | — |
+| `source` | `string` | No | Source restores file contents from the given revision instead of the index. |
+| `staged` | `boolean` | No | Staged restores the staging index for the given files. |
+| `worktree` | `boolean` | No | Worktree restores the working tree for the given files. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## git.setConfig
+
+`toolbox.git.setConfig`
+
+Set a Git config value
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.git.setConfig({ sandbox_id: 'my-sandbox', key: 'example', value: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `key` | `string` | Yes | — |
+| `path` | `string` | No | Path is the repository path, required when scope is "local". |
+| `scope` | `string` | No | Scope is one of global (default), local or system. |
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## info.getUserHomeDir
+
+`toolbox.info.getUserHomeDir`
+
+Get user home directory
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.info.getUserHomeDir({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dir` | `string \| null` | No | — |
+
+
+
+---
+
+## info.getVersion
+
+`toolbox.info.getVersion`
+
+Get version
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.info.getVersion({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## info.getWorkDir
+
+`toolbox.info.getWorkDir`
+
+Get working directory
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.info.getWorkDir({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dir` | `string \| null` | No | — |
+
+
+
+---
+
+## interpreter.createInterpreterContext
+
+`toolbox.interpreter.createInterpreterContext`
+
+Create a new interpreter context
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.interpreter.createInterpreterContext({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `cwd` | `string` | No | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `cwd` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+
+
+
+---
+
+## interpreter.deleteInterpreterContext
+
+`toolbox.interpreter.deleteInterpreterContext`
+
+Delete an interpreter context
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.toolbox.interpreter.deleteInterpreterContext({ sandbox_id: 'my-sandbox', id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `id` | `string` | Yes | Context ID |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## interpreter.listInterpreterContexts
+
+`toolbox.interpreter.listInterpreterContexts`
+
+List all user-created interpreter contexts
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.interpreter.listInterpreterContexts({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contexts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contexts full type">
+
+```text
+{
+  active?: boolean | null,
+  createdAt?: string | null,
+  cwd?: string | null,
+  id?: string | null,
+  language?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lsp.completions
+
+`toolbox.lsp.completions`
+
+Get code completions
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.lsp.completions({
+	sandbox_id: 'my-sandbox',
+	languageId: 'example',
+	pathToProject: 'example',
+	position: { character: 1, line: 1 },
+	uri: 'example',
+	context: { triggerKind: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `context` | `object` | No | — |
+| `languageId` | `string` | Yes | — |
+| `pathToProject` | `string` | Yes | — |
+| `position` | `object` | Yes | — |
+| `uri` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+  triggerCharacter?: string,
+  triggerKind: number
+}
+```
+</Accordion>
+
+<Accordion title="position full type">
+
+```text
+{
+  character: number,
+  line: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isIncomplete` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  detail?: string | null,
+  documentation?: any | null,
+  filterText?: string | null,
+  insertText?: string | null,
+  kind?: number | null,
+  label?: string | null,
+  sortText?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lsp.didClose
+
+`toolbox.lsp.didClose`
+
+Notify document closed
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.lsp.didClose({
+	sandbox_id: 'my-sandbox',
+	languageId: 'example',
+	pathToProject: 'example',
+	uri: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `languageId` | `string` | Yes | — |
+| `pathToProject` | `string` | Yes | — |
+| `uri` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## lsp.didOpen
+
+`toolbox.lsp.didOpen`
+
+Notify document opened
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.lsp.didOpen({
+	sandbox_id: 'my-sandbox',
+	languageId: 'example',
+	pathToProject: 'example',
+	uri: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `languageId` | `string` | Yes | — |
+| `pathToProject` | `string` | Yes | — |
+| `uri` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## lsp.documentSymbols
+
+`toolbox.lsp.documentSymbols`
+
+Get document symbols
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.lsp.documentSymbols({
+	sandbox_id: 'my-sandbox',
+	languageId: 'example',
+	pathToProject: 'example',
+	uri: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `languageId` | `string` | Yes | Language ID (e.g., python, typescript) |
+| `pathToProject` | `string` | Yes | Path to project |
+| `uri` | `string` | Yes | Document URI |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kind?: number | null,
+  location?: {
+    range?: {
+      end?: {
+        character?: number | null,
+        line?: number | null
+      } | null,
+      start?: {
+        character?: number | null,
+        line?: number | null
+      } | null
+    } | null,
+    uri?: string | null
+  } | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lsp.start
+
+`toolbox.lsp.start`
+
+Start LSP server
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.lsp.start({ sandbox_id: 'my-sandbox', languageId: 'example', pathToProject: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `languageId` | `string` | Yes | — |
+| `pathToProject` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## lsp.stop
+
+`toolbox.lsp.stop`
+
+Stop LSP server
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.lsp.stop({ sandbox_id: 'my-sandbox', languageId: 'example', pathToProject: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `languageId` | `string` | Yes | — |
+| `pathToProject` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## lsp.workspaceSymbols
+
+`toolbox.lsp.workspaceSymbols`
+
+Get workspace symbols
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.lsp.workspaceSymbols({
+	sandbox_id: 'my-sandbox',
+	query: 'example',
+	languageId: 'example',
+	pathToProject: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `query` | `string` | Yes | Search query |
+| `languageId` | `string` | Yes | Language ID (e.g., python, typescript) |
+| `pathToProject` | `string` | Yes | Path to project |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kind?: number | null,
+  location?: {
+    range?: {
+      end?: {
+        character?: number | null,
+        line?: number | null
+      } | null,
+      start?: {
+        character?: number | null,
+        line?: number | null
+      } | null
+    } | null,
+    uri?: string | null
+  } | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## ports.get
+
+`toolbox.ports.get`
+
+Get active ports
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.ports.get({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ports` | `number[] \| null` | No | — |
+
+
+
+---
+
+## ports.isInUse
+
+`toolbox.ports.isInUse`
+
+Check if port is in use
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.ports.isInUse({ sandbox_id: 'my-sandbox', port: 3000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `port` | `number` | Yes | Port number (3000-9999) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isInUse` | `boolean \| null` | No | — |
+
+
+
+---
+
+## process.codeRun
+
+`toolbox.process.codeRun`
+
+Run code in the sandbox's language runtime and get the result
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.toolbox.process.codeRun({ sandbox_id: 'my-sandbox', code: 'print(1 + 1)', language: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `argv` | `string[]` | No | — |
+| `code` | `string` | Yes | — |
+| `envs` | `Record<string, string>` | No | — |
+| `language` | `string` | Yes | python, javascript, typescript |
+| `timeout` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artifacts` | `object \| null` | No | — |
+| `exitCode` | `number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="artifacts full type">
+
+```text
+{
+  charts?: {
+    elements?: {
+      angle?: number | null,
+      first_quartile?: number | null,
+      group?: string | null,
+      label?: string | null,
+      max?: number | null,
+      median?: number | null,
+      min?: number | null,
+      outliers?: number[] | null,
+      png?: string | null,
+      points?: number[][] | null,
+      radius?: number | null,
+      third_quartile?: number | null,
+      title?: string | null,
+      type?: string | null,
+      value?: string | null,
+      x_label?: string | null,
+      y_label?: string | null
+    }[] | null,
+    png?: string | null,
+    title?: string | null,
+    type?: string | null,
+    x_label?: string | null,
+    x_scale?: string | null,
+    x_tick_labels?: string[] | null,
+    x_ticks?: number[] | null,
+    y_label?: string | null,
+    y_scale?: string | null,
+    y_tick_labels?: string[] | null,
+    y_ticks?: number[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process.createPtySession
+
+`toolbox.process.createPtySession`
+
+Create a new PTY session
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.process.createPtySession({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `cols` | `number` | No | — |
+| `cwd` | `string` | No | — |
+| `envs` | `Record<string, string>` | No | — |
+| `id` | `string` | No | — |
+| `lazyStart` | `boolean` | No | Don't start PTY until first client connects |
+| `rows` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| null` | No | — |
+
+
+
+---
+
+## process.createSession
+
+`toolbox.process.createSession`
+
+Create a new session
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.process.createSession({ sandbox_id: 'my-sandbox', sessionId: 'build-session' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## process.deletePtySession
+
+`toolbox.process.deletePtySession`
+
+Delete a PTY session
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.toolbox.process.deletePtySession({ sandbox_id: 'my-sandbox', sessionId: 'build-session' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `sessionId` | `string` | Yes | PTY session ID |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## process.deleteSession
+
+`toolbox.process.deleteSession`
+
+Delete a session
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.toolbox.process.deleteSession({ sandbox_id: 'my-sandbox', sessionId: 'build-session' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `sessionId` | `string` | Yes | Session ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## process.executeCommand
+
+`toolbox.process.executeCommand`
+
+Run a command in a sandbox and wait for exitCode and output (timeout in seconds)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.toolbox.process.executeCommand({ sandbox_id: 'my-sandbox', command: 'uname -a', timeout: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `command` | `string` | Yes | — |
+| `cwd` | `string` | No | Current working directory |
+| `envs` | `Record<string, string>` | No | Environment variables to set for the command |
+| `timeout` | `number` | No | Timeout in seconds, defaults to 10 seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exitCode` | `number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+
+
+
+---
+
+## process.getEntrypointLogs
+
+`toolbox.process.getEntrypointLogs`
+
+Get entrypoint logs
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.process.getEntrypointLogs({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `follow` | `boolean` | No | Follow logs in real-time (WebSocket only) |
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  output?: string | null,
+  stderr?: string | null,
+  stdout?: string | null
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## process.getEntrypointSession
+
+`toolbox.process.getEntrypointSession`
+
+Get entrypoint session details
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.process.getEntrypointSession({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commands` | `object[] \| null` | No | — |
+| `sessionId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commands full type">
+
+```text
+{
+  command?: string | null,
+  exitCode?: number | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process.getPtySession
+
+`toolbox.process.getPtySession`
+
+Get PTY session information
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.process.getPtySession({ sandbox_id: 'my-sandbox', sessionId: 'build-session' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `sessionId` | `string` | Yes | PTY session ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | — |
+| `cols` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `cwd` | `string \| null` | No | — |
+| `envs` | `Record<string, string> \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `lazyStart` | `boolean \| null` | No | Whether this session uses lazy start |
+| `rows` | `number \| null` | No | — |
+
+
+
+---
+
+## process.getSession
+
+`toolbox.process.getSession`
+
+Get session details
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.process.getSession({ sandbox_id: 'my-sandbox', sessionId: 'build-session' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `sessionId` | `string` | Yes | Session ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commands` | `object[] \| null` | No | — |
+| `sessionId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commands full type">
+
+```text
+{
+  command?: string | null,
+  exitCode?: number | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process.getSessionCommand
+
+`toolbox.process.getSessionCommand`
+
+Get session command details
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.process.getSessionCommand({ sandbox_id: 'my-sandbox', sessionId: 'build-session', commandId: 'cmd-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `sessionId` | `string` | Yes | Session ID |
+| `commandId` | `string` | Yes | Command ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `string \| null` | No | — |
+| `exitCode` | `number \| null` | No | — |
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## process.getSessionCommandLogs
+
+`toolbox.process.getSessionCommandLogs`
+
+Get session command logs
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.process.getSessionCommandLogs({ sandbox_id: 'my-sandbox', sessionId: 'build-session', commandId: 'cmd-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `sessionId` | `string` | Yes | Session ID |
+| `commandId` | `string` | Yes | Command ID |
+| `follow` | `boolean` | No | Follow logs in real-time (WebSocket only) |
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  output?: string | null,
+  stderr?: string | null,
+  stdout?: string | null
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## process.listPtySessions
+
+`toolbox.process.listPtySessions`
+
+List all PTY sessions
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.process.listPtySessions({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sessions full type">
+
+```text
+{
+  active?: boolean | null,
+  cols?: number | null,
+  createdAt?: string | null,
+  cwd?: string | null,
+  envs?: Record<string, string> | null,
+  id?: string | null,
+  lazyStart?: boolean | null,
+  rows?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process.listSessions
+
+`toolbox.process.listSessions`
+
+List all sessions
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.process.listSessions({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  commands?: {
+    command?: string | null,
+    exitCode?: number | null,
+    id?: string | null
+  }[] | null,
+  sessionId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## process.resizePtySession
+
+`toolbox.process.resizePtySession`
+
+Resize a PTY session
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.toolbox.process.resizePtySession({
+	sandbox_id: 'my-sandbox',
+	sessionId: 'build-session',
+	cols: 1,
+	rows: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `sessionId` | `string` | Yes | PTY session ID |
+| `cols` | `number` | Yes | — |
+| `rows` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | — |
+| `cols` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `cwd` | `string \| null` | No | — |
+| `envs` | `Record<string, string> \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `lazyStart` | `boolean \| null` | No | Whether this session uses lazy start |
+| `rows` | `number \| null` | No | — |
+
+
+
+---
+
+## process.sendInput
+
+`toolbox.process.sendInput`
+
+Send input to command
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.toolbox.process.sendInput({
+	sandbox_id: 'my-sandbox',
+	sessionId: 'build-session',
+	commandId: 'cmd-1',
+	data: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `sessionId` | `string` | Yes | Session ID |
+| `commandId` | `string` | Yes | Command ID |
+| `data` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## process.sessionExecuteCommand
+
+`toolbox.process.sessionExecuteCommand`
+
+Execute command in session
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.toolbox.process.sessionExecuteCommand({ sandbox_id: 'my-sandbox', sessionId: 'build-session', command: 'uname -a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+| `sessionId` | `string` | Yes | Session ID |
+| `async` | `boolean` | No | — |
+| `command` | `string` | Yes | — |
+| `runAsync` | `boolean` | No | — |
+| `suppressInputEcho` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cmdId` | `string \| null` | No | — |
+| `exitCode` | `number \| null` | No | — |
+| `output` | `string \| null` | No | — |
+| `stderr` | `string \| null` | No | — |
+| `stdout` | `string \| null` | No | — |
+
+
+
+---
+
+## system.getSystemMetrics
+
+`toolbox.system.getSystemMetrics`
+
+Get sandbox resource metrics
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.toolbox.system.getSystemMetrics({ sandbox_id: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id or name. The plugin reads its toolbox proxy URL first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cpuCount` | `number \| null` | No | — |
+| `cpuUsedPct` | `number \| null` | No | — |
+| `diskFree` | `number \| null` | No | — |
+| `diskTotal` | `number \| null` | No | — |
+| `diskUsed` | `number \| null` | No | — |
+| `memCache` | `number \| null` | No | — |
+| `memTotal` | `number \| null` | No | — |
+| `memUsed` | `number \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `timestampUnix` | `number \| null` | No | — |
+
+
+
+---
+

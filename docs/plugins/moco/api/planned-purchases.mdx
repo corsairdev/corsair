@@ -1,0 +1,540 @@
+---
+title: "Moco API: Planned Purchases"
+sidebarTitle: "Planned Purchases"
+description: "Moco API reference for Planned Purchases: 5 `moco.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moco API reference](/plugins/moco/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`plannedPurchases.create`
+
+Create planned purchase: create a new planned purchase
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.plannedPurchases.create({
+	date: '2026-04-09',
+	title: 'Website Relaunch',
+	net_total: 1,
+	currency: 'EUR',
+	user_id: 933590696,
+	frequency: 'once',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `impersonate_user_id` | `number` | No | Execute request on behalf of another user if the authenticated user has permission to *Staff*. Some resources, such as Activities and User Presences, can be created for other users only if this header is used. |
+| `date` | `string` | Yes | — |
+| `finish_date` | `string` | No | — |
+| `frequency` | `once \| weekly \| biweekly \| monthly \| quarterly \| biannual \| annual` | Yes | — |
+| `title` | `string` | Yes | — |
+| `info` | `string \| null` | No | — |
+| `net_total` | `number` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `company_id` | `number \| null` | No | — |
+| `purchase_budget_id` | `number \| null` | No | — |
+| `user_id` | `number` | Yes | — |
+| `custom_properties` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_properties full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Internal planned purchase ID. |
+| `date` | `string \| null` | No | Start date of the planned purchase. |
+| `active` | `boolean \| null` | No | Whether the planned purchase is active. |
+| `finish_date` | `string \| null \| null` | No | End date of the planned purchase (for recurring planned purchases). |
+| `frequency` | `string \| null` | No | Recurrence frequency. |
+| `variant` | `string \| null` | No | Planned purchase variant type (`once` for one-time planned purchases, `recurring` for recurring planned purchases). |
+| `title` | `string \| null` | No | Title of the planned purchase. |
+| `info` | `string \| null \| null` | No | Additional information. |
+| `net_total` | `number \| null` | No | Net total amount in the planned purchase currency. |
+| `net_total_in_account_currency` | `number \| null` | No | Net total in account currency. |
+| `exhausted` | `number \| null` | No | Amount already spent from planned purchase. |
+| `exhausted_in_account_currency` | `number \| null` | No | Amount spent in account currency. |
+| `currency` | `string \| null` | No | Currency code (ISO 4217). |
+| `company` | `object \| null` | No | — |
+| `purchase_budget` | `object \| null` | No | — |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `purchases` | `object[] \| null` | No | Linked purchases created from this planned purchase. |
+| `custom_properties` | `object \| null` | No | Custom property values for the planned purchase. |
+| `create_on_recur` | `boolean \| null` | No | Whether to automatically create purchases on recurrence. |
+| `recur_next_on` | `string \| null \| null` | No | Next scheduled recurrence date. |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="purchase_budget full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="purchases full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null | null,
+  date?: string | null,
+  net_total?: number | null,
+  currency?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_properties full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`plannedPurchases.delete`
+
+Delete planned purchase
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moco.api.plannedPurchases.delete({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+| `impersonate_user_id` | `number` | No | Execute request on behalf of another user if the authenticated user has permission to *Staff*. Some resources, such as Activities and User Presences, can be created for other users only if this header is used. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  date?: string | null,
+  active?: boolean | null,
+  finish_date?: string | null | null,
+  frequency?: string | null,
+  variant?: string | null,
+  title?: string | null,
+  info?: string | null | null,
+  net_total?: number | null,
+  net_total_in_account_currency?: number | null,
+  exhausted?: number | null,
+  exhausted_in_account_currency?: number | null,
+  currency?: string | null,
+  company?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  purchase_budget?: {
+    id?: number | null,
+    title?: string | null
+  } | null | null,
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  purchases?: {
+    id?: number | null,
+    number?: string | null | null,
+    date?: string | null,
+    net_total?: number | null,
+    currency?: string | null,
+    status?: string | null
+  }[] | null,
+  custom_properties?: {
+  } | null | null,
+  create_on_recur?: boolean | null,
+  recur_next_on?: string | null | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`plannedPurchases.get`
+
+Get planned purchase
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.plannedPurchases.get({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Internal planned purchase ID. |
+| `date` | `string \| null` | No | Start date of the planned purchase. |
+| `active` | `boolean \| null` | No | Whether the planned purchase is active. |
+| `finish_date` | `string \| null \| null` | No | End date of the planned purchase (for recurring planned purchases). |
+| `frequency` | `string \| null` | No | Recurrence frequency. |
+| `variant` | `string \| null` | No | Planned purchase variant type (`once` for one-time planned purchases, `recurring` for recurring planned purchases). |
+| `title` | `string \| null` | No | Title of the planned purchase. |
+| `info` | `string \| null \| null` | No | Additional information. |
+| `net_total` | `number \| null` | No | Net total amount in the planned purchase currency. |
+| `net_total_in_account_currency` | `number \| null` | No | Net total in account currency. |
+| `exhausted` | `number \| null` | No | Amount already spent from planned purchase. |
+| `exhausted_in_account_currency` | `number \| null` | No | Amount spent in account currency. |
+| `currency` | `string \| null` | No | Currency code (ISO 4217). |
+| `company` | `object \| null` | No | — |
+| `purchase_budget` | `object \| null` | No | — |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `purchases` | `object[] \| null` | No | Linked purchases created from this planned purchase. |
+| `custom_properties` | `object \| null` | No | Custom property values for the planned purchase. |
+| `create_on_recur` | `boolean \| null` | No | Whether to automatically create purchases on recurrence. |
+| `recur_next_on` | `string \| null \| null` | No | Next scheduled recurrence date. |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="purchase_budget full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="purchases full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null | null,
+  date?: string | null,
+  net_total?: number | null,
+  currency?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_properties full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`plannedPurchases.list`
+
+List planned purchases, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.plannedPurchases.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+| `per_page` | `number` | No | Page size. |
+| `ids` | `number \| string` | No | Comma-separated IDs. |
+| `updated_after` | `string` | No | ISO 8601 UTC timestamp (e.g. `2026-01-31T14:30:00Z`). Returns entities created or updated after this timestamp and is intended for incremental synchronization. Combine with delete webhooks for full synchronization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page, default 100), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  date?: string | null,
+  active?: boolean | null,
+  finish_date?: string | null | null,
+  frequency?: string | null,
+  variant?: string | null,
+  title?: string | null,
+  info?: string | null | null,
+  net_total?: number | null,
+  net_total_in_account_currency?: number | null,
+  exhausted?: number | null,
+  exhausted_in_account_currency?: number | null,
+  currency?: string | null,
+  company?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  purchase_budget?: {
+    id?: number | null,
+    title?: string | null
+  } | null | null,
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  purchases?: {
+    id?: number | null,
+    number?: string | null | null,
+    date?: string | null,
+    net_total?: number | null,
+    currency?: string | null,
+    status?: string | null
+  }[] | null,
+  custom_properties?: {
+  } | null | null,
+  create_on_recur?: boolean | null,
+  recur_next_on?: string | null | null,
+  updated_at?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`plannedPurchases.update`
+
+Update planned purchase: update an existing planned purchase
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.plannedPurchases.update({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+| `impersonate_user_id` | `number` | No | Execute request on behalf of another user if the authenticated user has permission to *Staff*. Some resources, such as Activities and User Presences, can be created for other users only if this header is used. |
+| `date` | `string` | No | — |
+| `finish_date` | `string` | No | — |
+| `frequency` | `once \| weekly \| biweekly \| monthly \| quarterly \| biannual \| annual` | No | — |
+| `title` | `string` | No | — |
+| `info` | `string \| null` | No | — |
+| `net_total` | `number` | No | — |
+| `currency` | `string` | No | — |
+| `company_id` | `number \| null` | No | — |
+| `purchase_budget_id` | `number \| null` | No | — |
+| `user_id` | `number` | No | — |
+| `custom_properties` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_properties full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Internal planned purchase ID. |
+| `date` | `string \| null` | No | Start date of the planned purchase. |
+| `active` | `boolean \| null` | No | Whether the planned purchase is active. |
+| `finish_date` | `string \| null \| null` | No | End date of the planned purchase (for recurring planned purchases). |
+| `frequency` | `string \| null` | No | Recurrence frequency. |
+| `variant` | `string \| null` | No | Planned purchase variant type (`once` for one-time planned purchases, `recurring` for recurring planned purchases). |
+| `title` | `string \| null` | No | Title of the planned purchase. |
+| `info` | `string \| null \| null` | No | Additional information. |
+| `net_total` | `number \| null` | No | Net total amount in the planned purchase currency. |
+| `net_total_in_account_currency` | `number \| null` | No | Net total in account currency. |
+| `exhausted` | `number \| null` | No | Amount already spent from planned purchase. |
+| `exhausted_in_account_currency` | `number \| null` | No | Amount spent in account currency. |
+| `currency` | `string \| null` | No | Currency code (ISO 4217). |
+| `company` | `object \| null` | No | — |
+| `purchase_budget` | `object \| null` | No | — |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `purchases` | `object[] \| null` | No | Linked purchases created from this planned purchase. |
+| `custom_properties` | `object \| null` | No | Custom property values for the planned purchase. |
+| `create_on_recur` | `boolean \| null` | No | Whether to automatically create purchases on recurrence. |
+| `recur_next_on` | `string \| null \| null` | No | Next scheduled recurrence date. |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="purchase_budget full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="purchases full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null | null,
+  date?: string | null,
+  net_total?: number | null,
+  currency?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_properties full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

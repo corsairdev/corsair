@@ -1,0 +1,319 @@
+---
+title: "Chargebee API: Collections Payment Promises"
+sidebarTitle: "Collections Payment Promises"
+description: "Chargebee API reference for Collections Payment Promises: 5 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`collectionsPaymentPromises.cancel`
+
+Cancel a collections payment promise. Cancels an active collections payment promise. Cancelling does not resume the invoice's reminder sequence. A promise can also end automatically. When the invoice is paid, the promise becomes fulfilled or broken. When the invoice is voided, written off, or deleted, the promise becomes cancelled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.collectionsPaymentPromises.cancel({ collectionsPaymentPromiseId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `collectionsPaymentPromiseId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections_payment_promise` | `object \| null` | No | A collections payment promise represents a customer's commitment to pay a specific invoice by a promised date. A promise is `active` until it ends: * `fulfilled`: the invoice is paid on or before `promised_on`. * `broken`: the invoice is paid after `promised_on`, or is still unpaid when `promised_on` passes. * `cancelled`: you cancel the promise, or the invoice is voided, written off, or deleted. Receivables must be enabled for the site. If it is not, these operations are rejected. |
+
+<AccordionGroup>
+<Accordion title="collections_payment_promise full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  invoice_id?: string | null,
+  status?: string | null,
+  reason?: string | null,
+  promised_by?: string | null,
+  promised_on?: number | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  resource_version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`collectionsPaymentPromises.create`
+
+Create a collections payment promise. Creates a collections payment promise that records a customer's commitment to pay by promised_on. The response is a list with one promise for each covered invoice. To cover one invoice, pass invoice_id and an amount equal to that invoice's amount due.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.collectionsPaymentPromises.create({ amount: 1, customer_id: 'example', promised_on: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `customer_id` | `string` | Yes | Customer making the promise. This field is required. |
+| `invoice_id` | `string` | No | Invoice to cover. Leave out to cover the customer's open invoices, oldest due date first. |
+| `amount` | `number` | Yes | Amount the customer promises to pay, in the currency's smallest unit (for example, cents). With `invoice_id`, it must equal that invoice's amount due. Without `invoice_id`, it must equal the combined amount due of whole open invoices, taken oldest due date first. Any other amount is rejected. |
+| `currency_code` | `string` | No | ISO 4217 currency code. Without `invoice_id`, only open invoices in this currency are covered, and `currency_code` is required when the customer's open invoices are in more than one currency. Ignored when `invoice_id` is passed. |
+| `promised_on` | `number` | Yes | Timestamp in UTC seconds for the date on which the customer promised payment. This field is required. |
+| `reason` | `string` | No | Optional context about why or how this promise was recorded. |
+| `promised_by` | `string` | No | Name or identifier of the user or agent who captured this promise. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections_payment_promises` | `object[] \| null` | No | One `collections_payment_promise` resource for each covered invoice. |
+
+<AccordionGroup>
+<Accordion title="collections_payment_promises full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  invoice_id?: string | null,
+  status?: string | null,
+  reason?: string | null,
+  promised_by?: string | null,
+  promised_on?: number | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  resource_version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`collectionsPaymentPromises.get`
+
+Retrieve a payment promise. Retrieves a collections payment promise by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.collectionsPaymentPromises.get({ collectionsPaymentPromiseId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `collectionsPaymentPromiseId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections_payment_promise` | `object \| null` | No | A collections payment promise represents a customer's commitment to pay a specific invoice by a promised date. A promise is `active` until it ends: * `fulfilled`: the invoice is paid on or before `promised_on`. * `broken`: the invoice is paid after `promised_on`, or is still unpaid when `promised_on` passes. * `cancelled`: you cancel the promise, or the invoice is voided, written off, or deleted. Receivables must be enabled for the site. If it is not, these operations are rejected. |
+
+<AccordionGroup>
+<Accordion title="collections_payment_promise full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  invoice_id?: string | null,
+  status?: string | null,
+  reason?: string | null,
+  promised_by?: string | null,
+  promised_on?: number | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  resource_version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`collectionsPaymentPromises.list`
+
+List collections payment promises. Lists collections payment promises. All filters are optional; without filters, promises are returned newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.collectionsPaymentPromises.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `customer_id` | `object` | No | optional, string filter Filters promises by customer identifier. **Supported operators :** is **Example →** *customer_id\\[is\\] = "Azq8CVnhdtD7C1xD"* |
+| `invoice_id` | `object` | No | optional, string filter Filters promises by invoice identifier. **Supported operators :** is **Example →** *invoice_id\\[is\\] = "inv_123"* |
+| `status` | `object` | No | optional, enumerated string filter Filters promises by status. Possible values are : active, fulfilled, broken, cancelled. **Supported operators :** is **Example →** *status\\[is\\] = "active"* |
+
+<AccordionGroup>
+<Accordion title="customer_id full type">
+
+```text
+{
+  is?: string
+}
+```
+</Accordion>
+
+<Accordion title="invoice_id full type">
+
+```text
+{
+  is?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  is?: active | fulfilled | broken | cancelled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  collections_payment_promise?: {
+    id?: string | null,
+    customer_id?: string | null,
+    invoice_id?: string | null,
+    status?: string | null,
+    reason?: string | null,
+    promised_by?: string | null,
+    promised_on?: number | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    resource_version?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`collectionsPaymentPromises.update`
+
+Update a collections payment promise. Updates an active collections payment promise. You can change promised_on, reason, or promised_by; omitted parameters remain unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.collectionsPaymentPromises.update({ collectionsPaymentPromiseId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `collectionsPaymentPromiseId` | `string` | Yes | — |
+| `promised_on` | `number` | No | Updated promised payment date as a UTC timestamp in seconds. Must be in the future. |
+| `reason` | `string` | No | Optional note describing the context or reason for capturing this promise. Replaces the stored value. If you leave out `reason`, the stored value is unchanged. |
+| `promised_by` | `string` | No | Name or identifier of the user or agent who captured this promise. Replaces the stored value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections_payment_promise` | `object \| null` | No | A collections payment promise represents a customer's commitment to pay a specific invoice by a promised date. A promise is `active` until it ends: * `fulfilled`: the invoice is paid on or before `promised_on`. * `broken`: the invoice is paid after `promised_on`, or is still unpaid when `promised_on` passes. * `cancelled`: you cancel the promise, or the invoice is voided, written off, or deleted. Receivables must be enabled for the site. If it is not, these operations are rejected. |
+
+<AccordionGroup>
+<Accordion title="collections_payment_promise full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  invoice_id?: string | null,
+  status?: string | null,
+  reason?: string | null,
+  promised_by?: string | null,
+  promised_on?: number | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  resource_version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2490 @@
+{
+  "id": "garmin",
+  "displayName": "Garmin",
+  "description": "Read your own Garmin Connect activities, sleep, heart rate, HRV, stress, Body Battery, steps, weight, VO2 max and nutrition through the Garmin Connect Personal API (28 operations).",
+  "npmPackageName": "@corsair-dev/garmin",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 28,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "region"]
+    }
+  ],
+  "api": [
+    {
+      "path": "garmin.api.activities.download",
+      "shortPath": "activities.download",
+      "description": "Download an activity file in its original format. Returns the activity's original file (a zip holding the FIT file) as `contentBase64` with its `contentType`. A file too large to return inline comes back with `fileId` when the host stored it, or with `contentOmitted` when it could not; an answer that isn't a zip (an error page) is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "garmin.api.activities.get",
+      "shortPath": "activities.get",
+      "description": "Retrieves the activity summary, metadata, measurements, and split summary information for the specified activity. Activity images with an expiring link (`expirationTimestamp` set) come back without their URLs; the timestamp stays. Sensor serial numbers are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityId",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the activity to retrieve the summary"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique identifier of the activity"
+          },
+          {
+            "key": "activityUUID",
+            "optional": true,
+            "type": "{ uuid?: string | null } | null",
+            "description": "UUID of the activity"
+          },
+          {
+            "key": "activityName",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the activity"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "User provided description of the activity"
+          },
+          {
+            "key": "userProfileId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Identifier of the user who owns the activity"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Identifier of the parent activity"
+          },
+          {
+            "key": "parentName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The parent name associated with the activity"
+          },
+          {
+            "key": "isMultiSportParent",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether this activity is the parent of a multisport activity."
+          },
+          {
+            "key": "activityTypeDTO",
+            "optional": true,
+            "type": "{ typeId?: number | null, typeKey?: string | null, parentTypeId?: number | null } | null",
+            "description": "Activity type for the activity, such as running, cycling, or swimming"
+          },
+          {
+            "key": "eventTypeDTO",
+            "optional": true,
+            "type": "{ typeId?: number | null, typeKey?: string | null } | null",
+            "description": "Event classification associated with the activity"
+          },
+          {
+            "key": "accessControlRuleDTO",
+            "optional": true,
+            "type": "{ typeId?: number | null, typeKey?: string | null } | null",
+            "description": "Privacy settings for the activity"
+          },
+          {
+            "key": "timeZoneUnitDTO",
+            "optional": true,
+            "type": "{ unitId?: number | null, unitKey?: string | null, timeZone?: string | null } | null",
+            "description": "Time zone information used for the activity"
+          },
+          {
+            "key": "metadataDTO",
+            "optional": true,
+            "type": "{ isOriginal?: boolean | null, fileFormat?: { formatId?: number | null, formatKey?: string | null } | null, lastUpdateDate?: string | null, uploadedDate?: string | null, videoUrl?: string | null, userInfoDto?: { userProfilePk?: number | null, displayname?: string | null, fullname?: string | null, profileImageUrlLarge?: string | null, profileImageUrlMedium?: string | null, profileImageUrlSmall?: string | null } | null, childIds?: number[] | null, childActivityTypes?: string[] | null, sensors?: { manufacturer?: string | null, serialNumber?: number | null, sku?: string | null, fitProductNumber?: number | null, sourceType?: string | null, antplusDeviceType?: string | null, localDeviceType?: string | null, bodyLocation?: string | null, softwareVersion?: number | null, batteryStatus?: string | null, bleDeviceType?: string | null, productName?: string | null, batteryLevel?: number | null }[] | null, activityImages?: { url?: string | null, smallUrl?: string | null, mediumUrl?: string | null, expirationTimestamp?: number | null }[] | null, manufacturer?: string | null, lapCount?: number | null, eBikeMaxAssistModes?: number | null, eBikeBatteryUsage?: number | null, eBikeBatteryRemaining?: number | null, eBikeAssistModeInfoDTOList?: { ebikeAssistMode?: number | null, ebikeAssistModeName?: string | null }[] | null, hasRunPowerWindData?: boolean | null, calendarEventInfo?: { completionTargetValue?: number | null, completionTargetUnitType?: string | null, customGoalValue?: number | null, customGoalUnitType?: string | null } | null, isWheelchair?: boolean | null, specializedWorkoutCategories?: string[] | null, hasMultiDayActivities?: boolean | null, personalRecord?: boolean | null, gcj02?: boolean | null, runPowerWindDataEnabled?: boolean | null, trimmed?: boolean | null, manualActivity?: boolean | null, elevationCorrected?: boolean | null, autoCalcCalories?: boolean | null, favorite?: boolean | null } | null",
+            "description": "Activity metadata, including availability flags and related identifiers"
+          },
+          {
+            "key": "summaryDTO",
+            "optional": true,
+            "type": "{ startTimeLocal?: string | null, startTimeGMT?: string | null, startLatitude?: number | null, startLongitude?: number | null, distance?: number | null, duration?: number | null, movingDuration?: number | null, elapsedDuration?: number | null, elevationGain?: number | null, elevationLoss?: number | null, maxElevation?: number | null, minElevation?: number | null, avgElevation?: number | null, averageSpeed?: number | null, averageMovingSpeed?: number | null, maxSpeed?: number | null, calories?: number | null, bmrCalories?: number | null, averageHR?: number | null, maxHR?: number | null, minHR?: number | null, averageRunCadence?: number | null, maxRunCadence?: number | null, maxLapAvgRunCadence?: number | null, averageBikeCadence?: number | null, maxBikeCadence?: number | null, averageSwimCadence?: number | null, maxSwimCadence?: number | null, averageTemperature?: number | null, maxTemperature?: number | null, minTemperature?: number | null, averagePower?: number | null, maxPower?: number | null, maxPowerTwentyMinutes?: number | null, minPower?: number | null, normalizedPower?: number | null, functionalThresholdPower?: number | null, totalWork?: number | null, leftBalance?: number | null, rightBalance?: number | null, leftTorqueEffectiveness?: number | null, rightTorqueEffectiveness?: number | null, leftPedalSmoothness?: number | null, rightPedalSmoothness?: number | null, groundContactTime?: number | null, groundContactBalanceLeft?: number | null, strideLength?: number | null, verticalOscillation?: number | null, trainingEffect?: number | null, anaerobicTrainingEffect?: number | null, aerobicTrainingEffectMessage?: string | null, anaerobicTrainingEffectMessage?: string | null, trainingStressScore?: number | null, intensityFactor?: number | null, poolLength?: number | null, numberOfActiveLengths?: number | null, unitOfPoolLength?: { unitKey?: string | null } | null, totalNumberOfStrokes?: number | null, averageStrokes?: number | null, minimumStrokes?: number | null, averageSWOLF?: number | null, minSWOLF?: number | null, strokeDistance?: number | null, standingCount?: number | null, seatedTime?: number | null, standingTime?: number | null, maxSeatedPower?: number | null, maxStandingPower?: number | null, averageSeatedPower?: number | null, averageStandingPower?: number | null, maxSeatedCadence?: number | null, maxStandingCadence?: number | null, averageSeatedCadence?: number | null, averageStandingCadence?: number | null, leftPowerPhaseStart?: number | null, leftPowerPhaseEnd?: number | null, leftPowerPhaseArcLength?: number | null, leftPowerPhaseArcCenter?: number | null, leftPowerPhasePeakStart?: number | null, leftPowerPhasePeakEnd?: number | null, leftPowerPhasePeakArcLength?: number | null, leftPowerPhasePeakArcCenter?: number | null, leftPlatformCenterOffset?: number | null, rightPowerPhaseStart?: number | null, rightPowerPhaseEnd?: number | null, rightPowerPhaseArcLength?: number | null, rightPowerPhaseArcCenter?: number | null, rightPowerPhasePeakStart?: number | null, rightPowerPhasePeakEnd?: number | null, rightPowerPhasePeakArcLength?: number | null, rightPowerPhasePeakArcCenter?: number | null, rightPlatformCenterOffset?: number | null, lactateThresholdHeartRate?: number | null, averageGforce?: number | null, maxGforce?: number | null, verticalRatio?: number | null, lactateThresholdSpeed?: number | null, directFunctionalThresholdPower?: number | null, distancePerStroke?: number | null, strokeCadence?: number | null, averageStrokeDistance?: number | null, averageStrokeCadence?: number | null, maxStrokeCadence?: number | null, riderPosition?: number | null, startTimeGMTDoubleValue?: number | null, totalExerciseReps?: number | null, totalReps?: number | null, totalSets?: number | null, activeSets?: number | null, maxLapRepCount?: number | null, maxDepth?: number | null, averageDepth?: number | null, surfaceInterval?: number | null, startCns?: number | null, endCns?: number | null, startN2?: number | null, endN2?: number | null, bottomTime?: number | null, maxBottomTime?: number | null, diveAlert?: string | null, endLatitude?: number | null, endLongitude?: number | null, isDecoDive?: boolean | null, floorsClimbed?: number | null, floorsDescended?: number | null, avgVerticalSpeed?: number | null, maxVerticalSpeed?: number | null, perceivedWorkoutEffort?: number | null, flow?: number | null, grit?: number | null, jumpCount?: number | null, caloriesEstimated?: number | null, caloriesConsumed?: number | null, waterEstimated?: number | null, waterConsumed?: number | null, minRespirationRate?: number | null, maxRespirationRate?: number | null, avgRespirationRate?: number | null, trainingEffectLabel?: string | null, activityTrainingLoad?: number | null, avgFlow?: number | null, avgGrit?: number | null, minActivityLapDuration?: number | null, startStress?: number | null, endStress?: number | null, differenceStress?: number | null, directWorkoutFeel?: number | null, directWorkoutRpe?: number | null, directWorkoutComplianceScore?: number | null, targetDuration?: number | null, targetDistance?: number | null, targetAverageSpeed?: number | null, moderateIntensityMinutes?: number | null, vigorousIntensityMinutes?: number | null, steps?: number | null, avgStress?: number | null, maxStress?: number | null, recoveryHeartRate?: number | null, beginPotentialStamina?: number | null, endPotentialStamina?: number | null, minAvailableStamina?: number | null, gainSolarActivityTime?: number | null, avgSolarChargePercent?: number | null, avgEbikeAssistLevelPercent?: number | null, avgGradeAdjustedSpeed?: number | null, avgWheelchairCadence?: number | null, maxWheelchairCadence?: number | null, avgJumpRopeCadence?: number | null, maxJumpRopeCadence?: number | null, avgElapsedDurationVerticalSpeed?: number | null, surfaceTypeUnpavedPercentage?: number | null, differenceBodyBattery?: number | null, beginPackWeight?: number | null, impactLoad?: number | null, stepSpeedLoss?: number | null, stepSpeedLossPercent?: number | null, diveCount?: number | null, longestPoolApneaInterval?: number | null, avgForce?: number | null, maxForce?: number | null, normalizedForce?: number | null, poolApneaBreathHoldDuration?: number | null, avgSpo2?: number | null, minSpo2?: number | null, maxSpo2?: number | null, carbonOffset?: number | null, packWeightCalories?: number | null, decoDive?: boolean | null } | null",
+            "description": "Summary measurements and statistics for the activity"
+          },
+          {
+            "key": "locationName",
+            "optional": true,
+            "type": "string | null",
+            "description": "Location name associated with the activity"
+          },
+          {
+            "key": "diveInfo",
+            "optional": true,
+            "type": "{ weight?: number | null, weightUnit?: { unitKey?: string | null } | null, exposureSuit?: string | null, suitThickness?: number | null, visibility?: number | null, visibilityUnit?: { unitKey?: string | null } | null, surfaceCondition?: string | null, current?: string | null, entryType?: string | null, equipments?: string | null, buddy?: string | null, diveSettings?: { name?: string | null, model?: number | null, gfLow?: number | null, gfHigh?: number | null, waterType?: number | null, waterDensity?: number | null, ccrLowSetpointSwitchMode?: number | null, ccrLowSetpoint?: number | null, ccrLowSetpointDepth?: number | null, ccrHighSetpointSwitchMode?: number | null, ccrHighSetpoint?: number | null, ccrHighSetpointDepth?: number | null } | null, diveGases?: { heliumContent?: number | null, oxygenContent?: number | null, status?: number | null, gasIndex?: number | null, volume?: number | null, volumeUnit?: { unitKey?: string | null } | null, tankType?: string | null, tankStartingPressure?: number | null, tankStartingPressureUnit?: { unitKey?: string | null } | null, tankEndingPressure?: number | null, tankEndingPressureUnit?: { unitKey?: string | null } | null, tankSize?: number | null, tankSizeUnit?: { unitKey?: string | null } | null, sacRate?: number | null, gasMode?: number | null }[] | null, totalSurfaceTime?: number | null } | null",
+            "description": "Dive-specific details recorded for the activity"
+          },
+          {
+            "key": "splitSummaries",
+            "optional": true,
+            "type": "{ startTimeLocal?: string | null, startTimeGMT?: string | null, startLatitude?: number | null, startLongitude?: number | null, distance?: number | null, duration?: number | null, movingDuration?: number | null, elapsedDuration?: number | null, elevationGain?: number | null, elevationLoss?: number | null, maxElevation?: number | null, minElevation?: number | null, avgElevation?: number | null, averageSpeed?: number | null, averageMovingSpeed?: number | null, maxSpeed?: number | null, calories?: number | null, bmrCalories?: number | null, averageHR?: number | null, maxHR?: number | null, minHR?: number | null, averageRunCadence?: number | null, maxRunCadence?: number | null, maxLapAvgRunCadence?: number | null, averageBikeCadence?: number | null, maxBikeCadence?: number | null, averageSwimCadence?: number | null, maxSwimCadence?: number | null, averageTemperature?: number | null, maxTemperature?: number | null, minTemperature?: number | null, averagePower?: number | null, maxPower?: number | null, maxPowerTwentyMinutes?: number | null, minPower?: number | null, normalizedPower?: number | null, functionalThresholdPower?: number | null, totalWork?: number | null, leftBalance?: number | null, rightBalance?: number | null, leftTorqueEffectiveness?: number | null, rightTorqueEffectiveness?: number | null, leftPedalSmoothness?: number | null, rightPedalSmoothness?: number | null, groundContactTime?: number | null, groundContactBalanceLeft?: number | null, strideLength?: number | null, verticalOscillation?: number | null, trainingEffect?: number | null, anaerobicTrainingEffect?: number | null, aerobicTrainingEffectMessage?: string | null, anaerobicTrainingEffectMessage?: string | null, trainingStressScore?: number | null, intensityFactor?: number | null, poolLength?: number | null, numberOfActiveLengths?: number | null, unitOfPoolLength?: { unitKey?: string | null } | null, totalNumberOfStrokes?: number | null, averageStrokes?: number | null, minimumStrokes?: number | null, averageSWOLF?: number | null, minSWOLF?: number | null, strokeDistance?: number | null, standingCount?: number | null, seatedTime?: number | null, standingTime?: number | null, maxSeatedPower?: number | null, maxStandingPower?: number | null, averageSeatedPower?: number | null, averageStandingPower?: number | null, maxSeatedCadence?: number | null, maxStandingCadence?: number | null, averageSeatedCadence?: number | null, averageStandingCadence?: number | null, leftPowerPhaseStart?: number | null, leftPowerPhaseEnd?: number | null, leftPowerPhaseArcLength?: number | null, leftPowerPhaseArcCenter?: number | null, leftPowerPhasePeakStart?: number | null, leftPowerPhasePeakEnd?: number | null, leftPowerPhasePeakArcLength?: number | null, leftPowerPhasePeakArcCenter?: number | null, leftPlatformCenterOffset?: number | null, rightPowerPhaseStart?: number | null, rightPowerPhaseEnd?: number | null, rightPowerPhaseArcLength?: number | null, rightPowerPhaseArcCenter?: number | null, rightPowerPhasePeakStart?: number | null, rightPowerPhasePeakEnd?: number | null, rightPowerPhasePeakArcLength?: number | null, rightPowerPhasePeakArcCenter?: number | null, rightPlatformCenterOffset?: number | null, lactateThresholdHeartRate?: number | null, averageGforce?: number | null, maxGforce?: number | null, verticalRatio?: number | null, lactateThresholdSpeed?: number | null, directFunctionalThresholdPower?: number | null, distancePerStroke?: number | null, strokeCadence?: number | null, averageStrokeDistance?: number | null, averageStrokeCadence?: number | null, maxStrokeCadence?: number | null, riderPosition?: number | null, startTimeGMTDoubleValue?: number | null, totalExerciseReps?: number | null, totalReps?: number | null, totalSets?: number | null, activeSets?: number | null, maxLapRepCount?: number | null, maxDepth?: number | null, averageDepth?: number | null, surfaceInterval?: number | null, startCns?: number | null, endCns?: number | null, startN2?: number | null, endN2?: number | null, bottomTime?: number | null, maxBottomTime?: number | null, diveAlert?: string | null, endLatitude?: number | null, endLongitude?: number | null, isDecoDive?: boolean | null, floorsClimbed?: number | null, floorsDescended?: number | null, avgVerticalSpeed?: number | null, maxVerticalSpeed?: number | null, perceivedWorkoutEffort?: number | null, flow?: number | null, grit?: number | null, jumpCount?: number | null, caloriesEstimated?: number | null, caloriesConsumed?: number | null, waterEstimated?: number | null, waterConsumed?: number | null, minRespirationRate?: number | null, maxRespirationRate?: number | null, avgRespirationRate?: number | null, trainingEffectLabel?: string | null, activityTrainingLoad?: number | null, avgFlow?: number | null, avgGrit?: number | null, minActivityLapDuration?: number | null, startStress?: number | null, endStress?: number | null, differenceStress?: number | null, directWorkoutFeel?: number | null, directWorkoutRpe?: number | null, directWorkoutComplianceScore?: number | null, targetDuration?: number | null, targetDistance?: number | null, targetAverageSpeed?: number | null, moderateIntensityMinutes?: number | null, vigorousIntensityMinutes?: number | null, steps?: number | null, avgStress?: number | null, maxStress?: number | null, recoveryHeartRate?: number | null, beginPotentialStamina?: number | null, endPotentialStamina?: number | null, minAvailableStamina?: number | null, gainSolarActivityTime?: number | null, avgSolarChargePercent?: number | null, avgEbikeAssistLevelPercent?: number | null, avgGradeAdjustedSpeed?: number | null, avgWheelchairCadence?: number | null, maxWheelchairCadence?: number | null, avgJumpRopeCadence?: number | null, maxJumpRopeCadence?: number | null, avgElapsedDurationVerticalSpeed?: number | null, surfaceTypeUnpavedPercentage?: number | null, differenceBodyBattery?: number | null, beginPackWeight?: number | null, impactLoad?: number | null, stepSpeedLoss?: number | null, stepSpeedLossPercent?: number | null, diveCount?: number | null, longestPoolApneaInterval?: number | null, avgForce?: number | null, maxForce?: number | null, normalizedForce?: number | null, poolApneaBreathHoldDuration?: number | null, avgSpo2?: number | null, minSpo2?: number | null, maxSpo2?: number | null, carbonOffset?: number | null, packWeightCalories?: number | null, messageIndex?: number | null, splitType?: string | null, noOfSplits?: number | null, averagePowerTarget?: number | null, numFalls?: number | null, numClimbSends?: number | null, numClimbsAttempted?: number | null, numClimbsCompleted?: number | null, maxElevationGain?: number | null, averageElevationGain?: number | null, maxDistance?: number | null, maxDistanceWithPrecision?: number | null, maxGradeValue?: { valueKey?: string | null, scale?: string | null } | null, mode?: string | null, gamesWon?: number | null, swimStraightnessScore?: number | null, swimStraightnessExtraDistance?: number | null, weightedMeanBestFiveMaxSpeedOverTenSeconds?: number | null, maxPisteDifficulty?: string | null, avgReactionTime?: number | null, minReactionTime?: number | null, avgStepFrequency?: number | null, maxStepFrequency?: number | null, gctAirTimeRatio?: number | null, maxAcceleration?: number | null, avgMaxAcceleration?: number | null, avgMaxSpeed?: number | null, minStanceTime?: number | null, avgStanceTime?: number | null, avgStanceTimePercent?: number | null, avgStepLength?: number | null, maxStepLength?: number | null, avgDistanceToMaxSpeed?: number | null, avgPackWeight?: number | null, maxPackWeight?: number | null, maxDuration?: number | null, decoDive?: boolean | null }[] | null",
+            "description": "Summary measurements for the activity splits"
+          },
+          {
+            "key": "videoGameInfo",
+            "optional": true,
+            "type": "{ name?: string | null, type?: string | null } | null",
+            "description": "Video game information associated with the activity"
+          },
+          {
+            "key": "deviceDisplayUnitsDTO",
+            "optional": true,
+            "type": "{ distanceDisplayMeasure?: string | null, elevationDisplayMeasure?: string | null, speedDisplayMeasure?: string | null, verticalSpeedDisplayMeasure?: string | null } | null",
+            "description": "Display unit preferences reported by the device"
+          }
+        ]
+      }
+    },
+    {
+      "path": "garmin.api.activities.listWorkouts",
+      "shortPath": "activities.listWorkouts",
+      "description": "Retrieves workouts performed during an activity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityId",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the activity for which to retrieve workouts"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ index?: number | null, workoutName?: string | null, timeCreated?: string | null, sport?: string | null, manufacturer?: string | null, multisportSet?: number | null, steps?: { stepIndex?: number | null, name?: string | null, intensity?: string | null, durationType?: string | null, durationValue?: number | null, targetType?: string | null, targetValue?: number | null, targetValueLow?: number | null, targetValueHigh?: number | null, notes?: string | null, equipmentType?: string | null, exerciseCategory?: string | null, exerciseName?: string | null, exerciseWeightValue?: number | null, weightDisplayUnit?: string | null }[] | null, workoutPhrase?: string | null }[]"
+      }
+    },
+    {
+      "path": "garmin.api.activities.search",
+      "shortPath": "activities.search",
+      "description": "Searches activities using the supplied filters and returns matching paginated activity summaries. Pages with `start` (offset) and `limit` (99 by default). Other people's names and photos (likes, comments) are left out of each activity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset of the first activity to return. Defaults to 0."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of activities to return. Defaults to 99."
+          },
+          {
+            "key": "favorite",
+            "optional": true,
+            "type": "1 | 0 | -1",
+            "description": "`1` returns favorites, `0` non-favorites, `-1` applies no favorite filter. Defaults to -1."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction: `asc` or `desc`. Defaults to `desc`."
+          },
+          {
+            "key": "excludeChildren",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to exclude child activities that have a parent activity, such as individual legs of a multisport activity. Defaults to true."
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string",
+            "description": "Activity field to sort by, such as name, distance, or duration. Defaults to startLocal, the activity's local start date and time."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Text to search for in activity names and descriptions."
+          },
+          {
+            "key": "activityType",
+            "optional": true,
+            "type": "string",
+            "description": "Parent activity type key to include, such as running or cycling. Must identify a parent type, not a subtype."
+          },
+          {
+            "key": "activitySubType",
+            "optional": true,
+            "type": "string",
+            "description": "Activity subtype key to include. Must identify a child type and, if activityType is also provided, belong to that parent type. For example, use activitySubType=trail_running with activityType=running, or activitySubType=road_cycling with activityType=cycling."
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string",
+            "description": "Event classification key to include, such as race, training, recreation, fitness, specialEvent, or uncategorized."
+          },
+          {
+            "key": "minDistance",
+            "optional": true,
+            "type": "number",
+            "description": "Inclusive minimum activity distance, in meters."
+          },
+          {
+            "key": "maxDistance",
+            "optional": true,
+            "type": "number",
+            "description": "Inclusive maximum activity distance, in meters."
+          },
+          {
+            "key": "minDuration",
+            "optional": true,
+            "type": "number",
+            "description": "Inclusive minimum activity timer duration, in seconds."
+          },
+          {
+            "key": "maxDuration",
+            "optional": true,
+            "type": "number",
+            "description": "Inclusive maximum activity timer duration, in seconds."
+          },
+          {
+            "key": "minElevation",
+            "optional": true,
+            "type": "number",
+            "description": "Inclusive minimum total elevation gain for the activity, in meters."
+          },
+          {
+            "key": "maxElevation",
+            "optional": true,
+            "type": "number",
+            "description": "Inclusive maximum total elevation gain for the activity, in meters."
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive earliest activity start date, based on the activity's local start time, in YYYY-MM-DD format."
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive latest activity start date, based on the activity's local start time, in YYYY-MM-DD format."
+          },
+          {
+            "key": "upperLatitude",
+            "optional": true,
+            "type": "number",
+            "description": "Northern latitude boundary of the bounding box for activity start locations, in decimal degrees. Provide all four latitude and longitude boundaries to apply this filter."
+          },
+          {
+            "key": "rightLongitude",
+            "optional": true,
+            "type": "number",
+            "description": "Eastern longitude boundary of the bounding box for activity start locations, in decimal degrees. Provide all four latitude and longitude boundaries to apply this filter."
+          },
+          {
+            "key": "lowerLatitude",
+            "optional": true,
+            "type": "number",
+            "description": "Southern latitude boundary of the bounding box for activity start locations, in decimal degrees. Provide all four latitude and longitude boundaries to apply this filter."
+          },
+          {
+            "key": "leftLongitude",
+            "optional": true,
+            "type": "number",
+            "description": "Western longitude boundary of the bounding box for activity start locations, in decimal degrees. Provide all four latitude and longitude boundaries to apply this filter."
+          },
+          {
+            "key": "lowerMaxDepth",
+            "optional": true,
+            "type": "number",
+            "description": "Inclusive lower bound on the dive activity's maximum depth, in centimeters."
+          },
+          {
+            "key": "upperMaxDepth",
+            "optional": true,
+            "type": "number",
+            "description": "Inclusive upper bound on the dive activity's maximum depth, in centimeters."
+          },
+          {
+            "key": "decoDive",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by decompression dive status: true returns decompression dives and false returns activities marked as non-decompression dives. Omit to apply no decompression dive filter."
+          },
+          {
+            "key": "minElapsedDuration",
+            "optional": true,
+            "type": "number",
+            "description": "Inclusive minimum total elapsed activity duration, including paused time, in seconds."
+          },
+          {
+            "key": "maxElapsedDuration",
+            "optional": true,
+            "type": "number",
+            "description": "Inclusive maximum total elapsed activity duration, including paused time, in seconds."
+          },
+          {
+            "key": "minBottomTime",
+            "optional": true,
+            "type": "number",
+            "description": "Inclusive minimum dive bottom time, in seconds."
+          },
+          {
+            "key": "maxBottomTime",
+            "optional": true,
+            "type": "number",
+            "description": "Inclusive maximum dive bottom time, in seconds."
+          },
+          {
+            "key": "minAvgPower",
+            "optional": true,
+            "type": "number",
+            "description": "Inclusive minimum average activity power, in watts."
+          },
+          {
+            "key": "excludedActivitySubType",
+            "optional": true,
+            "type": "string[]",
+            "description": "Activity subtype keys to exclude. Repeat this query parameter to exclude multiple subtypes."
+          },
+          {
+            "key": "requiredField",
+            "optional": true,
+            "type": "string[]",
+            "description": "Activity fields that must have a non-null value for an activity to be included. Repeat this query parameter to require multiple fields; all specified fields must be present."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ activityId?: number | null, activityName?: string | null, description?: string | null, startTimeLocal?: string | null, startTimeGMT?: string | null, activityType?: { typeId?: number | null, typeKey?: string | null, parentTypeId?: number | null } | null, eventType?: { typeId?: number | null, typeKey?: string | null } | null, comments?: { conversationCommentUuid?: string | null, conversationCommentPk?: number | null, conversationUuid?: string | null, activityCommentPk?: number | null, authorSocProfilePk?: number | null, authorDisplayName?: string | null, authorFullName?: string | null, authorUserProfilePk?: number | null, authorImageUrl?: string | null, body?: string | null, activityId?: number | null, activityCommentLikeCount?: number | null, requestorCanEdit?: boolean | null, requestorCanDelete?: boolean | null, authorPro?: boolean | null, createDate?: string | null, lastUpdatedDate?: string | null, activityCommentLikedByUser?: boolean | null, activityCommentLikeDisplayNames?: string[] | null, activityCommentLikeFullNames?: string[] | null, groupPk?: number | null, activityCommentLikeAuthors?: { userProfilePk?: number | null, displayname?: string | null, fullname?: string | null, profileImageUrlLarge?: string | null, profileImageUrlMedium?: string | null, profileImageUrlSmall?: string | null }[] | null }[] | null, isFavorite?: boolean | null, isPR?: boolean | null, isAutoCalcCalories?: boolean | null, isParent?: boolean | null, parentId?: number | null, distance?: number | null, duration?: number | null, elapsedDuration?: number | null, movingDuration?: number | null, elevationGain?: number | null, elevationLoss?: number | null, averageSpeed?: number | null, maxSpeed?: number | null, startLatitude?: number | null, startLongitude?: number | null, hasPolyline?: boolean | null, hasImages?: boolean | null, ownerId?: number | null, ownerDisplayName?: string | null, ownerFullName?: string | null, ownerProfileImageUrlSmall?: string | null, ownerProfileImageUrlMedium?: string | null, ownerProfileImageUrlLarge?: string | null, calories?: number | null, bmrCalories?: number | null, averageHR?: number | null, maxHR?: number | null, averageRunningCadenceInStepsPerMinute?: number | null, maxRunningCadenceInStepsPerMinute?: number | null, maxLapAvgRunCadence?: number | null, averageBikingCadenceInRevPerMinute?: number | null, maxBikingCadenceInRevPerMinute?: number | null, averageSwimCadenceInStrokesPerMinute?: number | null, maxSwimCadenceInStrokesPerMinute?: number | null, averageSwolf?: number | null, activeLengths?: number | null, steps?: number | null, numberOfActivityLikes?: number | null, numberOfActivityComments?: number | null, likedByUser?: boolean | null, commentedByUser?: boolean | null, activityLikeDisplayNames?: string[] | null, activityLikeFullNames?: string[] | null, activityLikeProfileImageUrls?: string[] | null, requestorRelationship?: string | null, privacy?: { typeId?: number | null, typeKey?: string | null } | null, poolLength?: number | null, unitOfPoolLength?: { unitKey?: string | null } | null, hasVideo?: boolean | null, videoUrl?: string | null, beginTimestamp?: number | null, sportTypeId?: number | null, avgPower?: number | null, maxPower?: number | null, aerobicTrainingEffect?: number | null, anaerobicTrainingEffect?: number | null, strokes?: number | null, normPower?: number | null, leftBalance?: number | null, rightBalance?: number | null, avgLeftBalance?: number | null, max20MinPower?: number | null, avgVerticalOscillation?: number | null, avgGroundContactTime?: number | null, avgStrideLength?: number | null, avgFractionalCadence?: number | null, maxFractionalCadence?: number | null, trainingStressScore?: number | null, intensityFactor?: number | null, vO2MaxValue?: number | null, avgVerticalRatio?: number | null, avgGroundContactBalance?: number | null, lactateThresholdBpm?: number | null, getlactateThresholdSpeed?: number | null, maxFtp?: number | null, avgStrokeDistance?: number | null, avgStrokeCadence?: number | null, maxStrokeCadence?: number | null, avgStrokes?: number | null, minStrokes?: number | null, minTemperature?: number | null, maxTemperature?: number | null, minElevation?: number | null, maxElevation?: number | null, avgElevation?: number | null, avgDoubleCadence?: number | null, maxDoubleCadence?: number | null, isElevationCorrected?: boolean | null, summarizedExerciseSets?: { category?: string | null, subCategory?: string | null, reps?: number | null, volume?: number | null, duration?: number | null, sets?: number | null, maxWeight?: number | null, peakPower?: number | null, concentricMeanVelocity?: number | null }[] | null, maxDepth?: number | null, avgDepth?: number | null, surfaceInterval?: number | null, startN2?: number | null, endN2?: number | null, startCns?: number | null, endCns?: number | null, isDecoDive?: boolean | null, summarizedDiveInfo?: { weight?: number | null, weightUnit?: { unitKey?: string | null } | null, visibility?: number | null, visibilityUnit?: { unitKey?: string | null } | null, surfaceCondition?: string | null, current?: string | null, waterType?: number | null, waterDensity?: number | null, summarizedDiveGases?: { heliumContent?: number | null, oxygenContent?: number | null, gasIndex?: number | null, gasMode?: number | null }[] | null, totalSurfaceTime?: number | null } | null, diveCount?: number | null, activityLikeAuthors?: { userProfilePk?: number | null, displayname?: string | null, fullname?: string | null, profileImageUrlLarge?: string | null, profileImageUrlMedium?: string | null, profileImageUrlSmall?: string | null }[] | null, avgVerticalSpeed?: number | null, maxVerticalSpeed?: number | null, floorsClimbed?: number | null, floorsDescended?: number | null, manufacturer?: string | null, diveNumber?: number | null, locationName?: string | null, bottomTime?: number | null, lapCount?: number | null, endLatitude?: number | null, endLongitude?: number | null, flow?: number | null, grit?: number | null, jumpCount?: number | null, caloriesEstimated?: number | null, caloriesConsumed?: number | null, waterEstimated?: number | null, waterConsumed?: number | null, maxAvgPower_1?: number | null, maxAvgPower_2?: number | null, maxAvgPower_5?: number | null, maxAvgPower_10?: number | null, maxAvgPower_20?: number | null, maxAvgPower_30?: number | null, maxAvgPower_60?: number | null, maxAvgPower_120?: number | null, maxAvgPower_300?: number | null, maxAvgPower_600?: number | null, maxAvgPower_1200?: number | null, maxAvgPower_1800?: number | null, maxAvgPower_3600?: number | null, maxAvgPower_7200?: number | null, maxAvgPower_18000?: number | null, excludeFromPowerCurveReports?: boolean | null, totalSets?: number | null, activeSets?: number | null, totalReps?: number | null, minRespirationRate?: number | null, maxRespirationRate?: number | null, avgRespirationRate?: number | null, trainingEffectLabel?: string | null, activityTrainingLoad?: number | null, avgFlow?: number | null, avgGrit?: number | null, minActivityLapDuration?: number | null, avgStress?: number | null, startStress?: number | null, endStress?: number | null, differenceStress?: number | null, maxStress?: number | null, aerobicTrainingEffectMessage?: string | null, anaerobicTrainingEffectMessage?: string | null, splitSummaries?: { noOfSplits?: number | null, maxGradeValue?: { valueKey?: string | null, scale?: string | null } | null, totalAscent?: number | null, duration?: number | null, splitType?: string | null, numClimbSends?: number | null, maxElevationGain?: number | null, averageElevationGain?: number | null, maxDistance?: number | null, maxDistanceWithPrecision?: number | null, distance?: number | null, averageSpeed?: number | null, maxSpeed?: number | null, mode?: string | null, numFalls?: number | null, avgStress?: number | null, avgStressWin?: number | null, avgStressLoss?: number | null, avgStressDraw?: number | null, gamesWon?: number | null, gamesNotWon?: number | null, gamesAverageWon?: number | null, elevationLoss?: number | null, maxPackWeight?: number | null, avgPackWeight?: number | null, maxDuration?: number | null, avgReactionTime?: number | null, minReactionTime?: number | null, avgDistanceToMaxSpeed?: number | null, avgStepFrequency?: number | null, maxStepFrequency?: number | null, avgStepLength?: number | null, verticalRatio?: number | null, verticalOscillation?: number | null, avgGroundContactBalanceLeft?: number | null, avgGroundContactTime?: number | null, avgStanceTimePercent?: number | null }[] | null, isManualActivity?: boolean | null, moderateIntensityMinutes?: number | null, vigorousIntensityMinutes?: number | null, maxBottomTime?: number | null, hasSeedFirstbeatProfile?: boolean | null, avgGradeAdjustedSpeed?: number | null, avgWheelchairCadence?: number | null, maxWheelchairCadence?: number | null, avgJumpRopeCadence?: number | null, maxJumpRopeCadence?: number | null, gameName?: string | null, differenceBodyBattery?: number | null, gameType?: string | null, beginPackWeight?: number | null, fastestSplit_1000?: number | null, fastestSplit_1609?: number | null, fastestSplit_5000?: number | null, fastestSplit_10000?: number | null, fastestSplit_21098?: number | null, fastestSplit_42195?: number | null, fastestSplit_40000?: number | null, fastestSplit_100?: number | null, fastestSplit_400?: number | null, fastestSplit_750?: number | null, fastestSplit_1500?: number | null, fastestSplit_91?: number | null, fastestSplit_457?: number | null, fastestSplit_914?: number | null, fastestSplit_1508?: number | null, impactLoad?: number | null, avgStepSpeedLoss?: number | null, avgStepSpeedLossPercent?: number | null, hrTimeInZone_1?: number | null, hrTimeInZone_2?: number | null, hrTimeInZone_3?: number | null, hrTimeInZone_4?: number | null, hrTimeInZone_5?: number | null, powerTimeInZone_1?: number | null, powerTimeInZone_2?: number | null, powerTimeInZone_3?: number | null, powerTimeInZone_4?: number | null, powerTimeInZone_5?: number | null, powerTimeInZone_6?: number | null, powerTimeInZone_7?: number | null, longestPoolApneaInterval?: number | null, avgForce?: number | null, maxForce?: number | null, normalizedForce?: number | null, poolApneaBreathHoldDuration?: number | null, deviceDisplayUnitsDTO?: { distanceDisplayMeasure?: string | null, elevationDisplayMeasure?: string | null, speedDisplayMeasure?: string | null, verticalSpeedDisplayMeasure?: string | null } | null, endTimeGMT?: string | null, qualifyingDive?: boolean | null, multiDayActivityUUIDs?: string[] | null, activityUUID?: string | null, carbonOffset?: number | null, packWeightCalories?: number | null, standingTime?: number | null, seatedTime?: number | null, maxStandingPower?: number | null, maxSeatedPower?: number | null, avgStandingPower?: number | null, avgSeatedPower?: number | null, parent?: boolean | null, decoDive?: boolean | null, elevationCorrected?: boolean | null, pr?: boolean | null, manualActivity?: boolean | null, favorite?: boolean | null, autoCalcCalories?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "garmin.api.activityTypes.list",
+      "shortPath": "activityTypes.list",
+      "description": "Returns every activity type Garmin Connect supports, in a simplified form, sorted alphabetically by parent key, then by activity type key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ key?: string | null, parent?: string | null }[]"
+      }
+    },
+    {
+      "path": "garmin.api.bodyBattery.listDaily",
+      "shortPath": "bodyBattery.listDaily",
+      "description": "Returns daily Body Battery reports for a date range, up to a maximum of 31 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "chunks",
+            "optional": true,
+            "type": "number",
+            "description": "Number of time intervals each day is divided into; the response includes the lowest and highest Body Battery readings from each interval."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ date?: string | null, charged?: number | null, drained?: number | null, startTimestampGMT?: string | null, endTimestampGMT?: string | null, startTimestampLocal?: string | null, endTimestampLocal?: string | null, bodyBatteryValuesArray?: {}[][] | null, bodyBatteryValueDescriptorDTOList?: { bodyBatteryValueDescriptorIndex?: number | null, bodyBatteryValueDescriptorKey?: string | null }[] | null, bodyBatteryDynamicFeedbackEvent?: { eventTimestampGmt?: string | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null, bodyBatteryActivityEvent?: { eventType?: string | null, eventStartTimeGmt?: string | null, timezoneOffset?: number | null, durationInMilliseconds?: number | null, bodyBatteryImpact?: number | null, feedbackType?: string | null, shortFeedback?: string | null }[] | null, endOfDayBodyBatteryDynamicFeedbackEvent?: { eventTimestampGmt?: string | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "garmin.api.dailySummaries.get",
+      "shortPath": "dailySummaries.get",
+      "description": "Get user summary data for a specific date. User summary data includes steps, calories, stress, Body Battery, and other wellness metrics for the given date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userProfileId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totalKilocalories",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total calories burned for the day, including basal metabolic rate (BMR) and active calories."
+          },
+          {
+            "key": "activeKilocalories",
+            "optional": true,
+            "type": "number | null",
+            "description": "Active calories burned while moving throughout the day."
+          },
+          {
+            "key": "bmrKilocalories",
+            "optional": true,
+            "type": "number | null",
+            "description": "Basal metabolic rate (BMR) calories burned for the day."
+          },
+          {
+            "key": "consumedKilocalories",
+            "optional": true,
+            "type": "number | null",
+            "description": "Calories consumed for the day."
+          },
+          {
+            "key": "remainingKilocalories",
+            "optional": true,
+            "type": "number | null",
+            "description": "Remaining calories for the day. This is calculated as the user's daily calorie goal minus the calories consumed."
+          },
+          {
+            "key": "totalSteps",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total steps taken for the day."
+          },
+          {
+            "key": "netCalorieGoal",
+            "optional": true,
+            "type": "number | null",
+            "description": "The user's net calorie goal for the day."
+          },
+          {
+            "key": "totalDistanceMeters",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total distance traveled for the day, in meters, including both steps and activity distance."
+          },
+          {
+            "key": "wellnessDistanceMeters",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total steps distance traveled for the day, in meters."
+          },
+          {
+            "key": "userDailySummaryId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "calendarDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dailyStepGoal",
+            "optional": true,
+            "type": "number | null",
+            "description": "User's daily step goal."
+          },
+          {
+            "key": "dailyPushesGoal",
+            "optional": true,
+            "type": "number | null",
+            "description": "User's daily pushes goal."
+          },
+          {
+            "key": "totalPushDistance",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total distance traveled for the day through wheelchair pushes, in meters."
+          },
+          {
+            "key": "totalPushes",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total wheelchair pushes for the day."
+          },
+          {
+            "key": "wellnessStartTimeGmt",
+            "optional": true,
+            "type": "string | null",
+            "description": "GMT timestamp of the first wellness data for the day."
+          },
+          {
+            "key": "wellnessStartTimeLocal",
+            "optional": true,
+            "type": "string | null",
+            "description": "Local timestamp of the first wellness data for the day."
+          },
+          {
+            "key": "wellnessEndTimeGmt",
+            "optional": true,
+            "type": "string | null",
+            "description": "GMT timestamp of the last wellness data for the day."
+          },
+          {
+            "key": "wellnessEndTimeLocal",
+            "optional": true,
+            "type": "string | null",
+            "description": "Local timestamp of the last wellness data for the day."
+          },
+          {
+            "key": "durationInMilliseconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total duration of wellness data for the day, in milliseconds."
+          },
+          {
+            "key": "wellnessDescription",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "highlyActiveSeconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total seconds spent while highly active"
+          },
+          {
+            "key": "activeSeconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total seconds spent while active"
+          },
+          {
+            "key": "sedentarySeconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total seconds spent while sedentary"
+          },
+          {
+            "key": "sleepingSeconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total seconds spent while sleeping"
+          },
+          {
+            "key": "includesWellnessData",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if wellness was uploaded for the day."
+          },
+          {
+            "key": "includesActivityData",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if activity was uploaded for the day."
+          },
+          {
+            "key": "includesCalorieConsumedData",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if calorie consumed data was provided for the day."
+          },
+          {
+            "key": "moderateIntensityMinutes",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of moderate intensity minutes for the day."
+          },
+          {
+            "key": "vigorousIntensityMinutes",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of vigorous intensity minutes for the day."
+          },
+          {
+            "key": "floorsAscendedInMeters",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total floors distance ascended in meters for the day."
+          },
+          {
+            "key": "floorsDescendedInMeters",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total floors distance descended in meters for the day."
+          },
+          {
+            "key": "floorsAscended",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of floors ascended for the day."
+          },
+          {
+            "key": "floorsDescended",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of floors descended for the day."
+          },
+          {
+            "key": "intensityMinutesGoal",
+            "optional": true,
+            "type": "number | null",
+            "description": "User's weekly intensity minutes goal."
+          },
+          {
+            "key": "userFloorsAscendedGoal",
+            "optional": true,
+            "type": "number | null",
+            "description": "User's daily floors ascended goal."
+          },
+          {
+            "key": "minHeartRate",
+            "optional": true,
+            "type": "number | null",
+            "description": "Minimum heart rate for the day."
+          },
+          {
+            "key": "maxHeartRate",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum heart rate for the day."
+          },
+          {
+            "key": "restingHeartRate",
+            "optional": true,
+            "type": "number | null",
+            "description": "Resting heart rate for the day."
+          },
+          {
+            "key": "lastSevenDaysAvgRestingHeartRate",
+            "optional": true,
+            "type": "number | null",
+            "description": "Average resting heart rate for the last seven days."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "averageStressLevel",
+            "optional": true,
+            "type": "number | null",
+            "description": "Average stress level for the day."
+          },
+          {
+            "key": "maxStressLevel",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum stress level for the day."
+          },
+          {
+            "key": "stressDuration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total duration stress (low, medium, or high) for the day, in seconds."
+          },
+          {
+            "key": "restStressDuration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total duration of 'rest' stress data, in seconds."
+          },
+          {
+            "key": "activityStressDuration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total duration of 'activity' stress data, in seconds."
+          },
+          {
+            "key": "uncategorizedStressDuration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total duration of 'uncategorized' stress data, in seconds."
+          },
+          {
+            "key": "totalStressDuration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total duration of stress data from across all categories, in seconds."
+          },
+          {
+            "key": "lowStressDuration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total duration of 'low' stress data, in seconds."
+          },
+          {
+            "key": "mediumStressDuration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total duration of 'medium' stress data, in seconds."
+          },
+          {
+            "key": "highStressDuration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total duration of 'high' stress data, in seconds."
+          },
+          {
+            "key": "stressPercentage",
+            "optional": true,
+            "type": "number | null",
+            "description": "Percentage of the day spent in stress (low, medium, or high)."
+          },
+          {
+            "key": "restStressPercentage",
+            "optional": true,
+            "type": "number | null",
+            "description": "Percentage of the day spent in 'rest' stress."
+          },
+          {
+            "key": "activityStressPercentage",
+            "optional": true,
+            "type": "number | null",
+            "description": "Percentage of the day spent in 'activity' stress."
+          },
+          {
+            "key": "uncategorizedStressPercentage",
+            "optional": true,
+            "type": "number | null",
+            "description": "Percentage of the day spent in 'uncategorized' stress."
+          },
+          {
+            "key": "lowStressPercentage",
+            "optional": true,
+            "type": "number | null",
+            "description": "Percentage of the day spent in 'low' stress."
+          },
+          {
+            "key": "mediumStressPercentage",
+            "optional": true,
+            "type": "number | null",
+            "description": "Percentage of the day spent in 'medium' stress."
+          },
+          {
+            "key": "highStressPercentage",
+            "optional": true,
+            "type": "number | null",
+            "description": "Percentage of the day spent in 'high' stress."
+          },
+          {
+            "key": "stressQualifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "measurableAwakeDuration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Measured awake time, in seconds."
+          },
+          {
+            "key": "measurableAsleepDuration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Measured asleep time, in seconds."
+          },
+          {
+            "key": "lastSyncTimestampGMT",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "minAvgHeartRate",
+            "optional": true,
+            "type": "number | null",
+            "description": "Minimum average heart rate for the day, measured over a 2-minute period."
+          },
+          {
+            "key": "maxAvgHeartRate",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum average heart rate for the day, measured over a 2-minute period."
+          },
+          {
+            "key": "bodyBatteryChargedValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "Body Battery charged value for the day."
+          },
+          {
+            "key": "bodyBatteryDrainedValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "Body Battery drained value for the day."
+          },
+          {
+            "key": "bodyBatteryHighestValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "Body Battery highest value for the day."
+          },
+          {
+            "key": "bodyBatteryLowestValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "Body Battery lowest value for the day."
+          },
+          {
+            "key": "bodyBatteryMostRecentValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "Body Battery most recent value."
+          },
+          {
+            "key": "bodyBatteryDuringSleep",
+            "optional": true,
+            "type": "number | null",
+            "description": "Body Battery charged value during sleep."
+          },
+          {
+            "key": "bodyBatteryAtWakeTime",
+            "optional": true,
+            "type": "number | null",
+            "description": "Body Battery value at wake time."
+          },
+          {
+            "key": "bodyBatteryVersion",
+            "optional": true,
+            "type": "number | null",
+            "description": "Body Battery version."
+          },
+          {
+            "key": "abnormalHeartRateAlertsCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Count of abnormal heart rate alerts for the day."
+          },
+          {
+            "key": "averageSpo2",
+            "optional": true,
+            "type": "number | null",
+            "description": "Average Pulse Ox value for the day."
+          },
+          {
+            "key": "lowestSpo2",
+            "optional": true,
+            "type": "number | null",
+            "description": "Lowest Pulse Ox value for the day."
+          },
+          {
+            "key": "latestSpo2",
+            "optional": true,
+            "type": "number | null",
+            "description": "Latest Pulse Ox value for the day."
+          },
+          {
+            "key": "latestSpo2ReadingTimeGmt",
+            "optional": true,
+            "type": "string | null",
+            "description": "GMT timestamp of the latest Pulse Ox reading for the day."
+          },
+          {
+            "key": "latestSpo2ReadingTimeLocal",
+            "optional": true,
+            "type": "string | null",
+            "description": "Local timestamp of the latest Pulse Ox reading for the day."
+          },
+          {
+            "key": "averageMonitoringEnvironmentAltitude",
+            "optional": true,
+            "type": "number | null",
+            "description": "Average Pulse Ox Acclimation for the day."
+          },
+          {
+            "key": "bodyBatteryDynamicFeedbackEvent",
+            "optional": true,
+            "type": "{ eventTimestampGmt?: string | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null",
+            "description": "Most recent Body Battery dynamic feedback event."
+          },
+          {
+            "key": "endOfDayBodyBatteryDynamicFeedbackEvent",
+            "optional": true,
+            "type": "{ eventTimestampGmt?: string | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null",
+            "description": "End of day Body Battery dynamic feedback event."
+          },
+          {
+            "key": "bodyBatteryActivityEventList",
+            "optional": true,
+            "type": "{ eventType?: string | null, eventStartTimeGmt?: string | null, timezoneOffset?: number | null, durationInMilliseconds?: number | null, bodyBatteryImpact?: number | null, feedbackType?: string | null, shortFeedback?: string | null }[] | null",
+            "description": "List of Body Battery factors for the day."
+          },
+          {
+            "key": "isJetLagDay",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if the user is experiencing jet lag on this day."
+          },
+          {
+            "key": "jetLagTripName",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the trip associated with jet lag, if applicable."
+          },
+          {
+            "key": "hydrationValueInML",
+            "optional": true,
+            "type": "number | null",
+            "description": "The amount of hydration consumed for the day, in milliliters."
+          },
+          {
+            "key": "hydrationGoalInML",
+            "optional": true,
+            "type": "number | null",
+            "description": "The user's hydration goal for the day, in milliliters."
+          },
+          {
+            "key": "avgWakingRespirationValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "Average respiration value while awake."
+          },
+          {
+            "key": "highestRespirationValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "Highest respiration value for the day."
+          },
+          {
+            "key": "lowestRespirationValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "Lowest respiration value for the day."
+          },
+          {
+            "key": "latestRespirationValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "Latest respiration value for the day."
+          },
+          {
+            "key": "latestRespirationTimeGMT",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "respirationAlgorithmVersion",
+            "optional": true,
+            "type": "number | null",
+            "description": "Version of the respiration algorithm used."
+          }
+        ]
+      }
+    },
+    {
+      "path": "garmin.api.dailySummaries.list",
+      "shortPath": "dailySummaries.list",
+      "description": "Get user daily summaries for a date range, up to a maximum of 1 year.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ uuid?: string | null, userProfilePk?: number | null, calendarDate?: string | null, source?: string | null, includesWellnessData?: boolean | null, includesActivityData?: boolean | null, wellnessChronology?: { startTimestampGmt?: string | null, startTimestampLocal?: string | null, endTimestampGmt?: string | null, endTimestampLocal?: string | null, totalDurationInMillis?: number | null } | null, movement?: { steps?: { goal?: number | null, value?: number | null, distanceInMeters?: number | null } | null, pushes?: { goal?: number | null, value?: number | null, distanceInMeters?: number | null } | null, floorsAscended?: { goal?: number | null, value?: number | null, distanceInMeters?: number | null } | null, floorsDescended?: { goal?: number | null, value?: number | null, distanceInMeters?: number | null } | null } | string | null, calories?: { burnedResting?: number | null, burnedActive?: number | null, burnedTotal?: number | null, consumedGoal?: number | null, consumedValue?: number | null, consumedRemaining?: number | null } | null, heartRate?: { minValue?: number | null, maxValue?: number | null, restingValue?: number | null, alertCount?: number | null } | null, intensityMinutes?: { goal?: number | null, moderate?: number | null, vigorous?: number | null } | null, stress?: { avgLevel?: number | null, maxLevel?: number | null, restProportion?: number | null, activityProportion?: number | null, uncategorizedProportion?: number | null, lowStressProportion?: number | null, mediumStressProportion?: number | null, highStressProportion?: number | null, qualifier?: string | null, totalDurationInMillis?: number | null, restDurationInMillis?: number | null, activityDurationInMillis?: number | null, uncategorizedDurationInMillis?: number | null, lowStressDurationInMillis?: number | null, mediumStressDurationInMillis?: number | null, highStressDurationInMillis?: number | null } | null, bodyBattery?: { minValue?: number | null, maxValue?: number | null, chargedValue?: number | null, drainedValue?: number | null, latestValue?: number | null, endOfDayValue?: number | null, featureVersion?: string | null, dynamicFeedbackEvent?: { eventTimestampGmt?: string | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null, endOfDayDynamicFeedbackEvent?: { eventTimestampGmt?: string | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null, activityEvents?: { eventType?: string | null, eventStartTimeGmt?: string | null, eventStartTimeLocal?: string | null, bodyBatteryImpact?: number | null, feedbackType?: string | null, shortFeedback?: string | null, deviceId?: number | null, activityName?: string | null, activityType?: string | null, activityId?: number | null, durationInMillis?: number | null }[] | null } | null, hydration?: { goalInMl?: number | null, goalInFractionalMl?: number | null, consumedInFractionalMl?: number | null } | null, respiration?: { avgValue?: number | null, maxValue?: number | null, minValue?: number | null, latestValue?: number | null, latestTimestampGmt?: string | null, algorithmVersion?: number | null } | null, pulseOx?: { avgValue?: number | null, minValue?: number | null, latestValue?: number | null, latestTimestampGmt?: string | null, latestTimestampLocal?: string | null, avgAltitudeInMeters?: number | null } | null, jetLag?: { tripName?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "garmin.api.fitnessAge.get",
+      "shortPath": "fitnessAge.get",
+      "description": "Returns the lastest Fitness Age information as of the target calendar date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarDate",
+            "optional": false,
+            "type": "string",
+            "description": "The target date. Fitness Age information returned will be the latest available as of this date."
+          },
+          {
+            "key": "fullHistoryScan",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to scan the full history to find the latest Fitness Age information. If false, only the last 28 days relative to the target calendar date will be considered."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ chronologicalAge?: number | null, fitnessAge?: number | null, achievableFitnessAge?: number | null, previousFitnessAge?: number | null, components?: Record<string, { value?: number | null, targetValue?: number | null, improvementValue?: number | null, potentialAge?: number | null, priority?: number | null, stale?: boolean | null, staleInputs?: string[] | null, lastMeasurementDate?: string | null, numOfWeeksForIm?: number | null }> | null, lastUpdated?: string | null, invalidReason?: string | null }[]"
+      }
+    },
+    {
+      "path": "garmin.api.heartRate.getDaily",
+      "shortPath": "heartRate.getDaily",
+      "description": "Returns daily heart rate data for a given date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userProfilePK",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "calendarDate",
+            "optional": true,
+            "type": "{ date?: string | null, localDate?: string | null } | null"
+          },
+          {
+            "key": "startTimestampGMT",
+            "optional": true,
+            "type": "{ date?: string | null, localDate?: string | null } | null"
+          },
+          {
+            "key": "endTimestampGMT",
+            "optional": true,
+            "type": "{ date?: string | null, localDate?: string | null } | null"
+          },
+          {
+            "key": "startTimestampLocal",
+            "optional": true,
+            "type": "{ date?: string | null, localDate?: string | null } | null"
+          },
+          {
+            "key": "endTimestampLocal",
+            "optional": true,
+            "type": "{ date?: string | null, localDate?: string | null } | null"
+          },
+          {
+            "key": "maxHeartRate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "minHeartRate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "restingHeartRate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lastSevenDaysAvgRestingHeartRate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "abnormalHrThresholdValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "High heart rate threshold, above which readings are flagged as abnormal."
+          },
+          {
+            "key": "lowAbnormalHrThresholdValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "Low heart rate threshold, below which readings are flagged as abnormal."
+          },
+          {
+            "key": "abnormalHRValuesArray",
+            "optional": true,
+            "type": "{}[][] | null",
+            "description": "Raw heart rate readings flagged as abnormal (above/below the configured thresholds)."
+          },
+          {
+            "key": "heartRateValueDescriptors",
+            "optional": true,
+            "type": "{ index?: number | null, key?: string | null }[] | null"
+          },
+          {
+            "key": "heartRateValues",
+            "optional": true,
+            "type": "{}[][] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "garmin.api.heartRateZones.get",
+      "shortPath": "heartRateZones.get",
+      "description": "Retrieve the user's heart rate zone configuration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generateDefaults",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to generate default zones when the user has no configured zones."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ trainingMethod?: string | null, restingHeartRateUsed?: number | null, lactateThresholdHeartRateUsed?: number | null, zone1Floor?: number | null, zone2Floor?: number | null, zone3Floor?: number | null, zone4Floor?: number | null, zone5Floor?: number | null, maxHeartRateUsed?: number | null, restingHrAutoUpdateUsed?: boolean | null, sport?: string | null }[]"
+      }
+    },
+    {
+      "path": "garmin.api.hrv.get",
+      "shortPath": "hrv.get",
+      "description": "Get HRV data for a specific date. Answers `{ noData: true, reason }` when Garmin has no HRV data for the date (HTTP 204).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ userProfilePk?: number | null, hrvSummary?: { calendarDate?: string | null, weeklyAvg?: number | null, lastNightAvg?: number | null, lastNight5MinHigh?: number | null, baseline?: { lowUpper?: number | null, balancedLow?: number | null, balancedUpper?: number | null, markerValue?: number | null } | null, status?: string | null, feedbackPhrase?: string | null, createTimeStamp?: string | null } | null, hrvReadings?: { hrvValue?: number | null, readingTimeGMT?: string | null, readingTimeLocal?: string | null }[] | null, startTimestampGMT?: string | null, endTimestampGMT?: string | null, startTimestampLocal?: string | null, endTimestampLocal?: string | null, sleepStartTimestampGMT?: string | null, sleepEndTimestampGMT?: string | null, sleepStartTimestampLocal?: string | null, sleepEndTimestampLocal?: string | null } | { noData: true, status?: number, reason?: string }"
+      }
+    },
+    {
+      "path": "garmin.api.hrv.listDaily",
+      "shortPath": "hrv.listDaily",
+      "description": "Get HRV daily summaries for a date range. Answers `{ noData: true, reason }` when Garmin has no HRV data for the range (HTTP 204).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "toDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ hrvSummaries?: { calendarDate?: string | null, weeklyAvg?: number | null, lastNightAvg?: number | null, lastNight5MinHigh?: number | null, baseline?: { lowUpper?: number | null, balancedLow?: number | null, balancedUpper?: number | null, markerValue?: number | null } | null, status?: string | null, feedbackPhrase?: string | null, createTimeStamp?: string | null }[] | null, userProfilePk?: number | null } | { noData: true, status?: number, reason?: string }"
+      }
+    },
+    {
+      "path": "garmin.api.hydration.listDaily",
+      "shortPath": "hydration.listDaily",
+      "description": "Get daily hydration data for a date range, up to a maximum of 31 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ calendarDate?: string | null, valueInML?: number | null, goalInML?: number | null }[]"
+      }
+    },
+    {
+      "path": "garmin.api.menstrualCycle.getDay",
+      "shortPath": "menstrualCycle.getDay",
+      "description": "Returns detailed menstrual cycle information for a single calendar day, combining the user's logged daily data (symptoms, flow, mood, etc.), the cycle summary for that day, and (for pregnancy tracking) weekly weight goal ranges. Women's health data the user logged in Garmin Connect.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarDate",
+            "optional": false,
+            "type": "string",
+            "description": "The calendar date (yyyy-MM-dd) to retrieve data for."
+          },
+          {
+            "key": "todayDate",
+            "optional": true,
+            "type": "string",
+            "description": "The current calendar date (yyyy-MM-dd) from the caller's perspective, used as a reference point for predictions and calculations."
+          },
+          {
+            "key": "reducedResponse",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, returns a reduced/lightweight version of the response payload."
+          },
+          {
+            "key": "skipbm",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, excludes baby movement (kick count) data from the response."
+          },
+          {
+            "key": "includeAnalysis",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, includes menstrual cycle analysis data in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dayLog",
+            "optional": true,
+            "type": "{ babyMovements?: { count?: number | null, duration?: number | null, movementType?: string | null, startTimestamp?: { date?: string | null, localDate?: string | null } | null }[] | null, calendarDate?: { date?: string | null, localDate?: string | null } | null, discharge?: string[] | null, flow?: string | null, hasBabyMovement?: boolean | null, hasGlucoseLog?: boolean | null, moods?: string[] | null, notes?: string | null, ovulationDay?: boolean | null, reportTimestamp?: { date?: string | null, localDate?: string | null } | null, sexDrive?: string | null, sexualActivity?: string | null, symptoms?: string[] | null, userProfilePk?: number | null } | null",
+            "description": "The user's logged data for this specific day."
+          },
+          {
+            "key": "daySummary",
+            "optional": true,
+            "type": "{ analysis?: { cycleTypeAnalysis?: { cycleLengthDeviationDays?: number | null, cycleStartDate?: { date?: string | null, localDate?: string | null } | null, cycleType?: string | null, cycleVariability?: number | null, cycleVariabilityClassifier?: string | null, follicularLengthDeviationDays?: number | null, hasAmenorrhea?: boolean | null, isAtypical?: boolean | null, lutealLengthDeviationDays?: number | null, medianCycleLength?: number | null, medianCycleLengthClassifier?: string | null, periodLengthDeviationDays?: number | null, prolongedPeriods?: number | null, prolongedPeriodsClassifier?: string | null } | null, perimenopauseDetected?: boolean | null } | null, currentPhase?: number | null, cycleType?: string | null, dayInCycle?: number | null, daysUntilNextPhase?: number | null, deliveryDate?: { date?: string | null, localDate?: string | null } | null, dueDate?: { date?: string | null, localDate?: string | null } | null, educationContentMod?: number | null, endDate?: { date?: string | null, localDate?: string | null } | null, feedbackPhrase?: string | null, fertileWindowStart?: number | null, isSkinTempMct?: boolean | null, lengthOfCurrentPhase?: number | null, lengthOfFertileWindow?: number | null, lutealPhaseStart?: number | null, numberOfWeek?: number | null, overlapCycleList?: { periodLength?: number | null, startDate?: { date?: string | null, localDate?: string | null } | null }[] | null, periodLength?: number | null, predictedCycle?: boolean | null, predictedCycleLength?: number | null, predictedOvulationDate?: { date?: string | null, localDate?: string | null } | null, pregnancyCycle?: boolean | null, startDate?: { date?: string | null, localDate?: string | null } | null } | null",
+            "description": "The menstrual cycle summary covering this day."
+          },
+          {
+            "key": "weightGoals",
+            "optional": true,
+            "type": "{ highWeightGoalInGrams?: number | null, lowWeightGoalInGrams?: number | null, weekNum?: number | null } | null",
+            "description": "The recommended weight goal range for the current pregnancy week, if applicable."
+          }
+        ]
+      }
+    },
+    {
+      "path": "garmin.api.menstrualCycle.getSummary",
+      "shortPath": "menstrualCycle.getSummary",
+      "description": "Returns a summary of the user's menstrual cycle. Women's health data the user logged in Garmin Connect.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarDate",
+            "optional": false,
+            "type": "string",
+            "description": "The calendar date (yyyy-MM-dd) to retrieve data for."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "analysis",
+            "optional": true,
+            "type": "{ cycleTypeAnalysis?: { cycleLengthDeviationDays?: number | null, cycleStartDate?: { date?: string | null, localDate?: string | null } | null, cycleType?: string | null, cycleVariability?: number | null, cycleVariabilityClassifier?: string | null, follicularLengthDeviationDays?: number | null, hasAmenorrhea?: boolean | null, isAtypical?: boolean | null, lutealLengthDeviationDays?: number | null, medianCycleLength?: number | null, medianCycleLengthClassifier?: string | null, periodLengthDeviationDays?: number | null, prolongedPeriods?: number | null, prolongedPeriodsClassifier?: string | null } | null, perimenopauseDetected?: boolean | null } | null",
+            "description": "Menstrual cycle analysis data."
+          },
+          {
+            "key": "currentPhase",
+            "optional": true,
+            "type": "number | null",
+            "description": "Identifier of the current cycle phase (e.g. menstrual, follicular, ovulation, luteal)."
+          },
+          {
+            "key": "cycleType",
+            "optional": true,
+            "type": "string | null",
+            "description": "The type of cycle recorded."
+          },
+          {
+            "key": "dayInCycle",
+            "optional": true,
+            "type": "number | null",
+            "description": "The day number within the current cycle."
+          },
+          {
+            "key": "daysUntilNextPhase",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of days remaining until the cycle transitions to its next phase."
+          },
+          {
+            "key": "deliveryDate",
+            "optional": true,
+            "type": "{ date?: string | null, localDate?: string | null } | null",
+            "description": "The actual or recorded delivery date, if this cycle corresponds to a pregnancy."
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "{ date?: string | null, localDate?: string | null } | null",
+            "description": "The estimated due date for pregnancy, if this cycle corresponds to a pregnancy."
+          },
+          {
+            "key": "educationContentMod",
+            "optional": true,
+            "type": "number | null",
+            "description": "Modulus value used to select which rotating educational content to display to the user."
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "{ date?: string | null, localDate?: string | null } | null",
+            "description": "The date the cycle ended."
+          },
+          {
+            "key": "feedbackPhrase",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fertileWindowStart",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "isSkinTempMct",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether skin temperature data influenced the menstrual cycle tracking (MCT) calculations."
+          },
+          {
+            "key": "lengthOfCurrentPhase",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total length, in days, of the current cycle phase."
+          },
+          {
+            "key": "lengthOfFertileWindow",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total length, in days, of the fertile window."
+          },
+          {
+            "key": "lutealPhaseStart",
+            "optional": true,
+            "type": "number | null",
+            "description": "The day in the cycle on which the luteal phase begins."
+          },
+          {
+            "key": "numberOfWeek",
+            "optional": true,
+            "type": "number | null",
+            "description": "The current week number of pregnancy."
+          },
+          {
+            "key": "overlapCycleList",
+            "optional": true,
+            "type": "{ periodLength?: number | null, startDate?: { date?: string | null, localDate?: string | null } | null }[] | null",
+            "description": "List of cycles that overlap with this one."
+          },
+          {
+            "key": "periodLength",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "predictedCycle",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether this cycle is a predicted cycle rather than a logged one."
+          },
+          {
+            "key": "predictedCycleLength",
+            "optional": true,
+            "type": "number | null",
+            "description": "The predicted total length, in days, of this cycle."
+          },
+          {
+            "key": "predictedOvulationDate",
+            "optional": true,
+            "type": "{ date?: string | null, localDate?: string | null } | null",
+            "description": "The predicted date of ovulation for this cycle."
+          },
+          {
+            "key": "pregnancyCycle",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether this cycle represents a pregnancy rather than a regular menstrual cycle."
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "{ date?: string | null, localDate?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "garmin.api.nutrition.getDailyLog",
+      "shortPath": "nutrition.getDailyLog",
+      "description": "Retrieves the user's daily nutrition summary for a specific calendar date. This includes the user's nutrition goals, nutrients consumed, and discrete events for the day. The response can optionally include meal-by-meal breakdowns of calories and other nutrients consumed by the user on the given date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "includeGoals",
+            "optional": true,
+            "type": "boolean",
+            "description": "Goals are included by default unless requested with includeGoals=false"
+          },
+          {
+            "key": "includeNutrition",
+            "optional": true,
+            "type": "boolean",
+            "description": "Nutrition information is included by default unless requested with includeNutrition=false"
+          },
+          {
+            "key": "includeMedia",
+            "optional": true,
+            "type": "boolean",
+            "description": "Images is included by default unless requested with includeMedia=false"
+          },
+          {
+            "key": "mealId",
+            "optional": true,
+            "type": "number",
+            "description": "Id of the meal like id for Breakfast, Lunch, Snacks or Dinner"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "Date for which to retrieve the daily nutrition logs. Date must be in the YYYY-MM-DD format. The date is interpreted in the user's local timezone."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dailyNutritionContent",
+            "optional": true,
+            "type": "{ calories?: number | null | null, caloriesPercentage?: number | null, carbs?: number | null | null, protein?: number | null | null, fat?: number | null | null } | null",
+            "description": "All-day summary of calories and other nutrients consumed by the user on the given date."
+          },
+          {
+            "key": "dailyNutritionGoals",
+            "optional": true,
+            "type": "{ adjustedCalories?: number | null | null, adjustedCarbs?: number | null | null, adjustedFat?: number | null | null, adjustedProtein?: number | null | null, calories?: number | null, carbs?: number | null, fat?: number | null, protein?: number | null } | null",
+            "description": "The portion of the daily nutrition goals that have been allocated."
+          },
+          {
+            "key": "dayEndTime",
+            "optional": true,
+            "type": "{ hour?: number | null, minute?: number | null, nano?: number | null, second?: number | null } | null | string | null"
+          },
+          {
+            "key": "dayStartTime",
+            "optional": true,
+            "type": "{ hour?: number | null, minute?: number | null, nano?: number | null, second?: number | null } | null | string | null"
+          },
+          {
+            "key": "loggedFoodsWithServingSizes",
+            "optional": true,
+            "type": "{ foodImages?: { imageType?: string | null, imageUrl?: string | null }[] | null, foodMetaData?: { brandName?: string | null, customFoodType?: string | null, foodId?: string | null, foodImageUrl?: string | null, foodName?: string | null, foodType?: string | null, imageUuid?: string | null, languageCode?: string | null, regionCode?: string | null, source?: string | null } | null, isFavorite?: boolean | null, nutritionContents?: { addedSugars?: number | null | null, calcium?: number | null | null, calories?: number | null | null, carbs?: number | null | null, cholesterol?: number | null | null, fat?: number | null | null, fiber?: number | null | null, iron?: number | null | null, monounsaturatedFat?: number | null | null, numberOfUnits?: number | null, polyunsaturatedFat?: number | null | null, potassium?: number | null | null, protein?: number | null | null, saturatedFat?: number | null | null, servingId?: string | null | null, servingUnit?: string | null, sodium?: number | null | null, sugar?: number | null | null, transFat?: number | null | null, unitHasServing?: boolean | null | null, vitaminA?: number | null | null, vitaminC?: number | null | null, vitaminD?: number | null | null }[] | null }[] | null",
+            "description": "Unique logged foods details with all available serving sizes. Favorite flag won't be correctly populated in this context."
+          },
+          {
+            "key": "mealDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "simple date in the YYYY-MM-DD format"
+          },
+          {
+            "key": "mealDetails",
+            "optional": true,
+            "type": "{ loggedFoods?: { customMealId?: number | null, foodImages?: { imageType?: string | null, imageUrl?: string | null }[] | null, foodInactive?: boolean | null, foodMetaData?: { brandName?: string | null, customFoodType?: string | null, foodId?: string | null, foodImageUrl?: string | null, foodName?: string | null, foodType?: string | null, imageUuid?: string | null, languageCode?: string | null, regionCode?: string | null, source?: string | null } | null, id?: string | null, isFavorite?: boolean | null, logCategory?: string | null, logId?: string | null, logSource?: string | null, logTimestamp?: string | null, mealDateTimeWithOffset?: string | null, mealId?: number | null, mealTime?: string | null, nutritionContent?: { addedSugars?: number | null | null, calcium?: number | null | null, calories?: number | null | null, carbs?: number | null | null, cholesterol?: number | null | null, fat?: number | null | null, fiber?: number | null | null, iron?: number | null | null, monounsaturatedFat?: number | null | null, numberOfUnits?: number | null, polyunsaturatedFat?: number | null | null, potassium?: number | null | null, protein?: number | null | null, saturatedFat?: number | null | null, servingId?: string | null | null, servingUnit?: string | null, sodium?: number | null | null, sugar?: number | null | null, transFat?: number | null | null, unitHasServing?: boolean | null | null, vitaminA?: number | null | null, vitaminC?: number | null | null, vitaminD?: number | null | null } | null, servingQty?: number | null, type?: string | null }[] | null, meal?: { defaultMealName?: string | null, displayOrder?: number | null | null, endTime?: { hour?: number | null, minute?: number | null, nano?: number | null, second?: number | null } | null | string | null, goals?: { adjustedCalories?: number | null | null, adjustedCarbs?: number | null | null, adjustedFat?: number | null | null, adjustedProtein?: number | null | null, calories?: number | null, carbs?: number | null, fat?: number | null, protein?: number | null } | null, mealId?: number | null | null, mealIndex?: number | null, mealName?: string | null, startTime?: { hour?: number | null, minute?: number | null, nano?: number | null, second?: number | null } | null | string | null, translated?: boolean | null | null } | null | null, mealNutritionContent?: { calories?: number | null | null, caloriesPercentage?: number | null, carbs?: number | null | null, protein?: number | null | null, fat?: number | null | null } | null, mealNutritionGoals?: { adjustedCalories?: number | null | null, adjustedCarbs?: number | null | null, adjustedFat?: number | null | null, adjustedProtein?: number | null | null, calories?: number | null, carbs?: number | null, fat?: number | null, protein?: number | null } | null }[] | null",
+            "description": "Meal-by-meal breakdown of calories and other nutrients consumed by the user on the given date. This list contains only enabled meals on the given date."
+          }
+        ]
+      }
+    },
+    {
+      "path": "garmin.api.sleep.getDaily",
+      "shortPath": "sleep.getDaily",
+      "description": "Retrieves daily sleep data for a calendar date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userProfilePK",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "calendarDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "Calendar date the sleep is associated with, in yyyy-MM-dd format."
+          },
+          {
+            "key": "sleepTimeSeconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total measured sleep time in seconds, excluding naps."
+          },
+          {
+            "key": "napTimeSeconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Sum, in seconds, of all naps recorded for this calendar date."
+          },
+          {
+            "key": "sleepWindowConfirmed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the sleep window has been confirmed."
+          },
+          {
+            "key": "sleepWindowConfirmationType",
+            "optional": true,
+            "type": "string | null",
+            "description": "Type of the sleep window was confirmed. One of: unconfirmed, device_confirmed, manually_confirmed, auto_confirmed, auto_confirmed_final, off_wrist, enhanced_confirmed, enhanced_confirmed_final."
+          },
+          {
+            "key": "sleepStartTimestampGMT",
+            "optional": true,
+            "type": "string | null",
+            "description": "Start of the confirmed/final sleep window, in UTC, in ms."
+          },
+          {
+            "key": "sleepEndTimestampGMT",
+            "optional": true,
+            "type": "string | null",
+            "description": "End of the confirmed/final sleep window, in UTC, in ms."
+          },
+          {
+            "key": "sleepStartTimestampLocal",
+            "optional": true,
+            "type": "string | null",
+            "description": "Start of the confirmed/final sleep window, in user's local timezone offset, in ms."
+          },
+          {
+            "key": "sleepEndTimestampLocal",
+            "optional": true,
+            "type": "string | null",
+            "description": "End of the confirmed/final sleep window, in user's local timezone offset, in ms."
+          },
+          {
+            "key": "autoSleepStartTimestampGMT",
+            "optional": true,
+            "type": "string | null",
+            "description": "Start of the auto-detected sleep window."
+          },
+          {
+            "key": "autoSleepEndTimestampGMT",
+            "optional": true,
+            "type": "string | null",
+            "description": "End of the auto-detected sleep window."
+          },
+          {
+            "key": "sleepQualityTypePK",
+            "optional": true,
+            "type": "string | null",
+            "description": "Sleep quality classification key (poor, average, good, excellent)."
+          },
+          {
+            "key": "sleepResultTypePK",
+            "optional": true,
+            "type": "string | null",
+            "description": "Sleep result classification key: 'bad', 'ok', or 'great'."
+          },
+          {
+            "key": "unmeasurableSleepSeconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Duration in seconds of sleep that could not be classified into deep, light, REM, or awake levels."
+          },
+          {
+            "key": "deepSleepSeconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Duration in seconds spent in deep sleep."
+          },
+          {
+            "key": "lightSleepSeconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Duration in seconds spent in light sleep."
+          },
+          {
+            "key": "remSleepSeconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Duration in seconds spent in REM sleep."
+          },
+          {
+            "key": "awakeSleepSeconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Duration in seconds spent awake during the sleep window."
+          },
+          {
+            "key": "deviceRemCapable",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the device used to capture this sleep is capable of detecting REM sleep."
+          },
+          {
+            "key": "sleepFromDevice",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the sleep window/levels were computed by the device's sleep algorithm."
+          },
+          {
+            "key": "averageSpO2Value",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lowestSpO2Value",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "highestSpO2Value",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfEventsBelowThreshold",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of SpO2 readings that fell below the configured alert threshold (spo2Threshold) during sleep."
+          },
+          {
+            "key": "averageSpO2HRSleep",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "spo2Threshold",
+            "optional": true,
+            "type": "number | null",
+            "description": "SpO2 percentage alert threshold configured on the device."
+          },
+          {
+            "key": "averageRespirationValue",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lowestRespirationValue",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "highestRespirationValue",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "awakeCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of times the user woke up during the sleep window."
+          },
+          {
+            "key": "avgSleepStress",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ageGroup",
+            "optional": true,
+            "type": "string | null",
+            "description": "Age group of the user."
+          },
+          {
+            "key": "avgHeartRate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sleepScoreFeedback",
+            "optional": true,
+            "type": "string | null",
+            "description": "Feedback categorization of the sleep score."
+          },
+          {
+            "key": "sleepScoreInsight",
+            "optional": true,
+            "type": "string | null",
+            "description": "Insight categorization associated with the sleep score."
+          },
+          {
+            "key": "sleepScorePersonalizedInsight",
+            "optional": true,
+            "type": "string | null",
+            "description": "Personalized insight associated with the sleep score."
+          },
+          {
+            "key": "sleepScores",
+            "optional": true,
+            "type": "Record<string, { value?: number | null, qualifierKey?: string | null, optimalStart?: number | null, optimalEnd?: number | null, idealStartInSeconds?: number | null, idealEndInSeconds?: number | null }> | null"
+          },
+          {
+            "key": "userNote",
+            "optional": true,
+            "type": "string | null",
+            "description": "Free-form note entered by the user for this sleep."
+          },
+          {
+            "key": "kidSleepNote",
+            "optional": true,
+            "type": "string | null",
+            "description": "Free-form note entered by a parent/guardian for a child's sleep."
+          },
+          {
+            "key": "sleepVersion",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sleepNeed",
+            "optional": true,
+            "type": "{ userProfilePk?: number | null, calendarDate?: string | null, deviceId?: number | null, timestampGmt?: string | null, baseline?: number | null, actual?: number | null, feedback?: string | null, trainingFeedback?: string | null, sleepHistoryAdjustment?: string | null, hrvAdjustment?: string | null, napAdjustment?: string | null, displayedForTheDay?: boolean | null, recommendedBedtimeStartMins?: number | null, recommendedBedtimeEndMins?: number | null, preferredActivityTracker?: boolean | null } | null",
+            "description": "Sleep need information for the current night."
+          },
+          {
+            "key": "nextSleepNeed",
+            "optional": true,
+            "type": "{ userProfilePk?: number | null, calendarDate?: string | null, deviceId?: number | null, timestampGmt?: string | null, baseline?: number | null, actual?: number | null, feedback?: string | null, trainingFeedback?: string | null, sleepHistoryAdjustment?: string | null, hrvAdjustment?: string | null, napAdjustment?: string | null, displayedForTheDay?: boolean | null, recommendedBedtimeStartMins?: number | null, recommendedBedtimeEndMins?: number | null, preferredActivityTracker?: boolean | null } | null",
+            "description": "Sleep need information for the upcoming night."
+          },
+          {
+            "key": "dailyNapDTOS",
+            "optional": true,
+            "type": "{ userProfilePK?: number | null, deviceId?: number | null, calendarDate?: string | null, napTimeSec?: number | null, napStartTimestampGMT?: string | null, napEndTimestampGMT?: string | null, napFeedback?: string | null, napSource?: number | null, napStartTimeOffset?: number | null, napEndTimeOffset?: number | null, createTimestampGMT?: string | null, updateTimestampGMT?: string | null }[] | null",
+            "description": "List of naps recorded on this calendar date."
+          },
+          {
+            "key": "breathingDisruptionSeverity",
+            "optional": true,
+            "type": "string | null",
+            "description": "Severity of breathing disruptions detected during sleep: NONE, LOW, MEDIUM, HIGH, or UNMEASURABLE."
+          },
+          {
+            "key": "sleepAlignment",
+            "optional": true,
+            "type": "{ userId?: number | null, calendarDate?: string | null, deviceId?: number | null, isPreferredActivityTracker?: boolean | null, sleepNeedBaselineMins?: number | null, optimalSleepWindowStartMins?: number | null, optimalSleepWindowEndMins?: number | null, status?: string | null, optimalSleepWindowMidpointMins?: number | null, lastSleepMidpointMins?: number | null } | null",
+            "description": "Sleep alignment (optimal sleep window) information for this sleep."
+          }
+        ]
+      }
+    },
+    {
+      "path": "garmin.api.sleep.listDailySummaries",
+      "shortPath": "sleep.listDailySummaries",
+      "description": "Retrieves daily sleep summaries data for a date range, up to a maximum of 31 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, userProfilePK?: number | null, calendarDate?: string | null, sleepTimeSeconds?: number | null, napTimeSeconds?: number | null, sleepWindowConfirmed?: boolean | null, sleepWindowConfirmationType?: string | null, sleepStartTimestampGMT?: string | null, sleepEndTimestampGMT?: string | null, sleepStartTimestampLocal?: string | null, sleepEndTimestampLocal?: string | null, autoSleepStartTimestampGMT?: string | null, autoSleepEndTimestampGMT?: string | null, sleepQualityTypePK?: string | null, sleepResultTypePK?: string | null, unmeasurableSleepSeconds?: number | null, deepSleepSeconds?: number | null, lightSleepSeconds?: number | null, remSleepSeconds?: number | null, awakeSleepSeconds?: number | null, deviceRemCapable?: boolean | null, sleepFromDevice?: boolean | null, averageSpO2Value?: number | null, lowestSpO2Value?: number | null, highestSpO2Value?: number | null, numberOfEventsBelowThreshold?: number | null, averageSpO2HRSleep?: number | null, spo2Threshold?: number | null, averageRespirationValue?: number | null, lowestRespirationValue?: number | null, highestRespirationValue?: number | null, awakeCount?: number | null, avgSleepStress?: number | null, ageGroup?: string | null, avgHeartRate?: number | null, sleepScoreFeedback?: string | null, sleepScoreInsight?: string | null, sleepScorePersonalizedInsight?: string | null, sleepScores?: Record<string, { value?: number | null, qualifierKey?: string | null, optimalStart?: number | null, optimalEnd?: number | null, idealStartInSeconds?: number | null, idealEndInSeconds?: number | null }> | null, userNote?: string | null, kidSleepNote?: string | null, sleepVersion?: number | null, sleepNeed?: { userProfilePk?: number | null, calendarDate?: string | null, deviceId?: number | null, timestampGmt?: string | null, baseline?: number | null, actual?: number | null, feedback?: string | null, trainingFeedback?: string | null, sleepHistoryAdjustment?: string | null, hrvAdjustment?: string | null, napAdjustment?: string | null, displayedForTheDay?: boolean | null, recommendedBedtimeStartMins?: number | null, recommendedBedtimeEndMins?: number | null, preferredActivityTracker?: boolean | null } | null, nextSleepNeed?: { userProfilePk?: number | null, calendarDate?: string | null, deviceId?: number | null, timestampGmt?: string | null, baseline?: number | null, actual?: number | null, feedback?: string | null, trainingFeedback?: string | null, sleepHistoryAdjustment?: string | null, hrvAdjustment?: string | null, napAdjustment?: string | null, displayedForTheDay?: boolean | null, recommendedBedtimeStartMins?: number | null, recommendedBedtimeEndMins?: number | null, preferredActivityTracker?: boolean | null } | null, dailyNapDTOS?: { userProfilePK?: number | null, deviceId?: number | null, calendarDate?: string | null, napTimeSec?: number | null, napStartTimestampGMT?: string | null, napEndTimestampGMT?: string | null, napFeedback?: string | null, napSource?: number | null, napStartTimeOffset?: number | null, napEndTimeOffset?: number | null, createTimestampGMT?: string | null, updateTimestampGMT?: string | null }[] | null, breathingDisruptionSeverity?: string | null, sleepAlignment?: { userId?: number | null, calendarDate?: string | null, deviceId?: number | null, isPreferredActivityTracker?: boolean | null, sleepNeedBaselineMins?: number | null, optimalSleepWindowStartMins?: number | null, optimalSleepWindowEndMins?: number | null, status?: string | null, optimalSleepWindowMidpointMins?: number | null, lastSleepMidpointMins?: number | null } | null }[]"
+      }
+    },
+    {
+      "path": "garmin.api.spo2.getDaily",
+      "shortPath": "spo2.getDaily",
+      "description": "Returns daily SpO2 readings data for a given calendar date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userProfilePK",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "calendarDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startTimestampGMT",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+          },
+          {
+            "key": "endTimestampGMT",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+          },
+          {
+            "key": "startTimestampLocal",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+          },
+          {
+            "key": "endTimestampLocal",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+          },
+          {
+            "key": "sleepStartTimestampGMT",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+          },
+          {
+            "key": "sleepEndTimestampGMT",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+          },
+          {
+            "key": "sleepStartTimestampLocal",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+          },
+          {
+            "key": "sleepEndTimestampLocal",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+          },
+          {
+            "key": "tomorrowSleepStartTimestampGMT",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+          },
+          {
+            "key": "tomorrowSleepEndTimestampGMT",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+          },
+          {
+            "key": "tomorrowSleepStartTimestampLocal",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+          },
+          {
+            "key": "tomorrowSleepEndTimestampLocal",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+          },
+          {
+            "key": "averageSpO2",
+            "optional": true,
+            "type": "number | null",
+            "description": "Average blood oxygen saturation (SpO2) percentage measured during the reporting window."
+          },
+          {
+            "key": "lowestSpO2",
+            "optional": true,
+            "type": "number | null",
+            "description": "Lowest blood oxygen saturation (SpO2) percentage measured during the reporting window."
+          },
+          {
+            "key": "lastSevenDaysAvgSpO2",
+            "optional": true,
+            "type": "number | null",
+            "description": "Average SpO2 percentage over the trailing 7 days, used as a baseline for acclimation comparison."
+          },
+          {
+            "key": "latestSpO2",
+            "optional": true,
+            "type": "number | null",
+            "description": "Most recent SpO2 reading percentage."
+          },
+          {
+            "key": "latestSpO2TimestampGMT",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator! Timestamp, in UTC, of the most recent SpO2 reading."
+          },
+          {
+            "key": "latestSpO2TimestampLocal",
+            "optional": true,
+            "type": "string | null",
+            "description": "iso 8601 timestamp without GMT offset or 'Z' indicator! Timestamp, in the user's local timezone, of the most recent SpO2 reading."
+          },
+          {
+            "key": "avgSleepSpO2",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "avgTomorrowSleepSpO2",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "spO2SingleValuesDescriptorList",
+            "optional": true,
+            "type": "{ spo2ValueDescriptorIndex?: number | null, spo2ValueDescriptorKey?: string | null }[] | null"
+          },
+          {
+            "key": "spO2SingleValues",
+            "optional": true,
+            "type": "{}[][] | null",
+            "description": "Raw individual SpO2 readings for the day; each inner array is a row described by spO2SingleValuesDescriptorList."
+          },
+          {
+            "key": "spO2HourlyAveragesDescriptorList",
+            "optional": true,
+            "type": "{ spo2ValueDescIndex?: number | null, spo2ValueDescKey?: string | null }[] | null",
+            "description": "Column descriptors (index + key) describing the layout of each row in spO2HourlyAverages (timestamp, spo2Level, monitoringEnvironmentLevel)."
+          },
+          {
+            "key": "spO2HourlyAverages",
+            "optional": true,
+            "type": "{}[][] | null",
+            "description": "Hourly-averaged SpO2 acclimation readings; each inner array is a row described by spO2HourlyAveragesDescriptorList."
+          },
+          {
+            "key": "monitoringEnvironmentValuesDescriptorList",
+            "optional": true,
+            "type": "{ monEnvValueDescIndex?: number | null, monEnvValueDescKey?: string | null }[] | null",
+            "description": "Column descriptors (index + key) describing the layout of each row in monitoringEnvironmentValues (timestamp, monitoringEnvironmentLevel)."
+          },
+          {
+            "key": "monitoringEnvironmentValues",
+            "optional": true,
+            "type": "{}[][] | null",
+            "description": "Raw monitoring-environment level readings; each inner array is a row described by monitoringEnvironmentValuesDescriptorList."
+          }
+        ]
+      }
+    },
+    {
+      "path": "garmin.api.steps.listDaily",
+      "shortPath": "steps.listDaily",
+      "description": "Get daily steps data for a date range, up to a maximum of 28 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ calendarDate?: string | null, totalSteps?: number | null, totalDistance?: number | null, stepGoal?: number | null }[]"
+      }
+    },
+    {
+      "path": "garmin.api.stress.listDaily",
+      "shortPath": "stress.listDaily",
+      "description": "Get daily stress data for a date range, up to a maximum of 28 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ calendarDate?: string | null, values?: Record<string, number> | null }[]"
+      }
+    },
+    {
+      "path": "garmin.api.userSettings.get",
+      "shortPath": "userSettings.get",
+      "description": "Retrieve the user profile settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's display name."
+          },
+          {
+            "key": "preferredLocale",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's preferred locale."
+          },
+          {
+            "key": "measurementSystem",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's preferred measurement system."
+          },
+          {
+            "key": "firstDayOfWeek",
+            "optional": true,
+            "type": "{ dayId?: number | null, dayName?: string | null, sortOrder?: number | null, isPossibleFirstDay?: boolean | null } | null",
+            "description": "The user's preferred first day of the week."
+          },
+          {
+            "key": "numberFormat",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's preferred number format."
+          },
+          {
+            "key": "timeFormat",
+            "optional": true,
+            "type": "{ formatId?: number | null, formatKey?: string | null, minFraction?: number | null, maxFraction?: number | null, groupingUsed?: boolean | null, displayFormat?: string | null } | null",
+            "description": "The user's preferred time format."
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "{ formatId?: number | null, formatKey?: string | null, minFraction?: number | null, maxFraction?: number | null, groupingUsed?: boolean | null, displayFormat?: string | null } | null",
+            "description": "The user's preferred date format."
+          },
+          {
+            "key": "powerFormat",
+            "optional": true,
+            "type": "{ formatId?: number | null, formatKey?: string | null, minFraction?: number | null, maxFraction?: number | null, groupingUsed?: boolean | null, displayFormat?: string | null } | null",
+            "description": "The user's preferred power format."
+          },
+          {
+            "key": "heartRateFormat",
+            "optional": true,
+            "type": "{ formatId?: number | null, formatKey?: string | null, minFraction?: number | null, maxFraction?: number | null, groupingUsed?: boolean | null, displayFormat?: string | null } | null",
+            "description": "The user's preferred heart rate format."
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's time zone."
+          },
+          {
+            "key": "hydrationMeasurementUnit",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's preferred hydration measurement unit."
+          },
+          {
+            "key": "hydrationContainers",
+            "optional": true,
+            "type": "{ name?: string | null, volume?: number | null, unit?: string | null }[] | null"
+          },
+          {
+            "key": "glucoseMeasurementUnit",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's preferred glucose measurement unit."
+          },
+          {
+            "key": "golfDistanceUnit",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's preferred golf distance unit."
+          },
+          {
+            "key": "golfElevationUnit",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's preferred golf elevation unit."
+          },
+          {
+            "key": "golfSpeedUnit",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's preferred golf speed unit."
+          },
+          {
+            "key": "wheelchairModeEnabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether the wheelchair mode is enabled."
+          },
+          {
+            "key": "availableTrainingDays",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The days of the week the user is available for training."
+          },
+          {
+            "key": "preferredLongTrainingDays",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The days of the week the user prefers for long training sessions."
+          }
+        ]
+      }
+    },
+    {
+      "path": "garmin.api.vo2Max.listDaily",
+      "shortPath": "vo2Max.listDaily",
+      "description": "Get daily VO2 Max data for the given time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sport",
+            "optional": true,
+            "type": "string[]",
+            "description": "An optional list of sport types to filter the results. All valid sport types can be found in the FIT SDK. Examples include CYCLING, ROWING, RUNNING, WALKING, etc."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generic?: { calendarDate?: string | null, vo2MaxPreciseValue?: number | null, vo2MaxValue?: number | null } | null, cycling?: { calendarDate?: string | null, vo2MaxPreciseValue?: number | null, vo2MaxValue?: number | null } | null, rowing?: { calendarDate?: string | null, vo2MaxPreciseValue?: number | null, vo2MaxValue?: number | null } | null }[]"
+      }
+    },
+    {
+      "path": "garmin.api.weight.listEntries",
+      "shortPath": "weight.listEntries",
+      "description": "Retrieve all weight entries for a specified date range up to a maximum of 364 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string",
+            "description": "The start date (user's local calendar) of the range, inclusive. Format yyyy-MM-dd."
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string",
+            "description": "The end date (user's local calendar) of the range, inclusive. Format yyyy-MM-dd."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ date?: number | null, calendarDate?: string | null, weight?: number | null, bmi?: number | null, bodyFat?: number | null, bodyWater?: number | null, boneMass?: number | null, muscleMass?: number | null, physiqueRating?: number | null, visceralFat?: number | null, metabolicAge?: number | null, timestampGMT?: number | null, weightDelta?: number | null }[]"
+      }
+    },
+    {
+      "path": "garmin.api.weight.listSummaries",
+      "shortPath": "weight.listSummaries",
+      "description": "Retrieve weight summaries for a date range, including daily latest weights, the range average, and adjacent weights.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string",
+            "description": "The start date (user's local calendar) of the range, inclusive. Format yyyy-MM-dd."
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string",
+            "description": "The end date (user's local calendar) of the range, inclusive. Format yyyy-MM-dd."
+          },
+          {
+            "key": "includeAll",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, include all weight entries for each day in the range. If false, only include the latest weight entry for each day."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dailyWeightSummaries",
+            "optional": true,
+            "type": "{ summaryDate?: string | null, numOfWeightEntries?: number | null, minWeight?: number | null, maxWeight?: number | null, latestWeight?: { date?: number | null, calendarDate?: string | null, weight?: number | null, bmi?: number | null, bodyFat?: number | null, bodyWater?: number | null, boneMass?: number | null, muscleMass?: number | null, physiqueRating?: number | null, visceralFat?: number | null, metabolicAge?: number | null, timestampGMT?: number | null, weightDelta?: number | null } | null, allWeightMetrics?: { date?: number | null, calendarDate?: string | null, weight?: number | null, bmi?: number | null, bodyFat?: number | null, bodyWater?: number | null, boneMass?: number | null, muscleMass?: number | null, physiqueRating?: number | null, visceralFat?: number | null, metabolicAge?: number | null, timestampGMT?: number | null, weightDelta?: number | null }[] | null }[] | null",
+            "description": "Daily weight summaries within the requested date range."
+          },
+          {
+            "key": "totalAverage",
+            "optional": true,
+            "type": "{ from?: number | null, until?: number | null, weight?: number | null, bmi?: number | null, bodyFat?: number | null, bodyWater?: number | null, boneMass?: number | null, muscleMass?: number | null, physiqueRating?: number | null, visceralFat?: number | null, metabolicAge?: number | null } | null",
+            "description": "Average measurements calculated over the requested date range."
+          },
+          {
+            "key": "previousDateWeight",
+            "optional": true,
+            "type": "{ date?: number | null, calendarDate?: string | null, weight?: number | null, bmi?: number | null, bodyFat?: number | null, bodyWater?: number | null, boneMass?: number | null, muscleMass?: number | null, physiqueRating?: number | null, visceralFat?: number | null, metabolicAge?: number | null, timestampGMT?: number | null, weightDelta?: number | null } | null",
+            "description": "Latest weight measurement before the requested date range, for graph context."
+          },
+          {
+            "key": "nextDateWeight",
+            "optional": true,
+            "type": "{ date?: number | null, calendarDate?: string | null, weight?: number | null, bmi?: number | null, bodyFat?: number | null, bodyWater?: number | null, boneMass?: number | null, muscleMass?: number | null, physiqueRating?: number | null, visceralFat?: number | null, metabolicAge?: number | null, timestampGMT?: number | null, weightDelta?: number | null } | null",
+            "description": "Earliest weight measurement after the requested date range, for graph context."
+          }
+        ]
+      }
+    },
+    {
+      "path": "garmin.api.weightGoals.list",
+      "shortPath": "weightGoals.list",
+      "description": "Returns the authenticated user's effective weight goals and weight goal ranges for the requested date interval.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string",
+            "description": "Beginning of the requested date interval."
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string",
+            "description": "End of the requested date interval."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userGoals",
+            "optional": true,
+            "type": "{ userGoalCategory?: string | null, userGoalType?: string | null, startDate?: { date?: string | null, localDate?: string | null } | null, endDate?: { date?: string | null, localDate?: string | null } | null, goalName?: string | null, goalValue?: number | null, updateDate?: { date?: string | null, localDate?: string | null } | null, createDate?: { date?: string | null, localDate?: string | null } | null, trackingPeriodType?: string | null }[] | null",
+            "description": "Individual effective weight goal records."
+          },
+          {
+            "key": "userGoalRanges",
+            "optional": true,
+            "type": "{ userGoalCategory?: string | null, userGoalType?: string | null, startDate?: { date?: string | null, localDate?: string | null } | null, endDate?: { date?: string | null, localDate?: string | null } | null, lowWeightGoalInGrams?: number | null, highWeightGoalInGrams?: number | null, weekNum?: number | null, trackingPeriodType?: string | null }[] | null",
+            "description": "Effective low/high weight goal ranges."
+          }
+        ]
+      }
+    },
+    {
+      "path": "garmin.api.wellnessActivities.list",
+      "shortPath": "wellnessActivities.list",
+      "description": "Returns a list of wellness activity summaries for the given date range. The fromDate and untilDate are inclusive.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "untilDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ userProfilePk?: number | null, activityUuid?: { leastSignificantBits?: number | null, mostSignificantBits?: number | null, baseUUID?: string | null } | null, calendarDate?: { date?: string | null, localDate?: string | null } | null, rulePK?: number | null, activityName?: string | null, notes?: string | null, wellnessActivityType?: string | null, startTimestampGMT?: { date?: string | null, localDate?: string | null } | null, endTimestampGMT?: { date?: string | null, localDate?: string | null } | null, startTimestampLocal?: { date?: string | null, localDate?: string | null } | null, endTimestampLocal?: { date?: string | null, localDate?: string | null } | null, summaryTypeDataList?: { summaryType?: string | null, minValue?: number | null, maxValue?: number | null, avgValue?: number | null }[] | null, timeInZoneList?: { zoneNumber?: number | null, millisInZone?: number | null, zoneLowBoundary?: number | null }[] | null, deviceMetaData?: { deviceId?: number | null, deviceTypeId?: number | null, deviceVersionId?: number | null, deviceVersion?: string | null, deviceName?: string | null } | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

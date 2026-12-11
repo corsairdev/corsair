@@ -1,0 +1,229 @@
+---
+title: "OpenAI API: Uploads"
+sidebarTitle: "Uploads"
+description: "OpenAI API reference for Uploads: 4 `openai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenAI API reference](/plugins/openai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPart
+
+`uploads.addPart`
+
+Add a part of file data to an upload. Takes the part as a public link, base64 or a Blob; on Corsair, pass a Files id.
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.uploads.addPart({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadId` | `string` | Yes | — |
+| `data` | `string \| object \| custom` | Yes | This part of the file, up to 64 MB: a public http(s) or data: URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;; a Blob or File from TypeScript. Any other string is sent as the file's text. On Corsair, pass a Files id (fil_…). |
+| `fileName` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `upload.part` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `upload_id` | `string` | Yes | — |
+
+
+
+---
+
+## cancel
+
+`uploads.cancel`
+
+Cancel an in-progress upload session
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openai.api.uploads.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `upload` | Yes | — |
+| `bytes` | `number` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `filename` | `string` | Yes | — |
+| `purpose` | `string` | Yes | — |
+| `status` | `pending \| completed \| cancelled \| expired` | Yes | — |
+| `expires_at` | `number` | Yes | — |
+| `file` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  object: file,
+  bytes: number,
+  created_at: number,
+  filename: string,
+  purpose: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## complete
+
+`uploads.complete`
+
+Complete a multipart upload session
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.uploads.complete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadId` | `string` | Yes | — |
+| `partIds` | `string[]` | Yes | — |
+| `md5` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `upload` | Yes | — |
+| `bytes` | `number` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `filename` | `string` | Yes | — |
+| `purpose` | `string` | Yes | — |
+| `status` | `pending \| completed \| cancelled \| expired` | Yes | — |
+| `expires_at` | `number` | Yes | — |
+| `file` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  object: file,
+  bytes: number,
+  created_at: number,
+  filename: string,
+  purpose: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`uploads.create`
+
+Create a multipart upload session
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.uploads.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `purpose` | `assistants \| assistants_output \| batch \| batch_output \| fine-tune \| fine-tune-results \| vision \| user_data \| evals` | Yes | — |
+| `bytes` | `number` | Yes | — |
+| `mimeType` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `upload` | Yes | — |
+| `bytes` | `number` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `filename` | `string` | Yes | — |
+| `purpose` | `string` | Yes | — |
+| `status` | `pending \| completed \| cancelled \| expired` | Yes | — |
+| `expires_at` | `number` | Yes | — |
+| `file` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  object: file,
+  bytes: number,
+  created_at: number,
+  filename: string,
+  purpose: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

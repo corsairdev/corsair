@@ -1,0 +1,733 @@
+---
+title: "Lever API: Postings"
+sidebarTitle: "Postings"
+description: "Lever API reference for Postings: 8 `lever.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lever API reference](/plugins/lever/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`postings.apply`
+
+Submit an application to a job posting
+
+**Risk:** `write`
+
+```ts
+await corsair.lever.api.postings.apply({
+	postingId: '5d0f2f8a-1b2c-4d3e-9f4a-5b6c7d8e9f0a',
+	personalInformation: [{ name: 'fullName', value: 'Jane Doe' }, { name: 'email', value: 'jane@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postingId` | `string` | Yes | — |
+| `send_confirmation_email` | `boolean` | No | — |
+| `personalInformation` | `object[]` | Yes | — |
+| `customQuestions` | `object[]` | No | — |
+| `eeoResponses` | `Record<string, string>` | No | — |
+| `urls` | `object[]` | No | — |
+| `ipAddress` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `source` | `string` | No | — |
+| `consent` | `object` | No | — |
+| `diversitySurvey` | `object` | No | — |
+| `origin` | `applied \| internal` | No | — |
+
+<AccordionGroup>
+<Accordion title="personalInformation full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customQuestions full type">
+
+```text
+{
+  id: string,
+  fields: {
+    value: string | number | boolean | null | (string | number | {
+    })[] | {
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="urls full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="consent full type">
+
+```text
+{
+  marketing: boolean
+}
+```
+</Accordion>
+
+<Accordion title="diversitySurvey full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  applicationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`postings.create`
+
+Create a job posting
+
+**Risk:** `write`
+
+```ts
+await corsair.lever.api.postings.create({
+	perform_as: '8d49b010-cc6a-4f40-ace5-e86061c677ed',
+	text: 'Senior Backend Engineer',
+	categories: {
+		team: 'Platform',
+		department: 'Engineering',
+		location: 'San Francisco',
+		commitment: 'Full-time',
+	},
+	content: { descriptionHtml: '<div>Build and run our core services.</div>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+| `state` | `published \| internal \| closed \| draft \| pending \| rejected` | No | — |
+| `distributionChannels` | `(public \| internal)[]` | No | — |
+| `owner` | `string` | No | — |
+| `hiringManager` | `string` | No | — |
+| `categories` | `object` | No | — |
+| `tags` | `string[]` | No | — |
+| `content` | `object` | No | — |
+| `workplaceType` | `onsite \| remote \| hybrid \| unspecified` | No | — |
+| `requisitionCodes` | `string[]` | No | — |
+| `salaryDescriptionHtml` | `string` | No | — |
+| `salaryRange` | `object` | No | — |
+| `perform_as` | `string` | Yes | Lever user ID to perform this action as (sent as the perform_as query parameter) |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  team?: string,
+  department?: string,
+  location?: string,
+  commitment?: string,
+  locationDetails?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  descriptionHtml?: string,
+  lists?: {
+    text: string,
+    content: string
+  }[],
+  closingPostingHtml?: string
+}
+```
+</Accordion>
+
+<Accordion title="salaryRange full type">
+
+```text
+{
+  min?: number,
+  max?: number,
+  currency?: string,
+  interval?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  text?: string | null,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  user?: string | {
+  } | null,
+  owner?: string | {
+  } | null,
+  hiringManager?: string | {
+  } | null,
+  confidentiality?: string | null,
+  categories?: {
+    team?: string | null,
+    department?: string | null,
+    location?: string | null,
+    commitment?: string | null,
+    level?: string | null,
+    allLocations?: string[] | null
+  } | null,
+  content?: {
+  } | null,
+  country?: string | null,
+  followers?: (string | {
+  })[] | null,
+  tags?: string[] | null,
+  state?: string | null,
+  distributionChannels?: string[] | null,
+  reqCode?: string | null,
+  requisitionCodes?: string[] | null,
+  salaryDescription?: string | null,
+  salaryDescriptionHtml?: string | null,
+  salaryRange?: {
+  } | null,
+  urls?: {
+  } | null,
+  workplaceType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`postings.list`
+
+List job postings
+
+**Risk:** `read`
+
+```ts
+await corsair.lever.api.postings.list({ state: 'published', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `string` | No | The `next` token returned by the previous page |
+| `include` | `string \| string[]` | No | — |
+| `expand` | `string \| string[]` | No | — |
+| `state` | `string \| string[]` | No | — |
+| `distributionChannel` | `string \| string[]` | No | — |
+| `confidentiality` | `confidential \| non-confidential \| all` | No | — |
+| `group` | `location \| team \| department \| commitment` | No | — |
+| `team` | `string \| string[]` | No | — |
+| `department` | `string \| string[]` | No | — |
+| `location` | `string \| string[]` | No | — |
+| `commitment` | `string \| string[]` | No | — |
+| `level` | `string \| string[]` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `updated_at_start` | `number` | No | — |
+| `updated_at_end` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `hasNext` | `boolean` | No | — |
+| `next` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  text?: string | null,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  user?: string | {
+  } | null,
+  owner?: string | {
+  } | null,
+  hiringManager?: string | {
+  } | null,
+  confidentiality?: string | null,
+  categories?: {
+    team?: string | null,
+    department?: string | null,
+    location?: string | null,
+    commitment?: string | null,
+    level?: string | null,
+    allLocations?: string[] | null
+  } | null,
+  content?: {
+  } | null,
+  country?: string | null,
+  followers?: (string | {
+  })[] | null,
+  tags?: string[] | null,
+  state?: string | null,
+  distributionChannels?: string[] | null,
+  reqCode?: string | null,
+  requisitionCodes?: string[] | null,
+  salaryDescription?: string | null,
+  salaryDescriptionHtml?: string | null,
+  salaryRange?: {
+  } | null,
+  urls?: {
+  } | null,
+  workplaceType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeleted
+
+`postings.listDeleted`
+
+List deleted job postings
+
+**Risk:** `read`
+
+```ts
+await corsair.lever.api.postings.listDeleted({ deleted_at_start: 1711929600000, deleted_at_end: 1714521600000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `string` | No | The `next` token returned by the previous page |
+| `deleted_at_start` | `number` | Yes | — |
+| `deleted_at_end` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `hasNext` | `boolean` | No | — |
+| `next` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  deletedAt?: number | string | null,
+  opportunityId?: string | null,
+  postingId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`postings.listUsers`
+
+List users with access to a job posting
+
+**Risk:** `read`
+
+```ts
+await corsair.lever.api.postings.listUsers({ postingId: '5d0f2f8a-1b2c-4d3e-9f4a-5b6c7d8e9f0a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postingId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  posting: {
+    id: string,
+    text?: string | null
+  },
+  users?: {
+    id: string,
+    name?: string | null,
+    email?: string | null,
+    inheritedFromRoleId?: string | null,
+    conditions?: {
+    } | null
+  }[] | null,
+  roles?: {
+    id: string,
+    name?: string | null,
+    isReadOnly?: boolean | null,
+    conditions?: {
+    } | null
+  }[] | null
+} | {
+  data: {
+    posting: {
+      id: string,
+      text?: string | null
+    },
+    users?: {
+      id: string,
+      name?: string | null,
+      email?: string | null,
+      inheritedFromRoleId?: string | null,
+      conditions?: {
+      } | null
+    }[] | null,
+    roles?: {
+      id: string,
+      name?: string | null,
+      isReadOnly?: boolean | null,
+      conditions?: {
+      } | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retrieve
+
+`postings.retrieve`
+
+Retrieve a single job posting by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.lever.api.postings.retrieve({ postingId: '5d0f2f8a-1b2c-4d3e-9f4a-5b6c7d8e9f0a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postingId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  text?: string | null,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  user?: string | {
+  } | null,
+  owner?: string | {
+  } | null,
+  hiringManager?: string | {
+  } | null,
+  confidentiality?: string | null,
+  categories?: {
+    team?: string | null,
+    department?: string | null,
+    location?: string | null,
+    commitment?: string | null,
+    level?: string | null,
+    allLocations?: string[] | null
+  } | null,
+  content?: {
+  } | null,
+  country?: string | null,
+  followers?: (string | {
+  })[] | null,
+  tags?: string[] | null,
+  state?: string | null,
+  distributionChannels?: string[] | null,
+  reqCode?: string | null,
+  requisitionCodes?: string[] | null,
+  salaryDescription?: string | null,
+  salaryDescriptionHtml?: string | null,
+  salaryRange?: {
+  } | null,
+  urls?: {
+  } | null,
+  workplaceType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveApplicationQuestions
+
+`postings.retrieveApplicationQuestions`
+
+Retrieve the application questions configured for a posting
+
+**Risk:** `read`
+
+```ts
+await corsair.lever.api.postings.retrieveApplicationQuestions({ postingId: '5d0f2f8a-1b2c-4d3e-9f4a-5b6c7d8e9f0a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postingId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  text?: string | null,
+  customQuestions?: {
+  }[] | null,
+  personalInformation?: {
+  }[] | null,
+  urls?: {
+  }[] | null,
+  eeoQuestions?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`postings.update`
+
+Update an existing job posting
+
+**Risk:** `write`
+
+```ts
+await corsair.lever.api.postings.update({ postingId: '5d0f2f8a-1b2c-4d3e-9f4a-5b6c7d8e9f0a', perform_as: '8d49b010-cc6a-4f40-ace5-e86061c677ed', text: 'Staff Backend Engineer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postingId` | `string` | Yes | — |
+| `text` | `string` | No | — |
+| `state` | `published \| internal \| closed \| draft \| pending \| rejected` | No | — |
+| `distributionChannels` | `(public \| internal)[]` | No | — |
+| `owner` | `string` | No | — |
+| `hiringManager` | `string` | No | — |
+| `categories` | `object` | No | — |
+| `tags` | `string[]` | No | — |
+| `content` | `object` | No | — |
+| `workplaceType` | `onsite \| remote \| hybrid \| unspecified` | No | — |
+| `requisitionCodes` | `string[]` | No | — |
+| `salaryDescriptionHtml` | `string` | No | — |
+| `salaryRange` | `object` | No | — |
+| `perform_as` | `string` | Yes | Lever user ID to perform this action as (sent as the perform_as query parameter) |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  team?: string,
+  department?: string,
+  location?: string,
+  commitment?: string,
+  locationDetails?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  descriptionHtml?: string,
+  lists?: {
+    text: string,
+    content: string
+  }[],
+  closingPostingHtml?: string
+}
+```
+</Accordion>
+
+<Accordion title="salaryRange full type">
+
+```text
+{
+  min?: number,
+  max?: number,
+  currency?: string,
+  interval?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  text?: string | null,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  user?: string | {
+  } | null,
+  owner?: string | {
+  } | null,
+  hiringManager?: string | {
+  } | null,
+  confidentiality?: string | null,
+  categories?: {
+    team?: string | null,
+    department?: string | null,
+    location?: string | null,
+    commitment?: string | null,
+    level?: string | null,
+    allLocations?: string[] | null
+  } | null,
+  content?: {
+  } | null,
+  country?: string | null,
+  followers?: (string | {
+  })[] | null,
+  tags?: string[] | null,
+  state?: string | null,
+  distributionChannels?: string[] | null,
+  reqCode?: string | null,
+  requisitionCodes?: string[] | null,
+  salaryDescription?: string | null,
+  salaryDescriptionHtml?: string | null,
+  salaryRange?: {
+  } | null,
+  urls?: {
+  } | null,
+  workplaceType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

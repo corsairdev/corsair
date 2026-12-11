@@ -1,0 +1,293 @@
+---
+title: "Chargebee API: In App Subscriptions"
+sidebarTitle: "In App Subscriptions"
+description: "Chargebee API reference for In App Subscriptions: 4 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## importReceipt
+
+`inAppSubscriptions.importReceipt`
+
+Import receipt. Verifies an Apple App Store or Google Play Store in-app purchase receipt and imports subscriptions for all historical purchases made by the customer. Tip An in_app_subscription is created for every unique original_transaction_id .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.inAppSubscriptions.importReceipt({ inAppSubscriptionAppId: 'example', receipt: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `inAppSubscriptionAppId` | `string` | Yes | — |
+| `receipt` | `string` | Yes | **Apple App Store** : The Base64 encoded [App Store in-app purchase receipt](https://developer.apple.com/documentation/storekit/original_api_for_in-app_purchase/validating_receipts_with_the_app_store?language=objc#overview) taken from the Apple device after successful creation of the in-app purchase subscription. **Google Play Store** : The purchase `token` taken from the Android device after the successful creation of an in-app purchase subscription. |
+| `product` | `object` | No | Parameters for product |
+| `customer` | `object` | No | Parameters for customer |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  currency_code: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `in_app_subscriptions` | `object[] \| null` | No | Array of in_app_subscription object |
+
+<AccordionGroup>
+<Accordion title="in_app_subscriptions full type">
+
+```text
+{
+  subscription_id?: string | null,
+  customer_id?: string | null,
+  plan_id?: string | null,
+  store_status?: string | null,
+  invoice_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importSubscription
+
+`inAppSubscriptions.importSubscription`
+
+Import subscription without receipt. The Import Subscriptions endpoint is a Chargebee API that allows you to import historic In-App Subscriptions without using a valid Apple App Store receipt. This endpoint is useful if you do not have access to the receipt data which is required for the Import Receipt API.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.inAppSubscriptions.importSubscription({ inAppSubscriptionAppId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `inAppSubscriptionAppId` | `string` | Yes | — |
+| `subscription` | `object` | No | Parameters for subscription |
+| `customer` | `object` | No | Parameters for customer |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string,
+  started_at: number,
+  term_start: number,
+  term_end: number,
+  product_id: string,
+  currency_code: string,
+  transaction_id: string,
+  is_trial?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `in_app_subscription` | `object \| null` | No | **Important:** * We've stopped giving access to the legacy solution due to the limitations mentioned [here](https://www.chargebee.com/docs/billing/2.0/mobile-subscriptions/mobile-subscriptions-limitations). Please [request access](https://app.chargebee.com/login?forward=https://app.chargebee.com/request_access/omnichannel-subscription&ref=feature) for enabling the new [Omnichannel Subscriptions](/docs/api/recorded_purchases/recorded-purchase-object) solution. * These APIs operate asynchronously. When you receive a successful response code from an API call, it indicates only the successful submission of your request, not the completion of the operation. Using In-app Subscriptions, you can track subscriptions you sell and service via in-app purchase channels such as Apple's App Store and Google's Play Store. Call [this API](/docs/api/in_app_subscriptions/process-purchase-command) to notify Chargebee of new subscription purchases. Chargebee responds by creating corresponding subscriptions. You can make the API call directly from the client-side application or from your server. In the case of the Apple App Store and Google Play Store integration, you can also configure Chargebee to receive server notifications from [Apple](https://developer.apple.com/documentation/appstoreservernotifications) and [Google](https://developer.android.com/google/play/billing/rtdn-reference#sub) to keep subscriptions up-to-date. **Note:** After creating a subscription in Chargebee using the [process purchase command](/docs/api/in_app_subscriptions/process-purchase-command) API, Chargebee manages it in real-time using notification events from [Apple](/docs/api/in_app_purchase_events) or [Google](/docs/api/in_app_purchase_events). To enable these notifications, generate a notification URL using these links - [Apple](https://www.chargebee.com/docs/2.0/mobile-app-store-product-iap.html#connection-keys_notification-url) and [Google](https://www.chargebee.com/docs/2.0/mobile-playstore-notifications.html) and configure it in their respective stores. **In-app subscriptions are read-only** The subscriptions created via the [Process Purchase Command API](/docs/api/in_app_subscriptions/process-purchase-command) are managed by Apple or Google in response to actions taken by your subscribers via their respective accounts. Chargebee only keeps track of these subscriptions: creating and modifying them in response to events happening against the original subscriptions. Consequently, these subscriptions cannot be modified by you via the Chargebee admin console or the [Subscriptions API](/docs/api/subscriptions). |
+
+<AccordionGroup>
+<Accordion title="in_app_subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  customer_id?: string | null,
+  plan_id?: string | null,
+  store_status?: string | null,
+  invoice_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## processPurchase
+
+`inAppSubscriptions.processPurchase`
+
+Process purchase command. Verifies an in-app purchase made by your customer and creates a subscription in Chargebee. Note: If App Store or Play Store products have not been imported to Chargebee and this API is invoked, Chargebee will automatically create plans that correspond to the store product IDs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.inAppSubscriptions.processPurchase({ inAppSubscriptionAppId: 'example', receipt: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `inAppSubscriptionAppId` | `string` | Yes | — |
+| `receipt` | `string` | Yes | **Apple App Store** : The Base64 encoded [App Store in-app purchase receipt](https://developer.apple.com/documentation/storekit/original_api_for_in-app_purchase/validating_receipts_with_the_app_store?language=objc#overview) taken from the Apple device after successful creation of the in-app purchase subscription. **Google Play Store** : The purchase `token` taken from the Android device after the successful creation of an in-app purchase subscription. |
+| `product` | `object` | No | Parameters for product |
+| `customer` | `object` | No | Parameters for customer |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: string,
+  currency_code: string,
+  price: number,
+  name?: string,
+  price_in_decimal?: string,
+  period?: string,
+  period_unit?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  email?: string,
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `in_app_subscription` | `object \| null` | No | **Important:** * We've stopped giving access to the legacy solution due to the limitations mentioned [here](https://www.chargebee.com/docs/billing/2.0/mobile-subscriptions/mobile-subscriptions-limitations). Please [request access](https://app.chargebee.com/login?forward=https://app.chargebee.com/request_access/omnichannel-subscription&ref=feature) for enabling the new [Omnichannel Subscriptions](/docs/api/recorded_purchases/recorded-purchase-object) solution. * These APIs operate asynchronously. When you receive a successful response code from an API call, it indicates only the successful submission of your request, not the completion of the operation. Using In-app Subscriptions, you can track subscriptions you sell and service via in-app purchase channels such as Apple's App Store and Google's Play Store. Call [this API](/docs/api/in_app_subscriptions/process-purchase-command) to notify Chargebee of new subscription purchases. Chargebee responds by creating corresponding subscriptions. You can make the API call directly from the client-side application or from your server. In the case of the Apple App Store and Google Play Store integration, you can also configure Chargebee to receive server notifications from [Apple](https://developer.apple.com/documentation/appstoreservernotifications) and [Google](https://developer.android.com/google/play/billing/rtdn-reference#sub) to keep subscriptions up-to-date. **Note:** After creating a subscription in Chargebee using the [process purchase command](/docs/api/in_app_subscriptions/process-purchase-command) API, Chargebee manages it in real-time using notification events from [Apple](/docs/api/in_app_purchase_events) or [Google](/docs/api/in_app_purchase_events). To enable these notifications, generate a notification URL using these links - [Apple](https://www.chargebee.com/docs/2.0/mobile-app-store-product-iap.html#connection-keys_notification-url) and [Google](https://www.chargebee.com/docs/2.0/mobile-playstore-notifications.html) and configure it in their respective stores. **In-app subscriptions are read-only** The subscriptions created via the [Process Purchase Command API](/docs/api/in_app_subscriptions/process-purchase-command) are managed by Apple or Google in response to actions taken by your subscribers via their respective accounts. Chargebee only keeps track of these subscriptions: creating and modifying them in response to events happening against the original subscriptions. Consequently, these subscriptions cannot be modified by you via the Chargebee admin console or the [Subscriptions API](/docs/api/subscriptions). |
+
+<AccordionGroup>
+<Accordion title="in_app_subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  customer_id?: string | null,
+  plan_id?: string | null,
+  store_status?: string | null,
+  invoice_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveStoreSubscription
+
+`inAppSubscriptions.retrieveStoreSubscription`
+
+Retrieve store subscription. This API verifies the application id &#123;in_app_subscription_app_id&#125; and receipt then returns the subscription details associated with the purchase. #### Path Parameter in_app_subscription_app_id required, string The handle is created by Chargebee for your Apple App Store or Google Play Store app.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.inAppSubscriptions.retrieveStoreSubscription({ inAppSubscriptionAppId: 'example', receipt: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `inAppSubscriptionAppId` | `string` | Yes | — |
+| `receipt` | `string` | Yes | **Apple App Store** : The Base64 encoded [App Store in-app purchase receipt](https://developer.apple.com/documentation/storekit/original_api_for_in-app_purchase/validating_receipts_with_the_app_store?language=objc#overview) taken from the Apple device after successful creation of the in-app purchase subscription. **Google Play Store** : The purchase `token` taken from the Android device after the successful creation of an in-app purchase subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `in_app_subscriptions` | `object[] \| null` | No | Array of in_app_subscription object |
+
+<AccordionGroup>
+<Accordion title="in_app_subscriptions full type">
+
+```text
+{
+  subscription_id?: string | null,
+  customer_id?: string | null,
+  plan_id?: string | null,
+  store_status?: string | null,
+  invoice_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

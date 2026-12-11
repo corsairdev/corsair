@@ -1,0 +1,348 @@
+---
+title: "Affinity API: Files"
+sidebarTitle: "Files"
+description: "Affinity API reference for Files: 4 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`files.get`
+
+(Beta) Returns a single file's metadata and a temporary signed download URL. Its downloadUrl opens the file for anyone who has it, for 60 seconds, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.affinity.api.files.get({ fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `number` | Yes | File ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The file's unique identifier |
+| `name` | `string \| null` | No | The file's name, including its extension. |
+| `size` | `number \| null` | No | The file's size in bytes. |
+| `type` | `string \| null \| null` | No | The file's MIME content type. `null` when the content type is not recorded. |
+| `creator` | `object \| null` | No | The person who uploaded the file. `null` when the uploader is not recorded. |
+| `person` | `object \| null` | No | The person that the file is attached to. `null` when the file is not attached to a person. At most one of `company`, `person`, or `opportunity` is non-null on a file. |
+| `company` | `object \| null` | No | The company that the file is attached to. `null` when the file is not attached to a company. At most one of `company`, `person`, or `opportunity` is non-null on a file. |
+| `opportunity` | `object \| null` | No | The opportunity that the file is attached to. `null` when the file is not attached to an opportunity. At most one of `company`, `person`, or `opportunity` is non-null on a file. |
+| `createdAt` | `string \| null` | No | When the file was uploaded. |
+| `updatedAt` | `string \| null \| null` | No | When the file was last updated. `null` if the file has never been updated. |
+| `downloadUrl` | `string \| null` | No | A temporary signed URL to download the file's contents. Expires 60 seconds after the response is generated. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="person full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="opportunity full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`files.list`
+
+(Beta) Returns a page of Files visible to the caller. You can filter files using the `filter` query parameter. The filter parameter is a string that you can specify conditions based on the following properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter options |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of FileSummary objects. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  size?: number | null,
+  type?: string | null | null,
+  creator?: {
+    id?: number | null
+  } | null | null,
+  person?: {
+    id?: number | null
+  } | null | null,
+  company?: {
+    id?: number | null
+  } | null | null,
+  opportunity?: {
+    id?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`files.search`
+
+Search files by keyword. The scope of the search is controlled by the request body: - Provide `fileIds` to limit the search to specific files. - Provide `companyId` to limit the search to files associated with a specific company. Add `searchRelatedEntities: true` to also search files on the company's external people and opportunities. - Omit both to search across your entire account. `fileIds` and `companyId` are mutually exclusive. Each result's `file` carries the `person`, `company` or `opportunity` that the file is attached to. Returns up to `limit` files ordered by relevance.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.files.search({ prompt: 'revenue projections pitch deck' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | The search query. Returns up to `limit` files ordered by relevance. Prompts with no strong matches may still return low-relevance results. |
+| `fileIds` | `number[]` | No | Limit search to these specific files. Omit for org-wide search. |
+| `limit` | `number` | No | Maximum number of files to return. |
+| `companyId` | `number` | No | Restrict search to files associated with this company. |
+| `searchRelatedEntities` | `boolean` | No | Also search files on the company's external people and on its opportunities. Defaults to `false`. Requires `companyId` when `true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Matching file results, one per file, ordered by relevance. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file?: {
+    id?: number | null,
+    name?: string | null,
+    person?: {
+      id?: number | null
+    } | null | null,
+    company?: {
+      id?: number | null
+    } | null | null,
+    opportunity?: {
+      id?: number | null
+    } | null | null
+  } | null,
+  pageNumber?: number | null | null,
+  preview?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+(Beta) Uploads one file and attaches it to exactly one Person, Company, or Opportunity. Send the request as `multipart/form-data`, with the file in the `fileBinary` field and the entity in one of the `person[id]`, `company[id]`, or `opportunity[id]` fields. The calling user is recorded as the file's `creator`. The file must be 100 MB or smaller. Its extension and content type must be in the list of accepted file types. The file is visible to everyone in the organization, the same as a file uploaded through v1.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.files.upload({
+	fileBinary: { base64: 'SW50cm8gY2FsbCBub3Rlcw==', filename: 'intro-call-notes.txt', contentType: 'text/plain' },
+	company: { id: 12345 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileBinary` | `string \| object \| custom` | Yes | The file content. The file must be 100 MB or smaller, and its extension and content type must be in the list of accepted file types. |
+| `person` | `object` | No | — |
+| `company` | `object` | No | — |
+| `opportunity` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="fileBinary full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="person full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="opportunity full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The file's unique identifier |
+| `name` | `string \| null` | No | The file's name, including its extension. |
+| `size` | `number \| null` | No | The file's size in bytes. |
+| `type` | `string \| null \| null` | No | The file's MIME content type. `null` when the content type is not recorded. |
+| `creator` | `object \| null` | No | The person who uploaded the file. `null` when the uploader is not recorded. |
+| `person` | `object \| null` | No | The person that the file is attached to. `null` when the file is not attached to a person. At most one of `company`, `person`, or `opportunity` is non-null on a file. |
+| `company` | `object \| null` | No | The company that the file is attached to. `null` when the file is not attached to a company. At most one of `company`, `person`, or `opportunity` is non-null on a file. |
+| `opportunity` | `object \| null` | No | The opportunity that the file is attached to. `null` when the file is not attached to an opportunity. At most one of `company`, `person`, or `opportunity` is non-null on a file. |
+| `createdAt` | `string \| null` | No | When the file was uploaded. |
+| `updatedAt` | `string \| null \| null` | No | When the file was last updated. `null` if the file has never been updated. |
+| `downloadUrl` | `string \| null` | No | A temporary signed URL to download the file's contents. Expires 60 seconds after the response is generated. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="person full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="opportunity full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

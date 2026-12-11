@@ -1,0 +1,404 @@
+---
+title: "BigCommerce API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "BigCommerce API reference for Webhooks: 7 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create Webhook. BigCommerce POST /v3/hooks.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.webhooks.create({ scope: 'store/product/updated', destination: 'https://hooks.northwind.test/bigcommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `string` | Yes | Event you subscribe to. |
+| `destination` | `string` | Yes | URL must be active, return a 200 response, and be served on port 443. Custom ports arenʼt currently supported. |
+| `is_active` | `boolean` | No | Boolean value that indicates whether the webhook is active or not. A webhook subscription becomes deactivated after 90 days of inactivity. |
+| `headers` | `Record<string, string> \| null` | No | Headers used to validate that webhooks are active. You can pass in any number of custom headers to validate webhooks are being returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  client_id?: string | null,
+  store_hash?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  scope?: string | null,
+  destination?: string | null,
+  is_active?: boolean | null,
+  headers?: Record<string, string> | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete Webhook. BigCommerce DELETE /v3/hooks/&#123;webhook_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.webhooks.delete({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | The ID of a Webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  client_id?: string | null,
+  store_hash?: string | null,
+  scope?: string | null,
+  destination?: string | null,
+  headers?: Record<string, string> | null | null,
+  is_active?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get Webhook. BigCommerce GET /v3/hooks/&#123;webhook_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.webhooks.get({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | The ID of a Webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  client_id?: string | null,
+  store_hash?: string | null,
+  scope?: string | null,
+  destination?: string | null,
+  headers?: Record<string, string> | null | null,
+  is_active?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHooksAdmin
+
+`webhooks.getHooksAdmin`
+
+Get Admin Info. BigCommerce GET /v3/hooks/admin.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.webhooks.getHooksAdmin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_active` | `boolean` | No | Enables user to filter for webhooks that are active or not. A webhook subscription becomes deactivated after 90 days of inactivity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  emails?: string[] | null,
+  hooks_list?: {
+    id?: number | null,
+    client_id?: string | null,
+    store_hash?: string | null,
+    scope?: string | null,
+    destination?: string | null,
+    headers?: Record<string, string> | null | null,
+    is_active?: boolean | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    status?: string | null
+  }[] | null,
+  blocked_domains?: {
+    destination?: string | null,
+    time_left?: number | null,
+    reasons?: {
+      failure_description?: string | null,
+      count?: number | null,
+      timestamp?: number | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List Webhooks. BigCommerce GET /v3/hooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. |
+| `limit` | `number` | No | Items count per page. |
+| `is_active` | `boolean` | No | Enables user to filter for webhooks that are active or not. A webhook subscription becomes deactivated after 90 days of inactivity. |
+| `scope` | `string` | No | Enables user to filter for webhooks by scope. |
+| `destination` | `string` | No | Enables user to filter for webhooks by destination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  client_id?: string | null,
+  store_hash?: string | null,
+  scope?: string | null,
+  destination?: string | null,
+  headers?: Record<string, string> | null | null,
+  is_active?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update Webhook. BigCommerce PUT /v3/hooks/&#123;webhook_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.webhooks.update({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | The ID of a Webhook. |
+| `scope` | `string` | No | Event you subscribe to. |
+| `destination` | `string` | No | URL must be active, return a 200 response, and be served on port 443. Custom ports arenʼt currently supported. |
+| `is_active` | `boolean` | No | Boolean value that indicates whether the webhook is active or not. |
+| `headers` | `Record<string, string> \| null` | No | Headers used to validate that webhooks are active. You can pass in any number of custom headers to validate webhooks are being returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  client_id?: string | null,
+  store_hash?: string | null,
+  scope?: string | null,
+  destination?: string | null,
+  headers?: Record<string, string> | null | null,
+  is_active?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateHooksAdmin
+
+`webhooks.updateHooksAdmin`
+
+Upsert Email Notifications. BigCommerce PUT /v3/hooks/admin.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.webhooks.updateHooksAdmin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+

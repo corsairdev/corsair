@@ -1,0 +1,275 @@
+---
+title: "Gusto API: Salary Estimates"
+sidebarTitle: "Salary Estimates"
+description: "Gusto API reference for Salary Estimates: 4 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`salaryEstimates.accept`
+
+Accept and finalize a salary estimate. This associates the estimate with an employee job and marks it as accepted. Once accepted, the salary estimate becomes read-only for record-keeping purposes. The accepted salary can then be used to set up compensation for the employee. Gusto scope: salary_estimates:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gusto.api.salaryEstimates.accept({ uuid: '969f5dac-57dd-4091-b195-2546171d3a76', employee_job_uuid: '7f5d3d93-6d6f-48c0-9f4e-cd12c2d3e4b2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The UUID of the salary estimate |
+| `employee_job_uuid` | `string` | Yes | The UUID of the employee job to associate with this salary estimate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the salary estimate. |
+| `employee_uuid` | `string \| null \| null` | No | The UUID of the employee this salary estimate is for. |
+| `employee_job_uuid` | `string \| null \| null` | No | The UUID of the employee job this salary estimate is associated with (once accepted). |
+| `annual_net_revenue` | `string \| null \| null` | No | The annual net revenue of the business used for salary calculations. |
+| `zip_code` | `string \| null \| null` | No | The ZIP code used for location-based salary calculations. |
+| `result` | `number \| null \| null` | No | The calculated reasonable salary estimate in cents. Null if not yet calculated. |
+| `accepted_at` | `string \| null \| null` | No | The timestamp when this salary estimate was accepted and finalized. |
+| `created_at` | `string \| null` | No | The timestamp when this salary estimate was created. |
+| `updated_at` | `string \| null` | No | The timestamp when this salary estimate was last updated. |
+| `occupations` | `object[] \| null` | No | Array of occupations with their experience levels and time allocations. |
+
+<AccordionGroup>
+<Accordion title="occupations full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  description?: string | null,
+  experience_level?: string | null,
+  time_percentage?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`salaryEstimates.create`
+
+Create a salary estimate for an employee. This endpoint helps calculate a reasonable salary for S Corp owners based on their occupation, experience level, location, and business revenue. A salary estimate must include: - Annual net revenue of the business - ZIP code for location-based salary data - One or more occupations with experience levels and time percentages (must sum to 100%) Only one in-progress salary estimate can exist per employee at a time. If an in-progress estimate already exists, you must either accept it or use the update endpoint. Gusto scope: salary_estimates:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.gusto.api.salaryEstimates.create({
+	employee_id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
+	annual_net_revenue: 500000,
+	zip_code: '94107',
+	occupations: [{ code: '151252', experience_level: 'skilled', time_percentage: '1.0' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `annual_net_revenue` | `number \| null` | No | The annual net revenue of the business (must be greater than 0) |
+| `zip_code` | `string` | Yes | The ZIP code for location-based salary calculations |
+| `occupations` | `object[]` | Yes | Array of occupations. Time percentages must sum to 100%. |
+
+<AccordionGroup>
+<Accordion title="occupations full type">
+
+```text
+{
+  code: string,
+  experience_level: novice | intermediate | average | skilled | expert,
+  time_percentage: string,
+  primary?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the salary estimate. |
+| `employee_uuid` | `string \| null \| null` | No | The UUID of the employee this salary estimate is for. |
+| `employee_job_uuid` | `string \| null \| null` | No | The UUID of the employee job this salary estimate is associated with (once accepted). |
+| `annual_net_revenue` | `string \| null \| null` | No | The annual net revenue of the business used for salary calculations. |
+| `zip_code` | `string \| null \| null` | No | The ZIP code used for location-based salary calculations. |
+| `result` | `number \| null \| null` | No | The calculated reasonable salary estimate in cents. Null if not yet calculated. |
+| `accepted_at` | `string \| null \| null` | No | The timestamp when this salary estimate was accepted and finalized. |
+| `created_at` | `string \| null` | No | The timestamp when this salary estimate was created. |
+| `updated_at` | `string \| null` | No | The timestamp when this salary estimate was last updated. |
+| `occupations` | `object[] \| null` | No | Array of occupations with their experience levels and time allocations. |
+
+<AccordionGroup>
+<Accordion title="occupations full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  description?: string | null,
+  experience_level?: string | null,
+  time_percentage?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`salaryEstimates.get`
+
+Retrieve a salary estimate by its UUID. Returns the estimated salary calculation along with all occupation details, revenue, and location information. Gusto scope: salary_estimates:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.salaryEstimates.get({ uuid: '969f5dac-57dd-4091-b195-2546171d3a76' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The UUID of the salary estimate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the salary estimate. |
+| `employee_uuid` | `string \| null \| null` | No | The UUID of the employee this salary estimate is for. |
+| `employee_job_uuid` | `string \| null \| null` | No | The UUID of the employee job this salary estimate is associated with (once accepted). |
+| `annual_net_revenue` | `string \| null \| null` | No | The annual net revenue of the business used for salary calculations. |
+| `zip_code` | `string \| null \| null` | No | The ZIP code used for location-based salary calculations. |
+| `result` | `number \| null \| null` | No | The calculated reasonable salary estimate in cents. Null if not yet calculated. |
+| `accepted_at` | `string \| null \| null` | No | The timestamp when this salary estimate was accepted and finalized. |
+| `created_at` | `string \| null` | No | The timestamp when this salary estimate was created. |
+| `updated_at` | `string \| null` | No | The timestamp when this salary estimate was last updated. |
+| `occupations` | `object[] \| null` | No | Array of occupations with their experience levels and time allocations. |
+
+<AccordionGroup>
+<Accordion title="occupations full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  description?: string | null,
+  experience_level?: string | null,
+  time_percentage?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`salaryEstimates.update`
+
+Update an existing salary estimate. You can modify the annual net revenue, ZIP code, and occupations. The salary estimate must not be finalized (accepted). Once accepted, salary estimates become read-only for record-keeping purposes. Gusto scope: salary_estimates:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.gusto.api.salaryEstimates.update({
+	uuid: '969f5dac-57dd-4091-b195-2546171d3a76',
+	annual_net_revenue: 500000,
+	zip_code: '94107',
+	occupations: [{ code: '151252', experience_level: 'expert', time_percentage: '1.0' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The UUID of the salary estimate |
+| `annual_net_revenue` | `number \| null` | No | The annual net revenue of the business (must be greater than 0) |
+| `zip_code` | `string` | Yes | The ZIP code for location-based salary calculations |
+| `occupations` | `object[]` | Yes | Array of occupations. Time percentages must sum to 100%. |
+
+<AccordionGroup>
+<Accordion title="occupations full type">
+
+```text
+{
+  code: string,
+  experience_level: novice | intermediate | average | skilled | expert,
+  time_percentage: string,
+  primary?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the salary estimate. |
+| `employee_uuid` | `string \| null \| null` | No | The UUID of the employee this salary estimate is for. |
+| `employee_job_uuid` | `string \| null \| null` | No | The UUID of the employee job this salary estimate is associated with (once accepted). |
+| `annual_net_revenue` | `string \| null \| null` | No | The annual net revenue of the business used for salary calculations. |
+| `zip_code` | `string \| null \| null` | No | The ZIP code used for location-based salary calculations. |
+| `result` | `number \| null \| null` | No | The calculated reasonable salary estimate in cents. Null if not yet calculated. |
+| `accepted_at` | `string \| null \| null` | No | The timestamp when this salary estimate was accepted and finalized. |
+| `created_at` | `string \| null` | No | The timestamp when this salary estimate was created. |
+| `updated_at` | `string \| null` | No | The timestamp when this salary estimate was last updated. |
+| `occupations` | `object[] \| null` | No | Array of occupations with their experience levels and time allocations. |
+
+<AccordionGroup>
+<Accordion title="occupations full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  description?: string | null,
+  experience_level?: string | null,
+  time_percentage?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

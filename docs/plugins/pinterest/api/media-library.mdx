@@ -1,0 +1,431 @@
+---
+title: "Pinterest API: Media Library"
+sidebarTitle: "Media Library"
+description: "Pinterest API reference for Media Library: 5 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mediaLibrary.create`
+
+Create one or more media library assets for a business. Assets are reusable image or video creatives at the business level, not Pins. Use them later in ads without creating a Pin first. Before creating a media library asset: - Register the media upload. - Upload the asset file to the Pinterest Media AWS bucket using the URL and metadata returned to you in the preceding step. - Confirm the upload. Get detailed steps for uploading assets.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.mediaLibrary.create({
+	business_id: '689613899099765649',
+	assets: [{ name: 'Summer collection' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Identifier of the business that owns the media library. |
+| `assets` | `object[]` | Yes | Assets to create |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  ad_account_id?: string,
+  media_id?: string,
+  name: string,
+  tags?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `failure_count` | `number \| null` | No | Number of assets that failed to create. |
+| `items` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | Overall outcome of a bulk operation. |
+| `success_count` | `number \| null` | No | Number of successfully created assets. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  asset_id?: string | null,
+  error_code?: string | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`mediaLibrary.deleteMany`
+
+Delete one or more media library assets for a business. Assets are reusable image or video creatives at the business level, not Pins. At most 100 assets per request. Duplicate IDs in the same request are counted once, and an ID that is already deleted counts as a success. After a successful delete, GET for that `asset_id` returns 404.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.mediaLibrary.deleteMany({
+	business_id: '689613899099765649',
+	asset_ids: ['549755885175'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Identifier of the business that owns the media library. |
+| `asset_ids` | `string[]` | Yes | IDs of the assets to delete. Between 1 and 100 ids may be deleted per request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deleted_asset_ids?: string[] | null,
+  deleted_count?: number | null,
+  failed_count?: number | null,
+  failures?: {
+    asset_id?: string | null,
+    error_code?: string | null,
+    message?: string | null
+  }[] | null,
+  status?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`mediaLibrary.get`
+
+Get a single media library asset for a business. Assets are reusable image or video creatives at the business level, not Pins. Use this to retrieve one asset from Media library. The asset must belong to the owner business in the path. The response is an `IMAGE` or `VIDEO` asset. Access requires the token user to be the business owner or to have a Business Access role with media library read access: Admin, Campaign Manager, Analyst, Profile Publisher, or Restricted Owner.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.mediaLibrary.get({ business_id: '689613899099765649', asset_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Identifier of the business that owns the media library. |
+| `asset_id` | `string` | Yes | Identifier of the asset to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asset_id?: string | null,
+  asset_type?: string | null,
+  business_id?: string | null,
+  created_at?: number | null,
+  file_extension?: string | null,
+  has_been_promoted?: boolean | null,
+  image?: {
+    sizes?: {
+      236x?: {
+        height?: number | null,
+        url?: string | null,
+        width?: number | null
+      } | null,
+      345x?: {
+        height?: number | null,
+        url?: string | null,
+        width?: number | null
+      } | null,
+      original?: {
+        height?: number | null,
+        url?: string | null,
+        width?: number | null
+      } | null
+    } | null
+  } | null,
+  name?: string | null,
+  tags?: string[] | null,
+  updated_at?: number | null
+} | {
+  asset_id?: string | null,
+  asset_type?: string | null,
+  business_id?: string | null,
+  created_at?: number | null,
+  file_extension?: string | null,
+  has_been_promoted?: boolean | null,
+  image?: {
+    sizes?: {
+      236x?: {
+        height?: number | null,
+        url?: string | null,
+        width?: number | null
+      } | null,
+      345x?: {
+        height?: number | null,
+        url?: string | null,
+        width?: number | null
+      } | null,
+      original?: {
+        height?: number | null,
+        url?: string | null,
+        width?: number | null
+      } | null
+    } | null
+  } | null,
+  name?: string | null,
+  tags?: string[] | null,
+  updated_at?: number | null,
+  video?: {
+    v_720_p?: {
+      duration?: number | null,
+      height?: number | null,
+      url?: string | null,
+      width?: number | null
+    } | null,
+    v_hlsv3_mobile?: {
+      duration?: number | null,
+      height?: number | null,
+      url?: string | null,
+      width?: number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`mediaLibrary.list`
+
+Get media library assets for a business. Assets are reusable image or video creatives at the business level, not Pins. Use this to browse, search, and filter assets from Media library. Results are paginated. The default `page_size` is 25 and the maximum is 250. When more assets remain, the response includes a `pagination_token`; pass it back unchanged to fetch the next page. A request whose filters match nothing returns HTTP 200 with an empty `assets` array, not a 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.mediaLibrary.list({ business_id: '689613899099765649' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Identifier of the business that owns the media library. |
+| `names` | `string[]` | No | List of asset names to filter the assets by. |
+| `asset_ids` | `string[]` | No | List of asset IDs to filter the assets by. |
+| `asset_types` | `(IMAGE \| VIDEO)[]` | No | Filter by type of media library asset: `IMAGE` and/or `VIDEO`. |
+| `has_been_promoted` | `boolean` | No | Filter by whether an asset has been promoted. `true` returns only assets used in a Pin promotion; `false` returns only those that have not. |
+| `from_date` | `string` | No | — |
+| `to_date` | `string` | No | — |
+| `tags` | `string[]` | No | List of tags to filter the assets by. |
+| `sort_order` | `ASC \| DESC` | No | Sort order for results by creation date. |
+| `page_size` | `number` | No | Maximum number of items to return in the response. Additional items are paginated. Use the `pagination_token` returned in the response to fetch the next page of results. |
+| `pagination_token` | `string` | No | Pagination token for fetching the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | List of media library assets. |
+| `pagination_token` | `string \| null` | No | Pagination token for fetching the next page of results. Pass back unchanged as the `pagination_token` request parameter to fetch the next page. Omitted when there are no more results. |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+(
+  {
+    asset_id?: string | null,
+    asset_type?: string | null,
+    business_id?: string | null,
+    created_at?: number | null,
+    file_extension?: string | null,
+    has_been_promoted?: boolean | null,
+    image?: {
+      sizes?: {
+        236x?: {
+          height?: number | null,
+          url?: string | null,
+          width?: number | null
+        } | null,
+        345x?: {
+          height?: number | null,
+          url?: string | null,
+          width?: number | null
+        } | null,
+        original?: {
+          height?: number | null,
+          url?: string | null,
+          width?: number | null
+        } | null
+      } | null
+    } | null,
+    name?: string | null,
+    tags?: string[] | null,
+    updated_at?: number | null
+  } | {
+    asset_id?: string | null,
+    asset_type?: string | null,
+    business_id?: string | null,
+    created_at?: number | null,
+    file_extension?: string | null,
+    has_been_promoted?: boolean | null,
+    image?: {
+      sizes?: {
+        236x?: {
+          height?: number | null,
+          url?: string | null,
+          width?: number | null
+        } | null,
+        345x?: {
+          height?: number | null,
+          url?: string | null,
+          width?: number | null
+        } | null,
+        original?: {
+          height?: number | null,
+          url?: string | null,
+          width?: number | null
+        } | null
+      } | null
+    } | null,
+    name?: string | null,
+    tags?: string[] | null,
+    updated_at?: number | null,
+    video?: {
+      v_720_p?: {
+        duration?: number | null,
+        height?: number | null,
+        url?: string | null,
+        width?: number | null
+      } | null,
+      v_hlsv3_mobile?: {
+        duration?: number | null,
+        height?: number | null,
+        url?: string | null,
+        width?: number | null
+      } | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`mediaLibrary.update`
+
+Edit one or more media library assets for a business. Assets are reusable image or video creatives at the business level, not Pins. Use this to rename assets and update their tags in Media library. This does not replace the image or video file. The editable fields are `name` and `tags`. Omitting a field, or sending it as `null`, leaves it unchanged. To change tags, send the full replacement list; send an empty list (`[]`) to remove all tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.mediaLibrary.update({
+	business_id: '689613899099765649',
+	assets: [{ asset_id: '549755885175' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Identifier of the business that owns the media library. |
+| `assets` | `object[]` | Yes | Assets to update. Each entry is identified by its `asset_id`. |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  asset_id: string,
+  name?: string | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failure_count` | `number \| null` | No | Number of assets that failed to update. |
+| `results` | `object[] \| null` | No | Per-asset results, in the same order as the request `assets`. |
+| `status` | `string \| null` | No | Overall outcome of a bulk operation. |
+| `success_count` | `number \| null` | No | Number of successfully updated assets. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  asset?: {
+    asset_id?: string | null,
+    asset_type?: string | null,
+    business_id?: string | null,
+    created_at?: number | null,
+    file_extension?: string | null,
+    has_been_promoted?: boolean | null,
+    name?: string | null,
+    tags?: string[] | null,
+    updated_at?: number | null
+  } | null,
+  error_code?: string | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

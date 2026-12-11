@@ -1,0 +1,344 @@
+---
+title: "FreshBooks API: Items"
+sidebarTitle: "Items"
+description: "FreshBooks API reference for Items: 5 `freshbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreshBooks API reference](/plugins/freshbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`items.create`
+
+Create a item. Fields go in `item`. (POST /accounting/account/&#123;accountId&#125;/items/items)
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.items.create({
+	item: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `include` | `string[]` | No | Extra data to include (see the list operation). |
+| `item` | `object` | Yes | The item fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  name?: any,
+  qty?: any,
+  inventory?: any,
+  unit_cost?: {
+    amount?: any,
+    code?: any
+  },
+  vis_state?: any,
+  description?: any,
+  sku?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  description?: any | null,
+  id?: any | null,
+  inventory?: any | null,
+  itemid?: any | null,
+  name?: any | null,
+  qty?: any | null,
+  tax1?: any | null,
+  tax2?: any | null,
+  unit_cost?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  updated?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`items.delete`
+
+Delete a item (sets vis_state to 1). FreshBooks keeps it: an update with vis_state 0 restores it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshbooks.api.items.delete({ itemId: '3344' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `itemId` | `string \| number` | Yes | The item id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item?: {
+    accounting_systemid?: any | null,
+    description?: any | null,
+    id?: any | null,
+    inventory?: any | null,
+    itemid?: any | null,
+    name?: any | null,
+    qty?: any | null,
+    tax1?: any | null,
+    tax2?: any | null,
+    unit_cost?: {
+      amount?: any | null,
+      code?: any | null
+    } | null,
+    updated?: any | null,
+    vis_state?: any | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`items.get`
+
+Read one item. (GET /accounting/account/&#123;accountId&#125;/items/items/&#123;itemId&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.items.get({ itemId: '3344' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `itemId` | `string \| number` | Yes | The item id. |
+| `include` | `string[]` | No | Extra data to include (see the list operation). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  description?: any | null,
+  id?: any | null,
+  inventory?: any | null,
+  itemid?: any | null,
+  name?: any | null,
+  qty?: any | null,
+  tax1?: any | null,
+  tax2?: any | null,
+  unit_cost?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  updated?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`items.list`
+
+List items, newest first, with search filters, includes and paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.items.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+| `search` | `object` | No | Search filters, sent as search[&lt;name&gt;]=&lt;value&gt;. |
+| `sort` | `string` | No | Sort field, `<field>_asc` or `<field>_desc`. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  description?: any | null,
+  id?: any | null,
+  inventory?: any | null,
+  itemid?: any | null,
+  name?: any | null,
+  qty?: any | null,
+  tax1?: any | null,
+  tax2?: any | null,
+  unit_cost?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  updated?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`items.update`
+
+Change fields of a item. FreshBooks updates one phase of fields per call: send vis_state on its own.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.items.update({
+	itemId: '3344',
+	item: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `itemId` | `string \| number` | Yes | The item id. |
+| `include` | `string[]` | No | Extra data to include (see the list operation). |
+| `item` | `object` | Yes | The item fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  name?: any,
+  description?: any,
+  inventory?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  description?: any | null,
+  id?: any | null,
+  inventory?: any | null,
+  itemid?: any | null,
+  name?: any | null,
+  qty?: any | null,
+  tax1?: any | null,
+  tax2?: any | null,
+  unit_cost?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  updated?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

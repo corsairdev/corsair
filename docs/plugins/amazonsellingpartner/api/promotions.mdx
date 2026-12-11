@@ -1,0 +1,1252 @@
+---
+title: "Amazon Selling Partner API: Promotions"
+sidebarTitle: "Promotions"
+description: "Amazon Selling Partner API reference for Promotions: 3 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPromotion
+
+`promotions.getPromotion`
+
+Retrieve details of a specified promotion. Query: includedData, locale. Amazon allows getPromotion 6 calls a minute (burst 2).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.promotions.getPromotion({ promotionId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionId` | `string` | Yes | The ID of the promotion. |
+| `includedData` | `(ISSUES \| SELECTION \| CUSTOMER_SEGMENTS)[]` | No | A comma-delimited list of datasets to include in the response. |
+| `locale` | `string` | No | The locale of the promotion. Formatted as an ISO 639 language code, followed by an underscore, followed by an ISO 3166-1 alpha-2 country code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issues` | `object[] \| null` | No | Promotion-level validation issues found during processing. |
+| `promotionTitle` | `string \| null` | No | The name of the promotion for the selling partner. This value is not displayed to buyers. |
+| `selection` | `object \| null` | No | A selection that defines which items in the customer's order qualify for the promotion benefit. The discount or offer is applied to items in this selection. For `BASKET_BUILDING` promotions, this denotes the items that receive the discount after purchase requirements are met. For `DEAL`, `PRICE_DISCOUNT`, and `COUPON` promotions, this denotes the eligible items that receive the benefit. |
+| `purchaseRequirements` | `object \| null` | No | Purchase requirements for `BASKET_BUILDING` promotions. |
+| `schedule` | `object \| null` | No | The promotion schedule configuration. |
+| `budget` | `object \| null` | No | Promotion-level budget configuration. Applicable to `COUPON` and `BASKET_BUILDING` promotion types. For `DEAL` and `PRICE_DISCOUNT` promotion types, the budget is configured at the item level within the selection. |
+| `customerSegments` | `object[] \| null` | No | The target customer segments for the promotion. |
+| `benefit` | `object \| null` | No | Promotion-level benefit configuration. Applicable to `COUPON` and `BASKET_BUILDING` promotion types. For `DEAL` and `PRICE_DISCOUNT` promotion types, the benefit is configured at the item level within the selection. |
+| `merchandising` | `object \| null` | No | The merchandising configuration that determines promotion display on the retail website. |
+| `createdDate` | `string \| null` | No | When the promotion was created. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`. |
+| `lastUpdatedDate` | `string \| null` | No | When the promotion was last updated. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`. |
+| `feeSnapshot` | `object \| null` | No | The promotion's fee information (rates and incentive programs) that was locked at the time of promotion creation. You can estimate promotion fees (fee preview) at time t1, while promotion creation can happen at time t2. This object includes the fee information captured at time t2. If empty, it means that no fee information was recorded, which indicates that either a promotion type or a marketplace does not currently support promotion fees. |
+| `marketplaceId` | `string \| null` | No | The Amazon store identifier. For a complete list of `marketplaceId` values, refer to Store Identifiers. |
+| `promotionId` | `string \| null` | No | The unique promotion identifier. |
+| `promotionType` | `string \| null` | No | The promotion type. |
+| `couponType` | `string \| null` | No | The subtype of a COUPON promotion. Only present when `promotionType` is `COUPON`; when omitted, the coupon is treated as `STANDARD`. |
+| `trackingId` | `string \| null` | No | The tracking ID you can use to uniquely identify a promotion and track its performance. |
+| `status` | `string \| null` | No | Current promotion status indicating the lifecycle state of the promotion. |
+| `latestRevision` | `object \| null` | No | Contains the latest revision data when it diverges from the published revision. Present only when an edit is still processing (`revisionStatus: PROCESSING`) or was rejected (`revisionStatus: FAILED`). Absent when the latest revision matches the published revision (stable state). |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  severity?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="selection full type">
+
+```text
+{
+  selectionId?: string | null,
+  revisionId?: number | null,
+  type?: string | null,
+  selectionDetails?: {
+    rules?: {
+      excludedItems?: {
+        asin?: string | null,
+        sku?: string | null,
+        benefit?: {
+          type?: string | null,
+          price?: {
+            amount?: number | null,
+            currencyCode?: string | null
+          } | null,
+          discount?: {
+            type?: string | null,
+            percentOff?: number | null,
+            amountOff?: number | null,
+            currencyCode?: string | null
+          } | null,
+          perCustomerUses?: number | null
+        } | null,
+        budget?: {
+          type?: string | null,
+          value?: number | null,
+          currencyCode?: string | null
+        } | null
+      }[] | null
+    } | null,
+    issues?: {
+      code?: string | null,
+      message?: string | null,
+      severity?: string | null,
+      identifier?: {
+        asin?: string | null,
+        sku?: string | null
+      } | null
+    }[] | null,
+    items?: {
+      asin?: string | null,
+      sku?: string | null,
+      benefit?: {
+        type?: string | null,
+        price?: {
+          amount?: number | null,
+          currencyCode?: string | null
+        } | null,
+        discount?: {
+          type?: string | null,
+          percentOff?: number | null,
+          amountOff?: number | null,
+          currencyCode?: string | null
+        } | null,
+        perCustomerUses?: number | null
+      } | null,
+      budget?: {
+        type?: string | null,
+        value?: number | null,
+        currencyCode?: string | null
+      } | null
+    }[] | null,
+    pagination?: {
+      nextToken?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchaseRequirements full type">
+
+```text
+{
+  selection?: {
+    selectionId?: string | null,
+    revisionId?: number | null,
+    type?: string | null,
+    selectionDetails?: {
+      rules?: {
+        excludedItems?: {
+          asin?: string | null,
+          sku?: string | null,
+          benefit?: {
+            type?: string | null,
+            price?: {
+              amount?: number | null,
+              currencyCode?: string | null
+            } | null,
+            discount?: {
+              type?: string | null,
+              percentOff?: number | null,
+              amountOff?: number | null,
+              currencyCode?: string | null
+            } | null,
+            perCustomerUses?: number | null
+          } | null,
+          budget?: {
+            type?: string | null,
+            value?: number | null,
+            currencyCode?: string | null
+          } | null
+        }[] | null
+      } | null,
+      issues?: {
+        code?: string | null,
+        message?: string | null,
+        severity?: string | null,
+        identifier?: {
+          asin?: string | null,
+          sku?: string | null
+        } | null
+      }[] | null,
+      items?: {
+        asin?: string | null,
+        sku?: string | null,
+        benefit?: {
+          type?: string | null,
+          price?: {
+            amount?: number | null,
+            currencyCode?: string | null
+          } | null,
+          discount?: {
+            type?: string | null,
+            percentOff?: number | null,
+            amountOff?: number | null,
+            currencyCode?: string | null
+          } | null,
+          perCustomerUses?: number | null
+        } | null,
+        budget?: {
+          type?: string | null,
+          value?: number | null,
+          currencyCode?: string | null
+        } | null
+      }[] | null,
+      pagination?: {
+        nextToken?: string | null
+      } | null
+    } | null
+  } | null,
+  condition?: {
+    quantityThreshold?: {
+      type?: string | null,
+      quantity?: number | null
+    } | null,
+    amountThreshold?: {
+      type?: string | null,
+      currency?: {
+        amount?: number | null,
+        currencyCode?: string | null
+      } | null
+    } | null
+  } | null,
+  claimCode?: {
+    type?: string | null,
+    value?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  startDate?: string | null,
+  endDate?: string | null,
+  eventId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+  type?: string | null,
+  value?: number | null,
+  currencyCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customerSegments full type">
+
+```text
+{
+  segmentType?: string | null,
+  segmentId?: string | null,
+  segmentDetails?: {
+    brandSegmentDetails?: {
+      brandId?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="benefit full type">
+
+```text
+{
+  discount?: {
+    type?: string | null,
+    percentOff?: number | null,
+    amountOff?: number | null,
+    currencyCode?: string | null
+  } | null,
+  benefitQuantity?: number | null,
+  perCustomerUses?: number | null,
+  stacking?: string | null,
+  additionalTiers?: {
+    purchaseCondition?: {
+      quantityThreshold?: {
+        type?: string | null,
+        quantity?: number | null
+      } | null,
+      amountThreshold?: {
+        type?: string | null,
+        currency?: {
+          amount?: number | null,
+          currencyCode?: string | null
+        } | null
+      } | null
+    } | null,
+    discount?: {
+      type?: string | null,
+      percentOff?: number | null,
+      amountOff?: number | null,
+      currencyCode?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchandising full type">
+
+```text
+{
+  displayOnWebsite?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="feeSnapshot full type">
+
+```text
+{
+  previewedFeeRates?: {
+    upfrontFee?: {
+      rate?: {
+        amount?: number | null,
+        currencyCode?: string | null
+      } | null,
+      frequency?: string | null
+    } | null,
+    variableFee?: {
+      salesPercentage?: number | null,
+      feeCapAmount?: {
+        amount?: number | null,
+        currencyCode?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latestRevision full type">
+
+```text
+{
+  issues?: {
+    code?: string | null,
+    message?: string | null,
+    severity?: string | null
+  }[] | null,
+  promotionTitle?: string | null,
+  selection?: {
+    selectionId?: string | null,
+    revisionId?: number | null,
+    type?: string | null,
+    selectionDetails?: {
+      rules?: {
+        excludedItems?: {
+          asin?: string | null,
+          sku?: string | null,
+          benefit?: {
+            type?: string | null,
+            price?: {
+              amount?: number | null,
+              currencyCode?: string | null
+            } | null,
+            discount?: {
+              type?: string | null,
+              percentOff?: number | null,
+              amountOff?: number | null,
+              currencyCode?: string | null
+            } | null,
+            perCustomerUses?: number | null
+          } | null,
+          budget?: {
+            type?: string | null,
+            value?: number | null,
+            currencyCode?: string | null
+          } | null
+        }[] | null
+      } | null,
+      issues?: {
+        code?: string | null,
+        message?: string | null,
+        severity?: string | null,
+        identifier?: {
+          asin?: string | null,
+          sku?: string | null
+        } | null
+      }[] | null,
+      items?: {
+        asin?: string | null,
+        sku?: string | null,
+        benefit?: {
+          type?: string | null,
+          price?: {
+            amount?: number | null,
+            currencyCode?: string | null
+          } | null,
+          discount?: {
+            type?: string | null,
+            percentOff?: number | null,
+            amountOff?: number | null,
+            currencyCode?: string | null
+          } | null,
+          perCustomerUses?: number | null
+        } | null,
+        budget?: {
+          type?: string | null,
+          value?: number | null,
+          currencyCode?: string | null
+        } | null
+      }[] | null,
+      pagination?: {
+        nextToken?: string | null
+      } | null
+    } | null
+  } | null,
+  purchaseRequirements?: {
+    selection?: {
+      selectionId?: string | null,
+      revisionId?: number | null,
+      type?: string | null,
+      selectionDetails?: {
+        rules?: {
+          excludedItems?: {
+            asin?: string | null,
+            sku?: string | null,
+            benefit?: {
+              type?: string | null,
+              price?: {
+                amount?: number | null,
+                currencyCode?: string | null
+              } | null,
+              discount?: {
+                type?: string | null,
+                percentOff?: number | null,
+                amountOff?: number | null,
+                currencyCode?: string | null
+              } | null,
+              perCustomerUses?: number | null
+            } | null,
+            budget?: {
+              type?: string | null,
+              value?: number | null,
+              currencyCode?: string | null
+            } | null
+          }[] | null
+        } | null,
+        issues?: {
+          code?: string | null,
+          message?: string | null,
+          severity?: string | null,
+          identifier?: {
+            asin?: string | null,
+            sku?: string | null
+          } | null
+        }[] | null,
+        items?: {
+          asin?: string | null,
+          sku?: string | null,
+          benefit?: {
+            type?: string | null,
+            price?: {
+              amount?: number | null,
+              currencyCode?: string | null
+            } | null,
+            discount?: {
+              type?: string | null,
+              percentOff?: number | null,
+              amountOff?: number | null,
+              currencyCode?: string | null
+            } | null,
+            perCustomerUses?: number | null
+          } | null,
+          budget?: {
+            type?: string | null,
+            value?: number | null,
+            currencyCode?: string | null
+          } | null
+        }[] | null,
+        pagination?: {
+          nextToken?: string | null
+        } | null
+      } | null
+    } | null,
+    condition?: {
+      quantityThreshold?: {
+        type?: string | null,
+        quantity?: number | null
+      } | null,
+      amountThreshold?: {
+        type?: string | null,
+        currency?: {
+          amount?: number | null,
+          currencyCode?: string | null
+        } | null
+      } | null
+    } | null,
+    claimCode?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  schedule?: {
+    startDate?: string | null,
+    endDate?: string | null,
+    eventId?: string | null
+  } | null,
+  budget?: {
+    type?: string | null,
+    value?: number | null,
+    currencyCode?: string | null
+  } | null,
+  customerSegments?: {
+    segmentType?: string | null,
+    segmentId?: string | null,
+    segmentDetails?: {
+      brandSegmentDetails?: {
+        brandId?: string | null
+      } | null
+    } | null
+  }[] | null,
+  benefit?: {
+    discount?: {
+      type?: string | null,
+      percentOff?: number | null,
+      amountOff?: number | null,
+      currencyCode?: string | null
+    } | null,
+    benefitQuantity?: number | null,
+    perCustomerUses?: number | null,
+    stacking?: string | null,
+    additionalTiers?: {
+      purchaseCondition?: {
+        quantityThreshold?: {
+          type?: string | null,
+          quantity?: number | null
+        } | null,
+        amountThreshold?: {
+          type?: string | null,
+          currency?: {
+            amount?: number | null,
+            currencyCode?: string | null
+          } | null
+        } | null
+      } | null,
+      discount?: {
+        type?: string | null,
+        percentOff?: number | null,
+        amountOff?: number | null,
+        currencyCode?: string | null
+      } | null
+    }[] | null
+  } | null,
+  merchandising?: {
+    displayOnWebsite?: string | null
+  } | null,
+  createdDate?: string | null,
+  lastUpdatedDate?: string | null,
+  feeSnapshot?: {
+    previewedFeeRates?: {
+      upfrontFee?: {
+        rate?: {
+          amount?: number | null,
+          currencyCode?: string | null
+        } | null,
+        frequency?: string | null
+      } | null,
+      variableFee?: {
+        salesPercentage?: number | null,
+        feeCapAmount?: {
+          amount?: number | null,
+          currencyCode?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  marketplaceId?: string | null,
+  promotionId?: string | null,
+  promotionType?: string | null,
+  couponType?: string | null,
+  trackingId?: string | null,
+  revisionStatus?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSelection
+
+`promotions.getSelection`
+
+Retrieve up to 100 product items that are associated with a specified promotion. This operation only supports items found in `SelectionType.ITEMS`. Items found in `SelectionType.CATALOG` are not supported. Selection objects always include `selectionDetails` with item information. Query: revisionId (required), locale, paginationToken, limit, includedData. Amazon allows getSelection 6 calls a minute (burst 2).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.promotions.getSelection({ promotionId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', selectionId: 'b1b2c3d4-e5f6-7890-abcd-ef1234567890', revisionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionId` | `string` | Yes | The ID of the promotion. |
+| `selectionId` | `string` | Yes | The ID of the selection. |
+| `revisionId` | `number` | Yes | The revision identifier for the selection. Use the `revisionId` from the `getPromotion` response. A promotion may have multiple selection revisions when an update is in progress. Passing the correct `revisionId` ensures you retrieve the expected data. |
+| `locale` | `string` | No | The locale of the promotion. Formatted as an ISO 639 language code, followed by an underscore, followed by an ISO 3166-1 alpha-2 country code. |
+| `paginationToken` | `string` | No | A token that you use to retrieve the next page of results. The response includes `paginationToken` when the number of results exceeds the specified `limit` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `paginationToken` is null. Note that this operation can return empty pages. |
+| `limit` | `number` | No | The maximum number of response results per page. |
+| `includedData` | `ISSUES[]` | No | A comma-delimited list of datasets to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selection` | `object \| null` | No | Defines which products qualify for a benefit, allowing either specific items to be selected by ASIN or the entire catalog with optional exclusions. |
+
+<AccordionGroup>
+<Accordion title="selection full type">
+
+```text
+{
+  selectionId?: string | null,
+  revisionId?: number | null,
+  type?: string | null,
+  selectionDetails?: {
+    rules?: {
+      excludedItems?: {
+        asin?: string | null,
+        sku?: string | null,
+        benefit?: {
+          type?: string | null,
+          price?: {
+            amount?: number | null,
+            currencyCode?: string | null
+          } | null,
+          discount?: {
+            type?: string | null,
+            percentOff?: number | null,
+            amountOff?: number | null,
+            currencyCode?: string | null
+          } | null,
+          perCustomerUses?: number | null
+        } | null,
+        budget?: {
+          type?: string | null,
+          value?: number | null,
+          currencyCode?: string | null
+        } | null
+      }[] | null
+    } | null,
+    issues?: {
+      code?: string | null,
+      message?: string | null,
+      severity?: string | null,
+      identifier?: {
+        asin?: string | null,
+        sku?: string | null
+      } | null
+    }[] | null,
+    items?: {
+      asin?: string | null,
+      sku?: string | null,
+      benefit?: {
+        type?: string | null,
+        price?: {
+          amount?: number | null,
+          currencyCode?: string | null
+        } | null,
+        discount?: {
+          type?: string | null,
+          percentOff?: number | null,
+          amountOff?: number | null,
+          currencyCode?: string | null
+        } | null,
+        perCustomerUses?: number | null
+      } | null,
+      budget?: {
+        type?: string | null,
+        value?: number | null,
+        currencyCode?: string | null
+      } | null
+    }[] | null,
+    pagination?: {
+      nextToken?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPromotions
+
+`promotions.searchPromotions`
+
+Search and filter promotions based on various criteria. Returns a paginated list of promotion summaries. Query: marketplaceIds (required), locale, statuses, asins, skus, promotionTypes, startDateBefore, startDateAfter, endDateBefore, endDateAfter, and more. Amazon allows searchPromotions 6 calls a minute (burst 4).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.promotions.searchPromotions({
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceIds` | `string[]` | Yes | The Amazon stores from which to retrieve promotions. Refer to Store Identifiers for a list of Amazon store values. |
+| `locale` | `string` | No | The locale from which to retrieve promotions. Formatted as an ISO 639 language code, followed by an underscore, followed by an ISO 3166-1 alpha-2 country code. |
+| `statuses` | `(PROCESSING \| UPCOMING \| RUNNING \| EXPIRED \| FAILED \| CANCELLING \| CANCELLED)[]` | No | The statuses of promotions to retrieve, formatted as a comma-delimited list. |
+| `asins` | `string[]` | No | The ASINs to which promotions apply, formatted as a comma-delimited list. |
+| `skus` | `string[]` | No | The SKUs to which promotions apply, formatted as a comma-delimited list. |
+| `promotionTypes` | `(BASKET_BUILDING \| DEAL \| PRICE_DISCOUNT \| COUPON)[]` | No | The promotion types to which promotions apply, formatted as a comma-delimited list. |
+| `startDateBefore` | `string` | No | Promotions that start before this date are returned. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`. |
+| `startDateAfter` | `string` | No | Promotions that start after this date are returned. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`. |
+| `endDateBefore` | `string` | No | Promotions that end before this date are returned. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`. |
+| `endDateAfter` | `string` | No | Promotions that end after this date are returned. Formatted in ISO 8601 format, including the timezone. For example: `1970-01-01T00:00:00-07:00`. |
+| `updateDateAfter` | `string` | No | Filter promotions that were last modified after this timestamp. Zoned Datetime in ISO 8601 format (e.g., 1970-01-01T00:00:00-07:00). |
+| `updateDateBefore` | `string` | No | Filter promotions that were last modified before this timestamp. Zoned Datetime in ISO 8601 format (e.g., 1970-01-01T00:00:00-07:00). |
+| `paginationToken` | `string` | No | A token that you use to retrieve the next page of results. The response includes `paginationToken` when the number of results exceeds the specified `limit` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `paginationToken` is null. Note that this operation can return empty pages. |
+| `revision` | `LATEST \| PUBLISHED \| ANY` | No | Specifies which promotion revision or revisions to match against when filtering. This controls which promotions are included in search results, not the shape of the response. The response always returns the published revision in the main body, with `latestRevision` included when the latest revision diverges. |
+| `limit` | `number` | No | The maximum number of response results per page. |
+| `includedData` | `(ISSUES \| CUSTOMER_SEGMENTS)[]` | No | A comma-delimited list of datasets to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalResults` | `number \| null` | No | The total number of promotions matching the search criteria, across all pages. This count remains consistent across paginated requests. Note: In rare cases, individual records cannot be returned and are omitted from the response. When this happens, a page may contain fewer items than expected, and the combined number of items across all pages may be less than `totalResults`. The request itself still completes successfully. |
+| `pagination` | `object \| null` | No | Pagination information for navigating results. |
+| `promotions` | `object[] \| null` | No | A list of promotion summaries that matches the search criteria. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promotions full type">
+
+```text
+{
+  issues?: {
+    code?: string | null,
+    message?: string | null,
+    severity?: string | null
+  }[] | null,
+  promotionTitle?: string | null,
+  selection?: {
+    selectionId?: string | null,
+    revisionId?: number | null,
+    type?: string | null,
+    selectionDetails?: {
+      rules?: {
+        excludedItems?: {
+          asin?: string | null,
+          sku?: string | null,
+          benefit?: {
+            type?: string | null,
+            price?: {
+              amount?: number | null,
+              currencyCode?: string | null
+            } | null,
+            discount?: {
+              type?: string | null,
+              percentOff?: number | null,
+              amountOff?: number | null,
+              currencyCode?: string | null
+            } | null,
+            perCustomerUses?: number | null
+          } | null,
+          budget?: {
+            type?: string | null,
+            value?: number | null,
+            currencyCode?: string | null
+          } | null
+        }[] | null
+      } | null,
+      issues?: {
+        code?: string | null,
+        message?: string | null,
+        severity?: string | null,
+        identifier?: {
+          asin?: string | null,
+          sku?: string | null
+        } | null
+      }[] | null,
+      items?: {
+        asin?: string | null,
+        sku?: string | null,
+        benefit?: {
+          type?: string | null,
+          price?: {
+            amount?: number | null,
+            currencyCode?: string | null
+          } | null,
+          discount?: {
+            type?: string | null,
+            percentOff?: number | null,
+            amountOff?: number | null,
+            currencyCode?: string | null
+          } | null,
+          perCustomerUses?: number | null
+        } | null,
+        budget?: {
+          type?: string | null,
+          value?: number | null,
+          currencyCode?: string | null
+        } | null
+      }[] | null,
+      pagination?: {
+        nextToken?: string | null
+      } | null
+    } | null
+  } | null,
+  purchaseRequirements?: {
+    selection?: {
+      selectionId?: string | null,
+      revisionId?: number | null,
+      type?: string | null,
+      selectionDetails?: {
+        rules?: {
+          excludedItems?: {
+            asin?: string | null,
+            sku?: string | null,
+            benefit?: {
+              type?: string | null,
+              price?: {
+                amount?: number | null,
+                currencyCode?: string | null
+              } | null,
+              discount?: {
+                type?: string | null,
+                percentOff?: number | null,
+                amountOff?: number | null,
+                currencyCode?: string | null
+              } | null,
+              perCustomerUses?: number | null
+            } | null,
+            budget?: {
+              type?: string | null,
+              value?: number | null,
+              currencyCode?: string | null
+            } | null
+          }[] | null
+        } | null,
+        issues?: {
+          code?: string | null,
+          message?: string | null,
+          severity?: string | null,
+          identifier?: {
+            asin?: string | null,
+            sku?: string | null
+          } | null
+        }[] | null,
+        items?: {
+          asin?: string | null,
+          sku?: string | null,
+          benefit?: {
+            type?: string | null,
+            price?: {
+              amount?: number | null,
+              currencyCode?: string | null
+            } | null,
+            discount?: {
+              type?: string | null,
+              percentOff?: number | null,
+              amountOff?: number | null,
+              currencyCode?: string | null
+            } | null,
+            perCustomerUses?: number | null
+          } | null,
+          budget?: {
+            type?: string | null,
+            value?: number | null,
+            currencyCode?: string | null
+          } | null
+        }[] | null,
+        pagination?: {
+          nextToken?: string | null
+        } | null
+      } | null
+    } | null,
+    condition?: {
+      quantityThreshold?: {
+        type?: string | null,
+        quantity?: number | null
+      } | null,
+      amountThreshold?: {
+        type?: string | null,
+        currency?: {
+          amount?: number | null,
+          currencyCode?: string | null
+        } | null
+      } | null
+    } | null,
+    claimCode?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  schedule?: {
+    startDate?: string | null,
+    endDate?: string | null,
+    eventId?: string | null
+  } | null,
+  budget?: {
+    type?: string | null,
+    value?: number | null,
+    currencyCode?: string | null
+  } | null,
+  customerSegments?: {
+    segmentType?: string | null,
+    segmentId?: string | null,
+    segmentDetails?: {
+      brandSegmentDetails?: {
+        brandId?: string | null
+      } | null
+    } | null
+  }[] | null,
+  benefit?: {
+    discount?: {
+      type?: string | null,
+      percentOff?: number | null,
+      amountOff?: number | null,
+      currencyCode?: string | null
+    } | null,
+    benefitQuantity?: number | null,
+    perCustomerUses?: number | null,
+    stacking?: string | null,
+    additionalTiers?: {
+      purchaseCondition?: {
+        quantityThreshold?: {
+          type?: string | null,
+          quantity?: number | null
+        } | null,
+        amountThreshold?: {
+          type?: string | null,
+          currency?: {
+            amount?: number | null,
+            currencyCode?: string | null
+          } | null
+        } | null
+      } | null,
+      discount?: {
+        type?: string | null,
+        percentOff?: number | null,
+        amountOff?: number | null,
+        currencyCode?: string | null
+      } | null
+    }[] | null
+  } | null,
+  merchandising?: {
+    displayOnWebsite?: string | null
+  } | null,
+  createdDate?: string | null,
+  lastUpdatedDate?: string | null,
+  feeSnapshot?: {
+    previewedFeeRates?: {
+      upfrontFee?: {
+        rate?: {
+          amount?: number | null,
+          currencyCode?: string | null
+        } | null,
+        frequency?: string | null
+      } | null,
+      variableFee?: {
+        salesPercentage?: number | null,
+        feeCapAmount?: {
+          amount?: number | null,
+          currencyCode?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  marketplaceId?: string | null,
+  promotionId?: string | null,
+  promotionType?: string | null,
+  couponType?: string | null,
+  trackingId?: string | null,
+  status?: string | null,
+  latestRevision?: {
+    issues?: {
+      code?: string | null,
+      message?: string | null,
+      severity?: string | null
+    }[] | null,
+    promotionTitle?: string | null,
+    selection?: {
+      selectionId?: string | null,
+      revisionId?: number | null,
+      type?: string | null,
+      selectionDetails?: {
+        rules?: {
+          excludedItems?: {
+            asin?: string | null,
+            sku?: string | null,
+            benefit?: {
+              type?: string | null,
+              price?: {
+                amount?: number | null,
+                currencyCode?: string | null
+              } | null,
+              discount?: {
+                type?: string | null,
+                percentOff?: number | null,
+                amountOff?: number | null,
+                currencyCode?: string | null
+              } | null,
+              perCustomerUses?: number | null
+            } | null,
+            budget?: {
+              type?: string | null,
+              value?: number | null,
+              currencyCode?: string | null
+            } | null
+          }[] | null
+        } | null,
+        issues?: {
+          code?: string | null,
+          message?: string | null,
+          severity?: string | null,
+          identifier?: {
+            asin?: string | null,
+            sku?: string | null
+          } | null
+        }[] | null,
+        items?: {
+          asin?: string | null,
+          sku?: string | null,
+          benefit?: {
+            type?: string | null,
+            price?: {
+              amount?: number | null,
+              currencyCode?: string | null
+            } | null,
+            discount?: {
+              type?: string | null,
+              percentOff?: number | null,
+              amountOff?: number | null,
+              currencyCode?: string | null
+            } | null,
+            perCustomerUses?: number | null
+          } | null,
+          budget?: {
+            type?: string | null,
+            value?: number | null,
+            currencyCode?: string | null
+          } | null
+        }[] | null,
+        pagination?: {
+          nextToken?: string | null
+        } | null
+      } | null
+    } | null,
+    purchaseRequirements?: {
+      selection?: {
+        selectionId?: string | null,
+        revisionId?: number | null,
+        type?: string | null,
+        selectionDetails?: {
+          rules?: {
+            excludedItems?: {
+              asin?: string | null,
+              sku?: string | null,
+              benefit?: {
+                type?: string | null,
+                price?: {
+                  amount?: number | null,
+                  currencyCode?: string | null
+                } | null,
+                discount?: {
+                  type?: string | null,
+                  percentOff?: number | null,
+                  amountOff?: number | null,
+                  currencyCode?: string | null
+                } | null,
+                perCustomerUses?: number | null
+              } | null,
+              budget?: {
+                type?: string | null,
+                value?: number | null,
+                currencyCode?: string | null
+              } | null
+            }[] | null
+          } | null,
+          issues?: {
+            code?: string | null,
+            message?: string | null,
+            severity?: string | null,
+            identifier?: {
+              asin?: string | null,
+              sku?: string | null
+            } | null
+          }[] | null,
+          items?: {
+            asin?: string | null,
+            sku?: string | null,
+            benefit?: {
+              type?: string | null,
+              price?: {
+                amount?: number | null,
+                currencyCode?: string | null
+              } | null,
+              discount?: {
+                type?: string | null,
+                percentOff?: number | null,
+                amountOff?: number | null,
+                currencyCode?: string | null
+              } | null,
+              perCustomerUses?: number | null
+            } | null,
+            budget?: {
+              type?: string | null,
+              value?: number | null,
+              currencyCode?: string | null
+            } | null
+          }[] | null,
+          pagination?: {
+            nextToken?: string | null
+          } | null
+        } | null
+      } | null,
+      condition?: {
+        quantityThreshold?: {
+          type?: string | null,
+          quantity?: number | null
+        } | null,
+        amountThreshold?: {
+          type?: string | null,
+          currency?: {
+            amount?: number | null,
+            currencyCode?: string | null
+          } | null
+        } | null
+      } | null,
+      claimCode?: {
+        type?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    schedule?: {
+      startDate?: string | null,
+      endDate?: string | null,
+      eventId?: string | null
+    } | null,
+    budget?: {
+      type?: string | null,
+      value?: number | null,
+      currencyCode?: string | null
+    } | null,
+    customerSegments?: {
+      segmentType?: string | null,
+      segmentId?: string | null,
+      segmentDetails?: {
+        brandSegmentDetails?: {
+          brandId?: string | null
+        } | null
+      } | null
+    }[] | null,
+    benefit?: {
+      discount?: {
+        type?: string | null,
+        percentOff?: number | null,
+        amountOff?: number | null,
+        currencyCode?: string | null
+      } | null,
+      benefitQuantity?: number | null,
+      perCustomerUses?: number | null,
+      stacking?: string | null,
+      additionalTiers?: {
+        purchaseCondition?: {
+          quantityThreshold?: {
+            type?: string | null,
+            quantity?: number | null
+          } | null,
+          amountThreshold?: {
+            type?: string | null,
+            currency?: {
+              amount?: number | null,
+              currencyCode?: string | null
+            } | null
+          } | null
+        } | null,
+        discount?: {
+          type?: string | null,
+          percentOff?: number | null,
+          amountOff?: number | null,
+          currencyCode?: string | null
+        } | null
+      }[] | null
+    } | null,
+    merchandising?: {
+      displayOnWebsite?: string | null
+    } | null,
+    createdDate?: string | null,
+    lastUpdatedDate?: string | null,
+    feeSnapshot?: {
+      previewedFeeRates?: {
+        upfrontFee?: {
+          rate?: {
+            amount?: number | null,
+            currencyCode?: string | null
+          } | null,
+          frequency?: string | null
+        } | null,
+        variableFee?: {
+          salesPercentage?: number | null,
+          feeCapAmount?: {
+            amount?: number | null,
+            currencyCode?: string | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    marketplaceId?: string | null,
+    promotionId?: string | null,
+    promotionType?: string | null,
+    couponType?: string | null,
+    trackingId?: string | null,
+    revisionStatus?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

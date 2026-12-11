@@ -1,0 +1,219 @@
+---
+title: "incident.io API: Incident Alerts"
+sidebarTitle: "Incident Alerts"
+description: "incident.io API reference for Incident Alerts: 3 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`incidentAlerts.create`
+
+CreateIncidentAlert Alerts V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.incidentAlerts.create({ alert_id: '01FCNDV6P870EA6S7TK1DSYDG1', incident_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string` | Yes | Alert to attach to the incident |
+| `incident_id` | `string` | Yes | Incident to attach the alert to |
+| `re_relate` | `boolean` | No | Relate the alert again even though someone previously marked it unrelated to this incident. Defaults to false, which preserves that decision and returns a 422 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_alert` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incident_alert full type">
+
+```text
+{
+  alert?: {
+    alert_group_ids?: string[] | null,
+    alert_source_id?: string | null,
+    created_at?: string | null,
+    deduplication_key?: string | null,
+    description?: string | null,
+    id?: string | null,
+    resolved_at?: string | null,
+    source_url?: string | null,
+    status?: string | null,
+    title?: string | null,
+    updated_at?: string | null
+  } | null,
+  alert_route_id?: string | null,
+  id?: string | null,
+  incident?: {
+    external_id?: number | null,
+    id?: string | null,
+    name?: string | null,
+    reference?: string | null,
+    status_category?: string | null,
+    summary?: string | null,
+    visibility?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`incidentAlerts.list`
+
+ListIncidentAlerts Alerts V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.incidentAlerts.list({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | Yes | Number of incident alerts to return per page |
+| `after` | `string` | No | If provided, pass this as the 'after' param to load the next page |
+| `alert_id` | `string` | No | Alert that this incident alert refers to |
+| `incident_id` | `string` | No | Incident that this incident alert is attached to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_alerts` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incident_alerts full type">
+
+```text
+{
+  alert?: {
+    alert_group_ids?: string[] | null,
+    alert_source_id?: string | null,
+    created_at?: string | null,
+    deduplication_key?: string | null,
+    description?: string | null,
+    id?: string | null,
+    resolved_at?: string | null,
+    source_url?: string | null,
+    status?: string | null,
+    title?: string | null,
+    updated_at?: string | null
+  } | null,
+  alert_route_id?: string | null,
+  id?: string | null,
+  incident?: {
+    external_id?: number | null,
+    id?: string | null,
+    name?: string | null,
+    reference?: string | null,
+    status_category?: string | null,
+    summary?: string | null,
+    visibility?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transition
+
+`incidentAlerts.transition`
+
+TransitionIncidentAlert Alerts V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.incidentAlerts.transition({ id: '01FCNDV6P870EA6S7TK1DSYDG0', state: 'related' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the incident alert |
+| `state` | `related \| unrelated` | Yes | What state to move the connection to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_alert` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incident_alert full type">
+
+```text
+{
+  alert?: {
+    alert_group_ids?: string[] | null,
+    alert_source_id?: string | null,
+    created_at?: string | null,
+    deduplication_key?: string | null,
+    description?: string | null,
+    id?: string | null,
+    resolved_at?: string | null,
+    source_url?: string | null,
+    status?: string | null,
+    title?: string | null,
+    updated_at?: string | null
+  } | null,
+  alert_route_id?: string | null,
+  id?: string | null,
+  incident?: {
+    external_id?: number | null,
+    id?: string | null,
+    name?: string | null,
+    reference?: string | null,
+    status_category?: string | null,
+    summary?: string | null,
+    visibility?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

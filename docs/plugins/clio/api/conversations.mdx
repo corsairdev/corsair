@@ -1,0 +1,437 @@
+---
+title: "Clio API: Conversations"
+sidebarTitle: "Conversations"
+description: "Clio API reference for Conversations: 3 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`conversations.get`
+
+Return the data for a single Conversation. Clio returns only `id` and `etag` unless `fields` names more: id, etag, archived, read_only, current_user_is_member, subject, message_count, time_entries_count, read, created_at, updated_at, last_message, first_message, matter, messages, documents, memberships.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.conversations.get({ id: 267353, fields: 'id,archived,read_only,current_user_is_member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Conversation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  archived?: boolean | null,
+  read_only?: boolean | null,
+  current_user_is_member?: boolean | null,
+  subject?: string | number | null,
+  message_count?: number | string | null,
+  time_entries_count?: number | string | null,
+  read?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  last_message?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    date?: string | number | null,
+    body?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  first_message?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    date?: string | number | null,
+    body?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  messages?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    date?: string | number | null,
+    body?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  documents?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    received_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    content_type?: string | number | null
+  }[] | null,
+  memberships?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    read?: boolean | null,
+    archived?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    member?: {
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+Return the data for all Conversations. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, archived, read_only, current_user_is_member, subject, message_count, time_entries_count, read, created_at, updated_at, last_message, first_message, matter, messages, documents, memberships.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.conversations.list({ fields: 'id,archived,read_only,current_user_is_member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | No | Filter archived Conversation records. |
+| `contact_id` | `number` | No | Filter Conversation records for the contact. |
+| `created_since` | `string` | No | Filter Conversation records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `date` | `string` | No | Filter Conversation records created on a given date. (Expects an ISO-8601 date). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `for_user` | `boolean` | No | If set to true, filter Conversation records accessible to any groups of the user. Note that the user may not be member of the conversations. If set to false, filter Conversation records of which the user is a member. |
+| `ids` | `number[]` | No | Filter Conversation records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of Conversation records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `matter_id` | `number` | No | The unique identifier for a single Matter. Use the keyword `null` to match those without a Conversation. The list will be filtered to include only the Conversation records with the matching property. |
+| `order` | `id(asc) \| id(desc) \| last_message_id(asc) \| last_message_id(desc) \| matter_id(asc) \| matter_id(desc)` | No | Orders the Conversation records by the given field. Default: `id(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `read_status` | `boolean` | No | Filter Conversation records to those which have been read. |
+| `time_entries` | `boolean` | No | Filter Conversation records to those with or without associated time entries. |
+| `updated_since` | `string` | No | Filter Conversation records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Conversation List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  archived?: boolean | null,
+  read_only?: boolean | null,
+  current_user_is_member?: boolean | null,
+  subject?: string | number | null,
+  message_count?: number | string | null,
+  time_entries_count?: number | string | null,
+  read?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  last_message?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    date?: string | number | null,
+    body?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  first_message?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    date?: string | number | null,
+    body?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  messages?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    date?: string | number | null,
+    body?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  documents?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    received_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    content_type?: string | number | null
+  }[] | null,
+  memberships?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    read?: boolean | null,
+    archived?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    member?: {
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`conversations.update`
+
+Update a single Conversation. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, archived, read_only, current_user_is_member, subject, message_count, time_entries_count, read, created_at, updated_at, last_message, first_message, matter, messages, documents, memberships.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.conversations.update({
+	id: 267353,
+	data: { archived: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Conversation. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archived?: boolean,
+  matter?: {
+    id?: number
+  },
+  read?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  archived?: boolean | null,
+  read_only?: boolean | null,
+  current_user_is_member?: boolean | null,
+  subject?: string | number | null,
+  message_count?: number | string | null,
+  time_entries_count?: number | string | null,
+  read?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  last_message?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    date?: string | number | null,
+    body?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  first_message?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    date?: string | number | null,
+    body?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  messages?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    date?: string | number | null,
+    body?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  documents?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    received_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    content_type?: string | number | null
+  }[] | null,
+  memberships?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    read?: boolean | null,
+    archived?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    member?: {
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,342 @@
+---
+title: "LaunchDarkly API: Custom Roles"
+sidebarTitle: "Custom Roles"
+description: "LaunchDarkly API reference for Custom Roles: 5 `launchdarkly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LaunchDarkly API reference](/plugins/launchdarkly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customRoles.create`
+
+Create a new custom role
+
+**Risk:** `write`
+
+```ts
+await corsair.launchdarkly.api.customRoles.create({
+	key: 'flag-admin',
+	name: 'Flag Administrator',
+	policy: [{
+		effect: 'allow',
+		actions: ['*'],
+		resources: ['proj/*:env/*:flag/*'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `policy` | `object[]` | Yes | — |
+| `basePermissions` | `reader \| no_access` | No | — |
+| `resourceCategory` | `organization \| project \| any` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  effect: allow | deny,
+  resources?: string[],
+  notResources?: string[],
+  actions?: string[],
+  notActions?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `policy` | `object[]` | No | — |
+| `basePermissions` | `string` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  effect: allow | deny,
+  resources?: string[],
+  notResources?: string[],
+  actions?: string[],
+  notActions?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customRoles.delete`
+
+Permanently delete a custom role
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.launchdarkly.api.customRoles.delete({ customRoleKey: 'deprecated-role' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customRoleKey` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`customRoles.get`
+
+Get a custom role by key
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.customRoles.get({ customRoleKey: 'flag-admin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customRoleKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `policy` | `object[]` | No | — |
+| `basePermissions` | `string` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  effect: allow | deny,
+  resources?: string[],
+  notResources?: string[],
+  actions?: string[],
+  notActions?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customRoles.list`
+
+List custom roles in the account
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.customRoles.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  _id: string,
+  key: string,
+  name: string,
+  description?: string,
+  policy?: {
+    effect: allow | deny,
+    resources?: string[],
+    notResources?: string[],
+    actions?: string[],
+    notActions?: string[]
+  }[],
+  basePermissions?: string,
+  _links?: Record<string, {
+    href?: string,
+    type?: string
+  }>
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customRoles.update`
+
+Update a custom role policy via JSON Patch
+
+**Risk:** `write`
+
+```ts
+await corsair.launchdarkly.api.customRoles.update({
+	customRoleKey: 'flag-admin',
+	patch: [{ op: 'replace', path: '/name', value: 'Lead Flag Administrator' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customRoleKey` | `string` | Yes | — |
+| `patch` | `object[]` | Yes | — |
+| `comment` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+(
+  {
+    op: add | replace | test,
+    path: string,
+    value: any
+  } | {
+    op: remove,
+    path: string
+  } | {
+    op: move | copy,
+    from: string,
+    path: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `policy` | `object[]` | No | — |
+| `basePermissions` | `string` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  effect: allow | deny,
+  resources?: string[],
+  notResources?: string[],
+  actions?: string[],
+  notActions?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

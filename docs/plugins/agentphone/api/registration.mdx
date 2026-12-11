@@ -1,0 +1,285 @@
+---
+title: "AgentPhone API: Registration"
+sidebarTitle: "Registration"
+description: "AgentPhone API reference for Registration: 4 `agentphone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AgentPhone API reference](/plugins/agentphone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDetails
+
+`registration.getDetails`
+
+Retrieve the content of your submitted A2P 10DLC registration.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.registration.getDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_status` | `string \| null` | No | — |
+| `stage` | `string \| null \| null` | No | — |
+| `issue` | `object \| null` | No | Set when `stage` is `action_required`: the reason and what to change. |
+| `sub_account_id` | `string \| null \| null` | No | Set when the registration lives on a sub-account of the calling account. |
+| `brand` | `object \| null` | No | — |
+| `campaign` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="issue full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  since?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="brand full type">
+
+```text
+{
+  business_name?: string | null | null,
+  website_url?: string | null | null,
+  industry?: string | null | null,
+  entity_type?: string | null | null,
+  ein?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  contact_name?: string | null | null,
+  street_address?: string | null | null,
+  street_address_2?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zip_code?: string | null | null,
+  country?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  use_case?: string | null | null,
+  description?: string | null | null,
+  message_samples?: string[] | null,
+  consent_flow?: string | null | null,
+  opt_in_image_url?: string | null | null,
+  includes?: string[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`registration.getStatus`
+
+Get Registration Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.registration.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `stage` | `string \| null \| null` | No | — |
+| `issue` | `object \| null` | No | Set when `stage` is `action_required`: the reason and what to change. For a registration under review, resubmitting with PATCH /v1/register clears it. A registration that failed carrier review (`campaign_status` back to `none`) is resubmitted with POST /v1/register; a suspended one needs support. |
+| `sub_account_id` | `string \| null \| null` | No | Set when the registration lives on a sub-account of the calling account (the default for POST /v1/register). Pass it as the X-Sub-Account-Id header to address that sub-account directly. |
+
+<AccordionGroup>
+<Accordion title="issue full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  since?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## register
+
+`registration.register`
+
+Submit an A2P registration. Adapt the sample messages, consent flow, and business details for your campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.registration.register({
+	registration_type: 'sole_proprietor',
+	first_name: 'example',
+	last_name: 'example',
+	email: 'ada@example.com',
+	phone_number: '+12025550101',
+	street_address: 'example',
+	city: 'example',
+	state: 'example',
+	zip_code: 'example',
+	description: 'Appointment reminders and schedule changes for patients who opt in to texts from Northstar Dental.',
+	use_cases: ['account_notification'],
+	message_samples: ['Northstar Dental: Your appointment is tomorrow at 2 PM. Reply STOP to opt out.', 'Northstar Dental: Your appointment moved to 3 PM. Call the office if you need to reschedule.'],
+	consent_flow: 'Patients opt in by checking an optional SMS consent box on the appointment booking form.',
+	opt_in_image_url: 'https://example.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+| `registration_type` | `sole_proprietor \| standard_brand \| high_volume` | Yes | `sole_proprietor` (\\$25) for individuals without an EIN, `standard_brand` (\\$25) for EIN businesses with lighter volume, or `high_volume` (\\$70) for EIN businesses sending at scale with third-party brand vetting. |
+| `first_name` | `string` | Yes | Your first name (or business contact's first name). |
+| `last_name` | `string` | Yes | Your last name (or business contact's last name). |
+| `email` | `string` | Yes | Contact email address. |
+| `phone_number` | `string` | Yes | Contact phone number in E.164 format (e.g. `+15551234567`). |
+| `business_name` | `string \| null` | No | Legal/registered business name. Required for `standard_brand` and `high_volume`. |
+| `brand_name` | `string \| null` | No | Public-facing brand name if different from `business_name`. |
+| `organization_type` | `sole_proprietor \| private_corporation \| public_corporation \| llc \| partnership \| non_profit \| co_op \| government \| null` | No | Business structure: `sole_proprietor`, `private_corporation`, `public_corporation`, `llc`, `partnership`, `non_profit`, `co_op`, `government`. Required for `standard_brand` and `high_volume`. |
+| `contact_title` | `ceo \| cfo \| cto \| coo \| vp \| gm \| director \| other \| null` | No | Your role: `ceo`, `cfo`, `cto`, `coo`, `vp`, `gm`, `director`, `other`. Required for `standard_brand` and `high_volume`. |
+| `contact_title_other` | `string \| null` | No | Custom title when `contact_title` is `other`. |
+| `ein` | `string \| null` | No | EIN / Tax ID number. Required for `standard_brand` and `high_volume`. |
+| `website_url` | `string \| null` | No | Business website URL. |
+| `industry` | `string \| null` | No | Industry category (e.g. `technology`, `real_estate`, `retail`, `healthcare`). |
+| `business_regions` | `string[]` | No | Regions where the business operates. Defaults to `["usa_and_canada"]`. |
+| `street_address` | `string` | Yes | Street address of the individual or business. |
+| `street_address_2` | `string \| null` | No | — |
+| `city` | `string` | Yes | City of the individual or business. |
+| `state` | `string` | Yes | US state abbreviation (e.g. `CA`, `NY`). |
+| `zip_code` | `string` | Yes | ZIP code (e.g. `94105`). |
+| `country` | `string` | No | Country code for the registration address. See the request schema and registration form for accepted values. |
+| `planned_numbers` | `number` | No | Number of phone numbers you plan to use. Defaults to `1`. `sole_proprietor` campaigns are limited to 1 number. |
+| `description` | `string` | Yes | What your business does, who you message, and what types of messages you send. 40-4096 characters. |
+| `use_cases` | `(account_notification \| customer_care \| delivery_notification \| fraud_alert \| higher_education \| marketing \| polling_voting \| public_service_announcement \| security_alert \| two_factor_authentication)[]` | Yes | 1-5 specific use cases: `customer_care`, `account_notification`, `delivery_notification`, `fraud_alert`, `higher_education`, `marketing`, `polling_voting`, `public_service_announcement`, `security_alert`, `two_factor_authentication`. |
+| `volume` | `low \| high` | No | — |
+| `message_samples` | `string[]` | Yes | 2-5 example messages you would send. Each 20-1024 chars, include your brand name. Include opt-out language like 'Reply STOP to unsubscribe' in at least one. |
+| `consent_flow` | `string` | Yes | How users opt in to receive messages. 40-4096 characters. |
+| `privacy_policy_url` | `string \| null` | No | URL to your privacy policy. Required for `standard_brand` and `high_volume`. |
+| `terms_of_service_url` | `string \| null` | No | URL to your terms of service. Required for `standard_brand` and `high_volume`. |
+| `opt_in_image_url` | `string` | Yes | Publicly accessible HTTPS URL to a screenshot of your opt-in flow (PNG, JPG, WEBP, or GIF, max 2MB). Google Drive sharing links are supported. |
+| `includes` | `(links \| phone_numbers \| age_gated \| direct_lending)[]` | No | Content types in messages: `links`, `phone_numbers`, `age_gated`, `direct_lending`. Defaults to `[]`. |
+| `link_sample` | `string \| null` | No | Example URL if messages contain links. Max 255 characters. |
+| `create_sub_account` | `boolean` | No | Create a dedicated sub-account for this campaign. Defaults to `true`. Set `false` to register on your main account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `campaign_status` | `string \| null` | No | — |
+| `sub_account_id` | `string \| null \| null` | No | — |
+| `fee_cents` | `number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`registration.update`
+
+Update an existing A2P 10DLC registration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.registration.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+| `first_name` | `string \| null` | No | Contact first name. |
+| `last_name` | `string \| null` | No | Contact last name. |
+| `email` | `string \| null` | No | Contact email address. |
+| `phone_number` | `string \| null` | No | E.164 format, e.g. +15551234567 |
+| `business_name` | `string \| null` | No | Legal/registered business name. |
+| `brand_name` | `string \| null` | No | Public-facing brand name if different from business_name. |
+| `organization_type` | `sole_proprietor \| private_corporation \| public_corporation \| llc \| partnership \| non_profit \| co_op \| government \| null` | No | Organization type. |
+| `contact_title` | `ceo \| cfo \| cto \| coo \| vp \| gm \| director \| other \| null` | No | Your role. |
+| `contact_title_other` | `string \| null` | No | Custom title when contact_title is 'other'. |
+| `ein` | `string \| null` | No | EIN / Tax ID. |
+| `website_url` | `string \| null` | No | — |
+| `industry` | `string \| null` | No | e.g. technology, real_estate, retail, healthcare |
+| `business_regions` | `string[] \| null` | No | e.g. ['usa_and_canada'] |
+| `street_address` | `string \| null` | No | Street address line 1. |
+| `street_address_2` | `string \| null` | No | Street address line 2 (suite, unit, etc.). |
+| `city` | `string \| null` | No | City. |
+| `state` | `string \| null` | No | State/region code. |
+| `zip_code` | `string \| null` | No | Postal/ZIP code. |
+| `country` | `string \| null` | No | Country code, e.g. US. |
+| `description` | `string \| null` | No | What your business does, who you message, and what types of messages you send. Min 40 chars. |
+| `use_cases` | `(account_notification \| customer_care \| delivery_notification \| fraud_alert \| higher_education \| marketing \| polling_voting \| public_service_announcement \| security_alert \| two_factor_authentication)[] \| null` | No | 1-5 specific use cases for your SMS campaign. |
+| `volume` | `low \| high \| null` | No | Expected message volume. |
+| `message_samples` | `string[] \| null` | No | 2-5 example messages. Each must be 20-1024 chars and include your brand name. |
+| `consent_flow` | `string \| null` | No | How users opt in to receive messages. Min 40 chars. |
+| `privacy_policy_url` | `string \| null` | No | — |
+| `terms_of_service_url` | `string \| null` | No | — |
+| `opt_in_image_url` | `string \| null` | No | Publicly accessible URL to a screenshot of your opt-in flow (PNG, JPG, WEBP, or GIF, max 2MB) |
+| `includes` | `(links \| phone_numbers \| age_gated \| direct_lending)[] \| null` | No | Content types included in messages. |
+| `link_sample` | `string \| null` | No | Example URL if messages contain links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `campaign_status` | `string \| null` | No | — |
+| `updated_fields` | `string[] \| null` | No | — |
+| `sub_account_id` | `string \| null \| null` | No | Set when the update was applied to a registration on a sub-account of the calling account (the default for POST /v1/register). |
+
+
+
+---
+

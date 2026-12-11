@@ -1,0 +1,2330 @@
+---
+title: "Mindbody API: Appointments"
+sidebarTitle: "Appointments"
+description: "Mindbody API reference for Appointments: 16 `mindbody.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mindbody API reference](/plugins/mindbody/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`appointments.add`
+
+A user token is required for this endpoint. To book an appointment, you must use a location ID, staff ID, client ID, session type ID, and the StartDateTime of the appointment. You can get most of this information using GET BookableItems. Note: Request deduplication is enabled for this endpoint. More information can be found in the Request Deduplication Page. Use the `X-RequestDeduplication-Skip` header to bypass deduplication if necessary. This may be useful in scenarios where you want to ensure a new appointment is created regardless of previous identical requests. Times are the business's local time. Books the appointment on the staff member's schedule; it can use up one of the client's pricing options. An email goes out only when SendEmail is true and the client has an email address and automatic emails set up. Test true validates without booking.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.appointments.add({
+	ClientId: '100015642',
+	LocationId: 1,
+	SessionTypeId: 46,
+	StaffId: 100000027,
+	StartDateTime: '2026-12-15T09:30:00',
+	Notes: 'First massage; prefers medium pressure.',
+	SendEmail: false,
+	Test: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ItineraryEvents` | `object[]` | No | A list of events (services) to be booked as part of an itinerary. When provided, the legacy parameters (SessionTypeId, StaffId, StartDateTime) at the root level should not be used. Each event can have its own add-ons attached. |
+| `ApplyPayment` | `boolean` | No | When `true`, indicates that a payment should be applied to the appointment. &lt;br /&gt;Default: **true** |
+| `ClientId` | `string` | Yes | The RRSID of the client for whom the new appointment is being made. |
+| `Duration` | `number` | No | The duration of the appointment. This parameter is used to change the default duration of an appointment. |
+| `EndDateTime` | `string` | No | The end date and time of the new appointment. &lt;br /&gt; Default: **StartDateTime**, offset by the staff member’s default appointment duration. |
+| `GenderPreference` | `string` | No | The client’s service provider gender preference. |
+| `LocationId` | `number` | Yes | The ID of the location where the new appointment is to take place. |
+| `Notes` | `string` | No | Any general notes about this appointment. |
+| `ProviderId` | `string` | No | If a user has Complementary and Alternative Medicine features enabled, this parameter assigns a provider ID to the appointment. |
+| `ResourceIds` | `number[]` | No | A list of resource IDs to associate with the new appointment. |
+| `SendEmail` | `boolean` | No | Whether to send client an email for cancellations. An email is sent only if the client has an email address and automatic emails have been set up. &lt;br /&gt;Default: **false** |
+| `SessionTypeId` | `number` | No | The session type associated with the new appointment. Required when using the legacy model (without ItineraryEvents). |
+| `StaffId` | `number` | No | The ID of the staff member who is adding the new appointment. Required when using the legacy model (without ItineraryEvents), unless IsWaitlist is true. |
+| `StaffRequested` | `boolean` | No | When `true`, indicates that the staff member was requested specifically by the client. |
+| `StartDateTime` | `string` | No | The start date and time of the new appointment. Required when using the legacy model (without ItineraryEvents). |
+| `Test` | `boolean` | No | When true, indicates that the method is to be validated, but no new appointment data is added. &lt;br /&gt;Default: **false** |
+| `IsWaitlist` | `boolean` | No | When `true`, indicates that the client should be added to a specific appointment waiting list. When `false`, the client should not be added to the waiting list. Default: **false** |
+| `PartnerExternalId` | `string` | No | Optional external key for api partners. |
+| `AddAppointmentRequestId` | `number` | No | A unique identifier for tracking the AddAppointmentRequest. This ID is not stored and is used to match each request with its corresponding response. The request object will also be returned in the response, with the same ID value. - For single requests, this value will be ignored. - For multiple requests, if no value is provided, the system will generate an identifier ranging from 0 to (number of requests - 1). |
+
+<AccordionGroup>
+<Accordion title="ItineraryEvents full type">
+
+```text
+{
+  SessionTypeId?: number,
+  StartDateTime?: string,
+  Duration?: number,
+  Notes?: string,
+  StaffRequested?: boolean,
+  StaffId?: number,
+  ResourceIds?: number[],
+  AddOns?: {
+    Id?: number,
+    SessionTypeId?: number,
+    StartTime?: string,
+    DurationOverrideInMinutes?: number,
+    Resources?: {
+      Id?: number,
+      Type?: Staff | Room
+    }[],
+    Notes?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Appointment` | `object \| null` | No | Contains information about an appointment. |
+| `Itinerary` | `object[] \| null` | No | Contains information about the itinerary appointment. Only present if the request was made using the itinerary model. |
+
+<AccordionGroup>
+<Accordion title="Appointment full type">
+
+```text
+{
+  GenderPreference?: string | null,
+  Duration?: number | null,
+  ProviderId?: string | null,
+  Id?: number | null,
+  Status?: string | null,
+  StartDateTime?: string | null,
+  EndDateTime?: string | null,
+  Notes?: string | null,
+  PartnerExternalId?: string | null,
+  StaffRequested?: boolean | null,
+  ProgramId?: number | null,
+  SessionTypeId?: number | null,
+  LocationId?: number | null,
+  StaffId?: number | null,
+  Staff?: {
+    Id?: number | null,
+    FirstName?: string | null,
+    LastName?: string | null,
+    DisplayName?: string | null
+  } | null,
+  ClientId?: string | null,
+  FirstAppointment?: boolean | null,
+  IsWaitlist?: boolean | null,
+  WaitlistEntryId?: number | null,
+  ClientServiceId?: number | null,
+  Resources?: {
+    Id?: number | null,
+    Name?: string | null
+  }[] | null,
+  AddOns?: {
+    Id?: number | null,
+    Name?: string | null,
+    StaffId?: number | null,
+    TypeId?: number | null
+  }[] | null,
+  OnlineDescription?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Itinerary full type">
+
+```text
+{
+  GenderPreference?: string | null,
+  Duration?: number | null,
+  ProviderId?: string | null,
+  Id?: number | null,
+  Status?: string | null,
+  StartDateTime?: string | null,
+  EndDateTime?: string | null,
+  Notes?: string | null,
+  StaffRequested?: boolean | null,
+  ProgramId?: number | null,
+  SessionTypeId?: number | null,
+  LocationId?: number | null,
+  StaffId?: number | null,
+  Staff?: {
+    Id?: number | null,
+    FirstName?: string | null,
+    LastName?: string | null,
+    DisplayName?: string | null
+  } | null,
+  ClientId?: string | null,
+  FirstAppointment?: boolean | null,
+  IsWaitlist?: boolean | null,
+  WaitlistEntryId?: number | null,
+  ClientServiceId?: number | null,
+  Resources?: {
+    Id?: number | null,
+    Name?: string | null
+  }[] | null,
+  AddOns?: {
+    Id?: number | null,
+    Name?: string | null,
+    StaffId?: number | null,
+    TypeId?: number | null
+  }[] | null,
+  OnlineDescription?: string | null,
+  PreparationTime?: number | null,
+  FinishTime?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addAddOn
+
+`appointments.addAddOn`
+
+This endpoint books an add-on on top of an existing, regular appointment. To book an add-on, you must use an existing appointment ID and session type ID. You can get a session type ID using `GET AppointmentAddOns`. Books an add-on on the client's appointment, which can use up a pricing option. Test true validates without booking.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.appointments.addAddOn({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ApplyPayment` | `boolean` | No | When `true`, indicates that a payment should be applied to the appointment. Currently only ApplyPayment=false is implemented. Default: **true** |
+| `AppointmentId` | `number` | No | The appointment ID the add-on is getting added to. |
+| `SessionTypeId` | `number` | No | The session type associated with the new appointment add-on. |
+| `StaffId` | `number` | No | The ID of the staff member who is adding the new appointment add-on. Default: staff member performing the appointment. |
+| `Test` | `boolean` | No | When `true`, indicates that the method is to be validated, but no new appointment add-on data is added. Default: **false** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AppointmentId` | `number \| null` | No | This is the id of the main appointment we added on to |
+| `AddOnAppointmentId` | `number \| null` | No | This is the id for the newly created add-on appointment |
+
+
+
+---
+
+## addAvailabilities
+
+`appointments.addAvailabilities`
+
+Add availabilities and unavailabilities for a staff member. Note: You must have a staff user token with the required permissions. PublicDisplay (Show by default) puts the availability on the online schedule, where clients see it and book into it; Mask shows it without the staff member, Hide keeps it off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.appointments.addAvailabilities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Test` | `boolean` | No | When `true`, the request ensures that its parameters are valid without affecting real data. When `false`, the request performs as intended and may affect live client data. (optional) Defaults to false. |
+| `LocationID` | `number` | No | Location of availability. &lt;br /&gt;Not used when IsUnavailable is `true`. |
+| `StaffIDs` | `number[]` | No | A list of requested staff IDs.&lt;br /&gt; (optional) Defaults to staff ID of user credentials. Use 0 for all. |
+| `ProgramIDs` | `number[]` | No | A list of program IDs.&lt;br /&gt; (optional) Defaults to all. &lt;br /&gt;Not used when IsUnavailable is true. |
+| `StartDateTime` | `string` | No | The start date and time of the new availabilities or unavailabilities. |
+| `EndDateTime` | `string` | No | The end date and time of the new availabilities or unavailabilities. |
+| `DaysOfWeek` | `(Sunday \| Monday \| Tuesday \| Wednesday \| Thursday \| Friday \| Saturday)[]` | No | The days of the week to set.&lt;br /&gt; (optional) Defaults to all. |
+| `UnavailableDescription` | `string` | No | Description of unavalability. &lt;br /&gt;Only used when IsUnavailable is true. |
+| `IsUnavailable` | `boolean` | No | When `true`, indicates that unavailability is getting added. When `false`, indicates that availability is getting added. Default: **false** |
+| `PublicDisplay` | `Hide \| Show \| Mask` | No | Sets the public display of the availability.&lt;br /&gt;&lt;ul&gt;&lt;li&gt;Show&lt;/li&gt;&lt;li&gt;Mask&lt;/li&gt;&lt;li&gt;Hide&lt;/li&gt;&lt;/ul&gt; (optional) Defaults to Show. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StaffMembers` | `object[] \| null` | No | Contains information about the staff. |
+| `Errors` | `object[] \| null` | No | Contains information about the error. |
+
+<AccordionGroup>
+<Accordion title="StaffMembers full type">
+
+```text
+{
+  Id?: number | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  DisplayName?: string | null,
+  Email?: string | null,
+  Bio?: string | null,
+  Address?: string | null,
+  Address2?: string | null,
+  City?: string | null,
+  State?: string | null,
+  PostalCode?: string | null,
+  ForeignZip?: string | null,
+  Country?: string | null,
+  WorkPhone?: string | null,
+  HomePhone?: string | null,
+  CellPhone?: string | null,
+  Active?: boolean | null,
+  IsSystem?: boolean | null,
+  SmodeId?: number | null,
+  AppointmentTrn?: boolean | null,
+  AlwaysAllowDoubleBooking?: boolean | null,
+  IndependentContractor?: boolean | null,
+  ImageUrl?: string | null,
+  IsMale?: boolean | null,
+  ReservationTrn?: boolean | null,
+  SortOrder?: number | null,
+  MultiLocationPermission?: boolean | null,
+  Name?: string | null,
+  ProviderIDs?: string[] | null,
+  StaffSettings?: {
+    UseStaffNicknames?: boolean | null,
+    ShowStaffLastNamesOnSchedules?: boolean | null
+  } | null,
+  Rep?: boolean | null,
+  Rep2?: boolean | null,
+  Rep3?: boolean | null,
+  Rep4?: boolean | null,
+  Rep5?: boolean | null,
+  Rep6?: boolean | null,
+  Assistant?: boolean | null,
+  Assistant2?: boolean | null,
+  EmploymentStart?: string | null,
+  EmploymentEnd?: string | null,
+  EmpID?: string | null,
+  DefaultClassPayRate?: number | null,
+  Appointments?: {
+    GenderPreference?: string | null,
+    Duration?: number | null,
+    ProviderId?: string | null,
+    Id?: number | null,
+    Status?: string | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    Notes?: string | null,
+    PartnerExternalId?: string | null,
+    StaffRequested?: boolean | null,
+    ProgramId?: number | null,
+    WaitlistEntryId?: number | null,
+    SessionTypeId?: number | null,
+    LocationId?: number | null,
+    StaffId?: number | null,
+    ClientId?: string | null,
+    FirstAppointment?: boolean | null,
+    ClientServiceId?: number | null,
+    Resources?: {
+      Id?: number | null,
+      Name?: string | null
+    }[] | null,
+    AddOns?: {
+      Id?: number | null,
+      Name?: string | null,
+      StaffId?: number | null,
+      TypeId?: number | null
+    }[] | null,
+    IsWaitlist?: boolean | null,
+    OnlineDescription?: string | null
+  }[] | null,
+  Unavailabilities?: {
+    Id?: number | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    Description?: string | null
+  }[] | null,
+  Availabilities?: {
+    Id?: number | null,
+    Staff?: {
+      Id?: number | null,
+      FirstName?: string | null,
+      LastName?: string | null,
+      DisplayName?: string | null,
+      Email?: string | null,
+      Bio?: string | null,
+      Address?: string | null,
+      Address2?: string | null,
+      City?: string | null,
+      State?: string | null,
+      PostalCode?: string | null,
+      ForeignZip?: string | null,
+      Country?: string | null,
+      WorkPhone?: string | null,
+      HomePhone?: string | null,
+      CellPhone?: string | null,
+      Active?: boolean | null,
+      IsSystem?: boolean | null,
+      SmodeId?: number | null,
+      AppointmentTrn?: boolean | null,
+      AlwaysAllowDoubleBooking?: boolean | null,
+      IndependentContractor?: boolean | null,
+      ImageUrl?: string | null,
+      IsMale?: boolean | null,
+      ReservationTrn?: boolean | null,
+      SortOrder?: number | null,
+      MultiLocationPermission?: boolean | null,
+      Name?: string | null,
+      ProviderIDs?: string[] | null,
+      StaffSettings?: {
+        UseStaffNicknames?: boolean | null,
+        ShowStaffLastNamesOnSchedules?: boolean | null
+      } | null,
+      Rep?: boolean | null,
+      Rep2?: boolean | null,
+      Rep3?: boolean | null,
+      Rep4?: boolean | null,
+      Rep5?: boolean | null,
+      Rep6?: boolean | null,
+      Assistant?: boolean | null,
+      Assistant2?: boolean | null,
+      EmploymentStart?: string | null,
+      EmploymentEnd?: string | null,
+      EmpID?: string | null,
+      DefaultClassPayRate?: number | null,
+      Appointments?: {
+        GenderPreference?: string | null,
+        Duration?: number | null,
+        ProviderId?: string | null,
+        Id?: number | null,
+        Status?: string | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Notes?: string | null,
+        PartnerExternalId?: string | null,
+        StaffRequested?: boolean | null,
+        ProgramId?: number | null,
+        WaitlistEntryId?: number | null,
+        SessionTypeId?: number | null,
+        LocationId?: number | null,
+        StaffId?: number | null,
+        ClientId?: string | null,
+        FirstAppointment?: boolean | null,
+        ClientServiceId?: number | null,
+        Resources?: {
+          Id?: number | null,
+          Name?: string | null
+        }[] | null,
+        AddOns?: {
+          Id?: number | null,
+          Name?: string | null,
+          StaffId?: number | null,
+          TypeId?: number | null
+        }[] | null,
+        IsWaitlist?: boolean | null,
+        OnlineDescription?: string | null
+      }[] | null,
+      Unavailabilities?: {
+        Id?: number | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Description?: string | null
+      }[] | null,
+      Availabilities?: {
+        Id?: number | null,
+        Staff?: (recursive) | null,
+        SessionType?: {
+          Type?: string | null,
+          DefaultTimeLength?: number | null,
+          StaffTimeLength?: number | null,
+          ProgramId?: number | null,
+          NumDeducted?: number | null,
+          Id?: number | null,
+          Name?: string | null,
+          Active?: boolean | null,
+          Capacity?: number | null,
+          ResourceRequired?: boolean | null,
+          Category?: {
+            Id?: number | null,
+            Name?: string | null
+          } | null,
+          Subcategory?: {
+            Id?: number | null,
+            Name?: string | null
+          } | null,
+          OnlineDescription?: string | null,
+          AvailableForAddOn?: boolean | null
+        } | null,
+        Programs?: {
+          CancelOffset?: number | null,
+          Id?: number | null,
+          Name?: string | null,
+          ScheduleType?: string | null,
+          ContentFormat?: string | null,
+          OnlineBookingDisabled?: boolean | null,
+          ScheduleOffset?: number | null,
+          ScheduleOffsetEnd?: number | null,
+          PricingRelationships?: {
+            PaysFor?: number[] | null,
+            PaidBy?: number[] | null
+          } | null
+        }[] | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        BookableEndDateTime?: string | null,
+        Location?: {
+          BusinessId?: number | null,
+          SiteId?: number | null,
+          BusinessDescription?: string | null,
+          AdditionalImageURLs?: string[] | null,
+          FacilitySquareFeet?: number | null,
+          ProSpaFinderSite?: boolean | null,
+          HasClasses?: boolean | null,
+          PhoneExtension?: string | null,
+          Action?: string | null,
+          Id?: number | null,
+          Name?: string | null,
+          Address?: string | null,
+          Address2?: string | null,
+          Tax1?: number | null,
+          Tax2?: number | null,
+          Tax3?: number | null,
+          Tax4?: number | null,
+          Tax5?: number | null,
+          Phone?: string | null,
+          City?: string | null,
+          StateProvCode?: string | null,
+          PostalCode?: string | null,
+          Latitude?: number | null,
+          Longitude?: number | null,
+          DistanceInMiles?: number | null,
+          ImageURL?: string | null,
+          Description?: string | null,
+          HasSite?: boolean | null,
+          CanBook?: boolean | null,
+          NumberTreatmentRooms?: number | null,
+          Active?: boolean | null,
+          InvActive?: boolean | null,
+          WsShow?: boolean | null,
+          Email?: string | null,
+          ContactName?: string | null,
+          ShipAddress?: string | null,
+          ShipState?: string | null,
+          ShipPostal?: string | null,
+          ShipPhone?: string | null,
+          ShipPOC?: string | null,
+          TaxGrouping?: boolean | null,
+          LabelTax1?: string | null,
+          LabelTax2?: string | null,
+          LabelTax3?: string | null,
+          LabelTax4?: string | null,
+          LabelTax5?: string | null,
+          WAC?: boolean | null,
+          ShipAddress2?: string | null,
+          MasterLocId?: number | null,
+          StreetAddress?: string | null,
+          Country?: string | null,
+          Ext?: string | null,
+          Amenities?: {
+            Id?: number | null,
+            Name?: string | null
+          }[] | null,
+          TotalNumberOfDeals?: number | null,
+          TotalNumberOfRatings?: number | null,
+          AverageRating?: number | null
+        } | null,
+        PrepTime?: number | null,
+        FinishTime?: number | null,
+        IsMasked?: boolean | null,
+        ShowPublic?: boolean | null,
+        ResourceAvailabilities?: {
+          ResourceId?: number | null,
+          StartDateTime?: string | null,
+          EndDateTime?: string | null,
+          SessionTypeIds?: number[] | null,
+          ProgramIds?: number[] | null
+        }[] | null
+      }[] | null,
+      LoginLocations?: {
+        BusinessId?: number | null,
+        SiteId?: number | null,
+        BusinessDescription?: string | null,
+        AdditionalImageURLs?: string[] | null,
+        FacilitySquareFeet?: number | null,
+        ProSpaFinderSite?: boolean | null,
+        HasClasses?: boolean | null,
+        PhoneExtension?: string | null,
+        Action?: string | null,
+        Id?: number | null,
+        Name?: string | null,
+        Address?: string | null,
+        Address2?: string | null,
+        Tax1?: number | null,
+        Tax2?: number | null,
+        Tax3?: number | null,
+        Tax4?: number | null,
+        Tax5?: number | null,
+        Phone?: string | null,
+        City?: string | null,
+        StateProvCode?: string | null,
+        PostalCode?: string | null,
+        Latitude?: number | null,
+        Longitude?: number | null,
+        DistanceInMiles?: number | null,
+        ImageURL?: string | null,
+        Description?: string | null,
+        HasSite?: boolean | null,
+        CanBook?: boolean | null,
+        NumberTreatmentRooms?: number | null,
+        Active?: boolean | null,
+        InvActive?: boolean | null,
+        WsShow?: boolean | null,
+        Email?: string | null,
+        ContactName?: string | null,
+        ShipAddress?: string | null,
+        ShipState?: string | null,
+        ShipPostal?: string | null,
+        ShipPhone?: string | null,
+        ShipPOC?: string | null,
+        TaxGrouping?: boolean | null,
+        LabelTax1?: string | null,
+        LabelTax2?: string | null,
+        LabelTax3?: string | null,
+        LabelTax4?: string | null,
+        LabelTax5?: string | null,
+        WAC?: boolean | null,
+        ShipAddress2?: string | null,
+        MasterLocId?: number | null,
+        StreetAddress?: string | null,
+        Country?: string | null,
+        Ext?: string | null,
+        Amenities?: {
+          Id?: number | null,
+          Name?: string | null
+        }[] | null,
+        TotalNumberOfDeals?: number | null,
+        TotalNumberOfRatings?: number | null,
+        AverageRating?: number | null
+      }[] | null
+    } | null,
+    SessionType?: {
+      Type?: string | null,
+      DefaultTimeLength?: number | null,
+      StaffTimeLength?: number | null,
+      ProgramId?: number | null,
+      NumDeducted?: number | null,
+      Id?: number | null,
+      Name?: string | null,
+      Active?: boolean | null,
+      Capacity?: number | null,
+      ResourceRequired?: boolean | null,
+      Category?: {
+        Id?: number | null,
+        Name?: string | null
+      } | null,
+      Subcategory?: {
+        Id?: number | null,
+        Name?: string | null
+      } | null,
+      OnlineDescription?: string | null,
+      AvailableForAddOn?: boolean | null
+    } | null,
+    Programs?: {
+      CancelOffset?: number | null,
+      Id?: number | null,
+      Name?: string | null,
+      ScheduleType?: string | null,
+      ContentFormat?: string | null,
+      OnlineBookingDisabled?: boolean | null,
+      ScheduleOffset?: number | null,
+      ScheduleOffsetEnd?: number | null,
+      PricingRelationships?: {
+        PaysFor?: number[] | null,
+        PaidBy?: number[] | null
+      } | null
+    }[] | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    BookableEndDateTime?: string | null,
+    Location?: {
+      BusinessId?: number | null,
+      SiteId?: number | null,
+      BusinessDescription?: string | null,
+      AdditionalImageURLs?: string[] | null,
+      FacilitySquareFeet?: number | null,
+      ProSpaFinderSite?: boolean | null,
+      HasClasses?: boolean | null,
+      PhoneExtension?: string | null,
+      Action?: string | null,
+      Id?: number | null,
+      Name?: string | null,
+      Address?: string | null,
+      Address2?: string | null,
+      Tax1?: number | null,
+      Tax2?: number | null,
+      Tax3?: number | null,
+      Tax4?: number | null,
+      Tax5?: number | null,
+      Phone?: string | null,
+      City?: string | null,
+      StateProvCode?: string | null,
+      PostalCode?: string | null,
+      Latitude?: number | null,
+      Longitude?: number | null,
+      DistanceInMiles?: number | null,
+      ImageURL?: string | null,
+      Description?: string | null,
+      HasSite?: boolean | null,
+      CanBook?: boolean | null,
+      NumberTreatmentRooms?: number | null,
+      Active?: boolean | null,
+      InvActive?: boolean | null,
+      WsShow?: boolean | null,
+      Email?: string | null,
+      ContactName?: string | null,
+      ShipAddress?: string | null,
+      ShipState?: string | null,
+      ShipPostal?: string | null,
+      ShipPhone?: string | null,
+      ShipPOC?: string | null,
+      TaxGrouping?: boolean | null,
+      LabelTax1?: string | null,
+      LabelTax2?: string | null,
+      LabelTax3?: string | null,
+      LabelTax4?: string | null,
+      LabelTax5?: string | null,
+      WAC?: boolean | null,
+      ShipAddress2?: string | null,
+      MasterLocId?: number | null,
+      StreetAddress?: string | null,
+      Country?: string | null,
+      Ext?: string | null,
+      Amenities?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      TotalNumberOfDeals?: number | null,
+      TotalNumberOfRatings?: number | null,
+      AverageRating?: number | null
+    } | null,
+    PrepTime?: number | null,
+    FinishTime?: number | null,
+    IsMasked?: boolean | null,
+    ShowPublic?: boolean | null,
+    ResourceAvailabilities?: {
+      ResourceId?: number | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      SessionTypeIds?: number[] | null,
+      ProgramIds?: number[] | null
+    }[] | null
+  }[] | null,
+  LoginLocations?: {
+    BusinessId?: number | null,
+    SiteId?: number | null,
+    BusinessDescription?: string | null,
+    AdditionalImageURLs?: string[] | null,
+    FacilitySquareFeet?: number | null,
+    ProSpaFinderSite?: boolean | null,
+    HasClasses?: boolean | null,
+    PhoneExtension?: string | null,
+    Action?: string | null,
+    Id?: number | null,
+    Name?: string | null,
+    Address?: string | null,
+    Address2?: string | null,
+    Tax1?: number | null,
+    Tax2?: number | null,
+    Tax3?: number | null,
+    Tax4?: number | null,
+    Tax5?: number | null,
+    Phone?: string | null,
+    City?: string | null,
+    StateProvCode?: string | null,
+    PostalCode?: string | null,
+    Latitude?: number | null,
+    Longitude?: number | null,
+    DistanceInMiles?: number | null,
+    ImageURL?: string | null,
+    Description?: string | null,
+    HasSite?: boolean | null,
+    CanBook?: boolean | null,
+    NumberTreatmentRooms?: number | null,
+    Active?: boolean | null,
+    InvActive?: boolean | null,
+    WsShow?: boolean | null,
+    Email?: string | null,
+    ContactName?: string | null,
+    ShipAddress?: string | null,
+    ShipState?: string | null,
+    ShipPostal?: string | null,
+    ShipPhone?: string | null,
+    ShipPOC?: string | null,
+    TaxGrouping?: boolean | null,
+    LabelTax1?: string | null,
+    LabelTax2?: string | null,
+    LabelTax3?: string | null,
+    LabelTax4?: string | null,
+    LabelTax5?: string | null,
+    WAC?: boolean | null,
+    ShipAddress2?: string | null,
+    MasterLocId?: number | null,
+    StreetAddress?: string | null,
+    Country?: string | null,
+    Ext?: string | null,
+    Amenities?: {
+      Id?: number | null,
+      Name?: string | null
+    }[] | null,
+    TotalNumberOfDeals?: number | null,
+    TotalNumberOfRatings?: number | null,
+    AverageRating?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  Message?: string | null,
+  Code?: string | null,
+  ReasonCode?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAddOn
+
+`appointments.deleteAddOn`
+
+This endpoint can be used to early-cancel a booked appointment add-on. Cancels the booked add-on early.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.appointments.deleteAddOn({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mindbody accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAvailability
+
+`appointments.deleteAvailability`
+
+This endpoint deletes the availability or unavailability. Note: You must have a staff user token with the required permissions. Removes the staff member's availability or unavailability; appointments can no longer be booked in it (or now can).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mindbody.api.appointments.deleteAvailability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availabilityId` | `number` | No | The ID of the availability or unavailability. |
+| `test` | `boolean` | No | When `true`, indicates that this is a test request and no data is deleted from the subscriber’s database. When `false`, the record will be deleted. Default: **false** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mindbody accepted the call; it answered with no body. |
+
+
+
+---
+
+## getOptions
+
+`appointments.getOptions`
+
+Returns the site's appointment settings: whether online booking, staff requests and client notes are allowed, and similar options.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.appointments.getOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Options` | `object[] \| null` | No | Contains information about the appointment options. |
+
+<AccordionGroup>
+<Accordion title="Options full type">
+
+```text
+{
+  DisplayName?: string | null,
+  Name?: string | null,
+  Value?: string | null,
+  Type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`appointments.list`
+
+Lists booked appointments grouped by staff member, for a date range (startDate, endDate; today by default), optionally only some staff, locations, appointments or one client. Needs the staff login (staff_username and staff_password).
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.appointments.list({
+	startDate: '2026-12-15T00:00:00',
+	endDate: '2026-12-21T23:59:59',
+	staffIds: [100000027],
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentIds` | `number[]` | No | A list of the requested appointment IDs. |
+| `clientId` | `string` | No | The client ID to be returned. |
+| `endDate` | `string` | No | The end date of the requested date range. &lt;br /&gt;Default: **StartDate** |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `locationIds` | `number[]` | No | A list of the requested location IDs. |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `staffIds` | `number[]` | No | List of staff IDs to be returned. Omit parameter to return staff appointments for all staff. |
+| `startDate` | `string` | No | The start date of the requested date range. If omitted, the default is used. &lt;br /&gt;Default: **today's date** |
+| `useSiteSettingsStaffName` | `boolean` | No | When `true`, the staff DisplayName will be populated based on site-level settings. When `false` or omitted, the staff DisplayName will contain only the FirstName. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Appointments` | `object[] \| null` | No | Contains information about appointments and their details. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Appointments full type">
+
+```text
+{
+  GenderPreference?: string | null,
+  Duration?: number | null,
+  ProviderId?: string | null,
+  Id?: number | null,
+  Status?: string | null,
+  StartDateTime?: string | null,
+  EndDateTime?: string | null,
+  Notes?: string | null,
+  PartnerExternalId?: string | null,
+  StaffRequested?: boolean | null,
+  ProgramId?: number | null,
+  SessionTypeId?: number | null,
+  LocationId?: number | null,
+  StaffId?: number | null,
+  Staff?: {
+    Id?: number | null,
+    FirstName?: string | null,
+    LastName?: string | null,
+    DisplayName?: string | null
+  } | null,
+  ClientId?: string | null,
+  FirstAppointment?: boolean | null,
+  IsWaitlist?: boolean | null,
+  WaitlistEntryId?: number | null,
+  ClientServiceId?: number | null,
+  Resources?: {
+    Id?: number | null,
+    Name?: string | null
+  }[] | null,
+  AddOns?: {
+    Id?: number | null,
+    Name?: string | null,
+    StaffId?: number | null,
+    TypeId?: number | null
+  }[] | null,
+  OnlineDescription?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActiveSessionTimes
+
+`appointments.listActiveSessionTimes`
+
+This is not appointment availability but rather the active business hours for studios and which increments services can be booked at. See BookableItems for appointment availability. `ActiveSessionTimes` is the distinct union of those increments. When `SessionTypeIds` is supplied, `SessionTypeActiveSessionTimes` lists the increments for each requested session type. Pagination applies to `ActiveSessionTimes` only. Needs scheduleType or sessionTypeIds.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.appointments.listActiveSessionTimes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endTime` | `string` | No | Filters results to times that end on or before this time on the current date. Any date provided is ignored.. &lt;br /&gt;Default: **23:59:59** |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `scheduleType` | `All \| Class \| Enrollment \| Appointment \| Resource \| Media \| Arrival` | No | Filters on the provided the schedule type. Either `SessionTypeIds` or `ScheduleType` must be provided. |
+| `sessionTypeIds` | `number[]` | No | Filters on the provided session type IDs. Either `SessionTypeIds` or `ScheduleType` must be provided. |
+| `startTime` | `string` | No | Filters results to times that start on or after this time on the current date. Any date provided is ignored. &lt;br /&gt;Default: **00:00:00** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `ActiveSessionTimes` | `string[] \| null` | No | Distinct union of available start times. Note the following: * The times returned represent possibilities for scheduling a session, not necessarily currently scheduled sessions. * The response includes either all schedule types or those filtered by supplying `ScheduleType` or `SessionTypeIds`. * When more than one session type is requested, times from different scheduling grids are merged into this list. Use `SessionTypeActiveSessionTimes` to tell which times belong to which session type. * Pagination describes this list only. |
+| `SessionTypeActiveSessionTimes` | `object[] \| null` | No | Start times for each requested session type. Omitted when `SessionTypeIds` is not supplied. Each group's times are the times that session type offers, including when those grids are not subsets of each other. Increments are configured per program, so session types in the same program share a grid; the collection is still keyed by the session type ids on the request. This collection is the full set for the requested session types and is not paginated. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SessionTypeActiveSessionTimes full type">
+
+```text
+{
+  SessionTypeId?: number | null,
+  ActiveSessionTimes?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAddOns
+
+`appointments.listAddOns`
+
+Lists the active appointment add-ons (extra services booked on top of an appointment), optionally only those one staff member offers (staffId). Book one with appointments.addAddOn.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.appointments.listAddOns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `staffId` | `number` | No | Filter to add-ons only performed by this staff member. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `AddOns` | `object[] \| null` | No | A list of available add-ons. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AddOns full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null,
+  NumDeducted?: number | null,
+  CategoryId?: number | null,
+  Category?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableDates
+
+`appointments.listAvailableDates`
+
+Returns a list of dates to narrow down staff availability when booking. Dates are those which staff are scheduled to work and do not guarantee booking availabilities. After this call is made, use GET BookableItems to retrieve availabilities for specific dates before booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.appointments.listAvailableDates({ sessionTypeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endDate` | `string` | No | The end date of the requested date range. &lt;br /&gt;Default: **StartDate** |
+| `locationId` | `number` | No | optional requested location ID. |
+| `staffId` | `number` | No | optional requested staff ID. |
+| `startDate` | `string` | No | The start date of the requested date range. If omitted, the default is used. &lt;br /&gt;Default: **today’s date** |
+| `sessionTypeId` | `number` | Yes | required requested session type ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AvailableDates` | `string[] \| null` | No | A list of dates where scheduled appointment availability was found after applying request filters. |
+
+
+
+---
+
+## listBookableItems
+
+`appointments.listBookableItems`
+
+Returns a list of availabilities with the information needed to book appointments. Availabilities include information such as the location and its amenities, staff members, programs, and session types. Recommended to use with GET AvailableDates to see what dates the staff is scheduled to work and narrow down the dates searched. Recommended to use with GET ActiveSessionTimes to see which increments each business allows for booking appointments. Notes: - With a wider range of dates, this call may take longer to return results. - With a higher number of request.sessionTypeIds, this call may take longer to return results.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.appointments.listBookableItems({
+	sessionTypeIds: [46],
+	locationIds: [1],
+	startDate: '2026-12-15T00:00:00',
+	endDate: '2026-12-21T23:59:59',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | No | If provided, filters out the appointment with this ID. |
+| `endDate` | `string` | No | The end date of the requested date range. &lt;br /&gt;Default: **StartDate** |
+| `ignoreDefaultSessionLength` | `boolean` | No | When `true`, availabilities that are non-default return, for example, a 30-minute availability with a 60-minute default session length.&lt;br /&gt; When `false`, only availabilities that have the default session length return. |
+| `includeResourceAvailability` | `boolean` | No | When `true`, resource availabilities for the session type are returned.&lt;br /&gt; When `false`, resource availabilities are not returned default. |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `locationIds` | `number[]` | No | A list of the requested location IDs. |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `staffIds` | `number[]` | No | A list of the requested staff IDs. Omit parameter to return all staff availabilities. |
+| `startDate` | `string` | No | The start date of the requested date range. &lt;br /&gt;Default: **today’s date** |
+| `sessionTypeIds` | `number[]` | Yes | A list of the requested session type IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Availabilities` | `object[] \| null` | No | Contains information about the availabilities for appointment booking. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Availabilities full type">
+
+```text
+{
+  Id?: number | null,
+  Staff?: {
+    Active?: boolean | null,
+    Address?: string | null,
+    AppointmentInstructor?: boolean | null,
+    AlwaysAllowDoubleBooking?: boolean | null,
+    Bio?: string | null,
+    City?: string | null,
+    Country?: string | null,
+    Email?: string | null,
+    FirstName?: string | null,
+    DisplayName?: string | null,
+    HomePhone?: string | null,
+    Id?: number | null,
+    IndependentContractor?: boolean | null,
+    IsMale?: boolean | null,
+    LastName?: string | null,
+    MobilePhone?: string | null,
+    Name?: string | null,
+    PostalCode?: string | null,
+    ClassTeacher?: boolean | null,
+    SortOrder?: number | null,
+    State?: string | null,
+    WorkPhone?: string | null,
+    ImageUrl?: string | null,
+    ClassAssistant?: boolean | null,
+    ClassAssistant2?: boolean | null,
+    EmploymentStart?: string | null,
+    EmploymentEnd?: string | null,
+    ProviderIDs?: string[] | null,
+    Rep?: boolean | null,
+    Rep2?: boolean | null,
+    Rep3?: boolean | null,
+    Rep4?: boolean | null,
+    Rep5?: boolean | null,
+    Rep6?: boolean | null,
+    StaffSettings?: {
+      UseStaffNicknames?: boolean | null,
+      ShowStaffLastNamesOnSchedules?: boolean | null
+    } | null,
+    Appointments?: {
+      GenderPreference?: string | null,
+      Duration?: number | null,
+      ProviderId?: string | null,
+      Id?: number | null,
+      Status?: string | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      Notes?: string | null,
+      PartnerExternalId?: string | null,
+      StaffRequested?: boolean | null,
+      ProgramId?: number | null,
+      SessionTypeId?: number | null,
+      LocationId?: number | null,
+      StaffId?: number | null,
+      Staff?: {
+        Id?: number | null,
+        FirstName?: string | null,
+        LastName?: string | null,
+        DisplayName?: string | null
+      } | null,
+      ClientId?: string | null,
+      FirstAppointment?: boolean | null,
+      IsWaitlist?: boolean | null,
+      WaitlistEntryId?: number | null,
+      ClientServiceId?: number | null,
+      Resources?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      AddOns?: {
+        Id?: number | null,
+        Name?: string | null,
+        StaffId?: number | null,
+        TypeId?: number | null
+      }[] | null,
+      OnlineDescription?: string | null
+    }[] | null,
+    Unavailabilities?: {
+      Id?: number | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      Description?: string | null
+    }[] | null,
+    Availabilities?: {
+      Id?: number | null,
+      Staff?: {
+        Active?: boolean | null,
+        Address?: string | null,
+        AppointmentInstructor?: boolean | null,
+        AlwaysAllowDoubleBooking?: boolean | null,
+        Bio?: string | null,
+        City?: string | null,
+        Country?: string | null,
+        Email?: string | null,
+        FirstName?: string | null,
+        DisplayName?: string | null,
+        HomePhone?: string | null,
+        Id?: number | null,
+        IndependentContractor?: boolean | null,
+        IsMale?: boolean | null,
+        LastName?: string | null,
+        MobilePhone?: string | null,
+        Name?: string | null,
+        PostalCode?: string | null,
+        ClassTeacher?: boolean | null,
+        SortOrder?: number | null,
+        State?: string | null,
+        WorkPhone?: string | null,
+        ImageUrl?: string | null,
+        ClassAssistant?: boolean | null,
+        ClassAssistant2?: boolean | null,
+        EmploymentStart?: string | null,
+        EmploymentEnd?: string | null,
+        ProviderIDs?: string[] | null,
+        Rep?: boolean | null,
+        Rep2?: boolean | null,
+        Rep3?: boolean | null,
+        Rep4?: boolean | null,
+        Rep5?: boolean | null,
+        Rep6?: boolean | null,
+        StaffSettings?: {
+          UseStaffNicknames?: boolean | null,
+          ShowStaffLastNamesOnSchedules?: boolean | null
+        } | null,
+        Appointments?: {
+          GenderPreference?: string | null,
+          Duration?: number | null,
+          ProviderId?: string | null,
+          Id?: number | null,
+          Status?: string | null,
+          StartDateTime?: string | null,
+          EndDateTime?: string | null,
+          Notes?: string | null,
+          PartnerExternalId?: string | null,
+          StaffRequested?: boolean | null,
+          ProgramId?: number | null,
+          SessionTypeId?: number | null,
+          LocationId?: number | null,
+          StaffId?: number | null,
+          Staff?: {
+            Id?: number | null,
+            FirstName?: string | null,
+            LastName?: string | null,
+            DisplayName?: string | null
+          } | null,
+          ClientId?: string | null,
+          FirstAppointment?: boolean | null,
+          IsWaitlist?: boolean | null,
+          WaitlistEntryId?: number | null,
+          ClientServiceId?: number | null,
+          Resources?: {
+            Id?: number | null,
+            Name?: string | null
+          }[] | null,
+          AddOns?: {
+            Id?: number | null,
+            Name?: string | null,
+            StaffId?: number | null,
+            TypeId?: number | null
+          }[] | null,
+          OnlineDescription?: string | null
+        }[] | null,
+        Unavailabilities?: {
+          Id?: number | null,
+          StartDateTime?: string | null,
+          EndDateTime?: string | null,
+          Description?: string | null
+        }[] | null,
+        Availabilities?: (recursive)[] | null,
+        EmpID?: string | null,
+        DefaultClassPayRate?: number | null
+      } | null,
+      SessionType?: {
+        Type?: string | null,
+        DefaultTimeLength?: number | null,
+        StaffTimeLength?: number | null,
+        Id?: number | null,
+        Name?: string | null,
+        OnlineDescription?: string | null,
+        NumDeducted?: number | null,
+        ProgramId?: number | null,
+        Category?: string | null,
+        CategoryId?: number | null,
+        Subcategory?: string | null,
+        SubcategoryId?: number | null,
+        AvailableForAddOn?: boolean | null,
+        ResourceRequired?: boolean | null
+      } | null,
+      Programs?: {
+        Id?: number | null,
+        Name?: string | null,
+        ScheduleType?: string | null,
+        CancelOffset?: number | null,
+        ContentFormats?: string[] | null,
+        PricingRelationships?: {
+          PaysFor?: number[] | null,
+          PaidBy?: number[] | null
+        } | null
+      }[] | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      BookableEndDateTime?: string | null,
+      Location?: {
+        AdditionalImageURLs?: string[] | null,
+        Address?: string | null,
+        Address2?: string | null,
+        Amenities?: {
+          Id?: number | null,
+          Name?: string | null
+        }[] | null,
+        BusinessDescription?: string | null,
+        City?: string | null,
+        Description?: string | null,
+        HasClasses?: boolean | null,
+        Id?: number | null,
+        Latitude?: number | null,
+        Longitude?: number | null,
+        Name?: string | null,
+        Phone?: string | null,
+        PhoneExtension?: string | null,
+        PostalCode?: string | null,
+        SiteID?: number | null,
+        StateProvCode?: string | null,
+        Tax1?: number | null,
+        Tax2?: number | null,
+        Tax3?: number | null,
+        Tax4?: number | null,
+        Tax5?: number | null,
+        TotalNumberOfRatings?: number | null,
+        AverageRating?: number | null,
+        TotalNumberOfDeals?: number | null
+      } | null,
+      PrepTime?: number | null,
+      FinishTime?: number | null,
+      IsMasked?: boolean | null,
+      ShowPublic?: boolean | null,
+      ResourceAvailabilities?: {
+        ResourceId?: number | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null
+      }[] | null
+    }[] | null,
+    EmpID?: string | null,
+    DefaultClassPayRate?: number | null
+  } | null,
+  SessionType?: {
+    Type?: string | null,
+    DefaultTimeLength?: number | null,
+    StaffTimeLength?: number | null,
+    Id?: number | null,
+    Name?: string | null,
+    OnlineDescription?: string | null,
+    NumDeducted?: number | null,
+    ProgramId?: number | null,
+    Category?: string | null,
+    CategoryId?: number | null,
+    Subcategory?: string | null,
+    SubcategoryId?: number | null,
+    AvailableForAddOn?: boolean | null,
+    ResourceRequired?: boolean | null
+  } | null,
+  Programs?: {
+    Id?: number | null,
+    Name?: string | null,
+    ScheduleType?: string | null,
+    CancelOffset?: number | null,
+    ContentFormats?: string[] | null,
+    PricingRelationships?: {
+      PaysFor?: number[] | null,
+      PaidBy?: number[] | null
+    } | null
+  }[] | null,
+  StartDateTime?: string | null,
+  EndDateTime?: string | null,
+  BookableEndDateTime?: string | null,
+  Location?: {
+    AdditionalImageURLs?: string[] | null,
+    Address?: string | null,
+    Address2?: string | null,
+    Amenities?: {
+      Id?: number | null,
+      Name?: string | null
+    }[] | null,
+    BusinessDescription?: string | null,
+    City?: string | null,
+    Description?: string | null,
+    HasClasses?: boolean | null,
+    Id?: number | null,
+    Latitude?: number | null,
+    Longitude?: number | null,
+    Name?: string | null,
+    Phone?: string | null,
+    PhoneExtension?: string | null,
+    PostalCode?: string | null,
+    SiteID?: number | null,
+    StateProvCode?: string | null,
+    Tax1?: number | null,
+    Tax2?: number | null,
+    Tax3?: number | null,
+    Tax4?: number | null,
+    Tax5?: number | null,
+    TotalNumberOfRatings?: number | null,
+    AverageRating?: number | null,
+    TotalNumberOfDeals?: number | null
+  } | null,
+  PrepTime?: number | null,
+  FinishTime?: number | null,
+  IsMasked?: boolean | null,
+  ShowPublic?: boolean | null,
+  ResourceAvailabilities?: {
+    ResourceId?: number | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listScheduleItems
+
+`appointments.listScheduleItems`
+
+Returns a list of schedule items, including appointments, availabilities, and unavailabilities. Unavailabilities are the times at which appointments cannot be booked, for example, on holidays or after hours when the business is closed.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.appointments.listScheduleItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endDate` | `string` | No | The end date of the requested date range. &lt;br /&gt;Default: **today’s date** |
+| `ignorePrepFinishTimes` | `boolean` | No | When `true`, appointment preparation and finish unavailabilities are not returned. &lt;br /&gt;Default: **false** |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `locationIds` | `number[]` | No | A list of requested location IDs. |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `staffIds` | `number[]` | No | A list of requested staff IDs. |
+| `startDate` | `string` | No | The start date of the requested date range. &lt;br /&gt;Default: **today’s date** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `StaffMembers` | `object[] \| null` | No | Contains information about staff members with schedule items. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="StaffMembers full type">
+
+```text
+{
+  Active?: boolean | null,
+  Address?: string | null,
+  AppointmentInstructor?: boolean | null,
+  AlwaysAllowDoubleBooking?: boolean | null,
+  Bio?: string | null,
+  City?: string | null,
+  Country?: string | null,
+  Email?: string | null,
+  FirstName?: string | null,
+  DisplayName?: string | null,
+  HomePhone?: string | null,
+  Id?: number | null,
+  IndependentContractor?: boolean | null,
+  IsMale?: boolean | null,
+  LastName?: string | null,
+  MobilePhone?: string | null,
+  Name?: string | null,
+  PostalCode?: string | null,
+  ClassTeacher?: boolean | null,
+  SortOrder?: number | null,
+  State?: string | null,
+  WorkPhone?: string | null,
+  ImageUrl?: string | null,
+  ClassAssistant?: boolean | null,
+  ClassAssistant2?: boolean | null,
+  EmploymentStart?: string | null,
+  EmploymentEnd?: string | null,
+  ProviderIDs?: string[] | null,
+  Rep?: boolean | null,
+  Rep2?: boolean | null,
+  Rep3?: boolean | null,
+  Rep4?: boolean | null,
+  Rep5?: boolean | null,
+  Rep6?: boolean | null,
+  StaffSettings?: {
+    UseStaffNicknames?: boolean | null,
+    ShowStaffLastNamesOnSchedules?: boolean | null
+  } | null,
+  Appointments?: {
+    GenderPreference?: string | null,
+    Duration?: number | null,
+    ProviderId?: string | null,
+    Id?: number | null,
+    Status?: string | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    Notes?: string | null,
+    PartnerExternalId?: string | null,
+    StaffRequested?: boolean | null,
+    ProgramId?: number | null,
+    SessionTypeId?: number | null,
+    LocationId?: number | null,
+    StaffId?: number | null,
+    Staff?: {
+      Id?: number | null,
+      FirstName?: string | null,
+      LastName?: string | null,
+      DisplayName?: string | null
+    } | null,
+    ClientId?: string | null,
+    FirstAppointment?: boolean | null,
+    IsWaitlist?: boolean | null,
+    WaitlistEntryId?: number | null,
+    ClientServiceId?: number | null,
+    Resources?: {
+      Id?: number | null,
+      Name?: string | null
+    }[] | null,
+    AddOns?: {
+      Id?: number | null,
+      Name?: string | null,
+      StaffId?: number | null,
+      TypeId?: number | null
+    }[] | null,
+    OnlineDescription?: string | null
+  }[] | null,
+  Unavailabilities?: {
+    Id?: number | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    Description?: string | null
+  }[] | null,
+  Availabilities?: {
+    Id?: number | null,
+    Staff?: {
+      Active?: boolean | null,
+      Address?: string | null,
+      AppointmentInstructor?: boolean | null,
+      AlwaysAllowDoubleBooking?: boolean | null,
+      Bio?: string | null,
+      City?: string | null,
+      Country?: string | null,
+      Email?: string | null,
+      FirstName?: string | null,
+      DisplayName?: string | null,
+      HomePhone?: string | null,
+      Id?: number | null,
+      IndependentContractor?: boolean | null,
+      IsMale?: boolean | null,
+      LastName?: string | null,
+      MobilePhone?: string | null,
+      Name?: string | null,
+      PostalCode?: string | null,
+      ClassTeacher?: boolean | null,
+      SortOrder?: number | null,
+      State?: string | null,
+      WorkPhone?: string | null,
+      ImageUrl?: string | null,
+      ClassAssistant?: boolean | null,
+      ClassAssistant2?: boolean | null,
+      EmploymentStart?: string | null,
+      EmploymentEnd?: string | null,
+      ProviderIDs?: string[] | null,
+      Rep?: boolean | null,
+      Rep2?: boolean | null,
+      Rep3?: boolean | null,
+      Rep4?: boolean | null,
+      Rep5?: boolean | null,
+      Rep6?: boolean | null,
+      StaffSettings?: {
+        UseStaffNicknames?: boolean | null,
+        ShowStaffLastNamesOnSchedules?: boolean | null
+      } | null,
+      Appointments?: {
+        GenderPreference?: string | null,
+        Duration?: number | null,
+        ProviderId?: string | null,
+        Id?: number | null,
+        Status?: string | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Notes?: string | null,
+        PartnerExternalId?: string | null,
+        StaffRequested?: boolean | null,
+        ProgramId?: number | null,
+        SessionTypeId?: number | null,
+        LocationId?: number | null,
+        StaffId?: number | null,
+        Staff?: {
+          Id?: number | null,
+          FirstName?: string | null,
+          LastName?: string | null,
+          DisplayName?: string | null
+        } | null,
+        ClientId?: string | null,
+        FirstAppointment?: boolean | null,
+        IsWaitlist?: boolean | null,
+        WaitlistEntryId?: number | null,
+        ClientServiceId?: number | null,
+        Resources?: {
+          Id?: number | null,
+          Name?: string | null
+        }[] | null,
+        AddOns?: {
+          Id?: number | null,
+          Name?: string | null,
+          StaffId?: number | null,
+          TypeId?: number | null
+        }[] | null,
+        OnlineDescription?: string | null
+      }[] | null,
+      Unavailabilities?: {
+        Id?: number | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Description?: string | null
+      }[] | null,
+      Availabilities?: (recursive)[] | null,
+      EmpID?: string | null,
+      DefaultClassPayRate?: number | null
+    } | null,
+    SessionType?: {
+      Type?: string | null,
+      DefaultTimeLength?: number | null,
+      StaffTimeLength?: number | null,
+      Id?: number | null,
+      Name?: string | null,
+      OnlineDescription?: string | null,
+      NumDeducted?: number | null,
+      ProgramId?: number | null,
+      Category?: string | null,
+      CategoryId?: number | null,
+      Subcategory?: string | null,
+      SubcategoryId?: number | null,
+      AvailableForAddOn?: boolean | null,
+      ResourceRequired?: boolean | null
+    } | null,
+    Programs?: {
+      Id?: number | null,
+      Name?: string | null,
+      ScheduleType?: string | null,
+      CancelOffset?: number | null,
+      ContentFormats?: string[] | null,
+      PricingRelationships?: {
+        PaysFor?: number[] | null,
+        PaidBy?: number[] | null
+      } | null
+    }[] | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    BookableEndDateTime?: string | null,
+    Location?: {
+      AdditionalImageURLs?: string[] | null,
+      Address?: string | null,
+      Address2?: string | null,
+      Amenities?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      BusinessDescription?: string | null,
+      City?: string | null,
+      Description?: string | null,
+      HasClasses?: boolean | null,
+      Id?: number | null,
+      Latitude?: number | null,
+      Longitude?: number | null,
+      Name?: string | null,
+      Phone?: string | null,
+      PhoneExtension?: string | null,
+      PostalCode?: string | null,
+      SiteID?: number | null,
+      StateProvCode?: string | null,
+      Tax1?: number | null,
+      Tax2?: number | null,
+      Tax3?: number | null,
+      Tax4?: number | null,
+      Tax5?: number | null,
+      TotalNumberOfRatings?: number | null,
+      AverageRating?: number | null,
+      TotalNumberOfDeals?: number | null
+    } | null,
+    PrepTime?: number | null,
+    FinishTime?: number | null,
+    IsMasked?: boolean | null,
+    ShowPublic?: boolean | null,
+    ResourceAvailabilities?: {
+      ResourceId?: number | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null
+    }[] | null
+  }[] | null,
+  EmpID?: string | null,
+  DefaultClassPayRate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnavailabilities
+
+`appointments.listUnavailabilities`
+
+Lists the times staff cannot be booked (holidays, time off, after hours) in a date range, optionally for some staff.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.appointments.listUnavailabilities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endDate` | `string` | No | The end date of the requested date range. &lt;br /&gt;Default: **today’s date** |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `staffIds` | `number[]` | No | A list of requested staff IDs. |
+| `startDate` | `string` | No | The start date of the requested date range. &lt;br /&gt;Default: **today’s date** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Unavailabilities` | `object[] \| null` | No | Contains information about unavailabilities |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Unavailabilities full type">
+
+```text
+{
+  Id?: number | null,
+  StaffId?: number | null,
+  StartDateTime?: string | null,
+  EndDateTime?: string | null,
+  Description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromWaitlist
+
+`appointments.removeFromWaitlist`
+
+Removes appointment requests from the waiting list, by their waitlist entry ids (waitlistEntryIds). Removes the appointment requests from the waiting list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.appointments.removeFromWaitlist({
+	waitlistEntryIds: [5521],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `waitlistEntryIds` | `number[]` | Yes | A list of `WaitlistEntryIds` to remove from the waiting list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mindbody accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`appointments.update`
+
+To update the information for a specific appointment, you must have a staff user token with the proper permissions. Note that you can only update the appointment’s `StartDateTime`, `EndDateTime`, `StaffId`, `Notes`, and `SessionTypeId`. Moves or changes the booked appointment, or cancels it (Execute). An email goes out only when SendEmail is true and the client has an email address and automatic emails set up.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mindbody.api.appointments.update({ AppointmentId: 31847, StartDateTime: '2026-12-16T10:00:00', SendEmail: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AppointmentId` | `number` | Yes | A unique ID for the appointment. |
+| `EndDateTime` | `string` | No | The end date and time of the new appointment. &lt;br /&gt;Default: **StartDateTime**, offset by the staff member’s default appointment duration. |
+| `Execute` | `string` | No | The action taken to add this appointment. Possible values are: confirm, unconfirm, arrive, unarrive, cancel, latecancel, complete. |
+| `GenderPreference` | `string` | No | The client’s service provider gender preference. |
+| `Notes` | `string` | No | Any general notes about this appointment. |
+| `PartnerExternalId` | `string` | No | Optional external key for api partners. |
+| `ProviderId` | `string` | No | If a user has Complementary and Alternative Medicine features enabled, this parameter assigns a provider ID to the appointment. |
+| `ResourceIds` | `number[]` | No | A list of resource IDs to associate with the new appointment. |
+| `SendEmail` | `boolean` | No | Whether to send client an email for cancellations. An email is sent only if the client has an email address and automatic emails have been set up. &lt;br /&gt;Default: **false** |
+| `SessionTypeId` | `number` | No | The session type associated with the new appointment. |
+| `StaffId` | `number` | No | The ID of the staff member who is adding the new appointment. |
+| `StartDateTime` | `string` | No | The start date and time of the new appointment. |
+| `ApplyPayment` | `boolean` | No | When `true`, appointment will be updated with a current applicable client service from the clients account. &lt;br /&gt;Default: **false** |
+| `Test` | `boolean` | No | When `true`, indicates that the method is to be validated, but no new appointment data is added. &lt;br /&gt;Default: **false** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Appointment` | `object \| null` | No | Contains information about an appointment. |
+
+<AccordionGroup>
+<Accordion title="Appointment full type">
+
+```text
+{
+  GenderPreference?: string | null,
+  Duration?: number | null,
+  ProviderId?: string | null,
+  Id?: number | null,
+  Status?: string | null,
+  StartDateTime?: string | null,
+  EndDateTime?: string | null,
+  Notes?: string | null,
+  PartnerExternalId?: string | null,
+  StaffRequested?: boolean | null,
+  ProgramId?: number | null,
+  SessionTypeId?: number | null,
+  LocationId?: number | null,
+  StaffId?: number | null,
+  Staff?: {
+    Id?: number | null,
+    FirstName?: string | null,
+    LastName?: string | null,
+    DisplayName?: string | null
+  } | null,
+  ClientId?: string | null,
+  FirstAppointment?: boolean | null,
+  IsWaitlist?: boolean | null,
+  WaitlistEntryId?: number | null,
+  ClientServiceId?: number | null,
+  Resources?: {
+    Id?: number | null,
+    Name?: string | null
+  }[] | null,
+  AddOns?: {
+    Id?: number | null,
+    Name?: string | null,
+    StaffId?: number | null,
+    TypeId?: number | null
+  }[] | null,
+  OnlineDescription?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAvailability
+
+`appointments.updateAvailability`
+
+To update the information for a specific availability or unavailability of the staff. Note: You must have a staff user token with the required permissions. PublicDisplay can put the availability on the online schedule for clients (Show) or show it without the staff member (Mask).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.appointments.updateAvailability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AvailabilityIds` | `number[]` | No | Unique IDs for the availabilities or unavailabilities. |
+| `PublicDisplay` | `Hide \| Show \| Mask` | No | Choice that decides whether the availablity should be publicly visible, masked or hidden. |
+| `DaysOfWeek` | `(Sunday \| Monday \| Tuesday \| Wednesday \| Thursday \| Friday \| Saturday)[]` | No | The days of week to update the availabilities or unavailabilities.&lt;br /&gt; Default: **All** |
+| `ProgramIds` | `number[]` | No | The program Id to be set for the availabilities. Default: **All** |
+| `StartDateTime` | `string` | No | The start date and time for the availabilities or unavailabilities. |
+| `EndDateTime` | `string` | No | The end date and time for the availabilities or unavailabilities. |
+| `LocationId` | `number` | No | The location Id to be updated for the provided availability Ids. |
+| `UnavailableDescription` | `string` | No | The description for unavailability. |
+| `Test` | `boolean` | No | When `true`, the request ensures that its parameters are valid without affecting real data. When ``false`, the request performs as intended and may affect live client data. Default: **false** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StaffMembers` | `object[] \| null` | No | This is the success list of the trainer availability |
+| `Errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="StaffMembers full type">
+
+```text
+{
+  Active?: boolean | null,
+  Address?: string | null,
+  AppointmentInstructor?: boolean | null,
+  AlwaysAllowDoubleBooking?: boolean | null,
+  Bio?: string | null,
+  City?: string | null,
+  Country?: string | null,
+  Email?: string | null,
+  FirstName?: string | null,
+  DisplayName?: string | null,
+  HomePhone?: string | null,
+  Id?: number | null,
+  IndependentContractor?: boolean | null,
+  IsMale?: boolean | null,
+  LastName?: string | null,
+  MobilePhone?: string | null,
+  Name?: string | null,
+  PostalCode?: string | null,
+  ClassTeacher?: boolean | null,
+  SortOrder?: number | null,
+  State?: string | null,
+  WorkPhone?: string | null,
+  ImageUrl?: string | null,
+  ClassAssistant?: boolean | null,
+  ClassAssistant2?: boolean | null,
+  EmploymentStart?: string | null,
+  EmploymentEnd?: string | null,
+  ProviderIDs?: string[] | null,
+  Rep?: boolean | null,
+  Rep2?: boolean | null,
+  Rep3?: boolean | null,
+  Rep4?: boolean | null,
+  Rep5?: boolean | null,
+  Rep6?: boolean | null,
+  StaffSettings?: {
+    UseStaffNicknames?: boolean | null,
+    ShowStaffLastNamesOnSchedules?: boolean | null
+  } | null,
+  Appointments?: {
+    GenderPreference?: string | null,
+    Duration?: number | null,
+    ProviderId?: string | null,
+    Id?: number | null,
+    Status?: string | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    Notes?: string | null,
+    PartnerExternalId?: string | null,
+    StaffRequested?: boolean | null,
+    ProgramId?: number | null,
+    SessionTypeId?: number | null,
+    LocationId?: number | null,
+    StaffId?: number | null,
+    Staff?: {
+      Id?: number | null,
+      FirstName?: string | null,
+      LastName?: string | null,
+      DisplayName?: string | null
+    } | null,
+    ClientId?: string | null,
+    FirstAppointment?: boolean | null,
+    IsWaitlist?: boolean | null,
+    WaitlistEntryId?: number | null,
+    ClientServiceId?: number | null,
+    Resources?: {
+      Id?: number | null,
+      Name?: string | null
+    }[] | null,
+    AddOns?: {
+      Id?: number | null,
+      Name?: string | null,
+      StaffId?: number | null,
+      TypeId?: number | null
+    }[] | null,
+    OnlineDescription?: string | null
+  }[] | null,
+  Unavailabilities?: {
+    Id?: number | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    Description?: string | null
+  }[] | null,
+  Availabilities?: {
+    Id?: number | null,
+    Staff?: {
+      Active?: boolean | null,
+      Address?: string | null,
+      AppointmentInstructor?: boolean | null,
+      AlwaysAllowDoubleBooking?: boolean | null,
+      Bio?: string | null,
+      City?: string | null,
+      Country?: string | null,
+      Email?: string | null,
+      FirstName?: string | null,
+      DisplayName?: string | null,
+      HomePhone?: string | null,
+      Id?: number | null,
+      IndependentContractor?: boolean | null,
+      IsMale?: boolean | null,
+      LastName?: string | null,
+      MobilePhone?: string | null,
+      Name?: string | null,
+      PostalCode?: string | null,
+      ClassTeacher?: boolean | null,
+      SortOrder?: number | null,
+      State?: string | null,
+      WorkPhone?: string | null,
+      ImageUrl?: string | null,
+      ClassAssistant?: boolean | null,
+      ClassAssistant2?: boolean | null,
+      EmploymentStart?: string | null,
+      EmploymentEnd?: string | null,
+      ProviderIDs?: string[] | null,
+      Rep?: boolean | null,
+      Rep2?: boolean | null,
+      Rep3?: boolean | null,
+      Rep4?: boolean | null,
+      Rep5?: boolean | null,
+      Rep6?: boolean | null,
+      StaffSettings?: {
+        UseStaffNicknames?: boolean | null,
+        ShowStaffLastNamesOnSchedules?: boolean | null
+      } | null,
+      Appointments?: {
+        GenderPreference?: string | null,
+        Duration?: number | null,
+        ProviderId?: string | null,
+        Id?: number | null,
+        Status?: string | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Notes?: string | null,
+        PartnerExternalId?: string | null,
+        StaffRequested?: boolean | null,
+        ProgramId?: number | null,
+        SessionTypeId?: number | null,
+        LocationId?: number | null,
+        StaffId?: number | null,
+        Staff?: {
+          Id?: number | null,
+          FirstName?: string | null,
+          LastName?: string | null,
+          DisplayName?: string | null
+        } | null,
+        ClientId?: string | null,
+        FirstAppointment?: boolean | null,
+        IsWaitlist?: boolean | null,
+        WaitlistEntryId?: number | null,
+        ClientServiceId?: number | null,
+        Resources?: {
+          Id?: number | null,
+          Name?: string | null
+        }[] | null,
+        AddOns?: {
+          Id?: number | null,
+          Name?: string | null,
+          StaffId?: number | null,
+          TypeId?: number | null
+        }[] | null,
+        OnlineDescription?: string | null
+      }[] | null,
+      Unavailabilities?: {
+        Id?: number | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Description?: string | null
+      }[] | null,
+      Availabilities?: (recursive)[] | null,
+      EmpID?: string | null,
+      DefaultClassPayRate?: number | null
+    } | null,
+    SessionType?: {
+      Type?: string | null,
+      DefaultTimeLength?: number | null,
+      StaffTimeLength?: number | null,
+      Id?: number | null,
+      Name?: string | null,
+      OnlineDescription?: string | null,
+      NumDeducted?: number | null,
+      ProgramId?: number | null,
+      Category?: string | null,
+      CategoryId?: number | null,
+      Subcategory?: string | null,
+      SubcategoryId?: number | null,
+      AvailableForAddOn?: boolean | null,
+      ResourceRequired?: boolean | null
+    } | null,
+    Programs?: {
+      Id?: number | null,
+      Name?: string | null,
+      ScheduleType?: string | null,
+      CancelOffset?: number | null,
+      ContentFormats?: string[] | null,
+      PricingRelationships?: {
+        PaysFor?: number[] | null,
+        PaidBy?: number[] | null
+      } | null
+    }[] | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    BookableEndDateTime?: string | null,
+    Location?: {
+      AdditionalImageURLs?: string[] | null,
+      Address?: string | null,
+      Address2?: string | null,
+      Amenities?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      BusinessDescription?: string | null,
+      City?: string | null,
+      Description?: string | null,
+      HasClasses?: boolean | null,
+      Id?: number | null,
+      Latitude?: number | null,
+      Longitude?: number | null,
+      Name?: string | null,
+      Phone?: string | null,
+      PhoneExtension?: string | null,
+      PostalCode?: string | null,
+      SiteID?: number | null,
+      StateProvCode?: string | null,
+      Tax1?: number | null,
+      Tax2?: number | null,
+      Tax3?: number | null,
+      Tax4?: number | null,
+      Tax5?: number | null,
+      TotalNumberOfRatings?: number | null,
+      AverageRating?: number | null,
+      TotalNumberOfDeals?: number | null
+    } | null,
+    PrepTime?: number | null,
+    FinishTime?: number | null,
+    IsMasked?: boolean | null,
+    ShowPublic?: boolean | null,
+    ResourceAvailabilities?: {
+      ResourceId?: number | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null
+    }[] | null
+  }[] | null,
+  EmpID?: string | null,
+  DefaultClassPayRate?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  Message?: string | null,
+  Code?: string | null,
+  ReasonCode?: string | null,
+  ModifiedDateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,75 @@
+---
+title: "Egnyte API: Hybrid Search"
+sidebarTitle: "Hybrid Search"
+description: "Egnyte API reference for Hybrid Search: 1 `egnyte.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`hybridSearch.create`
+
+Hybrid semantic and keyword search.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.hybridSearch.create({ query: 'Presentation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Natural language search query |
+| `semanticWeight` | `number` | No | Weight given to semantic (vector) search vs keyword search (0=keyword only, 1=semantic only) |
+| `folderPath` | `string` | No | Restrict search to files under this folder path |
+| `limit` | `number` | No | Maximum number of results to return |
+| `fileTypes` | `string[]` | No | List of file extensions to include (e.g. ["pdf","docx"]) |
+| `dateFrom` | `string` | No | Filter files modified on or after this ISO 8601 date |
+| `dateTo` | `string` | No | Filter files modified on or before this ISO 8601 date |
+| `createdBy` | `number` | No | Filter by user ID of file creator |
+| `modifiedBy` | `number` | No | Filter by user ID of last modifier |
+| `includeArchived` | `boolean` | No | Whether to include archived files in results |
+| `page` | `number` | No | Zero-based page number for pagination |
+| `size` | `number` | No | Number of results per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `first` | `boolean \| null` | No | — |
+| `last` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  filename?: string | null,
+  entryId?: string | null,
+  objectId?: string | null,
+  chunks?: {
+    chunkId?: string | null,
+    score?: number | null,
+    text?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

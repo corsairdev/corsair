@@ -1,0 +1,196 @@
+---
+title: "InboxKit API: Client Id Requests"
+sidebarTitle: "Client Id Requests"
+description: "InboxKit API reference for Client Id Requests: 3 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`clientIdRequests.getStatus`
+
+Current status of a client ID request. Microsoft stays processing for minutes, so poll.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.clientIdRequests.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `requestId` | `string` | Yes | Unique identifier of the client ID request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  domain_name?: string | null,
+  client_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null,
+  error_message?: string | null,
+  delegated?: boolean | null,
+  scopes?: (string | null)[] | null,
+  platform?: string | null,
+  app_roles?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## initiate
+
+`clientIdRequests.initiate`
+
+Authorize an app's client ID on a domain, as a trusted app or with domain-wide delegation on Google, or tenant-wide consent on Microsoft. This can give the app access to every mailbox on the domain. The domain needs an admin mailbox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.clientIdRequests.initiate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domain` | `string` | Yes | Domain name the client ID is authorized on. Must exist in your workspace and have an admin mailbox. |
+| `client_id` | `string` | Yes | The app to authorize. On GOOGLE, the OAuth 2.0 client ID (numeric, or ending in .apps.googleusercontent.com). On MICROSOFT/AZURE, the Entra application id, which is a GUID. |
+| `request_data` | `Record<string, any>` | No | Optional metadata or additional data for the request |
+| `delegated` | `boolean` | No | GOOGLE only. When false (default) the client ID is marked as a trusted app in Google Admin; when true it is registered under domain-wide delegation with the scopes given. |
+| `scopes` | `string[]` | No | Delegated OAuth scopes to grant - permissions that apply when a signed-in user acts through the app. |
+| `platform` | `GOOGLE \| MICROSOFT \| AZURE` | No | Which platform this client ID is for. Only needed when the domain has admin mailboxes on more than one platform - otherwise the platform is read from the domain's admin mailbox and a value that contradicts it is… |
+| `app_roles` | `string[]` | No | MICROSOFT/AZURE only. Application permissions to grant, assigned as appRoleAssignments so the app can act as itself with a client-credentials (app-only) token. |
+
+A Microsoft application role such as `Mail.Read` can reach every mailbox in the tenant. Check the client ID, scopes and roles before you call this.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Success message |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  domain_name?: string | null,
+  client_id?: string | null,
+  created_at?: string | null,
+  delegated?: boolean | null,
+  scopes?: (string | null)[] | null,
+  platform?: string | null,
+  app_roles?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clientIdRequests.list`
+
+Client ID requests, filtered by status or domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.clientIdRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Page number for pagination (default: 1) |
+| `limit` | `number` | No | Number of items per page (default: 10, max: 100) |
+| `status` | `queued \| pending \| processing \| completed \| failed \| errored \| cancelled` | No | Filter by request status |
+| `domain_name` | `string` | No | Filter by domain name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | Array of client ID requests |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  domain_name?: string | null,
+  client_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null,
+  error_message?: string | null,
+  delegated?: boolean | null,
+  scopes?: (string | null)[] | null,
+  platform?: string | null,
+  app_roles?: (string | null)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_items?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

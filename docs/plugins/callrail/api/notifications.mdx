@@ -1,0 +1,205 @@
+---
+title: "CallRail API: Notifications"
+sidebarTitle: "Notifications"
+description: "CallRail API reference for Notifications: 4 `callrail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CallRail API reference](/plugins/callrail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notifications.create`
+
+Creating a Notification in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.notifications.create({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `user_id` | `string` | No | Indicates the user to receive these notifications. If neither an `email` or `user_id` is specified in the request, the notification will be assigned to the authorized user. |
+| `email` | `string` | No | Indicates the email-only user to receive these notifications. If the notification is being created for an email-only user, a `company_id` or `tracker_id` must also be specified and only a type of `send_email` is allowed. If neither an `email` or `user_id` is specified in the request, the notification will be assigned to the authorized user. |
+| `agent_id` | `string` | No | Limit this notification to calls/sms to the specified agent. If not specified, this notification is not limited by agent. This field does not assign the notification to the agent. To assign a notification to a specific user, use the `user_id` field. |
+| `company_id` | `string` | No | Limit this notification to the specified company. If not specified, this notification is not limited by company. |
+| `tracker_id` | `string` | No | Limit this notification to the specified tracker. If not specified, this notification is not limited by tracker. |
+| `call_enabled` | `boolean` | No | Whether or not notifications are enabled for incoming calls. When enabled, `alert_type` becomes required. |
+| `sms_enabled` | `boolean` | No | Whether or not notifications are enabled for incoming text messages. |
+| `alert_type` | `string` | No | Selects the type of call that triggers this notification. One of "all", "first_call", "missed_and_vm", "vm_only". Required when `call_enabled` is true. |
+| `send_desktop` | `boolean` | No | Whether or not notifications will be sent via the desktop web application. |
+| `send_email` | `boolean` | No | Whether or not notifications will be sent via email. |
+| `send_push` | `boolean` | No | Whether or not notifications will be sent via mobile push notification. |
+| `tags` | `string[]` | No | Limit call notifications to calls matching any of the specified tag names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `alert_type` | `string \| null` | No | — |
+| `call_enabled` | `boolean \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `send_desktop` | `boolean \| null` | No | — |
+| `send_email` | `boolean \| null` | No | — |
+| `send_push` | `boolean \| null` | No | — |
+| `sms_enabled` | `boolean \| null` | No | — |
+| `tracker_id` | `string \| null` | No | — |
+| `tracker_name` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`notifications.delete`
+
+Removing a Notification in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.notifications.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', notification_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `notification_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+Listing All Notifications in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.notifications.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `notification_type` | `string` | No | `send_desktop`, `send_email`, or `send_push` |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `user_id` | `string` | No | List notifications for the specified user. |
+| `email` | `string` | No | List notifications for the specified email-only user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `notifications` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: string | null,
+  alert_type?: string | null,
+  call_enabled?: boolean | null,
+  company_id?: string | null,
+  name?: string | null,
+  send_desktop?: boolean | null,
+  send_email?: boolean | null,
+  send_push?: boolean | null,
+  sms_enabled?: boolean | null,
+  tracker_id?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notifications.update`
+
+Updating a Notification in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.notifications.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', notification_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `notification_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Limit this notification to the specified company. If not specified, this notification is not limited by company. |
+| `tracker_id` | `string` | No | Limit this notification to the specified tracker. If not specified, this notification is not limited by tracker. |
+| `call_enabled` | `boolean` | No | Whether or not notifications are enabled for incoming calls. When enabled, "alert_type" becomes required. |
+| `sms_enabled` | `boolean` | No | Whether or not notifications are enabled for incoming text messages. |
+| `alert_type` | `string` | No | Selects the type of call that triggers this notification. One of "all", "first_call", "missed_and_vm", "vm_only". Required when `call_enabled` is true. |
+| `send_desktop` | `boolean` | No | Whether or not notifications will be sent via the desktop web application. |
+| `send_email` | `boolean` | No | Whether or not notifications will be sent via email. |
+| `send_push` | `boolean` | No | Whether or not notifications will be sent via mobile push notification. |
+| `tags` | `string[]` | No | Limit call notifications to calls matching any of the specified tag names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `alert_type` | `string \| null` | No | — |
+| `call_enabled` | `boolean \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `send_desktop` | `boolean \| null` | No | — |
+| `send_email` | `boolean \| null` | No | — |
+| `send_push` | `boolean \| null` | No | — |
+| `sms_enabled` | `boolean \| null` | No | — |
+| `tracker_id` | `string \| null` | No | — |
+| `tracker_name` | `string \| null` | No | — |
+
+
+
+---
+

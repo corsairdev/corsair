@@ -1,0 +1,250 @@
+---
+title: "Amazon Selling Partner API: Data Kiosk"
+sidebarTitle: "Data Kiosk"
+description: "Amazon Selling Partner API reference for Data Kiosk: 6 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelQuery
+
+`dataKiosk.cancelQuery`
+
+Cancels the query specified by the `queryId` parameter. Only queries with a non-terminal `processingStatus` (`IN_QUEUE`, `IN_PROGRESS`) can be cancelled. Cancelling a query that already has a `processingStatus` of `CANCELLED` will no-op. Cancelled queries are returned in subsequent calls to the `getQuery` and `getQueries` operations. Only queries not yet done can be cancelled. Amazon allows cancelQuery 1.3 calls a minute (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.dataKiosk.cancelQuery({ queryId: 'QueryId1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string` | Yes | The identifier for the query. This identifier is unique only in combination with a selling partner account ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## createQuery
+
+`dataKiosk.createQuery`
+
+Creates a Data Kiosk query request. Note: The retention of a query varies based on the fields requested. Each field within a schema is annotated with a `@resultRetention` directive that defines how long a query containing that field will be retained. When a query contains multiple fields with different retentions, the shortest (minimum) retention is applied. The retention of a query's resulting documents always matches the retention of the query. Body: query (required), paginationToken. Amazon allows createQuery 1 call a minute (burst 15).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.dataKiosk.createQuery({ query: 'query {sampleQuery(startDate:"2023-03-01" endDate:"2023-03-31" marketplaceIds:["ATVPDKIKX0DER"]){sales{date averageSellingPrice{amount currencyCode}}}}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The GraphQL query to submit. A query must be at most 8000 characters after unnecessary whitespace is removed. |
+| `paginationToken` | `string` | No | A token to fetch a certain page of query results when there are multiple pages of query results available. The value of this token must be fetched from the `pagination.nextToken` field of the `Query` object, and the `query` field for this object must also be set to the `query` field of the same `Query` object. A `Query` object can be retrieved from either the `getQueries` or `getQuery` operation. In the absence of this token value, the first page of query results will be requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| null` | No | The identifier for the query. This identifier is unique only in combination with a selling partner account ID. |
+
+
+
+---
+
+## downloadDocument
+
+`dataKiosk.downloadDocument`
+
+Reads a Data Kiosk query's result document (dataDocumentId or errorDocumentId from dataKiosk.getQuery) and downloads it through its link (which expires in 5 minutes and is never returned), and returns it as text (JSON Lines). Documents over 25 MB are refused: narrow the query. Amazon allows downloadDocument 1 call a minute (burst 15).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.dataKiosk.downloadDocument({ documentId: 'DocumentId1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | The identifier for the Data Kiosk document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | No | The document's media type, from the download's Content-Type. |
+| `size` | `number \| null` | No | The document size in bytes, after decompression. |
+| `compressed` | `boolean \| null` | No | True when Amazon stored the document GZIP-compressed (it is returned decompressed). |
+| `content` | `string \| null` | No | The document as text (tab-separated, CSV, XML, JSON or JSON Lines), when it is text. |
+| `contentBase64` | `string \| null` | No | The document's bytes, base64-encoded, when it is not text (a PDF or spreadsheet). |
+
+
+
+---
+
+## getDocument
+
+`dataKiosk.getDocument`
+
+Returns the information required for retrieving a Data Kiosk document's contents. See the `createQuery` operation for details about document retention. The link expires in 5 minutes. dataKiosk.downloadDocument downloads it server side and returns the content. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getDocument 1 call a minute (burst 15).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.dataKiosk.getDocument({ documentId: 'DocumentId1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | The identifier for the Data Kiosk document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| null` | No | The identifier for the Data Kiosk document. This identifier is unique only in combination with a selling partner account ID. |
+| `documentUrl` | `string \| null` | No | A presigned URL that can be used to retrieve the Data Kiosk document. This URL expires after 5 minutes. If the Data Kiosk document is compressed, the `Content-Encoding` header will indicate the compression algorithm. Note: Most HTTP clients are capable of automatically decompressing downloaded files based on the `Content-Encoding` header. |
+
+
+
+---
+
+## getQueries
+
+`dataKiosk.getQueries`
+
+Returns details for the Data Kiosk queries that match the specified filters. See the `createQuery` operation for details about query retention. Query: processingStatuses, pageSize, createdSince, createdUntil, paginationToken. Amazon allows getQueries 1.3 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.dataKiosk.getQueries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processingStatuses` | `(CANCELLED \| DONE \| FATAL \| IN_PROGRESS \| IN_QUEUE)[]` | No | A list of processing statuses used to filter queries. |
+| `pageSize` | `number` | No | The maximum number of queries to return in a single call. |
+| `createdSince` | `string` | No | The earliest query creation date and time for queries to include in the response, in ISO 8601 date time format. The default is 90 days ago. |
+| `createdUntil` | `string` | No | The latest query creation date and time for queries to include in the response, in ISO 8601 date time format. The default is the time of the `getQueries` request. |
+| `paginationToken` | `string` | No | A token to fetch a certain page of results when there are multiple pages of results available. The value of this token is fetched from the `pagination.nextToken` field returned in the `GetQueriesResponse` object. All other parameters must be provided with the same values that were provided with the request that generated this token, with the exception of `pageSize` which can be modified between calls to `getQueries`. In the absence of this token value, `getQueries` returns the first page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queries` | `object[] \| null` | No | The Data Kiosk queries. |
+| `pagination` | `object \| null` | No | When a request has results that are not included in this response, pagination occurs. This means the results are divided into pages. To retrieve the next page, you must pass the `nextToken` as the `paginationToken` query parameter in the subsequent `getQueries` request. All other parameters must be provided with the same values that were provided with the request that generated this token, with the exception of `pageSize` which can be modified between calls to `getQueries`. When there are no more pages to fetch, the `nextToken` field will be absent. |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+{
+  queryId?: string | null,
+  query?: string | null,
+  createdTime?: string | null,
+  processingStatus?: string | null,
+  processingStartTime?: string | null,
+  processingEndTime?: string | null,
+  dataDocumentId?: string | null,
+  errorDocumentId?: string | null,
+  pagination?: {
+    nextToken?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQuery
+
+`dataKiosk.getQuery`
+
+Returns query details for the query specified by the `queryId` parameter. See the `createQuery` operation for details about query retention. Amazon allows getQuery 2 calls a second (burst 15).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.dataKiosk.getQuery({ queryId: 'QueryId1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string` | Yes | The query identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| null` | No | The query identifier. This identifier is unique only in combination with a selling partner account ID. |
+| `query` | `string \| null` | No | The submitted query. |
+| `createdTime` | `string \| null` | No | The date and time when the query was created, in ISO 8601 date time format. |
+| `processingStatus` | `string \| null` | No | The processing status of the query. |
+| `processingStartTime` | `string \| null` | No | The date and time when the query processing started, in ISO 8601 date time format. |
+| `processingEndTime` | `string \| null` | No | The date and time when the query processing completed, in ISO 8601 date time format. |
+| `dataDocumentId` | `string \| null` | No | The data document identifier. This identifier is only present when there is data available as a result of the query. This identifier is unique only in combination with a selling partner account ID. Pass this identifier into the `getDocument` operation to get the information required to retrieve the data document's contents. |
+| `errorDocumentId` | `string \| null` | No | The error document identifier. This identifier is only present when an error occurs during query processing. This identifier is unique only in combination with a selling partner account ID. Pass this identifier into the `getDocument` operation to get the information required to retrieve the error document's contents. |
+| `pagination` | `object \| null` | No | When a query produces results that are not included in the data document, pagination occurs. This means the results are divided into pages. To retrieve the next page, you must pass a `CreateQuerySpecification` object with `paginationToken` set to this object's `nextToken` and with `query` set to this object's `query` in the subsequent `createQuery` request. When there are no more pages to fetch, the `nextToken` field will be absent. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

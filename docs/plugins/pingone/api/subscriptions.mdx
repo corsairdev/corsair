@@ -1,0 +1,797 @@
+---
+title: "PingOne API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "PingOne API reference for Subscriptions: 6 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subscriptions.create`
+
+Creates a new subscriptions resource in the specified environment. Note: The service supports a maximum of 50 subscriptions. Attempts to create more than 50 subscriptions result in a 403 Forbidden error. Needs the PingOne permission `subscriptions:create:subscription`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.subscriptions.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'SubscriptionNameNew',
+	filterOptions: {
+		includedActionTypes: ['USER.CREATED', 'USER.UPDATED'],
+		includedPopulations: [{ id: 'c575f2e6-96eb-50c0-bf3f-0fc812c87ea9' }],
+		includedApplications: [{ id: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' }],
+	},
+	httpEndpoint: {
+		url: 'https://webhook.site/cffc2a18-a950-4cc5-841d-74e90493c11c',
+		headers: { 'some-header': 'some-value' },
+	},
+	format: 'ACTIVITY',
+	verifyTlsCertificates: true,
+	tlsClientAuthKeyPair: { id: '383c479b-cdb6-589f-b524-6756fcabb841' },
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `connectionDetails` | `object` | No | — |
+| `enabled` | `boolean` | Yes | A boolean that specifies whether a created or updated subscription should be active or suspended. A suspended state (`"enabled":false`) accumulates all matched events, but these events are not delivered until the subscription becomes active again (`"enabled":true`). For suspended subscriptions, events accumulate for a maximum of two weeks. Events older than two weeks are deleted. Restarted subscriptions receive the saved events (up to two weeks from the restart date). This is a required property. |
+| `environment` | `object` | No | — |
+| `filterOptions` | `object` | Yes | — |
+| `format` | `ACTIVITY \| SPLUNK \| NEWRELIC` | No | A string that specifies one of the supported subscription formats. Options are ACTIVITY, SPLUNK, and NEWRELIC. This is a required property. |
+| `httpEndpoint` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies the subscription name. This is a required property. |
+| `payloadOptions` | `object` | No | — |
+| `protocol` | `HTTPS \| TCP_IP` | No | A string that specifies the protocol to use for the subscription. |
+| `tlsClientAuthKeyPair` | `object` | No | An onject that describes the TLS client authentication key pair to use for mTLS. |
+| `verifyTlsCertificates` | `boolean` | Yes | A boolean that specifies whether a certificates should be verified. If this property's value is set to false, then all certificates are trusted. (Setting this property's value to false introduces a security risk.) This is a required property. |
+
+<AccordionGroup>
+<Accordion title="connectionDetails full type">
+
+```text
+{
+  url: string,
+  headers?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filterOptions full type">
+
+```text
+{
+  includedActionTypes: string[],
+  includedApplications?: {
+    id: string
+  }[],
+  includedPopulations?: {
+    id: string
+  }[],
+  includedTags?: adminIdentityEvent[],
+  ipAddressExposed?: boolean,
+  userAgentExposed?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="httpEndpoint full type">
+
+```text
+{
+  url: string,
+  headers?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="payloadOptions full type">
+
+```text
+{
+  maximumPayloadLimit?: {
+    type?: EVENTS_PER_PAYLOAD | KB_PER_PAYLOAD,
+    size?: number
+  },
+  payloadFormat?: {
+    tcp?: {
+      format?: JSON_DOC | RFC_LOGLINE,
+      additionalAttributes?: Record<string, string>
+    },
+    https?: {
+      format?: JSON_ARRAY | ND_JSON,
+      prettyPrint?: boolean
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tlsClientAuthKeyPair full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `connectionDetails` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the key resource expires.The date and time at which the subscription resource was created (ISO 8601 format). |
+| `enabled` | `boolean \| null` | No | A boolean that specifies whether a created or updated subscription should be active or suspended. A suspended state (`"enabled":false`) accumulates all matched events, but these events are not delivered until the subscription becomes active again (`"enabled":true`). For suspended subscriptions, events accumulate for a maximum of two weeks. Events older than two weeks are deleted. Restarted subscriptions receive the saved events (up to two weeks from the restart date). This is a required property. |
+| `environment` | `object \| null` | No | — |
+| `filterOptions` | `object \| null` | No | — |
+| `format` | `string \| null` | No | A string that specifies one of the supported subscription formats. Options are ACTIVITY, SPLUNK, and NEWRELIC. This is a required property. |
+| `id` | `string \| null` | No | A string that specifies the user resource’s unique identifier. |
+| `httpEndpoint` | `object \| null` | No | — |
+| `name` | `string \| null` | No | A string that specifies the subscription name. This is a required property. |
+| `payloadOptions` | `object \| null` | No | — |
+| `protocol` | `string \| null` | No | A string that specifies the protocol to use for the subscription. |
+| `tlsClientAuthKeyPair` | `object \| null` | No | An onject that describes the TLS client authentication key pair to use for mTLS. |
+| `updatedAt` | `string \| null` | No | The date and time at which the subscription resource was last updated (ISO 8601 format). |
+| `verifyTlsCertificates` | `boolean \| null` | No | A boolean that specifies whether a certificates should be verified. If this property's value is set to false, then all certificates are trusted. (Setting this property's value to false introduces a security risk.) This is a required property. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="connectionDetails full type">
+
+```text
+{
+  url?: string | null,
+  headers?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filterOptions full type">
+
+```text
+{
+  includedActionTypes?: string[] | null,
+  includedApplications?: {
+    id?: string | null
+  }[] | null,
+  includedPopulations?: {
+    id?: string | null
+  }[] | null,
+  includedTags?: string[] | null,
+  ipAddressExposed?: boolean | null,
+  userAgentExposed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpEndpoint full type">
+
+```text
+{
+  url?: string | null,
+  headers?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payloadOptions full type">
+
+```text
+{
+  maximumPayloadLimit?: {
+    type?: string | null,
+    size?: number | null
+  } | null,
+  payloadFormat?: {
+    tcp?: {
+      format?: string | null,
+      additionalAttributes?: Record<string, string> | null
+    } | null,
+    https?: {
+      format?: string | null,
+      prettyPrint?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tlsClientAuthKeyPair full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Deletes the subscriptions resource from the specified environment. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `subscriptions:delete:subscription`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.subscriptions.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', subscriptionID: '53131364-31d7-59f5-8ffe-65b991c252bb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `subscriptionID` | `string` | Yes | The ID of the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Returns one webhook subscription of the environment, specified by its ID in the request URL, with its destination (`connectionDetails.url`) and HTTP headers (`connectionDetails.headers`). Needs the PingOne permission `subscriptions:read:subscription`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.subscriptions.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', subscriptionID: '53131364-31d7-59f5-8ffe-65b991c252bb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `subscriptionID` | `string` | Yes | The ID of the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `connectionDetails` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the key resource expires.The date and time at which the subscription resource was created (ISO 8601 format). |
+| `enabled` | `boolean \| null` | No | A boolean that specifies whether a created or updated subscription should be active or suspended. A suspended state (`"enabled":false`) accumulates all matched events, but these events are not delivered until the subscription becomes active again (`"enabled":true`). For suspended subscriptions, events accumulate for a maximum of two weeks. Events older than two weeks are deleted. Restarted subscriptions receive the saved events (up to two weeks from the restart date). This is a required property. |
+| `environment` | `object \| null` | No | — |
+| `filterOptions` | `object \| null` | No | — |
+| `format` | `string \| null` | No | A string that specifies one of the supported subscription formats. Options are ACTIVITY, SPLUNK, and NEWRELIC. This is a required property. |
+| `id` | `string \| null` | No | A string that specifies the user resource’s unique identifier. |
+| `httpEndpoint` | `object \| null` | No | — |
+| `name` | `string \| null` | No | A string that specifies the subscription name. This is a required property. |
+| `payloadOptions` | `object \| null` | No | — |
+| `protocol` | `string \| null` | No | A string that specifies the protocol to use for the subscription. |
+| `tlsClientAuthKeyPair` | `object \| null` | No | An onject that describes the TLS client authentication key pair to use for mTLS. |
+| `updatedAt` | `string \| null` | No | The date and time at which the subscription resource was last updated (ISO 8601 format). |
+| `verifyTlsCertificates` | `boolean \| null` | No | A boolean that specifies whether a certificates should be verified. If this property's value is set to false, then all certificates are trusted. (Setting this property's value to false introduces a security risk.) This is a required property. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="connectionDetails full type">
+
+```text
+{
+  url?: string | null,
+  headers?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filterOptions full type">
+
+```text
+{
+  includedActionTypes?: string[] | null,
+  includedApplications?: {
+    id?: string | null
+  }[] | null,
+  includedPopulations?: {
+    id?: string | null
+  }[] | null,
+  includedTags?: string[] | null,
+  ipAddressExposed?: boolean | null,
+  userAgentExposed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpEndpoint full type">
+
+```text
+{
+  url?: string | null,
+  headers?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payloadOptions full type">
+
+```text
+{
+  maximumPayloadLimit?: {
+    type?: string | null,
+    size?: number | null
+  } | null,
+  payloadFormat?: {
+    tcp?: {
+      format?: string | null,
+      additionalAttributes?: Record<string, string> | null
+    } | null,
+    https?: {
+      format?: string | null,
+      prettyPrint?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tlsClientAuthKeyPair full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+Returns the complete list of subscriptions resources associated with the specified environment. Needs the PingOne permission `subscriptions:read:subscription`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.subscriptions.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  subscriptions?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    connectionDetails?: {
+      url?: string | null,
+      headers?: Record<string, string> | null
+    } | null,
+    createdAt?: string | null,
+    enabled?: boolean | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    filterOptions?: {
+      includedActionTypes?: string[] | null,
+      includedApplications?: {
+        id?: string | null
+      }[] | null,
+      includedPopulations?: {
+        id?: string | null
+      }[] | null,
+      includedTags?: string[] | null,
+      ipAddressExposed?: boolean | null,
+      userAgentExposed?: boolean | null
+    } | null,
+    format?: string | null,
+    id?: string | null,
+    httpEndpoint?: {
+      url?: string | null,
+      headers?: Record<string, string> | null
+    } | null,
+    name?: string | null,
+    payloadOptions?: {
+      maximumPayloadLimit?: {
+        type?: string | null,
+        size?: number | null
+      } | null,
+      payloadFormat?: {
+        tcp?: {
+          format?: string | null,
+          additionalAttributes?: Record<string, string> | null
+        } | null,
+        https?: {
+          format?: string | null,
+          prettyPrint?: boolean | null
+        } | null
+      } | null
+    } | null,
+    protocol?: string | null,
+    tlsClientAuthKeyPair?: {
+      id?: string | null
+    } | null,
+    updatedAt?: string | null,
+    verifyTlsCertificates?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`subscriptions.test`
+
+Tests a subscription (webhook) connection. The Content-Type must be `application/vnd.pingidentity.subscription.test+json`. The webhook needs to be configured only for IPv4 addresses. IPv6 addresses are not fully-supported. Needs the PingOne permission `subscriptions:create:subscription`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.subscriptions.test({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', subscriptionID: '53131364-31d7-59f5-8ffe-65b991c252bb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `subscriptionID` | `string` | Yes | The ID of the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `lastAttemptedAt` | `string \| null` | No | — |
+| `lastSuccessfulAt` | `string \| null` | No | — |
+| `lastResponseCode` | `string \| null` | No | — |
+| `lastResponseDetails` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Updates the attribute values for a subscription resource in the specified environment. Needs the PingOne permission `subscriptions:update:subscription`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.subscriptions.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	subscriptionID: '53131364-31d7-59f5-8ffe-65b991c252bb',
+	name: 'UpdatedSubscription',
+	filterOptions: {
+		includedActionTypes: ['USER.CREATED', 'USER.MODIFIED'],
+		includedPopulations: [{ id: '{popID}' }],
+		includedApplications: [{ id: '{appID}' }],
+	},
+	httpEndpoint: {
+		url: 'https://subscriptionendpoint.com',
+		headers: { 'some-header': 'some-value' },
+	},
+	format: 'ACTIVITY',
+	enabled: true,
+	verifyTlsCertificates: true,
+	tlsClientAuthKeyPair: { id: '383c479b-cdb6-589f-b524-6756fcabb841' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `subscriptionID` | `string` | Yes | The ID of the subscription. |
+| `connectionDetails` | `object` | No | — |
+| `enabled` | `boolean` | Yes | A boolean that specifies whether a created or updated subscription should be active or suspended. A suspended state (`"enabled":false`) accumulates all matched events, but these events are not delivered until the subscription becomes active again (`"enabled":true`). For suspended subscriptions, events accumulate for a maximum of two weeks. Events older than two weeks are deleted. Restarted subscriptions receive the saved events (up to two weeks from the restart date). This is a required property. |
+| `environment` | `object` | No | — |
+| `filterOptions` | `object` | Yes | — |
+| `format` | `ACTIVITY \| SPLUNK \| NEWRELIC` | No | A string that specifies one of the supported subscription formats. Options are ACTIVITY, SPLUNK, and NEWRELIC. This is a required property. |
+| `httpEndpoint` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies the subscription name. This is a required property. |
+| `payloadOptions` | `object` | No | — |
+| `protocol` | `HTTPS \| TCP_IP` | No | A string that specifies the protocol to use for the subscription. |
+| `tlsClientAuthKeyPair` | `object` | No | An onject that describes the TLS client authentication key pair to use for mTLS. |
+| `verifyTlsCertificates` | `boolean` | Yes | A boolean that specifies whether a certificates should be verified. If this property's value is set to false, then all certificates are trusted. (Setting this property's value to false introduces a security risk.) This is a required property. |
+
+<AccordionGroup>
+<Accordion title="connectionDetails full type">
+
+```text
+{
+  url: string,
+  headers?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filterOptions full type">
+
+```text
+{
+  includedActionTypes: string[],
+  includedApplications?: {
+    id: string
+  }[],
+  includedPopulations?: {
+    id: string
+  }[],
+  includedTags?: adminIdentityEvent[],
+  ipAddressExposed?: boolean,
+  userAgentExposed?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="httpEndpoint full type">
+
+```text
+{
+  url: string,
+  headers?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="payloadOptions full type">
+
+```text
+{
+  maximumPayloadLimit?: {
+    type?: EVENTS_PER_PAYLOAD | KB_PER_PAYLOAD,
+    size?: number
+  },
+  payloadFormat?: {
+    tcp?: {
+      format?: JSON_DOC | RFC_LOGLINE,
+      additionalAttributes?: Record<string, string>
+    },
+    https?: {
+      format?: JSON_ARRAY | ND_JSON,
+      prettyPrint?: boolean
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tlsClientAuthKeyPair full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `connectionDetails` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the key resource expires.The date and time at which the subscription resource was created (ISO 8601 format). |
+| `enabled` | `boolean \| null` | No | A boolean that specifies whether a created or updated subscription should be active or suspended. A suspended state (`"enabled":false`) accumulates all matched events, but these events are not delivered until the subscription becomes active again (`"enabled":true`). For suspended subscriptions, events accumulate for a maximum of two weeks. Events older than two weeks are deleted. Restarted subscriptions receive the saved events (up to two weeks from the restart date). This is a required property. |
+| `environment` | `object \| null` | No | — |
+| `filterOptions` | `object \| null` | No | — |
+| `format` | `string \| null` | No | A string that specifies one of the supported subscription formats. Options are ACTIVITY, SPLUNK, and NEWRELIC. This is a required property. |
+| `id` | `string \| null` | No | A string that specifies the user resource’s unique identifier. |
+| `httpEndpoint` | `object \| null` | No | — |
+| `name` | `string \| null` | No | A string that specifies the subscription name. This is a required property. |
+| `payloadOptions` | `object \| null` | No | — |
+| `protocol` | `string \| null` | No | A string that specifies the protocol to use for the subscription. |
+| `tlsClientAuthKeyPair` | `object \| null` | No | An onject that describes the TLS client authentication key pair to use for mTLS. |
+| `updatedAt` | `string \| null` | No | The date and time at which the subscription resource was last updated (ISO 8601 format). |
+| `verifyTlsCertificates` | `boolean \| null` | No | A boolean that specifies whether a certificates should be verified. If this property's value is set to false, then all certificates are trusted. (Setting this property's value to false introduces a security risk.) This is a required property. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="connectionDetails full type">
+
+```text
+{
+  url?: string | null,
+  headers?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filterOptions full type">
+
+```text
+{
+  includedActionTypes?: string[] | null,
+  includedApplications?: {
+    id?: string | null
+  }[] | null,
+  includedPopulations?: {
+    id?: string | null
+  }[] | null,
+  includedTags?: string[] | null,
+  ipAddressExposed?: boolean | null,
+  userAgentExposed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpEndpoint full type">
+
+```text
+{
+  url?: string | null,
+  headers?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payloadOptions full type">
+
+```text
+{
+  maximumPayloadLimit?: {
+    type?: string | null,
+    size?: number | null
+  } | null,
+  payloadFormat?: {
+    tcp?: {
+      format?: string | null,
+      additionalAttributes?: Record<string, string> | null
+    } | null,
+    https?: {
+      format?: string | null,
+      prettyPrint?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tlsClientAuthKeyPair full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

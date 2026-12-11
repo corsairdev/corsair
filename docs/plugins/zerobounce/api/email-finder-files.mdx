@@ -1,0 +1,182 @@
+---
+title: "ZeroBounce API: Email Finder Files"
+sidebarTitle: "Email Finder Files"
+description: "ZeroBounce API reference for Email Finder Files: 4 `zerobounce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ZeroBounce API reference](/plugins/zerobounce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`emailFinderFiles.delete`
+
+Delete a finished bulk Email Finder file and its results. This cannot be undone; only a Complete file can be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.emailFinderFiles.delete({ file_id: 'b222a0fd-90d5-416c-8f1a-9cc3851fc823' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+## download
+
+`emailFinderFiles.download`
+
+Download the results CSV of a finished bulk Email Finder file, with the address found for each row. The CSV comes back as text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.emailFinderFiles.download({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+| `includeContent` | `boolean` | No | Set to false to get only the size and type of the results file, without its content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getStatus
+
+`emailFinderFiles.getStatus`
+
+Get a bulk Email Finder file’s progress: file_status and complete_percentage.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.emailFinderFiles.getStatus({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `upload_date` | `string \| null` | No | — |
+| `file_status` | `string \| null` | No | Such as `Queued`, `Processing`, `Greylisted` or `Complete`. |
+| `file_phase_2_status` | `string \| null` | No | — |
+| `complete_percentage` | `string \| number \| boolean \| null` | No | Such as "100%". |
+| `error_reason` | `string \| null` | No | — |
+| `return_url` | `string \| null` | No | — |
+
+
+
+---
+
+## send
+
+`emailFinderFiles.send`
+
+Upload a CSV or TXT file of people (a domain column plus a first-name or full-name column) to find their email addresses in bulk. Each address found spends 20 credits or one Email Finder query.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.emailFinderFiles.send({
+	file: { base64: 'Zmlyc3RfbmFtZSxsYXN0X25hbWUsZG9tYWluCkpvaG4sRG9lLGV4YW1wbGUuY29tCg==', filename: 'people.csv' },
+	domain_column: 3,
+	first_name_column: 1,
+	last_name_column: 2,
+	has_header_row: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The CSV or TXT file of rows to process: a public URL, or &#123;base64, filename&#125; for a small one. |
+| `domain_column` | `number` | Yes | The column holding each person’s domain. Columns are numbered from 1. |
+| `first_name_column` | `number` | No | The first-name column. Columns are numbered from 1. |
+| `last_name_column` | `number` | No | The last-name column. Columns are numbered from 1. |
+| `middle_name_column` | `number` | No | The middle-name column. Columns are numbered from 1. |
+| `full_name_column` | `number` | No | The full-name column. Columns are numbered from 1. |
+| `has_header_row` | `boolean` | No | — |
+
+Give `first_name_column` or `full_name_column`.
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string` | Yes | Pass this to the status, download and delete operations. |
+
+
+
+---
+

@@ -1,0 +1,459 @@
+---
+title: "Smartlead API: Campaign Leads"
+sidebarTitle: "Campaign Leads"
+description: "Smartlead API reference for Campaign Leads: 8 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMany
+
+`campaignLeads.addMany`
+
+Add new leads to a campaign with validation and deduplication.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaignLeads.addMany({
+	campaign_id: 123,
+	lead_list: [{ email: 'jane.doe@northwind.test' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `lead_list` | `object[]` | Yes | Array of lead objects, up to 1000 per request |
+| `lead_list_ids` | `number[] \| null` | No | Array of lead list IDs (if importing from existing lists) |
+| `type` | `string \| null` | No | Import type (optional) |
+| `settings` | `object \| null` | No | Validation and duplicate handling settings |
+
+<AccordionGroup>
+<Accordion title="lead_list full type">
+
+```text
+{
+  email: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  company_name?: string | null,
+  phone_number?: string | null,
+  website?: string | null,
+  location?: string | null,
+  linkedin_profile?: string | null,
+  company_url?: string | null,
+  custom_fields?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  ignore_global_block_list?: boolean | null,
+  ignore_unsubscribe_list?: boolean | null,
+  ignore_duplicate_leads_in_other_campaign?: boolean | null,
+  ignore_community_bounce_list?: boolean | null,
+  return_lead_ids?: boolean | null,
+  integration_id?: number | null,
+  push_to_integration?: boolean | null,
+  integration_filters?: {
+    list_id?: string | number | null,
+    group_name?: string | null,
+    field_mappings?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null,
+  upload_count?: number | null,
+  total_leads?: number | null,
+  already_added_to_campaign?: number | null,
+  duplicate_count?: number | null,
+  invalid_email_count?: number | null,
+  invalid_emails?: any[] | null,
+  block_count?: number | null,
+  unsubscribed_leads?: number | null,
+  bounce_count?: number | null,
+  skipped_in_other_campaign_count?: number | null,
+  is_lead_limit_exhausted?: boolean | null,
+  lead_import_stopped_count?: number | null
+} | {
+  ok?: boolean | null,
+  upload_count?: number | null,
+  total_leads?: number | null,
+  already_added_to_campaign?: number | null,
+  duplicate_count?: number | null,
+  invalid_email_count?: number | null,
+  invalid_emails?: any[] | null,
+  block_count?: number | null,
+  unsubscribed_leads?: number | null,
+  bounce_count?: number | null,
+  skipped_in_other_campaign_count?: number | null,
+  is_lead_limit_exhausted?: boolean | null,
+  lead_import_stopped_count?: number | null,
+  warnings?: string[] | null,
+  blocked_emails?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`campaignLeads.delete`
+
+Remove a lead from a campaign and optionally from your account if not used elsewhere.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.campaignLeads.delete({ campaign_id: 123, lead_id: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `lead_id` | `number` | Yes | Lead ID to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `deletedLeadsCount` | `number \| null` | No | — |
+
+
+
+---
+
+## deleteMany
+
+`campaignLeads.deleteMany`
+
+Remove up to 2000 leads from up to 100 campaigns in one call, with a dry run to preview the counts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.campaignLeads.deleteMany({
+	lead_ids: [456],
+	campaign_ids: [123],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_ids` | `number[]` | Yes | Lead ids (positive integers), 1 to 2000. These are lead ids, not campaign-lead mapping ids. |
+| `campaign_ids` | `number[]` | Yes | Campaign ids (positive integers) to remove the leads from, 1 to 100. |
+| `dry_run` | `boolean` | No | `true` returns the counts that a real run would produce and changes nothing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `dry_run` | `boolean \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  lead_ids_processed?: number[] | null,
+  lead_ids_not_found?: any[] | null,
+  campaign_mappings_deleted?: number | null,
+  campaign_stats_stopped?: number | null,
+  list_mappings_deleted?: number | null,
+  tag_mappings_deleted?: number | null,
+  client_mappings_deleted?: number | null,
+  lead_rows_deleted?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaignLeads.list`
+
+Retrieve paginated list of leads in a campaign with advanced filtering options.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaignLeads.list({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `offset` | `number` | No | Pagination offset (minimum 0) |
+| `limit` | `number` | No | Records per page (minimum 1, maximum 100) |
+| `created_at_gt` | `string` | No | Filter leads created after this date (ISO 8601 format) |
+| `last_sent_time_gt` | `string` | No | Filter leads with last email sent after this date (ISO 8601 format) |
+| `event_time_gt` | `string` | No | Filter by last event time (ISO 8601 format) |
+| `status` | `STARTED \| INPROGRESS \| COMPLETED \| PAUSED \| STOPPED` | No | Lead status filter Valid values: - `STARTED` - Lead added, sequence not started - `INPROGRESS` - Currently in sequence - `COMPLETED` - Sequence completed - `PAUSED` - Lead paused - `STOPPED` - Lead stopped |
+| `lead_category_id` | `number` | No | Filter by specific category ID |
+| `emailStatus` | `is_opened \| is_clicked \| is_bounced \| is_replied \| is_unsubscribed \| is_accepted \| not_replied \| is_sender_bounced` | No | Filter by email engagement status Valid values: - `is_opened` - Email was opened - `is_clicked` - Link was clicked - `is_bounced` - Email bounced - `is_replied` - Lead replied - `is_unsubscribed` - Lead unsubscribed - `is_spam` - Marked as spam - `is_accepted` - Email accepted by server - `not_replied` - Opened but didn't reply - `is_sender_bounced` - Sender bounce |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_leads` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaign_lead_map_id?: number | null,
+  lead_category_id?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  lead?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone_number?: any | null,
+    company_name?: string | null,
+    website?: string | null,
+    location?: any | null,
+    custom_fields?: {
+      job_title?: string | null
+    } | null,
+    linkedin_profile?: any | null,
+    company_url?: any | null,
+    is_unsubscribed?: boolean | null,
+    unsubscribed_client_id_map?: {
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessageHistory
+
+`campaignLeads.listMessageHistory`
+
+Retrieve message history for multiple leads at once.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaignLeads.listMessageHistory({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `event_time_gt` | `string` | No | Filter messages after this timestamp |
+| `lead_ids` | `number[] \| null` | No | Array of lead IDs (nullable - if null, returns for all leads) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `789` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="789 full type">
+
+```text
+{
+  history?: {
+    stats_id?: string | null,
+    from?: string | null,
+    to?: string | null,
+    type?: string | null,
+    message_id?: string | null,
+    time?: string | null,
+    email_body?: string | null,
+    subject?: string | null,
+    email_seq_number?: string | null,
+    open_count?: number | null,
+    click_count?: number | null,
+    click_details?: {
+    } | null
+  }[] | null,
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`campaignLeads.pause`
+
+Temporarily pause a specific lead in a campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaignLeads.pause({ campaign_id: 123, lead_id: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `lead_id` | `number` | Yes | Lead ID to pause |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## resume
+
+`campaignLeads.resume`
+
+Resume a paused lead with optional delay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaignLeads.resume({ campaign_id: 123, lead_id: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `lead_id` | `number` | Yes | Lead ID to resume |
+| `resume_lead_with_delay_days` | `number \| null` | No | Optional delay in days before resuming (nullable) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`campaignLeads.update`
+
+Update lead information including contact details and custom fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaignLeads.update({ campaign_id: 123, lead_id: 456, email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `lead_id` | `number` | Yes | Lead ID |
+| `email` | `string` | Yes | Lead email address |
+| `first_name` | `string \| null` | No | First name |
+| `last_name` | `string \| null` | No | Last name |
+| `company_name` | `string \| null` | No | Company name |
+| `phone_number` | `string \| null` | No | Phone number |
+| `website` | `string \| null` | No | Website URL |
+| `location` | `string \| null` | No | Geographic location |
+| `linkedin_profile` | `string \| null` | No | LinkedIn profile URL |
+| `company_url` | `string \| null` | No | Company website |
+| `custom_fields` | `object \| null` | No | Custom field key-value pairs (max 200 fields) |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+

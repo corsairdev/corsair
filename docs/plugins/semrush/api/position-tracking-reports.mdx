@@ -1,0 +1,2109 @@
+---
+title: "Semrush API: Position Tracking Reports"
+sidebarTitle: "Position Tracking Reports"
+description: "Semrush API reference for Position Tracking Reports: 22 `semrush.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Semrush API reference](/plugins/semrush/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cannibalizationHealthTrend
+
+`positionTrackingReports.cannibalizationHealthTrend`
+
+This request returns the cannibalization health trend for the selected target. Cost: 20 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.cannibalizationHealthTrend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `date_from` | `string` | Yes | Interval start for the trend window (ISO-8601 YYYY-MM-DD). Example: 2026-01-01 |
+| `date_to` | `string` | Yes | Interval end for the trend window (ISO-8601 YYYY-MM-DD). Example: 2026-01-02 |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `position_min` | `number` | No | Minimum position, inclusive. If omitted, no lower position bound is applied. |
+| `position_max` | `number` | No | Maximum position, inclusive. The allowed upper bound depends on the campaign search engine and report channel. If omitted, no upper position bound is applied. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  date_from?: string | null,
+  date_to?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  tracking_points?: {
+    date?: string | null,
+    keywords?: number | null,
+    ranked_keywords?: number | null,
+    cannibal_keywords?: number | null,
+    health_percentage?: number | null,
+    urls?: number | null,
+    cannibal_urls?: number | null,
+    urls_health_percentage?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cannibalizationKeywords
+
+`positionTrackingReports.cannibalizationKeywords`
+
+This request returns the keyword-level cannibalization report for the selected target. Cost: 40 API units per keyword.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.cannibalizationKeywords({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `position_min` | `number` | No | Minimum position, inclusive. If omitted, no lower position bound is applied. |
+| `position_max` | `number` | No | Maximum position, inclusive. The allowed upper bound depends on the campaign search engine and report channel. If omitted, no upper position bound is applied. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `order_by` | `string` | No | Field the report result should be sorted by. Default: ORDER_BY_KEYWORD. Supported values: ORDER_BY_KEYWORD, ORDER_BY_VOLUME, ORDER_BY_TRAFFIC, ORDER_BY_POSITION. |
+| `order_date_point` | `string` | No | Sort using the begin, end, or change value of order_by. Default: ORDER_DATE_POINT_END. Supported values: ORDER_DATE_POINT_BEGIN, ORDER_DATE_POINT_END, ORDER_DATE_POINT_DIFF, ORDER_DATE_POINT_DIFF_ABS. |
+| `direction` | `string` | No | Sort order for the result set (ascending or descending). Default: ASC. Supported values: ASC, DESC. |
+| `limit` | `number` | No | Maximum number of rows to return in the response body. Default: 10. |
+| `offset` | `number` | No | Number of matching rows skipped before returning results. Default: 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null,
+  is_crawled_volumes_cpc?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: string | null,
+  tags?: string[] | null,
+  intents?: string[] | null,
+  volume?: number | null,
+  tracking_points?: {
+    date?: string | null,
+    is_crawled?: boolean | null,
+    position?: number | null,
+    estimated_traffic?: number | null,
+    top_url?: string | null,
+    urls_count?: number | null
+  }[] | null,
+  diff?: {
+    position?: number | null,
+    estimated_traffic?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cannibalizationKeywordTrend
+
+`positionTrackingReports.cannibalizationKeywordTrend`
+
+This request returns the cannibalization trend for one selected keyword. It shows which pages ranked for that keyword during the selected period and how their positions changed over time. Cost: 20 API units per page.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.cannibalizationKeywordTrend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `date_from` | `string` | Yes | Interval start for the trend window (ISO-8601 YYYY-MM-DD). Example: 2026-01-01 |
+| `date_to` | `string` | Yes | Interval end for the trend window (ISO-8601 YYYY-MM-DD). Example: 2026-01-02 |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `keyword` | `string` | Yes | Exact keyword whose trend should be returned. Required by the backend. Encode reserved characters in the value (for example, & → %26). Example: apple |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  date_from?: string | null,
+  date_to?: string | null,
+  keyword?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  tracking_points?: {
+    date?: string | null,
+    position?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cannibalizationPages
+
+`positionTrackingReports.cannibalizationPages`
+
+This request returns the page-level cannibalization report for the selected target. Cost: 40 API units per page.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.cannibalizationPages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `position_min` | `number` | No | Minimum position, inclusive. If omitted, no lower position bound is applied. |
+| `position_max` | `number` | No | Maximum position, inclusive. The allowed upper bound depends on the campaign search engine and report channel. If omitted, no upper position bound is applied. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `url_filter` | `string` | No | Filter landing pages by URL. Values that start with http:// or https:// match the full URL exactly. Otherwise the value is matched as a substring of the URL.Example: blog |
+| `order_by` | `string` | No | Field the report result should be sorted by. Default: ORDER_BY_URL. Supported values: ORDER_BY_URL, ORDER_BY_VOLUME, ORDER_BY_TRAFFIC, ORDER_BY_AVERAGE_POSITION, ORDER_BY_MATCHES. |
+| `order_date_point` | `string` | No | Sort using the begin, end, or change value of order_by. Default: ORDER_DATE_POINT_END. Supported values: ORDER_DATE_POINT_BEGIN, ORDER_DATE_POINT_END, ORDER_DATE_POINT_DIFF, ORDER_DATE_POINT_DIFF_ABS. |
+| `direction` | `string` | No | Sort order for the result set (ascending or descending). Default: ASC. Supported values: ASC, DESC. |
+| `limit` | `number` | No | Maximum number of rows to return in the response body. Default: 10. |
+| `offset` | `number` | No | Number of matching rows skipped before returning results. Default: 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null,
+  is_crawled_volumes_cpc?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  metrics?: {
+    date?: string | null,
+    keywords_count?: number | null,
+    average_position?: number | null,
+    traffic?: number | null,
+    volume?: number | null
+  }[] | null,
+  diff?: {
+    keywords_count?: number | null,
+    average_position?: number | null,
+    traffic?: number | null,
+    volume?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cannibalizationPageTrend
+
+`positionTrackingReports.cannibalizationPageTrend`
+
+This request returns the cannibalization trend for one selected page URL. It shows which keywords are affected for that page during the selected period and how their positions changed over time. Cost: 20 API units per keyword.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.cannibalizationPageTrend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `date_from` | `string` | Yes | Interval start for the trend window (ISO-8601 YYYY-MM-DD). Example: 2026-01-01 |
+| `date_to` | `string` | Yes | Interval end for the trend window (ISO-8601 YYYY-MM-DD). Example: 2026-01-02 |
+| `page_url` | `string` | Yes | Exact page URL whose trend should be returned. Example: https://example.com/blog |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `position_min` | `number` | No | Minimum position, inclusive. If omitted, no lower position bound is applied. |
+| `position_max` | `number` | No | Maximum position, inclusive. The allowed upper bound depends on the campaign search engine and report channel. If omitted, no upper position bound is applied. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  date_from?: string | null,
+  date_to?: string | null,
+  page_url?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: string | null,
+  tracking_points?: {
+    date?: string | null,
+    position?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## competitors
+
+`positionTrackingReports.competitors`
+
+This request lists the domains that appear for the tracked keyword set in the selected search channel, together with their average position and visibility. Cost: 1000 API units per competitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.competitors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `cpc_min` | `number` | No | Minimum cost per click, inclusive. If omitted, no lower CPC bound is applied. Applies to Google campaigns only. |
+| `cpc_max` | `number` | No | Maximum cost per click, inclusive. If omitted, no upper CPC bound is applied. Applies to Google campaigns only. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `intents` | `string[]` | No | Comma-separated list of search intents to filter keywords by. Supported values: INFORMATIONAL, NAVIGATIONAL, COMMERCIAL, TRANSACTIONAL. If omitted, no intent filter is applied. |
+| `included_linktypes` | `string[]` | No | Comma-separated list of SERP features. Builds the report using only domains’ rankings in the listed SERP features. Mutually exclusive with excluded_linktypes. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Builds the report excluding domains’ rankings in the listed SERP features. Mutually exclusive with included_linktypes. |
+| `position_depth` | `number` | No | Maximum ranking position included in report calculations. Accepts any uint32. Default: 150. |
+| `order_by` | `string` | No | Field the report result should be sorted by. Default: ORDER_BY_URL. |
+| `order_date_point` | `string` | No | Sort using the begin, end, or change value of order_by. Default: ORDER_DATE_POINT_END. Supported values: ORDER_DATE_POINT_BEGIN, ORDER_DATE_POINT_END, ORDER_DATE_POINT_DIFF. |
+| `direction` | `string` | No | Sort order for the result set (ascending or descending). Default: ASC. Supported values: ASC, DESC. |
+| `limit` | `number` | No | Maximum number of rows to return in the response body. Default: 10. |
+| `offset` | `number` | No | Number of matching rows skipped before returning results. Default: 0. |
+| `urls` | `string[]` | No | Comma-separated list of competitor URLs to include. When provided, the report returns only these competitors. If omitted, all discovered competitors are included. |
+| `exclude_urls` | `string[]` | No | Comma-separated list of competitor URLs to exclude from the report. If omitted, no competitor URL exclusion is applied. |
+| `tracking_url_type` | `string` | No | URL type that defines how competitor URLs are aggregated in the response (root domain, subdomain, subfolder, or exact page). Default: campaign tracking URL type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  total?: number | null,
+  keywords_count?: number | null,
+  volume_type?: string | null,
+  is_crawled_volumes_cpc?: boolean | null,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  competitors?: {
+    competitor_url?: string | null,
+    tracking_points?: {
+      date?: string | null,
+      matches?: number | null,
+      average_position?: number | null,
+      deviation?: number | null,
+      traffic?: number | null,
+      traffic_cost?: number | null,
+      visibility?: number | null,
+      share_of_voice?: number | null
+    }[] | null,
+    diff?: {
+      matches?: number | null,
+      average_position?: number | null,
+      deviation?: number | null,
+      traffic?: number | null,
+      traffic_cost?: number | null,
+      visibility?: number | null,
+      share_of_voice?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## competitorsSerpFeatures
+
+`positionTrackingReports.competitorsSerpFeatures`
+
+This request returns SERP-feature counters for the filtered dataset used by the competitors report. Cost: 10 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.competitorsSerpFeatures({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `cpc_min` | `number` | No | Minimum cost per click, inclusive. If omitted, no lower CPC bound is applied. Applies to Google campaigns only. |
+| `cpc_max` | `number` | No | Maximum cost per click, inclusive. If omitted, no upper CPC bound is applied. Applies to Google campaigns only. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `intents` | `string[]` | No | Comma-separated list of search intents to filter keywords by. Supported values: INFORMATIONAL, NAVIGATIONAL, COMMERCIAL, TRANSACTIONAL. If omitted, no intent filter is applied. |
+| `included_linktypes` | `string[]` | No | Comma-separated list of SERP features. Builds the report using only domains’ rankings in the listed SERP features. Mutually exclusive with excluded_linktypes. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Builds the report excluding domains’ rankings in the listed SERP features. Mutually exclusive with included_linktypes. |
+| `position_depth` | `number` | No | Maximum ranking position included in report calculations. Accepts any uint32. Default: 150. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  feature?: string | null,
+  competitors_rank?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## competitorsVolume
+
+`positionTrackingReports.competitorsVolume`
+
+This request returns search-volume counters for the filtered dataset used by the competitors report. Cost: 10 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.competitorsVolume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `cpc_min` | `number` | No | Minimum cost per click, inclusive. If omitted, no lower CPC bound is applied. Applies to Google campaigns only. |
+| `cpc_max` | `number` | No | Maximum cost per click, inclusive. If omitted, no upper CPC bound is applied. Applies to Google campaigns only. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `intents` | `string[]` | No | Comma-separated list of search intents to filter keywords by. Supported values: INFORMATIONAL, NAVIGATIONAL, COMMERCIAL, TRANSACTIONAL. If omitted, no intent filter is applied. |
+| `included_linktypes` | `string[]` | No | Comma-separated list of SERP features. Builds the report using only domains’ rankings in the listed SERP features. Mutually exclusive with excluded_linktypes. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Builds the report excluding domains’ rankings in the listed SERP features. Mutually exclusive with included_linktypes. |
+| `position_depth` | `number` | No | Maximum ranking position included in report calculations. Accepts any uint32. Default: 150. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  volume_less_10?: number | null,
+  volume_11_100?: number | null,
+  volume_101_1000?: number | null,
+  volume_1001_10000?: number | null,
+  volume_10000_plus?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## landingPages
+
+`positionTrackingReports.landingPages`
+
+This request lists the ranking URLs attributed to the selected target across the tracked keyword set in the selected search channel. Cost: 1000 API units per landing page.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.landingPages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `url_filter` | `string` | No | Filter landing pages by URL. Values that start with http:// or https:// match the full URL exactly. Otherwise the value is matched as a substring of the URL. |
+| `page_status` | `string` | No | Return only new or lost pages. Supported values: PAGE_NEW, PAGE_LOST. |
+| `cpc_min` | `number` | No | Minimum cost per click, inclusive. If omitted, no lower CPC bound is applied. Applies to Google campaigns only. |
+| `cpc_max` | `number` | No | Maximum cost per click, inclusive. If omitted, no upper CPC bound is applied. Applies to Google campaigns only. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `intents` | `string[]` | No | Comma-separated list of search intents to filter keywords by. Supported values: INFORMATIONAL, NAVIGATIONAL, COMMERCIAL, TRANSACTIONAL. If omitted, no intent filter is applied. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+| `order_by` | `string` | No | Field the report result should be sorted by. Supported values: ORDER_BY_URL, ORDER_BY_TRAFFIC, ORDER_BY_AVERAGE_POSITION, ORDER_BY_VOLUME, ORDER_BY_KEYWORDS_COUNT. |
+| `order_date_point` | `string` | No | Sort using the begin, end, or change value of order_by. Default: ORDER_DATE_POINT_END. Supported values: ORDER_DATE_POINT_BEGIN, ORDER_DATE_POINT_END, ORDER_DATE_POINT_DIFF. |
+| `direction` | `string` | No | Sort order for the result set (ascending or descending). Default: ASC. Supported values: ASC, DESC. |
+| `limit` | `number` | No | Maximum number of rows to return in the response body. Default: 10. |
+| `offset` | `number` | No | Number of matching rows skipped before returning results. Default: 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null,
+  keywords_count?: number | null,
+  is_crawled_volumes_cpc?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  status?: string | null,
+  metrics?: {
+    date?: string | null,
+    traffic?: number | null,
+    average_position?: number | null,
+    volume?: number | null,
+    keywords_count?: number | null,
+    intent_rates?: {
+      intent?: string | null,
+      keywords_count?: number | null,
+      keywords_percentage?: number | null,
+      traffic?: number | null
+    }[] | null
+  } | null,
+  diff?: {
+    traffic?: number | null,
+    average_position?: number | null,
+    volume?: number | null,
+    keywords_count?: number | null
+  } | null,
+  keywords?: {
+    keyword?: string | null,
+    tags?: string[] | null,
+    status?: string | null,
+    intents?: string[] | null,
+    positions?: {
+      date?: string | null,
+      serp_features?: string[] | null,
+      traffic?: number | null,
+      position?: number | null,
+      volume?: number | null
+    }[] | null,
+    diff?: {
+      traffic?: number | null,
+      position?: number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## landingPagesNewLost
+
+`positionTrackingReports.landingPagesNewLost`
+
+This request returns aggregate counts of new and lost landing pages for the filtered landing-pages dataset. Cost: 10 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.landingPagesNewLost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `url_filter` | `string` | No | Filter landing pages by URL. Values that start with http:// or https:// match the full URL exactly. Otherwise the value is matched as a substring of the URL. |
+| `page_status` | `string` | No | Return only new or lost pages. Supported values: PAGE_NEW, PAGE_LOST. |
+| `cpc_min` | `number` | No | Minimum cost per click, inclusive. If omitted, no lower CPC bound is applied. Applies to Google campaigns only. |
+| `cpc_max` | `number` | No | Maximum cost per click, inclusive. If omitted, no upper CPC bound is applied. Applies to Google campaigns only. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `intents` | `string[]` | No | Comma-separated list of search intents to filter keywords by. Supported values: INFORMATIONAL, NAVIGATIONAL, COMMERCIAL, TRANSACTIONAL. If omitted, no intent filter is applied. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  new_count?: number | null,
+  lost_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## landingPagesVolume
+
+`positionTrackingReports.landingPagesVolume`
+
+This request returns a single aggregate search-volume histogram for the filtered landing-pages dataset. It doesn’t return separate buckets for each page. Cost: 10 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.landingPagesVolume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `url_filter` | `string` | No | Filter landing pages by URL. Values that start with http:// or https:// match the full URL exactly. Otherwise the value is matched as a substring of the URL. |
+| `page_status` | `string` | No | Return only new or lost pages. Supported values: PAGE_NEW, PAGE_LOST. |
+| `cpc_min` | `number` | No | Minimum cost per click, inclusive. If omitted, no lower CPC bound is applied. Applies to Google campaigns only. |
+| `cpc_max` | `number` | No | Maximum cost per click, inclusive. If omitted, no upper CPC bound is applied. Applies to Google campaigns only. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `intents` | `string[]` | No | Comma-separated list of search intents to filter keywords by. Supported values: INFORMATIONAL, NAVIGATIONAL, COMMERCIAL, TRANSACTIONAL. If omitted, no intent filter is applied. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  volume_less_10?: number | null,
+  volume_11_100?: number | null,
+  volume_101_1000?: number | null,
+  volume_1001_10000?: number | null,
+  volume_10000_plus?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## multiOverview
+
+`positionTrackingReports.multiOverview`
+
+This request compares keyword positions across multiple tracking campaigns. For each campaign occurrence, it returns metrics on comparison_date and the difference from base_date. Cost: 10 API units per campaign occurrence.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.multiOverview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `volume_type_selector` | `string` | No | Rule used to choose the search volume level for each compared campaign. |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `compared_campaign_ids` | `string[]` | No | Additional campaign IDs to compare against the main campaign. When omitted, all targets in the project are included. Example: 735878_89,8976983476 |
+| `primary_target_campaign_id` | `string` | No | Target campaign ID that should be treated as the main comparison target. Example: 2132421_3214 |
+| `keyword_intersection_type` | `string` | No | Keyword intersection type across all selected targets. Default: KEYWORD_INTERSECTION_TYPE_ALL. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `serp_features` | `string[]` | No | Comma-separated list of SERP features. A keyword is included if its SERP contains any of the listed features. Mutually exclusive with serp_features_exclude. |
+| `serp_features_exclude` | `string[]` | No | Comma-separated list of SERP features. A keyword is excluded if its SERP contains any of the listed features. Mutually exclusive with serp_features. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+| `order_by` | `string` | No | Field the report result should be sorted by. Supported values: ORDER_BY_KEYWORD, ORDER_BY_VOLUME, ORDER_BY_CPC, ORDER_BY_POSITION. If omitted, the default report sort is used. |
+| `order_date_point` | `string` | No | Sort using the begin, end, or change value of order_by. Default: ORDER_DATE_POINT_END. Supported values: ORDER_DATE_POINT_BEGIN, ORDER_DATE_POINT_END, ORDER_DATE_POINT_DIFF. |
+| `order_target_index` | `number` | No | Target index in the compared_campaign_ids array. Example: 0 |
+| `direction` | `string` | No | Sort order for the result set (ascending or descending). Default: ASC. Supported values: ASC, DESC. |
+| `limit` | `number` | No | Maximum number of rows to return in the response body. Default: 10. |
+| `offset` | `number` | No | Number of matching rows skipped before returning results. Default: 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type_selector?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: string | null,
+  campaign_occurrences?: {
+    campaign_id?: string | null,
+    created_at?: string | null
+  }[] | null,
+  targets?: {
+    target_campaign_id?: string | null,
+    volume?: number | null,
+    cpc?: number | null,
+    tracking_points?: {
+      date?: string | null,
+      is_crawled?: boolean | null,
+      position?: number | null,
+      url?: string | null,
+      serp_features?: string[] | null
+    }[] | null,
+    diff?: {
+      position?: number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overview
+
+`positionTrackingReports.overview`
+
+This request returns the main keyword-level SEO overview report for the selected target. It lists matching keywords with metrics on comparison_date and the difference from base_date. Cost: 100 API units per keyword.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.overview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `cpc_min` | `number` | No | Minimum cost per click, inclusive. If omitted, no lower CPC bound is applied. Applies to Google campaigns only. |
+| `cpc_max` | `number` | No | Maximum cost per click, inclusive. If omitted, no upper CPC bound is applied. Applies to Google campaigns only. |
+| `keyword_difficulty_min` | `number` | No | Minimum keyword difficulty score, inclusive. If omitted, no lower keyword difficulty bound is applied. |
+| `keyword_difficulty_max` | `number` | No | Maximum keyword difficulty score, inclusive. If omitted, no upper keyword difficulty bound is applied. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `intents` | `string[]` | No | Comma-separated list of search intents to filter keywords by. Supported values: INFORMATIONAL, NAVIGATIONAL, COMMERCIAL, TRANSACTIONAL. If omitted, no intent filter is applied. |
+| `serp_features` | `string[]` | No | Comma-separated list of SERP features. A keyword is included if its SERP contains any of the listed features. |
+| `serp_features_exclude` | `string[]` | No | Comma-separated list of SERP features. A keyword is excluded if its SERP contains any of the listed features. |
+| `ranks_with_serp_feature` | `string[]` | No | Comma-separated list of SERP features. A keyword is included if the selected target ranks inside any of the listed features. |
+| `not_ranks_with_serp_feature` | `string[]` | No | Comma-separated list of SERP features. A keyword is included if the listed features are present on the SERP but the selected target does not rank inside them. Values are combined with AND. |
+| `position_min` | `number` | No | Minimum position, inclusive. If omitted, no lower position bound is applied. |
+| `position_max` | `number` | No | Maximum position, inclusive. The allowed upper bound depends on the campaign search engine and report channel. If omitted, no upper position bound is applied. |
+| `position_filter_mode` | `string` | No | Selects which keywords pass the position_min/position_max range relative to base_date and comparison_date. ALL: end-date position is in range. NEW/LOST: entered or left the range in the interval. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+| `order_by` | `string` | No | Field the report result should be sorted by. Supported values: ORDER_BY_KEYWORD, ORDER_BY_VOLUME, ORDER_BY_CPC, ORDER_BY_TRAFFIC, ORDER_BY_TRAFFIC_COST, ORDER_BY_VISIBILITY, ORDER_BY_SHARE_OF_VOICE, O... |
+| `order_date_point` | `string` | No | Sort using the begin, end, or change value of order_by. Default: ORDER_DATE_POINT_END. |
+| `direction` | `string` | No | Sort order for the result set (ascending or descending). Default: ASC. Supported values: ASC, DESC. |
+| `limit` | `number` | No | Maximum number of rows to return in the response body. Default: 10. |
+| `offset` | `number` | No | Number of matching rows skipped before returning results. Default: 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type?: string | null,
+  is_crawled_volumes_cpc?: boolean | null,
+  is_crawled_potential?: boolean | null,
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: string | null,
+  cpc?: number | null,
+  volume?: number | null,
+  keyword_difficulty?: number | null,
+  tags?: string[] | null,
+  intents?: string[] | null,
+  created_at?: string | null,
+  tracking_points?: {
+    date?: string | null,
+    is_crawled?: boolean | null,
+    position?: number | null,
+    visibility?: number | null,
+    share_of_voice?: number | null,
+    traffic?: number | null,
+    traffic_cost?: number | null,
+    url?: string | null,
+    serp_page_features?: string[] | null,
+    serp_features?: string[] | null
+  }[] | null,
+  diff?: {
+    position?: number | null,
+    visibility?: number | null,
+    share_of_voice?: number | null,
+    traffic?: number | null,
+    traffic_cost?: number | null
+  } | null,
+  potential?: {
+    date?: string | null,
+    position?: number | null,
+    visibility?: number | null,
+    traffic?: number | null,
+    traffic_cost?: number | null,
+    diff?: {
+      position?: number | null,
+      visibility?: number | null,
+      share_of_voice?: number | null,
+      traffic?: number | null,
+      traffic_cost?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overviewExtended
+
+`positionTrackingReports.overviewExtended`
+
+This request returns the extended version of the overview report. It provides keyword-level rows with per-date ranking data for the selected target. Cost: 10 API units per keyword.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.overviewExtended({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `date_from` | `string` | Yes | Interval start for the comparison window (ISO-8601 YYYY-MM-DD). Example: 2026-01-01 |
+| `date_to` | `string` | Yes | Interval end for the comparison window (ISO-8601 YYYY-MM-DD). Example: 2026-01-02 |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `cpc_min` | `number` | No | Minimum cost per click, inclusive. If omitted, no lower CPC bound is applied. Applies to Google campaigns only. |
+| `cpc_max` | `number` | No | Maximum cost per click, inclusive. If omitted, no upper CPC bound is applied. Applies to Google campaigns only. |
+| `keyword_difficulty_min` | `number` | No | Minimum keyword difficulty score, inclusive. If omitted, no lower keyword difficulty bound is applied. |
+| `keyword_difficulty_max` | `number` | No | Maximum keyword difficulty score, inclusive. If omitted, no upper keyword difficulty bound is applied. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `intents` | `string[]` | No | Comma-separated list of search intents to filter keywords by. Supported values: INFORMATIONAL, NAVIGATIONAL, COMMERCIAL, TRANSACTIONAL. If omitted, no intent filter is applied. |
+| `serp_features` | `string[]` | No | Comma-separated list of SERP features. A keyword is included if its SERP contains any of the listed features. |
+| `serp_features_exclude` | `string[]` | No | Comma-separated list of SERP features. A keyword is excluded if its SERP contains any of the listed features. |
+| `ranks_with_serp_feature` | `string[]` | No | Comma-separated list of SERP features. A keyword is included if the selected target ranks inside any of the listed features. |
+| `not_ranks_with_serp_feature` | `string[]` | No | Comma-separated list of SERP features. A keyword is included if the listed features are present on the SERP but the selected target does not rank inside them. Values are combined with AND. |
+| `position_min` | `number` | No | Minimum position, inclusive. If omitted, no lower position bound is applied. |
+| `position_max` | `number` | No | Maximum position, inclusive. The allowed upper bound depends on the campaign search engine and report channel. If omitted, no upper position bound is applied. |
+| `position_filter_mode` | `string` | No | Selects which keywords pass the position_min/position_max range relative to date_from and date_to. ALL: end-date position is in range. NEW/LOST: entered or left the range in the interval. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+| `order_by` | `string` | No | Field the report result should be sorted by. Supported values: ORDER_BY_KEYWORD, ORDER_BY_VOLUME, ORDER_BY_CPC, ORDER_BY_TRAFFIC, ORDER_BY_TRAFFIC_COST, ORDER_BY_VISIBILITY, ORDER_BY_SHARE_OF_VOICE, O... |
+| `order_date_point` | `string` | No | Sort using the begin, end, or change value of order_by. Default: ORDER_DATE_POINT_END. |
+| `direction` | `string` | No | Sort order for the result set (ascending or descending). Default: ASC. Supported values: ASC, DESC. |
+| `limit` | `number` | No | Maximum number of rows to return in the response body. Default: 10. |
+| `offset` | `number` | No | Number of matching rows skipped before returning results. Default: 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  date_from?: string | null,
+  date_to?: string | null,
+  volume_type?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null,
+  is_crawled_volumes_cpc?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: string | null,
+  cpc?: number | null,
+  volume?: number | null,
+  keyword_difficulty?: number | null,
+  tags?: string[] | null,
+  intents?: string[] | null,
+  created_at?: string | null,
+  tracking_points?: {
+    date?: string | null,
+    is_crawled?: boolean | null,
+    position?: number | null,
+    visibility?: number | null,
+    share_of_voice?: number | null,
+    traffic?: number | null,
+    traffic_cost?: number | null,
+    url?: string | null,
+    serp_page_features?: string[] | null,
+    serp_features?: string[] | null
+  }[] | null,
+  diff?: {
+    position?: number | null,
+    visibility?: number | null,
+    share_of_voice?: number | null,
+    traffic?: number | null,
+    traffic_cost?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overviewSerpFeatures
+
+`positionTrackingReports.overviewSerpFeatures`
+
+This request returns SERP-feature counters for the same filtered dataset used by the main overview report. Cost: 10 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.overviewSerpFeatures({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `cpc_min` | `number` | No | Minimum cost per click, inclusive. If omitted, no lower CPC bound is applied. Applies to Google campaigns only. |
+| `cpc_max` | `number` | No | Maximum cost per click, inclusive. If omitted, no upper CPC bound is applied. Applies to Google campaigns only. |
+| `keyword_difficulty_min` | `number` | No | Minimum keyword difficulty score, inclusive. If omitted, no lower keyword difficulty bound is applied. |
+| `keyword_difficulty_max` | `number` | No | Maximum keyword difficulty score, inclusive. If omitted, no upper keyword difficulty bound is applied. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `intents` | `string[]` | No | Comma-separated list of search intents to filter keywords by. Supported values: INFORMATIONAL, NAVIGATIONAL, COMMERCIAL, TRANSACTIONAL. If omitted, no intent filter is applied. |
+| `position_min` | `number` | No | Minimum position, inclusive. If omitted, no lower position bound is applied. |
+| `position_max` | `number` | No | Maximum position, inclusive. The allowed upper bound depends on the campaign search engine and report channel. If omitted, no upper position bound is applied. |
+| `position_filter_mode` | `string` | No | Selects which keywords pass the position_min/position_max range relative to base_date and comparison_date. ALL: end-date position is in range. NEW/LOST: entered or left the range in the interval. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  feature?: string | null,
+  exists?: number | null,
+  does_not_exist?: number | null,
+  competitor_ranks?: number | null,
+  competitor_does_not_rank?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overviewTop
+
+`positionTrackingReports.overviewTop`
+
+This request returns top-range counters for the same filtered dataset used by the main overview report. It groups keywords into ranking buckets such as Top 3, Top 10, Top 20, Top 50 and Top 100. Cost: 100 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.overviewTop({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `cpc_min` | `number` | No | Minimum cost per click, inclusive. If omitted, no lower CPC bound is applied. Applies to Google campaigns only. |
+| `cpc_max` | `number` | No | Maximum cost per click, inclusive. If omitted, no upper CPC bound is applied. Applies to Google campaigns only. |
+| `keyword_difficulty_min` | `number` | No | Minimum keyword difficulty score, inclusive. If omitted, no lower keyword difficulty bound is applied. |
+| `keyword_difficulty_max` | `number` | No | Maximum keyword difficulty score, inclusive. If omitted, no upper keyword difficulty bound is applied. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `intents` | `string[]` | No | Comma-separated list of search intents to filter keywords by. Supported values: INFORMATIONAL, NAVIGATIONAL, COMMERCIAL, TRANSACTIONAL. If omitted, no intent filter is applied. |
+| `serp_features` | `string[]` | No | Comma-separated list of SERP features. A keyword is included if its SERP contains any of the listed features. Mutually exclusive with serp_features_exclude. |
+| `serp_features_exclude` | `string[]` | No | Comma-separated list of SERP features. A keyword is excluded if its SERP contains any of the listed features. Mutually exclusive with serp_features. |
+| `position_min` | `number` | No | Minimum position, inclusive. If omitted, no lower position bound is applied. |
+| `position_max` | `number` | No | Maximum position, inclusive. The allowed upper bound depends on the campaign search engine and report channel. If omitted, no upper position bound is applied. |
+| `position_filter_mode` | `string` | No | Selects which keywords pass the position_min/position_max range relative to base_date and comparison_date. ALL: end-date position is in range. NEW/LOST: entered or left the range in the interval. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  range?: string | null,
+  counter?: {
+    all?: number | null,
+    improved?: number | null,
+    declined?: number | null,
+    unchanged?: number | null,
+    new?: number | null,
+    lost?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overviewTrend
+
+`positionTrackingReports.overviewTrend`
+
+This request returns the aggregate SEO overview trend for the selected target over time. It shows how the target’s average position, visibility, share of voice, traffic, and traffic cost change across tracking dates. Cost: 100 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.overviewTrend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `date_from` | `string` | Yes | Interval start for the trend window (ISO-8601 YYYY-MM-DD). Example: 2026-01-01 |
+| `date_to` | `string` | Yes | Interval end for the trend window (ISO-8601 YYYY-MM-DD). Example: 2026-01-02 |
+| `position_filter_date_from` | `string` | No | Optional comparison-window start for the position filter (ISO-8601 YYYY-MM-DD). |
+| `position_filter_date_to` | `string` | No | Optional comparison-window end for the position filter (ISO-8601 YYYY-MM-DD). |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `keyword_difficulty_min` | `number` | No | Minimum keyword difficulty score, inclusive. If omitted, no lower keyword difficulty bound is applied. |
+| `keyword_difficulty_max` | `number` | No | Maximum keyword difficulty score, inclusive. If omitted, no upper keyword difficulty bound is applied. |
+| `cpc_min` | `number` | No | Minimum cost per click, inclusive. If omitted, no lower CPC bound is applied. Applies to Google campaigns only. |
+| `cpc_max` | `number` | No | Maximum cost per click, inclusive. If omitted, no upper CPC bound is applied. Applies to Google campaigns only. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `intents` | `string[]` | No | Comma-separated list of search intents to filter keywords by. Supported values: INFORMATIONAL, NAVIGATIONAL, COMMERCIAL, TRANSACTIONAL. If omitted, no intent filter is applied. |
+| `serp_features` | `string[]` | No | Comma-separated list of SERP features. A keyword is included if its SERP contains any of the listed features. |
+| `serp_features_exclude` | `string[]` | No | Comma-separated list of SERP features. A keyword is excluded if its SERP contains any of the listed features. |
+| `ranks_with_serp_feature` | `string[]` | No | Comma-separated list of SERP features. A keyword is included if the selected target ranks inside any of the listed features. |
+| `not_ranks_with_serp_feature` | `string[]` | No | Comma-separated list of SERP features. A keyword is included if the listed features are present on the SERP but the selected target does not rank inside them. Values are combined with AND. |
+| `position_min` | `number` | No | Minimum position, inclusive, for the position filter. Together with position_max, this defines the position range checked on the comparison window selected by position_filter_date_from and position_fi... |
+| `position_max` | `number` | No | Maximum position, inclusive, for the position filter. The allowed upper bound depends on the campaign search engine and report channel. |
+| `position_filter_mode` | `string` | No | Selects which keywords pass the position_min/position_max range relative to the comparison window (position_filter_date_from/position_filter_date_to, which default to date_from/date_to). |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  date_from?: string | null,
+  date_to?: string | null,
+  total?: number | null,
+  volume_type?: string | null,
+  is_crawled_volumes_cpc?: boolean | null,
+  is_crawled_potential?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  tracking_points?: {
+    date?: string | null,
+    average_position?: number | null,
+    absolute_visibility?: number | null,
+    visibility?: number | null,
+    traffic?: number | null,
+    traffic_cost?: number | null,
+    share_of_voice?: number | null
+  }[] | null,
+  potential?: {
+    date?: string | null,
+    average_position?: number | null,
+    absolute_visibility?: number | null,
+    visibility?: number | null,
+    traffic?: number | null,
+    traffic_cost?: number | null,
+    diff?: {
+      visibility?: number | null,
+      traffic?: number | null,
+      traffic_cost?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overviewVolume
+
+`positionTrackingReports.overviewVolume`
+
+This request returns search-volume counters for the same filtered dataset used by the main overview report. Cost: 10 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.overviewVolume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `cpc_min` | `number` | No | Minimum cost per click, inclusive. If omitted, no lower CPC bound is applied. Applies to Google campaigns only. |
+| `cpc_max` | `number` | No | Maximum cost per click, inclusive. If omitted, no upper CPC bound is applied. Applies to Google campaigns only. |
+| `keyword_difficulty_min` | `number` | No | Minimum keyword difficulty score, inclusive. If omitted, no lower keyword difficulty bound is applied. |
+| `keyword_difficulty_max` | `number` | No | Maximum keyword difficulty score, inclusive. If omitted, no upper keyword difficulty bound is applied. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `intents` | `string[]` | No | Comma-separated list of search intents to filter keywords by. Supported values: INFORMATIONAL, NAVIGATIONAL, COMMERCIAL, TRANSACTIONAL. If omitted, no intent filter is applied. |
+| `serp_features` | `string[]` | No | Comma-separated list of SERP features. A keyword is included if its SERP contains any of the listed features. Mutually exclusive with serp_features_exclude. |
+| `serp_features_exclude` | `string[]` | No | Comma-separated list of SERP features. A keyword is excluded if its SERP contains any of the listed features. Mutually exclusive with serp_features. |
+| `position_min` | `number` | No | Minimum position, inclusive. If omitted, no lower position bound is applied. |
+| `position_max` | `number` | No | Maximum position, inclusive. The allowed upper bound depends on the campaign search engine and report channel. If omitted, no upper position bound is applied. |
+| `position_filter_mode` | `string` | No | Selects which keywords pass the position_min/position_max range relative to base_date and comparison_date. ALL: end-date position is in range. NEW/LOST: entered or left the range in the interval. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  volume_less_10?: number | null,
+  volume_11_100?: number | null,
+  volume_101_1000?: number | null,
+  volume_1001_10000?: number | null,
+  volume_10000_plus?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rankingsDistribution
+
+`positionTrackingReports.rankingsDistribution`
+
+This request returns the rankings distribution for the selected target. Cost: 20 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.rankingsDistribution({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `keyword_contains` | `string[]` | No | Comma-separated list of keyword substrings to include. A keyword matches if its text contains any of the listed substrings. Encode reserved characters in each value (for example, & → %26). |
+| `keyword_not_contains` | `string[]` | No | Comma-separated list of keyword substrings to exclude. Excludes keywords containing any listed substring. URL-encode each substring, then join them with commas (,). For example, encode & as %26. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+| `order_by` | `string` | No | Field the report result should be sorted by. Default: ORDER_BY_VISIBILITY. |
+| `order_top_segment` | `string` | No | Top bucket used for sorting. Default: ORDER_TOP_SEGMENT_ALL. Supported values: ORDER_TOP_SEGMENT_ALL, ORDER_TOP_SEGMENT_IMPROVED, ORDER_TOP_SEGMENT_DECLINED, ORDER_TOP_SEGMENT_NEW, ORDER_TOP_SEGMENT_L... |
+| `order_date_point` | `string` | No | Sort using the begin, end, or change value of order_by. Default: ORDER_DATE_POINT_END. Supported values: ORDER_DATE_POINT_BEGIN, ORDER_DATE_POINT_END, ORDER_DATE_POINT_DIFF, ORDER_DATE_POINT_DIFF_ABS. |
+| `direction` | `string` | No | Sort order for the result set (ascending or descending). Default: ASC. Supported values: ASC, DESC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type?: string | null,
+  total?: number | null,
+  is_crawled_volumes_cpc?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  volume?: number | null,
+  visibility?: number | null,
+  visibility_diff?: number | null,
+  share_of_voice?: number | null,
+  share_of_voice_diff?: number | null,
+  estimated_traffic?: number | null,
+  estimated_traffic_diff?: number | null,
+  buckets?: {
+    top_3?: {
+      total_count?: number | null,
+      difference_count?: number | null,
+      improved_count?: number | null,
+      declined_count?: number | null,
+      new_count?: number | null,
+      lost_count?: number | null
+    } | null,
+    top_10?: {
+      total_count?: number | null,
+      difference_count?: number | null,
+      improved_count?: number | null,
+      declined_count?: number | null,
+      new_count?: number | null,
+      lost_count?: number | null
+    } | null,
+    top_20?: {
+      total_count?: number | null,
+      difference_count?: number | null,
+      improved_count?: number | null,
+      declined_count?: number | null,
+      new_count?: number | null,
+      lost_count?: number | null
+    } | null,
+    top_50?: {
+      total_count?: number | null,
+      difference_count?: number | null,
+      improved_count?: number | null,
+      declined_count?: number | null,
+      new_count?: number | null,
+      lost_count?: number | null
+    } | null,
+    top_100?: {
+      total_count?: number | null,
+      difference_count?: number | null,
+      improved_count?: number | null,
+      declined_count?: number | null,
+      new_count?: number | null,
+      lost_count?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rankingsDistributionTrend
+
+`positionTrackingReports.rankingsDistributionTrend`
+
+This request returns the rankings distribution trend for the selected target over time. Cost: 20 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.rankingsDistributionTrend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `date_from` | `string` | Yes | Interval start for the trend window (ISO-8601 YYYY-MM-DD). Example: 2026-01-01 |
+| `date_to` | `string` | Yes | Interval end for the trend window (ISO-8601 YYYY-MM-DD). Example: 2026-01-02 |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `volume_min` | `number` | No | Minimum search volume, inclusive. If omitted, no lower volume bound is applied. Applies to Google campaigns only. |
+| `volume_max` | `number` | No | Maximum search volume, inclusive. If omitted, no upper volume bound is applied. Applies to Google campaigns only. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  date_from?: string | null,
+  date_to?: string | null,
+  volume_type?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  tracking_points?: {
+    date?: string | null,
+    buckets?: {
+      top_3?: {
+        total_count?: number | null,
+        unchanged_count?: number | null,
+        improved_count?: number | null,
+        declined_count?: number | null,
+        new_count?: number | null,
+        lost_count?: number | null
+      } | null,
+      top_10?: {
+        total_count?: number | null,
+        unchanged_count?: number | null,
+        improved_count?: number | null,
+        declined_count?: number | null,
+        new_count?: number | null,
+        lost_count?: number | null
+      } | null,
+      top_20?: {
+        total_count?: number | null,
+        unchanged_count?: number | null,
+        improved_count?: number | null,
+        declined_count?: number | null,
+        new_count?: number | null,
+        lost_count?: number | null
+      } | null,
+      top_50?: {
+        total_count?: number | null,
+        unchanged_count?: number | null,
+        improved_count?: number | null,
+        declined_count?: number | null,
+        new_count?: number | null,
+        lost_count?: number | null
+      } | null,
+      top_100?: {
+        total_count?: number | null,
+        unchanged_count?: number | null,
+        improved_count?: number | null,
+        declined_count?: number | null,
+        new_count?: number | null,
+        lost_count?: number | null
+      } | null,
+      positions_4_to_10?: {
+        total_count?: number | null,
+        unchanged_count?: number | null,
+        improved_count?: number | null,
+        declined_count?: number | null,
+        new_count?: number | null,
+        lost_count?: number | null
+      } | null,
+      positions_11_to_20?: {
+        total_count?: number | null,
+        unchanged_count?: number | null,
+        improved_count?: number | null,
+        declined_count?: number | null,
+        new_count?: number | null,
+        lost_count?: number | null
+      } | null,
+      positions_21_to_100?: {
+        total_count?: number | null,
+        unchanged_count?: number | null,
+        improved_count?: number | null,
+        declined_count?: number | null,
+        new_count?: number | null,
+        lost_count?: number | null
+      } | null,
+      outside_top_100?: {
+        total_count?: number | null,
+        unchanged_count?: number | null,
+        improved_count?: number | null,
+        declined_count?: number | null,
+        new_count?: number | null,
+        lost_count?: number | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tags
+
+`positionTrackingReports.tags`
+
+This request returns metrics aggregated by keyword tags for the selected target. Cost: 20 API units per tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.tags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `base_date` | `string` | Yes | First date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured from this date. Example: 2026-01-01 |
+| `comparison_date` | `string` | Yes | Second date in the comparison (ISO-8601 YYYY-MM-DD). Change metrics are measured to this date. Example: 2026-01-02 |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+| `order_by` | `string` | No | Field the report result should be sorted by. Default: ORDER_BY_TAG. |
+| `order_date_point` | `string` | No | Sort using the begin, end, or change value of order_by. Default: ORDER_DATE_POINT_END. Supported values: ORDER_DATE_POINT_BEGIN, ORDER_DATE_POINT_END, ORDER_DATE_POINT_DIFF, ORDER_DATE_POINT_DIFF_ABS. |
+| `direction` | `string` | No | Sort order for the result set (ascending or descending). Default: ASC. Supported values: ASC, DESC. |
+| `limit` | `number` | No | Maximum number of rows to return in the response body. Default: 10. |
+| `offset` | `number` | No | Number of matching rows skipped before returning results. Default: 0. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  base_date?: string | null,
+  comparison_date?: string | null,
+  volume_type?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null,
+  is_crawled_volumes_cpc?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  tag?: string | null,
+  metrics?: {
+    date?: string | null,
+    average_position?: number | null,
+    visibility?: number | null,
+    traffic?: number | null,
+    share_of_voice?: number | null
+  }[] | null,
+  diff?: {
+    average_position?: number | null,
+    visibility?: number | null,
+    traffic?: number | null,
+    share_of_voice?: number | null
+  } | null,
+  keywords_count?: number | null,
+  volume?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tagsTrend
+
+`positionTrackingReports.tagsTrend`
+
+This request returns trend data for keyword tags over the selected period. Use it to see how each tag group changes over time by metrics such as average position, visibility, traffic, and share of voice. Cost: 20 API units per tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTrackingReports.tagsTrend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `channel` | `string` | Yes | Search channel to include in the report: organic listings or paid ads. Supported values: ORGANIC, PAID. |
+| `date_from` | `string` | Yes | Interval start for the trend window (ISO-8601 YYYY-MM-DD). Example: 2026-01-01 |
+| `date_to` | `string` | Yes | Interval end for the trend window (ISO-8601 YYYY-MM-DD). Example: 2026-01-02 |
+| `target_url` | `string` | No | Target URL or URL mask whose rankings are analyzed in this report. If omitted, the primary URL configured on the campaign is used. Use asterisks (*) to set the matching scope. |
+| `target_business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. Applies to Google campaigns only. |
+| `excluded_linktypes` | `string[]` | No | Comma-separated list of SERP features. Excluded SERP feature blocks don’t receive a position. Remaining blocks are renumbered as if the excluded blocks weren’t on the SERP. |
+| `tags` | `string[]` | No | Comma-separated list of tags to include. A keyword matches if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+| `tags_exclude` | `string[]` | No | Comma-separated list of tags to exclude. A keyword is excluded if it has any of the listed tags. Encode reserved characters in each value (for example, & → %26). Encode each item, then join with ,. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  channel?: string | null,
+  date_from?: string | null,
+  date_to?: string | null,
+  volume_type?: string | null,
+  total?: number | null,
+  is_crawled_volumes_cpc?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  tag?: string | null,
+  tracking_points?: {
+    date?: string | null,
+    average_position?: number | null,
+    visibility?: number | null,
+    traffic?: number | null,
+    share_of_voice?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

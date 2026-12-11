@@ -1,0 +1,1651 @@
+---
+title: "Linear API: Documents"
+sidebarTitle: "Documents"
+description: "Linear API reference for Documents: 12 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## contentHistory
+
+`documents.contentHistory`
+
+Lists saved-version metadata for a DocumentContent UUID, newest first. Use the content record’s ID, such as Document.documentContentId, rather than the enclosing document’s UUID. The public result includes capture times and contributors, not historical body content.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.documents.contentHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the document content to retrieve history for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history` | `object[] \| null` | No | The document content history entries. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  actorIds?: string[] | null,
+  contentDataSnapshotAt?: string | null,
+  createdAt?: string | null,
+  documentContentId?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`documents.create`
+
+Creates a document in a project, team, issue, or release, as a page under another document with parentDocumentId, or in your private documents with personalUserId, with optional initial Markdown content. The returned document includes its assigned UUID and metadata; select content to read the resulting body.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.documents.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The document to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  issueId?: string | null,
+  lastAppliedTemplateId?: string | null,
+  ownerId?: string | null,
+  parentDocumentId?: string | null,
+  personalUserId?: string | null,
+  projectId?: string | null,
+  releaseId?: string | null,
+  sortOrder?: number | null,
+  subDocumentSortOrder?: number | null,
+  teamId?: string | null,
+  title: string,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | The document that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  documentContentId?: string | null,
+  generalAccess?: string | null,
+  hiddenAt?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  lastAppliedTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  parentDocument?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  personalUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  release?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  slugId?: string | null,
+  sortOrder?: number | null,
+  subDocumentSortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  title?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  url?: string | null,
+  workspaceAccess?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Moves a document to the trash and archives it, including the sub-documents covered by its archive cascade. It is not permanently removed by this mutation. You must be allowed to manage the document, or to edit it when it is a page of a private document; use documentUnarchive to restore it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.documents.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the document to delete. |
+| `ifParentDocumentId` | `string \| null` | No | [Internal] Only trash the document if it is still a sub-document of this document. Otherwise the mutation fails and the document is left unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  documentContentId?: string | null,
+  generalAccess?: string | null,
+  hiddenAt?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  lastAppliedTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  parentDocument?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  personalUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  release?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  slugId?: string | null,
+  sortOrder?: number | null,
+  subDocumentSortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  title?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  url?: string | null,
+  workspaceAccess?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Finds a document by UUID or the short identifier used in its URL. Archived documents can also be returned if you still have access.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.documents.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier or slug of the document to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `color` | `string \| null` | No | The hex color of the document icon. Null if no custom color has been set. |
+| `content` | `string \| null` | No | The document’s current body as Markdown, or null if no content is stored. Metadata such as title and owner is returned separately on the document. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `creator` | `object \| null` | No | The user who created the document. Null if the creator's account has been deleted. |
+| `documentContentId` | `string \| null` | No | The UUID of the document’s separate content record. Use this ID for document-content history or comments attached to the content, rather than the document’s own UUID. Null if no content record exists. |
+| `generalAccess` | `string \| null` | No | What users other than the owner can do with a document that is not personal: edit, comment, or view. People shared on the document with a higher role keep it. Null on a personal document, which only its owner and the people it is shared with can access. |
+| `hiddenAt` | `string \| null` | No | The time the document was hidden from its default resource view. Null when it is not hidden. Hiding is separate from trashing or archiving and does not remove the document’s content. |
+| `icon` | `string \| null` | No | The icon of the document, either a decorative icon type or an emoji string. Null if no icon has been set. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `initiative` | `object \| null` | No | The initiative that the document is associated with. Null if the document belongs to a different parent entity type. |
+| `issue` | `object \| null` | No | The issue that the document is associated with. Null if the document belongs to a different parent entity type. |
+| `lastAppliedTemplate` | `object \| null` | No | The last template recorded as applied to this document. Later edits to the template do not replace the document’s content. Null if no template is recorded or it was deleted. |
+| `owner` | `object \| null` | No | The user responsible for the document. Assigning an owner also subscribes them to updates. Null if no owner is assigned or the account was deleted; ownership is distinct from who last edited the document. |
+| `parentDocument` | `object \| null` | No | The document this page (sub-document) is nested under. Null for a top-level document. |
+| `personalUser` | `object \| null` | No | The user whose personal space holds the document, who owns and manages it. Null if the document belongs to a different parent entity type. |
+| `project` | `object \| null` | No | The project that the document is associated with. Null if the document belongs to a different parent entity type. |
+| `release` | `object \| null` | No | The release that the document is associated with. Null if the document belongs to a different parent entity type. |
+| `slugId` | `string \| null` | No | Unique short identifier used in the document’s URL. |
+| `sortOrder` | `number \| null` | No | The document’s position among resources in its container, with lower values first. Documents and external links can share this ordering, so use their sortOrder values together when reproducing a resource list. |
+| `subDocumentSortOrder` | `number \| null` | No | The position of the page among the other pages of its parent document, with lower values first. Null if the document is not a page. |
+| `team` | `object \| null` | No | The team that the document is associated with. Null if the document belongs to a different parent entity type. |
+| `title` | `string \| null` | No | The title of the document. An empty string indicates an untitled document. |
+| `trashed` | `boolean \| null` | No | True if the document is in the trash; null otherwise. Trashed documents are archived and can be restored. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `updatedBy` | `object \| null` | No | The user who last updated the document. Null if the user's account has been deleted. |
+| `url` | `string \| null` | No | The canonical url for the document. |
+| `workspaceAccess` | `string \| null` | No | What people who can open a document in a public team, or in a project with a public team, but are not members of its teams can do with it: edit, comment, or view. Never above general access. Null means the same as general access, and is always null on a personal document. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="initiative full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issue full type">
+
+```text
+{
+  id?: string | null,
+  identifier?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastAppliedTemplate full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parentDocument full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="personalUser full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="release full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedBy full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`documents.list`
+
+Lists documents you can access, with filters and cursor pagination. Archived documents are excluded unless includeArchived is true; access still follows each document’s location and sharing settings. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.documents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filter returned documents. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+| `sort` | `object[] \| null` | No | Sort returned documents. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  creator?: Record<string, any> | null,
+  cycle?: Record<string, any> | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  initiative?: Record<string, any> | null,
+  issue?: Record<string, any> | null,
+  or?: Record<string, any>[] | null,
+  owner?: Record<string, any> | null,
+  parentDocument?: Record<string, any> | null,
+  personalUser?: Record<string, any> | null,
+  project?: Record<string, any> | null,
+  release?: Record<string, any> | null,
+  searchableContent?: {
+    contains?: string | null,
+    notContains?: string | null
+  } | null,
+  slugId?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  team?: Record<string, any> | null,
+  title?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  createdAt?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null,
+  creator?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null,
+  project?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null,
+  title?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null,
+  updatedAt?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  documentContentId?: string | null,
+  generalAccess?: string | null,
+  hiddenAt?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  lastAppliedTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  parentDocument?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  personalUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  release?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  slugId?: string | null,
+  sortOrder?: number | null,
+  subDocumentSortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  title?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  url?: string | null,
+  workspaceAccess?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`documents.search`
+
+Searches accessible documents using text matching and meaning. Use teamId to narrow the search, and includeArchived to include archived documents. Results are ordered by relevance unless orderBy is supplied and use cursor pagination. Limited to 30 requests per minute. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.documents.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filter returned documents. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `includeComments` | `boolean \| null` | No | Include comment text when searching issues. Defaults to false; ignored for project and document searches. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+| `teamId` | `string \| null` | No | UUID of a team to restrict results to. Omit or pass null to search all accessible teams. |
+| `term` | `string` | Yes | The text to search for, from 1 to 1024 characters. You can use keywords or a natural-language description; search combines text matching with relevance by meaning. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  creator?: Record<string, any> | null,
+  cycle?: Record<string, any> | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  initiative?: Record<string, any> | null,
+  issue?: Record<string, any> | null,
+  or?: Record<string, any>[] | null,
+  owner?: Record<string, any> | null,
+  parentDocument?: Record<string, any> | null,
+  personalUser?: Record<string, any> | null,
+  project?: Record<string, any> | null,
+  release?: Record<string, any> | null,
+  searchableContent?: {
+    contains?: string | null,
+    notContains?: string | null
+  } | null,
+  slugId?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  team?: Record<string, any> | null,
+  title?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivePayload` | `object \| null` | No | Serialized archived documents on this page and their archived projects, for Linear’s client. For normal API reads, select the document fields you need from nodes instead. |
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+| `totalCount` | `number \| null` | No | Number of candidates retrieved that match the document filter, before pagination. Search caps candidates, so this is not an exact count of all matching documents. |
+
+<AccordionGroup>
+<Accordion title="archivePayload full type">
+
+```text
+{
+  archive?: string | null,
+  databaseVersion?: number | null,
+  includesDependencies?: string[] | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  documentContentId?: string | null,
+  generalAccess?: string | null,
+  hiddenAt?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  lastAppliedTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  metadata?: any | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  parentDocument?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  personalUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  release?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  slugId?: string | null,
+  sortOrder?: number | null,
+  subDocumentSortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  title?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  url?: string | null,
+  workspaceAccess?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share
+
+`documents.share`
+
+Shares a document and its sub-documents with workspace members at a role. On a personal document only the owner can share it. On any other document the owner, an owner of one of its teams, or a workspace admin can, the people must be able to see the document, and the role must be above its general access.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.documents.share({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the document to share. |
+| `role` | `comment \| edit \| view \| null` | No | The role to share the document at. Defaults to edit. |
+| `userIds` | `string[]` | Yes | The identifiers of the users to share the document with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | The document that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  documentContentId?: string | null,
+  generalAccess?: string | null,
+  hiddenAt?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  lastAppliedTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  parentDocument?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  personalUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  release?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  slugId?: string | null,
+  sortOrder?: number | null,
+  subDocumentSortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  title?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  url?: string | null,
+  workspaceAccess?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`documents.unarchive`
+
+Restores a trashed document and its eligible sub-documents. You must be allowed to manage the restored documents, or to edit them when they are pages of a private document. If the containing resource is archived, restore that resource first.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.documents.unarchive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the document to restore. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  documentContentId?: string | null,
+  generalAccess?: string | null,
+  hiddenAt?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  lastAppliedTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  parentDocument?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  personalUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  release?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  slugId?: string | null,
+  sortOrder?: number | null,
+  subDocumentSortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  title?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  url?: string | null,
+  workspaceAccess?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unshare
+
+`documents.unshare`
+
+Stops sharing a document and its sub-documents with users. Whoever can manage access to the document can remove anyone it is shared with; anyone else can only remove themselves.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.documents.unshare({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the document to stop sharing. |
+| `userIds` | `string[]` | Yes | The identifiers of the users to remove from the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | The document that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  documentContentId?: string | null,
+  generalAccess?: string | null,
+  hiddenAt?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  lastAppliedTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  parentDocument?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  personalUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  release?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  slugId?: string | null,
+  sortOrder?: number | null,
+  subDocumentSortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  title?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  url?: string | null,
+  workspaceAccess?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Updates a document’s metadata or replaces its Markdown body. You must have edit access to the document. Supplying a different container moves the document there, which can affect access; omitted fields are left unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.documents.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the document to update. Also the identifier from the URL is accepted. |
+| `input` | `object` | Yes | A partial document object to update the document with. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color?: string | null,
+  content?: string | null,
+  hiddenAt?: string | null,
+  icon?: string | null,
+  issueId?: string | null,
+  lastAppliedTemplateId?: string | null,
+  ownerId?: string | null,
+  parentDocumentId?: string | null,
+  personalUserId?: string | null,
+  projectId?: string | null,
+  releaseId?: string | null,
+  sortOrder?: number | null,
+  subDocumentSortOrder?: number | null,
+  teamId?: string | null,
+  title?: string | null,
+  trashed?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | The document that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  documentContentId?: string | null,
+  generalAccess?: string | null,
+  hiddenAt?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  lastAppliedTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  parentDocument?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  personalUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  release?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  slugId?: string | null,
+  sortOrder?: number | null,
+  subDocumentSortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  title?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  url?: string | null,
+  workspaceAccess?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGeneralAccess
+
+`documents.updateGeneralAccess`
+
+Changes what users other than the owner can do with a document that is not personal: edit, comment, or view. Only the owner of the document, an owner of one of its teams, or a workspace admin can change it. Comment and view need an owner who can access the document.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.documents.updateGeneralAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applyToSubDocuments` | `boolean \| null` | No | Whether to also change the sub-documents whose level equals the document's level before the change. Sub-documents with another level, without an owner who can access them, or that the user cannot loosen keep their level. |
+| `generalAccess` | `string` | Yes | The new general access level: edit, comment, or view. |
+| `id` | `string` | Yes | The identifier of the document. |
+| `previousGeneralAccess` | `string \| null` | No | The general access level of this document when the change was confirmed. When given, the change fails if the document has another level now. |
+| `removeCollaboratorIds` | `string[] \| null` | No | The users whose roles to remove where this change makes the role give more access than the new level. It removes only those roles from this document and from each sub-document this change also changes. It leaves roles that were already above the document's previous level. Users who can't open the document's container keep their roles, because a role is their only access to it. If the change leaves a document's levels as they are, no role is removed from it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | The document that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  documentContentId?: string | null,
+  generalAccess?: string | null,
+  hiddenAt?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  lastAppliedTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  parentDocument?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  personalUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  release?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  slugId?: string | null,
+  sortOrder?: number | null,
+  subDocumentSortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  title?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  url?: string | null,
+  workspaceAccess?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWorkspaceAccess
+
+`documents.updateWorkspaceAccess`
+
+Changes what people outside a document's teams can do with a document in a public team or in a project with a public team: edit, comment, or view. It can't be above the document's general access. Only the owner of the document, an owner of one of its teams, or a workspace admin can change it.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.documents.updateWorkspaceAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applyToSubDocuments` | `boolean \| null` | No | Whether to also change the sub-documents whose levels equal the document's levels before the change. Sub-documents with other levels, without an owner who can access them, or that the user cannot loosen keep their level. |
+| `id` | `string` | Yes | The identifier of the document. |
+| `previousWorkspaceAccess` | `string \| null` | No | The workspace access level of this document when the change was confirmed. When given, the change fails if the document has another level now. |
+| `workspaceAccess` | `string` | Yes | The new workspace access level: edit, comment, or view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | The document that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  documentContentId?: string | null,
+  generalAccess?: string | null,
+  hiddenAt?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  lastAppliedTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  parentDocument?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  personalUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  release?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  slugId?: string | null,
+  sortOrder?: number | null,
+  subDocumentSortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  title?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  url?: string | null,
+  workspaceAccess?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

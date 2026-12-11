@@ -1,0 +1,417 @@
+---
+title: "Rippling API: Functions"
+sidebarTitle: "Functions"
+description: "Rippling API reference for Functions: 6 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`functions.create`
+
+Create a new function. With `source_upload`, the answer holds signed upload instructions for the code bundle, so the call is rated destructive. Rippling scope: functions.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.functions.create({ name: 'Sync kiosk badges', api_name: 'sync_badges' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The function name |
+| `api_name` | `string` | Yes | The API name of the function |
+| `description` | `string \| null` | No | The function description |
+| `code_draft` | `string \| null` | No | The current draft of code for the function. Null when the function comes from a managed package install. |
+| `dependencies` | `object \| null` | No | The dependencies of the function. Null when the function comes from a managed package install. |
+| `is_async` | `boolean \| null` | No | Whether this function runs asynchronously |
+| `listed_in_custom_apps` | `boolean` | No | Whether this request-function is listed in the Custom Apps grid and navigation. Defaults to false on creation; omitted updates preserve the current value. Listing does not grant access or change deployment behavior. Only supported for request functions. Setting this field on an event function returns a validation error. |
+| `type` | `event \| request` | No | Function type at creation. Defaults to event and cannot be changed afterward. |
+| `source_upload` | `object` | No | Optional source ZIP checksum and size for request functions only. Create or update returns ephemeral source_upload_instructions; this input is not returned. |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="source_upload full type">
+
+```text
+{
+  sha256: string,
+  size_bytes: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `name` | `string \| null \| null` | No | The function name |
+| `api_name` | `string \| null \| null` | No | The API name of the function |
+| `description` | `string \| null \| null` | No | The function description |
+| `code_draft` | `string \| null \| null` | No | The current draft of code for the function. Null when the function comes from a managed package install. |
+| `dependencies` | `object \| null` | No | The dependencies of the function. Null when the function comes from a managed package install. |
+| `is_async` | `boolean \| null \| null` | No | Whether this function runs asynchronously |
+| `listed_in_custom_apps` | `boolean \| null` | No | Whether this request-function is listed in the Custom Apps grid and navigation. Defaults to false on creation; omitted updates preserve the current value. Listing does not grant access or change deployment behavior. Only supported for request functions. Setting this field on an event function returns a validation error. |
+| `source_upload_instructions` | `object \| null` | No | Upload instructions returned only when source_upload was requested on create or update. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="source_upload_instructions full type">
+
+```text
+{
+  url?: string | null,
+  method?: string | null,
+  fields?: Record<string, string> | null,
+  expires_at?: string | null,
+  archive?: {
+    object_key?: string | null,
+    sha256?: string | null,
+    size_bytes?: number | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDevBundle
+
+`functions.createDevBundle`
+
+Create a new function dev bundle. The code or automation runs with the company's data, so the call is rated destructive. Rippling scope: functions.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.functions.createDevBundle({
+	function_api_name: 'sync_badges',
+	body: { entry_point: 'index.js' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function_api_name` | `string` | Yes | The API name of the function. |
+| `body` | `object` | No | No request body is required. The dev bundle is created from the function's current draft code and dependencies. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `contents` | `string \| null \| null` | No | The bundle contents as a base64 encoded zip |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`functions.delete`
+
+Permanently delete a function. A successful 204 response has no body. Functions with dependencies cannot be deleted; resolve the dependencies identified in the 409 response and submit a new request. Do not automatically retry this request after an unknown outcome: after a successful deletion, subsequent requests return 404. Rippling scope: functions.read-write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rippling.api.functions.delete({ function_api_name: 'sync_badges' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function_api_name` | `string` | Yes | The API name of the function. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Rippling accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`functions.get`
+
+Retrieve a specific function. Rippling scopes: functions.read, functions.read-write.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.functions.get({ function_api_name: 'sync_badges' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function_api_name` | `string` | Yes | The API name of the function. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `name` | `string \| null \| null` | No | The function name |
+| `api_name` | `string \| null \| null` | No | The API name of the function |
+| `description` | `string \| null \| null` | No | The function description |
+| `code_draft` | `string \| null \| null` | No | The current draft of code for the function. Null when the function comes from a managed package install. |
+| `dependencies` | `object \| null` | No | The dependencies of the function. Null when the function comes from a managed package install. |
+| `is_async` | `boolean \| null \| null` | No | Whether this function runs asynchronously |
+| `listed_in_custom_apps` | `boolean \| null` | No | Whether this request-function is listed in the Custom Apps grid and navigation. Defaults to false on creation; omitted updates preserve the current value. Listing does not grant access or change deployment behavior. Only supported for request functions. Setting this field on an event function returns a validation error. |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`functions.list`
+
+A list of functions. Rippling scopes: functions.read, functions.read-write.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.functions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_by` | `(id \| id asc \| id desc \| created_at \| created_at asc \| created_at desc \| updated_at \| updated_at asc \| updated_at desc)[]` | No | Sorts results by the listed fields. Append `asc` or `desc` to set the direction. When omitted, the endpoint's default ordering applies. |
+| `limit` | `number` | No | The maximum number of results to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `next_link` | `string \| null \| null` | No | A link to the next page of responses, or null if there are no more pages. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  api_name?: string | null | null,
+  description?: string | null | null,
+  code_draft?: string | null | null,
+  dependencies?: {
+  } | null | null,
+  is_async?: boolean | null | null,
+  listed_in_custom_apps?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`functions.update`
+
+Update a function. With `source_upload`, the answer holds signed upload instructions for the code bundle, so the call is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.functions.update({ function_api_name: 'sync_badges', description: 'Copies new kiosk badges to the door system.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function_api_name` | `string` | Yes | The API name of the function. |
+| `name` | `string \| null` | No | The function name |
+| `description` | `string \| null` | No | The function description |
+| `code_draft` | `string \| null` | No | The current draft of code for the function. Null when the function comes from a managed package install. |
+| `dependencies` | `object \| null` | No | The dependencies of the function. Null when the function comes from a managed package install. |
+| `listed_in_custom_apps` | `boolean` | No | Whether this request-function is listed in the Custom Apps grid and navigation. Defaults to false on creation; omitted updates preserve the current value. Listing does not grant access or change deployment behavior. Only supported for request functions. Setting this field on an event function returns a validation error. |
+| `source_upload` | `object` | No | Optional source ZIP checksum and size for request functions only. Create or update returns ephemeral source_upload_instructions; this input is not returned. |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="source_upload full type">
+
+```text
+{
+  sha256: string,
+  size_bytes: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `name` | `string \| null \| null` | No | The function name |
+| `api_name` | `string \| null \| null` | No | The API name of the function |
+| `description` | `string \| null \| null` | No | The function description |
+| `code_draft` | `string \| null \| null` | No | The current draft of code for the function. Null when the function comes from a managed package install. |
+| `dependencies` | `object \| null` | No | The dependencies of the function. Null when the function comes from a managed package install. |
+| `is_async` | `boolean \| null \| null` | No | Whether this function runs asynchronously |
+| `listed_in_custom_apps` | `boolean \| null` | No | Whether this request-function is listed in the Custom Apps grid and navigation. Defaults to false on creation; omitted updates preserve the current value. Listing does not grant access or change deployment behavior. Only supported for request functions. Setting this field on an event function returns a validation error. |
+| `source_upload_instructions` | `object \| null` | No | Upload instructions returned only when source_upload was requested on create or update. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="source_upload_instructions full type">
+
+```text
+{
+  url?: string | null,
+  method?: string | null,
+  fields?: Record<string, string> | null,
+  expires_at?: string | null,
+  archive?: {
+    object_key?: string | null,
+    sha256?: string | null,
+    size_bytes?: number | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

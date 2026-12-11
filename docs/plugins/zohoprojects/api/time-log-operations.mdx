@@ -1,0 +1,492 @@
+---
+title: "Zoho Projects API: Time Log Operations"
+sidebarTitle: "Time Log Operations"
+description: "Zoho Projects API reference for Time Log Operations: 4 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTimeLog
+
+`timeLogOperations.addTimeLog`
+
+Add a time log to a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.timeLogOperations.addTimeLog({
+	portal_id: '123456789',
+	project_id: '123456789',
+	date: '2026-04-09',
+	bill_status: 'Billable',
+	module: { type: 'task' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `log_name` | `string` | No | Enter the log name. |
+| `date` | `string` | Yes | Enter the date to add Log. |
+| `bill_status` | `string` | Yes | Enter the billing status of the time log. Accepted values: Billable, Non Billable |
+| `hours` | `string` | No | Enter the log hours. |
+| `notes` | `string` | No | Enter the additional information for the log. |
+| `owner_zpuid` | `string` | No | Enter the ZPUID of the owner. You can obtain it from the [Get Project Users API](users/project_users#users-project_users-get_all_users) (the "id" field in the response). |
+| `approver` | `string` | No | Enter the ZPUID of the approver. You can obtain it from the [Get Project Users API](users/project_users#users-project_users-get_all_users) (the "id" field in the response). |
+| `start_time` | `string` | No | Enter the start time of the time log. Accepted values: 12-hour (with AM/PM), 12-hour (without AM/PM), or 24-hour formats. Example: 11:59 PM |
+| `end_time` | `string` | No | Enter the end time of the time log. Accepted values: 12-hour (with AM/PM), 12-hour (without AM/PM), or 24-hour formats. Example: 11:59 PM |
+| `module` | `object` | Yes | Enter the details of the module. |
+| `custom_fields` | `object` | No | Enter the details of the custom fields. |
+| `sprints_logid` | `string` | No | Enter Zoho Sprints Log ID. This identifier is owned by Zoho Sprints; obtain it from the Zoho Sprints API. |
+| `status` | `string` | No | Enter the approval status of the time log. Accepted values: Approved, Unapproved, Rejected |
+| `cost_rate_per_hour` | `number` | No | Enter the Cost Per Hour. |
+| `for_timer` | `boolean` | No | Specify whether the time log is added from a timer. Accepted values: true or false |
+
+<AccordionGroup>
+<Accordion title="module full type">
+
+```text
+{
+  id?: string,
+  type: task | issue | general
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  UDF_LONG_Timesheet?: number,
+  UDF_USER_Timesheet?: number,
+  UDF_CHAR_Timesheet?: string,
+  UDF_TEXT_Timesheet?: string,
+  UDF_ENCRYPT_Timesheet?: string,
+  UDF_DATE_Timesheet?: string,
+  UDF_DOUBLE_Timesheet?: string,
+  UDF_DECIMAL_Timesheet?: string,
+  UDF_BOOLEAN_Timesheet?: true | false,
+  UDF_ENTITY_Timesheet?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`timeLogOperations.delete`
+
+Remove the time log from a project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.timeLogOperations.delete({
+	portal_id: '123456789',
+	project_id: '123456789',
+	log_id: '123456789',
+	module: 'task',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `log_id` | `string` | Yes | Identifier of a log. Obtained from the [Get Project Time Logs API](time_logs/bulk_time_logs#time_logs-bulk_time_logs-get_all_project_time_logs) - the "id" field in the response corresponds to log_id. |
+| `module` | `task \| issue \| general` | Yes | Enter the module type. Accepted values: task, issue, general |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`timeLogOperations.get`
+
+Retrieve time log details from a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.timeLogOperations.get({
+	portal_id: '123456789',
+	project_id: '123456789',
+	log_id: '123456789',
+	type: 'task',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `log_id` | `string` | Yes | Identifier of a log. Obtained from the [Get Project Time Logs API](time_logs/bulk_time_logs#time_logs-bulk_time_logs-get_all_project_time_logs) - the "id" field in the response corresponds to log_id. |
+| `type` | `task \| issue \| general` | Yes | Type &lt;/br&gt;Available Types are &lt;code&gt;task&lt;/code&gt;,&lt;code&gt;issue&lt;/code&gt;,&lt;code&gt;general&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| null` | No | — |
+| `module_detail` | `object \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `cf_single_line` | `string \| null` | No | — |
+| `log_notes` | `string \| null` | No | — |
+| `cf_currency` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `cf_date` | `string \| null` | No | — |
+| `cf_pick_list` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `added_by` | `object \| null` | No | — |
+| `cf_phone` | `string \| null` | No | — |
+| `cf_user_pick_list` | `object \| null` | No | — |
+| `billing_status` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `cf_multi_line` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `approver` | `object \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `last_modified_time` | `string \| null` | No | — |
+| `approval` | `object \| null` | No | — |
+| `end_time` | `string \| null` | No | — |
+| `cf_url` | `string \| null` | No | — |
+| `cf_email` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `log_hour` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="module_detail full type">
+
+```text
+{
+  prefix?: string | null,
+  name?: string | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cf_currency full type">
+
+```text
+{
+  amount?: string | null,
+  formatted_amount?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="added_by full type">
+
+```text
+{
+  zpuid?: string | null,
+  name?: string | null,
+  zuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cf_user_pick_list full type">
+
+```text
+{
+  zpuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  zuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  zpuid?: string | null,
+  image_url?: string | null,
+  name?: string | null,
+  zuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  zpuid?: string | null,
+  name?: string | null,
+  zuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approval full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timeLogOperations.update`
+
+Modify the time log in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.timeLogOperations.update({
+	portal_id: '123456789',
+	project_id: '123456789',
+	log_id: '123456789',
+	module: { type: 'task' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `log_id` | `string` | Yes | Identifier of a log. Obtained from the [Get Project Time Logs API](time_logs/bulk_time_logs#time_logs-bulk_time_logs-get_all_project_time_logs) - the "id" field in the response corresponds to log_id. |
+| `log_name` | `string` | No | Enter the log name. |
+| `date` | `string` | No | Enter the date to update the log. |
+| `bill_status` | `string` | No | Enter the billing status of the time log. Accepted values: Billable, Non Billable |
+| `approval_status` | `string` | No | Enter the approval status of the time log. Accepted values: Approved, Unapproved, Rejected |
+| `hours` | `string` | No | Enter the log hours. |
+| `notes` | `string` | No | Enter the additional information for the log. |
+| `owner_zpuid` | `string` | No | Enter the ZPUID of the owner. You can obtain it from the [Get Project Users API](users/project_users#users-project_users-get_all_users) (the "id" field in the response). |
+| `approver` | `string` | No | Enter the ZPUID of the approver. You can obtain it from the [Get Project Users API](users/project_users#users-project_users-get_all_users) (the "id" field in the response). |
+| `start_time` | `string` | No | Enter the start time of the time log. Accepted values: 12-hour (with AM/PM), 12-hour (without AM/PM), or 24-hour formats. Example: 11:59 PM |
+| `end_time` | `string` | No | Enter the end time of the time log. Accepted values: 12-hour (with AM/PM), 12-hour (without AM/PM), or 24-hour formats. Example: 11:59 PM |
+| `module` | `object` | Yes | Enter the details of the module. |
+| `custom_fields` | `object` | No | Enter the details of the custom fields. |
+| `extra_data` | `object` | No | Enter additional time entry details to log alongside the main entry. |
+| `cost_rate_per_hour` | `number` | No | Enter the Cost Per Hour. |
+| `is_draft` | `true \| false` | No | Specify whether the time log is saved as a draft. Accepted values: true or false |
+
+<AccordionGroup>
+<Accordion title="module full type">
+
+```text
+{
+  id?: string,
+  type: task | issue | general
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  UDF_LONG_Timesheet?: number,
+  UDF_USER_Timesheet?: number,
+  UDF_CHAR_Timesheet?: string,
+  UDF_TEXT_Timesheet?: string,
+  UDF_ENCRYPT_Timesheet?: string,
+  UDF_DATE_Timesheet?: string,
+  UDF_DOUBLE_Timesheet?: string,
+  UDF_DECIMAL_Timesheet?: string,
+  UDF_BOOLEAN_Timesheet?: true | false,
+  UDF_ENTITY_Timesheet?: string
+}
+```
+</Accordion>
+
+<Accordion title="extra_data full type">
+
+```text
+{
+  start_time?: string,
+  end_time?: string,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| null` | No | — |
+| `module_detail` | `object \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `cf_single_line` | `string \| null` | No | — |
+| `cf_currency` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `cf_date` | `string \| null` | No | — |
+| `cf_pick_list` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `added_by` | `object \| null` | No | — |
+| `cf_phone` | `string \| null` | No | — |
+| `cf_user_pick_list` | `object \| null` | No | — |
+| `billing_status` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `cf_multi_line` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `approver` | `object \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `last_modified_time` | `string \| null` | No | — |
+| `approval` | `object \| null` | No | — |
+| `end_time` | `string \| null` | No | — |
+| `cf_url` | `string \| null` | No | — |
+| `cf_email` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `log_hour` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="module_detail full type">
+
+```text
+{
+  prefix?: string | null,
+  name?: string | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cf_currency full type">
+
+```text
+{
+  amount?: string | null,
+  formatted_amount?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="added_by full type">
+
+```text
+{
+  zpuid?: string | null,
+  name?: string | null,
+  zuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cf_user_pick_list full type">
+
+```text
+{
+  zpuid?: string | null,
+  image_url?: string | null,
+  name?: string | null,
+  email?: string | null,
+  zuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  zpuid?: string | null,
+  image_url?: string | null,
+  name?: string | null,
+  zuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  zpuid?: string | null,
+  name?: string | null,
+  zuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approval full type">
+
+```text
+{
+  zpuid?: string | null,
+  name?: string | null,
+  time?: string | null,
+  zuid?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

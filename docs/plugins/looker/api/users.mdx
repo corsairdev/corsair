@@ -1,0 +1,4064 @@
+---
+title: "Looker API: Users"
+sidebarTitle: "Users"
+description: "Looker API reference for Users: 49 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attributeValues.delete
+
+`users.attributeValues.delete`
+
+Delete User Attribute User Value.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.users.attributeValues.delete({ user_id: '71', user_attribute_id: '73' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `user_attribute_id` | `string` | Yes | Id of user attribute |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Looker accepted the call; it answered with no body. |
+
+
+
+---
+
+## attributeValues.list
+
+`users.attributeValues.list`
+
+Get User Attribute Values.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.users.attributeValues.list({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+| `user_attribute_ids` | `string[]` | No | Specific user attributes to request. Omit or leave blank to request all user attributes. |
+| `all_values` | `boolean` | No | If true, returns all values in the search path instead of just the first value found. Useful for debugging group precedence. |
+| `include_unset` | `boolean` | No | If true, returns an empty record for each requested attribute that has no user, group, or default value. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  name?: string | null | null,
+  label?: string | null | null,
+  rank?: number | null | null,
+  value?: string | null | null,
+  user_id?: string | null | null,
+  user_can_edit?: boolean | null,
+  value_is_hidden?: boolean | null,
+  user_attribute_id?: string | null | null,
+  source?: string | null | null,
+  hidden_value_domain_whitelist?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## attributeValues.update
+
+`users.attributeValues.update`
+
+Set User Attribute User Value.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.users.attributeValues.update({ user_id: '71', user_attribute_id: '73' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `user_attribute_id` | `string` | Yes | Id of user attribute |
+| `value` | `string \| null` | No | Value of attribute for user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `name` | `string \| null \| null` | No | Name of user attribute |
+| `label` | `string \| null \| null` | No | Human-friendly label for user attribute |
+| `rank` | `number \| null \| null` | No | Precedence for setting value on user (lowest wins) |
+| `value` | `string \| null \| null` | No | Value of attribute for user |
+| `user_id` | `string \| null \| null` | No | Id of User |
+| `user_can_edit` | `boolean \| null` | No | Can the user set this value |
+| `value_is_hidden` | `boolean \| null` | No | If true, the "value" field will be null, because the attribute settings block access to this value |
+| `user_attribute_id` | `string \| null \| null` | No | Id of User Attribute |
+| `source` | `string \| null \| null` | No | How user got this value for this attribute |
+| `hidden_value_domain_whitelist` | `string \| null \| null` | No | If this user attribute is hidden, allowed list of destinations to which it may be sent. |
+
+
+
+---
+
+## create
+
+`users.create`
+
+Create User (POST /users).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.users.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Requested fields. |
+| `credentials_email` | `object` | No | — |
+| `credentials_google` | `object` | No | — |
+| `credentials_ldap` | `object` | No | — |
+| `credentials_looker_openid` | `object` | No | — |
+| `credentials_oidc` | `object` | No | — |
+| `credentials_saml` | `object` | No | — |
+| `credentials_totp` | `object` | No | — |
+| `credentials_workforce` | `object` | No | — |
+| `first_name` | `string \| null` | No | First name |
+| `home_folder_id` | `string \| null` | No | ID string for user's home folder |
+| `is_disabled` | `boolean` | No | Account has been disabled |
+| `last_name` | `string \| null` | No | Last name |
+| `locale` | `string \| null` | No | User's preferred locale. User locale takes precedence over Looker's system-wide default locale. Locale determines language of display strings and date and numeric formatting in API responses. Locale string must be a 2 letter language code or a combination of language code and region code: 'en' or 'en-US', for example. |
+| `models_dir_validated` | `boolean \| null` | No | User's dev workspace has been checked for presence of applicable production projects |
+| `ui_state` | `Record<string, string> \| null` | No | Per user dictionary of undocumented state information owned by the Looker UI. |
+| `can_manage_api3_creds` | `boolean` | No | Indicates if the user can manage API3 credentials. This is an experimental feature and may not yet be available on your instance. |
+
+<AccordionGroup>
+<Accordion title="credentials_email full type">
+
+```text
+{
+  email?: string | null,
+  forced_password_reset_at_next_login?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="credentials_google full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="credentials_ldap full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="credentials_looker_openid full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="credentials_oidc full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="credentials_saml full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="credentials_totp full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="credentials_workforce full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `abilities` | `Record<string, any> \| null \| null` | No | Evaluated abilities and permissions for UI capability gating. The abilities property is not returned by default. Please explicitly request this attribute if needed via the fields query param. |
+| `avatar_url` | `string \| null \| null` | No | URL for the avatar image (may be generic) |
+| `avatar_url_without_sizing` | `string \| null \| null` | No | URL for the avatar image (may be generic), does not specify size |
+| `credentials_api3` | `object[] \| null` | No | API credentials |
+| `credentials_email` | `object \| null` | No | — |
+| `credentials_embed` | `object[] \| null` | No | Embed credentials |
+| `credentials_google` | `object \| null` | No | — |
+| `credentials_ldap` | `object \| null` | No | — |
+| `credentials_looker_openid` | `object \| null` | No | — |
+| `credentials_oidc` | `object \| null` | No | — |
+| `credentials_saml` | `object \| null` | No | — |
+| `credentials_totp` | `object \| null` | No | — |
+| `credentials_workforce` | `object \| null` | No | — |
+| `display_name` | `string \| null \| null` | No | Full name for display (available only if both first_name and last_name are set) |
+| `email` | `string \| null \| null` | No | EMail address |
+| `embed_group_space_id` | `string \| null \| null` | No | (DEPRECATED) (Embed only) ID of user's group space based on the external_group_id optionally specified during embed user login |
+| `first_name` | `string \| null \| null` | No | First name |
+| `group_ids` | `string[] \| null \| null` | No | Array of ids of the groups for this user |
+| `home_folder_id` | `string \| null \| null` | No | ID string for user's home folder |
+| `id` | `string \| null` | No | Unique Id |
+| `is_disabled` | `boolean \| null` | No | Account has been disabled |
+| `last_name` | `string \| null \| null` | No | Last name |
+| `locale` | `string \| null \| null` | No | User's preferred locale. User locale takes precedence over Looker's system-wide default locale. Locale determines language of display strings and date and numeric formatting in API responses. Locale string must be a 2 letter language code or a combination of language code and region code: 'en' or 'en-US', for example. |
+| `looker_versions` | `string[] \| null \| null` | No | Array of strings representing the Looker versions that this user has used (this only goes back as far as '3.54.0') |
+| `models_dir_validated` | `boolean \| null \| null` | No | User's dev workspace has been checked for presence of applicable production projects |
+| `personal_folder_id` | `string \| null \| null` | No | ID of user's personal folder |
+| `presumed_looker_employee` | `boolean \| null` | No | (DEPRECATED) User is identified as an employee of Looker |
+| `role_ids` | `string[] \| null \| null` | No | Array of ids of the roles for this user |
+| `sessions` | `object[] \| null` | No | Active sessions |
+| `ui_state` | `Record<string, string> \| null \| null` | No | Per user dictionary of undocumented state information owned by the Looker UI. |
+| `verified_looker_employee` | `boolean \| null` | No | User is identified as an employee of Looker who has been verified via Looker corporate authentication |
+| `roles_externally_managed` | `boolean \| null` | No | User's roles are managed by an external directory like SAML or LDAP and can not be changed directly. |
+| `allow_direct_roles` | `boolean \| null` | No | User can be directly assigned a role. |
+| `allow_normal_group_membership` | `boolean \| null` | No | User can be a direct member of a normal Looker group. |
+| `allow_roles_from_normal_groups` | `boolean \| null` | No | User can inherit roles from a normal Looker group. |
+| `embed_group_folder_id` | `string \| null \| null` | No | (Embed only) ID of user's group folder based on the external_group_id optionally specified during embed user login |
+| `is_iam_admin` | `boolean \| null` | No | User is an IAM Admin. This field may only be applicable for [Looker (Google Cloud core)](https://docs.cloud.google.com/looker/docs/r/looker-core/overview). The is_iam_admin is not returned by default. Please explicitly request this attribute if needed via the fields query param. Note: Including the optional is_iam_admin attribute can increase API latency. For best performance, use this attribute only when filtering for users with the 'Admin via IAM' role. When using this filter, always paginate your results with the offset and limit fields to optimize response time. |
+| `can_manage_api3_creds` | `boolean \| null` | No | Indicates if the user can manage API3 credentials. This is an experimental feature and may not yet be available on your instance. |
+| `is_service_account` | `boolean \| null` | No | Indicates if this user is a service account. |
+| `service_account_name` | `string \| null \| null` | No | The display name of the service account. This field is omitted for non service account users. |
+| `is_embed_user` | `boolean \| null` | No | Indicates if this user is an embed user. |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+<AccordionGroup>
+<Accordion title="credentials_api3 full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  client_id?: string | null | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  purpose?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credentials_email full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  forced_password_reset_at_next_login?: boolean | null,
+  user_id?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  password_reset_url?: string | null | null,
+  account_setup_url?: string | null | null,
+  password_reset_url_expired?: boolean | null,
+  account_setup_url_expired?: boolean | null,
+  type?: string | null | null,
+  url?: string | null | null,
+  user_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_embed full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  external_group_id?: string | null | null,
+  external_user_id?: string | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credentials_google full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  domain?: string | null | null,
+  email?: string | null | null,
+  google_user_id?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_ldap full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  ldap_dn?: string | null | null,
+  ldap_id?: string | null | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_looker_openid full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  logged_in_ip?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null,
+  user_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_oidc full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  oidc_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_saml full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  saml_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_totp full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  verified?: boolean | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_workforce full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  workforce_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  ip_address?: string | null | null,
+  browser?: string | null | null,
+  operating_system?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  credentials_type?: string | null | null,
+  extended_at?: string | null | null,
+  extended_count?: number | null | null,
+  sudo_user_id?: string | null | null,
+  created_at?: string | null | null,
+  expires_at?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## credential.get
+
+`users.credential.get`
+
+Get User by Credential Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.users.credential.get({ credential_type: 'api3', credential_id: '91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credential_type` | `string` | Yes | Type name of credential |
+| `credential_id` | `string` | Yes | Id of credential |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `abilities` | `Record<string, any> \| null \| null` | No | Evaluated abilities and permissions for UI capability gating. The abilities property is not returned by default. Please explicitly request this attribute if needed via the fields query param. |
+| `avatar_url` | `string \| null \| null` | No | URL for the avatar image (may be generic) |
+| `avatar_url_without_sizing` | `string \| null \| null` | No | URL for the avatar image (may be generic), does not specify size |
+| `credentials_api3` | `object[] \| null` | No | API credentials |
+| `credentials_email` | `object \| null` | No | — |
+| `credentials_embed` | `object[] \| null` | No | Embed credentials |
+| `credentials_google` | `object \| null` | No | — |
+| `credentials_ldap` | `object \| null` | No | — |
+| `credentials_looker_openid` | `object \| null` | No | — |
+| `credentials_oidc` | `object \| null` | No | — |
+| `credentials_saml` | `object \| null` | No | — |
+| `credentials_totp` | `object \| null` | No | — |
+| `credentials_workforce` | `object \| null` | No | — |
+| `display_name` | `string \| null \| null` | No | Full name for display (available only if both first_name and last_name are set) |
+| `email` | `string \| null \| null` | No | EMail address |
+| `embed_group_space_id` | `string \| null \| null` | No | (DEPRECATED) (Embed only) ID of user's group space based on the external_group_id optionally specified during embed user login |
+| `first_name` | `string \| null \| null` | No | First name |
+| `group_ids` | `string[] \| null \| null` | No | Array of ids of the groups for this user |
+| `home_folder_id` | `string \| null \| null` | No | ID string for user's home folder |
+| `id` | `string \| null` | No | Unique Id |
+| `is_disabled` | `boolean \| null` | No | Account has been disabled |
+| `last_name` | `string \| null \| null` | No | Last name |
+| `locale` | `string \| null \| null` | No | User's preferred locale. User locale takes precedence over Looker's system-wide default locale. Locale determines language of display strings and date and numeric formatting in API responses. Locale string must be a 2 letter language code or a combination of language code and region code: 'en' or 'en-US', for example. |
+| `looker_versions` | `string[] \| null \| null` | No | Array of strings representing the Looker versions that this user has used (this only goes back as far as '3.54.0') |
+| `models_dir_validated` | `boolean \| null \| null` | No | User's dev workspace has been checked for presence of applicable production projects |
+| `personal_folder_id` | `string \| null \| null` | No | ID of user's personal folder |
+| `presumed_looker_employee` | `boolean \| null` | No | (DEPRECATED) User is identified as an employee of Looker |
+| `role_ids` | `string[] \| null \| null` | No | Array of ids of the roles for this user |
+| `sessions` | `object[] \| null` | No | Active sessions |
+| `ui_state` | `Record<string, string> \| null \| null` | No | Per user dictionary of undocumented state information owned by the Looker UI. |
+| `verified_looker_employee` | `boolean \| null` | No | User is identified as an employee of Looker who has been verified via Looker corporate authentication |
+| `roles_externally_managed` | `boolean \| null` | No | User's roles are managed by an external directory like SAML or LDAP and can not be changed directly. |
+| `allow_direct_roles` | `boolean \| null` | No | User can be directly assigned a role. |
+| `allow_normal_group_membership` | `boolean \| null` | No | User can be a direct member of a normal Looker group. |
+| `allow_roles_from_normal_groups` | `boolean \| null` | No | User can inherit roles from a normal Looker group. |
+| `embed_group_folder_id` | `string \| null \| null` | No | (Embed only) ID of user's group folder based on the external_group_id optionally specified during embed user login |
+| `is_iam_admin` | `boolean \| null` | No | User is an IAM Admin. This field may only be applicable for [Looker (Google Cloud core)](https://docs.cloud.google.com/looker/docs/r/looker-core/overview). The is_iam_admin is not returned by default. Please explicitly request this attribute if needed via the fields query param. Note: Including the optional is_iam_admin attribute can increase API latency. For best performance, use this attribute only when filtering for users with the 'Admin via IAM' role. When using this filter, always paginate your results with the offset and limit fields to optimize response time. |
+| `can_manage_api3_creds` | `boolean \| null` | No | Indicates if the user can manage API3 credentials. This is an experimental feature and may not yet be available on your instance. |
+| `is_service_account` | `boolean \| null` | No | Indicates if this user is a service account. |
+| `service_account_name` | `string \| null \| null` | No | The display name of the service account. This field is omitted for non service account users. |
+| `is_embed_user` | `boolean \| null` | No | Indicates if this user is an embed user. |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+<AccordionGroup>
+<Accordion title="credentials_api3 full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  client_id?: string | null | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  purpose?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credentials_email full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  forced_password_reset_at_next_login?: boolean | null,
+  user_id?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  password_reset_url?: string | null | null,
+  account_setup_url?: string | null | null,
+  password_reset_url_expired?: boolean | null,
+  account_setup_url_expired?: boolean | null,
+  type?: string | null | null,
+  url?: string | null | null,
+  user_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_embed full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  external_group_id?: string | null | null,
+  external_user_id?: string | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credentials_google full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  domain?: string | null | null,
+  email?: string | null | null,
+  google_user_id?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_ldap full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  ldap_dn?: string | null | null,
+  ldap_id?: string | null | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_looker_openid full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  logged_in_ip?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null,
+  user_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_oidc full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  oidc_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_saml full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  saml_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_totp full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  verified?: boolean | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_workforce full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  workforce_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  ip_address?: string | null | null,
+  browser?: string | null | null,
+  operating_system?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  credentials_type?: string | null | null,
+  extended_at?: string | null | null,
+  extended_count?: number | null | null,
+  sudo_user_id?: string | null | null,
+  created_at?: string | null | null,
+  expires_at?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## credentialsApi3.create
+
+`users.credentialsApi3.create`
+
+Create API Credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsApi3.create({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Unique Id |
+| `client_id` | `string \| null \| null` | No | API key client_id |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `purpose` | `string \| null \| null` | No | User defined purpose for this credential. |
+| `client_secret` | `string \| null \| null` | No | API key client_secret |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+
+
+---
+
+## credentialsApi3.delete
+
+`users.credentialsApi3.delete`
+
+Delete API Credential.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.users.credentialsApi3.delete({ user_id: '71', credentials_api3_id: '93' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `credentials_api3_id` | `string` | Yes | Id of API Credential |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentialsApi3.get
+
+`users.credentialsApi3.get`
+
+Get API Credential (GET /users/&#123;user_id&#125;/credentials_api3/&#123;credentials_api3_id&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsApi3.get({ user_id: '71', credentials_api3_id: '93' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `credentials_api3_id` | `string` | Yes | Id of API Credential |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Unique Id |
+| `client_id` | `string \| null \| null` | No | API key client_id |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `purpose` | `string \| null \| null` | No | User defined purpose for this credential. |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+
+
+---
+
+## credentialsApi3.list
+
+`users.credentialsApi3.list`
+
+Get All API Credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsApi3.list({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  client_id?: string | null | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  purpose?: string | null | null,
+  url?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentialsApi3.update
+
+`users.credentialsApi3.update`
+
+Update API Credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsApi3.update({ user_id: '71', credentials_api3_id: '93' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `credentials_api3_id` | `string` | Yes | Id of API Credential |
+| `fields` | `string` | No | Requested fields. |
+| `purpose` | `string \| null` | No | User defined purpose for this credential. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Unique Id |
+| `client_id` | `string \| null \| null` | No | API key client_id |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `purpose` | `string \| null \| null` | No | User defined purpose for this credential. |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+
+
+---
+
+## credentialsEmail.create
+
+`users.credentialsEmail.create`
+
+Create Email/Password Credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsEmail.create({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+| `email` | `string \| null` | No | EMail address used for user login |
+| `forced_password_reset_at_next_login` | `boolean` | No | Force the user to change their password upon their next login |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `email` | `string \| null \| null` | No | EMail address used for user login |
+| `forced_password_reset_at_next_login` | `boolean \| null` | No | Force the user to change their password upon their next login |
+| `user_id` | `string \| null \| null` | No | Unique Id of the user |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `logged_in_at` | `string \| null \| null` | No | Timestamp for most recent login using credential |
+| `password_reset_url` | `string \| null \| null` | No | Url with one-time use secret token that the user can use to reset password |
+| `account_setup_url` | `string \| null \| null` | No | Url with one-time use secret token that the user can use to setup account |
+| `password_reset_url_expired` | `boolean \| null` | No | Is password_reset_url expired or not present? |
+| `account_setup_url_expired` | `boolean \| null` | No | Is account_setup_url expired or not present? |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `url` | `string \| null \| null` | No | Link to get this item |
+| `user_url` | `string \| null \| null` | No | Link to get this user |
+
+
+
+---
+
+## credentialsEmail.delete
+
+`users.credentialsEmail.delete`
+
+Delete Email/Password Credential.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.users.credentialsEmail.delete({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentialsEmail.get
+
+`users.credentialsEmail.get`
+
+Get Email/Password Credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsEmail.get({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `email` | `string \| null \| null` | No | EMail address used for user login |
+| `forced_password_reset_at_next_login` | `boolean \| null` | No | Force the user to change their password upon their next login |
+| `user_id` | `string \| null \| null` | No | Unique Id of the user |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `logged_in_at` | `string \| null \| null` | No | Timestamp for most recent login using credential |
+| `password_reset_url` | `string \| null \| null` | No | Url with one-time use secret token that the user can use to reset password |
+| `account_setup_url` | `string \| null \| null` | No | Url with one-time use secret token that the user can use to setup account |
+| `password_reset_url_expired` | `boolean \| null` | No | Is password_reset_url expired or not present? |
+| `account_setup_url_expired` | `boolean \| null` | No | Is account_setup_url expired or not present? |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `url` | `string \| null \| null` | No | Link to get this item |
+| `user_url` | `string \| null \| null` | No | Link to get this user |
+
+
+
+---
+
+## credentialsEmail.update
+
+`users.credentialsEmail.update`
+
+Update Email/Password Credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsEmail.update({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+| `email` | `string \| null` | No | EMail address used for user login |
+| `forced_password_reset_at_next_login` | `boolean` | No | Force the user to change their password upon their next login |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `email` | `string \| null \| null` | No | EMail address used for user login |
+| `forced_password_reset_at_next_login` | `boolean \| null` | No | Force the user to change their password upon their next login |
+| `user_id` | `string \| null \| null` | No | Unique Id of the user |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `logged_in_at` | `string \| null \| null` | No | Timestamp for most recent login using credential |
+| `password_reset_url` | `string \| null \| null` | No | Url with one-time use secret token that the user can use to reset password |
+| `account_setup_url` | `string \| null \| null` | No | Url with one-time use secret token that the user can use to setup account |
+| `password_reset_url_expired` | `boolean \| null` | No | Is password_reset_url expired or not present? |
+| `account_setup_url_expired` | `boolean \| null` | No | Is account_setup_url expired or not present? |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `url` | `string \| null \| null` | No | Link to get this item |
+| `user_url` | `string \| null \| null` | No | Link to get this user |
+
+
+
+---
+
+## credentialsEmailPasswordReset.create
+
+`users.credentialsEmailPasswordReset.create`
+
+Create Password Reset Token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsEmailPasswordReset.create({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `expires` | `boolean` | No | Expiring token. |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `email` | `string \| null \| null` | No | EMail address used for user login |
+| `forced_password_reset_at_next_login` | `boolean \| null` | No | Force the user to change their password upon their next login |
+| `user_id` | `string \| null \| null` | No | Unique Id of the user |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `logged_in_at` | `string \| null \| null` | No | Timestamp for most recent login using credential |
+| `password_reset_url` | `string \| null \| null` | No | Url with one-time use secret token that the user can use to reset password |
+| `account_setup_url` | `string \| null \| null` | No | Url with one-time use secret token that the user can use to setup account |
+| `password_reset_url_expired` | `boolean \| null` | No | Is password_reset_url expired or not present? |
+| `account_setup_url_expired` | `boolean \| null` | No | Is account_setup_url expired or not present? |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `url` | `string \| null \| null` | No | Link to get this item |
+| `user_url` | `string \| null \| null` | No | Link to get this user |
+
+
+
+---
+
+## credentialsEmailSendPasswordReset.create
+
+`users.credentialsEmailSendPasswordReset.create`
+
+Send Password Reset Token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsEmailSendPasswordReset.create({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `email` | `string \| null \| null` | No | EMail address used for user login |
+| `forced_password_reset_at_next_login` | `boolean \| null` | No | Force the user to change their password upon their next login |
+| `user_id` | `string \| null \| null` | No | Unique Id of the user |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `logged_in_at` | `string \| null \| null` | No | Timestamp for most recent login using credential |
+| `password_reset_url` | `string \| null \| null` | No | Url with one-time use secret token that the user can use to reset password |
+| `account_setup_url` | `string \| null \| null` | No | Url with one-time use secret token that the user can use to setup account |
+| `password_reset_url_expired` | `boolean \| null` | No | Is password_reset_url expired or not present? |
+| `account_setup_url_expired` | `boolean \| null` | No | Is account_setup_url expired or not present? |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `url` | `string \| null \| null` | No | Link to get this item |
+| `user_url` | `string \| null \| null` | No | Link to get this user |
+
+
+
+---
+
+## credentialsEmbed.delete
+
+`users.credentialsEmbed.delete`
+
+Delete Embedding Credential.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.users.credentialsEmbed.delete({ user_id: '71', credentials_embed_id: '105' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `credentials_embed_id` | `string` | Yes | Id of Embedding Credential |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentialsEmbed.get
+
+`users.credentialsEmbed.get`
+
+Get Embedding Credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsEmbed.get({ user_id: '71', credentials_embed_id: '105' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `credentials_embed_id` | `string` | Yes | Id of Embedding Credential |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `external_group_id` | `string \| null \| null` | No | Embedder's id for a group to which this user was added during the most recent login |
+| `external_user_id` | `string \| null \| null` | No | Embedder's unique id for the user |
+| `id` | `string \| null` | No | Unique Id |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `logged_in_at` | `string \| null \| null` | No | Timestamp for most recent login using credential |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+
+
+---
+
+## credentialsEmbed.list
+
+`users.credentialsEmbed.list`
+
+Get All Embedding Credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsEmbed.list({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  external_group_id?: string | null | null,
+  external_user_id?: string | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentialsGoogle.delete
+
+`users.credentialsGoogle.delete`
+
+Delete Google Auth Credential.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.users.credentialsGoogle.delete({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentialsGoogle.get
+
+`users.credentialsGoogle.get`
+
+Get Google Auth Credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsGoogle.get({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `domain` | `string \| null \| null` | No | Google domain |
+| `email` | `string \| null \| null` | No | EMail address |
+| `google_user_id` | `string \| null \| null` | No | Google's Unique ID for this user |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `logged_in_at` | `string \| null \| null` | No | Timestamp for most recent login using credential |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+
+
+---
+
+## credentialsLdap.delete
+
+`users.credentialsLdap.delete`
+
+Delete LDAP Credential.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.users.credentialsLdap.delete({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentialsLdap.get
+
+`users.credentialsLdap.get`
+
+Get LDAP Credential (GET /users/&#123;user_id&#125;/credentials_ldap).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsLdap.get({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `email` | `string \| null \| null` | No | EMail address |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `ldap_dn` | `string \| null \| null` | No | LDAP Distinguished name for this user (as-of the last login) |
+| `ldap_id` | `string \| null \| null` | No | LDAP Unique ID for this user |
+| `logged_in_at` | `string \| null \| null` | No | Timestamp for most recent login using credential |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+
+
+---
+
+## credentialsLookerOpenid.delete
+
+`users.credentialsLookerOpenid.delete`
+
+Delete Looker OpenId Credential.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.users.credentialsLookerOpenid.delete({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentialsLookerOpenid.get
+
+`users.credentialsLookerOpenid.get`
+
+Get Looker OpenId Credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsLookerOpenid.get({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `email` | `string \| null \| null` | No | EMail address used for user login |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `logged_in_at` | `string \| null \| null` | No | Timestamp for most recent login using credential |
+| `logged_in_ip` | `string \| null \| null` | No | IP address of client for most recent login using credential |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `url` | `string \| null \| null` | No | Link to get this item |
+| `user_url` | `string \| null \| null` | No | Link to get this user |
+
+
+
+---
+
+## credentialsOidc.delete
+
+`users.credentialsOidc.delete`
+
+Delete OIDC Auth Credential.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.users.credentialsOidc.delete({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentialsOidc.get
+
+`users.credentialsOidc.get`
+
+Get OIDC Auth Credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsOidc.get({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `email` | `string \| null \| null` | No | EMail address |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `logged_in_at` | `string \| null \| null` | No | Timestamp for most recent login using credential |
+| `oidc_user_id` | `string \| null \| null` | No | OIDC OP's Unique ID for this user |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+
+
+---
+
+## credentialsSaml.delete
+
+`users.credentialsSaml.delete`
+
+Delete Saml Auth Credential.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.users.credentialsSaml.delete({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentialsSaml.get
+
+`users.credentialsSaml.get`
+
+Get Saml Auth Credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsSaml.get({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `email` | `string \| null \| null` | No | EMail address |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `logged_in_at` | `string \| null \| null` | No | Timestamp for most recent login using credential |
+| `saml_user_id` | `string \| null \| null` | No | Saml IdP's Unique ID for this user |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+
+
+---
+
+## credentialsTotp.create
+
+`users.credentialsTotp.create`
+
+Create Two-Factor Credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsTotp.create({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `verified` | `boolean \| null` | No | User has verified |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+
+
+---
+
+## credentialsTotp.delete
+
+`users.credentialsTotp.delete`
+
+Delete Two-Factor Credential.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.users.credentialsTotp.delete({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentialsTotp.get
+
+`users.credentialsTotp.get`
+
+Get Two-Factor Credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.users.credentialsTotp.get({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `created_at` | `string \| null \| null` | No | Timestamp for the creation of this credential |
+| `is_disabled` | `boolean \| null` | No | Has this credential been disabled? |
+| `type` | `string \| null \| null` | No | Short name for the type of this kind of credential |
+| `verified` | `boolean \| null` | No | User has verified |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete User (DELETE /users/&#123;user_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.users.delete({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## embedUser.create
+
+`users.embedUser.create`
+
+Create an embed user from an external user ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.users.embedUser.create({ external_user_id: 'northwind-analyst' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Unique Id |
+| `first_name` | `string \| null` | No | First Name |
+| `last_name` | `string \| null` | No | Last Name |
+| `display_name` | `string \| null \| null` | No | Full name for display (available only if both first_name and last_name are set) |
+| `avatar_url` | `string \| null` | No | URL for the avatar image (may be generic) |
+| `is_service_account` | `boolean \| null` | No | Indicates if this user is a service account. |
+| `is_embed_user` | `boolean \| null` | No | Indicates if this user is an embed user. |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get User by Id (GET /users/&#123;user_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.users.get({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `abilities` | `Record<string, any> \| null \| null` | No | Evaluated abilities and permissions for UI capability gating. The abilities property is not returned by default. Please explicitly request this attribute if needed via the fields query param. |
+| `avatar_url` | `string \| null \| null` | No | URL for the avatar image (may be generic) |
+| `avatar_url_without_sizing` | `string \| null \| null` | No | URL for the avatar image (may be generic), does not specify size |
+| `credentials_api3` | `object[] \| null` | No | API credentials |
+| `credentials_email` | `object \| null` | No | — |
+| `credentials_embed` | `object[] \| null` | No | Embed credentials |
+| `credentials_google` | `object \| null` | No | — |
+| `credentials_ldap` | `object \| null` | No | — |
+| `credentials_looker_openid` | `object \| null` | No | — |
+| `credentials_oidc` | `object \| null` | No | — |
+| `credentials_saml` | `object \| null` | No | — |
+| `credentials_totp` | `object \| null` | No | — |
+| `credentials_workforce` | `object \| null` | No | — |
+| `display_name` | `string \| null \| null` | No | Full name for display (available only if both first_name and last_name are set) |
+| `email` | `string \| null \| null` | No | EMail address |
+| `embed_group_space_id` | `string \| null \| null` | No | (DEPRECATED) (Embed only) ID of user's group space based on the external_group_id optionally specified during embed user login |
+| `first_name` | `string \| null \| null` | No | First name |
+| `group_ids` | `string[] \| null \| null` | No | Array of ids of the groups for this user |
+| `home_folder_id` | `string \| null \| null` | No | ID string for user's home folder |
+| `id` | `string \| null` | No | Unique Id |
+| `is_disabled` | `boolean \| null` | No | Account has been disabled |
+| `last_name` | `string \| null \| null` | No | Last name |
+| `locale` | `string \| null \| null` | No | User's preferred locale. User locale takes precedence over Looker's system-wide default locale. Locale determines language of display strings and date and numeric formatting in API responses. Locale string must be a 2 letter language code or a combination of language code and region code: 'en' or 'en-US', for example. |
+| `looker_versions` | `string[] \| null \| null` | No | Array of strings representing the Looker versions that this user has used (this only goes back as far as '3.54.0') |
+| `models_dir_validated` | `boolean \| null \| null` | No | User's dev workspace has been checked for presence of applicable production projects |
+| `personal_folder_id` | `string \| null \| null` | No | ID of user's personal folder |
+| `presumed_looker_employee` | `boolean \| null` | No | (DEPRECATED) User is identified as an employee of Looker |
+| `role_ids` | `string[] \| null \| null` | No | Array of ids of the roles for this user |
+| `sessions` | `object[] \| null` | No | Active sessions |
+| `ui_state` | `Record<string, string> \| null \| null` | No | Per user dictionary of undocumented state information owned by the Looker UI. |
+| `verified_looker_employee` | `boolean \| null` | No | User is identified as an employee of Looker who has been verified via Looker corporate authentication |
+| `roles_externally_managed` | `boolean \| null` | No | User's roles are managed by an external directory like SAML or LDAP and can not be changed directly. |
+| `allow_direct_roles` | `boolean \| null` | No | User can be directly assigned a role. |
+| `allow_normal_group_membership` | `boolean \| null` | No | User can be a direct member of a normal Looker group. |
+| `allow_roles_from_normal_groups` | `boolean \| null` | No | User can inherit roles from a normal Looker group. |
+| `embed_group_folder_id` | `string \| null \| null` | No | (Embed only) ID of user's group folder based on the external_group_id optionally specified during embed user login |
+| `is_iam_admin` | `boolean \| null` | No | User is an IAM Admin. This field may only be applicable for [Looker (Google Cloud core)](https://docs.cloud.google.com/looker/docs/r/looker-core/overview). The is_iam_admin is not returned by default. Please explicitly request this attribute if needed via the fields query param. Note: Including the optional is_iam_admin attribute can increase API latency. For best performance, use this attribute only when filtering for users with the 'Admin via IAM' role. When using this filter, always paginate your results with the offset and limit fields to optimize response time. |
+| `can_manage_api3_creds` | `boolean \| null` | No | Indicates if the user can manage API3 credentials. This is an experimental feature and may not yet be available on your instance. |
+| `is_service_account` | `boolean \| null` | No | Indicates if this user is a service account. |
+| `service_account_name` | `string \| null \| null` | No | The display name of the service account. This field is omitted for non service account users. |
+| `is_embed_user` | `boolean \| null` | No | Indicates if this user is an embed user. |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+<AccordionGroup>
+<Accordion title="credentials_api3 full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  client_id?: string | null | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  purpose?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credentials_email full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  forced_password_reset_at_next_login?: boolean | null,
+  user_id?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  password_reset_url?: string | null | null,
+  account_setup_url?: string | null | null,
+  password_reset_url_expired?: boolean | null,
+  account_setup_url_expired?: boolean | null,
+  type?: string | null | null,
+  url?: string | null | null,
+  user_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_embed full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  external_group_id?: string | null | null,
+  external_user_id?: string | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credentials_google full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  domain?: string | null | null,
+  email?: string | null | null,
+  google_user_id?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_ldap full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  ldap_dn?: string | null | null,
+  ldap_id?: string | null | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_looker_openid full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  logged_in_ip?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null,
+  user_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_oidc full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  oidc_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_saml full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  saml_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_totp full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  verified?: boolean | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_workforce full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  workforce_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  ip_address?: string | null | null,
+  browser?: string | null | null,
+  operating_system?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  credentials_type?: string | null | null,
+  extended_at?: string | null | null,
+  extended_count?: number | null | null,
+  sudo_user_id?: string | null | null,
+  created_at?: string | null | null,
+  expires_at?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Get All Users (GET /users).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Requested fields. |
+| `page` | `number` | No | DEPRECATED. Use limit and offset instead. Return only page N of paginated results |
+| `per_page` | `number` | No | DEPRECATED. Use limit and offset instead. Return N rows of data per page |
+| `limit` | `number` | No | Number of results to return. (used with offset and takes priority over page and per_page) |
+| `offset` | `number` | No | Number of results to skip before returning any. (used with limit and takes priority over page and per_page) |
+| `sorts` | `string` | No | Fields to sort by. |
+| `ids` | `string[]` | No | Optional list of ids to get specific users. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  abilities?: Record<string, any> | null | null,
+  avatar_url?: string | null | null,
+  avatar_url_without_sizing?: string | null | null,
+  credentials_api3?: {
+    can?: Record<string, boolean> | null,
+    id?: string | null,
+    client_id?: string | null | null,
+    created_at?: string | null | null,
+    is_disabled?: boolean | null,
+    type?: string | null | null,
+    purpose?: string | null | null,
+    url?: string | null | null
+  }[] | null | null,
+  credentials_email?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    forced_password_reset_at_next_login?: boolean | null,
+    user_id?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    password_reset_url?: string | null | null,
+    account_setup_url?: string | null | null,
+    password_reset_url_expired?: boolean | null,
+    account_setup_url_expired?: boolean | null,
+    type?: string | null | null,
+    url?: string | null | null,
+    user_url?: string | null | null
+  } | null,
+  credentials_embed?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    external_group_id?: string | null | null,
+    external_user_id?: string | null | null,
+    id?: string | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  }[] | null | null,
+  credentials_google?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    domain?: string | null | null,
+    email?: string | null | null,
+    google_user_id?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  credentials_ldap?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    ldap_dn?: string | null | null,
+    ldap_id?: string | null | null,
+    logged_in_at?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  credentials_looker_openid?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    logged_in_ip?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null,
+    user_url?: string | null | null
+  } | null,
+  credentials_oidc?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    oidc_user_id?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  credentials_saml?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    saml_user_id?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  credentials_totp?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    is_disabled?: boolean | null,
+    type?: string | null | null,
+    verified?: boolean | null,
+    url?: string | null | null
+  } | null,
+  credentials_workforce?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    workforce_user_id?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  display_name?: string | null | null,
+  email?: string | null | null,
+  embed_group_space_id?: string | null | null,
+  first_name?: string | null | null,
+  group_ids?: string[] | null | null,
+  home_folder_id?: string | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  last_name?: string | null | null,
+  locale?: string | null | null,
+  looker_versions?: string[] | null | null,
+  models_dir_validated?: boolean | null | null,
+  personal_folder_id?: string | null | null,
+  presumed_looker_employee?: boolean | null,
+  role_ids?: string[] | null | null,
+  sessions?: {
+    can?: Record<string, boolean> | null,
+    id?: string | null,
+    ip_address?: string | null | null,
+    browser?: string | null | null,
+    operating_system?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    credentials_type?: string | null | null,
+    extended_at?: string | null | null,
+    extended_count?: number | null | null,
+    sudo_user_id?: string | null | null,
+    created_at?: string | null | null,
+    expires_at?: string | null | null,
+    url?: string | null | null
+  }[] | null | null,
+  ui_state?: Record<string, string> | null | null,
+  verified_looker_employee?: boolean | null,
+  roles_externally_managed?: boolean | null,
+  allow_direct_roles?: boolean | null,
+  allow_normal_group_membership?: boolean | null,
+  allow_roles_from_normal_groups?: boolean | null,
+  embed_group_folder_id?: string | null | null,
+  is_iam_admin?: boolean | null,
+  can_manage_api3_creds?: boolean | null,
+  is_service_account?: boolean | null,
+  service_account_name?: string | null | null,
+  is_embed_user?: boolean | null,
+  url?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## me
+
+`users.me`
+
+Get Current User (GET /user).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.users.me({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `abilities` | `Record<string, any> \| null \| null` | No | Evaluated abilities and permissions for UI capability gating. The abilities property is not returned by default. Please explicitly request this attribute if needed via the fields query param. |
+| `avatar_url` | `string \| null \| null` | No | URL for the avatar image (may be generic) |
+| `avatar_url_without_sizing` | `string \| null \| null` | No | URL for the avatar image (may be generic), does not specify size |
+| `credentials_api3` | `object[] \| null` | No | API credentials |
+| `credentials_email` | `object \| null` | No | — |
+| `credentials_embed` | `object[] \| null` | No | Embed credentials |
+| `credentials_google` | `object \| null` | No | — |
+| `credentials_ldap` | `object \| null` | No | — |
+| `credentials_looker_openid` | `object \| null` | No | — |
+| `credentials_oidc` | `object \| null` | No | — |
+| `credentials_saml` | `object \| null` | No | — |
+| `credentials_totp` | `object \| null` | No | — |
+| `credentials_workforce` | `object \| null` | No | — |
+| `display_name` | `string \| null \| null` | No | Full name for display (available only if both first_name and last_name are set) |
+| `email` | `string \| null \| null` | No | EMail address |
+| `embed_group_space_id` | `string \| null \| null` | No | (DEPRECATED) (Embed only) ID of user's group space based on the external_group_id optionally specified during embed user login |
+| `first_name` | `string \| null \| null` | No | First name |
+| `group_ids` | `string[] \| null \| null` | No | Array of ids of the groups for this user |
+| `home_folder_id` | `string \| null \| null` | No | ID string for user's home folder |
+| `id` | `string \| null` | No | Unique Id |
+| `is_disabled` | `boolean \| null` | No | Account has been disabled |
+| `last_name` | `string \| null \| null` | No | Last name |
+| `locale` | `string \| null \| null` | No | User's preferred locale. User locale takes precedence over Looker's system-wide default locale. Locale determines language of display strings and date and numeric formatting in API responses. Locale string must be a 2 letter language code or a combination of language code and region code: 'en' or 'en-US', for example. |
+| `looker_versions` | `string[] \| null \| null` | No | Array of strings representing the Looker versions that this user has used (this only goes back as far as '3.54.0') |
+| `models_dir_validated` | `boolean \| null \| null` | No | User's dev workspace has been checked for presence of applicable production projects |
+| `personal_folder_id` | `string \| null \| null` | No | ID of user's personal folder |
+| `presumed_looker_employee` | `boolean \| null` | No | (DEPRECATED) User is identified as an employee of Looker |
+| `role_ids` | `string[] \| null \| null` | No | Array of ids of the roles for this user |
+| `sessions` | `object[] \| null` | No | Active sessions |
+| `ui_state` | `Record<string, string> \| null \| null` | No | Per user dictionary of undocumented state information owned by the Looker UI. |
+| `verified_looker_employee` | `boolean \| null` | No | User is identified as an employee of Looker who has been verified via Looker corporate authentication |
+| `roles_externally_managed` | `boolean \| null` | No | User's roles are managed by an external directory like SAML or LDAP and can not be changed directly. |
+| `allow_direct_roles` | `boolean \| null` | No | User can be directly assigned a role. |
+| `allow_normal_group_membership` | `boolean \| null` | No | User can be a direct member of a normal Looker group. |
+| `allow_roles_from_normal_groups` | `boolean \| null` | No | User can inherit roles from a normal Looker group. |
+| `embed_group_folder_id` | `string \| null \| null` | No | (Embed only) ID of user's group folder based on the external_group_id optionally specified during embed user login |
+| `is_iam_admin` | `boolean \| null` | No | User is an IAM Admin. This field may only be applicable for [Looker (Google Cloud core)](https://docs.cloud.google.com/looker/docs/r/looker-core/overview). The is_iam_admin is not returned by default. Please explicitly request this attribute if needed via the fields query param. Note: Including the optional is_iam_admin attribute can increase API latency. For best performance, use this attribute only when filtering for users with the 'Admin via IAM' role. When using this filter, always paginate your results with the offset and limit fields to optimize response time. |
+| `can_manage_api3_creds` | `boolean \| null` | No | Indicates if the user can manage API3 credentials. This is an experimental feature and may not yet be available on your instance. |
+| `is_service_account` | `boolean \| null` | No | Indicates if this user is a service account. |
+| `service_account_name` | `string \| null \| null` | No | The display name of the service account. This field is omitted for non service account users. |
+| `is_embed_user` | `boolean \| null` | No | Indicates if this user is an embed user. |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+<AccordionGroup>
+<Accordion title="credentials_api3 full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  client_id?: string | null | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  purpose?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credentials_email full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  forced_password_reset_at_next_login?: boolean | null,
+  user_id?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  password_reset_url?: string | null | null,
+  account_setup_url?: string | null | null,
+  password_reset_url_expired?: boolean | null,
+  account_setup_url_expired?: boolean | null,
+  type?: string | null | null,
+  url?: string | null | null,
+  user_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_embed full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  external_group_id?: string | null | null,
+  external_user_id?: string | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credentials_google full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  domain?: string | null | null,
+  email?: string | null | null,
+  google_user_id?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_ldap full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  ldap_dn?: string | null | null,
+  ldap_id?: string | null | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_looker_openid full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  logged_in_ip?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null,
+  user_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_oidc full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  oidc_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_saml full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  saml_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_totp full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  verified?: boolean | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_workforce full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  workforce_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  ip_address?: string | null | null,
+  browser?: string | null | null,
+  operating_system?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  credentials_type?: string | null | null,
+  extended_at?: string | null | null,
+  extended_count?: number | null | null,
+  sudo_user_id?: string | null | null,
+  created_at?: string | null | null,
+  expires_at?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roles.list
+
+`users.roles.list`
+
+Get User Roles (GET /users/&#123;user_id&#125;/roles).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.users.roles.list({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+| `direct_association_only` | `boolean` | No | Get only roles associated directly with the user: exclude those only associated through groups. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  name?: string | null | null,
+  permission_set?: {
+    can?: Record<string, boolean> | null,
+    all_access?: boolean | null,
+    built_in?: boolean | null,
+    id?: string | null,
+    name?: string | null | null,
+    permissions?: string[] | null | null,
+    url?: string | null | null
+  } | null,
+  permission_set_id?: string | null | null,
+  model_set?: {
+    can?: Record<string, boolean> | null,
+    all_access?: boolean | null,
+    built_in?: boolean | null,
+    id?: string | null,
+    models?: string[] | null | null,
+    name?: string | null | null,
+    url?: string | null | null
+  } | null,
+  model_set_id?: string | null | null,
+  internal?: boolean | null,
+  url?: string | null | null,
+  users_url?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## roles.update
+
+`users.roles.update`
+
+Set User Roles (PUT /users/&#123;user_id&#125;/roles).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.users.roles.update({
+	user_id: '71',
+	body: ['<EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://identity.northwind.test/saml" />'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  name?: string | null | null,
+  permission_set?: {
+    can?: Record<string, boolean> | null,
+    all_access?: boolean | null,
+    built_in?: boolean | null,
+    id?: string | null,
+    name?: string | null | null,
+    permissions?: string[] | null | null,
+    url?: string | null | null
+  } | null,
+  permission_set_id?: string | null | null,
+  model_set?: {
+    can?: Record<string, boolean> | null,
+    all_access?: boolean | null,
+    built_in?: boolean | null,
+    id?: string | null,
+    models?: string[] | null | null,
+    name?: string | null | null,
+    url?: string | null | null
+  } | null,
+  model_set_id?: string | null | null,
+  internal?: boolean | null,
+  url?: string | null | null,
+  users_url?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`users.search`
+
+Search Users (GET /users/search).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.users.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Include only these fields in the response |
+| `page` | `number` | No | DEPRECATED. Use limit and offset instead. Return only page N of paginated results |
+| `per_page` | `number` | No | DEPRECATED. Use limit and offset instead. Return N rows of data per page |
+| `limit` | `number` | No | Number of results to return. (used with offset and takes priority over page and per_page) |
+| `offset` | `number` | No | Number of results to skip before returning any. (used with limit and takes priority over page and per_page) |
+| `sorts` | `string` | No | Fields to sort by. |
+| `id` | `string` | No | Match User Id. |
+| `first_name` | `string` | No | Match First name. |
+| `last_name` | `string` | No | Match Last name. |
+| `full_name` | `string` | No | Match Full name (First Last). |
+| `verified_looker_employee` | `boolean` | No | Search for user accounts associated with Looker employees. Availability of this filter is limited to users with permission to view complete user details. |
+| `embed_user` | `boolean` | No | Search for only embed users |
+| `email` | `string` | No | Search for the user with this email address. Availability of this filter is limited to users with permission to view complete user details. |
+| `is_disabled` | `boolean` | No | Search for disabled user accounts. Availability of this filter is limited to users with permission to view complete user details. |
+| `filter_or` | `boolean` | No | Combine given search criteria in a boolean OR expression |
+| `content_metadata_id` | `string` | No | Search for users who have access to this content_metadata item |
+| `group_id` | `string` | No | Search for users who are direct members of this group |
+| `can_manage_api3_creds` | `boolean` | No | Search for users who can manage API3 credentials. Availability of this filter is limited to users with permission to view complete user details. This is an experimental feature and may not yet be available on your instance. |
+| `is_service_account` | `boolean` | No | Search for service account users. Send true to get only service accounts, or false to get all other types of users. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  abilities?: Record<string, any> | null | null,
+  avatar_url?: string | null | null,
+  avatar_url_without_sizing?: string | null | null,
+  credentials_api3?: {
+    can?: Record<string, boolean> | null,
+    id?: string | null,
+    client_id?: string | null | null,
+    created_at?: string | null | null,
+    is_disabled?: boolean | null,
+    type?: string | null | null,
+    purpose?: string | null | null,
+    url?: string | null | null
+  }[] | null | null,
+  credentials_email?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    forced_password_reset_at_next_login?: boolean | null,
+    user_id?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    password_reset_url?: string | null | null,
+    account_setup_url?: string | null | null,
+    password_reset_url_expired?: boolean | null,
+    account_setup_url_expired?: boolean | null,
+    type?: string | null | null,
+    url?: string | null | null,
+    user_url?: string | null | null
+  } | null,
+  credentials_embed?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    external_group_id?: string | null | null,
+    external_user_id?: string | null | null,
+    id?: string | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  }[] | null | null,
+  credentials_google?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    domain?: string | null | null,
+    email?: string | null | null,
+    google_user_id?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  credentials_ldap?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    ldap_dn?: string | null | null,
+    ldap_id?: string | null | null,
+    logged_in_at?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  credentials_looker_openid?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    logged_in_ip?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null,
+    user_url?: string | null | null
+  } | null,
+  credentials_oidc?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    oidc_user_id?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  credentials_saml?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    saml_user_id?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  credentials_totp?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    is_disabled?: boolean | null,
+    type?: string | null | null,
+    verified?: boolean | null,
+    url?: string | null | null
+  } | null,
+  credentials_workforce?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    workforce_user_id?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  display_name?: string | null | null,
+  email?: string | null | null,
+  embed_group_space_id?: string | null | null,
+  first_name?: string | null | null,
+  group_ids?: string[] | null | null,
+  home_folder_id?: string | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  last_name?: string | null | null,
+  locale?: string | null | null,
+  looker_versions?: string[] | null | null,
+  models_dir_validated?: boolean | null | null,
+  personal_folder_id?: string | null | null,
+  presumed_looker_employee?: boolean | null,
+  role_ids?: string[] | null | null,
+  sessions?: {
+    can?: Record<string, boolean> | null,
+    id?: string | null,
+    ip_address?: string | null | null,
+    browser?: string | null | null,
+    operating_system?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    credentials_type?: string | null | null,
+    extended_at?: string | null | null,
+    extended_count?: number | null | null,
+    sudo_user_id?: string | null | null,
+    created_at?: string | null | null,
+    expires_at?: string | null | null,
+    url?: string | null | null
+  }[] | null | null,
+  ui_state?: Record<string, string> | null | null,
+  verified_looker_employee?: boolean | null,
+  roles_externally_managed?: boolean | null,
+  allow_direct_roles?: boolean | null,
+  allow_normal_group_membership?: boolean | null,
+  allow_roles_from_normal_groups?: boolean | null,
+  embed_group_folder_id?: string | null | null,
+  is_iam_admin?: boolean | null,
+  can_manage_api3_creds?: boolean | null,
+  is_service_account?: boolean | null,
+  service_account_name?: string | null | null,
+  is_embed_user?: boolean | null,
+  url?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchNames.search
+
+`users.searchNames.search`
+
+Search User Names (GET /users/search/names/&#123;pattern&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.users.searchNames.search({ pattern: 'orders*' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pattern` | `string` | Yes | Pattern to match |
+| `fields` | `string` | No | Include only these fields in the response |
+| `page` | `number` | No | DEPRECATED. Use limit and offset instead. Return only page N of paginated results |
+| `per_page` | `number` | No | DEPRECATED. Use limit and offset instead. Return N rows of data per page |
+| `limit` | `number` | No | Number of results to return. (used with offset and takes priority over page and per_page) |
+| `offset` | `number` | No | Number of results to skip before returning any. (used with limit and takes priority over page and per_page) |
+| `sorts` | `string` | No | Fields to sort by |
+| `id` | `string` | No | Match User Id |
+| `first_name` | `string` | No | Match First name |
+| `last_name` | `string` | No | Match Last name |
+| `verified_looker_employee` | `boolean` | No | Match Verified Looker employee |
+| `email` | `string` | No | Match Email Address |
+| `is_disabled` | `boolean` | No | Include or exclude disabled accounts in the results |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  abilities?: Record<string, any> | null | null,
+  avatar_url?: string | null | null,
+  avatar_url_without_sizing?: string | null | null,
+  credentials_api3?: {
+    can?: Record<string, boolean> | null,
+    id?: string | null,
+    client_id?: string | null | null,
+    created_at?: string | null | null,
+    is_disabled?: boolean | null,
+    type?: string | null | null,
+    purpose?: string | null | null,
+    url?: string | null | null
+  }[] | null | null,
+  credentials_email?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    forced_password_reset_at_next_login?: boolean | null,
+    user_id?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    password_reset_url?: string | null | null,
+    account_setup_url?: string | null | null,
+    password_reset_url_expired?: boolean | null,
+    account_setup_url_expired?: boolean | null,
+    type?: string | null | null,
+    url?: string | null | null,
+    user_url?: string | null | null
+  } | null,
+  credentials_embed?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    external_group_id?: string | null | null,
+    external_user_id?: string | null | null,
+    id?: string | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  }[] | null | null,
+  credentials_google?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    domain?: string | null | null,
+    email?: string | null | null,
+    google_user_id?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  credentials_ldap?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    ldap_dn?: string | null | null,
+    ldap_id?: string | null | null,
+    logged_in_at?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  credentials_looker_openid?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    logged_in_ip?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null,
+    user_url?: string | null | null
+  } | null,
+  credentials_oidc?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    oidc_user_id?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  credentials_saml?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    saml_user_id?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  credentials_totp?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    is_disabled?: boolean | null,
+    type?: string | null | null,
+    verified?: boolean | null,
+    url?: string | null | null
+  } | null,
+  credentials_workforce?: {
+    can?: Record<string, boolean> | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    is_disabled?: boolean | null,
+    logged_in_at?: string | null | null,
+    workforce_user_id?: string | null | null,
+    type?: string | null | null,
+    url?: string | null | null
+  } | null,
+  display_name?: string | null | null,
+  email?: string | null | null,
+  embed_group_space_id?: string | null | null,
+  first_name?: string | null | null,
+  group_ids?: string[] | null | null,
+  home_folder_id?: string | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  last_name?: string | null | null,
+  locale?: string | null | null,
+  looker_versions?: string[] | null | null,
+  models_dir_validated?: boolean | null | null,
+  personal_folder_id?: string | null | null,
+  presumed_looker_employee?: boolean | null,
+  role_ids?: string[] | null | null,
+  sessions?: {
+    can?: Record<string, boolean> | null,
+    id?: string | null,
+    ip_address?: string | null | null,
+    browser?: string | null | null,
+    operating_system?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    credentials_type?: string | null | null,
+    extended_at?: string | null | null,
+    extended_count?: number | null | null,
+    sudo_user_id?: string | null | null,
+    created_at?: string | null | null,
+    expires_at?: string | null | null,
+    url?: string | null | null
+  }[] | null | null,
+  ui_state?: Record<string, string> | null | null,
+  verified_looker_employee?: boolean | null,
+  roles_externally_managed?: boolean | null,
+  allow_direct_roles?: boolean | null,
+  allow_normal_group_membership?: boolean | null,
+  allow_roles_from_normal_groups?: boolean | null,
+  embed_group_folder_id?: string | null | null,
+  is_iam_admin?: boolean | null,
+  can_manage_api3_creds?: boolean | null,
+  is_service_account?: boolean | null,
+  service_account_name?: string | null | null,
+  is_embed_user?: boolean | null,
+  url?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## serviceAccounts.create
+
+`users.serviceAccounts.create`
+
+Create Service Account.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.users.serviceAccounts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Requested fields. |
+| `service_account_name` | `string` | No | Display name of the service account. |
+| `is_disabled` | `boolean` | No | Indicates if the service account is disabled |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Unique Id of the service account |
+| `service_account_name` | `string \| null` | No | Display name of the service account. |
+| `is_service_account` | `boolean \| null` | No | Indicates whether this user is a service account |
+| `is_disabled` | `boolean \| null` | No | Indicates if the service account is disabled |
+| `group_ids` | `string[] \| null \| null` | No | Array of ids of the groups associated with this service account |
+| `role_ids` | `string[] \| null \| null` | No | Array of ids of the roles associated with this service account |
+| `credentials_api3` | `object[] \| null` | No | API3 credentials for the service account |
+| `created_at` | `string \| null \| null` | No | Service account creation timestamp |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+<AccordionGroup>
+<Accordion title="credentials_api3 full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  client_id?: string | null | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  purpose?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## serviceAccounts.delete
+
+`users.serviceAccounts.delete`
+
+Delete Service Account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.users.serviceAccounts.delete({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of service account user |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## serviceAccounts.update
+
+`users.serviceAccounts.update`
+
+Update Service Account.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.users.serviceAccounts.update({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of service account |
+| `fields` | `string` | No | Requested fields. |
+| `service_account_name` | `string` | No | Display name of the service account. |
+| `is_disabled` | `boolean` | No | Indicates if the service account is disabled |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Unique Id of the service account |
+| `service_account_name` | `string \| null` | No | Display name of the service account. |
+| `is_service_account` | `boolean \| null` | No | Indicates whether this user is a service account |
+| `is_disabled` | `boolean \| null` | No | Indicates if the service account is disabled |
+| `group_ids` | `string[] \| null \| null` | No | Array of ids of the groups associated with this service account |
+| `role_ids` | `string[] \| null \| null` | No | Array of ids of the roles associated with this service account |
+| `credentials_api3` | `object[] \| null` | No | API3 credentials for the service account |
+| `created_at` | `string \| null \| null` | No | Service account creation timestamp |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+<AccordionGroup>
+<Accordion title="credentials_api3 full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  client_id?: string | null | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  purpose?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.delete
+
+`users.sessions.delete`
+
+Delete Web Login Session.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.users.sessions.delete({ user_id: '71', session_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `session_id` | `string` | Yes | Id of Web Login Session |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sessions.get
+
+`users.sessions.get`
+
+Get Web Login Session.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.users.sessions.get({ user_id: '71', session_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `session_id` | `string` | Yes | Id of Web Login Session |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Unique Id |
+| `ip_address` | `string \| null \| null` | No | IP address of user when this session was initiated |
+| `browser` | `string \| null \| null` | No | User's browser type |
+| `operating_system` | `string \| null \| null` | No | User's Operating System |
+| `city` | `string \| null \| null` | No | City component of user location (derived from IP address) |
+| `state` | `string \| null \| null` | No | State component of user location (derived from IP address) |
+| `country` | `string \| null \| null` | No | Country component of user location (derived from IP address) |
+| `credentials_type` | `string \| null \| null` | No | Type of credentials used for logging in this session |
+| `extended_at` | `string \| null \| null` | No | Time when this session was last extended by the user |
+| `extended_count` | `number \| null \| null` | No | Number of times this session was extended |
+| `sudo_user_id` | `string \| null \| null` | No | Actual user in the case when this session represents one user sudo'ing as another |
+| `created_at` | `string \| null \| null` | No | Time when this session was initiated |
+| `expires_at` | `string \| null \| null` | No | Time when this session will expire |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+
+
+---
+
+## sessions.list
+
+`users.sessions.list`
+
+Get All Web Login Sessions.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.users.sessions.list({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  ip_address?: string | null | null,
+  browser?: string | null | null,
+  operating_system?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  credentials_type?: string | null | null,
+  extended_at?: string | null | null,
+  extended_count?: number | null | null,
+  sudo_user_id?: string | null | null,
+  created_at?: string | null | null,
+  expires_at?: string | null | null,
+  url?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`users.update`
+
+Update User (PATCH /users/&#123;user_id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.users.update({ user_id: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+| `credentials_email` | `object` | No | — |
+| `credentials_google` | `object` | No | — |
+| `credentials_ldap` | `object` | No | — |
+| `credentials_looker_openid` | `object` | No | — |
+| `credentials_oidc` | `object` | No | — |
+| `credentials_saml` | `object` | No | — |
+| `credentials_totp` | `object` | No | — |
+| `credentials_workforce` | `object` | No | — |
+| `first_name` | `string \| null` | No | First name |
+| `home_folder_id` | `string \| null` | No | ID string for user's home folder |
+| `is_disabled` | `boolean` | No | Account has been disabled |
+| `last_name` | `string \| null` | No | Last name |
+| `locale` | `string \| null` | No | User's preferred locale. User locale takes precedence over Looker's system-wide default locale. Locale determines language of display strings and date and numeric formatting in API responses. Locale string must be a 2 letter language code or a combination of language code and region code: 'en' or 'en-US', for example. |
+| `models_dir_validated` | `boolean \| null` | No | User's dev workspace has been checked for presence of applicable production projects |
+| `ui_state` | `Record<string, string> \| null` | No | Per user dictionary of undocumented state information owned by the Looker UI. |
+| `can_manage_api3_creds` | `boolean` | No | Indicates if the user can manage API3 credentials. This is an experimental feature and may not yet be available on your instance. |
+
+<AccordionGroup>
+<Accordion title="credentials_email full type">
+
+```text
+{
+  email?: string | null,
+  forced_password_reset_at_next_login?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="credentials_google full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="credentials_ldap full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="credentials_looker_openid full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="credentials_oidc full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="credentials_saml full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="credentials_totp full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="credentials_workforce full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `abilities` | `Record<string, any> \| null \| null` | No | Evaluated abilities and permissions for UI capability gating. The abilities property is not returned by default. Please explicitly request this attribute if needed via the fields query param. |
+| `avatar_url` | `string \| null \| null` | No | URL for the avatar image (may be generic) |
+| `avatar_url_without_sizing` | `string \| null \| null` | No | URL for the avatar image (may be generic), does not specify size |
+| `credentials_api3` | `object[] \| null` | No | API credentials |
+| `credentials_email` | `object \| null` | No | — |
+| `credentials_embed` | `object[] \| null` | No | Embed credentials |
+| `credentials_google` | `object \| null` | No | — |
+| `credentials_ldap` | `object \| null` | No | — |
+| `credentials_looker_openid` | `object \| null` | No | — |
+| `credentials_oidc` | `object \| null` | No | — |
+| `credentials_saml` | `object \| null` | No | — |
+| `credentials_totp` | `object \| null` | No | — |
+| `credentials_workforce` | `object \| null` | No | — |
+| `display_name` | `string \| null \| null` | No | Full name for display (available only if both first_name and last_name are set) |
+| `email` | `string \| null \| null` | No | EMail address |
+| `embed_group_space_id` | `string \| null \| null` | No | (DEPRECATED) (Embed only) ID of user's group space based on the external_group_id optionally specified during embed user login |
+| `first_name` | `string \| null \| null` | No | First name |
+| `group_ids` | `string[] \| null \| null` | No | Array of ids of the groups for this user |
+| `home_folder_id` | `string \| null \| null` | No | ID string for user's home folder |
+| `id` | `string \| null` | No | Unique Id |
+| `is_disabled` | `boolean \| null` | No | Account has been disabled |
+| `last_name` | `string \| null \| null` | No | Last name |
+| `locale` | `string \| null \| null` | No | User's preferred locale. User locale takes precedence over Looker's system-wide default locale. Locale determines language of display strings and date and numeric formatting in API responses. Locale string must be a 2 letter language code or a combination of language code and region code: 'en' or 'en-US', for example. |
+| `looker_versions` | `string[] \| null \| null` | No | Array of strings representing the Looker versions that this user has used (this only goes back as far as '3.54.0') |
+| `models_dir_validated` | `boolean \| null \| null` | No | User's dev workspace has been checked for presence of applicable production projects |
+| `personal_folder_id` | `string \| null \| null` | No | ID of user's personal folder |
+| `presumed_looker_employee` | `boolean \| null` | No | (DEPRECATED) User is identified as an employee of Looker |
+| `role_ids` | `string[] \| null \| null` | No | Array of ids of the roles for this user |
+| `sessions` | `object[] \| null` | No | Active sessions |
+| `ui_state` | `Record<string, string> \| null \| null` | No | Per user dictionary of undocumented state information owned by the Looker UI. |
+| `verified_looker_employee` | `boolean \| null` | No | User is identified as an employee of Looker who has been verified via Looker corporate authentication |
+| `roles_externally_managed` | `boolean \| null` | No | User's roles are managed by an external directory like SAML or LDAP and can not be changed directly. |
+| `allow_direct_roles` | `boolean \| null` | No | User can be directly assigned a role. |
+| `allow_normal_group_membership` | `boolean \| null` | No | User can be a direct member of a normal Looker group. |
+| `allow_roles_from_normal_groups` | `boolean \| null` | No | User can inherit roles from a normal Looker group. |
+| `embed_group_folder_id` | `string \| null \| null` | No | (Embed only) ID of user's group folder based on the external_group_id optionally specified during embed user login |
+| `is_iam_admin` | `boolean \| null` | No | User is an IAM Admin. This field may only be applicable for [Looker (Google Cloud core)](https://docs.cloud.google.com/looker/docs/r/looker-core/overview). The is_iam_admin is not returned by default. Please explicitly request this attribute if needed via the fields query param. Note: Including the optional is_iam_admin attribute can increase API latency. For best performance, use this attribute only when filtering for users with the 'Admin via IAM' role. When using this filter, always paginate your results with the offset and limit fields to optimize response time. |
+| `can_manage_api3_creds` | `boolean \| null` | No | Indicates if the user can manage API3 credentials. This is an experimental feature and may not yet be available on your instance. |
+| `is_service_account` | `boolean \| null` | No | Indicates if this user is a service account. |
+| `service_account_name` | `string \| null \| null` | No | The display name of the service account. This field is omitted for non service account users. |
+| `is_embed_user` | `boolean \| null` | No | Indicates if this user is an embed user. |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+<AccordionGroup>
+<Accordion title="credentials_api3 full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  client_id?: string | null | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  purpose?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credentials_email full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  forced_password_reset_at_next_login?: boolean | null,
+  user_id?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  password_reset_url?: string | null | null,
+  account_setup_url?: string | null | null,
+  password_reset_url_expired?: boolean | null,
+  account_setup_url_expired?: boolean | null,
+  type?: string | null | null,
+  url?: string | null | null,
+  user_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_embed full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  external_group_id?: string | null | null,
+  external_user_id?: string | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credentials_google full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  domain?: string | null | null,
+  email?: string | null | null,
+  google_user_id?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_ldap full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  ldap_dn?: string | null | null,
+  ldap_id?: string | null | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_looker_openid full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  logged_in_ip?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null,
+  user_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_oidc full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  oidc_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_saml full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  saml_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_totp full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  verified?: boolean | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_workforce full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  workforce_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  ip_address?: string | null | null,
+  browser?: string | null | null,
+  operating_system?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  credentials_type?: string | null | null,
+  extended_at?: string | null | null,
+  extended_count?: number | null | null,
+  sudo_user_id?: string | null | null,
+  created_at?: string | null | null,
+  expires_at?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmails.create
+
+`users.updateEmails.create`
+
+Wipeout User Emails (POST /users/&#123;user_id&#125;/update_emails).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.users.updateEmails.create({ user_id: '71', email: 'ada@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Id of user |
+| `fields` | `string` | No | Requested fields. |
+| `email` | `string` | Yes | Email Address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `abilities` | `Record<string, any> \| null \| null` | No | Evaluated abilities and permissions for UI capability gating. The abilities property is not returned by default. Please explicitly request this attribute if needed via the fields query param. |
+| `avatar_url` | `string \| null \| null` | No | URL for the avatar image (may be generic) |
+| `avatar_url_without_sizing` | `string \| null \| null` | No | URL for the avatar image (may be generic), does not specify size |
+| `credentials_api3` | `object[] \| null` | No | API credentials |
+| `credentials_email` | `object \| null` | No | — |
+| `credentials_embed` | `object[] \| null` | No | Embed credentials |
+| `credentials_google` | `object \| null` | No | — |
+| `credentials_ldap` | `object \| null` | No | — |
+| `credentials_looker_openid` | `object \| null` | No | — |
+| `credentials_oidc` | `object \| null` | No | — |
+| `credentials_saml` | `object \| null` | No | — |
+| `credentials_totp` | `object \| null` | No | — |
+| `credentials_workforce` | `object \| null` | No | — |
+| `display_name` | `string \| null \| null` | No | Full name for display (available only if both first_name and last_name are set) |
+| `email` | `string \| null \| null` | No | EMail address |
+| `embed_group_space_id` | `string \| null \| null` | No | (DEPRECATED) (Embed only) ID of user's group space based on the external_group_id optionally specified during embed user login |
+| `first_name` | `string \| null \| null` | No | First name |
+| `group_ids` | `string[] \| null \| null` | No | Array of ids of the groups for this user |
+| `home_folder_id` | `string \| null \| null` | No | ID string for user's home folder |
+| `id` | `string \| null` | No | Unique Id |
+| `is_disabled` | `boolean \| null` | No | Account has been disabled |
+| `last_name` | `string \| null \| null` | No | Last name |
+| `locale` | `string \| null \| null` | No | User's preferred locale. User locale takes precedence over Looker's system-wide default locale. Locale determines language of display strings and date and numeric formatting in API responses. Locale string must be a 2 letter language code or a combination of language code and region code: 'en' or 'en-US', for example. |
+| `looker_versions` | `string[] \| null \| null` | No | Array of strings representing the Looker versions that this user has used (this only goes back as far as '3.54.0') |
+| `models_dir_validated` | `boolean \| null \| null` | No | User's dev workspace has been checked for presence of applicable production projects |
+| `personal_folder_id` | `string \| null \| null` | No | ID of user's personal folder |
+| `presumed_looker_employee` | `boolean \| null` | No | (DEPRECATED) User is identified as an employee of Looker |
+| `role_ids` | `string[] \| null \| null` | No | Array of ids of the roles for this user |
+| `sessions` | `object[] \| null` | No | Active sessions |
+| `ui_state` | `Record<string, string> \| null \| null` | No | Per user dictionary of undocumented state information owned by the Looker UI. |
+| `verified_looker_employee` | `boolean \| null` | No | User is identified as an employee of Looker who has been verified via Looker corporate authentication |
+| `roles_externally_managed` | `boolean \| null` | No | User's roles are managed by an external directory like SAML or LDAP and can not be changed directly. |
+| `allow_direct_roles` | `boolean \| null` | No | User can be directly assigned a role. |
+| `allow_normal_group_membership` | `boolean \| null` | No | User can be a direct member of a normal Looker group. |
+| `allow_roles_from_normal_groups` | `boolean \| null` | No | User can inherit roles from a normal Looker group. |
+| `embed_group_folder_id` | `string \| null \| null` | No | (Embed only) ID of user's group folder based on the external_group_id optionally specified during embed user login |
+| `is_iam_admin` | `boolean \| null` | No | User is an IAM Admin. This field may only be applicable for [Looker (Google Cloud core)](https://docs.cloud.google.com/looker/docs/r/looker-core/overview). The is_iam_admin is not returned by default. Please explicitly request this attribute if needed via the fields query param. Note: Including the optional is_iam_admin attribute can increase API latency. For best performance, use this attribute only when filtering for users with the 'Admin via IAM' role. When using this filter, always paginate your results with the offset and limit fields to optimize response time. |
+| `can_manage_api3_creds` | `boolean \| null` | No | Indicates if the user can manage API3 credentials. This is an experimental feature and may not yet be available on your instance. |
+| `is_service_account` | `boolean \| null` | No | Indicates if this user is a service account. |
+| `service_account_name` | `string \| null \| null` | No | The display name of the service account. This field is omitted for non service account users. |
+| `is_embed_user` | `boolean \| null` | No | Indicates if this user is an embed user. |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+<AccordionGroup>
+<Accordion title="credentials_api3 full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  client_id?: string | null | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  purpose?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credentials_email full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  forced_password_reset_at_next_login?: boolean | null,
+  user_id?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  password_reset_url?: string | null | null,
+  account_setup_url?: string | null | null,
+  password_reset_url_expired?: boolean | null,
+  account_setup_url_expired?: boolean | null,
+  type?: string | null | null,
+  url?: string | null | null,
+  user_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_embed full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  external_group_id?: string | null | null,
+  external_user_id?: string | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credentials_google full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  domain?: string | null | null,
+  email?: string | null | null,
+  google_user_id?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_ldap full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  ldap_dn?: string | null | null,
+  ldap_id?: string | null | null,
+  logged_in_at?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_looker_openid full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  logged_in_ip?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null,
+  user_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_oidc full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  oidc_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_saml full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  saml_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_totp full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  is_disabled?: boolean | null,
+  type?: string | null | null,
+  verified?: boolean | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials_workforce full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  created_at?: string | null | null,
+  email?: string | null | null,
+  is_disabled?: boolean | null,
+  logged_in_at?: string | null | null,
+  workforce_user_id?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  ip_address?: string | null | null,
+  browser?: string | null | null,
+  operating_system?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  credentials_type?: string | null | null,
+  extended_at?: string | null | null,
+  extended_count?: number | null | null,
+  sudo_user_id?: string | null | null,
+  created_at?: string | null | null,
+  expires_at?: string | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

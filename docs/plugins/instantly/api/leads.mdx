@@ -1,0 +1,928 @@
+---
+title: "Instantly API: Leads"
+sidebarTitle: "Leads"
+description: "Instantly API reference for Leads: 13 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addBulk
+
+`leads.addBulk`
+
+Add up to 1,000 leads to one campaign or list, with custom variables. Skips leads already in the workspace unless skip_if_in_workspace is false, and is never retried automatically. Every lead uploaded counts toward the plan's lifetime contact limit, including re-uploads and the same person in a second campaign; re-adding or moving a lead who already replied restarts their sequence at step 1
+
+**Risk:** `write` · **Irreversible**
+
+```ts
+await corsair.instantly.api.leads.addBulk({ campaign_id: '01a181d1-c62c-745b-b842-870ce5b29862', leads: [{ email: 'jordan@acme-logistics.com', first_name: 'Jordan' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | No | Campaign to add the leads to (or list_id, not both) |
+| `list_id` | `string` | No | Lead list instead |
+| `leads` | `object[]` | Yes | Up to 1,000 leads per call |
+| `skip_if_in_workspace` | `boolean` | No | Skip leads already anywhere in the workspace (default true). Every upload counts toward the lifetime contact limit, and re-adding a lead who already replied restarts them at step 1 |
+| `skip_if_in_campaign` | `boolean` | No | Skip leads already in any campaign |
+| `skip_if_in_list` | `boolean` | No | Skip leads already in any list |
+| `blocklist_id` | `string \| null` | No | — |
+| `assigned_to` | `string` | No | Workspace user ID to assign every lead to |
+| `verify_leads_on_import` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="leads full type">
+
+```text
+{
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company_name?: string | null,
+  job_title?: string | null,
+  phone?: string | null,
+  website?: string | null,
+  personalization?: string | null,
+  pl_value_lead?: string | null,
+  assigned_to?: string | null,
+  custom_variables?: Record<string, string | number | boolean | null>,
+  lt_interest_status?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  total_sent?: number | null,
+  leads_uploaded?: number | null,
+  duplicated_leads?: number | null,
+  skipped_count?: number | null,
+  in_blocklist?: number | null,
+  blocklist_used?: string | null,
+  invalid_email_count?: number | null,
+  incomplete_count?: number | null,
+  duplicate_email_count?: number | null,
+  remaining_in_plan?: number | null,
+  created_leads?: {
+    index?: number | null,
+    id?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## assign
+
+`leads.assign`
+
+Assign leads (by IDs or filters) to workspace users. Runs in the background
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.leads.assign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | The search query to filter leads by. |
+| `filter` | `FILTER_VAL_CONTACTED \| FILTER_VAL_NOT_CONTACTED \| FILTER_VAL_COMPLETED \| FILTER_VAL_UNSUBSCRIBED \| FILTER_VAL_ACTIVE \| FILTER_LEAD_INTERESTED \| FILTER_LEAD_NOT_INTERESTED \| FILTER_LEAD_MEETING_BOOKED \| FILTER_LEAD_MEETING_COMPLETED \| FILTER_LEAD_CLOSED \| FILTER_LEAD_OUT_OF_OFFICE \| FILTER_LEAD_WRONG_PERSON \| FILTER_LEAD_LOST \| FILTER_LEAD_NO_SHOW \| FILTER_LEAD_CUSTOM_LABEL_POSITIVE \| FILTER_LEAD_CUSTOM_LABEL_NEGATIVE \| FILTER_VAL_BOUNCED \| FILTER_VAL_SKIPPED \| FILTER_VAL_RISKY \| FILTER_VAL_INVALID \| FILTER_VAL_VALID \| FILTER_VAL_CATCH_ALL \| FILTER_VAL_NOT_VERIFIED \| FILTER_VAL_IN_SUBSEQUENCE \| FILTER_VAL_OPENED_NO_REPLY \| FILTER_VAL_COMPLETED_NO_REPLY \| FILTER_VAL_NO_OPENS \| FILTER_VAL_REPLIED \| FILTER_VAL_LINK_CLICKED` | No | The filter to apply to the leads. |
+| `campaign` | `string` | No | The ID of the campaign to filter leads by. |
+| `list_id` | `string` | No | The ID of the list to filter leads by. |
+| `in_campaign` | `boolean` | No | Whether the leads are in the campaign. |
+| `in_list` | `boolean` | No | Whether the leads are in the list. |
+| `organization_user_ids` | `string[]` | Yes | — |
+| `smart_view_id` | `string` | No | The ID of the smart view to filter leads by. |
+| `ids` | `string[]` | No | The IDs of the leads to filter by. |
+| `limit` | `number` | No | The limit of the number of leads to return. |
+| `queries` | `object[]` | No | — |
+| `assigned_to` | `string` | No | Filter leads by their current owner (the user they are currently assigned to). |
+| `has_clause` | `boolean` | No | Whether this endpoint should list data based on the filters currently applied in the web app. |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+{
+  actionType: reply | email-open | last-contacted | link-click | lead-status | lead-status-change,
+  values: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`leads.create`
+
+Add one lead to a campaign or list. Skips leads already in the workspace unless skip_if_in_workspace is false. Every lead uploaded counts toward the plan's lifetime contact limit, including re-uploads and the same person in a second campaign; re-adding or moving a lead who already replied restarts their sequence at step 1
+
+**Risk:** `write` · **Irreversible**
+
+```ts
+await corsair.instantly.api.leads.create({ campaign: '01a181d1-c62c-745b-b842-870ce5b29862', email: 'jordan@acme-logistics.com', first_name: 'Jordan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign` | `string` | No | Campaign ID to add the lead to |
+| `list_id` | `string` | No | Lead list ID instead |
+| `email` | `string \| null` | No | Lead email address |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `job_title` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `personalization` | `string \| null` | No | Personalized opening line, used as `{{personalization}}` |
+| `pl_value_lead` | `string \| null` | No | Potential value of the lead |
+| `assigned_to` | `string \| null` | No | Workspace user ID |
+| `custom_variables` | `Record<string, string \| number \| boolean \| null>` | No | Custom variables for personalization, e.g. `{ "pain_point": "slow onboarding" }`. Values must be strings, numbers, booleans or null; use them in copy as `{{pain_point}}` |
+| `lt_interest_status` | `number` | No | Interest status: 1 Interested, 2 Meeting booked, 3 Meeting completed, 4 Won, 0 Out of office, -1 Not interested, -2 Wrong person, -3 Lost, -4 No show, or a custom label value |
+| `skip_if_in_workspace` | `boolean` | No | Skip leads already anywhere in the workspace (default true). Every upload counts toward the lifetime contact limit, and re-adding a lead who already replied restarts them at step 1 |
+| `skip_if_in_campaign` | `boolean` | No | — |
+| `skip_if_in_list` | `boolean` | No | — |
+| `blocklist_id` | `string` | No | Check against this blocklist instead of the default |
+| `verify_leads_on_import` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company_name?: string | null,
+  company_domain?: string | null,
+  job_title?: string | null,
+  phone?: string | null,
+  website?: string | null,
+  personalization?: string | null,
+  campaign?: string | null,
+  list_id?: string | null,
+  status?: number | null,
+  lt_interest_status?: number | null,
+  email_open_count?: number | null,
+  email_reply_count?: number | null,
+  email_click_count?: number | null,
+  verification_status?: number | null,
+  payload?: Record<string, any> | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  timestamp_last_contact?: string | null,
+  timestamp_last_reply?: string | null,
+  timestamp_last_interest_change?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`leads.delete`
+
+Delete a lead from the workspace. Its upload still counts toward the lifetime contact limit
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instantly.api.leads.delete({ id: '01a181d1-c62c-745b-b842-870d0c3a11f4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Lead ID (UUID) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company_name?: string | null,
+  company_domain?: string | null,
+  job_title?: string | null,
+  phone?: string | null,
+  website?: string | null,
+  personalization?: string | null,
+  campaign?: string | null,
+  list_id?: string | null,
+  status?: number | null,
+  lt_interest_status?: number | null,
+  email_open_count?: number | null,
+  email_reply_count?: number | null,
+  email_click_count?: number | null,
+  verification_status?: number | null,
+  payload?: Record<string, any> | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  timestamp_last_contact?: string | null,
+  timestamp_last_reply?: string | null,
+  timestamp_last_interest_change?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`leads.deleteMany`
+
+Delete leads from one campaign or list, optionally only some IDs or a status. Their uploads still count toward the lifetime contact limit
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instantly.api.leads.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | No | The ID of the campaign to delete leads from. Required if `list_id` is not provided. |
+| `list_id` | `string` | No | The ID of the list to delete leads from. Required if `campaign_id` is not provided. |
+| `status` | `1 \| 2 \| 3 \| -1 \| -2 \| -3` | No | Optional status filter. Only delete leads with this status.; 1 Active, 2 Paused, 3 Completed, -1 Bounced, -2 Unsubscribed, -3 Skipped |
+| `ids` | `string[]` | No | Optional array of specific lead IDs to delete. When provided, only these leads will be deleted from the specified campaign or list. |
+| `limit` | `number` | No | Maximum number of leads to delete. If not specified, all matching leads will be deleted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`leads.get`
+
+Get one lead with status, interest status, open/reply/click counts and custom variables
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.leads.get({ id: '01a181d1-c62c-745b-b842-870d0c3a11f4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Lead ID (UUID) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `company_domain` | `string \| null` | No | — |
+| `job_title` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `personalization` | `string \| null` | No | — |
+| `campaign` | `string \| null` | No | Campaign ID |
+| `list_id` | `string \| null` | No | Lead list ID |
+| `status` | `number \| null` | No | Read-only: 1 Active, 2 Paused, 3 Completed, -1 Bounced, -2 Unsubscribed, -3 Skipped |
+| `lt_interest_status` | `number \| null` | No | 1 Interested, 2 Meeting booked, 3 Meeting completed, 4 Won, 0 Out of office, -1 Not interested, -2 Wrong person, -3 Lost, -4 No show; absent = plain Lead |
+| `email_open_count` | `number \| null` | No | — |
+| `email_reply_count` | `number \| null` | No | — |
+| `email_click_count` | `number \| null` | No | — |
+| `verification_status` | `number \| null` | No | 0 Not verified, 1 Verified, 11 Pending, -1 Invalid, -2 Risky, -3 Catch-all |
+| `payload` | `Record<string, any> \| null` | No | Custom variables |
+| `timestamp_created` | `string \| null` | No | — |
+| `timestamp_updated` | `string \| null` | No | — |
+| `timestamp_last_contact` | `string \| null` | No | — |
+| `timestamp_last_reply` | `string \| null` | No | — |
+| `timestamp_last_interest_change` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`leads.list`
+
+List leads in a campaign or list, or across the workspace; filter by email, status (replied, interested, bounced and more) or search
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.leads.list({ campaign: '01a181d1-c62c-745b-b842-870ce5b29862', filter: 'FILTER_VAL_REPLIED', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Items per page, 1 to 100 |
+| `starting_after` | `string` | No | Cursor: `next_starting_after` from the previous page |
+| `campaign` | `string` | No | Campaign ID |
+| `list_id` | `string` | No | Lead list ID |
+| `search` | `string` | No | Match email, name, company or job title |
+| `filter` | `FILTER_VAL_CONTACTED \| FILTER_VAL_NOT_CONTACTED \| FILTER_VAL_COMPLETED \| FILTER_VAL_UNSUBSCRIBED \| FILTER_VAL_ACTIVE \| FILTER_VAL_REPLIED \| FILTER_VAL_OPENED_NO_REPLY \| FILTER_VAL_COMPLETED_NO_REPLY \| FILTER_VAL_NO_OPENS \| FILTER_VAL_LINK_CLICKED \| FILTER_VAL_BOUNCED \| FILTER_VAL_SKIPPED \| FILTER_VAL_RISKY \| FILTER_VAL_INVALID \| FILTER_VAL_VALID \| FILTER_VAL_CATCH_ALL \| FILTER_VAL_NOT_VERIFIED \| FILTER_VAL_IN_SUBSEQUENCE \| FILTER_LEAD_INTERESTED \| FILTER_LEAD_NOT_INTERESTED \| FILTER_LEAD_MEETING_BOOKED \| FILTER_LEAD_MEETING_COMPLETED \| FILTER_LEAD_CLOSED \| FILTER_LEAD_OUT_OF_OFFICE \| FILTER_LEAD_WRONG_PERSON \| FILTER_LEAD_LOST \| FILTER_LEAD_NO_SHOW \| FILTER_LEAD_CUSTOM_LABEL_POSITIVE \| FILTER_LEAD_CUSTOM_LABEL_NEGATIVE` | No | — |
+| `contacts` | `string[]` | No | Only leads with these email addresses |
+| `ids` | `string[]` | No | Only these lead IDs |
+| `excluded_ids` | `string[]` | No | — |
+| `in_campaign` | `boolean` | No | — |
+| `in_list` | `boolean` | No | — |
+| `distinct_contacts` | `boolean` | No | One row per email address; the cursor is then the last email instead of the last ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company_name?: string | null,
+  company_domain?: string | null,
+  job_title?: string | null,
+  phone?: string | null,
+  website?: string | null,
+  personalization?: string | null,
+  campaign?: string | null,
+  list_id?: string | null,
+  status?: number | null,
+  lt_interest_status?: number | null,
+  email_open_count?: number | null,
+  email_reply_count?: number | null,
+  email_click_count?: number | null,
+  verification_status?: number | null,
+  payload?: Record<string, any> | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  timestamp_last_contact?: string | null,
+  timestamp_last_reply?: string | null,
+  timestamp_last_interest_change?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`leads.merge`
+
+Merge one lead into another (destination_lead_id); the first lead is removed
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instantly.api.leads.merge({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | The ID of the lead to merge. |
+| `destination_lead_id` | `string` | Yes | The ID of the destination lead to merge into. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  organization?: string | null,
+  campaign?: string | null,
+  status?: number | null,
+  email?: string | null,
+  personalization?: string | null,
+  website?: string | null,
+  last_name?: string | null,
+  first_name?: string | null,
+  company_name?: string | null,
+  job_title?: string | null,
+  phone?: string | null,
+  email_open_count?: number | null,
+  email_reply_count?: number | null,
+  email_click_count?: number | null,
+  company_domain?: string | null,
+  status_summary?: Record<string, any> | null,
+  payload?: Record<string, any> | null,
+  status_summary_subseq?: Record<string, any> | null,
+  last_step_from?: string | null,
+  last_step_id?: string | null,
+  last_step_timestamp_executed?: string | null,
+  email_opened_step?: number | null,
+  email_opened_variant?: number | null,
+  email_replied_step?: number | null,
+  email_replied_variant?: number | null,
+  email_clicked_step?: number | null,
+  email_clicked_variant?: number | null,
+  lt_interest_status?: number | null,
+  subsequence_id?: string | null,
+  verification_status?: number | null,
+  pl_value_lead?: string | null,
+  timestamp_added_subsequence?: string | null,
+  timestamp_last_contact?: string | null,
+  timestamp_last_open?: string | null,
+  timestamp_last_reply?: string | null,
+  timestamp_last_interest_change?: string | null,
+  timestamp_last_click?: string | null,
+  enrichment_status?: number | null,
+  list_id?: string | null,
+  last_contacted_from?: string | null,
+  uploaded_by_user?: string | null,
+  upload_method?: string | null,
+  assigned_to?: string | null,
+  is_website_visitor?: boolean | null,
+  timestamp_last_touch?: string | null,
+  esp_code?: number | null,
+  esg_code?: number | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`leads.move`
+
+Move or copy leads (by IDs or filters) to another campaign or list, as a background job; returns the job. Moving a lead who already replied restarts their sequence at step 1
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.leads.move({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | A search string to search the leads against - can be First Name, Last Name, or Email |
+| `filter` | `string` | No | Filter criteria for leads. For custom lead labels, use the `interest_status` field.; FILTER_VAL_CONTACTED Filter for contacted leads, FILTER_VAL_NOT_CONTACTED Filter for not contacted leads, FILTER_VAL_COMPLETED Filter for completed leads, FILTER_VAL_UNSUBSCRIBED Filter for unsubscrib |
+| `campaign` | `string` | No | Campaign ID to filter leads |
+| `list_id` | `string` | No | List ID to filter leads |
+| `in_campaign` | `boolean` | No | Whether the lead is in a campaign |
+| `in_list` | `boolean` | No | Whether the lead is in a list |
+| `ids` | `string[]` | No | Array of lead IDs to include. When using this parameter, you must provide either `campaign` or `list_id` to specify which campaign or list to filter the leads from. This parameter acts as a filter within the specified... |
+| `queries` | `object[]` | No | — |
+| `excluded_ids` | `string[]` | No | Array of lead IDs to exclude |
+| `contacts` | `string[]` | No | Array of emails the leads needs to have |
+| `to_campaign_id` | `string` | No | The ID of the campaign to move the leads to. |
+| `to_list_id` | `string` | No | The ID of the list to move the leads to. |
+| `ignore_resource_filter_clauses` | `boolean` | No | Whether to ignore saved lead-finder clauses for the source campaign/list when selecting leads to move. |
+| `check_duplicates_in_campaigns` | `boolean` | No | Whether to check duplicates in campaigns. |
+| `skip_leads_in_verification` | `boolean` | No | Whether to skip leads in verification. |
+| `skip_invalid_emails` | `boolean` | No | Whether to leave behind leads whose email verified as invalid or risky. Leads that were never verified still move. |
+| `limit` | `number` | No | The limit of the number of leads to move. |
+| `assigned_to` | `string` | No | The ID of the user to assign the leads to. |
+| `esp_code` | `0 \| 1 \| 2 \| 3 \| 8 \| 9 \| 10 \| 12 \| 13 \| 999 \| 1000` | No | The ESP code to move the leads for.; 0 In Queue, 1 Google, 2 Microsoft, 3 Zoho, 8 AirMail, 9 Yahoo, 10 Yandex, 12 Webde, 13 Liberoit, 999 Other, 1000 Not Found |
+| `esg_code` | `0 \| 1 \| 2 \| 3 \| 4 \| all \| none` | No | The ESG code to move the leads for.; 0 In Queue, 1 Barracuda, 2 Mimecast, 3 Proofpoint, 4 Cisco, all All, none None |
+| `copy_leads` | `boolean` | No | Whether to copy the leads. |
+| `check_duplicates` | `boolean` | No | Whether to check duplicates. |
+| `reset_interest_status` | `boolean` | No | Whether to reset the interest status of leads when moving or copying them. When true, the interest status will be reset. When false, the existing interest status will be preserved; for non-copy campaign-to-campaign... |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+{
+  actionType: reply | email-open | last-contacted | link-click | lead-status | lead-status-change,
+  values: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: string | null,
+  user_id?: string | null,
+  type?: string | null,
+  entity_id?: string | null,
+  entity_type?: string | null,
+  data?: Record<string, any> | null,
+  progress?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveToSubsequence
+
+`leads.moveToSubsequence`
+
+Put a lead into a subsequence. This SENDS REAL EMAIL: the subsequence starts emailing the lead
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.leads.moveToSubsequence({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subsequence_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  organization?: string | null,
+  campaign?: string | null,
+  status?: number | null,
+  email?: string | null,
+  personalization?: string | null,
+  website?: string | null,
+  last_name?: string | null,
+  first_name?: string | null,
+  company_name?: string | null,
+  job_title?: string | null,
+  phone?: string | null,
+  email_open_count?: number | null,
+  email_reply_count?: number | null,
+  email_click_count?: number | null,
+  company_domain?: string | null,
+  status_summary?: Record<string, any> | null,
+  payload?: Record<string, any> | null,
+  status_summary_subseq?: Record<string, any> | null,
+  last_step_from?: string | null,
+  last_step_id?: string | null,
+  last_step_timestamp_executed?: string | null,
+  email_opened_step?: number | null,
+  email_opened_variant?: number | null,
+  email_replied_step?: number | null,
+  email_replied_variant?: number | null,
+  email_clicked_step?: number | null,
+  email_clicked_variant?: number | null,
+  lt_interest_status?: number | null,
+  subsequence_id?: string | null,
+  verification_status?: number | null,
+  pl_value_lead?: string | null,
+  timestamp_added_subsequence?: string | null,
+  timestamp_last_contact?: string | null,
+  timestamp_last_open?: string | null,
+  timestamp_last_reply?: string | null,
+  timestamp_last_interest_change?: string | null,
+  timestamp_last_click?: string | null,
+  enrichment_status?: number | null,
+  list_id?: string | null,
+  last_contacted_from?: string | null,
+  uploaded_by_user?: string | null,
+  upload_method?: string | null,
+  assigned_to?: string | null,
+  is_website_visitor?: boolean | null,
+  timestamp_last_touch?: string | null,
+  esp_code?: number | null,
+  esg_code?: number | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeFromSubsequence
+
+`leads.removeFromSubsequence`
+
+Take a lead out of the subsequence it is in; it stops getting that subsequence's emails
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instantly.api.leads.removeFromSubsequence({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the lead to remove from the subsequence. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  organization?: string | null,
+  campaign?: string | null,
+  status?: number | null,
+  email?: string | null,
+  personalization?: string | null,
+  website?: string | null,
+  last_name?: string | null,
+  first_name?: string | null,
+  company_name?: string | null,
+  job_title?: string | null,
+  phone?: string | null,
+  email_open_count?: number | null,
+  email_reply_count?: number | null,
+  email_click_count?: number | null,
+  company_domain?: string | null,
+  status_summary?: Record<string, any> | null,
+  payload?: Record<string, any> | null,
+  status_summary_subseq?: Record<string, any> | null,
+  last_step_from?: string | null,
+  last_step_id?: string | null,
+  last_step_timestamp_executed?: string | null,
+  email_opened_step?: number | null,
+  email_opened_variant?: number | null,
+  email_replied_step?: number | null,
+  email_replied_variant?: number | null,
+  email_clicked_step?: number | null,
+  email_clicked_variant?: number | null,
+  lt_interest_status?: number | null,
+  subsequence_id?: string | null,
+  verification_status?: number | null,
+  pl_value_lead?: string | null,
+  timestamp_added_subsequence?: string | null,
+  timestamp_last_contact?: string | null,
+  timestamp_last_open?: string | null,
+  timestamp_last_reply?: string | null,
+  timestamp_last_interest_change?: string | null,
+  timestamp_last_click?: string | null,
+  enrichment_status?: number | null,
+  list_id?: string | null,
+  last_contacted_from?: string | null,
+  uploaded_by_user?: string | null,
+  upload_method?: string | null,
+  assigned_to?: string | null,
+  is_website_visitor?: boolean | null,
+  timestamp_last_touch?: string | null,
+  esp_code?: number | null,
+  esg_code?: number | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`leads.update`
+
+Update a lead's name, company, job title, phone, website, personalization or custom variables. Its status is read-only: to stop follow-ups use leads.updateInterestStatus
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.leads.update({ id: '01a181d1-c62c-745b-b842-870d0c3a11f4', job_title: 'CIO', custom_variables: { tier: 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Lead ID (UUID) |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `job_title` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `personalization` | `string \| null` | No | — |
+| `pl_value_lead` | `string \| null` | No | — |
+| `assigned_to` | `string \| null` | No | — |
+| `custom_variables` | `Record<string, string \| number \| boolean \| null>` | No | Custom variables to add to the lead's payload |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company_name?: string | null,
+  company_domain?: string | null,
+  job_title?: string | null,
+  phone?: string | null,
+  website?: string | null,
+  personalization?: string | null,
+  campaign?: string | null,
+  list_id?: string | null,
+  status?: number | null,
+  lt_interest_status?: number | null,
+  email_open_count?: number | null,
+  email_reply_count?: number | null,
+  email_click_count?: number | null,
+  verification_status?: number | null,
+  payload?: Record<string, any> | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  timestamp_last_contact?: string | null,
+  timestamp_last_reply?: string | null,
+  timestamp_last_interest_change?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateInterestStatus
+
+`leads.updateInterestStatus`
+
+Set a lead's interest status by email (Interested, Meeting booked, Not interested, Wrong person and so on, or null to reset). In a campaign this completes the lead, which stops its follow-ups: use it when a lead answered on another channel. Applied in the background
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.leads.updateInterestStatus({ lead_email: 'jordan@acme-logistics.com', interest_value: 2, campaign_id: '01a181d1-c62c-745b-b842-870ce5b29862' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_email` | `string` | Yes | Email of the lead |
+| `interest_value` | `number \| null` | Yes | 1 Interested, 2 Meeting booked, 3 Meeting completed, 4 Won, 0 Out of office, -1 Not interested, -2 Wrong person, -3 Lost, -4 No show, a custom label value, or null to reset to plain Lead |
+| `campaign_id` | `string` | No | Only in this campaign |
+| `list_id` | `string` | No | Only in this list |
+| `ai_interest_value` | `number` | No | — |
+| `disable_auto_interest` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

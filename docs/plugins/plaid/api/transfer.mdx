@@ -1,0 +1,2366 @@
+---
+title: "Plaid API: Transfer"
+sidebarTitle: "Transfer"
+description: "Plaid API reference for Transfer: 34 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## authorization.cancel
+
+`transfer.authorization.cancel`
+
+Cancel a transfer authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.authorization.cancel({ authorization_id: '4f564531-52a7-417d-a658-55d2a531104b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorization_id` | `string` | Yes | Plaid's unique identifier for a transfer authorization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## authorization.create
+
+`transfer.authorization.create`
+
+Create a transfer authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.authorization.create({
+	access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==',
+	account_id: 'zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN',
+	type: 'debit',
+	network: 'ach',
+	amount: '12.34',
+	user: { legal_name: 'Northwind Trading LLC' },
+	ach_class: 'ccd',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The Plaid `access_token` for the account that will be debited or credited. |
+| `account_id` | `string` | Yes | The Plaid `account_id` corresponding to the end-user account that will be debited or credited. |
+| `funding_account_id` | `string \| null` | No | Specify the account used to fund the transfer. Should be specified if using legacy funding methods only. If using Plaid Ledger, leave this field blank. Customers can find a list of `funding_account_id`s in the Accounts page of your Plaid Dashboard, under the "Account ID" column. If this field is left blank and you are using legacy funding methods, this will default to the default `funding_account_id` specified during onboarding. Otherwise, Plaid Ledger will be used. |
+| `ledger_id` | `string \| null` | No | Specify which ledger balance should be used to fund the transfer. You can find a list of `ledger_id`s in the Accounts page of your Plaid Dashboard. If this field is left blank, this will default to the id of the default ledger balance. |
+| `payment_profile_token` | `string` | No | The payment profile token associated with the Payment Profile that will be debited or credited. Required if not using `access_token`. |
+| `type` | `debit \| credit` | Yes | The type of transfer. This will be either `debit` or `credit`. A `debit` indicates a transfer of money into the origination account; a `credit` indicates a transfer of money out of the origination account. |
+| `network` | `ach \| same-day-ach \| rtp \| wire \| rfp` | Yes | The network or rails used for the transfer. For transfers submitted as `ach` or `same-day-ach`, the Standard ACH cutoff is 8:30 PM Eastern Time. For transfers submitted as `same-day-ach`, the Same Day ACH cutoff is 3:00 PM Eastern Time. It is recommended to send the request 15 minutes prior to the cutoff to ensure that it will be processed in time for submission before the cutoff. If the transfer is processed after this cutoff but before the Standard ACH cutoff, it will be sent over Standard ACH rails and will not incur same-day charges; this will apply to both legs of the transfer if applicable. The transaction limit for a Same Day ACH transfer is $1,000,000. Authorization requests sent with an amount greater than $1,000,000 will fail. For transfers submitted as `rtp`, Plaid will automatically route between the Real-Time Payments (RTP) rail by TCH or FedNow rails as necessary. If a transfer is submitted as `rtp` and the counterparty account is not eligible for RTP, the `/transfer/authorization/create` request will fail with an `INVALID_FIELD` error code. To pre-check to determine whether a counterparty account can support RTP, call `/transfer/capabilities/get` before calling `/transfer/authorization/create`. Wire transfers are currently in early availability. To request access to `wire` as a payment network, contact your account manager. For transfers submitted as `wire`, the `type` must be `credit`; wire debits are not supported. The cutoff to submit a wire payment is 6:30 PM Eastern Time on a business day; wires submitted after that time will be processed on the next business day. The transaction limit for a wire is $999,999.99. Authorization requests sent with an amount greater than $999,999.99 will fail. Support for `rfp` (request for payment) is currently in closed beta. To learn more, contact your Plaid account manager. For transfers submitted as `rfp`, the `type` must be `debit`. |
+| `amount` | `string` | Yes | The amount of the transfer (decimal string with two digits of precision e.g. "10.00"). When calling `/transfer/authorization/create`, specify the maximum amount to authorize. When calling `/transfer/create`, specify the exact amount of the transfer, up to a maximum of the amount authorized. If this field is left blank when calling `/transfer/create`, the maximum amount authorized in the `authorization_id` will be sent. If the authorization's `guarantee_details.outcome` is `PARTIAL_INSTANT_ONLY`, this field is required when calling `/transfer/create`. |
+| `ach_class` | `ccd \| ppd \| tel \| web` | No | Specifies the use case of the transfer. Required for transfers on an ACH network. For more details, see [ACH SEC codes](https://plaid.com/docs/transfer/creating-transfers/#ach-sec-codes). Codes supported for credits: `ccd`, `ppd` Codes supported for debits: `ccd`, `ppd`, `tel`, `web` `"ccd"` - Corporate Credit or Debit - fund transfer between two corporate bank accounts `"ppd"` - Prearranged Payment or Deposit - The transfer is part of a pre-existing relationship with a consumer. Authorization was obtained in writing either in person or via an electronic document signing, e.g. Docusign, by the consumer. Can be used for credits or debits. `"web"` - Internet-Initiated Entry. The transfer debits a consumer's bank account. Authorization from the consumer is obtained over the Internet (e.g. a web or mobile application). Can be used for single debits or recurring debits. `"tel"` - Telephone-Initiated Entry. The transfer debits a consumer. Debit authorization has been received orally over the telephone via a recorded call. |
+| `wire_details` | `object \| null` | No | Information specific to wire transfers. |
+| `user` | `object` | Yes | The legal name and other information for the account holder. If the account has multiple account holders, provide the information for the account holder on whose behalf the authorization is being requested. The `user.legal_name` field is required. Other fields are optional (for `rfp` transfers, `address` is required, including `street`, `city`, `region`, `postal_code`, and `country`), but if provided, they must be validly formatted and may be used in Plaid's risk evaluation. |
+| `user_id` | `string \| null` | No | The Plaid-generated user ID returned by `/user/create` for the end user associated with this transfer's Item. This identifier is separate from the account-holder details in `user`. Omit or set to `null` if unavailable; otherwise, provide a non-empty string. This field does not currently affect authorization decisions. |
+| `device` | `object` | No | Information about the device being used to initiate the authorization. These fields are not currently incorporated into the risk check. |
+| `origination_account_id` | `string` | No | Plaid's unique identifier for the origination account for this authorization. If not specified, the default account will be used. |
+| `iso_currency_code` | `string` | No | The currency of the transfer amount. The default value is "USD". |
+| `idempotency_key` | `string \| null` | No | A random key provided by the client, per unique authorization, which expires after 48 hours. Maximum of 50 characters. The API supports idempotency for safely retrying requests without accidentally performing the same operation twice. For example, if a request to create an authorization fails due to a network connection error, you can retry the request with the same idempotency key to guarantee that only a single authorization is created. Idempotency does not apply to authorizations whose decisions are `user_action_required`. Therefore you may re-attempt the authorization after completing the required user action without changing `idempotency_key`. This idempotency key expires after 48 hours, after which the same key can be reused. Failure to provide this key may result in duplicate charges. |
+| `user_present` | `boolean \| null` | No | If the end user is initiating the specific transfer themselves via an interactive UI, this should be `true`; for automatic recurring payments where the end user is not actually initiating each individual transfer, it should be `false`. This field is not currently used and is present to support planned future functionality. |
+| `with_guarantee` | `boolean \| null` | No | If set to `false`, Plaid will not offer a `guarantee_decision` for this request (Guarantee customers only). This field is deprecated in favor of `guarantee`. |
+| `request_guarantee` | `boolean \| null` | No | Indicates whether the transfer should be evaluated for guarantee coverage. When set to `true`, Plaid assesses the transfer for guarantee coverage and returns a decision in the authorization response. When omitted or set to `false`, the authorization is evaluated without guarantee coverage. |
+| `beacon_session_id` | `string \| null` | No | The unique identifier returned by Plaid's [beacon](https://plaid.com/docs/transfer/guarantee/#using-a-beacon) when it is run on your webpage. |
+| `originator_client_id` | `string \| null` | No | The Plaid client ID that is the originator of this transfer. Only needed if creating transfers on behalf of another client as a [Platform customer](https://plaid.com/docs/transfer/application/#originators-vs-platforms). |
+| `credit_funds_source` | `sweep \| prefunded_rtp_credits \| prefunded_ach_credits \| null` | No | This field is now deprecated. You may ignore it for transfers created on and after 12/01/2023. Specifies the source of funds for the transfer. Only valid for `credit` transfers, and defaults to `sweep` if not specified. This field is not specified for `debit` transfers. `sweep` - Sweep funds from your funding account `prefunded_rtp_credits` - Use your prefunded RTP credit balance with Plaid `prefunded_ach_credits` - Use your prefunded ACH credit balance with Plaid |
+| `test_clock_id` | `string \| null` | No | Plaid's unique identifier for a test clock. This field may only be used when using `sandbox` environment. If provided, the `authorization` is created at the `virtual_time` on the provided test clock. |
+| `ruleset_key` | `string \| null` | No | The key of the Ruleset for the transaction. If not provided, Signal will use the `default` ruleset. |
+| `custom_attributes` | `Record<string, string> \| null` | No | A free-form map of client-supplied risk-relevant context for this authorization. Plaid may use these attributes to inform future versions of our risk models. The following limitations apply: Keys must match the regular expression `^[A-Za-z0-9_.-]{1,40}$` Values must be strings (no nested objects, arrays, numbers, or booleans allowed; stringify non-string values client-side) Maximum of 50 key/value pairs Maximum value length of 500 characters Do not include personally identifiable information or other sensitive data. |
+| `user_attributes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="wire_details full type">
+
+```text
+{
+  message_to_beneficiary?: string | null,
+  wire_return_fee?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  legal_name: string,
+  phone_number?: string,
+  email_address?: string,
+  address?: {
+    street?: string,
+    city?: string,
+    region?: string,
+    postal_code?: string,
+    country?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  ip_address?: string,
+  user_agent?: string
+}
+```
+</Accordion>
+
+<Accordion title="user_attributes full type">
+
+```text
+{
+  account_created_time?: string | null,
+  successful_payment_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorization` | `object \| null` | No | Contains the authorization decision for a proposed transfer. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id?: string | null,
+  created?: string | null,
+  decision?: string | null,
+  decision_rationale?: {
+    code?: string | null | null,
+    description?: string | null
+  } | null | null,
+  guarantee_decision?: string | null | null,
+  guarantee_decision_rationale?: {
+    code?: string | null,
+    description?: string | null
+  } | null | null,
+  guarantee_details?: {
+    outcome?: string | null,
+    schedule?: {
+      amount?: string | null,
+      observation_window_business_days?: number | null
+    }[] | null
+  } | null | null,
+  payment_risk?: {
+    bank_initiated_return_score?: number | null | null,
+    customer_initiated_return_score?: number | null | null,
+    risk_level?: string | null | null,
+    warnings?: {
+      warning_type?: string | null,
+      warning_code?: string | null,
+      warning_message?: string | null
+    }[] | null
+  } | null | null,
+  proposed_transfer?: {
+    ach_class?: string | null,
+    account_id?: string | null,
+    funding_account_id?: string | null | null,
+    ledger_id?: string | null | null,
+    type?: string | null,
+    user?: {
+      legal_name?: string | null,
+      phone_number?: string | null | null,
+      email_address?: string | null | null,
+      address?: {
+        street?: string | null | null,
+        city?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      } | null | null
+    } | null,
+    amount?: string | null,
+    requested_amount?: string | null,
+    network?: string | null,
+    wire_details?: {
+      message_to_beneficiary?: string | null | null,
+      wire_return_fee?: string | null | null
+    } | null | null,
+    origination_account_id?: string | null,
+    iso_currency_code?: string | null,
+    originator_client_id?: string | null | null,
+    credit_funds_source?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`transfer.cancel`
+
+Cancel a transfer (POST /transfer/cancel).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.cancel({ transfer_id: '4f564531-52a7-417d-a658-55d2a531104b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_id` | `string` | Yes | Plaid's unique identifier for a transfer. |
+| `originator_client_id` | `string \| null` | No | The Plaid client ID of the transfer originator. Should only be present if `client_id` is a third-party sender (TPS). |
+| `reason_code` | `AC03 \| AM09 \| CUST \| DUPL \| FRAD \| TECH \| UPAY \| AC14 \| AM06 \| BE05 \| FOCR \| MS02 \| MS03 \| RR04 \| RUTA` | No | Specifies the reason for cancelling transfer. This is required for RfP transfers, and will be ignored for other networks. `"AC03"` - Invalid Creditor Account Number `"AM09"` - Incorrect Amount `"CUST"` - Requested By Customer - Cancellation requested `"DUPL"` - Duplicate Payment `"FRAD"` - Fraudulent Payment - Unauthorized or fraudulently induced `"TECH"` - Technical Problem - Cancellation due to system issues `"UPAY"` - Undue Payment - Payment was made through another channel `"AC14"` - Invalid or Missing Creditor Account Type `"AM06"` - Amount Too Low `"BE05"` - Unrecognized Initiating Party `"FOCR"` - Following Refund Request `"MS02"` - No Specified Reason - Customer `"MS03"` - No Specified Reason - Agent `"RR04"` - Regulatory Reason `"RUTA"` - Return Upon Unable To Apply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## capabilities.get
+
+`transfer.capabilities.get`
+
+Get RTP eligibility information of a transfer.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.capabilities.get({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', account_id: 'zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The Plaid `access_token` for the account that will be debited or credited. |
+| `account_id` | `string` | Yes | The Plaid `account_id` corresponding to the end-user account that will be debited or credited. |
+| `payment_profile_token` | `string` | No | A payment profile token associated with the Payment Profile data that is being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `institution_supported_networks` | `object \| null` | No | Contains the RTP and RfP network and types supported by the linked Item's institution. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="institution_supported_networks full type">
+
+```text
+{
+  rtp?: {
+    credit?: boolean | null
+  } | null,
+  rfp?: {
+    debit?: boolean | null,
+    max_amount?: string | null | null,
+    iso_currency_code?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configuration.get
+
+`transfer.configuration.get`
+
+Get transfer product configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.configuration.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originator_client_id` | `string \| null` | No | The Plaid client ID of the transfer originator. Should only be present if `client_id` is a [Platform customer](https://plaid.com/docs/transfer/application/#originators-vs-platforms). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `max_single_transfer_amount` | `string \| null` | No | The max limit of dollar amount of a single transfer (decimal string with two digits of precision e.g. "10.00"). |
+| `max_single_transfer_credit_amount` | `string \| null` | No | The max limit of dollar amount of a single credit transfer (decimal string with two digits of precision e.g. "10.00"). |
+| `max_single_transfer_debit_amount` | `string \| null` | No | The max limit of dollar amount of a single debit transfer (decimal string with two digits of precision e.g. "10.00"). |
+| `max_daily_credit_amount` | `string \| null` | No | The max limit of sum of dollar amount of credit transfers in last 24 hours (decimal string with two digits of precision e.g. "10.00"). |
+| `max_daily_debit_amount` | `string \| null` | No | The max limit of sum of dollar amount of debit transfers in last 24 hours (decimal string with two digits of precision e.g. "10.00"). |
+| `max_monthly_amount` | `string \| null` | No | The max limit of sum of dollar amount of credit and debit transfers in one calendar month (decimal string with two digits of precision e.g. "10.00"). |
+| `max_monthly_credit_amount` | `string \| null` | No | The max limit of sum of dollar amount of credit transfers in one calendar month (decimal string with two digits of precision e.g. "10.00"). |
+| `max_monthly_debit_amount` | `string \| null` | No | The max limit of sum of dollar amount of debit transfers in one calendar month (decimal string with two digits of precision e.g. "10.00"). |
+| `iso_currency_code` | `string \| null` | No | The currency of the dollar amount, e.g. "USD". |
+
+
+
+---
+
+## create
+
+`transfer.create`
+
+Create a transfer (POST /transfer/create).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.create({
+	access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==',
+	account_id: 'zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN',
+	authorization_id: '4f564531-52a7-417d-a658-55d2a531104b',
+	description: 'Eating Places',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Deprecated. `authorization_id` is now used as idempotency instead. A random key provided by the client, per unique transfer. Maximum of 50 characters. The API supports idempotency for safely retrying requests without accidentally performing the same operation twice. For example, if a request to create a transfer fails due to a network connection error, you can retry the request with the same idempotency key to guarantee that only a single transfer is created. |
+| `access_token` | `string` | Yes | The Plaid `access_token` for the account that will be debited or credited. |
+| `account_id` | `string` | Yes | The Plaid `account_id` corresponding to the end-user account that will be debited or credited. |
+| `authorization_id` | `string` | Yes | Plaid's unique identifier for a transfer authorization. This parameter also serves the purpose of acting as an idempotency identifier. |
+| `type` | `debit \| credit` | No | The type of transfer. This will be either `debit` or `credit`. A `debit` indicates a transfer of money into the origination account; a `credit` indicates a transfer of money out of the origination account. |
+| `network` | `ach \| same-day-ach \| rtp \| wire \| rfp` | No | The network or rails used for the transfer. For transfers submitted as `ach` or `same-day-ach`, the Standard ACH cutoff is 8:30 PM Eastern Time. For transfers submitted as `same-day-ach`, the Same Day ACH cutoff is 3:00 PM Eastern Time. It is recommended to send the request 15 minutes prior to the cutoff to ensure that it will be processed in time for submission before the cutoff. If the transfer is processed after this cutoff but before the Standard ACH cutoff, it will be sent over Standard ACH rails and will not incur same-day charges; this will apply to both legs of the transfer if applicable. The transaction limit for a Same Day ACH transfer is $1,000,000. Authorization requests sent with an amount greater than $1,000,000 will fail. For transfers submitted as `rtp`, Plaid will automatically route between the Real-Time Payments (RTP) rail by TCH or FedNow rails as necessary. If a transfer is submitted as `rtp` and the counterparty account is not eligible for RTP, the `/transfer/authorization/create` request will fail with an `INVALID_FIELD` error code. To pre-check to determine whether a counterparty account can support RTP, call `/transfer/capabilities/get` before calling `/transfer/authorization/create`. Wire transfers are currently in early availability. To request access to `wire` as a payment network, contact your account manager. For transfers submitted as `wire`, the `type` must be `credit`; wire debits are not supported. The cutoff to submit a wire payment is 6:30 PM Eastern Time on a business day; wires submitted after that time will be processed on the next business day. The transaction limit for a wire is $999,999.99. Authorization requests sent with an amount greater than $999,999.99 will fail. Support for `rfp` (request for payment) is currently in closed beta. To learn more, contact your Plaid account manager. For transfers submitted as `rfp`, the `type` must be `debit`. |
+| `amount` | `string` | No | The amount of the transfer (decimal string with two digits of precision e.g. "10.00"). When calling `/transfer/authorization/create`, specify the maximum amount to authorize. When calling `/transfer/create`, specify the exact amount of the transfer, up to a maximum of the amount authorized. If this field is left blank when calling `/transfer/create`, the maximum amount authorized in the `authorization_id` will be sent. If the authorization's `guarantee_details.outcome` is `PARTIAL_INSTANT_ONLY`, this field is required when calling `/transfer/create`. |
+| `description` | `string` | Yes | The transfer description, maximum of 15 characters. Should represent why the money is moving, not your company name. For recommendations on setting the `description` field to avoid ACH returns, see [Description field recommendations](https://www.plaid.com/docs/transfer/creating-transfers/#description-field-recommendations). If reprocessing a returned transfer, the `description` field must be `"Retry 1"` or `"Retry 2"`. You may retry a transfer up to 2 times, within 180 days of creating the original transfer. Only transfers that were returned with code `R01` or `R09` may be retried. |
+| `ach_class` | `ccd \| ppd \| tel \| web` | No | Specifies the use case of the transfer. Required for transfers on an ACH network. For more details, see [ACH SEC codes](https://plaid.com/docs/transfer/creating-transfers/#ach-sec-codes). Codes supported for credits: `ccd`, `ppd` Codes supported for debits: `ccd`, `ppd`, `tel`, `web` `"ccd"` - Corporate Credit or Debit - fund transfer between two corporate bank accounts `"ppd"` - Prearranged Payment or Deposit - The transfer is part of a pre-existing relationship with a consumer. Authorization was obtained in writing either in person or via an electronic document signing, e.g. Docusign, by the consumer. Can be used for credits or debits. `"web"` - Internet-Initiated Entry. The transfer debits a consumer's bank account. Authorization from the consumer is obtained over the Internet (e.g. a web or mobile application). Can be used for single debits or recurring debits. `"tel"` - Telephone-Initiated Entry. The transfer debits a consumer. Debit authorization has been received orally over the telephone via a recorded call. |
+| `user` | `object \| null` | No | The legal name and other information for the account holder. |
+| `metadata` | `Record<string, string> \| null` | No | The Metadata object is a mapping of client-provided string fields to any string value. The following limitations apply: The JSON values must be Strings (no nested JSON objects allowed) Only ASCII characters may be used Maximum of 50 key/value pairs Maximum key length of 40 characters Maximum value length of 500 characters |
+| `origination_account_id` | `string \| null` | No | Plaid's unique identifier for the origination account for this transfer. If you have more than one origination account, this value must be specified. Otherwise, this field should be left blank. |
+| `iso_currency_code` | `string` | No | The currency of the transfer amount. The default value is "USD". |
+| `test_clock_id` | `string \| null` | No | Plaid's unique identifier for a test clock. This field may only be used when using `sandbox` environment. If provided, the `transfer` is created at the `virtual_time` on the provided `test_clock`. |
+| `facilitator_fee` | `string` | No | The amount to deduct from `transfer.amount` and distribute to the platform's Ledger balance as a facilitator fee (decimal string with two digits of precision e.g. "10.00"). The remainder will go to the end-customer's Ledger balance. This must be value greater than 0 and less than the `transfer.amount`. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  legal_name?: string,
+  phone_number?: string,
+  email_address?: string,
+  address?: {
+    street?: string,
+    city?: string,
+    region?: string,
+    postal_code?: string,
+    country?: string
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer` | `object \| null` | No | Represents a transfer within the Transfers API. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="transfer full type">
+
+```text
+{
+  id?: string | null,
+  authorization_id?: string | null,
+  ach_class?: string | null,
+  account_id?: string | null,
+  funding_account_id?: string | null | null,
+  ledger_id?: string | null | null,
+  type?: string | null,
+  user?: {
+    legal_name?: string | null,
+    phone_number?: string | null | null,
+    email_address?: string | null | null,
+    address?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null
+  } | null,
+  amount?: string | null,
+  description?: string | null,
+  created?: string | null,
+  status?: string | null,
+  sweep_status?: string | null | null,
+  network?: string | null,
+  wire_details?: {
+    message_to_beneficiary?: string | null | null,
+    wire_return_fee?: string | null | null
+  } | null | null,
+  cancellable?: boolean | null,
+  failure_reason?: {
+    failure_code?: string | null | null,
+    ach_return_code?: string | null | null,
+    description?: string | null
+  } | null | null,
+  metadata?: Record<string, string> | null | null,
+  origination_account_id?: string | null,
+  guarantee_decision?: string | null | null,
+  guarantee_decision_rationale?: {
+    code?: string | null,
+    description?: string | null
+  } | null | null,
+  guarantee_details?: {
+    guaranteed_amount?: string | null,
+    schedule?: {
+      amount?: string | null,
+      observation_window_business_days?: number | null,
+      observation_window_expiration_time?: string | null | null
+    }[] | null
+  } | null | null,
+  iso_currency_code?: string | null,
+  standard_return_window?: string | null | null,
+  unauthorized_return_window?: string | null | null,
+  expected_settlement_date?: string | null | null,
+  expected_funds_available_date?: string | null | null,
+  originator_client_id?: string | null | null,
+  refunds?: {
+    id?: string | null,
+    transfer_id?: string | null,
+    amount?: string | null,
+    status?: string | null,
+    failure_reason?: {
+      failure_code?: string | null | null,
+      ach_return_code?: string | null | null,
+      description?: string | null
+    } | null | null,
+    ledger_id?: string | null | null,
+    created?: string | null,
+    network_trace_id?: string | null | null
+  }[] | null,
+  recurring_transfer_id?: string | null | null,
+  expected_sweep_settlement_schedule?: {
+    sweep_settlement_date?: string | null,
+    swept_settled_amount?: string | null
+  }[] | null,
+  credit_funds_source?: string | null | null,
+  facilitator_fee?: string | null,
+  network_trace_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## event.list
+
+`transfer.event.list`
+
+List transfer events.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.event.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | The start `created` datetime of transfers to list. This should be in RFC 3339 format (i.e. `2019-12-06T22:35:49Z`) |
+| `end_date` | `string \| null` | No | The end `created` datetime of transfers to list. This should be in RFC 3339 format (i.e. `2019-12-06T22:35:49Z`) |
+| `transfer_id` | `string \| null` | No | Plaid's unique identifier for a transfer. |
+| `account_id` | `string \| null` | No | The account ID to get events for all transactions to/from an account. |
+| `transfer_type` | `debit \| credit \| null` | No | The type of transfer. This will be either `debit` or `credit`. A `debit` indicates a transfer of money into your origination account; a `credit` indicates a transfer of money out of your origination account. |
+| `event_types` | `(pending \| cancelled \| failed \| posted \| settled \| funds_available \| guaranteed \| returned \| adjustment \| guarantee_reimbursed \| client_return_recovered \| plaid_return_recovered \| swept \| swept_settled \| return_swept \| sweep.pending \| sweep.posted \| sweep.settled \| sweep.returned \| sweep.failed \| sweep.funds_available \| refund.pending \| refund.cancelled \| refund.failed \| refund.posted \| refund.settled \| refund.returned \| refund.swept \| refund.return_swept)[]` | No | Filter events by event type. |
+| `sweep_id` | `string` | No | Plaid's unique identifier for a sweep. |
+| `count` | `number \| null` | No | The maximum number of transfer events to return. If the number of events matching the above parameters is greater than `count`, the most recent events will be returned. |
+| `offset` | `number \| null` | No | The offset into the list of transfer events. When `count`=25 and `offset`=0, the first 25 events will be returned. When `count`=25 and `offset`=25, the next 25 events will be returned. |
+| `origination_account_id` | `string \| null` | No | The origination account ID to get events for transfers from a specific origination account. |
+| `originator_client_id` | `string \| null` | No | Filter transfer events to only those with the specified originator client. |
+| `funding_account_id` | `string \| null` | No | Filter transfer events to only those with the specified `funding_account_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_events` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Whether there are more events to be pulled from the endpoint that have not already been returned |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="transfer_events full type">
+
+```text
+{
+  event_id?: number | null,
+  timestamp?: string | null,
+  event_type?: string | null,
+  account_id?: string | null,
+  funding_account_id?: string | null | null,
+  ledger_id?: string | null | null,
+  transfer_id?: string | null,
+  origination_account_id?: string | null | null,
+  transfer_type?: string | null,
+  transfer_amount?: string | null,
+  failure_reason?: {
+    failure_code?: string | null | null,
+    ach_return_code?: string | null | null,
+    description?: string | null
+  } | null | null,
+  sweep_id?: string | null | null,
+  sweep_amount?: string | null | null,
+  event_amount?: string | null | null,
+  refund_id?: string | null | null,
+  originator_client_id?: string | null | null,
+  intent_id?: string | null | null,
+  wire_return_fee?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## event.sync
+
+`transfer.event.sync`
+
+Sync transfer events.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.event.sync({ after_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after_id` | `number` | Yes | The latest (largest) `event_id` fetched via the sync endpoint, or 0 initially. |
+| `count` | `number \| null` | No | The maximum number of transfer events to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_events` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Whether there are more events to be pulled from the endpoint that have not already been returned |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="transfer_events full type">
+
+```text
+{
+  event_id?: number | null,
+  timestamp?: string | null,
+  event_type?: string | null,
+  account_id?: string | null,
+  funding_account_id?: string | null | null,
+  ledger_id?: string | null | null,
+  transfer_id?: string | null,
+  origination_account_id?: string | null | null,
+  transfer_type?: string | null,
+  transfer_amount?: string | null,
+  failure_reason?: {
+    failure_code?: string | null | null,
+    ach_return_code?: string | null | null,
+    description?: string | null
+  } | null | null,
+  sweep_id?: string | null | null,
+  sweep_amount?: string | null | null,
+  event_amount?: string | null | null,
+  refund_id?: string | null | null,
+  originator_client_id?: string | null | null,
+  intent_id?: string | null | null,
+  wire_return_fee?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`transfer.get`
+
+Retrieve a transfer (POST /transfer/get).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_id` | `string` | No | Plaid's unique identifier for a transfer. |
+| `authorization_id` | `string` | No | Plaid's unique identifier for a transfer authorization. |
+| `originator_client_id` | `string \| null` | No | The Plaid client ID of the transfer originator. Should only be present if `client_id` is a third-party sender (TPS). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer` | `object \| null` | No | Represents a transfer within the Transfers API. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="transfer full type">
+
+```text
+{
+  id?: string | null,
+  authorization_id?: string | null,
+  ach_class?: string | null,
+  account_id?: string | null,
+  funding_account_id?: string | null | null,
+  ledger_id?: string | null | null,
+  type?: string | null,
+  user?: {
+    legal_name?: string | null,
+    phone_number?: string | null | null,
+    email_address?: string | null | null,
+    address?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null
+  } | null,
+  amount?: string | null,
+  description?: string | null,
+  created?: string | null,
+  status?: string | null,
+  sweep_status?: string | null | null,
+  network?: string | null,
+  wire_details?: {
+    message_to_beneficiary?: string | null | null,
+    wire_return_fee?: string | null | null
+  } | null | null,
+  cancellable?: boolean | null,
+  failure_reason?: {
+    failure_code?: string | null | null,
+    ach_return_code?: string | null | null,
+    description?: string | null
+  } | null | null,
+  metadata?: Record<string, string> | null | null,
+  origination_account_id?: string | null,
+  guarantee_decision?: string | null | null,
+  guarantee_decision_rationale?: {
+    code?: string | null,
+    description?: string | null
+  } | null | null,
+  guarantee_details?: {
+    guaranteed_amount?: string | null,
+    schedule?: {
+      amount?: string | null,
+      observation_window_business_days?: number | null,
+      observation_window_expiration_time?: string | null | null
+    }[] | null
+  } | null | null,
+  iso_currency_code?: string | null,
+  standard_return_window?: string | null | null,
+  unauthorized_return_window?: string | null | null,
+  expected_settlement_date?: string | null | null,
+  expected_funds_available_date?: string | null | null,
+  originator_client_id?: string | null | null,
+  refunds?: {
+    id?: string | null,
+    transfer_id?: string | null,
+    amount?: string | null,
+    status?: string | null,
+    failure_reason?: {
+      failure_code?: string | null | null,
+      ach_return_code?: string | null | null,
+      description?: string | null
+    } | null | null,
+    ledger_id?: string | null | null,
+    created?: string | null,
+    network_trace_id?: string | null | null
+  }[] | null,
+  recurring_transfer_id?: string | null | null,
+  expected_sweep_settlement_schedule?: {
+    sweep_settlement_date?: string | null,
+    swept_settled_amount?: string | null
+  }[] | null,
+  credit_funds_source?: string | null | null,
+  facilitator_fee?: string | null,
+  network_trace_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## intent.create
+
+`transfer.intent.create`
+
+Create a transfer intent object to invoke the Transfer UI.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.intent.create({
+	mode: 'PAYMENT',
+	amount: '12.34',
+	description: 'Eating Places',
+	user: { legal_name: 'Northwind Trading LLC' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| null` | No | The Plaid `account_id` corresponding to the end-user account that will be debited or credited. |
+| `funding_account_id` | `string \| null` | No | Specify the account used to fund the transfer. Should be specified if using legacy funding methods only. If using Plaid Ledger, leave this field blank. Customers can find a list of `funding_account_id`s in the Accounts page of your Plaid Dashboard, under the "Account ID" column. If this field is left blank and you are using legacy funding methods, this will default to the default `funding_account_id` specified during onboarding. Otherwise, Plaid Ledger will be used. |
+| `mode` | `PAYMENT \| DISBURSEMENT` | Yes | The direction of the flow of transfer funds. `PAYMENT`: Transfers funds from an end user's account to your business account. `DISBURSEMENT`: Transfers funds from your business account to an end user's account. |
+| `network` | `ach \| same-day-ach \| rtp` | No | The network or rails used for the transfer. Defaults to `same-day-ach`. For transfers submitted using `ach`, the Standard ACH cutoff is 8:30 PM Eastern Time. For transfers submitted using `same-day-ach`, the Same Day ACH cutoff is 3:00 PM Eastern Time. It is recommended to send the request 15 minutes prior to the cutoff to ensure that it will be processed in time for submission before the cutoff. If the transfer is processed after this cutoff but before the Standard ACH cutoff, it will be sent over Standard ACH rails and will not incur same-day charges. For transfers submitted using `rtp`, in the case that the account being credited does not support RTP, the transfer will be sent over ACH as long as an `ach_class` is provided in the request. If RTP isn't supported by the account and no `ach_class` is provided, the transfer will fail to be submitted. |
+| `amount` | `string` | Yes | The amount of the transfer (decimal string with two digits of precision e.g. "10.00"). When calling `/transfer/authorization/create`, specify the maximum amount to authorize. When calling `/transfer/create`, specify the exact amount of the transfer, up to a maximum of the amount authorized. If this field is left blank when calling `/transfer/create`, the maximum amount authorized in the `authorization_id` will be sent. If the authorization's `guarantee_details.outcome` is `PARTIAL_INSTANT_ONLY`, this field is required when calling `/transfer/create`. |
+| `description` | `string` | Yes | A description for the underlying transfer. Maximum of 15 characters. |
+| `ach_class` | `ccd \| ppd \| tel \| web` | No | Specifies the use case of the transfer. Required for transfers on an ACH network. For more details, see [ACH SEC codes](https://plaid.com/docs/transfer/creating-transfers/#ach-sec-codes). Codes supported for credits: `ccd`, `ppd` Codes supported for debits: `ccd`, `ppd`, `tel`, `web` `"ccd"` - Corporate Credit or Debit - fund transfer between two corporate bank accounts `"ppd"` - Prearranged Payment or Deposit - The transfer is part of a pre-existing relationship with a consumer. Authorization was obtained in writing either in person or via an electronic document signing, e.g. Docusign, by the consumer. Can be used for credits or debits. `"web"` - Internet-Initiated Entry. The transfer debits a consumer's bank account. Authorization from the consumer is obtained over the Internet (e.g. a web or mobile application). Can be used for single debits or recurring debits. `"tel"` - Telephone-Initiated Entry. The transfer debits a consumer. Debit authorization has been received orally over the telephone via a recorded call. |
+| `origination_account_id` | `string \| null` | No | Plaid's unique identifier for the origination account for the intent. If not provided, the default account will be used. |
+| `user` | `object` | Yes | The legal name and other information for the account holder. |
+| `metadata` | `Record<string, string> \| null` | No | The Metadata object is a mapping of client-provided string fields to any string value. The following limitations apply: The JSON values must be Strings (no nested JSON objects allowed) Only ASCII characters may be used Maximum of 50 key/value pairs Maximum key length of 40 characters Maximum value length of 500 characters |
+| `iso_currency_code` | `string` | No | The currency of the transfer amount, e.g. "USD" |
+| `require_guarantee` | `boolean \| null` | No | When `true`, the transfer requires a `GUARANTEED` decision by Plaid to proceed (Guarantee customers only). |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  legal_name: string,
+  phone_number?: string,
+  email_address?: string,
+  address?: {
+    street?: string,
+    city?: string,
+    region?: string,
+    postal_code?: string,
+    country?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_intent` | `object \| null` | No | Represents a transfer intent within Transfer UI. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="transfer_intent full type">
+
+```text
+{
+  id?: string | null,
+  created?: string | null,
+  status?: string | null,
+  account_id?: string | null | null,
+  origination_account_id?: string | null,
+  funding_account_id?: string | null,
+  amount?: string | null,
+  mode?: string | null,
+  network?: string | null,
+  ach_class?: string | null,
+  user?: {
+    legal_name?: string | null,
+    phone_number?: string | null | null,
+    email_address?: string | null | null,
+    address?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null
+  } | null,
+  description?: string | null,
+  metadata?: Record<string, string> | null | null,
+  iso_currency_code?: string | null,
+  require_guarantee?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## intent.get
+
+`transfer.intent.get`
+
+Retrieve more information about a transfer intent.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.intent.get({ transfer_intent_id: '4f564531-52a7-417d-a658-55d2a531104b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_intent_id` | `string` | Yes | Plaid's unique identifier for a transfer intent object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_intent` | `object \| null` | No | Represents a transfer intent within Transfer UI. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="transfer_intent full type">
+
+```text
+{
+  id?: string | null,
+  created?: string | null,
+  status?: string | null,
+  transfer_id?: string | null | null,
+  failure_reason?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_message?: string | null
+  } | null | null,
+  authorization_decision?: string | null | null,
+  authorization_decision_rationale?: {
+    code?: string | null | null,
+    description?: string | null
+  } | null | null,
+  account_id?: string | null | null,
+  origination_account_id?: string | null,
+  funding_account_id?: string | null,
+  amount?: string | null,
+  mode?: string | null,
+  network?: string | null,
+  ach_class?: string | null,
+  user?: {
+    legal_name?: string | null,
+    phone_number?: string | null | null,
+    email_address?: string | null | null,
+    address?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null
+  } | null,
+  description?: string | null,
+  metadata?: Record<string, string> | null | null,
+  iso_currency_code?: string | null,
+  require_guarantee?: boolean | null | null,
+  guarantee_decision?: string | null | null,
+  guarantee_decision_rationale?: {
+    code?: string | null,
+    description?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ledger.deposit
+
+`transfer.ledger.deposit`
+
+Deposit funds into a Plaid Ledger balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.ledger.deposit({ amount: '12.34', idempotency_key: '4f564531-52a7-417d-a658-55d2a531104b', network: 'ach' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originator_client_id` | `string \| null` | No | Client ID of the customer that owns the Ledger balance. This is so Plaid knows which of your customers to pay out to or collect funds from. Only applicable for [Platform customers](https://plaid.com/docs/transfer/application/#originators-vs-platforms). Do not include if you're paying out to yourself. |
+| `funding_account_id` | `string \| null` | No | Specify which funding account to use. Customers can find a list of `funding_account_id`s in the Accounts page of the Plaid Dashboard, under the "Account ID" column. If this field is left blank, the funding account associated with the specified Ledger will be used. If an `originator_client_id` is specified, the `funding_account_id` must belong to the specified originator. |
+| `ledger_id` | `string \| null` | No | Specify which ledger balance to deposit to. Customers can find a list of `ledger_id`s in the Accounts page of your Plaid Dashboard. If this field is left blank, this will default to the id of the default ledger balance. |
+| `amount` | `string` | Yes | A positive amount of how much will be deposited into ledger (decimal string with two digits of precision e.g. "5.50"). |
+| `description` | `string \| null` | No | The description of the deposit that will be passed to the receiving bank (up to 10 characters). Note that banks utilize this field differently, and may or may not show it on the bank statement. |
+| `idempotency_key` | `string` | Yes | A unique key provided by the client, per unique ledger deposit. Maximum of 50 characters. The API supports idempotency for safely retrying the request without accidentally performing the same operation twice. For example, if a request to create a ledger deposit fails due to a network connection error, you can retry the request with the same idempotency key to guarantee that only a single deposit is created. |
+| `network` | `ach \| same-day-ach` | Yes | The ACH networks used for the funds flow. For requests submitted as either `ach` or `same-day-ach` the cutoff for Same Day ACH is 3:00 PM Eastern Time and the cutoff for Standard ACH transfers is 8:30 PM Eastern Time. It is recommended to submit a request at least 15 minutes before the cutoff time in order to ensure that it will be processed before the cutoff. Any request that is indicated as `same-day-ach` and that misses the Same Day ACH cutoff, but is submitted in time for the Standard ACH cutoff, will be sent over Standard ACH rails and will not incur same-day charges. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sweep` | `object \| null` | No | Describes a sweep of funds to / from the sweep account. A sweep is associated with many sweep events (events of type `swept` or `return_swept`) which can be retrieved by invoking the `/transfer/event/list` endpoint with the corresponding `sweep_id`. `swept` events occur when the transfer amount is credited or debited from your sweep account, depending on the `type` of the transfer. `return_swept` events occur when a transfer is returned and Plaid undoes the credit or debit. The total sum of the `swept` and `return_swept` events is equal to the `amount` of the sweep Plaid creates and matches the amount of the entry on your sweep account ledger. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="sweep full type">
+
+```text
+{
+  id?: string | null,
+  funding_account_id?: string | null,
+  ledger_id?: string | null | null,
+  created?: string | null,
+  amount?: string | null,
+  iso_currency_code?: string | null,
+  settled?: string | null | null,
+  expected_funds_available_date?: string | null | null,
+  status?: string | null | null,
+  trigger?: string | null | null,
+  description?: string | null,
+  network_trace_id?: string | null | null,
+  failure_reason?: {
+    failure_code?: string | null | null,
+    description?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ledger.distribute
+
+`transfer.ledger.distribute`
+
+Move available balance between ledgers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.ledger.distribute({
+	from_ledger_id: 'ledger_58f964a0',
+	to_ledger_id: 'ledger_c063e760',
+	amount: '12.34',
+	idempotency_key: '4f564531-52a7-417d-a658-55d2a531104b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_ledger_id` | `string` | Yes | The Ledger to pull money from. |
+| `to_ledger_id` | `string` | Yes | The Ledger to credit money to. |
+| `amount` | `string` | Yes | The amount to move (decimal string with two digits of precision e.g. "10.00"). Amount must be positive. |
+| `idempotency_key` | `string` | Yes | A unique key provided by the client, per unique ledger distribute. Maximum of 50 characters. The API supports idempotency for safely retrying the request without accidentally performing the same operation twice. For example, if a request to create a ledger distribute fails due to a network connection error, you can retry the request with the same idempotency key to guarantee that only a single distribute is created. |
+| `description` | `string` | No | An optional description for the ledger distribute operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## ledger.get
+
+`transfer.ledger.get`
+
+Retrieve Plaid Ledger balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.ledger.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_id` | `string \| null` | No | Specify which ledger balance to get. Customers can find a list of `ledger_id`s in the Accounts page of your Plaid Dashboard. If this field is left blank, this will default to the id of the default ledger balance. |
+| `originator_client_id` | `string \| null` | No | Client ID of the end customer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_id` | `string \| null` | No | The unique identifier of the Ledger that was returned. |
+| `balance` | `object \| null` | No | Information about the balance of the ledger held with Plaid. |
+| `name` | `string \| null` | No | The name of the Ledger |
+| `is_default` | `boolean \| null` | No | Whether this Ledger is the client's default ledger. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="balance full type">
+
+```text
+{
+  available?: string | null,
+  pending?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ledger.withdraw
+
+`transfer.ledger.withdraw`
+
+Withdraw funds from a Plaid Ledger balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.ledger.withdraw({ amount: '1.00', idempotency_key: 'fixture-withdrawal', network: 'ach' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originator_client_id` | `string \| null` | No | Client ID of the customer that owns the Ledger balance. This is so Plaid knows which of your customers to pay out to or collect funds from. Only applicable for [Platform customers](https://plaid.com/docs/transfer/application/#originators-vs-platforms). Do not include if you're paying out to yourself. |
+| `funding_account_id` | `string \| null` | No | Specify which funding account to use. Customers can find a list of `funding_account_id`s in the Accounts page of the Plaid Dashboard, under the "Account ID" column. If this field is left blank, the funding account associated with the specified Ledger will be used. If an `originator_client_id` is specified, the `funding_account_id` must belong to the specified originator. |
+| `ledger_id` | `string \| null` | No | Specify which ledger balance to withdraw from. Customers can find a list of `ledger_id`s in the Accounts page of your Plaid Dashboard. If this field is left blank, this will default to the id of the default ledger balance. |
+| `amount` | `string` | Yes | A positive amount of how much will be withdrawn from the ledger balance (decimal string with two digits of precision e.g. "5.50"). |
+| `description` | `string \| null` | No | The description of the deposit that will be passed to the receiving bank (up to 10 characters). Note that banks utilize this field differently, and may or may not show it on the bank statement. |
+| `idempotency_key` | `string` | Yes | A unique key provided by the client, per unique ledger withdraw. Maximum of 50 characters. The API supports idempotency for safely retrying the request without accidentally performing the same operation twice. For example, if a request to create a ledger withdraw fails due to a network connection error, you can retry the request with the same idempotency key to guarantee that only a single withdraw is created. |
+| `network` | `ach \| same-day-ach \| rtp \| wire \| rfp` | Yes | The network or rails used for the withdrawal: `ach` for Standard ACH or `same-day-ach` for Same Day ACH. The limit for a single Standard ACH withdrawal is $10,000,000, and the limit for a single Same Day ACH withdrawal is $1,000,000; withdrawals above the limit for their network will fail. The Same Day ACH cutoff is 3:00 PM Eastern Time and the Standard ACH cutoff is 8:30 PM Eastern Time. If a `same-day-ach` withdrawal is submitted on a banking day after the Same Day ACH cutoff and before the Standard ACH cutoff, it may be downgraded to Standard ACH. Withdrawals submitted after the Standard ACH cutoff, or on a weekend or bank holiday, stay Same Day ACH and are submitted in the first Same Day ACH window of the next banking day. See [ACH processing windows](https://plaid.com/docs/transfer/creating-transfers/#ach-processing-windows). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sweep` | `object \| null` | No | Describes a sweep of funds to / from the sweep account. A sweep is associated with many sweep events (events of type `swept` or `return_swept`) which can be retrieved by invoking the `/transfer/event/list` endpoint with the corresponding `sweep_id`. `swept` events occur when the transfer amount is credited or debited from your sweep account, depending on the `type` of the transfer. `return_swept` events occur when a transfer is returned and Plaid undoes the credit or debit. The total sum of the `swept` and `return_swept` events is equal to the `amount` of the sweep Plaid creates and matches the amount of the entry on your sweep account ledger. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="sweep full type">
+
+```text
+{
+  id?: string | null,
+  funding_account_id?: string | null,
+  ledger_id?: string | null | null,
+  created?: string | null,
+  amount?: string | null,
+  iso_currency_code?: string | null,
+  settled?: string | null | null,
+  expected_funds_available_date?: string | null | null,
+  status?: string | null | null,
+  trigger?: string | null | null,
+  description?: string | null,
+  network_trace_id?: string | null | null,
+  failure_reason?: {
+    failure_code?: string | null | null,
+    description?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ledgerEvent.list
+
+`transfer.ledgerEvent.list`
+
+List transfer ledger events.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.ledgerEvent.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originator_client_id` | `string \| null` | No | Filter transfer events to only those with the specified originator client. (This field is specifically for resellers. Caller's client ID will be used if this field is not specified.) |
+| `start_date` | `string \| null` | No | The start created datetime of transfers to list. This should be in RFC 3339 format (i.e. 2019-12-06T22:35:49Z) |
+| `end_date` | `string \| null` | No | The end created datetime of transfers to list. This should be in RFC 3339 format (i.e. 2019-12-06T22:35:49Z) |
+| `ledger_id` | `string \| null` | No | Plaid's unique identifier for a Plaid Ledger Balance. |
+| `ledger_event_id` | `string \| null` | No | Plaid's unique identifier for the ledger event. |
+| `source_type` | `TRANSFER \| SWEEP \| REFUND \| null` | No | Source of the ledger event. `"TRANSFER"` - The source of the ledger event is a transfer `"SWEEP"` - The source of the ledger event is a sweep `"REFUND"` - The source of the ledger event is a refund |
+| `source_id` | `string \| null` | No | Plaid's unique identifier for a transfer, sweep, or refund. |
+| `count` | `number \| null` | No | The maximum number of transfer events to return. If the number of events matching the above parameters is greater than `count`, the most recent events will be returned. |
+| `offset` | `number \| null` | No | The offset into the list of transfer events. When `count`=25 and `offset`=0, the first 25 events will be returned. When `count`=25 and `offset`=25, the next 25 events will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_events` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Whether there are more events to be pulled from the endpoint that have not already been returned |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="ledger_events full type">
+
+```text
+{
+  ledger_event_id?: string | null,
+  ledger_id?: string | null,
+  amount?: string | null,
+  transfer_id?: string | null | null,
+  refund_id?: string | null | null,
+  sweep_id?: string | null | null,
+  description?: string | null,
+  pending_balance?: string | null,
+  available_balance?: string | null,
+  type?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transfer.list`
+
+List transfers (POST /transfer/list).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | The start `created` datetime of transfers to list. This should be in RFC 3339 format (i.e. `2019-12-06T22:35:49Z`) |
+| `end_date` | `string \| null` | No | The end `created` datetime of transfers to list. This should be in RFC 3339 format (i.e. `2019-12-06T22:35:49Z`) |
+| `count` | `number` | No | The maximum number of transfers to return. |
+| `offset` | `number` | No | The number of transfers to skip before returning results. |
+| `origination_account_id` | `string \| null` | No | Filter transfers to only those originated through the specified origination account. |
+| `originator_client_id` | `string \| null` | No | Filter transfers to only those with the specified originator client. |
+| `funding_account_id` | `string \| null` | No | Filter transfers to only those with the specified `funding_account_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfers` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="transfers full type">
+
+```text
+{
+  id?: string | null,
+  authorization_id?: string | null,
+  ach_class?: string | null,
+  account_id?: string | null,
+  funding_account_id?: string | null | null,
+  ledger_id?: string | null | null,
+  type?: string | null,
+  user?: {
+    legal_name?: string | null,
+    phone_number?: string | null | null,
+    email_address?: string | null | null,
+    address?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null
+  } | null,
+  amount?: string | null,
+  description?: string | null,
+  created?: string | null,
+  status?: string | null,
+  sweep_status?: string | null | null,
+  network?: string | null,
+  wire_details?: {
+    message_to_beneficiary?: string | null | null,
+    wire_return_fee?: string | null | null
+  } | null | null,
+  cancellable?: boolean | null,
+  failure_reason?: {
+    failure_code?: string | null | null,
+    ach_return_code?: string | null | null,
+    description?: string | null
+  } | null | null,
+  metadata?: Record<string, string> | null | null,
+  origination_account_id?: string | null,
+  guarantee_decision?: string | null | null,
+  guarantee_decision_rationale?: {
+    code?: string | null,
+    description?: string | null
+  } | null | null,
+  guarantee_details?: {
+    guaranteed_amount?: string | null,
+    schedule?: {
+      amount?: string | null,
+      observation_window_business_days?: number | null,
+      observation_window_expiration_time?: string | null | null
+    }[] | null
+  } | null | null,
+  iso_currency_code?: string | null,
+  standard_return_window?: string | null | null,
+  unauthorized_return_window?: string | null | null,
+  expected_settlement_date?: string | null | null,
+  expected_funds_available_date?: string | null | null,
+  originator_client_id?: string | null | null,
+  refunds?: {
+    id?: string | null,
+    transfer_id?: string | null,
+    amount?: string | null,
+    status?: string | null,
+    failure_reason?: {
+      failure_code?: string | null | null,
+      ach_return_code?: string | null | null,
+      description?: string | null
+    } | null | null,
+    ledger_id?: string | null | null,
+    created?: string | null,
+    network_trace_id?: string | null | null
+  }[] | null,
+  recurring_transfer_id?: string | null | null,
+  expected_sweep_settlement_schedule?: {
+    sweep_settlement_date?: string | null,
+    swept_settled_amount?: string | null
+  }[] | null,
+  credit_funds_source?: string | null | null,
+  facilitator_fee?: string | null,
+  network_trace_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics.get
+
+`transfer.metrics.get`
+
+Get transfer product usage metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.metrics.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originator_client_id` | `string \| null` | No | The Plaid client ID of the transfer originator. Should only be present if `client_id` is a [Platform customer](https://plaid.com/docs/transfer/application/#originators-vs-platforms). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `daily_debit_transfer_volume` | `string \| null` | No | Sum of dollar amount of debit transfers created so far in the current day, Eastern Time (decimal string with two digits of precision e.g. "10.00"). |
+| `daily_credit_transfer_volume` | `string \| null` | No | Sum of dollar amount of credit transfers created so far in the current day, Eastern Time (decimal string with two digits of precision e.g. "10.00"). |
+| `monthly_transfer_volume` | `string \| null` | No | Sum of dollar amount of credit and debit transfers in current calendar month (decimal string with two digits of precision e.g. "10.00"). |
+| `monthly_debit_transfer_volume` | `string \| null` | No | Sum of dollar amount of debit transfers in current calendar month (decimal string with two digits of precision e.g. "10.00"). |
+| `monthly_credit_transfer_volume` | `string \| null` | No | Sum of dollar amount of credit transfers in current calendar month (decimal string with two digits of precision e.g. "10.00"). |
+| `iso_currency_code` | `string \| null` | No | The currency of the dollar amount, e.g. "USD". |
+| `return_rates` | `object \| null` | No | Details regarding return rates. |
+| `authorization_usage` | `object \| null` | No | Details regarding authorization usage. |
+
+<AccordionGroup>
+<Accordion title="return_rates full type">
+
+```text
+{
+  last_60d?: {
+    overall_return_rate?: string | null,
+    unauthorized_return_rate?: string | null,
+    administrative_return_rate?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="authorization_usage full type">
+
+```text
+{
+  daily_credit_utilization?: string | null,
+  daily_debit_utilization?: string | null,
+  monthly_credit_utilization?: string | null,
+  monthly_debit_utilization?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## migrateAccount
+
+`transfer.migrateAccount`
+
+Migrate account into Transfers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.migrateAccount({ account_number: '1234567890', routing_number: '110000000', account_type: 'checking' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_number` | `string` | Yes | The user's account number. |
+| `routing_number` | `string` | Yes | The user's routing number. |
+| `wire_routing_number` | `string` | No | The user's wire transfer routing number. This is the ABA number; for some institutions, this may differ from the ACH number used in `routing_number`. This field must be set for the created item to be eligible for wire transfers. |
+| `account_type` | `string` | Yes | The type of the bank account (`checking` or `savings`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string \| null` | No | The Plaid `access_token` for the newly created Item. |
+| `account_id` | `string \| null` | No | The Plaid `account_id` for the newly created Item. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## originator.get
+
+`transfer.originator.get`
+
+Get status of an originator's onboarding.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.originator.get({ originator_client_id: '6a65dh3d1h0d1027121ak184' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originator_client_id` | `string` | Yes | Client ID of the end customer (i.e. the originator). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originator` | `object \| null` | No | Originator and their status. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="originator full type">
+
+```text
+{
+  client_id?: string | null,
+  transfer_diligence_status?: string | null,
+  company_name?: string | null,
+  outstanding_requirements?: {
+    requirement_type?: string | null,
+    person_id?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## originator.list
+
+`transfer.originator.list`
+
+Get status of all originators' onboarding.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.originator.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The maximum number of originators to return. |
+| `offset` | `number \| null` | No | The number of originators to skip before returning results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originators` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="originators full type">
+
+```text
+{
+  client_id?: string | null,
+  transfer_diligence_status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## originatorFundingAccount.create
+
+`transfer.originatorFundingAccount.create`
+
+Create a new funding account for an originator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.originatorFundingAccount.create({
+	originator_client_id: '6a65dh3d1h0d1027121ak184',
+	funding_account: { access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', account_id: 'zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originator_client_id` | `string` | Yes | The Plaid client ID of the transfer originator. |
+| `funding_account` | `object` | Yes | The originator's funding account, linked with Plaid Link or `/transfer/migrate_account`. |
+
+<AccordionGroup>
+<Accordion title="funding_account full type">
+
+```text
+{
+  access_token: string,
+  account_id: string,
+  display_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funding_account_id` | `string \| null` | No | The id of the funding account to use, available in the Plaid Dashboard. This determines which of your business checking accounts will be credited or debited. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## platformOriginator.create
+
+`transfer.platformOriginator.create`
+
+Create an originator for Transfer for Platforms customers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.platformOriginator.create({
+	originator_client_id: '6a65dh3d1h0d1027121ak184',
+	tos_acceptance_metadata: { agreement_accepted: true, originator_ip_address: '192.0.2.20', agreement_accepted_at: '2026-04-09T10:00:00Z' },
+	originator_reviewed_at: '2026-04-09T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originator_client_id` | `string` | Yes | The client ID of the originator |
+| `tos_acceptance_metadata` | `object` | Yes | Metadata related to the acceptance of Terms of Service |
+| `originator_reviewed_at` | `string` | Yes | ISO8601 timestamp indicating the most recent time the platform collected onboarding data from the originator |
+| `webhook` | `string` | No | The webhook URL to which a `PLATFORM_ONBOARDING_UPDATE` webhook should be sent. |
+
+<AccordionGroup>
+<Accordion title="tos_acceptance_metadata full type">
+
+```text
+{
+  agreement_accepted: boolean,
+  originator_ip_address: string,
+  agreement_accepted_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## platformPerson.create
+
+`transfer.platformPerson.create`
+
+Create a person associated with an originator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.platformPerson.create({ originator_client_id: '6a65dh3d1h0d1027121ak184' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originator_client_id` | `string` | Yes | The client ID of the originator |
+| `name` | `object` | No | The person's legal name |
+| `email_address` | `string` | No | A valid email address. Must not have leading or trailing spaces. |
+| `phone_number` | `string` | No | A valid phone number in E.164 format. Phone number input may be validated against valid number ranges; number strings that do not match a real-world phone numbering scheme may cause the request to fail, even in the Sandbox test environment. |
+| `address` | `object` | No | Home address of a person |
+| `id_number` | `object` | No | ID number of the person |
+| `date_of_birth` | `string` | No | The date of birth of the person. Formatted as YYYY-MM-DD. |
+| `relationship_to_originator` | `string` | No | The relationship between this person and the originator they are related to. |
+| `ownership_percentage` | `number` | No | The percentage of ownership this person has in the onboarding business. Only applicable to beneficial owners with 25% or more ownership. |
+| `title` | `string` | No | The title of the person at the business. Only applicable to control persons - for example, "CEO", "President", "Owner", etc. |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  given_name: string,
+  family_name: string
+}
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  city: string,
+  country: string,
+  postal_code: string,
+  region: string,
+  street: string,
+  street2?: string
+}
+```
+</Accordion>
+
+<Accordion title="id_number full type">
+
+```text
+{
+  value: string,
+  type: ar_dni | au_drivers_license | au_passport | br_cpf | ca_sin | cl_run | cn_resident_card | co_nit | dk_cpr | eg_national_id | es_dni | es_nie | hk_hkid | in_pan | in_epic | it_cf | jo_civil_id | jp_my_number | ke_huduma_namba | kw_civil_id | mx_curp | mx_rfc | my_nric | ng_nin | nz_drivers_license | om_civil_id | ph_psn | pl_pesel | ro_cnp | sa_national_id | se_pin | sg_nric | tr_tc_kimlik | us_ssn | us_ssn_last_4 | za_smart_id
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `person_id` | `string \| null` | No | An ID that should be used when submitting additional requirements that are associated with this person. |
+
+
+
+---
+
+## platformRequirement.submit
+
+`transfer.platformRequirement.submit`
+
+Submit additional onboarding information on behalf of an originator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.platformRequirement.submit({
+	originator_client_id: '6a65dh3d1h0d1027121ak184',
+	requirement_submissions: [{ requirement_type: 'document', value: '150.25' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originator_client_id` | `string` | Yes | The client ID of the originator |
+| `requirement_submissions` | `object[]` | Yes | Use the `/transfer/platform/requirement/submit` endpoint to submit a list of requirement submissions that all relate to the originator. Must contain between 1 and 50 requirement submissions. See [Requirement type schema documentation](https://docs.google.com/document/d/1NEQkTD0sVK50iAQi6xHigrexDUxZ4QxXqSEfV_FFTiU/) for a list of requirements and possible values. |
+
+<AccordionGroup>
+<Accordion title="requirement_submissions full type">
+
+```text
+{
+  requirement_type: string,
+  value: string,
+  person_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## recurring.cancel
+
+`transfer.recurring.cancel`
+
+Cancel a recurring transfer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.recurring.cancel({ recurring_transfer_id: '4f564531-52a7-417d-a658-55d2a531104b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_transfer_id` | `string` | Yes | Plaid's unique identifier for a recurring transfer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## recurring.create
+
+`transfer.recurring.create`
+
+Create a recurring transfer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.recurring.create({
+	access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==',
+	idempotency_key: '4f564531-52a7-417d-a658-55d2a531104b',
+	account_id: 'zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN',
+	type: 'debit',
+	network: 'ach',
+	amount: '12.34',
+	description: 'New connections are temporarily unavailable.',
+	schedule: {
+		interval_unit: 'week',
+		interval_count: 1,
+		interval_execution_day: 1,
+		start_date: '2022-01-10T12:34:56Z',
+	},
+	user: { legal_name: 'Northwind Trading LLC' },
+	ach_class: 'ccd',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The Plaid `access_token` for the account that will be debited or credited. |
+| `idempotency_key` | `string` | Yes | A random key provided by the client, per unique recurring transfer. Maximum of 50 characters. The API supports idempotency for safely retrying requests without accidentally performing the same operation twice. For example, if a request to create a recurring transfer fails due to a network connection error, you can retry the request with the same idempotency key to guarantee that only a single recurring transfer is created. |
+| `account_id` | `string` | Yes | The Plaid `account_id` corresponding to the end-user account that will be debited or credited. |
+| `funding_account_id` | `string \| null` | No | Specify the account used to fund the transfer. Customers can find a list of `funding_account_id`s in the Accounts page of your Plaid Dashboard, under the "Account ID" column. If this field is left blank, it will default to the default `funding_account_id` specified during onboarding. |
+| `type` | `debit \| credit` | Yes | The type of transfer. This will be either `debit` or `credit`. A `debit` indicates a transfer of money into the origination account; a `credit` indicates a transfer of money out of the origination account. |
+| `network` | `ach \| same-day-ach \| rtp` | Yes | Networks eligible for recurring transfers. |
+| `ach_class` | `ccd \| ppd \| tel \| web` | No | Specifies the use case of the transfer. Required for transfers on an ACH network. For more details, see [ACH SEC codes](https://plaid.com/docs/transfer/creating-transfers/#ach-sec-codes). Codes supported for credits: `ccd`, `ppd` Codes supported for debits: `ccd`, `ppd`, `tel`, `web` `"ccd"` - Corporate Credit or Debit - fund transfer between two corporate bank accounts `"ppd"` - Prearranged Payment or Deposit - The transfer is part of a pre-existing relationship with a consumer. Authorization was obtained in writing either in person or via an electronic document signing, e.g. Docusign, by the consumer. Can be used for credits or debits. `"web"` - Internet-Initiated Entry. The transfer debits a consumer's bank account. Authorization from the consumer is obtained over the Internet (e.g. a web or mobile application). Can be used for single debits or recurring debits. `"tel"` - Telephone-Initiated Entry. The transfer debits a consumer. Debit authorization has been received orally over the telephone via a recorded call. |
+| `amount` | `string` | Yes | The amount of the transfer (decimal string with two digits of precision e.g. "10.00"). When calling `/transfer/authorization/create`, specify the maximum amount to authorize. When calling `/transfer/create`, specify the exact amount of the transfer, up to a maximum of the amount authorized. If this field is left blank when calling `/transfer/create`, the maximum amount authorized in the `authorization_id` will be sent. If the authorization's `guarantee_details.outcome` is `PARTIAL_INSTANT_ONLY`, this field is required when calling `/transfer/create`. |
+| `user_present` | `boolean \| null` | No | If the end user is initiating the specific transfer themselves via an interactive UI, this should be `true`; for automatic recurring payments where the end user is not actually initiating each individual transfer, it should be `false`. |
+| `iso_currency_code` | `string` | No | The currency of the transfer amount. The default value is "USD". |
+| `description` | `string` | Yes | The description of the recurring transfer. |
+| `test_clock_id` | `string \| null` | No | Plaid's unique identifier for a test clock. This field may only be used when using the `sandbox` environment. If provided, the created `recurring_transfer` is associated with the `test_clock`. New originations are automatically generated when the associated `test_clock` advances. For more details, see [Simulating recurring transfers](https://plaid.com/docs/transfer/sandbox/#simulating-recurring-transfers). |
+| `schedule` | `object` | Yes | The schedule that the recurring transfer will be executed on. |
+| `user` | `object` | Yes | The legal name and other information for the account holder. |
+| `device` | `object` | No | Information about the device being used to initiate the authorization. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  interval_unit: week | month,
+  interval_count: number,
+  interval_execution_day: number,
+  start_date: string,
+  end_date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  legal_name: string,
+  phone_number?: string,
+  email_address?: string,
+  address?: {
+    street?: string,
+    city?: string,
+    region?: string,
+    postal_code?: string,
+    country?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  ip_address: string,
+  user_agent: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_transfer` | `object \| null` | No | Represents a recurring transfer within the Transfers API. |
+| `decision` | `string \| null` | No | A decision regarding the proposed transfer. `approved` - The proposed transfer has received the end user's consent and has been approved for processing by Plaid. The `decision_rationale` field is set if Plaid was unable to fetch the account information. You may proceed with the transfer, but further review is recommended. Refer to the `code` field in the `decision_rationale` object for details. `declined` - Plaid reviewed the proposed transfer and declined processing. Refer to the `code` field in the `decision_rationale` object for details. `user_action_required` - An action is required before Plaid can assess the transfer risk and make a decision. The most common scenario is to update authentication for an Item. To complete the required action, initialize Link by setting `transfer.authorization_id` in the request of `/link/token/create`. After Link flow is completed, you may re-attempt the authorization request. For `guarantee` requests, `approved` indicates the transfer is eligible for Plaid's guarantee, and `declined` indicates Plaid will not provide guarantee coverage for the transfer. `user_action_required` indicates you should follow the above guidance before re-attempting. |
+| `decision_rationale` | `object \| null` | No | The rationale for Plaid's decision regarding a proposed transfer. It is always set for `declined` decisions, and may or may not be null for `approved` decisions. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="recurring_transfer full type">
+
+```text
+{
+  recurring_transfer_id?: string | null,
+  created?: string | null,
+  next_origination_date?: string | null | null,
+  test_clock_id?: string | null | null,
+  type?: string | null,
+  amount?: string | null,
+  status?: string | null,
+  ach_class?: string | null,
+  network?: string | null,
+  origination_account_id?: string | null,
+  account_id?: string | null,
+  funding_account_id?: string | null,
+  iso_currency_code?: string | null,
+  description?: string | null,
+  transfer_ids?: string[] | null,
+  user?: {
+    legal_name?: string | null,
+    phone_number?: string | null | null,
+    email_address?: string | null | null,
+    address?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null
+  } | null,
+  schedule?: {
+    interval_unit?: string | null,
+    interval_count?: number | null,
+    interval_execution_day?: number | null,
+    start_date?: string | null,
+    end_date?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="decision_rationale full type">
+
+```text
+{
+  code?: string | null | null,
+  description?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recurring.get
+
+`transfer.recurring.get`
+
+Retrieve a recurring transfer.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.recurring.get({ recurring_transfer_id: '4f564531-52a7-417d-a658-55d2a531104b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_transfer_id` | `string` | Yes | Plaid's unique identifier for a recurring transfer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_transfer` | `object \| null` | No | Represents a recurring transfer within the Transfers API. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="recurring_transfer full type">
+
+```text
+{
+  recurring_transfer_id?: string | null,
+  created?: string | null,
+  next_origination_date?: string | null | null,
+  test_clock_id?: string | null | null,
+  type?: string | null,
+  amount?: string | null,
+  status?: string | null,
+  ach_class?: string | null,
+  network?: string | null,
+  origination_account_id?: string | null,
+  account_id?: string | null,
+  funding_account_id?: string | null,
+  iso_currency_code?: string | null,
+  description?: string | null,
+  transfer_ids?: string[] | null,
+  user?: {
+    legal_name?: string | null,
+    phone_number?: string | null | null,
+    email_address?: string | null | null,
+    address?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null
+  } | null,
+  schedule?: {
+    interval_unit?: string | null,
+    interval_count?: number | null,
+    interval_execution_day?: number | null,
+    start_date?: string | null,
+    end_date?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recurring.list
+
+`transfer.recurring.list`
+
+List recurring transfers.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.recurring.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string \| null` | No | The start `created` datetime of recurring transfers to list. This should be in RFC 3339 format (i.e. `2019-12-06T22:35:49Z`) |
+| `end_time` | `string \| null` | No | The end `created` datetime of recurring transfers to list. This should be in RFC 3339 format (i.e. `2019-12-06T22:35:49Z`) |
+| `count` | `number` | No | The maximum number of recurring transfers to return. |
+| `offset` | `number` | No | The number of recurring transfers to skip before returning results. |
+| `funding_account_id` | `string \| null` | No | Filter recurring transfers to only those with the specified `funding_account_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_transfers` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="recurring_transfers full type">
+
+```text
+{
+  recurring_transfer_id?: string | null,
+  created?: string | null,
+  next_origination_date?: string | null | null,
+  test_clock_id?: string | null | null,
+  type?: string | null,
+  amount?: string | null,
+  status?: string | null,
+  ach_class?: string | null,
+  network?: string | null,
+  origination_account_id?: string | null,
+  account_id?: string | null,
+  funding_account_id?: string | null,
+  iso_currency_code?: string | null,
+  description?: string | null,
+  transfer_ids?: string[] | null,
+  user?: {
+    legal_name?: string | null,
+    phone_number?: string | null | null,
+    email_address?: string | null | null,
+    address?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null
+  } | null,
+  schedule?: {
+    interval_unit?: string | null,
+    interval_count?: number | null,
+    interval_execution_day?: number | null,
+    start_date?: string | null,
+    end_date?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund.cancel
+
+`transfer.refund.cancel`
+
+Cancel a refund (POST /transfer/refund/cancel).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.refund.cancel({ refund_id: 'wallet-transaction-id-production-c5f8cd31-6cae-4cad-9b0d-f7c10be9cc4b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_id` | `string` | Yes | Plaid's unique identifier for a refund. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## refund.create
+
+`transfer.refund.create`
+
+Create a refund (POST /transfer/refund/create).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transfer.refund.create({ transfer_id: '4f564531-52a7-417d-a658-55d2a531104b', amount: '12.34', idempotency_key: '4f564531-52a7-417d-a658-55d2a531104b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_id` | `string` | Yes | The ID of the transfer to refund. |
+| `amount` | `string` | Yes | The amount of the refund (decimal string with two digits of precision e.g. "10.00"). |
+| `idempotency_key` | `string` | Yes | A random key provided by the client, per unique refund. Maximum of 50 characters. The API supports idempotency for safely retrying requests without accidentally performing the same operation twice. For example, if a request to create a refund fails due to a network connection error, you can retry the request with the same idempotency key to guarantee that only a single refund is created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund` | `object \| null` | No | Represents a refund within the Transfers API. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="refund full type">
+
+```text
+{
+  id?: string | null,
+  transfer_id?: string | null,
+  amount?: string | null,
+  status?: string | null,
+  failure_reason?: {
+    failure_code?: string | null | null,
+    ach_return_code?: string | null | null,
+    description?: string | null
+  } | null | null,
+  ledger_id?: string | null | null,
+  created?: string | null,
+  network_trace_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund.get
+
+`transfer.refund.get`
+
+Retrieve a refund (POST /transfer/refund/get).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.refund.get({ refund_id: 'wallet-transaction-id-production-c5f8cd31-6cae-4cad-9b0d-f7c10be9cc4b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_id` | `string` | Yes | Plaid's unique identifier for a refund. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund` | `object \| null` | No | Represents a refund within the Transfers API. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="refund full type">
+
+```text
+{
+  id?: string | null,
+  transfer_id?: string | null,
+  amount?: string | null,
+  status?: string | null,
+  failure_reason?: {
+    failure_code?: string | null | null,
+    ach_return_code?: string | null | null,
+    description?: string | null
+  } | null | null,
+  ledger_id?: string | null | null,
+  created?: string | null,
+  network_trace_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sweep.get
+
+`transfer.sweep.get`
+
+Retrieve a sweep (POST /transfer/sweep/get).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.sweep.get({ sweep_id: '4f564531-52a7-417d-a658-55d2a531104b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sweep_id` | `string` | Yes | Plaid's unique identifier for the sweep (UUID) or a shortened form consisting of the first 8 characters of the identifier (8-digit hexadecimal string). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sweep` | `object \| null` | No | Describes a sweep of funds to / from the sweep account. A sweep is associated with many sweep events (events of type `swept` or `return_swept`) which can be retrieved by invoking the `/transfer/event/list` endpoint with the corresponding `sweep_id`. `swept` events occur when the transfer amount is credited or debited from your sweep account, depending on the `type` of the transfer. `return_swept` events occur when a transfer is returned and Plaid undoes the credit or debit. The total sum of the `swept` and `return_swept` events is equal to the `amount` of the sweep Plaid creates and matches the amount of the entry on your sweep account ledger. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="sweep full type">
+
+```text
+{
+  id?: string | null,
+  funding_account_id?: string | null,
+  ledger_id?: string | null | null,
+  created?: string | null,
+  amount?: string | null,
+  iso_currency_code?: string | null,
+  settled?: string | null | null,
+  expected_funds_available_date?: string | null | null,
+  status?: string | null | null,
+  trigger?: string | null | null,
+  description?: string | null,
+  network_trace_id?: string | null | null,
+  failure_reason?: {
+    failure_code?: string | null | null,
+    description?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sweep.list
+
+`transfer.sweep.list`
+
+List sweeps (POST /transfer/sweep/list).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transfer.sweep.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | The start `created` datetime of sweeps to return (RFC 3339 format). |
+| `end_date` | `string \| null` | No | The end `created` datetime of sweeps to return (RFC 3339 format). |
+| `count` | `number \| null` | No | The maximum number of sweeps to return. |
+| `offset` | `number` | No | The number of sweeps to skip before returning results. |
+| `amount` | `string \| null` | No | Filter sweeps to only those with the specified amount. |
+| `status` | `pending \| posted \| settled \| funds_available \| returned \| failed \| null` | No | The status of a sweep transfer `"pending"` - The sweep is currently pending `"posted"` - The sweep has been posted `"settled"` - The sweep has settled. This is the terminal state of a successful credit sweep. `"returned"` - The sweep has been returned. This is the terminal state of a returned sweep. Returns of a sweep are extremely rare, since sweeps are money movement between your own bank account and your own Ledger. `"funds_available"` - Funds from the sweep have been released from hold and applied to the ledger's available balance. (Only applicable to deposits.) This is the terminal state of a successful deposit sweep. `"failed"` - The sweep has failed. This is the terminal state of a failed sweep. |
+| `originator_client_id` | `string \| null` | No | Filter sweeps to only those with the specified originator client. |
+| `funding_account_id` | `string \| null` | No | Filter sweeps to only those with the specified `funding_account_id`. |
+| `transfer_id` | `string \| null` | No | Filter sweeps to only those with the included `transfer_id`. |
+| `trigger` | `manual \| incoming \| balance_threshold \| automatic_aggregate \| null` | No | The trigger of the sweep `"manual"` - The sweep is created manually by the customer `"incoming"` - The sweep is created by incoming funds flow (e.g. Incoming Wire) `"balance_threshold"` - The sweep is created by balance threshold setting `"automatic_aggregate"` - The sweep is created by the Plaid automatic aggregation process. These funds did not pass through the Plaid Ledger balance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sweeps` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="sweeps full type">
+
+```text
+{
+  id?: string | null,
+  funding_account_id?: string | null,
+  ledger_id?: string | null | null,
+  created?: string | null,
+  amount?: string | null,
+  iso_currency_code?: string | null,
+  settled?: string | null | null,
+  expected_funds_available_date?: string | null | null,
+  status?: string | null | null,
+  trigger?: string | null | null,
+  description?: string | null,
+  network_trace_id?: string | null | null,
+  failure_reason?: {
+    failure_code?: string | null | null,
+    description?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

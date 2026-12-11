@@ -1,0 +1,174 @@
+---
+title: "ZeroBounce API: Domain Search Files"
+sidebarTitle: "Domain Search Files"
+description: "ZeroBounce API reference for Domain Search Files: 4 `zerobounce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ZeroBounce API reference](/plugins/zerobounce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`domainSearchFiles.delete`
+
+Delete a finished bulk Domain Search file and its results. This cannot be undone; only a Complete file can be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.domainSearchFiles.delete({ file_id: 'b222a0fd-90d5-416c-8f1a-9cc3851fc823' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+## download
+
+`domainSearchFiles.download`
+
+Download the results CSV of a finished bulk Domain Search file, with the format found for each domain. The CSV comes back as text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.domainSearchFiles.download({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+| `includeContent` | `boolean` | No | Set to false to get only the size and type of the results file, without its content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getStatus
+
+`domainSearchFiles.getStatus`
+
+Get a bulk Domain Search file’s progress: file_status and complete_percentage.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.domainSearchFiles.getStatus({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `upload_date` | `string \| null` | No | — |
+| `file_status` | `string \| null` | No | Such as `Queued`, `Processing`, `Greylisted` or `Complete`. |
+| `file_phase_2_status` | `string \| null` | No | — |
+| `complete_percentage` | `string \| number \| boolean \| null` | No | Such as "100%". |
+| `error_reason` | `string \| null` | No | — |
+| `return_url` | `string \| null` | No | — |
+
+
+
+---
+
+## send
+
+`domainSearchFiles.send`
+
+Upload a CSV or TXT list of domains to find each one’s email format in bulk. Each format found spends 20 credits or one query.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.domainSearchFiles.send({
+	file: { base64: 'ZG9tYWluCmV4YW1wbGUuY29tCg==', filename: 'domains.csv' },
+	domain_column: 1,
+	has_header_row: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The CSV or TXT file of rows to process: a public URL, or &#123;base64, filename&#125; for a small one. |
+| `domain_column` | `number` | Yes | The column holding the domains. Columns are numbered from 1. |
+| `has_header_row` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string` | Yes | Pass this to the status, download and delete operations. |
+
+
+
+---
+

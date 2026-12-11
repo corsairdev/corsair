@@ -1,0 +1,254 @@
+---
+title: "Zoho Projects API: Settings"
+sidebarTitle: "Settings"
+description: "Zoho Projects API reference for Settings: 3 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTimeLogSettings
+
+`settings.getTimeLogSettings`
+
+Retrieve the time log settings for a specific portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.settings.getTimeLogSettings({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getTimeLogSettingsMetaData
+
+`settings.getTimeLogSettingsMetaData`
+
+Retrieve the metadata for time log settings in a specific portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.settings.getTimeLogSettingsMetaData({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateTimeLogSettings
+
+`settings.updateTimeLogSettings`
+
+Modify the time log settings of a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.settings.updateTimeLogSettings({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `allow_timelog_for` | `owners \| everyone \| teams` | No | Time Log User Restriction! Available Inputs are : &lt;code&gt;owners&lt;/code&gt;,&lt;code&gt;everyone&lt;/code&gt;,&lt;code&gt;teams&lt;/code&gt; |
+| `closed_entity_restriction` | `boolean` | No | Specify whether to restrict time logging for closed tasks and issues. Accepted values: true or false |
+| `multi_timer_restriction` | `boolean` | No | Specify whether to restrict running multiple timers simultaneously. Accepted values: true or false |
+| `workhour_restriction` | `boolean` | No | Specify whether to restrict time logging based on task work hours. Accepted values: true or false |
+| `completion_pct_restriction` | `boolean` | No | Specify whether to restrict time logging based on task completion percentage. Accepted values: true or false |
+| `entity_date_restriction` | `boolean` | No | Specify whether to restrict time logging based on task or issue start and end dates. Accepted values: true or false |
+| `allow_unassigned_entity_logs` | `boolean` | No | Specify whether to allow time logging for unassigned tasks and issues. Accepted values: true or false |
+| `zpeople_attendance_restriction` | `boolean` | No | Specify whether to restrict time logging based on Zoho People check-in and check-out time. Accepted values: true or false |
+| `project_status_restriction` | `object` | No | Restriction Based on Project Status |
+| `ip_based_restriction` | `boolean` | No | Specify whether to restrict time logging based on IP address. Accepted values: true or false |
+| `allowed_ips` | `object` | No | Allowed IP Addresses as JSON Object |
+| `timer_restricted_profiles` | `string[]` | No | Restricted Profile IDs as JSON Array for timer |
+| `restrict_timelogs` | `object` | No | Enter the restriction settings for time logs. |
+| `timelog_configuration` | `object` | No | Enter the configuration settings for time logs. |
+| `overlap_restriction` | `allow \| warn \| restrict` | No | Time Log Overlap Restriction! Available Inputs are : &lt;code&gt;allow&lt;/code&gt;,&lt;code&gt;warn&lt;/code&gt;,&lt;code&gt;restrict&lt;/code&gt; |
+| `period_settings` | `object` | No | Enter the period restriction settings for time logging. |
+| `loghour_restriction` | `object` | No | Log Hour Limit for Daily and Weekly |
+| `reminder` | `object` | No | Enter the reminder settings for time logging. |
+| `approval` | `object` | No | Timelog Approval Settings |
+| `is_draft_enabled` | `boolean` | No | Specify whether to enable draft mode for timesheets. Accepted values: true or false |
+
+<AccordionGroup>
+<Accordion title="project_status_restriction full type">
+
+```text
+{
+  is_enabled?: boolean,
+  restricted_statuses?: {
+    add?: {
+      id?: string
+    }[],
+    remove?: {
+      id?: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="allowed_ips full type">
+
+```text
+{
+  type?: single | range | current_ip,
+  ip?: string,
+  from?: string,
+  to?: string
+}
+```
+</Accordion>
+
+<Accordion title="restrict_timelogs full type">
+
+```text
+{
+  weekend?: boolean,
+  holiday?: boolean,
+  zpeople_leave?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="timelog_configuration full type">
+
+```text
+{
+  log_type?: both | manual | timer,
+  is_tasklog_enabled?: boolean,
+  is_issuelog_enabled?: boolean,
+  is_generallog_enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="period_settings full type">
+
+```text
+{
+  past_log?: allow | not_allow | customize,
+  future_log?: allow | not_allow | customize,
+  is_editlog_restricted?: boolean,
+  period_customized_data?: {
+    past_value?: number,
+    past_unit?: day | week | month,
+    future_value?: number,
+    future_unit?: day | week | month
+  },
+  past_log_excluded_users?: {
+    add?: {
+      zpuid?: string
+    }[],
+    remove?: {
+      zpuid?: string
+    }[],
+    zpuid?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="loghour_restriction full type">
+
+```text
+{
+  is_enabled?: boolean,
+  max_per_day?: string,
+  max_per_week?: string
+}
+```
+</Accordion>
+
+<Accordion title="reminder full type">
+
+```text
+{
+  is_enabled?: boolean,
+  threshold?: number,
+  daily_reminder?: {
+    minutes?: number,
+    condition?: before_start_of_business_hours | before_end_of_business_hours | off,
+    notify_running_timers?: true | false
+  },
+  weekly_reminder?: {
+    minutes?: number,
+    condition?: before_start_of_business_week | before_end_of_business_week | off
+  },
+  exclude_reminder_for?: {
+    users?: {
+      add?: string[],
+      remove?: string[]
+    },
+    profiles?: {
+      add?: string[],
+      remove?: string[]
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="approval full type">
+
+```text
+{
+  is_enabled?: boolean,
+  type?: all | directreports | subordinates | allowed_approvers | timeloggroup,
+  is_auto_approval?: boolean,
+  email_notification?: {
+    is_enabled?: boolean,
+    frequency?: daily | weekly | monthly,
+    time?: string
+  },
+  default_approver?: {
+    level_type?: string,
+    values?: string[]
+  },
+  approver_allow_edit?: boolean,
+  multi_user_creation?: boolean,
+  recurring_auto_approval?: string,
+  creator_auto_approval?: boolean,
+  timeloggroup_mailnotification?: {
+    submitted_mailnotification?: boolean,
+    recall_mailnotification?: boolean,
+    pastapprovers_mailnotification?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

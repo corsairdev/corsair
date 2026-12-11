@@ -1,0 +1,232 @@
+---
+title: "Greenhouse API: Offices"
+sidebarTitle: "Offices"
+description: "Greenhouse API reference for Offices: 4 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`offices.create`
+
+Creates an office and returns it. A child office inherits the custom field restrictions of its parent office. Requires harvest:offices:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.offices.create({ name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name of the new office. Must be unique among active offices in the organization. |
+| `parent_id` | `number` | No | Id of the office to use as the parent in the office hierarchy. Omit (or set with `external_parent_id` instead) when creating a top-level office. Mutually exclusive with `external_parent_id`. From `GET /v3/offices`. |
+| `external_id` | `string` | No | Customer- or HRIS-supplied identifier for cross-system reconciliation. Requires the `org_structure_external_id` product flag. |
+| `location` | `string` | No | Free-form physical location string for the office (e.g. `New York, NY, USA`). Optional; omit for remote-only offices. |
+| `primary_in_house_contact_user_id` | `number` | No | Id of the Greenhouse user to set as the office's primary internal contact. From `GET /v3/users`. |
+| `external_parent_id` | `string` | No | `external_id` of the office to use as the parent, for partners that key the hierarchy by external id rather than Greenhouse id. Mutually exclusive with `parent_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Display name of the office (e.g. `San Francisco`, `Remote (US)`). Unique among active offices in the same organization. |
+| `parent_id` | `number \| null \| null` | No | Id of the parent office when offices are organized hierarchically. `null` for top-level offices. References another `/v3/offices` row in the same organization. |
+| `external_id` | `string \| null \| null` | No | Stable identifier supplied by the customer or HRIS for cross-system reconciliation. `null` when no external id has been set. Available when the `org_structure_external_id` product flag is enabled. |
+| `external_parent_id` | `string \| null \| null` | No | `external_id` of the parent office, for partners that key the office hierarchy by external id rather than Greenhouse id. Mirrors the `external_parent_id` accepted on create and update. `null` for top-level offices and when the parent has no external id set. |
+| `location` | `string \| null \| null` | No | Free-form physical location string for the office (e.g. `New York, NY, USA`). `null` for offices that have no location set, including most remote offices. |
+| `primary_in_house_contact_user_id` | `number \| null \| null` | No | Id of the Greenhouse user designated as the office's primary internal contact, typically the local recruiting lead. References a `/v3/users` row. `null` when no contact has been assigned. |
+
+
+
+---
+
+## list
+
+`offices.list`
+
+Lists offices, with `parent_id` and `external_parent_id` for walking the office tree. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:offices:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.offices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `fields` | `(created_at \| external_id \| external_parent_id \| id \| location \| name \| parent_id \| primary_in_house_contact_user_id \| updated_at)[]` | No | Comma separated list of fields to return |
+| `parent_id` | `number` | No | Return only offices whose parent is this office id. Use to traverse the office tree one level at a time. |
+| `external_id` | `string` | No | Return only the office whose `external_id` matches this value. Useful for HRIS-driven reconciliation where partners track offices by their external identifier rather than by Greenhouse id. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  parent_id?: number | null | null,
+  external_id?: string | null | null,
+  external_parent_id?: string | null | null,
+  location?: string | null | null,
+  primary_in_house_contact_user_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`offices.update`
+
+Updates an office and returns it. Changing the parent queues a sync of users and jobs for permission rules that filter by office or department. Requires harvest:offices:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.offices.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | No | New display name for the office. Must remain unique among active offices in the organization. |
+| `parent_id` | `number \| null` | No | Id of the office to set as the new parent in the office hierarchy. Pass to re-parent the office; set to `null` to remove the parent. Mutually exclusive with `external_parent_id`. From `GET /v3/offices`. |
+| `external_id` | `string \| null` | No | Customer- or HRIS-supplied identifier for cross-system reconciliation. Set to `null` to clear. Requires the `org_structure_external_id` product flag. |
+| `location` | `string \| null` | No | Free-form physical location string for the office (e.g. `New York, NY, USA`). Set to `null` to clear. |
+| `primary_in_house_contact_user_id` | `number \| null` | No | Id of the Greenhouse user to set as the office's primary internal contact. Set to `null` to clear. From `GET /v3/users`. |
+| `external_parent_id` | `string \| null` | No | `external_id` of the office to set as the new parent, for partners that key the hierarchy by external id rather than Greenhouse id. Set to `null` to remove the parent. Mutually exclusive with `parent_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Display name of the office (e.g. `San Francisco`, `Remote (US)`). Unique among active offices in the same organization. |
+| `parent_id` | `number \| null \| null` | No | Id of the parent office when offices are organized hierarchically. `null` for top-level offices. References another `/v3/offices` row in the same organization. |
+| `external_id` | `string \| null \| null` | No | Stable identifier supplied by the customer or HRIS for cross-system reconciliation. `null` when no external id has been set. Available when the `org_structure_external_id` product flag is enabled. |
+| `external_parent_id` | `string \| null \| null` | No | `external_id` of the parent office, for partners that key the office hierarchy by external id rather than Greenhouse id. Mirrors the `external_parent_id` accepted on create and update. `null` for top-level offices and when the parent has no external id set. |
+| `location` | `string \| null \| null` | No | Free-form physical location string for the office (e.g. `New York, NY, USA`). `null` for offices that have no location set, including most remote offices. |
+| `primary_in_house_contact_user_id` | `number \| null \| null` | No | Id of the Greenhouse user designated as the office's primary internal contact, typically the local recruiting lead. References a `/v3/users` row. `null` when no contact has been assigned. |
+
+
+
+---
+
+## updateMany
+
+`offices.updateMany`
+
+Queues updates to many offices and returns a `bulk_action_uuid` before any update runs. Each row succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:offices:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.offices.updateMany({
+	data: [{ id: 42 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `object[]` | Yes | Array of single-resource update payloads to process. Each item must include the integer `id` of the record to update and otherwise match the schema of the matching non-bulk PATCH endpoint; rows are validated and executed independently. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  parent_id?: number | null,
+  external_id?: string | null,
+  location?: string | null,
+  primary_in_house_contact_user_id?: number | null,
+  external_parent_id?: string | null,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+

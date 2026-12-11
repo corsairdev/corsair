@@ -1,0 +1,97 @@
+---
+title: "Salesloft API: Live Feed Items"
+sidebarTitle: "Live Feed Items"
+description: "Salesloft API reference for Live Feed Items: 1 `salesloft.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`liveFeedItems.create`
+
+Creates a live feed item that can be sent to users. May only be used by whitelisted Frontend Integrations with notifications:write, people:read, and accounts:read scopes. Reference the Salesloft App Directory and Frontend Integrations sections for additional details. Only Frontend Integrations Salesloft has allowed may call it. Salesloft puts the subject's name before `message`, so the message starts with the verb ("opened the pricing page."). Posts the message to the user's Live Feed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.liveFeedItems.create({
+	user_guid: '51398ccd-309e-467f-aae2-4b0f66b5c11d',
+	subject_type: 'person',
+	subject_id: 1,
+	message: 'opened the pricing page.',
+	idempotency_key: 'b056fa7d-ae6d-4d41-b95b-2ac28cbf075d',
+	event_occurred_at: '2026-12-15T15:00:00.000000-05:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_guid` | `string` | Yes | The guid for the user that this live feed item should be shown to. |
+| `subject_type` | `string` | Yes | The type of the subject of the live feed item. |
+| `subject_id` | `number` | Yes | The ID of the subject of the live feed item (i.e. the "person" id). |
+| `message` | `string` | Yes | The message that relates to the subject. This message should start with a lower-case past-tense verb and end with a period (e.g. "received a package."). When live feed items are displayed to users, the subject's name is concatenated with the message and a joining space. Only &lt;a&gt; HTML tags with an "href" attribute are allowed. Other attributes and tags will be stripped. |
+| `idempotency_key` | `string` | Yes | Uniquely provided string specific to this event. This should be a value which can't be duplicated between external systems, meaning that an id is not sufficient. |
+| `event_occurred_at` | `string` | Yes | The iso8601 time the item was created. Provide this to account for any latency |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_guid?: string | null,
+  title?: string | null,
+  rollup_key?: string | null,
+  path?: string | null,
+  metadata?: {
+  } | null,
+  message?: string | null,
+  id?: number | null,
+  event_type?: string | null,
+  event_occurred_at?: string | null,
+  alert_metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

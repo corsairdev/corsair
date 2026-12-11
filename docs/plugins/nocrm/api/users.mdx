@@ -1,0 +1,239 @@
+---
+title: "noCRM API: Users"
+sidebarTitle: "Users"
+description: "noCRM API reference for Users: 5 `nocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [noCRM API reference](/plugins/nocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create a user with the specified information of lastname, firstname and email. By default, the activation email is not sent to the user. If the user has to receive the email when he/she is created, the option dont_send_email has to be specified to false. When using the USER token, if the user logged is not an administrator of the account, he/she won't be allowed to create a user. Adds a seat to the account (billed on paid plans). dontSendEmail false emails the new user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nocrm.api.users.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email of the user |
+| `lastname` | `string` | No | The lastname of the user |
+| `firstname` | `string` | No | The firstname of the user |
+| `isAdmin` | `boolean` | No | true if the user should be administrator of the account. Default: false. |
+| `dontSendEmail` | `boolean` | No | false if the user has to receive his/her activation email when he/she is created. Default: true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `mobile_phone` | `string \| null` | No | — |
+| `job_title` | `string \| null` | No | — |
+| `im_type` | `string \| null` | No | — |
+| `im` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `has_activated` | `boolean \| null` | No | — |
+| `is_disabled` | `boolean \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `avatar_url` | `any \| null` | No | — |
+
+
+
+---
+
+## disable
+
+`users.disable`
+
+Disable the specific user from the account. The user won't be able to connect anymore to the account. No data will be lost. Note: Even after disabling the user, a new user with the same email address cannot be created. The support has to be contacted to re-enable the disabled user. When using the USER authentication, only admin users can disable a user. There is no API route to enable the user again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nocrm.api.users.disable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The id of the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `mobile_phone` | `string \| null` | No | — |
+| `job_title` | `string \| null` | No | — |
+| `im_type` | `string \| null` | No | — |
+| `im` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `has_activated` | `boolean \| null` | No | — |
+| `is_disabled` | `boolean \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `avatar_url` | `any \| null` | No | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Retrieve a specific user from its id.
+
+**Risk:** `read`
+
+```ts
+await corsair.nocrm.api.users.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The id of the user or its email address. Make sure to encode the email address properly. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `mobile_phone` | `string \| null` | No | — |
+| `job_title` | `string \| null` | No | — |
+| `im_type` | `string \| null` | No | — |
+| `im` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `has_activated` | `boolean \| null` | No | — |
+| `is_disabled` | `boolean \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `avatar_url` | `any \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+Retrieve all the users created in the account. The deleted users are retrieved too. Their state, is_disabled, is set to true in their case. The users could be in different state.
+
+**Risk:** `read`
+
+```ts
+await corsair.nocrm.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The email address of the user |
+| `lastname` | `string` | No | The lastname of the user |
+| `firstname` | `string` | No | The firstname of the user |
+| `status` | `string` | No | The status of the users, one of all, activated or deactivated Default: all. |
+| `direction` | `asc \| desc` | No | Direction of data returned sorted out by ids. The value should be asc or desc Default: asc. |
+| `role` | `all \| admin \| non-admin` | No | The role of the users to return, one of all, admin, non-admin Default: all. |
+| `teams` | `string[]` | No | Array of the ids or names of the teams the users belong to |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  lastname?: string | null,
+  firstname?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile_phone?: string | null,
+  job_title?: string | null,
+  im_type?: string | null,
+  im?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  is_admin?: boolean | null,
+  has_activated?: boolean | null,
+  is_disabled?: boolean | null,
+  locale?: string | null,
+  time_zone?: string | null,
+  permalink?: string | null,
+  avatar_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendActivationEmail
+
+`users.sendActivationEmail`
+
+Send the activation email of the specific user in order for him/her to access the account. When using the USER authentication, only admin users can send the activation email. Emails the user an activation link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nocrm.api.users.sendActivationEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The id of the user |
+
+
+
+**Output:** `any`
+
+
+---
+

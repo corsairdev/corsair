@@ -1,0 +1,167 @@
+---
+title: "SMTP2GO API: Suppressions"
+sidebarTitle: "Suppressions"
+description: "SMTP2GO API reference for Suppressions: 3 `smtp2go.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SMTP2GO API reference](/plugins/smtp2go/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`suppressions.add`
+
+Block future sends to one email address, optionally scoped to a subaccount
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.suppressions.add({ email_address: 'temp@example.com', block_description: 'repeated complaints' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | The address to stop sending to. |
+| `block_description` | `string` | No | — |
+| `subaccount_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  added?: boolean | null,
+  email_address?: string | null,
+  block_description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`suppressions.list`
+
+List suppressed addresses with their block reasons, filtered by address, block type or date, with a continue_token for the next page
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.suppressions.list({ suppression_types: ['spam'], limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | No | — |
+| `suppression_types` | `string[]` | No | Restrict the results to these types: 'manual', 'spam', 'unsubscribe', 'bounce', 'compliance'. |
+| `start_date` | `string` | No | Only suppressions added on or after this date (YYYY-MM-DD). |
+| `end_date` | `string` | No | Only suppressions added on or before this date (YYYY-MM-DD). |
+| `limit` | `number` | No | — |
+| `continue_token` | `string` | No | — |
+
+`suppression_types` accepts `manual`, `spam`, `unsubscribe`, `bounce` and
+`compliance`. Rows carry `reason` (the block type) and `timestamp`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results: {
+    email_address?: string | null,
+    reason?: string | null,
+    block_description?: string | null,
+    complaint?: string | null,
+    subject?: string | null,
+    timestamp?: string | null
+  }[],
+  total_results?: number | null,
+  continue_token?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`suppressions.remove`
+
+Lift the given block types for one email address, reporting per reason whether it was removed
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smtp2go.api.suppressions.remove({ email_address: 'temp@example.com', reasons: ['manual', 'spam'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | The address to unblock. |
+| `reasons` | `string[]` | No | Block types to remove; the API defaults to ['manual', 'spam']. |
+| `subaccount_id` | `string` | No | — |
+
+One answer row per requested reason; `removed: false` means that block
+type was not in place or could not be lifted. The API defaults
+`reasons` to `['manual', 'spam']`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  suppressions: {
+    email_address?: string | null,
+    reason?: string | null,
+    removed?: boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

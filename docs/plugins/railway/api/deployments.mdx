@@ -1,0 +1,915 @@
+---
+title: "Railway API: Deployments"
+sidebarTitle: "Deployments"
+description: "Railway API reference for Deployments: 15 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`deployments.approve`
+
+Approves a deployment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.deployments.approve({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## buildLogs
+
+`deployments.buildLogs`
+
+Get the build log lines of a deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.deployments.buildLogs({ deploymentId: '00000005-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string` | Yes | — |
+| `endDate` | `string` | No | — |
+| `filter` | `string` | No | Filter logs by a string. Providing an empty value will match all logs. |
+| `limit` | `number` | No | Limit the number of logs returned (defaults 100, max 5000) |
+| `startDate` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attributes?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  message?: string | null,
+  severity?: string | null,
+  tags?: {
+    deploymentId?: string | null,
+    deploymentInstanceId?: string | null,
+    environmentId?: string | null,
+    projectId?: string | null,
+    serviceId?: string | null,
+    snapshotId?: string | null
+  } | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancel
+
+`deployments.cancel`
+
+Cancels a deployment
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.deployments.cancel({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## createInstanceExecution
+
+`deployments.createInstanceExecution`
+
+Invoke a deployment instance execution
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.deployments.createInstanceExecution({
+	input: { serviceInstanceId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  serviceInstanceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## events
+
+`deployments.events`
+
+Get the deployment events for a deployment, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.deployments.events({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `first` | `number` | No | — |
+| `id` | `string` | Yes | — |
+| `last` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  completedAt?: string | null,
+  createdAt?: string | null,
+  id?: string | null,
+  payload?: {
+    attempt?: number | null,
+    detail?: string | null,
+    durationMs?: number | null,
+    error?: string | null,
+    maxAttempts?: number | null,
+    reason?: string | null,
+    skipped?: boolean | null
+  } | null,
+  step?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`deployments.get`
+
+Find a single deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.deployments.get({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canRedeploy` | `boolean \| null` | No | — |
+| `canRollback` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `deploymentStopped` | `boolean \| null` | No | Check if a deployment's instances have all stopped |
+| `diagnosis` | `any \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `instances` | `object[] \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | Older terminal deployment kept as history only: it can be redeployed but not rolled back to. Whether its snapshot's variables are still returned is DeploymentSnapshot.variablesRedacted. |
+| `meta` | `any \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `service` | `object \| null` | No | — |
+| `serviceId` | `string \| null` | No | — |
+| `snapshotId` | `string \| null` | No | — |
+| `sockets` | `object[] \| null` | No | — |
+| `staticUrl` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statusUpdatedAt` | `string \| null` | No | — |
+| `suggestAddServiceDomain` | `boolean \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  avatar?: string | null,
+  email?: string | null,
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  canAccess?: boolean | null,
+  canvasGroupRefs?: any | null,
+  clearanceCachingTurnedOff?: string[] | null,
+  clearanceDefault?: boolean | null,
+  clearanceDefaultUpdatedAt?: string | null,
+  clearancePropagatedAt?: string | null,
+  clearancePropagationError?: string | null,
+  config?: any | null,
+  configEtag?: string | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  iacPartials?: any | null,
+  id?: string | null,
+  isEphemeral?: boolean | null,
+  name?: string | null,
+  projectId?: string | null,
+  sourceEnvironmentName?: string | null,
+  unmergedChangesCount?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="instances full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  featureFlags?: string[] | null,
+  groupId?: string | null,
+  hasHiddenRegistryCredentialsFromTemplate?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  isRestricted?: boolean | null,
+  kind?: string | null,
+  name?: string | null,
+  projectId?: string | null,
+  templateId?: string | null,
+  templateServiceId?: string | null,
+  templateThreadSlug?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sockets full type">
+
+```text
+{
+  ipv6?: boolean | null,
+  port?: number | null,
+  processName?: string | null,
+  updatedAt?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instanceExecutions
+
+`deployments.instanceExecutions`
+
+Get the deployment instance executions for a deployment, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.deployments.instanceExecutions({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `first` | `number` | No | — |
+| `input` | `object` | Yes | — |
+| `last` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId: string,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  completedAt?: string | null,
+  createdAt?: string | null,
+  deploymentId?: string | null,
+  deploymentMeta?: any | null,
+  id?: string | null,
+  status?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deployments.list`
+
+Get all deployments, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.deployments.list({
+	input: { projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17', environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+	first: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `first` | `number` | No | — |
+| `input` | `object` | Yes | — |
+| `last` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId?: string,
+  includeDeleted?: boolean,
+  projectId?: string,
+  serviceId?: string,
+  status?: {
+    in?: (BUILDING | CRASHED | DEPLOYING | FAILED | INITIALIZING | NEEDS_APPROVAL | QUEUED | REMOVED | REMOVING | SKIPPED | SLEEPING | SUCCESS | WAITING)[],
+    notIn?: (BUILDING | CRASHED | DEPLOYING | FAILED | INITIALIZING | NEEDS_APPROVAL | QUEUED | REMOVED | REMOVING | SKIPPED | SLEEPING | SUCCESS | WAITING)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  canRedeploy?: boolean | null,
+  canRollback?: boolean | null,
+  createdAt?: string | null,
+  creator?: {
+    avatar?: string | null,
+    email?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  deploymentStopped?: boolean | null,
+  diagnosis?: any | null,
+  environment?: {
+    canAccess?: boolean | null,
+    canvasGroupRefs?: any | null,
+    clearanceCachingTurnedOff?: string[] | null,
+    clearanceDefault?: boolean | null,
+    clearanceDefaultUpdatedAt?: string | null,
+    clearancePropagatedAt?: string | null,
+    clearancePropagationError?: string | null,
+    config?: any | null,
+    configEtag?: string | null,
+    createdAt?: string | null,
+    deletedAt?: string | null,
+    iacPartials?: any | null,
+    id?: string | null,
+    isEphemeral?: boolean | null,
+    name?: string | null,
+    projectId?: string | null,
+    sourceEnvironmentName?: string | null,
+    unmergedChangesCount?: number | null,
+    updatedAt?: string | null
+  } | null,
+  environmentId?: string | null,
+  id?: string | null,
+  instances?: {
+    id?: string | null,
+    status?: string | null
+  }[] | null,
+  isArchived?: boolean | null,
+  meta?: any | null,
+  projectId?: string | null,
+  service?: {
+    createdAt?: string | null,
+    deletedAt?: string | null,
+    featureFlags?: string[] | null,
+    groupId?: string | null,
+    hasHiddenRegistryCredentialsFromTemplate?: boolean | null,
+    icon?: string | null,
+    id?: string | null,
+    isRestricted?: boolean | null,
+    kind?: string | null,
+    name?: string | null,
+    projectId?: string | null,
+    templateId?: string | null,
+    templateServiceId?: string | null,
+    templateThreadSlug?: string | null,
+    updatedAt?: string | null
+  } | null,
+  serviceId?: string | null,
+  snapshotId?: string | null,
+  sockets?: {
+    ipv6?: boolean | null,
+    port?: number | null,
+    processName?: string | null,
+    updatedAt?: number | null
+  }[] | null,
+  staticUrl?: string | null,
+  status?: string | null,
+  statusUpdatedAt?: string | null,
+  suggestAddServiceDomain?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logs
+
+`deployments.logs`
+
+Get the runtime log lines of a deployment, optionally filtered and between two dates
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.deployments.logs({ deploymentId: '00000005-5c1e-4d8a-9f43-2b6e1c0a9d17', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string` | Yes | — |
+| `endDate` | `string` | No | — |
+| `filter` | `string` | No | Filter logs by a string. Providing an empty value will match all logs. |
+| `limit` | `number` | No | Limit the number of logs returned (defaults 100, max 5000) |
+| `startDate` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attributes?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  message?: string | null,
+  severity?: string | null,
+  tags?: {
+    deploymentId?: string | null,
+    deploymentInstanceId?: string | null,
+    environmentId?: string | null,
+    projectId?: string | null,
+    serviceId?: string | null,
+    snapshotId?: string | null
+  } | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## redeploy
+
+`deployments.redeploy`
+
+Redeploys a deployment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.deployments.redeploy({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `usePreviousImageTag` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canRedeploy` | `boolean \| null` | No | — |
+| `canRollback` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `deploymentStopped` | `boolean \| null` | No | Check if a deployment's instances have all stopped |
+| `diagnosis` | `any \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `instances` | `object[] \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | Older terminal deployment kept as history only: it can be redeployed but not rolled back to. Whether its snapshot's variables are still returned is DeploymentSnapshot.variablesRedacted. |
+| `meta` | `any \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `service` | `object \| null` | No | — |
+| `serviceId` | `string \| null` | No | — |
+| `snapshotId` | `string \| null` | No | — |
+| `sockets` | `object[] \| null` | No | — |
+| `staticUrl` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statusUpdatedAt` | `string \| null` | No | — |
+| `suggestAddServiceDomain` | `boolean \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  avatar?: string | null,
+  email?: string | null,
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  canAccess?: boolean | null,
+  canvasGroupRefs?: any | null,
+  clearanceCachingTurnedOff?: string[] | null,
+  clearanceDefault?: boolean | null,
+  clearanceDefaultUpdatedAt?: string | null,
+  clearancePropagatedAt?: string | null,
+  clearancePropagationError?: string | null,
+  config?: any | null,
+  configEtag?: string | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  iacPartials?: any | null,
+  id?: string | null,
+  isEphemeral?: boolean | null,
+  name?: string | null,
+  projectId?: string | null,
+  sourceEnvironmentName?: string | null,
+  unmergedChangesCount?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="instances full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  featureFlags?: string[] | null,
+  groupId?: string | null,
+  hasHiddenRegistryCredentialsFromTemplate?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  isRestricted?: boolean | null,
+  kind?: string | null,
+  name?: string | null,
+  projectId?: string | null,
+  templateId?: string | null,
+  templateServiceId?: string | null,
+  templateThreadSlug?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sockets full type">
+
+```text
+{
+  ipv6?: boolean | null,
+  port?: number | null,
+  processName?: string | null,
+  updatedAt?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`deployments.remove`
+
+Removes a deployment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.deployments.remove({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## restart
+
+`deployments.restart`
+
+Restarts a deployment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.deployments.restart({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## rollback
+
+`deployments.rollback`
+
+Rolls back to a deployment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.deployments.rollback({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## snapshot
+
+`deployments.snapshot`
+
+Find a single DeploymentSnapshot
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.deployments.snapshot({ deploymentId: '00000005-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variables` | `Record<string, string> \| null` | No | Empty for archived deployments, whose variables are not kept (see variablesRedacted). |
+| `variablesRedacted` | `boolean \| null` | No | True when the snapshot belongs only to archived deployments, so its variables are not returned. |
+
+
+
+---
+
+## stop
+
+`deployments.stop`
+
+Stops a deployment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.deployments.stop({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+

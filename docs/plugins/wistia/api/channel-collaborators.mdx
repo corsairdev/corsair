@@ -1,0 +1,172 @@
+---
+title: "Wistia API: Channel Collaborators"
+sidebarTitle: "Channel Collaborators"
+description: "Wistia API reference for Channel Collaborators: 3 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`channelCollaborators.create`
+
+Create Channel Collaborator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.channelCollaborators.create({ channelHashedId: 'a943814d-852e-5e9b-83d6-c0fb7ff63399', email: 'ada@example.com', role: 'admin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelHashedId` | `string` | Yes | Hashed ID of the channel |
+| `email` | `string` | Yes | Email address of the contact to invite. Creates a new contact if one doesn't exist. |
+| `role` | `admin \| viewer` | Yes | The role to grant the collaborator. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the channel role. |
+| `role` | `string \| null` | No | The role of the collaborator on the channel. |
+| `created_at` | `string \| null` | No | The timestamp when this collaborator was added. |
+| `share` | `object \| null` | No | The contact or contact group being granted access. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`channelCollaborators.delete`
+
+Delete Channel Collaborator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.channelCollaborators.delete({ channelHashedId: 'a943814d-852e-5e9b-83d6-c0fb7ff63399', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelHashedId` | `string` | Yes | Channel Hashed ID |
+| `id` | `number` | Yes | Collaborator ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the channel role. |
+| `role` | `string \| null` | No | The role of the collaborator on the channel. |
+| `created_at` | `string \| null` | No | The timestamp when this collaborator was added. |
+| `share` | `object \| null` | No | The contact or contact group being granted access. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`channelCollaborators.list`
+
+List Channel Collaborators.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.channelCollaborators.list({ channelHashedId: 'a943814d-852e-5e9b-83d6-c0fb7ff63399' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelHashedId` | `string` | Yes | Channel Hashed ID |
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+| `cursor` | `object` | No | Cursor pagination. When cursor pagination is enabled, each record returned has a `cursor`: pass the last one as `cursor[after]` for the next page, or the first one as `cursor[before]` for the previous page. A cursor only works with the `sort_by` it was fetched with. For example, you cannot fetch using `sort_by` id and then pass that cursor value to a `sort_by` name. Setting `cursor[enabled]` to 1 fetches the first page with cursor pagination on, up to `per_page` records. Setting `cursor[before]` or `cursor[after]` turns it on too. |
+| `sort_by` | `created \| updated \| id` | No | Ordering. When using cursor pagination (see cursor param), only `id` is supported. |
+| `sort_direction` | `0 \| 1` | No | Ordering Sort Direction (0 = desc, 1 = asc; default is 1) |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  enabled?: 0 | 1,
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  role?: string | null,
+  created_at?: string | null,
+  share?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    email?: string | null
+  } | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

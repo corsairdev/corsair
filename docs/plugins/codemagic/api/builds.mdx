@@ -1,0 +1,400 @@
+---
+title: "Codemagic API: Builds"
+sidebarTitle: "Builds"
+description: "Codemagic API reference for Builds: 6 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`builds.cancel`
+
+Cancels a running build and releases its machine; the build's work so far is lost. A finished build answers an error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.builds.cancel({ build_id: '6575b2d1e4f9a80012d3c6a7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`builds.get`
+
+Returns a build: status, app, workflow, branch or tag, commit, start and finish times, and its artifacts: name, size, type, version and, when the artifact's URL has the /artifacts/&lt;artifact_group&gt;/&lt;artifact_id&gt;/&lt;file_name&gt; form, `download` (those three parts, which artifacts.download and artifacts.createPublicUrl take); otherwise no `download`. Codemagic also sends a short-lived download URL that works without the API token; the plugin leaves it out.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.builds.get({ build_id: '6575b2d1e4f9a80012d3c6a7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  app_id?: string | null,
+  workflow?: {
+    id?: string | null,
+    source?: string | null,
+    name?: string | null | null
+  } | null,
+  instance_type?: string | null | null,
+  status?: string | null,
+  index?: number | null,
+  artifacts?: {
+    name?: string | null,
+    size_in_bytes?: number | null,
+    type?: string | null,
+    version_code?: string | null | null,
+    version_name?: string | null | null,
+    download?: {
+      artifact_group?: string | null,
+      artifact_id?: string | null,
+      file_name?: string | null
+    } | null
+  }[] | null,
+  labels?: string[] | null,
+  release_notes?: {
+    language?: string | null,
+    text?: string | null
+  }[] | null,
+  created_at?: string | null,
+  config?: {
+    flutter_mode?: string | null | null,
+    shorebird_mode?: string | null | null,
+    flutter_version?: string | null | null,
+    xcode_version?: string | null | null,
+    platforms?: string[] | null
+  } | null,
+  remote_access_enabled?: boolean | null,
+  priority?: number | null,
+  commit?: {
+    hash?: string | null | null,
+    avatar_url?: string | null | null,
+    author_name?: string | null | null,
+    author_email?: string | null | null,
+    message?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  branch?: string | null | null,
+  tag?: string | null | null,
+  pull_request?: {
+    number?: number | null,
+    source_branch?: string | null,
+    destination_branch?: string | null
+  } | null | null,
+  app_store_connect_status?: string | null | null,
+  build_inputs?: Record<string, string | boolean | number | number> | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRemoteAccess
+
+`builds.getRemoteAccess`
+
+Returns how to reach a running build's machine: an SSH script URL and VNC host, port, user name and password. The password is a secret, so this read is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.builds.getRemoteAccess({ build_id: '6575b2d1e4f9a80012d3c6a7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    ssh?: {
+      script_url?: string | null
+    } | null,
+    vnc?: {
+      password?: string | null,
+      port?: number | null,
+      host?: string | null,
+      username?: string | null
+    } | null
+  } | null
+} | {
+} | {
+  success?: boolean | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`builds.list`
+
+Lists a team's builds, newest first, filtered by app, status, workflow, branch, tag or label; pages with cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.builds.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | No | — |
+| `status` | `queued \| waiting \| building \| finished \| failed \| canceled \| timeout \| skipped \| null` | No | `building` matches every build still in progress, from `initializing` to `finishing`, including `queued` and `waiting`. |
+| `workflow_id` | `string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+| `label` | `string[] \| null` | No | — |
+| `cursor` | `any` | No | A unique identifier after which the results should be returned. |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `cursor` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  app_id?: string | null,
+  workflow?: {
+    id?: string | null,
+    source?: string | null,
+    name?: string | null | null
+  } | null,
+  instance_type?: string | null | null,
+  status?: string | null,
+  index?: number | null,
+  artifacts?: {
+    name?: string | null,
+    size_in_bytes?: number | null,
+    type?: string | null,
+    version_code?: string | null | null,
+    version_name?: string | null | null,
+    download?: {
+      artifact_group?: string | null,
+      artifact_id?: string | null,
+      file_name?: string | null
+    } | null
+  }[] | null,
+  labels?: string[] | null,
+  release_notes?: {
+    language?: string | null,
+    text?: string | null
+  }[] | null,
+  created_at?: string | null,
+  priority?: number | null,
+  commit?: {
+    hash?: string | null | null,
+    avatar_url?: string | null | null,
+    author_name?: string | null | null,
+    author_email?: string | null | null,
+    message?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  branch?: string | null | null,
+  tag?: string | null | null,
+  pull_request?: {
+    number?: number | null,
+    source_branch?: string | null,
+    destination_branch?: string | null
+  } | null | null,
+  app_store_connect_status?: string | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActions
+
+`builds.listActions`
+
+Lists the steps of a build in order: name, type, script, status, start and finish times, and whether the step has test results; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.builds.listActions({ build_id: '6575b2d1e4f9a80012d3c6a7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  has_test_results?: boolean | null,
+  script?: string | null | null,
+  status?: string | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`builds.start`
+
+Starts a build of an app: workflow_id (a codemagic.yaml workflow key or a Workflow Editor workflow id) and exactly one of branch or tag; optional labels, instance type, priority, workflow inputs and environment overrides, and ssh_access_enabled (opens SSH and VNC access to the build machine while it runs). The workflow's own publishing steps run too: a release workflow can upload to App Store Connect, Google Play or other stores. Builds use the team's build minutes, billed past the plan's free allowance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.builds.start({ app_id: '6172cc7d57278d06d4e915f1', workflow_id: 'release', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `workflow_id` | `string` | Yes | The workflow to build. A 24-character hexadecimal id selects a Workflow Editor workflow, any other value the id of a workflow in the repository's `codemagic.yaml`. |
+| `branch` | `string \| null` | No | The branch to build. Exactly one of `branch` or `tag` is required. |
+| `tag` | `string \| null` | No | The tag to build. Exactly one of `branch` or `tag` is required. |
+| `ssh_access_enabled` | `boolean` | No | Enable remote access to the build machine. Rejected when the team disallows it. |
+| `labels` | `string[] \| null` | No | Labels to tag the build with. |
+| `instance_type` | `mac_mini_m2 \| mac_mini_m4 \| mac_studio_m4_max \| linux_x2 \| linux_x4 \| windows_x2 \| null` | No | The build machine to run the build on. |
+| `inputs` | `Record<string, boolean \| number \| number \| string> \| null` | No | Values for the workflow's inputs, keyed by input name. |
+| `environment` | `object \| null` | No | Environment overrides for the build. |
+| `priority` | `number` | No | Build priority. The team's builds with a higher priority start first. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  variables?: Record<string, string> | null,
+  groups?: string[] | null,
+  software_versions?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

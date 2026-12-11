@@ -1,0 +1,66 @@
+---
+title: "Greenhouse API: Demographic Questions"
+sidebarTitle: "Demographic Questions"
+description: "Greenhouse API reference for Demographic Questions: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`demographicQuestions.list`
+
+Lists demographic questions asked of applicants, with each question's set and answer type. Users who are not Site Admins get an empty list. To list a question's choices, use `GET /v3/demographic_answer_options`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:demographic_questions:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.demographicQuestions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `demographic_question_set_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(active \| answer_type \| created_at \| demographic_question_set_id \| id \| name \| required \| sort_order \| updated_at)[]` | No | Comma separated list of fields to return |
+| `active` | `boolean` | No | Filter by whether the question is still in use on its set. Defaults to returning both active and removed questions; set `true` for live questions only, `false` for removed only. |
+| `required` | `boolean` | No | Filter by whether applicants are obligated to answer the question before submitting. Set `true` for required questions, `false` for optional ones; defaults to returning both. Standard Greenhouse-supplied questions where `required` is `null` are not matched by either value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sort_order?: number | null,
+  active?: boolean | null,
+  name?: string | null | null,
+  demographic_question_set_id?: number | null | null,
+  required?: boolean | null | null,
+  answer_type?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

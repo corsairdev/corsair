@@ -1,0 +1,313 @@
+---
+title: "HighLevel API: Emails"
+sidebarTitle: "Emails"
+description: "HighLevel API reference for Emails: 5 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## builder.create
+
+`emails.builder.create`
+
+Create a new template.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.emails.builder.create({ locationId: '5DP41231LkQsiKESj6rh', type: 'html', importProvider: 'mailchimp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `type` | `html \| folder \| import \| builder \| blank \| ai_template \| vibe-editor` | Yes | — |
+| `updatedBy` | `string` | No | — |
+| `builderVersion` | `1 \| 2` | No | — |
+| `name` | `string` | No | — |
+| `parentId` | `string` | No | — |
+| `templateDataUrl` | `string` | No | — |
+| `importProvider` | `mailchimp \| active_campaign \| kajabi \| other \| import_with_email_ai` | Yes | — |
+| `importURL` | `string` | No | — |
+| `templateSource` | `string` | No | — |
+| `isPlainText` | `boolean` | No | — |
+| `usedEmailAI` | `boolean` | No | Whether the template was created with Email AI |
+| `subjectLine` | `string` | No | — |
+| `fromName` | `string` | No | — |
+| `fromEmail` | `string` | No | — |
+| `previewText` | `string` | No | — |
+| `language` | `string` | No | BCP-47 locale for localized default template content. Any tag is accepted and normalized server-side; unknown tags fall back to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirect` | `string \| null` | No | template id |
+| `traceId` | `string \| null` | No | trace id |
+
+
+
+---
+
+## builder.delete
+
+`emails.builder.delete`
+
+Delete a template (DELETE /emails/builder/&#123;locationId&#125;/&#123;templateId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.emails.builder.delete({ locationId: '5DP41231LkQsiKESj6rh', templateId: 'zYy3YOUuHxgomU1uYJty' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | — |
+| `templateId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `string \| null` | No | ok |
+| `traceId` | `string \| null` | No | trace id |
+
+
+
+---
+
+## builder.get
+
+`emails.builder.get`
+
+Fetch email templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.emails.builder.get({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `search` | `string` | No | — |
+| `sortByDate` | `string` | No | — |
+| `sortBy` | `title \| type \| lastUpdated \| updatedBy \| status` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `type` | `html \| builder \| text \| folder` | No | — |
+| `updatedBy` | `string` | No | Filter by updater user ID |
+| `lastUpdatedFrom` | `string` | No | Filter last-updated timestamps from this ISO-8601 instant |
+| `lastUpdatedTo` | `string` | No | Filter last-updated timestamps through this ISO-8601 instant |
+| `archived` | `boolean` | No | — |
+| `status` | `active \| archived \| all` | No | — |
+| `builderVersion` | `1 \| 2` | No | — |
+| `name` | `string` | No | — |
+| `parentId` | `string` | No | — |
+| `originId` | `string` | No | — |
+| `templatesOnly` | `boolean` | No | — |
+| `editorType` | `design \| code \| vibe \| text` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | template name |
+| `updatedBy` | `string \| null` | No | updated by |
+| `isPlainText` | `boolean \| null` | No | plain text based template |
+| `lastUpdated` | `string \| null` | No | last updated |
+| `dateAdded` | `string \| null` | No | date added |
+| `previewUrl` | `string \| null` | No | preview url |
+| `id` | `string \| null` | No | id |
+| `version` | `string \| null` | No | version |
+| `templateType` | `string \| null` | No | type |
+| `dependentAssets` | `object \| null` | No | Snapshots dependency map (opt-in via `includeDependentAssets=true`). Canonical-asset-type-key -&gt; referenced identifiers. Omitted when the template references nothing. |
+
+<AccordionGroup>
+<Accordion title="dependentAssets full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## builderData.create
+
+`emails.builderData.create`
+
+Update a template (POST /emails/builder/data).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.emails.builderData.create({
+	locationId: '5DP41231LkQsiKESj6rh',
+	templateId: 'zYy3YOUuHxgomU1uYJty',
+	updatedBy: 'user_abc123',
+	dnd: {
+		elements: ['Quarterly planning'],
+		attrs: {},
+		templateSettings: {},
+	},
+	html: 'Quarterly planning',
+	editorType: 'html',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | — |
+| `templateId` | `string` | Yes | — |
+| `updatedBy` | `string` | Yes | — |
+| `dnd` | `object` | Yes | — |
+| `html` | `string` | Yes | — |
+| `editorType` | `html \| builder` | Yes | — |
+| `previewText` | `string` | No | — |
+| `isPlainText` | `boolean` | No | — |
+| `usedEmailAI` | `boolean` | No | Whether Email AI was used |
+
+<AccordionGroup>
+<Accordion title="dnd full type">
+
+```text
+{
+  elements: string[],
+  attrs: {
+  },
+  templateSettings: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `string \| null` | No | ok |
+| `traceId` | `string \| null` | No | trace id |
+| `previewUrl` | `string \| null` | No | preview url |
+| `templateDownloadUrl` | `string \| null` | No | template data download url |
+| `versionId` | `string \| null` | No | version id of the saved template |
+
+
+
+---
+
+## schedule.get
+
+`emails.schedule.get`
+
+Get Campaigns (GET /emails/schedule).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.emails.schedule.get({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID to fetch campaigns from |
+| `limit` | `number` | No | Maximum number of campaigns to return. Defaults to 10, maximum is 100 |
+| `offset` | `number` | No | Number of campaigns to skip for pagination |
+| `status` | `active \| pause \| complete \| cancelled \| retry \| draft \| resend-scheduled \| processing` | No | Filter by schedule status |
+| `emailStatus` | `all \| not-started \| paused \| cancelled \| processing \| resumed \| next-drip \| complete \| success \| error \| waiting \| queued \| queueing \| reading \| scheduled` | No | Filter by email delivery status |
+| `name` | `string` | No | Filter campaigns by name |
+| `campaignType` | `rss \| normal \| folder \| abtest` | No | Filter by campaign type |
+| `statusMatch` | `badge` | No | How the emailStatus filter is matched. "badge" matches the status the list row shows; omitted keeps the legacy matching. |
+| `sortBy` | `title \| type \| lastUpdated \| executionDate \| status` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `lastUpdatedFrom` | `string` | No | Filter last-updated timestamps from this ISO-8601 instant |
+| `lastUpdatedTo` | `string` | No | Filter last-updated timestamps through this ISO-8601 instant |
+| `executionDateFrom` | `string` | No | Filter execution timestamps from this ISO-8601 instant |
+| `executionDateTo` | `string` | No | Filter execution timestamps through this ISO-8601 instant |
+| `parentArchived` | `string` | No | Keep only campaigns whose folder carries this archived state |
+| `parentId` | `string` | No | Filter campaigns by parent folder ID |
+| `limitedFields` | `boolean` | No | When true, returns only essential campaign fields like id, templateDataDownloadUrl, updatedAt, type, templateType, templateId, downloadUrl and isPlainText. When false, returns complete campaign data including meta information, bulkRequestStatusInfo, ABTestInfo, resendScheduleInfo and all other campaign properties |
+| `archived` | `boolean` | No | Filter archived campaigns |
+| `campaignsOnly` | `boolean` | No | Return only campaigns, excluding folders |
+| `showStats` | `boolean` | No | When true, returns campaign statistics including delivered count, opened count, clicked count and revenue if available for the campaign. When false, returns campaign data without statistics. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedules` | `object[] \| null` | No | The list of campaigns |
+| `total` | `string[] \| null` | No | The total number of campaigns |
+| `traceId` | `string \| null` | No | Trace Id |
+
+<AccordionGroup>
+<Accordion title="schedules full type">
+
+```text
+{
+  name?: string | null,
+  repeatAfter?: string | null,
+  id?: string | null,
+  parentId?: string | null,
+  childCount?: number | null,
+  campaignType?: string | null,
+  bulkActionVersion?: string | null,
+  _id?: string | null,
+  status?: string | null,
+  sendDays?: string[] | null,
+  deleted?: boolean | null,
+  migrated?: boolean | null,
+  archived?: boolean | null,
+  hasTracking?: boolean | null,
+  isPlainText?: boolean | null,
+  hasUtmTracking?: boolean | null,
+  enableResendToUnopened?: boolean | null,
+  locationId?: string | null,
+  templateId?: string | null,
+  templateType?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  __v?: number | null,
+  documentId?: string | null,
+  downloadUrl?: string | null,
+  templateDataDownloadUrl?: string | null,
+  child?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
