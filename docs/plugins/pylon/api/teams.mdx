@@ -1,0 +1,385 @@
+---
+title: "Pylon API: Teams"
+sidebarTitle: "Teams"
+description: "Pylon API reference for Teams: 5 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Create a new team. Creates a new team with a name and optional member list. Optionally sets how the team assigns issues and creates its recurring assignment schedule in the same call. Team members get the issues the team is assigned. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.teams.create({ name: 'Tier 2 Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment_configuration` | `object` | No | — |
+| `name` | `string` | Yes | The name of the team. |
+| `schedule` | `object` | No | — |
+| `user_ids` | `string[]` | No | The list of user IDs to add to the team. |
+
+<AccordionGroup>
+<Accordion title="assignment_configuration full type">
+
+```text
+{
+  assignable_user_statuses?: string[],
+  assignment_method?: routing | schedule | manual,
+  only_assign_if_user_active?: boolean,
+  override_existing_assignee?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  blocks?: {
+    days?: string[],
+    end_time: string,
+    recurrence?: weekly | biweekly | daily,
+    start_time: string,
+    team_id?: string,
+    user_id?: string,
+    week_offset?: number
+  }[],
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assignment_configuration?: {
+    assignable_user_statuses?: string[] | null | null,
+    assignment_method?: string | null,
+    only_assign_if_user_active?: boolean | null,
+    override_existing_assignee?: boolean | null,
+    team_schedule_id?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  schedule?: {
+    blocks?: {
+      days?: string[] | null,
+      end_time?: string | null,
+      recurrence?: string | null,
+      start_time?: string | null,
+      team_id?: string | null,
+      user_id?: string | null,
+      week_offset?: number | null
+    }[] | null | null,
+    id?: string | null,
+    timezone?: string | null
+  } | null,
+  users?: {
+    email?: string | null,
+    id?: string | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Delete a team by its ID. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.teams.delete({ id: 'a0b2c4d6-8e9f-4a1b-9c3d-5e7f9a1b3c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the team to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Get a team by its ID. Returns a single team by ID, with how it assigns issues and its recurring assignment schedule if it has one. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.teams.get({ id: 'a0b2c4d6-8e9f-4a1b-9c3d-5e7f9a1b3c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the team to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assignment_configuration?: {
+    assignable_user_statuses?: string[] | null | null,
+    assignment_method?: string | null,
+    only_assign_if_user_active?: boolean | null,
+    override_existing_assignee?: boolean | null,
+    team_schedule_id?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  schedule?: {
+    blocks?: {
+      days?: string[] | null,
+      end_time?: string | null,
+      recurrence?: string | null,
+      start_time?: string | null,
+      team_id?: string | null,
+      user_id?: string | null,
+      week_offset?: number | null
+    }[] | null | null,
+    id?: string | null,
+    timezone?: string | null
+  } | null,
+  users?: {
+    email?: string | null,
+    id?: string | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+Get a list of teams. Returns all teams for the organization, each with how it assigns issues and its recurring assignment schedule if it has one. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.teams.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assignment_configuration?: {
+    assignable_user_statuses?: string[] | null | null,
+    assignment_method?: string | null,
+    only_assign_if_user_active?: boolean | null,
+    override_existing_assignee?: boolean | null,
+    team_schedule_id?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  schedule?: {
+    blocks?: {
+      days?: string[] | null,
+      end_time?: string | null,
+      recurrence?: string | null,
+      start_time?: string | null,
+      team_id?: string | null,
+      user_id?: string | null,
+      week_offset?: number | null
+    }[] | null | null,
+    id?: string | null,
+    timezone?: string | null
+  } | null,
+  users?: {
+    email?: string | null,
+    id?: string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Update an existing team. Updates an existing team, including how it assigns issues and its recurring assignment schedule. Only provided fields are modified; supplying schedule.blocks replaces the whole rotation, and omitting it leaves the rotation unchanged. `user_ids` changes who is on the team and gets its issues, and `schedule.blocks` replaces the whole assignment rotation. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.teams.update({ id: 'a0b2c4d6-8e9f-4a1b-9c3d-5e7f9a1b3c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the team to update. |
+| `assignment_configuration` | `object` | No | — |
+| `name` | `string` | No | The name of the team. |
+| `schedule` | `object` | No | — |
+| `user_ids` | `string[]` | No | The list of user IDs to add to the team. If provided, the team members will be updated to be exactly the given users. |
+
+<AccordionGroup>
+<Accordion title="assignment_configuration full type">
+
+```text
+{
+  assignable_user_statuses?: string[],
+  assignment_method?: routing | schedule | manual,
+  only_assign_if_user_active?: boolean,
+  override_existing_assignee?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  blocks?: {
+    days?: string[],
+    end_time: string,
+    recurrence?: weekly | biweekly | daily,
+    start_time: string,
+    team_id?: string,
+    user_id?: string,
+    week_offset?: number
+  }[],
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assignment_configuration?: {
+    assignable_user_statuses?: string[] | null | null,
+    assignment_method?: string | null,
+    only_assign_if_user_active?: boolean | null,
+    override_existing_assignee?: boolean | null,
+    team_schedule_id?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  schedule?: {
+    blocks?: {
+      days?: string[] | null,
+      end_time?: string | null,
+      recurrence?: string | null,
+      start_time?: string | null,
+      team_id?: string | null,
+      user_id?: string | null,
+      week_offset?: number | null
+    }[] | null | null,
+    id?: string | null,
+    timezone?: string | null
+  } | null,
+  users?: {
+    email?: string | null,
+    id?: string | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

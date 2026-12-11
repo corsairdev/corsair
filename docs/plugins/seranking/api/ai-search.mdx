@@ -1,0 +1,394 @@
+---
+title: "SE Ranking API: Ai Search"
+sidebarTitle: "Ai Search"
+description: "SE Ranking API reference for Ai Search: 5 `seranking.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SE Ranking API reference](/plugins/seranking/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## discoverBrands
+
+`aiSearch.discoverBrands`
+
+Identifies the brand name associated with the specified target domain. This utility endpoint is useful for programmatically finding a brand before using it in other queries. Cost: 100 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.aiSearch.discoverBrands({ target: 'seranking.com', source: 'us', scope: 'base_domain' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze for LLM performance. Can be a root domain, subdomain, or a specific URL (e.g., seranking.com). |
+| `source` | `string` | Yes | Country code for the regional prompt database (e.g., us for United States results). For acceptable values, see Regional database codes. |
+| `scope` | `base_domain \| domain \| url` | Yes | Scope of analysis: base_domain – aggregate by registrable domain, includes all subdomains; domain – exact host only, no subdomain aggregation; url – exact URL including path and query. Defaults to base_domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brands` | `any[] \| null` | No | — |
+
+
+
+---
+
+## getLeaderboard
+
+`aiSearch.getLeaderboard`
+
+Compares a primary domain against up to 10 competitors across multiple LLM engines and returns a share of voice leaderboard showing which domains have the highest AI search visibility. The leaderboard is calculated based on both brand and link presence across the selected engines. Cost: 7,500 credits per request (flat).
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.aiSearch.getLeaderboard({
+	primary: { target: 'seranking.com', brand: 'SE Ranking' },
+	competitors: [{ target: 'semrush.com', brand: 'Semrush' }],
+	source: 'us',
+	engines: ['chatgpt'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `primary` | `object` | Yes | The domain to rank, and its brand name. |
+| `competitors` | `object[]` | Yes | Competitors to compare, 1 to 10. |
+| `scope` | `base_domain \| domain \| url` | No | base_domain (the default) aggregates subdomains; domain is the exact host; url the exact URL. |
+| `source` | `string` | Yes | Country code of the regional database (e.g., us). |
+| `engines` | `string[]` | Yes | LLM engines to query (ai-overview, chatgpt, gemini, ai-mode). |
+
+<AccordionGroup>
+<Accordion title="primary full type">
+
+```text
+{
+  target: string,
+  brand?: string
+}
+```
+</Accordion>
+
+<Accordion title="competitors full type">
+
+```text
+{
+  target: string,
+  brand?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object \| null` | No | — |
+| `request_metadata` | `object \| null` | No | — |
+| `leaderboard` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+Record<string, {
+  chatgpt?: {
+    brand_presence?: any | null,
+    link_presence?: any | null
+  } | null,
+  ai-overview?: {
+    brand_presence?: any | null,
+    link_presence?: any | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="request_metadata full type">
+
+```text
+{
+  engines?: any[] | null,
+  competitors?: any[] | null,
+  source?: any | null,
+  primary?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="leaderboard full type">
+
+```text
+{
+  rank?: any | null,
+  link_presence?: any | null,
+  share_of_voice?: any | null,
+  is_primary_target?: any | null,
+  brand_presence?: any | null,
+  domain?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOverview
+
+`aiSearch.getOverview`
+
+Retrieves a high-level overview of a domain's brand presence in an LLM, including historical trends over time and other metrics like link presence, average position, and AI traffic. Cost: 800 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.aiSearch.getOverview({ engine: 'chatgpt', target: 'seranking.com', source: 'us' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engine` | `string` | Yes | LLM to query (e.g., ai-overview, chatgpt, gemini, ai-mode). |
+| `target` | `string` | Yes | Target to analyze for LLM performance. Can be a root domain, subdomain, or a specific URL (e.g., seranking.com). |
+| `source` | `string` | Yes | Country code for the regional prompt database (e.g., us for the United States results). For acceptable values, see Regional database codes. |
+| `scope` | `base_domain \| domain \| url` | No | Scope of analysis: base_domain – aggregate by registrable domain, includes all subdomains; domain – exact host only, no subdomain aggregation; url – exact URL including path and query. Defaults to base_domain. |
+| `brand` | `string` | No | Brand to filter the brand presence analysis (e.g., SE Ranking). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `time_series` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  brand_presence?: {
+    current?: any | null,
+    previous?: any | null,
+    change_absolute?: any | null,
+    change_percent?: any | null
+  } | null,
+  link_presence?: {
+    current?: any | null,
+    previous?: any | null,
+    change_absolute?: any | null,
+    change_percent?: any | null
+  } | null,
+  average_position?: {
+    current?: any | null,
+    previous?: any | null,
+    change_absolute?: any | null,
+    change_percent?: any | null
+  } | null,
+  ai_opportunity_traffic?: {
+    current?: any | null,
+    previous?: any | null,
+    change_absolute?: any | null,
+    change_percent?: any | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_series full type">
+
+```text
+{
+  overall_traffic?: {
+    date?: any | null,
+    value?: any | null
+  }[] | null,
+  organic_traffic?: {
+    date?: any | null,
+    value?: any | null
+  }[] | null,
+  ai_traffic?: {
+    date?: any | null,
+    value?: any | null
+  }[] | null,
+  link_presence?: {
+    date?: any | null,
+    value?: any | null
+  }[] | null,
+  average_position?: {
+    date?: any | null,
+    value?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPromptsByBrand
+
+`aiSearch.listPromptsByBrand`
+
+Retrieves a paginated list of prompts where the specified brand name is mentioned in LLM results. Cost: 200 credits per returned prompt.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.aiSearch.listPromptsByBrand({
+	engine: 'chatgpt',
+	brand: 'SE Ranking',
+	source: 'us',
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engine` | `string` | Yes | LLM to query (e.g., ai-overview, chatgpt, gemini, ai-mode). |
+| `brand` | `string` | Yes | Brand name to search for in LLM snippets. |
+| `source` | `string` | Yes | Country code for the regional prompt database (e.g., us for United States results). For acceptable values, see Regional database codes. |
+| `sort` | `string` | No | Field to sort the results by: volume, type, snippet_length. Defaults to volume. |
+| `sort_order` | `asc \| desc` | No | Sort order for the results: asc – for ascending; desc – for descending. Defaults to desc. |
+| `limit` | `number` | No | Maximum number of prompts to return per page (max 1000). Defaults to 100. |
+| `offset` | `number` | No | Starting position for the paginated list. Defaults to 0. |
+| `filter` | `object` | No | Text filters, sent as filter[name]=value; both combine with AND. The range filters the docs list (volume, keyword_count, characters_count) are no longer supported by SE Ranking. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  multi_keyword_included?: string,
+  multi_keyword_excluded?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `any \| null` | No | — |
+| `date` | `any \| null` | No | — |
+| `prompts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prompts full type">
+
+```text
+{
+  prompt?: any | null,
+  volume?: any | null,
+  type?: any | null,
+  answer?: {
+    text?: any | null,
+    links?: any[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPromptsByTarget
+
+`aiSearch.listPromptsByTarget`
+
+Retrieves a paginated list of prompts where the specified domain, subdomain, or URL appears in LLM results. Cost: 200 credits per returned prompt.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.aiSearch.listPromptsByTarget({
+	engine: 'chatgpt',
+	target: 'seranking.com',
+	source: 'us',
+	scope: 'base_domain',
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engine` | `string` | Yes | LLM to query (e.g., ai-overview, chatgpt, gemini, ai-mode). |
+| `target` | `string` | Yes | Target to analyze for LLM performance. Can be a root domain, subdomain, or a specific URL. |
+| `source` | `string` | Yes | Country code for the regional prompt database (e.g., us for United States results). For acceptable values, see Regional database codes. |
+| `scope` | `base_domain \| domain \| url` | Yes | Scope of the analysis: base_domain – aggregate by registrable domain, includes all subdomains; domain – exact host only, no subdomain aggregation; url – exact URL including path and query. Defaults to base_domain. |
+| `sort` | `string` | No | Field to sort the results by: volume, type, snippet_length. Defaults to volume. |
+| `sort_order` | `asc \| desc` | No | Sort order for the results: asc – for ascending; desc – for descending. Defaults to desc. |
+| `limit` | `number` | No | Maximum number of prompts to return per page (max 1000). Defaults to 100. |
+| `offset` | `number` | No | Starting position for the paginated list. Defaults to 0. |
+| `filter` | `object` | No | Text filters, sent as filter[name]=value; both combine with AND. The range filters the docs list (volume, keyword_count, characters_count) are no longer supported by SE Ranking. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  multi_keyword_included?: string,
+  multi_keyword_excluded?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `any \| null` | No | — |
+| `date` | `any \| null` | No | — |
+| `prompts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prompts full type">
+
+```text
+{
+  prompt?: any | null,
+  volume?: any | null,
+  type?: any | null,
+  answer?: {
+    text?: any | null,
+    links?: any[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

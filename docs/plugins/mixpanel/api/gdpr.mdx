@@ -1,0 +1,223 @@
+---
+title: "Mixpanel API: Gdpr"
+sidebarTitle: "Gdpr"
+description: "Mixpanel API reference for Gdpr: 5 `mixpanel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixpanel API reference](/plugins/mixpanel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelDeletion
+
+`gdpr.cancelDeletion`
+
+Cancel a GDPR deletion job that has not started yet
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.gdpr.cancelDeletion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tracking_id` | `string` | Yes | The task_id the create call returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## createDeletion
+
+`gdpr.createDeletion`
+
+Start a GDPR/CCPA deletion job that permanently deletes all events and profile data of the given users
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mixpanel.api.gdpr.createDeletion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_ids` | `string[]` | Yes | The users the request covers. |
+| `compliance_type` | `GDPR \| CCPA` | No | Defaults to GDPR. |
+
+Needs `gdpr_token` and `project_token`. Deletes every event and profile
+of the users; Mixpanel runs it as a job you can cancel with
+gdpr.cancelDeletion until it starts.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  task_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRetrieval
+
+`gdpr.createRetrieval`
+
+Start a GDPR/CCPA data retrieval job that exports everything stored about the given users
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.gdpr.createRetrieval({ distinct_ids: ['user-42'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_ids` | `string[]` | Yes | The users the request covers. |
+| `compliance_type` | `GDPR \| CCPA` | No | Defaults to GDPR. |
+| `disclosure_type` | `Data \| Categories \| Sources` | No | CCPA only: what to disclose. Defaults to Data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  task_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeletion
+
+`gdpr.getDeletion`
+
+Check a GDPR deletion job
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.gdpr.getDeletion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tracking_id` | `string` | Yes | The task_id the create call returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  tracking_id?: string | null,
+  status?: string | null,
+  requesting_user?: string | null,
+  compliance_type?: string | null,
+  project_id?: number | null,
+  date_requested?: string | null,
+  distinct_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRetrieval
+
+`gdpr.getRetrieval`
+
+Check a GDPR data retrieval job
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.gdpr.getRetrieval({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tracking_id` | `string` | Yes | The task_id the create call returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  status?: string | null,
+  results?: string | null,
+  distinct_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

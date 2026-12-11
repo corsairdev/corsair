@@ -1,0 +1,227 @@
+---
+title: "Squarespace API: Product Images"
+sidebarTitle: "Product Images"
+description: "Squarespace API reference for Product Images: 5 `squarespace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Squarespace API reference](/plugins/squarespace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`productImages.delete`
+
+Delete one product image. Squarespace DELETE /v2/commerce/products/&#123;productId&#125;/images/&#123;imageId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.productImages.delete({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d', imageId: '077e539f-56e4-5d25-b795-3271cf4134b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `imageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+## getStatus
+
+`productImages.getStatus`
+
+Get image processing status. Squarespace GET /v2/commerce/products/&#123;productId&#125;/images/&#123;imageId&#125;/status.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.productImages.getStatus({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d', imageId: '077e539f-56e4-5d25-b795-3271cf4134b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `imageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## reorder
+
+`productImages.reorder`
+
+Update product image order. Squarespace POST /v2/commerce/products/&#123;productId&#125;/images/&#123;imageId&#125;/order.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.productImages.reorder({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d', imageId: '077e539f-56e4-5d25-b795-3271cf4134b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `imageId` | `string` | Yes | — |
+| `afterImageId` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+
+<AccordionGroup>
+<Accordion title="afterImageId full type">
+
+```text
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`productImages.update`
+
+Update product image. Squarespace POST /v2/commerce/products/&#123;productId&#125;/images/&#123;imageId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.productImages.update({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d', imageId: '077e539f-56e4-5d25-b795-3271cf4134b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `imageId` | `string` | Yes | — |
+| `altText` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+
+<AccordionGroup>
+<Accordion title="altText full type">
+
+```text
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altText` | `string \| null` | No | Alt text for the image; impacts SEO and appears in search results. |
+| `availableFormats` | `string[] \| null` | No | Available image sizes. Use with `images.url` and a `format` query parameter to retrieve the image at a particular width. |
+| `id` | `string \| null` | No | Unique ProductImage id. |
+| `orderIndex` | `number \| null` | No | Position of the image in the product's image list. |
+| `originalSize` | `object \| null` | No | Image size when first uploaded. |
+| `url` | `string \| null` | No | Absolute URL of the image hosted on Squarespace. |
+
+<AccordionGroup>
+<Accordion title="originalSize full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`productImages.upload`
+
+Upload product image. Squarespace POST /v2/commerce/products/&#123;productId&#125;/images.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.productImages.upload({
+	productId: 'example-product',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/nVQAAAAASUVORK5CYII=', filename: 'pixel.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | JPEG, PNG or GIF image up to 20 MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageId` | `string \| null` | No | Unique ProductImage id. |
+
+
+
+---
+

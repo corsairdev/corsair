@@ -1,0 +1,861 @@
+---
+title: "Procore API: Actions"
+sidebarTitle: "Actions"
+description: "Procore API reference for Actions: 8 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`actions.create`
+
+Create Action. Creates a new incident action and associates it with the specified incident.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.actions.create({
+	project_id: 6778,
+	incident_action: { incident_id: 204388, action_type_id: 321945 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `run_configurable_validations` | `boolean` | No | Whether or not Configurable validations from the Incident/Injury Configurable Field Set should be run (default: false). See (https://developers.procore.com/reference/configurable-field-sets#list-project-configurable-field-sets) for a list of Configurable validations enabled on this project. |
+| `incident_action` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="incident_action full type">
+
+```text
+{
+  incident_id: number,
+  action_type_id: number,
+  description?: string,
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `incident_id` | `number \| string \| null` | No | — |
+| `action_type` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_plain_text` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `observation_id` | `number \| string \| null \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  name_key?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  thumbnail_url?: string | number | null,
+  name?: string | number | null,
+  content_type?: string | number | null,
+  viewable_document_id?: number | string | null | null,
+  viewable?: boolean | null,
+  can_be_viewed?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`actions.delete`
+
+Destroy Action. Soft-deletes the specified incident action by moving it to the Recycle Bin. Retrieve it later via the Recycled Actions endpoints.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actions.delete({ project_id: 6778, id: 544948 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Unique identifier of the incident action. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`actions.get`
+
+Show Action. Returns the details of a single incident action, including its attachments, action type, and custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.actions.get({ project_id: 6778, id: 544948 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Unique identifier of the incident action. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `incident_id` | `number \| string \| null` | No | — |
+| `action_type` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_plain_text` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `observation_id` | `number \| string \| null \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  name_key?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  thumbnail_url?: string | number | null,
+  name?: string | number | null,
+  content_type?: string | number | null,
+  viewable_document_id?: number | string | null | null,
+  viewable?: boolean | null,
+  can_be_viewed?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecycled
+
+`actions.getRecycled`
+
+Show Recycled Action. Returns the details of a single soft-deleted incident action from the Recycle Bin.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.actions.getRecycled({ project_id: 6778, id: 544948 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Unique identifier of the recycled incident action. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `incident_id` | `number \| string \| null` | No | — |
+| `action_type` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_plain_text` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `observation_id` | `number \| string \| null \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  name_key?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  thumbnail_url?: string | number | null,
+  name?: string | number | null,
+  content_type?: string | number | null,
+  viewable_document_id?: number | string | null | null,
+  viewable?: boolean | null,
+  can_be_viewed?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`actions.list`
+
+List Actions. Returns a paginated list of incident actions for the specified project. Optionally scope to a single incident by providing incident_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.actions.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID. When provided, the list will be scoped to only the Actions for a given Incident. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `created_at \| updated_at \| action_type` | No | — |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  updated_at?: string,
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  incident_id?: number | string | null,
+  action_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    name_key?: string | number | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  attachments?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    thumbnail_url?: string | number | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    viewable_document_id?: number | string | null | null,
+    viewable?: boolean | null,
+    can_be_viewed?: boolean | null
+  }[] | null,
+  description?: string | number | null,
+  description_plain_text?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null | null,
+  updated_at?: string | number | null,
+  observation_id?: number | string | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecycled
+
+`actions.listRecycled`
+
+List Recycled Actions. Returns a paginated list of soft-deleted incident actions in the Recycle Bin for the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.actions.listRecycled({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID. When provided, the list will be scoped to only the Recycled Actions for a given Incident. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `created_at \| updated_at \| action_type` | No | — |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  updated_at?: string,
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  incident_id?: number | string | null,
+  action_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    name_key?: string | number | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  attachments?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    thumbnail_url?: string | number | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    viewable_document_id?: number | string | null | null,
+    viewable?: boolean | null,
+    can_be_viewed?: boolean | null
+  }[] | null,
+  description?: string | number | null,
+  description_plain_text?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null | null,
+  updated_at?: string | number | null,
+  observation_id?: number | string | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`actions.restore`
+
+Retrieve Recycled Action. Restores a soft-deleted incident action from the Recycle Bin back to its parent incident.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.actions.restore({ project_id: 6778, id: 544948 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Unique identifier of the recycled incident action to restore. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`actions.update`
+
+Update Action. Updates the specified incident action. Supports changing the action type, description, and associated attachments.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.actions.update({
+	project_id: 6778,
+	id: 544948,
+	incident_action: { description: '<p>I took action.</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Unique identifier of the incident action. |
+| `run_configurable_validations` | `boolean` | No | Whether or not Configurable validations from the Incident/Injury Configurable Field Set should be run (default: false). See (https://developers.procore.com/reference/configurable-field-sets#list-project-configurable-field-sets) for a list of Configurable validations enabled on this project. |
+| `incident_action` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="incident_action full type">
+
+```text
+{
+  incident_id?: number,
+  action_type_id?: number,
+  description?: string,
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `incident_id` | `number \| string \| null` | No | — |
+| `action_type` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_plain_text` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `observation_id` | `number \| string \| null \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  name_key?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  thumbnail_url?: string | number | null,
+  name?: string | number | null,
+  content_type?: string | number | null,
+  viewable_document_id?: number | string | null | null,
+  viewable?: boolean | null,
+  can_be_viewed?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

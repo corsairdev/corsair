@@ -1,0 +1,171 @@
+---
+title: "Plaid API: Processor"
+sidebarTitle: "Processor"
+description: "Plaid API reference for Processor: 5 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## stripeBankAccountToken.create
+
+`processor.stripeBankAccountToken.create`
+
+Create Stripe bank account token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.processor.stripeBankAccountToken.create({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', account_id: 'zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `account_id` | `string` | Yes | The `account_id` value obtained from the `onSuccess` callback in Link |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stripe_bank_account_token` | `string \| null` | No | A token that can be sent to Stripe for use in making API calls to Plaid |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## token.create
+
+`processor.token.create`
+
+Create processor token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.processor.token.create({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', account_id: 'zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN', processor: 'dwolla' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `account_id` | `string` | Yes | The `account_id` value obtained from the `onSuccess` callback in Link |
+| `processor` | `dwolla \| galileo \| modern_treasury \| ocrolus \| stripe \| vesta \| drivewealth \| vopay \| achq \| check \| checkbook \| circle \| sila_money \| rize \| svb_api \| unit \| wyre \| lithic \| alpaca \| astra \| moov \| treasury_prime \| marqeta \| checkout \| solid \| highnote \| gemini \| apex_clearing \| gusto \| adyen \| atomic \| i2c \| wepay \| riskified \| utb \| adp_roll \| fortress_trust \| bond \| bakkt \| teal \| zero_hash \| taba_pay \| knot \| sardine \| alloy \| finix \| nuvei \| layer \| boom \| seamlessach \| stake \| wedbush \| esusu \| ansa \| scribeup \| straddle \| loanpro \| bloom_credit \| sfox \| brale \| parafin \| cardless \| open_ledger \| valon \| gainbridge \| cardlytics \| pinwheel \| thread_bank \| array \| fiant \| oatfi \| curinos \| frame \| interchecks \| interchange \| atomicfi \| pay \| natural \| kanmon \| kick \| increase \| airwallex \| cybrid \| bizcap \| webull \| kikoff_enterprise \| adyen_ca \| bitgo \| anchorage \| affina \| whop` | Yes | The processor you are integrating with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processor_token` | `string \| null` | No | The `processor_token` that can then be used by the Plaid partner to make API requests |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## tokenPermissions.get
+
+`processor.tokenPermissions.get`
+
+Get a processor token's product permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.processor.tokenPermissions.get({ processor_token: 'processor-sandbox-b0e2c4ee-a763-4df5-bfe9-46a46bce993d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processor_token` | `string` | Yes | The processor token obtained from the Plaid integration partner. Processor tokens are in the format: `processor-<environment>-<identifier>` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `products` | `string[] \| null` | No | A list of products the processor token should have access to. An empty list means that the processor has access to all available products, including future products. |
+
+
+
+---
+
+## tokenPermissions.set
+
+`processor.tokenPermissions.set`
+
+Control a processor's access to products.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.processor.tokenPermissions.set({
+	processor_token: 'processor-sandbox-b0e2c4ee-a763-4df5-bfe9-46a46bce993d',
+	products: ['assets'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processor_token` | `string` | Yes | The processor token obtained from the Plaid integration partner. Processor tokens are in the format: `processor-<environment>-<identifier>` |
+| `products` | `(assets \| auth \| balance \| balance_plus \| beacon \| identity \| identity_match \| investments \| investments_auth \| liabilities \| payment_initiation \| identity_verification \| transactions \| credit_details \| income \| income_verification \| standing_orders \| transfer \| employment \| recurring_transactions \| transactions_refresh \| signal \| statements \| processor_payments \| processor_identity \| profile \| cra_base_report \| cra_income_insights \| cra_partner_insights \| cra_network_insights \| cra_cashflow_insights \| cra_monitoring \| cra_lend_score \| cra_plaid_credit_score \| cra_qualify \| cra_home_lending \| cra_lend_score_complete \| cra_income_complete \| cra_home_lending_voa \| layer \| pay_by_bank \| protect_linked_bank \| protect_transactions)[]` | Yes | A list of products the processor token should have access to. An empty list will grant access to all products. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## tokenWebhook.update
+
+`processor.tokenWebhook.update`
+
+Update a processor token's webhook URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.processor.tokenWebhook.update({ processor_token: 'processor-sandbox-b0e2c4ee-a763-4df5-bfe9-46a46bce993d', webhook: 'https://portal.northwind.test/plaid/events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processor_token` | `string` | Yes | The processor token obtained from the Plaid integration partner. Processor tokens are in the format: `processor-<environment>-<identifier>` |
+| `webhook` | `string \| null` | Yes | The new webhook URL to associate with the processor token. To remove a webhook from a processor token, set to `null`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+

@@ -1,0 +1,741 @@
+---
+title: "Databuddy API: Flags"
+sidebarTitle: "Flags"
+description: "Databuddy API reference for Flags: 9 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`flags.create`
+
+Creates a new feature flag. Requires feature flags plan and scope update permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.flags.create({
+	key: 'new_checkout',
+	type: 'boolean',
+	status: 'active',
+	defaultValue: true,
+	rolloutPercentage: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | No | — |
+| `organizationId` | `string` | No | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `type` | `boolean \| rollout \| multivariant` | Yes | — |
+| `status` | `active \| inactive \| archived` | Yes | — |
+| `defaultValue` | `boolean` | Yes | — |
+| `rolloutPercentage` | `number` | Yes | — |
+| `rolloutBy` | `user \| organization \| team \| string` | No | — |
+| `rules` | `object[]` | No | — |
+| `variants` | `object[]` | No | — |
+| `dependencies` | `string[]` | No | — |
+| `environment` | `string \| null` | No | — |
+| `targetGroupIds` | `string[]` | No | — |
+| `payload` | `Record<string, JsonValue>` | No | — |
+| `persistAcrossAuth` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  type: user_id | email | property,
+  operator: equals | contains | starts_with | ends_with | in | not_in | exists | not_exists,
+  field?: string,
+  value?: string,
+  values?: string[],
+  enabled: boolean,
+  batch: boolean,
+  batchValues?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  key: string,
+  value?: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
+  weight?: number,
+  description?: string,
+  type: string | number | json
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `key` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string` | No | — |
+| `status` | `string` | No | — |
+| `defaultValue` | `boolean` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+| `rules` | `any[] \| null` | No | — |
+| `persistAcrossAuth` | `boolean` | No | — |
+| `rolloutPercentage` | `number \| null` | No | — |
+| `rolloutBy` | `string \| null` | No | — |
+| `bucketingVersion` | `number` | No | — |
+| `websiteId` | `string \| null` | No | — |
+| `organizationId` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `dependencies` | `string[] \| null` | No | — |
+| `targetGroupIds` | `string[] \| null` | No | — |
+| `environment` | `string \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `targetGroups` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  key?: string,
+  value?: any,
+  weight?: number,
+  description?: string,
+  type?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="targetGroups full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string | null,
+  color?: string,
+  rules?: any[],
+  websiteId?: string,
+  createdBy?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`flags.delete`
+
+Soft-deletes a flag (archives it). Requires scope delete permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.flags.delete({ id: 'id_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## experimentResults
+
+`flags.experimentResults`
+
+Compares goal conversion across a flag's variants for visitors the random split assigned, against the control arm, since the versions or their split last changed. With several variants, significance uses Holm's correction. Boolean flags have no random split and are never significant. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.flags.experimentResults({ websiteId: 'web_123', flagId: 'flag_123', goalId: 'goal_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `websiteId` | `string` | Yes | — |
+| `flagId` | `string` | Yes | — |
+| `goalId` | `string` | Yes | — |
+| `controlArm` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flagKey` | `string` | No | — |
+| `flagType` | `string` | No | — |
+| `minimumVisitorsPerArm` | `number` | No | — |
+| `goal` | `object` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `controlArm` | `string \| null` | No | — |
+| `assignmentChangedAt` | `string \| null` | No | — |
+| `randomized` | `boolean` | No | — |
+| `mixedExposureVisitors` | `number` | No | — |
+| `notRandomizedVisitors` | `number` | No | — |
+| `arms` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="goal full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="arms full type">
+
+```text
+{
+  arm?: string,
+  exposed?: number,
+  converted?: number,
+  conversionRate?: number,
+  isControl?: boolean,
+  comparison?: {
+    absoluteDifference?: number,
+    ciHigh?: number | null,
+    ciLow?: number | null,
+    pValue?: number | null,
+    adjustedPValue?: number | null,
+    relativeLift?: number | null,
+    significant?: boolean,
+    testMethod?: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getById
+
+`flags.getById`
+
+Returns a single flag by id. Requires scope read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.flags.getById({ id: 'id_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `websiteId` | `string` | No | — |
+| `organizationId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `key` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string` | No | — |
+| `status` | `string` | No | — |
+| `defaultValue` | `boolean` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+| `rules` | `any[] \| null` | No | — |
+| `persistAcrossAuth` | `boolean` | No | — |
+| `rolloutPercentage` | `number \| null` | No | — |
+| `rolloutBy` | `string \| null` | No | — |
+| `bucketingVersion` | `number` | No | — |
+| `websiteId` | `string \| null` | No | — |
+| `organizationId` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `dependencies` | `string[] \| null` | No | — |
+| `targetGroupIds` | `string[] \| null` | No | — |
+| `environment` | `string \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `targetGroups` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  key?: string,
+  value?: any,
+  weight?: number,
+  description?: string,
+  type?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="targetGroups full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string | null,
+  color?: string,
+  rules?: any[],
+  websiteId?: string,
+  createdBy?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByKey
+
+`flags.getByKey`
+
+Returns a single active flag by key. Requires scope read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.flags.getByKey({ key: 'new_checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `websiteId` | `string` | No | — |
+| `organizationId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `key` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string` | No | — |
+| `status` | `string` | No | — |
+| `defaultValue` | `boolean` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+| `rules` | `any[] \| null` | No | — |
+| `persistAcrossAuth` | `boolean` | No | — |
+| `rolloutPercentage` | `number \| null` | No | — |
+| `rolloutBy` | `string \| null` | No | — |
+| `bucketingVersion` | `number` | No | — |
+| `websiteId` | `string \| null` | No | — |
+| `organizationId` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `dependencies` | `string[] \| null` | No | — |
+| `targetGroupIds` | `string[] \| null` | No | — |
+| `environment` | `string \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `targetGroups` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  key?: string,
+  value?: any,
+  weight?: number,
+  description?: string,
+  type?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="targetGroups full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string | null,
+  color?: string,
+  rules?: any[],
+  websiteId?: string,
+  createdBy?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`flags.list`
+
+Returns all flags for a website or organization. Requires scope read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.flags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | No | — |
+| `organizationId` | `string` | No | — |
+| `status` | `active \| inactive \| archived` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  key?: string,
+  name?: string | null,
+  description?: string | null,
+  type?: string,
+  status?: string,
+  defaultValue?: boolean,
+  payload?: Record<string, any> | null,
+  rules?: any[] | null,
+  persistAcrossAuth?: boolean,
+  rolloutPercentage?: number | null,
+  rolloutBy?: string | null,
+  bucketingVersion?: number,
+  websiteId?: string | null,
+  organizationId?: string | null,
+  userId?: string | null,
+  createdBy?: string | null,
+  variants?: {
+    key?: string,
+    value?: any,
+    weight?: number,
+    description?: string,
+    type?: string
+  }[] | null,
+  dependencies?: string[] | null,
+  targetGroupIds?: string[] | null,
+  environment?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  targetGroups?: {
+    id?: string,
+    name?: string,
+    description?: string | null,
+    color?: string,
+    rules?: any[],
+    websiteId?: string,
+    createdBy?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listChanges
+
+`flags.listChanges`
+
+Returns a flag's latest 50 configuration changes, newest first, with who made each one and the flag's settings before and after. Requires scope read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.flags.listChanges({ id: 'id_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `websiteId` | `string` | No | — |
+| `organizationId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  changeType?: string,
+  createdAt?: string,
+  changedBy?: {
+    name?: string,
+    image?: string | null
+  } | null,
+  before?: any,
+  after?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stats
+
+`flags.stats`
+
+Returns recent feature flag evaluation stats for a website. Requires scope read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.flags.stats({ websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `days` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  evaluatedUsers?: number,
+  evaluationCount?: number,
+  identifiedUsers?: number,
+  key?: string,
+  lastEvaluatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`flags.update`
+
+Updates an existing flag. Requires scope update permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.flags.update({ id: 'id_123', rolloutPercentage: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `expectedUpdatedAt` | `string` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `boolean \| rollout \| multivariant` | No | — |
+| `status` | `active \| inactive \| archived` | No | — |
+| `defaultValue` | `boolean` | No | — |
+| `rolloutPercentage` | `number` | No | — |
+| `rolloutBy` | `user \| organization \| team \| string` | No | — |
+| `rules` | `object[]` | No | — |
+| `variants` | `object[]` | No | — |
+| `dependencies` | `string[]` | No | — |
+| `environment` | `string \| null` | No | — |
+| `targetGroupIds` | `string[]` | No | — |
+| `payload` | `Record<string, JsonValue>` | No | — |
+| `persistAcrossAuth` | `boolean` | No | — |
+| `bucketingVersion` | `2` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  type: user_id | email | property,
+  operator: equals | contains | starts_with | ends_with | in | not_in | exists | not_exists,
+  field?: string,
+  value?: string,
+  values?: string[],
+  enabled: boolean,
+  batch: boolean,
+  batchValues?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  key: string,
+  value?: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
+  weight?: number,
+  description?: string,
+  type: string | number | json
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `key` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string` | No | — |
+| `status` | `string` | No | — |
+| `defaultValue` | `boolean` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+| `rules` | `any[] \| null` | No | — |
+| `persistAcrossAuth` | `boolean` | No | — |
+| `rolloutPercentage` | `number \| null` | No | — |
+| `rolloutBy` | `string \| null` | No | — |
+| `bucketingVersion` | `number` | No | — |
+| `websiteId` | `string \| null` | No | — |
+| `organizationId` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `dependencies` | `string[] \| null` | No | — |
+| `targetGroupIds` | `string[] \| null` | No | — |
+| `environment` | `string \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `targetGroups` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  key?: string,
+  value?: any,
+  weight?: number,
+  description?: string,
+  type?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="targetGroups full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string | null,
+  color?: string,
+  rules?: any[],
+  websiteId?: string,
+  createdBy?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

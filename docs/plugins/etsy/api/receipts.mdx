@@ -1,0 +1,990 @@
+---
+title: "Etsy API: Receipts"
+sidebarTitle: "Receipts"
+description: "Etsy API reference for Receipts: 4 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createShipment
+
+`receipts.createShipment`
+
+Submits tracking information for a Shop Receipt, which creates a Shop Receipt Shipment entry for the given receipt_id. Each time you successfully submit tracking info, Etsy sends a notification email to the buyer User. When send_bcc is true, Etsy sends shipping notifications to the seller as well. When tracking_code and carrier_name aren't sent, the receipt is marked as shipped only.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.receipts.createShipment({ shop_id: 12345678, receipt_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `receipt_id` | `number` | Yes | The receipt to submit tracking for. |
+| `legacy` | `boolean` | No | This parameter needed to enable new parameters and response values related to processing profiles. |
+| `tracking_code` | `string` | No | The tracking code for this receipt. |
+| `carrier_name` | `string` | No | The carrier name for this receipt. |
+| `send_bcc` | `boolean` | No | If true, the shipping notification will be sent to the seller as well |
+| `note_to_buyer` | `string` | No | Message to include in notification to the buyer. |
+| `mail_class` | `string \| null` | No | The service level of postal or carrier service selected for the shipment (e.g., First-Class, Priority, Ground, Express). |
+| `weight` | `number \| null` | No | The total weight of the package. |
+| `weight_units` | `string \| null` | No | Unit of measurement used for package weight (oz, grams, etc.). |
+| `length` | `number \| null` | No | Longest side of the package. |
+| `width` | `number \| null` | No | Second longest side of the package. |
+| `height` | `number \| null` | No | Third longest side of the package. |
+| `dimension_units` | `string \| null` | No | Unit of measurement used for package dimensions (in, cm...). |
+| `shipping_label_cost` | `number \| null` | No | The purchase price the seller paid for the shipping label. |
+| `shipping_label_currency` | `string \| null` | No | The currency in which the shipping label was purchased. |
+| `revenue_eligibility` | `string \| null` | No | A flag indicating if the shipment is tied to a revenue share agreement between Etsy and the vendor. Accepted values are "1" for true and "0" for false. |
+| `ship_from_country` | `string \| null` | No | Where the package ships from. |
+| `ship_to_country` | `string \| null` | No | Package destination. |
+| `incoterm` | `string \| null` | No | The specific incoterm (e.g., DDU, DDP) designated for the shipment. |
+| `customs_data` | `object[] \| null` | No | Contains custom data like country of origin, declared value and HS code. |
+| `duty_amount` | `number \| null` | No | The estimated or actual amount of import duties and taxes assessed by customs for the shipment. |
+| `duty_currency` | `string \| null` | No | The currency in which the duty was paid. |
+| `ship_date` | `string \| null` | No | The date package was shipped. |
+
+<AccordionGroup>
+<Accordion title="customs_data full type">
+
+```text
+{
+  country_of_origin: string | null,
+  declared_value: number | null,
+  HS_code: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receipt_id` | `number \| null` | No | The numeric ID for the [receipt](/documentation/reference#tag/Shop-Receipt) associated to this transaction. |
+| `receipt_type` | `number \| null` | No | The numeric value for the Etsy channel that serviced the purchase: 0 or 5 for Etsy.com, 1 for a Pattern shop. |
+| `seller_user_id` | `number \| null` | No | The numeric ID for the [user](/documentation/reference#tag/User) (seller) fulfilling the purchase. |
+| `seller_email` | `string \| null \| null` | No | The email address string for the seller of the listing. |
+| `buyer_user_id` | `number \| null` | No | The numeric ID for the [user](/documentation/reference#tag/User) making the purchase. |
+| `buyer_email` | `string \| null \| null` | No | The email address string for the buyer of the listing. It will be null if access hasn't been granted. Access is case-by-case and subject to approval. |
+| `name` | `string \| null` | No | The name string for the recipient in the shipping address. |
+| `first_line` | `string \| null \| null` | No | The first address line string for the recipient in the shipping address. |
+| `second_line` | `string \| null \| null` | No | The optional second address line string for the recipient in the shipping address. |
+| `city` | `string \| null \| null` | No | The city string for the recipient in the shipping address. |
+| `state` | `string \| null \| null` | No | The state string for the recipient in the shipping address. |
+| `zip` | `string \| null \| null` | No | The zip code string (not necessarily a number) for the recipient in the shipping address. |
+| `status` | `string \| null` | No | The current order status string. One of: `paid`, `completed`, `open`, `payment processing` or `canceled`. |
+| `formatted_address` | `string \| null \| null` | No | The formatted shipping address string for the recipient in the shipping address. |
+| `country_iso` | `string \| null \| null` | No | The ISO-3166 alpha-2 country code string for the recipient in the shipping address. |
+| `payment_method` | `string \| null` | No | The payment method string identifying purchaser's payment method, which must be one of: 'cc' (credit card), 'paypal', 'check', 'mo' (money order), 'bt' (bank transfer), 'other', 'ideal', 'sofort', 'apple_pay', 'google', 'android_pay', 'google_pay', 'klarna', 'k_pay_in_4' (klarna), 'k_pay_in_3' (klarna), or 'k_financing' (klarna). |
+| `payment_email` | `string \| null \| null` | No | The email address string for the email address to which to send payment confirmation |
+| `message_from_seller` | `string \| null \| null` | No | An optional message string from the seller. |
+| `message_from_buyer` | `string \| null \| null` | No | An optional message string from the buyer. |
+| `message_from_payment` | `string \| null \| null` | No | The machine-generated acknowledgement string from the payment system. |
+| `is_paid` | `boolean \| null` | No | When true, buyer paid for this purchase. |
+| `is_shipped` | `boolean \| null` | No | When true, seller shipped the products. |
+| `create_timestamp` | `number \| null` | No | The receipt's creation time, in epoch seconds. |
+| `created_timestamp` | `number \| null` | No | The receipt's creation time, in epoch seconds. |
+| `update_timestamp` | `number \| null` | No | The time of the last update to the receipt, in epoch seconds. |
+| `updated_timestamp` | `number \| null` | No | The time of the last update to the receipt, in epoch seconds. |
+| `is_gift` | `boolean \| null` | No | When true, the buyer indicated this purchase is a gift. |
+| `gift_message` | `string \| null` | No | A gift message string the buyer requests delivered with the product. |
+| `gift_sender` | `string \| null` | No | The name of the person who sent the gift. |
+| `grandtotal` | `object \| null` | No | A number equal to the total_price minus the coupon discount plus tax and shipping costs. |
+| `subtotal` | `object \| null` | No | A number equal to the total_price minus coupon discounts. Does not include tax or shipping costs. |
+| `total_price` | `object \| null` | No | A number equal to the sum of the individual listings' (price * quantity). Does not include tax or shipping costs. |
+| `total_shipping_cost` | `object \| null` | No | A number equal to the total shipping cost of the receipt. |
+| `total_tax_cost` | `object \| null` | No | The total sales tax of the receipt. |
+| `total_vat_cost` | `object \| null` | No | A number equal to the total value-added tax (VAT) of the receipt. |
+| `discount_amt` | `object \| null` | No | The numeric total discounted price for the receipt when using a discount (percent or fixed) coupon. Free shipping coupons are not included in this discount amount. |
+| `gift_wrap_price` | `object \| null` | No | The numeric price of gift wrap for this receipt. |
+| `shipments` | `object[] \| null` | No | A list of shipment statements for this receipt. |
+| `transactions` | `object[] \| null` | No | Array of transactions for the receipt. |
+| `refunds` | `object[] \| null` | No | Refunds for a given receipt. |
+
+<AccordionGroup>
+<Accordion title="grandtotal full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_shipping_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_tax_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_vat_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discount_amt full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gift_wrap_price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipments full type">
+
+```text
+{
+  receipt_shipping_id?: number | null | null,
+  shipment_notification_timestamp?: number | null,
+  carrier_name?: string | null,
+  tracking_code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  transaction_id?: number | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  seller_user_id?: number | null,
+  buyer_user_id?: number | null,
+  create_timestamp?: number | null,
+  created_timestamp?: number | null,
+  paid_timestamp?: number | null | null,
+  shipped_timestamp?: number | null | null,
+  quantity?: number | null,
+  listing_image_id?: number | null | null,
+  receipt_id?: number | null,
+  is_digital?: boolean | null,
+  file_data?: string | null,
+  listing_id?: number | null | null,
+  transaction_type?: string | null,
+  product_id?: number | null | null,
+  sku?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  variations?: {
+    property_id?: number | null,
+    value_id?: number | null | null,
+    formatted_name?: string | null,
+    formatted_value?: string | null,
+    question_id?: number | null | null,
+    mime_type?: string | null | null
+  }[] | null,
+  product_data?: {
+    property_id?: number | null,
+    property_name?: string | null | null,
+    scale_id?: number | null | null,
+    scale_name?: string | null | null,
+    value_ids?: number[] | null,
+    values?: string[] | null
+  }[] | null,
+  shipping_profile_id?: number | null | null,
+  min_processing_days?: number | null | null,
+  max_processing_days?: number | null | null,
+  shipping_method?: string | null | null,
+  shipping_upgrade?: string | null | null,
+  expected_ship_date?: number | null | null,
+  buyer_coupon?: number | null,
+  shop_coupon?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  amount?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  created_timestamp?: number | null,
+  reason?: string | null | null,
+  note_from_issuer?: string | null | null,
+  status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`receipts.get`
+
+Retrieves a receipt, identified by a receipt id, from an Etsy shop. NOTE Access to ShopReceipt's first_line, second_line, city, state, zip, country_iso and formatted_address is contingent in some regions to a preferred partnership status with Etsy.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.receipts.get({ shop_id: 12345678, receipt_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `receipt_id` | `number` | Yes | The numeric ID for the [receipt](/documentation/reference#tag/Shop-Receipt) associated to this transaction. |
+| `legacy` | `boolean` | No | This parameter needed to enable new parameters and response values related to processing profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receipt_id` | `number \| null` | No | The numeric ID for the [receipt](/documentation/reference#tag/Shop-Receipt) associated to this transaction. |
+| `receipt_type` | `number \| null` | No | The numeric value for the Etsy channel that serviced the purchase: 0 or 5 for Etsy.com, 1 for a Pattern shop. |
+| `seller_user_id` | `number \| null` | No | The numeric ID for the [user](/documentation/reference#tag/User) (seller) fulfilling the purchase. |
+| `seller_email` | `string \| null \| null` | No | The email address string for the seller of the listing. |
+| `buyer_user_id` | `number \| null` | No | The numeric ID for the [user](/documentation/reference#tag/User) making the purchase. |
+| `buyer_email` | `string \| null \| null` | No | The email address string for the buyer of the listing. It will be null if access hasn't been granted. Access is case-by-case and subject to approval. |
+| `name` | `string \| null` | No | The name string for the recipient in the shipping address. |
+| `first_line` | `string \| null \| null` | No | The first address line string for the recipient in the shipping address. |
+| `second_line` | `string \| null \| null` | No | The optional second address line string for the recipient in the shipping address. |
+| `city` | `string \| null \| null` | No | The city string for the recipient in the shipping address. |
+| `state` | `string \| null \| null` | No | The state string for the recipient in the shipping address. |
+| `zip` | `string \| null \| null` | No | The zip code string (not necessarily a number) for the recipient in the shipping address. |
+| `status` | `string \| null` | No | The current order status string. One of: `paid`, `completed`, `open`, `payment processing` or `canceled`. |
+| `formatted_address` | `string \| null \| null` | No | The formatted shipping address string for the recipient in the shipping address. |
+| `country_iso` | `string \| null \| null` | No | The ISO-3166 alpha-2 country code string for the recipient in the shipping address. |
+| `payment_method` | `string \| null` | No | The payment method string identifying purchaser's payment method, which must be one of: 'cc' (credit card), 'paypal', 'check', 'mo' (money order), 'bt' (bank transfer), 'other', 'ideal', 'sofort', 'apple_pay', 'google', 'android_pay', 'google_pay', 'klarna', 'k_pay_in_4' (klarna), 'k_pay_in_3' (klarna), or 'k_financing' (klarna). |
+| `payment_email` | `string \| null \| null` | No | The email address string for the email address to which to send payment confirmation |
+| `message_from_seller` | `string \| null \| null` | No | An optional message string from the seller. |
+| `message_from_buyer` | `string \| null \| null` | No | An optional message string from the buyer. |
+| `message_from_payment` | `string \| null \| null` | No | The machine-generated acknowledgement string from the payment system. |
+| `is_paid` | `boolean \| null` | No | When true, buyer paid for this purchase. |
+| `is_shipped` | `boolean \| null` | No | When true, seller shipped the products. |
+| `create_timestamp` | `number \| null` | No | The receipt's creation time, in epoch seconds. |
+| `created_timestamp` | `number \| null` | No | The receipt's creation time, in epoch seconds. |
+| `update_timestamp` | `number \| null` | No | The time of the last update to the receipt, in epoch seconds. |
+| `updated_timestamp` | `number \| null` | No | The time of the last update to the receipt, in epoch seconds. |
+| `is_gift` | `boolean \| null` | No | When true, the buyer indicated this purchase is a gift. |
+| `gift_message` | `string \| null` | No | A gift message string the buyer requests delivered with the product. |
+| `gift_sender` | `string \| null` | No | The name of the person who sent the gift. |
+| `grandtotal` | `object \| null` | No | A number equal to the total_price minus the coupon discount plus tax and shipping costs. |
+| `subtotal` | `object \| null` | No | A number equal to the total_price minus coupon discounts. Does not include tax or shipping costs. |
+| `total_price` | `object \| null` | No | A number equal to the sum of the individual listings' (price * quantity). Does not include tax or shipping costs. |
+| `total_shipping_cost` | `object \| null` | No | A number equal to the total shipping cost of the receipt. |
+| `total_tax_cost` | `object \| null` | No | The total sales tax of the receipt. |
+| `total_vat_cost` | `object \| null` | No | A number equal to the total value-added tax (VAT) of the receipt. |
+| `discount_amt` | `object \| null` | No | The numeric total discounted price for the receipt when using a discount (percent or fixed) coupon. Free shipping coupons are not included in this discount amount. |
+| `gift_wrap_price` | `object \| null` | No | The numeric price of gift wrap for this receipt. |
+| `shipments` | `object[] \| null` | No | A list of shipment statements for this receipt. |
+| `transactions` | `object[] \| null` | No | Array of transactions for the receipt. |
+| `refunds` | `object[] \| null` | No | Refunds for a given receipt. |
+
+<AccordionGroup>
+<Accordion title="grandtotal full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_shipping_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_tax_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_vat_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discount_amt full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gift_wrap_price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipments full type">
+
+```text
+{
+  receipt_shipping_id?: number | null | null,
+  shipment_notification_timestamp?: number | null,
+  carrier_name?: string | null,
+  tracking_code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  transaction_id?: number | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  seller_user_id?: number | null,
+  buyer_user_id?: number | null,
+  create_timestamp?: number | null,
+  created_timestamp?: number | null,
+  paid_timestamp?: number | null | null,
+  shipped_timestamp?: number | null | null,
+  quantity?: number | null,
+  listing_image_id?: number | null | null,
+  receipt_id?: number | null,
+  is_digital?: boolean | null,
+  file_data?: string | null,
+  listing_id?: number | null | null,
+  transaction_type?: string | null,
+  product_id?: number | null | null,
+  sku?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  variations?: {
+    property_id?: number | null,
+    value_id?: number | null | null,
+    formatted_name?: string | null,
+    formatted_value?: string | null,
+    question_id?: number | null | null,
+    mime_type?: string | null | null
+  }[] | null,
+  product_data?: {
+    property_id?: number | null,
+    property_name?: string | null | null,
+    scale_id?: number | null | null,
+    scale_name?: string | null | null,
+    value_ids?: number[] | null,
+    values?: string[] | null
+  }[] | null,
+  shipping_profile_id?: number | null | null,
+  min_processing_days?: number | null | null,
+  max_processing_days?: number | null | null,
+  shipping_method?: string | null | null,
+  shipping_upgrade?: string | null | null,
+  expected_ship_date?: number | null | null,
+  buyer_coupon?: number | null,
+  shop_coupon?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  amount?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  created_timestamp?: number | null,
+  reason?: string | null | null,
+  note_from_issuer?: string | null | null,
+  status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`receipts.list`
+
+Requests the Shop Receipts from a specific Shop, unfiltered or filtered by receipt id range or offset, date, paid, and/or shipped purchases. NOTE Access to ShopReceipt's first_line, second_line, city, state, zip, country_iso and formatted_address is contingent in some regions to a preferred partnership status with Etsy.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.receipts.list({ shop_id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `min_created` | `number` | No | The earliest unix timestamp for when a record was created. |
+| `max_created` | `number` | No | The latest unix timestamp for when a record was created. |
+| `min_last_modified` | `number` | No | The earliest unix timestamp for when a record last changed. |
+| `max_last_modified` | `number` | No | The latest unix timestamp for when a record last changed. |
+| `limit` | `number` | No | The maximum number of results to return. |
+| `offset` | `number` | No | The number of records to skip before selecting the first result. |
+| `sort_on` | `created \| updated \| receipt_id` | No | The value to sort a search result of listings on. |
+| `sort_order` | `asc \| ascending \| desc \| descending \| up \| down` | No | The ascending(up) or descending(down) order to sort receipts by. |
+| `was_paid` | `boolean \| null` | No | When `true`, returns receipts where the seller has received payment for the receipt. When `false`, returns receipts where payment has not been received. |
+| `was_shipped` | `boolean \| null` | No | When `true`, returns receipts where the seller shipped the product(s) in this receipt. When `false`, returns receipts where shipment has not been set. |
+| `was_delivered` | `boolean \| null` | No | When `true`, returns receipts that have been marked as delivered. When `false`, returns receipts where shipment has not been marked as delivered. |
+| `was_canceled` | `boolean \| null` | No | When `true`, the endpoint will only return the canceled receipts. When `false`, the endpoint will only return non-canceled receipts. |
+| `legacy` | `boolean` | No | This parameter needed to enable new parameters and response values related to processing profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of Shop Receipts found. |
+| `results` | `object[] \| null` | No | List of Shop Receipt resources found, with all Shop Receipt fields for each resource. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  receipt_id?: number | null,
+  receipt_type?: number | null,
+  seller_user_id?: number | null,
+  seller_email?: string | null | null,
+  buyer_user_id?: number | null,
+  buyer_email?: string | null | null,
+  name?: string | null,
+  first_line?: string | null | null,
+  second_line?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zip?: string | null | null,
+  status?: string | null,
+  formatted_address?: string | null | null,
+  country_iso?: string | null | null,
+  payment_method?: string | null,
+  payment_email?: string | null | null,
+  message_from_seller?: string | null | null,
+  message_from_buyer?: string | null | null,
+  message_from_payment?: string | null | null,
+  is_paid?: boolean | null,
+  is_shipped?: boolean | null,
+  create_timestamp?: number | null,
+  created_timestamp?: number | null,
+  update_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  is_gift?: boolean | null,
+  gift_message?: string | null,
+  gift_sender?: string | null,
+  grandtotal?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  subtotal?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  total_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  total_shipping_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  total_tax_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  total_vat_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  discount_amt?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  gift_wrap_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipments?: {
+    receipt_shipping_id?: number | null | null,
+    shipment_notification_timestamp?: number | null,
+    carrier_name?: string | null,
+    tracking_code?: string | null
+  }[] | null,
+  transactions?: {
+    transaction_id?: number | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    seller_user_id?: number | null,
+    buyer_user_id?: number | null,
+    create_timestamp?: number | null,
+    created_timestamp?: number | null,
+    paid_timestamp?: number | null | null,
+    shipped_timestamp?: number | null | null,
+    quantity?: number | null,
+    listing_image_id?: number | null | null,
+    receipt_id?: number | null,
+    is_digital?: boolean | null,
+    file_data?: string | null,
+    listing_id?: number | null | null,
+    transaction_type?: string | null,
+    product_id?: number | null | null,
+    sku?: string | null | null,
+    price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    shipping_cost?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    variations?: {
+      property_id?: number | null,
+      value_id?: number | null | null,
+      formatted_name?: string | null,
+      formatted_value?: string | null,
+      question_id?: number | null | null,
+      mime_type?: string | null | null
+    }[] | null,
+    product_data?: {
+      property_id?: number | null,
+      property_name?: string | null | null,
+      scale_id?: number | null | null,
+      scale_name?: string | null | null,
+      value_ids?: number[] | null,
+      values?: string[] | null
+    }[] | null,
+    shipping_profile_id?: number | null | null,
+    min_processing_days?: number | null | null,
+    max_processing_days?: number | null | null,
+    shipping_method?: string | null | null,
+    shipping_upgrade?: string | null | null,
+    expected_ship_date?: number | null | null,
+    buyer_coupon?: number | null,
+    shop_coupon?: number | null
+  }[] | null,
+  refunds?: {
+    amount?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    created_timestamp?: number | null,
+    reason?: string | null | null,
+    note_from_issuer?: string | null | null,
+    status?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`receipts.update`
+
+Updates the status of a receipt, identified by a receipt id, from an Etsy shop. NOTE Access to ShopReceipt's first_line, second_line, city, state, zip, country_iso and formatted_address is contingent in some regions to a preferred partnership status with Etsy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.receipts.update({ shop_id: 12345678, receipt_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `receipt_id` | `number` | Yes | The numeric ID for the [receipt](/documentation/reference#tag/Shop-Receipt) associated to this transaction. |
+| `legacy` | `boolean` | No | This parameter needed to enable new parameters and response values related to processing profiles. |
+| `was_shipped` | `boolean \| null` | No | When `true`, returns receipts where the seller shipped the product(s) in this receipt. When `false`, returns receipts where shipment has not been set. |
+| `was_paid` | `boolean \| null` | No | When `true`, returns receipts where the seller has received payment for the receipt. When `false`, returns receipts where payment has not been received. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receipt_id` | `number \| null` | No | The numeric ID for the [receipt](/documentation/reference#tag/Shop-Receipt) associated to this transaction. |
+| `receipt_type` | `number \| null` | No | The numeric value for the Etsy channel that serviced the purchase: 0 or 5 for Etsy.com, 1 for a Pattern shop. |
+| `seller_user_id` | `number \| null` | No | The numeric ID for the [user](/documentation/reference#tag/User) (seller) fulfilling the purchase. |
+| `seller_email` | `string \| null \| null` | No | The email address string for the seller of the listing. |
+| `buyer_user_id` | `number \| null` | No | The numeric ID for the [user](/documentation/reference#tag/User) making the purchase. |
+| `buyer_email` | `string \| null \| null` | No | The email address string for the buyer of the listing. It will be null if access hasn't been granted. Access is case-by-case and subject to approval. |
+| `name` | `string \| null` | No | The name string for the recipient in the shipping address. |
+| `first_line` | `string \| null \| null` | No | The first address line string for the recipient in the shipping address. |
+| `second_line` | `string \| null \| null` | No | The optional second address line string for the recipient in the shipping address. |
+| `city` | `string \| null \| null` | No | The city string for the recipient in the shipping address. |
+| `state` | `string \| null \| null` | No | The state string for the recipient in the shipping address. |
+| `zip` | `string \| null \| null` | No | The zip code string (not necessarily a number) for the recipient in the shipping address. |
+| `status` | `string \| null` | No | The current order status string. One of: `paid`, `completed`, `open`, `payment processing` or `canceled`. |
+| `formatted_address` | `string \| null \| null` | No | The formatted shipping address string for the recipient in the shipping address. |
+| `country_iso` | `string \| null \| null` | No | The ISO-3166 alpha-2 country code string for the recipient in the shipping address. |
+| `payment_method` | `string \| null` | No | The payment method string identifying purchaser's payment method, which must be one of: 'cc' (credit card), 'paypal', 'check', 'mo' (money order), 'bt' (bank transfer), 'other', 'ideal', 'sofort', 'apple_pay', 'google', 'android_pay', 'google_pay', 'klarna', 'k_pay_in_4' (klarna), 'k_pay_in_3' (klarna), or 'k_financing' (klarna). |
+| `payment_email` | `string \| null \| null` | No | The email address string for the email address to which to send payment confirmation |
+| `message_from_seller` | `string \| null \| null` | No | An optional message string from the seller. |
+| `message_from_buyer` | `string \| null \| null` | No | An optional message string from the buyer. |
+| `message_from_payment` | `string \| null \| null` | No | The machine-generated acknowledgement string from the payment system. |
+| `is_paid` | `boolean \| null` | No | When true, buyer paid for this purchase. |
+| `is_shipped` | `boolean \| null` | No | When true, seller shipped the products. |
+| `create_timestamp` | `number \| null` | No | The receipt's creation time, in epoch seconds. |
+| `created_timestamp` | `number \| null` | No | The receipt's creation time, in epoch seconds. |
+| `update_timestamp` | `number \| null` | No | The time of the last update to the receipt, in epoch seconds. |
+| `updated_timestamp` | `number \| null` | No | The time of the last update to the receipt, in epoch seconds. |
+| `is_gift` | `boolean \| null` | No | When true, the buyer indicated this purchase is a gift. |
+| `gift_message` | `string \| null` | No | A gift message string the buyer requests delivered with the product. |
+| `gift_sender` | `string \| null` | No | The name of the person who sent the gift. |
+| `grandtotal` | `object \| null` | No | A number equal to the total_price minus the coupon discount plus tax and shipping costs. |
+| `subtotal` | `object \| null` | No | A number equal to the total_price minus coupon discounts. Does not include tax or shipping costs. |
+| `total_price` | `object \| null` | No | A number equal to the sum of the individual listings' (price * quantity). Does not include tax or shipping costs. |
+| `total_shipping_cost` | `object \| null` | No | A number equal to the total shipping cost of the receipt. |
+| `total_tax_cost` | `object \| null` | No | The total sales tax of the receipt. |
+| `total_vat_cost` | `object \| null` | No | A number equal to the total value-added tax (VAT) of the receipt. |
+| `discount_amt` | `object \| null` | No | The numeric total discounted price for the receipt when using a discount (percent or fixed) coupon. Free shipping coupons are not included in this discount amount. |
+| `gift_wrap_price` | `object \| null` | No | The numeric price of gift wrap for this receipt. |
+| `shipments` | `object[] \| null` | No | A list of shipment statements for this receipt. |
+| `transactions` | `object[] \| null` | No | Array of transactions for the receipt. |
+| `refunds` | `object[] \| null` | No | Refunds for a given receipt. |
+
+<AccordionGroup>
+<Accordion title="grandtotal full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_shipping_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_tax_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_vat_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discount_amt full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gift_wrap_price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipments full type">
+
+```text
+{
+  receipt_shipping_id?: number | null | null,
+  shipment_notification_timestamp?: number | null,
+  carrier_name?: string | null,
+  tracking_code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  transaction_id?: number | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  seller_user_id?: number | null,
+  buyer_user_id?: number | null,
+  create_timestamp?: number | null,
+  created_timestamp?: number | null,
+  paid_timestamp?: number | null | null,
+  shipped_timestamp?: number | null | null,
+  quantity?: number | null,
+  listing_image_id?: number | null | null,
+  receipt_id?: number | null,
+  is_digital?: boolean | null,
+  file_data?: string | null,
+  listing_id?: number | null | null,
+  transaction_type?: string | null,
+  product_id?: number | null | null,
+  sku?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  variations?: {
+    property_id?: number | null,
+    value_id?: number | null | null,
+    formatted_name?: string | null,
+    formatted_value?: string | null,
+    question_id?: number | null | null,
+    mime_type?: string | null | null
+  }[] | null,
+  product_data?: {
+    property_id?: number | null,
+    property_name?: string | null | null,
+    scale_id?: number | null | null,
+    scale_name?: string | null | null,
+    value_ids?: number[] | null,
+    values?: string[] | null
+  }[] | null,
+  shipping_profile_id?: number | null | null,
+  min_processing_days?: number | null | null,
+  max_processing_days?: number | null | null,
+  shipping_method?: string | null | null,
+  shipping_upgrade?: string | null | null,
+  expected_ship_date?: number | null | null,
+  buyer_coupon?: number | null,
+  shop_coupon?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  amount?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  created_timestamp?: number | null,
+  reason?: string | null | null,
+  note_from_issuer?: string | null | null,
+  status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

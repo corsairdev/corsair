@@ -1,0 +1,789 @@
+---
+title: "n8n API: Data Tables"
+sidebarTitle: "Data Tables"
+description: "n8n API reference for Data Tables: 16 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## columns.create
+
+`dataTables.columns.create`
+
+Add a column to a data table. Add a new column to an existing data table. Requires the dataTableColumn:create API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.dataTables.columns.create({ dataTableId: 'Ab3dEf6hIj9kLm2N', name: 'example', type: 'string' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `dataTableId` | `string` | Yes | The ID of the data table |
+| `name` | `string` | Yes | Column name. Must start with a letter; only letters, digits, and underscores after that; maximum 63 characters. |
+| `type` | `string \| number \| boolean \| date` | Yes | Column data type |
+| `index` | `number` | No | Column position (optional, appended to end if omitted) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Column ID |
+| `name` | `string \| null` | No | Column name |
+| `type` | `string \| null` | No | Column data type |
+| `index` | `number \| null` | No | Column position |
+| `createdAt` | `string \| null` | No | Timestamp when the column was created |
+| `updatedAt` | `string \| null` | No | Timestamp when the column was last updated |
+| `dataTableId` | `string \| null` | No | ID of the data table this column belongs to |
+
+
+
+---
+
+## columns.delete
+
+`dataTables.columns.delete`
+
+Delete a column. Remove a column from a data table. This will also delete all data in the column. Requires the dataTableColumn:delete API key scope. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.dataTables.columns.delete({ dataTableId: 'Ab3dEf6hIj9kLm2N', columnId: 'Zx8cVb7nMq1wEr4T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataTableId` | `string` | Yes | The ID of the data table |
+| `columnId` | `string` | Yes | The ID of the column |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## columns.list
+
+`dataTables.columns.list`
+
+List columns of a data table. Retrieve all columns for a specific data table. Requires the dataTableColumn:read API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.dataTables.columns.list({ dataTableId: 'Ab3dEf6hIj9kLm2N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataTableId` | `string` | Yes | The ID of the data table |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  index?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  dataTableId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## columns.update
+
+`dataTables.columns.update`
+
+Update a column. Rename and/or reorder a column in a data table. Requires the dataTableColumn:update API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.dataTables.columns.update({ dataTableId: 'Ab3dEf6hIj9kLm2N', columnId: 'Zx8cVb7nMq1wEr4T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataTableId` | `string` | Yes | The ID of the data table |
+| `columnId` | `string` | Yes | The ID of the column |
+| `name` | `string` | No | Column name. Must start with a letter; only letters, digits, and underscores after that; maximum 63 characters. |
+| `index` | `number` | No | New zero-based position for the column |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Column ID |
+| `name` | `string \| null` | No | Column name |
+| `type` | `string \| null` | No | Column data type |
+| `index` | `number \| null` | No | Column position |
+| `createdAt` | `string \| null` | No | Timestamp when the column was created |
+| `updatedAt` | `string \| null` | No | Timestamp when the column was last updated |
+| `dataTableId` | `string \| null` | No | ID of the data table this column belongs to |
+
+
+
+---
+
+## create
+
+`dataTables.create`
+
+Create a new data table. Create a new data table in your personal project or a team project you have access to. Requires the dataTable:create API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.dataTables.create({
+	name: 'example',
+	columns: [{ name: 'example', type: 'string' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `name` | `string` | Yes | Name of the data table |
+| `columns` | `object[]` | Yes | Column definitions for the table |
+| `projectId` | `string` | No | ID of the project to create the table in. When omitted, the table is created in the user's personal project. |
+| `fileId` | `string` | No | ID of a CSV file that you uploaded in the n8n editor. If you set it, n8n fills the new table with the rows from that file. Only a session-authenticated caller can upload a file, so an API-key caller cannot use this field. |
+| `hasHeaders` | `boolean` | No | Set to true if the first row of the CSV file holds the column names. Applies only when you set `fileId`. The default is true. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name: string,
+  type: string | number | boolean | date,
+  csvColumnName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the data table |
+| `name` | `string \| null` | No | Name of the data table |
+| `columns` | `object[] \| null` | No | Column definitions |
+| `projectId` | `string \| null` | No | ID of the project this table belongs to |
+| `createdAt` | `string \| null` | No | Timestamp when the table was created |
+| `updatedAt` | `string \| null` | No | Timestamp when the table was last updated |
+| `sizeBytes` | `number \| null` | No | Physical storage in bytes, including indexes and internal overhead. Not reduced immediately by row deletion, and may be a few seconds stale. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  index?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dataTables.delete`
+
+Delete a data table. Delete a data table. This will also delete all rows in the table. Requires the dataTable:delete API key scope. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.dataTables.delete({ dataTableId: 'Ab3dEf6hIj9kLm2N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataTableId` | `string` | Yes | The ID of the data table |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`dataTables.get`
+
+Get a data table. Retrieve a specific data table by ID. Requires the dataTable:read API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.dataTables.get({ dataTableId: 'Ab3dEf6hIj9kLm2N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataTableId` | `string` | Yes | The ID of the data table |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the data table |
+| `name` | `string \| null` | No | Name of the data table |
+| `columns` | `object[] \| null` | No | Column definitions |
+| `projectId` | `string \| null` | No | ID of the project this table belongs to |
+| `createdAt` | `string \| null` | No | Timestamp when the table was created |
+| `updatedAt` | `string \| null` | No | Timestamp when the table was last updated |
+| `sizeBytes` | `number \| null` | No | Physical storage in bytes, including indexes and internal overhead. Not reduced immediately by row deletion, and may be a few seconds stale. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  index?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDependencies
+
+`dataTables.getDependencies`
+
+List data table dependencies. List the workflows that use the data table. Requires the dataTable:read API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.dataTables.getDependencies({ dataTableId: 'Ab3dEf6hIj9kLm2N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `dataTableId` | `string` | Yes | The ID of the data table |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+| `inaccessibleCount` | `number \| null` | No | The number of dependencies that you do not have access to. They are not listed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  name?: string | null,
+  projectId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dataTables.list`
+
+List all data tables. Retrieve a list of all data tables with optional filtering, sorting, and pagination. Each table includes sizeBytes, the value the size sort option orders by. Requires the dataTable:list API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.dataTables.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `filter` | `string` | No | JSON string of filter conditions |
+| `sortBy` | `name:asc \| name:desc \| createdAt:asc \| createdAt:desc \| updatedAt:asc \| updatedAt:desc \| size:asc \| size:desc` | No | Sort format: field:asc or field:desc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Paginate through data tables by setting the cursor parameter to a nextCursor attribute returned by a previous request. Default value fetches the first "page" of the collection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  columns?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    index?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  projectId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  sizeBytes?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rows.clear
+
+`dataTables.rows.clear`
+
+Clear all rows from a data table. Permanently delete all rows from a data table. The table structure is retained. This action cannot be undone. Requires the dataTableRow:delete API key scope. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.dataTables.rows.clear({ dataTableId: 'Ab3dEf6hIj9kLm2N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataTableId` | `string` | Yes | The ID of the data table |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedCount` | `number \| null` | No | The number of rows that were deleted |
+
+
+
+---
+
+## rows.delete
+
+`dataTables.rows.delete`
+
+Delete rows from a data table. Delete rows matching filter conditions from a data table. Filter is required to prevent accidental deletion of all data. Requires the dataTableRow:delete API key scope. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.dataTables.rows.delete({ dataTableId: 'Ab3dEf6hIj9kLm2N', filter: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataTableId` | `string` | Yes | The ID of the data table |
+| `filter` | `string` | Yes | JSON string of filter conditions. Required to prevent accidental deletion of all data. |
+| `returnData` | `boolean` | No | If true, return the deleted rows. If false, return true on success. |
+| `dryRun` | `boolean` | No | If true, preview which rows would be deleted without actually deleting them. |
+
+
+
+**Output:** `boolean \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+boolean | {
+  id?: number | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  dryRunState?: string | null
+}[] | {
+  id?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rows.insert
+
+`dataTables.rows.insert`
+
+Insert rows into a data table. Insert one or more rows into a data table. Requires the dataTableRow:create API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.dataTables.rows.insert({
+	dataTableId: 'Ab3dEf6hIj9kLm2N',
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `dataTableId` | `string` | Yes | The ID of the data table |
+| `data` | `Record<string, string \| number \| boolean \| any \| string \| any>[]` | Yes | Array of rows to insert. Each row is an object with column names as keys. |
+| `returnType` | `all \| count \| id` | No | count: return only the number of rows inserted. id: return an array of objects with the id of each inserted row. all: return the full row data for all inserted rows. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  insertedRows?: number | null
+} | {
+  id?: number | null
+}[] | {
+  id?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rows.list
+
+`dataTables.rows.list`
+
+List rows of a data table. Retrieve rows from a data table with optional filtering, sorting, and pagination. Requires the dataTableRow:read API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.dataTables.rows.list({ dataTableId: 'Ab3dEf6hIj9kLm2N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `dataTableId` | `string` | Yes | The ID of the data table |
+| `filter` | `string` | No | JSON string of filter conditions |
+| `sortBy` | `string` | No | Sort format: columnName:asc or columnName:desc |
+| `search` | `string` | No | Search text across all string columns |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Paginate through rows by setting the cursor parameter to a nextCursor attribute returned by a previous request. Default value fetches the first "page" of the collection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rows.update
+
+`dataTables.rows.update`
+
+Update rows in a data table. Update rows matching filter conditions in a data table. Requires the dataTableRow:update API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.dataTables.rows.update({
+	dataTableId: 'Ab3dEf6hIj9kLm2N',
+	filter: {
+		filters: [{ columnName: 'example', condition: 'eq', value: 'example' }],
+	},
+	data: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataTableId` | `string` | Yes | The ID of the data table |
+| `filter` | `object` | Yes | Filter conditions to match rows for update. |
+| `data` | `Record<string, string \| number \| boolean \| any \| string \| any>` | Yes | Column values to update |
+| `returnData` | `boolean` | No | Set to true to return the updated row(s). Set to false to return true on success. |
+| `dryRun` | `boolean` | No | Set to true to preview the change without saving it. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  type?: and | or,
+  filters: {
+    columnName: string,
+    condition: eq | neq | like | ilike | gt | gte | lt | lte,
+    value: string | number | boolean | string | any | any
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+boolean | {
+  id?: number | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  dryRunState?: string | null
+}[] | {
+  id?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rows.upsert
+
+`dataTables.rows.upsert`
+
+Upsert a row in a data table. Update an existing row, or insert a new one if no row matches the filter conditions. Requires the dataTableRow:upsert API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.dataTables.rows.upsert({
+	dataTableId: 'Ab3dEf6hIj9kLm2N',
+	filter: {
+		filters: [{ columnName: 'example', condition: 'eq', value: 'example' }],
+	},
+	data: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `dataTableId` | `string` | Yes | The ID of the data table |
+| `filter` | `object` | Yes | Filter conditions to match an existing row. If no row matches, n8n inserts a new row. |
+| `data` | `Record<string, string \| number \| boolean \| any \| string \| any>` | Yes | Column values for the row |
+| `returnData` | `boolean` | No | Set to true to return the upserted row(s): the matching rows if updated, or the new row if one was inserted. Set to false to return true on success. |
+| `dryRun` | `boolean` | No | Set to true to preview the change without saving it. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  type?: and | or,
+  filters: {
+    columnName: string,
+    condition: eq | neq | like | ilike | gt | gte | lt | lte,
+    value: string | number | boolean | string | any | any
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+boolean | {
+  id?: number | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  dryRunState?: string | null
+}[] | {
+  id?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`dataTables.update`
+
+Update a data table. Update a data table's name. Requires the dataTable:update API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.dataTables.update({ dataTableId: 'Ab3dEf6hIj9kLm2N', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataTableId` | `string` | Yes | The ID of the data table |
+| `name` | `string` | Yes | New name for the data table |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the data table |
+| `name` | `string \| null` | No | Name of the data table |
+| `columns` | `object[] \| null` | No | Column definitions |
+| `projectId` | `string \| null` | No | ID of the project this table belongs to |
+| `createdAt` | `string \| null` | No | Timestamp when the table was created |
+| `updatedAt` | `string \| null` | No | Timestamp when the table was last updated |
+| `sizeBytes` | `number \| null` | No | Physical storage in bytes, including indexes and internal overhead. Not reduced immediately by row deletion, and may be a few seconds stale. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  index?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

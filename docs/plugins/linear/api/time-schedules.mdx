@@ -1,0 +1,522 @@
+---
+title: "Linear API: Time Schedules"
+sidebarTitle: "Time Schedules"
+description: "Linear API reference for Time Schedules: 7 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeSchedules.create`
+
+Creates an API-managed on-call schedule in the workspace. Provide a name and the complete list of shifts, then reference the returned schedule ID from a triage responsibility to use it for a team. An OAuth-created schedule is owned by that application for later updates and deletion.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.timeSchedules.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The properties of the time schedule to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  config?: {
+    nextShiftByUserId: {
+    } | any[] | string | number | boolean
+  } | null,
+  entries: Record<string, any>[],
+  externalId?: string | null,
+  externalUrl?: string | null,
+  id?: string | null,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `timeSchedule` | `object \| null` | No | The time schedule that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="timeSchedule full type">
+
+```text
+{
+  archivedAt?: string | null,
+  config?: {
+    nextShiftByUserId?: any | null
+  } | null,
+  createdAt?: string | null,
+  entries?: {
+    endsAt?: string | null,
+    startsAt?: string | null,
+    userEmail?: string | null,
+    userId?: string | null
+  }[] | null,
+  externalId?: string | null,
+  externalUrl?: string | null,
+  id?: string | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`timeSchedules.delete`
+
+Deletes an API-managed schedule and replaces linked triage responsibilities with available fallback users. The same ownership and team-management requirements as timeScheduleUpdate apply. Integration-synced schedules cannot be deleted here.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.timeSchedules.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the time schedule to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`timeSchedules.get`
+
+Retrieves an accessible time schedule by UUID, including archived schedules.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.timeSchedules.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the time schedule to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `config` | `object \| null` | No | [ALPHA] The schedule configuration. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `entries` | `object[] \| null` | No | Non-overlapping shifts used to determine the current on-call user. Null if no entries are stored. |
+| `externalId` | `string \| null` | No | Schedule identifier in the external service. Unique within the workspace; null for a schedule without an external reference. |
+| `externalUrl` | `string \| null` | No | URL of the schedule in its source service. Null if not set. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `integration` | `object \| null` | No | The integration that syncs this schedule. Null for a schedule managed directly through the API. |
+| `name` | `string \| null` | No | The name of the schedule. |
+| `organization` | `object \| null` | No | The workspace of the schedule. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  nextShiftByUserId?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entries full type">
+
+```text
+{
+  endsAt?: string | null,
+  startsAt?: string | null,
+  userEmail?: string | null,
+  userId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timeSchedules.list`
+
+Returns the on-call schedules the caller can access, including API-managed and integration-managed schedules. Use the connection arguments to paginate. The integration and externalId fields identify where a schedule comes from. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.timeSchedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  config?: {
+    nextShiftByUserId?: any | null
+  } | null,
+  createdAt?: string | null,
+  entries?: {
+    endsAt?: string | null,
+    startsAt?: string | null,
+    userEmail?: string | null,
+    userId?: string | null
+  }[] | null,
+  externalId?: string | null,
+  externalUrl?: string | null,
+  id?: string | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refreshIntegrationSchedule
+
+`timeSchedules.refreshIntegrationSchedule`
+
+Requests a refresh of a schedule managed by an integration. The schedule must have an associated integration. Success means the refresh was queued; the returned timeSchedule may still contain its previous shifts. Query the schedule again to read the refreshed entries.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.timeSchedules.refreshIntegrationSchedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the time schedule to refresh. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `timeSchedule` | `object \| null` | No | The time schedule that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="timeSchedule full type">
+
+```text
+{
+  archivedAt?: string | null,
+  config?: {
+    nextShiftByUserId?: any | null
+  } | null,
+  createdAt?: string | null,
+  entries?: {
+    endsAt?: string | null,
+    startsAt?: string | null,
+    userEmail?: string | null,
+    userId?: string | null
+  }[] | null,
+  externalId?: string | null,
+  externalUrl?: string | null,
+  id?: string | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timeSchedules.update`
+
+Updates an unarchived, API-managed schedule. Omitted fields remain unchanged; entries replaces every existing shift. OAuth callers can update only schedules created by the same application.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.timeSchedules.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the time schedule to update. |
+| `input` | `object` | Yes | The properties of the time schedule to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  config?: {
+    nextShiftByUserId: {
+    } | any[] | string | number | boolean
+  } | null,
+  entries?: Record<string, any>[] | null,
+  externalId?: string | null,
+  externalUrl?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `timeSchedule` | `object \| null` | No | The time schedule that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="timeSchedule full type">
+
+```text
+{
+  archivedAt?: string | null,
+  config?: {
+    nextShiftByUserId?: any | null
+  } | null,
+  createdAt?: string | null,
+  entries?: {
+    endsAt?: string | null,
+    startsAt?: string | null,
+    userEmail?: string | null,
+    userId?: string | null
+  }[] | null,
+  externalId?: string | null,
+  externalUrl?: string | null,
+  id?: string | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertExternal
+
+`timeSchedules.upsertExternal`
+
+Finds an unarchived schedule by its workspace-unique externalId and updates it, or creates one if none exists. For a new schedule, include name and the same externalId inside input; the lookup argument is not copied into input automatically. A supplied entries list replaces the old shifts.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.timeSchedules.upsertExternal({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | Schedule identifier in the external service, unique within the workspace. |
+| `input` | `object` | Yes | The properties of the time schedule to insert or update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  config?: {
+    nextShiftByUserId: {
+    } | any[] | string | number | boolean
+  } | null,
+  entries?: Record<string, any>[] | null,
+  externalId?: string | null,
+  externalUrl?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `timeSchedule` | `object \| null` | No | The time schedule that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="timeSchedule full type">
+
+```text
+{
+  archivedAt?: string | null,
+  config?: {
+    nextShiftByUserId?: any | null
+  } | null,
+  createdAt?: string | null,
+  entries?: {
+    endsAt?: string | null,
+    startsAt?: string | null,
+    userEmail?: string | null,
+    userId?: string | null
+  }[] | null,
+  externalId?: string | null,
+  externalUrl?: string | null,
+  id?: string | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2873 @@
+---
+title: "GitHub API: Agent Automations"
+sidebarTitle: "Agent Automations"
+description: "GitHub API reference for Agent Automations: 19 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachAutomationTag
+
+`agentAutomations.attachAutomationTag`
+
+Attach an automation tag. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agentAutomations.attachAutomationTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `automation_id` | `string` | Yes | The unique identifier of the automation. |
+| `tag_id` | `string` | Yes | Stable opaque tag ID in the repository authoring scope, not a display name. |
+| `expected_tag_membership_version` | `string` | Yes | The tag_membership_version from the caller's automation read, or version from its membership read, copied unchanged. Empty or stale versions return 409 without a write. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string \| null` | No | Stable automation ID. |
+| `tag_ids` | `(string \| null)[] \| null` | No | Active stable tag IDs. An empty array does not exclude unavailable stored references. |
+| `unavailable_tag_ids` | `(string \| null)[] \| null` | No | Stored IDs with no active same-scope catalog entry. These references still count toward the one-group limit and can be explicitly detached. No names or other catalog metadata are returned. |
+| `version` | `string \| null` | No | Opaque membership version for the next attach or detach. |
+
+
+
+---
+
+## createRepoAutomation
+
+`agentAutomations.createRepoAutomation`
+
+Create an automation for a repository. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agentAutomations.createRepoAutomation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the automation. |
+| `triggers` | `object` | No | Trigger configuration for the automation. |
+| `prompt` | `string` | Yes | The prompt for the automation. |
+| `model` | `string` | No | The model to use for sessions triggered by this automation. Omit or leave empty to let the platform select the model. |
+| `reasoning_effort` | `string \| none \| low \| medium \| high \| xhigh \| max` | No | The reasoning effort to use for sessions triggered by this automation. Omit or leave empty to use the model's default. |
+| `tools` | `string[]` | No | The tools available to the automation. |
+| `enabled` | `boolean` | No | Whether the automation should be created enabled. Defaults to true when omitted. |
+| `type` | `personal \| shared` | No | The type of automation, fixed at creation. `personal` keeps it private to its creator and its runs act as that user. `shared` makes it belong to the repository, visible to anyone with read access to the repository and maintainable by anyone with write access to the repository, and its runs act as the Copilot app rather than as a person. `shared` is rejected when repository ownership is not available for the repository. Supported values: `personal`, `shared`. Defaults to `personal`. |
+| `require_actor_write_permission` | `boolean` | No | When true, event-triggered runs require the event actor to have repo write permission, even when the org's allow_read_access_triggers policy is enabled. When policy validation is enabled, explicitly setting false returns 422 if effective organization or repository policy disallows read-access triggers. If omitted, defaults to false when policy permits read-access triggers, otherwise true. The actor requirement does not apply to interval-scheduled runs, which always run as the automation owner. |
+| `continuous_history` | `boolean` | No | When true, runs of this automation build on the session history of its previous runs, and runs of the same automation are serialized. Not tracked in revision history. Defaults to false. |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  interval?: {
+    cadence: (hourly | daily | weekly)[],
+    hour_utc?: number,
+    day_of_week?: number,
+    minute_utc?: 0 | 15 | 30 | 45,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  issue_opened?: {
+    query?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  issue_labeled?: {
+    query?: string,
+    labels?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  workflow_run?: {
+    workflows: string[],
+    conclusions: failure[],
+    query?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_opened?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_synchronize?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_merged?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  issue_comment?: {
+    query?: string,
+    body_substring?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_comment?: {
+    comment_types: (timeline_comment | review_comment)[],
+    query?: string,
+    paths?: string[],
+    body_substring?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  discussion_opened?: {
+    categories?: string[],
+    body_substring?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  discussion_updated?: {
+    categories?: string[],
+    body_substring?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  discussion_comment?: {
+    comment_types?: (comment | reply)[],
+    categories?: string[],
+    body_substring?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  issue_assigned?: {
+    query?: string,
+    assignees?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_assigned?: {
+    query?: string,
+    paths?: string[],
+    assignees?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  sub_issue_added?: {
+    query?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_ready_for_review?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_labeled?: {
+    query?: string,
+    paths?: string[],
+    labels?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_merge_conflict?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_review_submitted?: {
+    query?: string,
+    paths?: string[],
+    states: (approved | changes_requested | commented)[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_review_requested?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  issue_closed?: {
+    query?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  issue_reopened?: {
+    query?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_closed?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_reopened?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_converted_to_draft?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_review_dismissed?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_review_thread_resolved?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_review_thread_unresolved?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  automation_completed?: {
+    automation_ids: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  automation_failed?: {
+    automation_ids: string[],
+    reasons?: (reported | crashed | timed_out)[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  code_scanning_alert?: {
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  secret_scanning_alert?: {
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  dependabot_alert?: {
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the automation. |
+| `tag_ids` | `(string \| null)[] \| null` | No | Active tag IDs on a repository read that includes tag membership fields. Empty does not exclude unavailable stored references; unavailable_tag_ids lists those references. Absent is not evidence that the automation is untagged. |
+| `unavailable_tag_ids` | `(string \| null)[] \| null` | No | Stored IDs with no active same-scope catalog entry, returned alongside tag_ids on a repository read that includes tag membership fields. These references count toward the one-group limit and can be explicitly detached. No names or other catalog metadata are returned. Absent means membership was not requested or is unavailable in a legacy response. |
+| `tag_membership_version` | `string \| null` | No | Opaque membership version, separate from catalog and automation revision versions. |
+| `name` | `string \| null` | No | The name of the automation. |
+| `enabled` | `boolean \| null` | No | Whether the automation is currently enabled. |
+| `type` | `personal \| shared \| string \| null` | No | The type of automation. `personal` keeps it private to its creator and its runs act as that user. `shared` makes it belong to the repository, visible to anyone with read access to the repository, and its runs act as the Copilot app rather than as a person. |
+| `require_actor_write_permission` | `boolean \| null` | No | When true, event-triggered runs require the event actor to have repo write permission, even when the org's allow_read_access_triggers policy is enabled. Does not apply to interval-scheduled runs, which always run as the automation owner. |
+| `continuous_history` | `boolean \| null` | No | When true, runs of this automation build on the session history of its previous runs, and runs of the same automation are serialized. Not tracked in revision history. |
+| `triggers` | `object \| null` | No | Trigger configuration for the automation. |
+| `prompt` | `string \| null` | No | The prompt for the automation. |
+| `tools` | `(string \| null)[] \| null` | No | The tools available to the automation. |
+| `model` | `string \| null` | No | The model override for sessions triggered by this automation. Absent when the platform selects the model. |
+| `reasoning_effort` | `string \| null` | No | The reasoning effort override for sessions triggered by this automation. Absent when the model's default is used. |
+| `created_at` | `string \| null` | No | When the automation was created. |
+| `updated_at` | `string \| null` | No | When the automation was last updated. |
+| `created_by` | `object \| null` | No | A GitHub user |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  interval?: {
+    cadence?: (hourly | daily | weekly | string | null)[] | null,
+    hour_utc?: number | null,
+    day_of_week?: number | null,
+    minute_utc?: 0 | 15 | 30 | 45 | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_opened?: {
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_labeled?: {
+    query?: string | null,
+    labels?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  workflow_run?: {
+    workflows?: (string | null)[] | null,
+    conclusions?: (failure | string | null)[] | null,
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_opened?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_synchronize?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_merged?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_comment?: {
+    query?: string | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_comment?: {
+    comment_types?: (timeline_comment | review_comment | string | null)[] | null,
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  discussion_opened?: {
+    categories?: (string | null)[] | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  discussion_updated?: {
+    categories?: (string | null)[] | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  discussion_comment?: {
+    comment_types?: (comment | reply | string | null)[] | null,
+    categories?: (string | null)[] | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_assigned?: {
+    query?: string | null,
+    assignees?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_assigned?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    assignees?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  sub_issue_added?: {
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_ready_for_review?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_labeled?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    labels?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_merge_conflict?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_submitted?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    states?: (approved | changes_requested | commented | string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_requested?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_closed?: {
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_reopened?: {
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_closed?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_reopened?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_converted_to_draft?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_dismissed?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_thread_resolved?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_thread_unresolved?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  automation_completed?: {
+    automation_ids?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  automation_failed?: {
+    automation_ids?: (string | null)[] | null,
+    reasons?: (reported | crashed | timed_out | string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  code_scanning_alert?: {
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  secret_scanning_alert?: {
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  dependabot_alert?: {
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRepoAutomationTag
+
+`agentAutomations.createRepoAutomationTag`
+
+Create an automation tag in a repository. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agentAutomations.createRepoAutomationTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `name` | `string` | Yes | Display name for the new tag. |
+| `description` | `string` | No | Description of the new tag. Omit for an empty description. |
+| `idempotency_key` | `string` | Yes | Caller-generated key, 1-256 bytes of UTF-8, that names one logical create, such as a random UUID. When a create's outcome is unknown, retry with the same key: the retry returns the stored tag with its current display fields, even if the retry supplies a different name or description. It does not update the tag. Keys are scoped to the caller and repository. A new key creates a new tag, even when the name matches an existing one. Reusing a key after its tag was deleted returns 409. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable opaque identity, unchanged by rename or deletion. |
+| `name` | `string \| null` | No | Mutable display name, not a lookup key. |
+| `description` | `string \| null` | No | Description of the tag. |
+| `version` | `string \| null` | No | Opaque catalog version for a subsequent update or deletion. |
+| `created_at` | `string \| null` | No | Time the tag was created. |
+| `updated_at` | `string \| null` | No | Time the tag was last changed. |
+
+
+
+---
+
+## createRepoAutomationTask
+
+`agentAutomations.createRepoAutomationTask`
+
+Run an automation. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agentAutomations.createRepoAutomationTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `automation_id` | `string` | Yes | The unique identifier of the automation. |
+| `event` | `manual` | Yes | The event to trigger. Only `manual` is supported. |
+| `context` | `string` | No | Additional context for this automation run, up to 10,000 characters. Supported only when `event` is `manual`. The context supplements the automation's configured instructions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| null` | No | The preallocated ID of the accepted run. The task may not yet be readable, and downstream skips or failures can prevent its creation. |
+| `automation_id` | `string \| null` | No | The ID of the automation that was triggered. |
+| `event` | `manual \| string \| null` | No | The trigger event name, always "manual" for public API runs. |
+
+
+
+---
+
+## deleteRepoAutomation
+
+`agentAutomations.deleteRepoAutomation`
+
+Delete an automation. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.agentAutomations.deleteRepoAutomation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `automation_id` | `string` | Yes | The unique identifier of the automation. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteRepoAutomationTag
+
+`agentAutomations.deleteRepoAutomationTag`
+
+Delete an automation tag in a repository. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.agentAutomations.deleteRepoAutomationTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `tag_id` | `string` | Yes | Stable opaque tag ID in the repository authoring scope, not a display name. |
+| `expected_tag_version` | `string` | Yes | The version from the caller's tag read, copied unchanged. Empty or stale versions return 409 without a write. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## detachAutomationTag
+
+`agentAutomations.detachAutomationTag`
+
+Detach an automation tag. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.agentAutomations.detachAutomationTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `automation_id` | `string` | Yes | The unique identifier of the automation. |
+| `tag_id` | `string` | Yes | Stable opaque tag ID in the repository authoring scope, not a display name. |
+| `expected_tag_membership_version` | `string` | Yes | The tag_membership_version from the caller's automation read, or version from its membership read, copied unchanged. Empty or stale versions return 409 without a write. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string \| null` | No | Stable automation ID. |
+| `tag_ids` | `(string \| null)[] \| null` | No | Active stable tag IDs. An empty array does not exclude unavailable stored references. |
+| `unavailable_tag_ids` | `(string \| null)[] \| null` | No | Stored IDs with no active same-scope catalog entry. These references still count toward the one-group limit and can be explicitly detached. No names or other catalog metadata are returned. |
+| `version` | `string \| null` | No | Opaque membership version for the next attach or detach. |
+
+
+
+---
+
+## editRepoAutomation
+
+`agentAutomations.editRepoAutomation`
+
+Update an automation. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agentAutomations.editRepoAutomation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `automation_id` | `string` | Yes | The unique identifier of the automation. |
+| `name` | `string` | No | The name of the automation. |
+| `enabled` | `boolean` | No | Set to true to enable, false to disable. Omit to leave unchanged. |
+| `require_actor_write_permission` | `boolean` | No | When true, event-triggered runs require the event actor to have repo write permission, even when the org's allow_read_access_triggers policy is enabled. When policy validation is enabled, explicitly setting false returns 422 if effective organization or repository policy disallows read-access triggers. The actor requirement does not apply to interval-scheduled runs, which always run as the automation owner. Omit to leave unchanged. |
+| `continuous_history` | `boolean` | No | When true, runs of this automation build on the session history of its previous runs, and runs of the same automation are serialized. Not tracked in revision history. Omit to leave unchanged. |
+| `model` | `string` | No | The model to use for sessions triggered by this automation. Omit to leave unchanged. Send an empty string to clear the override and let the platform select the model. |
+| `reasoning_effort` | `string \| none \| low \| medium \| high \| xhigh \| max` | No | The reasoning effort to use for sessions triggered by this automation. Omit to leave unchanged. Send an empty string to clear the override and use the model's default. |
+| `triggers` | `object` | No | Trigger configuration for the automation. |
+| `prompt` | `string` | No | The prompt for the automation. |
+| `tools` | `string[]` | No | The tools available to the automation. Send an empty array to clear all tools. |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  interval?: {
+    cadence: (hourly | daily | weekly)[],
+    hour_utc?: number,
+    day_of_week?: number,
+    minute_utc?: 0 | 15 | 30 | 45,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  issue_opened?: {
+    query?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  issue_labeled?: {
+    query?: string,
+    labels?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  workflow_run?: {
+    workflows: string[],
+    conclusions: failure[],
+    query?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_opened?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_synchronize?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_merged?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  issue_comment?: {
+    query?: string,
+    body_substring?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_comment?: {
+    comment_types: (timeline_comment | review_comment)[],
+    query?: string,
+    paths?: string[],
+    body_substring?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  discussion_opened?: {
+    categories?: string[],
+    body_substring?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  discussion_updated?: {
+    categories?: string[],
+    body_substring?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  discussion_comment?: {
+    comment_types?: (comment | reply)[],
+    categories?: string[],
+    body_substring?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  issue_assigned?: {
+    query?: string,
+    assignees?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_assigned?: {
+    query?: string,
+    paths?: string[],
+    assignees?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  sub_issue_added?: {
+    query?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_ready_for_review?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_labeled?: {
+    query?: string,
+    paths?: string[],
+    labels?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_merge_conflict?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_review_submitted?: {
+    query?: string,
+    paths?: string[],
+    states: (approved | changes_requested | commented)[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_review_requested?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  issue_closed?: {
+    query?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  issue_reopened?: {
+    query?: string,
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_closed?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_reopened?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_converted_to_draft?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_review_dismissed?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_review_thread_resolved?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  pull_request_review_thread_unresolved?: {
+    query?: string,
+    paths?: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  automation_completed?: {
+    automation_ids: string[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  automation_failed?: {
+    automation_ids: string[],
+    reasons?: (reported | crashed | timed_out)[],
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  code_scanning_alert?: {
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  secret_scanning_alert?: {
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  },
+  dependabot_alert?: {
+    write_scope?: trigger | repository,
+    allow_copilot_triggers?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the automation. |
+| `tag_ids` | `(string \| null)[] \| null` | No | Active tag IDs on a repository read that includes tag membership fields. Empty does not exclude unavailable stored references; unavailable_tag_ids lists those references. Absent is not evidence that the automation is untagged. |
+| `unavailable_tag_ids` | `(string \| null)[] \| null` | No | Stored IDs with no active same-scope catalog entry, returned alongside tag_ids on a repository read that includes tag membership fields. These references count toward the one-group limit and can be explicitly detached. No names or other catalog metadata are returned. Absent means membership was not requested or is unavailable in a legacy response. |
+| `tag_membership_version` | `string \| null` | No | Opaque membership version, separate from catalog and automation revision versions. |
+| `name` | `string \| null` | No | The name of the automation. |
+| `enabled` | `boolean \| null` | No | Whether the automation is currently enabled. |
+| `type` | `personal \| shared \| string \| null` | No | The type of automation. `personal` keeps it private to its creator and its runs act as that user. `shared` makes it belong to the repository, visible to anyone with read access to the repository, and its runs act as the Copilot app rather than as a person. |
+| `require_actor_write_permission` | `boolean \| null` | No | When true, event-triggered runs require the event actor to have repo write permission, even when the org's allow_read_access_triggers policy is enabled. Does not apply to interval-scheduled runs, which always run as the automation owner. |
+| `continuous_history` | `boolean \| null` | No | When true, runs of this automation build on the session history of its previous runs, and runs of the same automation are serialized. Not tracked in revision history. |
+| `triggers` | `object \| null` | No | Trigger configuration for the automation. |
+| `prompt` | `string \| null` | No | The prompt for the automation. |
+| `tools` | `(string \| null)[] \| null` | No | The tools available to the automation. |
+| `model` | `string \| null` | No | The model override for sessions triggered by this automation. Absent when the platform selects the model. |
+| `reasoning_effort` | `string \| null` | No | The reasoning effort override for sessions triggered by this automation. Absent when the model's default is used. |
+| `created_at` | `string \| null` | No | When the automation was created. |
+| `updated_at` | `string \| null` | No | When the automation was last updated. |
+| `created_by` | `object \| null` | No | A GitHub user |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  interval?: {
+    cadence?: (hourly | daily | weekly | string | null)[] | null,
+    hour_utc?: number | null,
+    day_of_week?: number | null,
+    minute_utc?: 0 | 15 | 30 | 45 | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_opened?: {
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_labeled?: {
+    query?: string | null,
+    labels?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  workflow_run?: {
+    workflows?: (string | null)[] | null,
+    conclusions?: (failure | string | null)[] | null,
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_opened?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_synchronize?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_merged?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_comment?: {
+    query?: string | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_comment?: {
+    comment_types?: (timeline_comment | review_comment | string | null)[] | null,
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  discussion_opened?: {
+    categories?: (string | null)[] | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  discussion_updated?: {
+    categories?: (string | null)[] | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  discussion_comment?: {
+    comment_types?: (comment | reply | string | null)[] | null,
+    categories?: (string | null)[] | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_assigned?: {
+    query?: string | null,
+    assignees?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_assigned?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    assignees?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  sub_issue_added?: {
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_ready_for_review?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_labeled?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    labels?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_merge_conflict?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_submitted?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    states?: (approved | changes_requested | commented | string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_requested?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_closed?: {
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_reopened?: {
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_closed?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_reopened?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_converted_to_draft?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_dismissed?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_thread_resolved?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_thread_unresolved?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  automation_completed?: {
+    automation_ids?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  automation_failed?: {
+    automation_ids?: (string | null)[] | null,
+    reasons?: (reported | crashed | timed_out | string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  code_scanning_alert?: {
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  secret_scanning_alert?: {
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  dependabot_alert?: {
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAutomationRevision
+
+`agentAutomations.getAutomationRevision`
+
+Get an automation revision. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentAutomations.getAutomationRevision({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `automation_id` | `string` | Yes | The unique identifier of the automation. |
+| `revision_id` | `string` | Yes | The unique identifier of the automation revision. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of this revision. |
+| `automation_id` | `string \| null` | No | The automation this revision belongs to. |
+| `revision_number` | `number \| null` | No | Position of this revision in the automation's history, starting at 1. |
+| `change_type` | `created \| edited \| enabled \| disabled \| deleted \| rolled_back \| unknown \| string \| null` | No | The kind of change recorded by the revision. |
+| `creator` | `object \| null` | No | The automation's original creator. Omitted when not recorded. |
+| `editor` | `object \| null` | No | The person who made this change. Omitted for system changes and legacy records. |
+| `editor_type` | `user \| system \| unknown \| string \| null` | No | The kind of actor that made the change. |
+| `changed_at` | `string \| null` | No | When the change was applied. |
+| `restored_from_revision_id` | `string \| null` | No | The revision a rollback restored. Present only when `change_type` is `rolled_back`. |
+| `snapshot` | `object \| null` | No | The automation's public detail representation after the change, including its enabled state at configuration-save time, not its current lifecycle state. Legacy deleted revisions are identified by `change_type`. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="editor full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="snapshot full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  type?: personal | shared | string | null,
+  require_actor_write_permission?: boolean | null,
+  triggers?: {
+    interval?: {
+      cadence?: (hourly | daily | weekly | string | null)[] | null,
+      hour_utc?: number | null,
+      day_of_week?: number | null,
+      minute_utc?: 0 | 15 | 30 | 45 | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    issue_opened?: {
+      query?: string | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    issue_labeled?: {
+      query?: string | null,
+      labels?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    workflow_run?: {
+      workflows?: (string | null)[] | null,
+      conclusions?: (failure | string | null)[] | null,
+      query?: string | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_opened?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_synchronize?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_merged?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    issue_comment?: {
+      query?: string | null,
+      body_substring?: string | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_comment?: {
+      comment_types?: (timeline_comment | review_comment | string | null)[] | null,
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      body_substring?: string | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    discussion_opened?: {
+      categories?: (string | null)[] | null,
+      body_substring?: string | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    discussion_updated?: {
+      categories?: (string | null)[] | null,
+      body_substring?: string | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    discussion_comment?: {
+      comment_types?: (comment | reply | string | null)[] | null,
+      categories?: (string | null)[] | null,
+      body_substring?: string | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    issue_assigned?: {
+      query?: string | null,
+      assignees?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_assigned?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      assignees?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    sub_issue_added?: {
+      query?: string | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_ready_for_review?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_labeled?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      labels?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_merge_conflict?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_review_submitted?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      states?: (approved | changes_requested | commented | string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_review_requested?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    issue_closed?: {
+      query?: string | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    issue_reopened?: {
+      query?: string | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_closed?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_reopened?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_converted_to_draft?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_review_dismissed?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_review_thread_resolved?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    pull_request_review_thread_unresolved?: {
+      query?: string | null,
+      paths?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    automation_completed?: {
+      automation_ids?: (string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    automation_failed?: {
+      automation_ids?: (string | null)[] | null,
+      reasons?: (reported | crashed | timed_out | string | null)[] | null,
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    code_scanning_alert?: {
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    secret_scanning_alert?: {
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null,
+    dependabot_alert?: {
+      write_scope?: trigger | repository | string | null,
+      allow_copilot_triggers?: boolean | null
+    } | null
+  } | null,
+  prompt?: string | null,
+  tools?: (string | null)[] | null,
+  model?: string | null,
+  reasoning_effort?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by?: {
+    id?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRepoAutomation
+
+`agentAutomations.getRepoAutomation`
+
+Get an automation. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentAutomations.getRepoAutomation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `automation_id` | `string` | Yes | The unique identifier of the automation. |
+| `is_tag_membership_included` | `boolean` | No | Opt into tag membership fields: tag_ids, unavailable_tag_ids and tag_membership_version. Unavailable tag storage or policy returns an error, not an empty membership. Omit to preserve the legacy response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the automation. |
+| `tag_ids` | `(string \| null)[] \| null` | No | Active tag IDs on a repository read that includes tag membership fields. Empty does not exclude unavailable stored references; unavailable_tag_ids lists those references. Absent is not evidence that the automation is untagged. |
+| `unavailable_tag_ids` | `(string \| null)[] \| null` | No | Stored IDs with no active same-scope catalog entry, returned alongside tag_ids on a repository read that includes tag membership fields. These references count toward the one-group limit and can be explicitly detached. No names or other catalog metadata are returned. Absent means membership was not requested or is unavailable in a legacy response. |
+| `tag_membership_version` | `string \| null` | No | Opaque membership version, separate from catalog and automation revision versions. |
+| `name` | `string \| null` | No | The name of the automation. |
+| `enabled` | `boolean \| null` | No | Whether the automation is currently enabled. |
+| `type` | `personal \| shared \| string \| null` | No | The type of automation. `personal` keeps it private to its creator and its runs act as that user. `shared` makes it belong to the repository, visible to anyone with read access to the repository, and its runs act as the Copilot app rather than as a person. |
+| `require_actor_write_permission` | `boolean \| null` | No | When true, event-triggered runs require the event actor to have repo write permission, even when the org's allow_read_access_triggers policy is enabled. Does not apply to interval-scheduled runs, which always run as the automation owner. |
+| `continuous_history` | `boolean \| null` | No | When true, runs of this automation build on the session history of its previous runs, and runs of the same automation are serialized. Not tracked in revision history. |
+| `triggers` | `object \| null` | No | Trigger configuration for the automation. |
+| `prompt` | `string \| null` | No | The prompt for the automation. |
+| `tools` | `(string \| null)[] \| null` | No | The tools available to the automation. |
+| `model` | `string \| null` | No | The model override for sessions triggered by this automation. Absent when the platform selects the model. |
+| `reasoning_effort` | `string \| null` | No | The reasoning effort override for sessions triggered by this automation. Absent when the model's default is used. |
+| `created_at` | `string \| null` | No | When the automation was created. |
+| `updated_at` | `string \| null` | No | When the automation was last updated. |
+| `created_by` | `object \| null` | No | A GitHub user |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  interval?: {
+    cadence?: (hourly | daily | weekly | string | null)[] | null,
+    hour_utc?: number | null,
+    day_of_week?: number | null,
+    minute_utc?: 0 | 15 | 30 | 45 | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_opened?: {
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_labeled?: {
+    query?: string | null,
+    labels?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  workflow_run?: {
+    workflows?: (string | null)[] | null,
+    conclusions?: (failure | string | null)[] | null,
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_opened?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_synchronize?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_merged?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_comment?: {
+    query?: string | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_comment?: {
+    comment_types?: (timeline_comment | review_comment | string | null)[] | null,
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  discussion_opened?: {
+    categories?: (string | null)[] | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  discussion_updated?: {
+    categories?: (string | null)[] | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  discussion_comment?: {
+    comment_types?: (comment | reply | string | null)[] | null,
+    categories?: (string | null)[] | null,
+    body_substring?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_assigned?: {
+    query?: string | null,
+    assignees?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_assigned?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    assignees?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  sub_issue_added?: {
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_ready_for_review?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_labeled?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    labels?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_merge_conflict?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_submitted?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    states?: (approved | changes_requested | commented | string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_requested?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_closed?: {
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  issue_reopened?: {
+    query?: string | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_closed?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_reopened?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_converted_to_draft?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_dismissed?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_thread_resolved?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  pull_request_review_thread_unresolved?: {
+    query?: string | null,
+    paths?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  automation_completed?: {
+    automation_ids?: (string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  automation_failed?: {
+    automation_ids?: (string | null)[] | null,
+    reasons?: (reported | crashed | timed_out | string | null)[] | null,
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  code_scanning_alert?: {
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  secret_scanning_alert?: {
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null,
+  dependabot_alert?: {
+    write_scope?: trigger | repository | string | null,
+    allow_copilot_triggers?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRepoAutomationTag
+
+`agentAutomations.getRepoAutomationTag`
+
+Get an automation tag in a repository. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentAutomations.getRepoAutomationTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `tag_id` | `string` | Yes | Stable opaque tag ID in the repository authoring scope, not a display name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable opaque identity, unchanged by rename or deletion. |
+| `name` | `string \| null` | No | Mutable display name, not a lookup key. |
+| `description` | `string \| null` | No | Description of the tag. |
+| `version` | `string \| null` | No | Opaque catalog version for a subsequent update or deletion. |
+| `created_at` | `string \| null` | No | Time the tag was created. |
+| `updated_at` | `string \| null` | No | Time the tag was last changed. |
+
+
+
+---
+
+## listAutomationRevisions
+
+`agentAutomations.listAutomationRevisions`
+
+List revisions for an automation. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentAutomations.listAutomationRevisions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `automation_id` | `string` | Yes | The unique identifier of the automation. |
+| `cursor` | `string` | No | Opaque cursor identifying where to continue reading revision history, taken from the `next` link of a previous response. Omit to start from the most recent revision. |
+| `per_page` | `number` | No | The number of results per page (max 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revisions` | `object[] \| null` | No | Revisions ordered by revision number descending. |
+
+<AccordionGroup>
+<Accordion title="revisions full type">
+
+```text
+(
+  {
+    id?: string | null,
+    automation_id?: string | null,
+    revision_number?: number | null,
+    change_type?: created | edited | enabled | disabled | deleted | rolled_back | unknown | string | null,
+    creator?: {
+      id?: number | null
+    } | null,
+    editor?: {
+      id?: number | null
+    } | null,
+    editor_type?: user | system | unknown | string | null,
+    changed_at?: string | null,
+    restored_from_revision_id?: string | null,
+    snapshot?: {
+      id?: string | null,
+      name?: string | null,
+      enabled?: boolean | null,
+      type?: personal | shared | string | null,
+      require_actor_write_permission?: boolean | null,
+      triggers?: {
+        interval?: {
+          cadence?: (hourly | daily | weekly | string | null)[] | null,
+          hour_utc?: number | null,
+          day_of_week?: number | null,
+          minute_utc?: 0 | 15 | 30 | 45 | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        issue_opened?: {
+          query?: string | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        issue_labeled?: {
+          query?: string | null,
+          labels?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        workflow_run?: {
+          workflows?: (string | null)[] | null,
+          conclusions?: (failure | string | null)[] | null,
+          query?: string | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_opened?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_synchronize?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_merged?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        issue_comment?: {
+          query?: string | null,
+          body_substring?: string | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_comment?: {
+          comment_types?: (timeline_comment | review_comment | string | null)[] | null,
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          body_substring?: string | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        discussion_opened?: {
+          categories?: (string | null)[] | null,
+          body_substring?: string | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        discussion_updated?: {
+          categories?: (string | null)[] | null,
+          body_substring?: string | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        discussion_comment?: {
+          comment_types?: (comment | reply | string | null)[] | null,
+          categories?: (string | null)[] | null,
+          body_substring?: string | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        issue_assigned?: {
+          query?: string | null,
+          assignees?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_assigned?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          assignees?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        sub_issue_added?: {
+          query?: string | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_ready_for_review?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_labeled?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          labels?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_merge_conflict?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_review_submitted?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          states?: (approved | changes_requested | commented | string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_review_requested?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        issue_closed?: {
+          query?: string | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        issue_reopened?: {
+          query?: string | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_closed?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_reopened?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_converted_to_draft?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_review_dismissed?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_review_thread_resolved?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        pull_request_review_thread_unresolved?: {
+          query?: string | null,
+          paths?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        automation_completed?: {
+          automation_ids?: (string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        automation_failed?: {
+          automation_ids?: (string | null)[] | null,
+          reasons?: (reported | crashed | timed_out | string | null)[] | null,
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        code_scanning_alert?: {
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        secret_scanning_alert?: {
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null,
+        dependabot_alert?: {
+          write_scope?: trigger | repository | string | null,
+          allow_copilot_triggers?: boolean | null
+        } | null
+      } | null,
+      prompt?: string | null,
+      tools?: (string | null)[] | null,
+      model?: string | null,
+      reasoning_effort?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      created_by?: {
+        id?: number | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAutomations
+
+`agentAutomations.listAutomations`
+
+List automations for user. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentAutomations.listAutomations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number of the results to fetch. |
+| `per_page` | `number` | No | The number of results per page (max 100). |
+| `type` | `personal \| shared` | No | Filter automations by type. `personal` returns automations owned by their creator, `shared` returns automations owned by the repository. Omit to return both. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    tools?: (string | null)[] | null,
+    id?: string | null,
+    repository?: {
+      id?: number | null,
+      owner?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    type?: personal | shared | string | null,
+    require_actor_write_permission?: boolean | null,
+    model?: string | null,
+    reasoning_effort?: string | null,
+    triggers?: {
+      interval?: {
+        cadence?: (hourly | daily | weekly | string | null)[] | null,
+        hour_utc?: number | null,
+        day_of_week?: number | null,
+        minute_utc?: 0 | 15 | 30 | 45 | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      issue_opened?: {
+        query?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      issue_labeled?: {
+        query?: string | null,
+        labels?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      workflow_run?: {
+        workflows?: (string | null)[] | null,
+        conclusions?: (failure | string | null)[] | null,
+        query?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_opened?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_synchronize?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_merged?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      issue_comment?: {
+        query?: string | null,
+        body_substring?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_comment?: {
+        comment_types?: (timeline_comment | review_comment | string | null)[] | null,
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        body_substring?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      discussion_opened?: {
+        categories?: (string | null)[] | null,
+        body_substring?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      discussion_updated?: {
+        categories?: (string | null)[] | null,
+        body_substring?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      discussion_comment?: {
+        comment_types?: (comment | reply | string | null)[] | null,
+        categories?: (string | null)[] | null,
+        body_substring?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      issue_assigned?: {
+        query?: string | null,
+        assignees?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_assigned?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        assignees?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      sub_issue_added?: {
+        query?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_ready_for_review?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_labeled?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        labels?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_merge_conflict?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_review_submitted?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        states?: (approved | changes_requested | commented | string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_review_requested?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      issue_closed?: {
+        query?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      issue_reopened?: {
+        query?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_closed?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_reopened?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_converted_to_draft?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_review_dismissed?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_review_thread_resolved?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_review_thread_unresolved?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      automation_completed?: {
+        automation_ids?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      automation_failed?: {
+        automation_ids?: (string | null)[] | null,
+        reasons?: (reported | crashed | timed_out | string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      code_scanning_alert?: {
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      secret_scanning_alert?: {
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      dependabot_alert?: {
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    created_by?: {
+      id?: number | null
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAvailableRepoAutomationTools
+
+`agentAutomations.listAvailableRepoAutomationTools`
+
+List available automation tools for a repository. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentAutomations.listAvailableRepoAutomationTools({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_groups` | `object[] \| null` | No | Caller-filtered built-in automation tool groups. |
+| `mcp_servers` | `object[] \| null` | No | Configured repository MCP servers, sorted by name. Empty when repository MCP is disabled or unconfigured. |
+
+<AccordionGroup>
+<Accordion title="tool_groups full type">
+
+```text
+(
+  {
+    id?: string | null,
+    title?: string | null,
+    tools?: (
+      {
+        id?: string | null,
+        title?: string | null,
+        description?: string | null,
+        scope?: read | write | string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="mcp_servers full type">
+
+```text
+(
+  {
+    name?: string | null,
+    tools?: (
+      {
+        id?: string | null
+      } | null
+    )[] | null,
+    supports_wildcard?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableRepoAutomationTriggers
+
+`agentAutomations.listAvailableRepoAutomationTriggers`
+
+List available automation triggers for a repository. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentAutomations.listAvailableRepoAutomationTriggers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null,
+    fields?: (
+      {
+        id?: string | null,
+        label?: string | null,
+        required?: boolean | null,
+        description?: string | null,
+        schema?: {
+          type?: string | string | null,
+          enum?: (string | null)[] | null,
+          minLength?: number | null
+        } | {
+          type?: array | string | null,
+          items?: {
+            type?: string | string | null,
+            enum?: (string | null)[] | null,
+            minLength?: number | null
+          } | null,
+          minItems?: number | null,
+          maxItems?: number | null,
+          uniqueItems?: boolean | null
+        } | {
+          type?: integer | string | null,
+          enum?: (number | null)[] | null,
+          minimum?: number | null,
+          maximum?: number | null
+        } | null
+      } | null
+    )[] | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRepoAutomations
+
+`agentAutomations.listRepoAutomations`
+
+List automations for a repository. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentAutomations.listRepoAutomations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `per_page` | `number` | No | The number of results per page (max 100). |
+| `type` | `personal \| shared` | No | Filter automations by type. `personal` returns automations owned by their creator, `shared` returns automations owned by the repository. Omit to return both. |
+| `tag_id` | `string` | No | Filter automations by one active tag ID. Tag membership fields are included. Authorization and tag filtering precede totals and pagination. Omit to include both tagged and untagged automations. Names and special Untagged values are not supported. |
+| `is_tag_membership_included` | `boolean` | No | Opt into tag membership fields: tag_ids, unavailable_tag_ids and tag_membership_version. Unavailable tag storage or policy returns an error, not an empty membership. Omit to preserve the legacy response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automations` | `object[] \| null` | No | List of automations in the repository |
+| `total_count` | `number \| null` | No | Total count of caller-visible automations matching the supplied filters (across all pages) |
+
+<AccordionGroup>
+<Accordion title="automations full type">
+
+```text
+(
+  {
+    tools?: (string | null)[] | null,
+    id?: string | null,
+    tag_ids?: (string | null)[] | null,
+    unavailable_tag_ids?: (string | null)[] | null,
+    tag_membership_version?: string | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    type?: personal | shared | string | null,
+    require_actor_write_permission?: boolean | null,
+    model?: string | null,
+    reasoning_effort?: string | null,
+    triggers?: {
+      interval?: {
+        cadence?: (hourly | daily | weekly | string | null)[] | null,
+        hour_utc?: number | null,
+        day_of_week?: number | null,
+        minute_utc?: 0 | 15 | 30 | 45 | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      issue_opened?: {
+        query?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      issue_labeled?: {
+        query?: string | null,
+        labels?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      workflow_run?: {
+        workflows?: (string | null)[] | null,
+        conclusions?: (failure | string | null)[] | null,
+        query?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_opened?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_synchronize?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_merged?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      issue_comment?: {
+        query?: string | null,
+        body_substring?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_comment?: {
+        comment_types?: (timeline_comment | review_comment | string | null)[] | null,
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        body_substring?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      discussion_opened?: {
+        categories?: (string | null)[] | null,
+        body_substring?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      discussion_updated?: {
+        categories?: (string | null)[] | null,
+        body_substring?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      discussion_comment?: {
+        comment_types?: (comment | reply | string | null)[] | null,
+        categories?: (string | null)[] | null,
+        body_substring?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      issue_assigned?: {
+        query?: string | null,
+        assignees?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_assigned?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        assignees?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      sub_issue_added?: {
+        query?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_ready_for_review?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_labeled?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        labels?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_merge_conflict?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_review_submitted?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        states?: (approved | changes_requested | commented | string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_review_requested?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      issue_closed?: {
+        query?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      issue_reopened?: {
+        query?: string | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_closed?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_reopened?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_converted_to_draft?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_review_dismissed?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_review_thread_resolved?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      pull_request_review_thread_unresolved?: {
+        query?: string | null,
+        paths?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      automation_completed?: {
+        automation_ids?: (string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      automation_failed?: {
+        automation_ids?: (string | null)[] | null,
+        reasons?: (reported | crashed | timed_out | string | null)[] | null,
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      code_scanning_alert?: {
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      secret_scanning_alert?: {
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null,
+      dependabot_alert?: {
+        write_scope?: trigger | repository | string | null,
+        allow_copilot_triggers?: boolean | null
+      } | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    created_by?: {
+      id?: number | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepoAutomationTags
+
+`agentAutomations.listRepoAutomationTags`
+
+List automation tags in a repository. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentAutomations.listRepoAutomationTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `per_page` | `number` | No | The number of results per page (max 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | Tags on this page, ordered by stable ID. |
+| `total_count` | `number \| null` | No | Total caller-visible tags before pagination, not the raw catalog count. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    version?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepoAutomationTasks
+
+`agentAutomations.listRepoAutomationTasks`
+
+List tasks for an automation in a repository. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentAutomations.listRepoAutomationTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `automation_id` | `string` | Yes | The unique identifier of the automation. |
+| `per_page` | `number` | No | The number of results per page (max 100). |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `sort` | `updated_at \| created_at` | No | The field to sort results by. Can be `updated_at` or `created_at`. |
+| `direction` | `asc \| desc` | No | The direction to sort results. Can be `asc` or `desc`. |
+| `state` | `string` | No | Comma-separated list of task states to filter by. Can be any combination of: `queued`, `in_progress`, `completed`, `failed`, `idle`, `waiting_for_user`, `timed_out`, `cancelled`. |
+| `is_archived` | `boolean` | No | Filter by archived status. When `true`, returns only archived tasks. When `false` or omitted, returns only non-archived tasks. Defaults to `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | Tasks created by the automation. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+(
+  {
+    id?: string | null,
+    url?: string | null,
+    html_url?: string | null,
+    name?: string | null,
+    clients?: (
+      {
+        integration_id?: string | null,
+        slug?: string | null,
+        creator?: boolean | null
+      } | null
+    )[] | null,
+    creator?: {
+      id?: number | null
+    } | null,
+    creator_type?: user | organization | string | null,
+    user_collaborators?: (
+      {
+        id?: number | null
+      } | null
+    )[] | null,
+    owner?: {
+      id?: number | null
+    } | null,
+    repository?: {
+      id?: number | null
+    } | null,
+    state?: queued | in_progress | completed | failed | idle | waiting_for_user | timed_out | cancelled | string | null,
+    session_count?: number | null,
+    artifacts?: (
+      {
+        provider?: github | string | null,
+        type?: pull | branch | string | null,
+        data?: {
+          id?: number | null,
+          global_id?: string | null
+        } | {
+          head_ref?: string | null,
+          base_ref?: string | null
+        } | null
+      } | null
+    )[] | null,
+    archived_at?: string | null | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    custom_agent?: {
+      id?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRepoAutomationTag
+
+`agentAutomations.updateRepoAutomationTag`
+
+Update an automation tag in a repository. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agentAutomations.updateRepoAutomationTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `tag_id` | `string` | Yes | Stable opaque tag ID in the repository authoring scope, not a display name. |
+| `name` | `string` | No | Replacement display name. |
+| `description` | `string` | No | Replacement description. An empty string clears the description. |
+| `expected_tag_version` | `string` | Yes | The version from the caller's tag read, copied unchanged. Missing versions return 422; empty or stale versions return 409 without a write. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable opaque identity, unchanged by rename or deletion. |
+| `name` | `string \| null` | No | Mutable display name, not a lookup key. |
+| `description` | `string \| null` | No | Description of the tag. |
+| `version` | `string \| null` | No | Opaque catalog version for a subsequent update or deletion. |
+| `created_at` | `string \| null` | No | Time the tag was created. |
+| `updated_at` | `string \| null` | No | Time the tag was last changed. |
+
+
+
+---
+

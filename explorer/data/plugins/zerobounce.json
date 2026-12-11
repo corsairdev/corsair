@@ -1,0 +1,4171 @@
+{
+  "id": "zerobounce",
+  "displayName": "ZeroBounce",
+  "description": "Email validation and list hygiene with ZeroBounce - validate one address or a batch of 100 in real time, run bulk validation, AI scoring, email finder and domain search files, check activity data, find a person's email or a company's address format, sample a list with the free List Evaluator, manage allow and block rules, run inbox placement tests, run bulk jobs on files in Amazon S3 or SFTP, and manage Warmup sending accounts, seeds, statistics and signed Warmup webhooks (ZeroBounce ONE).",
+  "npmPackageName": "@corsair-dev/zerobounce",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 85,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "email",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "warmup_api_key",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "zerobounce.api.account.getCredits",
+      "shortPath": "account.getCredits",
+      "description": "Get the number of validation credits left on the account. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Credits",
+            "optional": false,
+            "type": "number | string",
+            "description": "Credits left. The live API sends a string holding an integer; the docs show a number."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.account.getUsage",
+      "shortPath": "account.getUsage",
+      "description": "Count the API validations between two dates (YYYY-MM-DD), split by status and by every sub-status (sub_status_disposable, sub_status_greylisted and so on). Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "First day of the period, as YYYY-MM-DD."
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string",
+            "description": "Last day of the period, as YYYY-MM-DD."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Validations in the period."
+          },
+          {
+            "key": "status_valid",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status_invalid",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status_catch_all",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status_do_not_mail",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status_spamtrap",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status_unknown",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Start of the period, as ZeroBounce writes it (M/D/YYYY)."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.activity.get",
+      "shortPath": "activity.get",
+      "description": "Check whether ZeroBounce has seen an email address active recently: found, how many days ago (30, 60, 90, 180, 365 or 365+) and when it was first seen.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The address to look up."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "found",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether ZeroBounce has activity data for it."
+          },
+          {
+            "key": "active_in_days",
+            "optional": true,
+            "type": "string | number | boolean | null",
+            "description": "Last seen active within 30, 60, 90, 180, 365 or 365+ days."
+          },
+          {
+            "key": "active_first_seen",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.domainSearch.search",
+      "shortPath": "domainSearch.search",
+      "description": "Find the email address format a company uses (first.last, flast and so on) from its domain or company name, with a confidence and the other formats seen there. A hit spends 20 credits or one query; a miss spends nothing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "The email domain, such as `example.com`."
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "The company name, when you do not know its domain."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null",
+            "description": "The most likely address format, such as `first.last`."
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "string | null",
+            "description": "`high`, `medium`, `low`, `unknown` or `undetermined`."
+          },
+          {
+            "key": "did_you_mean",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "failure_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "other_domain_formats",
+            "optional": true,
+            "type": "{ format?: string | null, confidence?: string | null }[] | null",
+            "description": "Other formats seen at the domain, with their confidence."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.domainSearchFiles.delete",
+      "shortPath": "domainSearchFiles.delete",
+      "description": "Delete a finished bulk Domain Search file and its results. This cannot be undone; only a Complete file can be deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.domainSearchFiles.download",
+      "shortPath": "domainSearchFiles.download",
+      "description": "Download the results CSV of a finished bulk Domain Search file, with the format found for each domain. The CSV comes back as text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          },
+          {
+            "key": "includeContent",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to false to get only the size and type of the results file, without its content."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.domainSearchFiles.getStatus",
+      "shortPath": "domainSearchFiles.getStatus",
+      "description": "Get a bulk Domain Search file’s progress: file_status and complete_percentage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "upload_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Such as `Queued`, `Processing`, `Greylisted` or `Complete`."
+          },
+          {
+            "key": "file_phase_2_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "complete_percentage",
+            "optional": true,
+            "type": "string | number | boolean | null",
+            "description": "Such as \"100%\"."
+          },
+          {
+            "key": "error_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "return_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.domainSearchFiles.send",
+      "shortPath": "domainSearchFiles.send",
+      "description": "Upload a CSV or TXT list of domains to find each one’s email format in bulk. Each format found spends 20 credits or one query.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The CSV or TXT file of rows to process: a public URL, or {base64, filename} for a small one."
+          },
+          {
+            "key": "domain_column",
+            "optional": false,
+            "type": "number",
+            "description": "The column holding the domains. Columns are numbered from 1."
+          },
+          {
+            "key": "has_header_row",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "Pass this to the status, download and delete operations."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.emailFinder.find",
+      "shortPath": "emailFinder.find",
+      "description": "Find a person’s email address from their first name (plus optional middle and last name) and their company’s domain or name. Answers the address and a confidence (high, medium, low), or a failure_reason when nothing was found. A hit spends 20 credits or one Email Finder query; a miss spends nothing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "The email domain, such as `example.com`."
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "The company name, when you do not know its domain."
+          },
+          {
+            "key": "first_name",
+            "optional": false,
+            "type": "string",
+            "description": "The person’s first name."
+          },
+          {
+            "key": "middle_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "The address found, if any."
+          },
+          {
+            "key": "email_confidence",
+            "optional": true,
+            "type": "string | null",
+            "description": "`high`, `medium` or `low`."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "did_you_mean",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "failure_reason",
+            "optional": true,
+            "type": "string | null",
+            "description": "Set when nothing was found, such as `NO_DATA_FOR_THIS_DOMAIN` or `FREE_DOMAIN_ERROR`. No credits are spent then."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.emailFinderFiles.delete",
+      "shortPath": "emailFinderFiles.delete",
+      "description": "Delete a finished bulk Email Finder file and its results. This cannot be undone; only a Complete file can be deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.emailFinderFiles.download",
+      "shortPath": "emailFinderFiles.download",
+      "description": "Download the results CSV of a finished bulk Email Finder file, with the address found for each row. The CSV comes back as text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          },
+          {
+            "key": "includeContent",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to false to get only the size and type of the results file, without its content."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.emailFinderFiles.getStatus",
+      "shortPath": "emailFinderFiles.getStatus",
+      "description": "Get a bulk Email Finder file’s progress: file_status and complete_percentage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "upload_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Such as `Queued`, `Processing`, `Greylisted` or `Complete`."
+          },
+          {
+            "key": "file_phase_2_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "complete_percentage",
+            "optional": true,
+            "type": "string | number | boolean | null",
+            "description": "Such as \"100%\"."
+          },
+          {
+            "key": "error_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "return_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.emailFinderFiles.send",
+      "shortPath": "emailFinderFiles.send",
+      "description": "Upload a CSV or TXT file of people (a domain column plus a first-name or full-name column) to find their email addresses in bulk. Each address found spends 20 credits or one Email Finder query.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The CSV or TXT file of rows to process: a public URL, or {base64, filename} for a small one."
+          },
+          {
+            "key": "domain_column",
+            "optional": false,
+            "type": "number",
+            "description": "The column holding each person’s domain. Columns are numbered from 1."
+          },
+          {
+            "key": "first_name_column",
+            "optional": true,
+            "type": "number",
+            "description": "The first-name column. Columns are numbered from 1."
+          },
+          {
+            "key": "last_name_column",
+            "optional": true,
+            "type": "number",
+            "description": "The last-name column. Columns are numbered from 1."
+          },
+          {
+            "key": "middle_name_column",
+            "optional": true,
+            "type": "number",
+            "description": "The middle-name column. Columns are numbered from 1."
+          },
+          {
+            "key": "full_name_column",
+            "optional": true,
+            "type": "number",
+            "description": "The full-name column. Columns are numbered from 1."
+          },
+          {
+            "key": "has_header_row",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "Pass this to the status, download and delete operations."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.filters.add",
+      "shortPath": "filters.add",
+      "description": "Add an allow or block rule for an email, domain, MX host or TLD, or flip an existing rule by sending the same target and value with the other rule. Matching addresses then validate as valid/allowed or do_not_mail/blocked, still at one credit each. Takes up to a minute to apply.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "allow | block",
+            "description": "`allow` makes matches validate as valid/allowed; `block` as do_not_mail/blocked."
+          },
+          {
+            "key": "target",
+            "optional": false,
+            "type": "email | domain | mx | tld",
+            "description": "What the value matches: an `email`, `domain`, `mx` or `tld`."
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string",
+            "description": "The address, domain, MX host (may start with `*`) or TLD such as `.com`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when nothing changed: the rule already existed, or there was no rule to delete."
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "ZeroBounce’s answer, such as \"Filter successfully added\" or \"Filter already exists\"."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.filters.delete",
+      "shortPath": "filters.delete",
+      "description": "Delete an allow or block rule. Give the same rule, target and value it was added with. Answers success: false when there was no such rule.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "allow | block",
+            "description": "`allow` makes matches validate as valid/allowed; `block` as do_not_mail/blocked."
+          },
+          {
+            "key": "target",
+            "optional": false,
+            "type": "email | domain | mx | tld",
+            "description": "What the value matches: an `email`, `domain`, `mx` or `tld`."
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string",
+            "description": "The address, domain, MX host (may start with `*`) or TLD such as `.com`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when nothing changed: the rule already existed, or there was no rule to delete."
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "ZeroBounce’s answer, such as \"Filter successfully added\" or \"Filter already exists\"."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.filters.list",
+      "shortPath": "filters.list",
+      "description": "List the account’s allow and block rules: each rule (allow or block), what it matches (email, domain, mx or tld) and the value.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ rule: allow | block | string, target: email | domain | mx | tld | string, value: string }[]"
+      }
+    },
+    {
+      "path": "zerobounce.api.inboxTests.create",
+      "shortPath": "inboxTests.create",
+      "description": "Create an Inbox Placement Test and get the seed addresses to send your email to; ZeroBounce then reports whether each seed got it in the inbox, spam or elsewhere. Uses one inbox test credit. Type 3 (Auto Alias, the default) needs no extra fields; type 1 needs senderEmail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "A name unique among your tests."
+          },
+          {
+            "key": "testType",
+            "optional": true,
+            "type": "1 | 2 | 3",
+            "description": "`1` Email (needs `senderEmail`), `2` Unique ID (put the identifier in the message), `3` Auto Alias (default)."
+          },
+          {
+            "key": "senderEmail",
+            "optional": true,
+            "type": "string",
+            "description": "For test type 1: the From address you will send with."
+          },
+          {
+            "key": "providerIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "Use every active seed of these providers."
+          },
+          {
+            "key": "seedIds",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "providers",
+            "optional": true,
+            "type": "{ id: number, maxSeeds?: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "testType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "emailAddressList",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The seed addresses to send your message to."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.inboxTests.delete",
+      "shortPath": "inboxTests.delete",
+      "description": "Delete a finished Inbox Placement Test and its results. A running test cannot be deleted. This cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The test `id` from the create answer."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.inboxTests.get",
+      "shortPath": "inboxTests.get",
+      "description": "Get an Inbox Placement Test: status (running or finished), inbox, spam, other, not-delivered and pending counts, percentages, and per-seed results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The test `id` from the create answer."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "testName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "testType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`running` or `finished`."
+          },
+          {
+            "key": "inboxCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "spamCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "otherCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "notDeliveredCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pendingCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "percentages",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "seeds",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.inboxTests.getWebhook",
+      "shortPath": "inboxTests.getWebhook",
+      "description": "Get the URL ZeroBounce posts finished Inbox Placement Tests to (unsigned JSON, one URL per API key); empty when none is set.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookUrl",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL finished tests are posted to; empty when none is set."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.inboxTests.list",
+      "shortPath": "inboxTests.list",
+      "description": "List Inbox Placement Tests, newest first, filtered by status or creation date. Pages with page and page_size (up to 100); next is set while more pages remain.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "running | finished"
+          },
+          {
+            "key": "createdAfter",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 date or date-time, such as `2026-11-01`."
+          },
+          {
+            "key": "createdBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 25."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null",
+            "description": "URL of the next page, if any."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string | number, testName?: string | null, testType?: string | number | null, identifier?: string | null, status?: string | null, inboxCount?: number | null, spamCount?: number | null, otherCount?: number | null, notDeliveredCount?: number | null, pendingCount?: number | null, percentages?: any, counts?: any, results?: any, seeds?: any[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.inboxTests.listProviders",
+      "shortPath": "inboxTests.listProviders",
+      "description": "List the mailbox providers and gateways (such as Mimecast and Proofpoint) an Inbox Placement Test can use, with their seed ids.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emailProviders",
+            "optional": true,
+            "type": "{ total?: number | null, items?: { id: number, name?: string | null, displayName?: string | null, location?: string | null, spamEngine?: string | null, seedCount?: number | null, seedIds?: number[] | null }[] | null } | null"
+          },
+          {
+            "key": "gatewayProviders",
+            "optional": true,
+            "type": "{ total?: number | null, items?: { id: number, name?: string | null, displayName?: string | null, location?: string | null, spamEngine?: string | null, seedCount?: number | null, seedIds?: number[] | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.inboxTests.listTypes",
+      "shortPath": "inboxTests.listTypes",
+      "description": "List the Inbox Placement Test types (1 Email, 2 Unique ID, 3 Auto Alias), which one is the default, the extra fields each needs and how to send for it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "testTypes",
+            "optional": false,
+            "type": "{ id: number, key?: string | null, name?: string | null, default?: boolean | null, createFields?: string[] | null, identifier?: string | null, howToSend?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.inboxTests.setWebhook",
+      "shortPath": "inboxTests.setWebhook",
+      "description": "Set the URL ZeroBounce posts each finished Inbox Placement Test to. It replaces the current one; the API cannot clear it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookUrl",
+            "optional": false,
+            "type": "string",
+            "description": "The URL ZeroBounce posts each finished test to (unsigned JSON, one URL per API key). It can be replaced but not cleared through the API."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "saved",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "webhookUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.listEvaluator.evaluate",
+      "shortPath": "listEvaluator.evaluate",
+      "description": "Upload a list of at least 100 email addresses for ZeroBounce’s free List Evaluator, which checks a sample and estimates the share of invalid, catch-all and risky addresses. Free, but it hands the whole list to ZeroBounce. Poll the result with listEvaluator.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The CSV or TXT list to sample: at least 100 addresses."
+          },
+          {
+            "key": "email_address_column",
+            "optional": false,
+            "type": "number",
+            "description": "The column holding the addresses. Columns are numbered from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`processing` or `finished`."
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "invalid_percentage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "catch_all_percentage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "activity_data_percentage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "abuse",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "do_not_mail",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "spam_trap",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "total_risky_percentage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.listEvaluator.get",
+      "shortPath": "listEvaluator.get",
+      "description": "Get a List Evaluator result: status (processing or finished), progress, and the estimated invalid, catch-all, activity-data and total risky percentages, plus whether abuse, do-not-mail or spam-trap addresses turned up.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`processing` or `finished`."
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "invalid_percentage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "catch_all_percentage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "activity_data_percentage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "abuse",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "do_not_mail",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "spam_trap",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "total_risky_percentage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.listEvaluator.sendForValidation",
+      "shortPath": "listEvaluator.sendForValidation",
+      "description": "Send an evaluated list on for full bulk validation. Spends one credit per address. Returns a new file_id to follow with validationFiles.getStatus and validationFiles.download.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "Pass this to the status, download and delete operations."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.s3Files.export",
+      "shortPath": "s3Files.export",
+      "description": "Write the results of a finished validation or scoring file to the saved S3 bucket, or to export_bucket. Free.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          },
+          {
+            "key": "export_bucket",
+            "optional": true,
+            "type": "string",
+            "description": "Bucket to write the results to. Defaults to the saved one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.s3Files.findEmails",
+      "shortPath": "s3Files.findEmails",
+      "description": "Start a bulk Email Finder job on a CSV file in the saved S3 bucket. Each address found spends 20 credits or one query; ZeroBounce calls return_url when it finishes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string",
+            "description": "Full path of the file in the bucket, as s3Files.list gives it."
+          },
+          {
+            "key": "has_header_row",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the first row is a header."
+          },
+          {
+            "key": "remove_duplicates",
+            "optional": true,
+            "type": "boolean",
+            "description": "Drop repeated rows before processing. ZeroBounce defaults to true."
+          },
+          {
+            "key": "return_url",
+            "optional": false,
+            "type": "string",
+            "description": "URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.s3Files.list",
+      "shortPath": "s3Files.list",
+      "description": "List the files in the Amazon S3 bucket saved in ZeroBounce (or another bucket), optionally filtered by name: full path, size and last change. Needs S3 credentials saved in the ZeroBounce dashboard first. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bucket",
+            "optional": true,
+            "type": "string",
+            "description": "Bucket to list. Defaults to the one saved in ZeroBounce."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Only names containing this."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | boolean | null"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ Name: string, Size?: number | string | null, LastModified?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.s3Files.score",
+      "shortPath": "s3Files.score",
+      "description": "Start bulk AI scoring of a CSV file in the saved S3 bucket. One credit per address; ZeroBounce calls return_url when it finishes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string",
+            "description": "Full path of the file in the bucket, as s3Files.list gives it."
+          },
+          {
+            "key": "has_header_row",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the first row is a header."
+          },
+          {
+            "key": "remove_duplicates",
+            "optional": true,
+            "type": "boolean",
+            "description": "Drop repeated rows before processing. ZeroBounce defaults to true."
+          },
+          {
+            "key": "return_url",
+            "optional": false,
+            "type": "string",
+            "description": "URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.s3Files.searchDomains",
+      "shortPath": "s3Files.searchDomains",
+      "description": "Start a bulk Domain Search job on a CSV file of domains in the saved S3 bucket. Each format found spends 20 credits or one query; ZeroBounce calls return_url when it finishes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string",
+            "description": "Full path of the file in the bucket, as s3Files.list gives it."
+          },
+          {
+            "key": "has_header_row",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the first row is a header."
+          },
+          {
+            "key": "remove_duplicates",
+            "optional": true,
+            "type": "boolean",
+            "description": "Drop repeated rows before processing. ZeroBounce defaults to true."
+          },
+          {
+            "key": "return_url",
+            "optional": false,
+            "type": "string",
+            "description": "URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.s3Files.validate",
+      "shortPath": "s3Files.validate",
+      "description": "Start bulk validation of a CSV file in the saved S3 bucket. One credit per address (none for unknowns); ZeroBounce calls return_url when it finishes. Needs S3 credentials saved in the ZeroBounce dashboard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string",
+            "description": "Full path of the file in the bucket, as s3Files.list gives it."
+          },
+          {
+            "key": "has_header_row",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the first row is a header."
+          },
+          {
+            "key": "remove_duplicates",
+            "optional": true,
+            "type": "boolean",
+            "description": "Drop repeated rows before processing. ZeroBounce defaults to true."
+          },
+          {
+            "key": "return_url",
+            "optional": false,
+            "type": "string",
+            "description": "URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.scoring.score",
+      "shortPath": "scoring.score",
+      "description": "Get ZeroBounce’s AI quality score for one email address, a number where higher means a better address to mail. Spends one credit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The address to score."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "ZeroBounce’s AI quality score for the address; higher is better."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.scoringFiles.delete",
+      "shortPath": "scoringFiles.delete",
+      "description": "Delete a finished bulk AI scoring file and its results. This cannot be undone; only a Complete file can be deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.scoringFiles.download",
+      "shortPath": "scoringFiles.download",
+      "description": "Download the results CSV of a finished bulk AI scoring file, with a score per address. The CSV comes back as text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          },
+          {
+            "key": "includeContent",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to false to get only the size and type of the results file, without its content."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.scoringFiles.getStatus",
+      "shortPath": "scoringFiles.getStatus",
+      "description": "Get a bulk AI scoring file’s progress: file_status and complete_percentage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "upload_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Such as `Queued`, `Processing`, `Greylisted` or `Complete`."
+          },
+          {
+            "key": "file_phase_2_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "complete_percentage",
+            "optional": true,
+            "type": "string | number | boolean | null",
+            "description": "Such as \"100%\"."
+          },
+          {
+            "key": "error_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "return_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.scoringFiles.send",
+      "shortPath": "scoringFiles.send",
+      "description": "Upload a CSV or TXT list of email addresses for bulk AI scoring. Spends one credit per address scored. Returns a file_id to poll with scoringFiles.getStatus and fetch with scoringFiles.download.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The CSV or TXT file of rows to process: a public URL, or {base64, filename} for a small one."
+          },
+          {
+            "key": "email_address_column",
+            "optional": false,
+            "type": "number",
+            "description": "The column holding the addresses. Columns are numbered from 1."
+          },
+          {
+            "key": "has_header_row",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the first row holds column names. Required here."
+          },
+          {
+            "key": "remove_duplicate",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "Pass this to the status, download and delete operations."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.sftpFiles.export",
+      "shortPath": "sftpFiles.export",
+      "description": "Write the results of a finished validation or scoring file to the saved SFTP server, or to export_path. Free.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          },
+          {
+            "key": "export_path",
+            "optional": true,
+            "type": "string",
+            "description": "Folder to write the results to, replacing the saved one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.sftpFiles.findEmails",
+      "shortPath": "sftpFiles.findEmails",
+      "description": "Start a bulk Email Finder job on a CSV file on the saved SFTP server. Each address found spends 20 credits or one query.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string",
+            "description": "File name only; the folder comes from the SFTP settings saved in ZeroBounce."
+          },
+          {
+            "key": "has_header_row",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the first row is a header."
+          },
+          {
+            "key": "remove_duplicates",
+            "optional": true,
+            "type": "boolean",
+            "description": "Drop repeated rows before processing. ZeroBounce defaults to true."
+          },
+          {
+            "key": "return_url",
+            "optional": false,
+            "type": "string",
+            "description": "URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.sftpFiles.score",
+      "shortPath": "sftpFiles.score",
+      "description": "Start bulk AI scoring of a CSV file on the saved SFTP server. One credit per address; ZeroBounce calls return_url when it finishes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string",
+            "description": "File name only; the folder comes from the SFTP settings saved in ZeroBounce."
+          },
+          {
+            "key": "has_header_row",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the first row is a header."
+          },
+          {
+            "key": "remove_duplicates",
+            "optional": true,
+            "type": "boolean",
+            "description": "Drop repeated rows before processing. ZeroBounce defaults to true."
+          },
+          {
+            "key": "return_url",
+            "optional": false,
+            "type": "string",
+            "description": "URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.sftpFiles.searchDomains",
+      "shortPath": "sftpFiles.searchDomains",
+      "description": "Start a bulk Domain Search job on a CSV file of domains on the saved SFTP server. Each format found spends 20 credits or one query.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string",
+            "description": "File name only; the folder comes from the SFTP settings saved in ZeroBounce."
+          },
+          {
+            "key": "has_header_row",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the first row is a header."
+          },
+          {
+            "key": "remove_duplicates",
+            "optional": true,
+            "type": "boolean",
+            "description": "Drop repeated rows before processing. ZeroBounce defaults to true."
+          },
+          {
+            "key": "return_url",
+            "optional": false,
+            "type": "string",
+            "description": "URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.sftpFiles.validate",
+      "shortPath": "sftpFiles.validate",
+      "description": "Start bulk validation of a CSV file on the SFTP server saved in ZeroBounce (file name only; the folder comes from the settings). One credit per address; ZeroBounce calls return_url when it finishes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string",
+            "description": "File name only; the folder comes from the SFTP settings saved in ZeroBounce."
+          },
+          {
+            "key": "has_header_row",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the first row is a header."
+          },
+          {
+            "key": "remove_duplicates",
+            "optional": true,
+            "type": "boolean",
+            "description": "Drop repeated rows before processing. ZeroBounce defaults to true."
+          },
+          {
+            "key": "return_url",
+            "optional": false,
+            "type": "string",
+            "description": "URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.validation.validate",
+      "shortPath": "validation.validate",
+      "description": "Validate one email address in real time: status (valid, invalid, catch-all, unknown, spamtrap, abuse, do_not_mail), sub-status, typo suggestion, MX record, SMTP provider, free-mail flag and, with ip_address, the sign-up location. Spends one credit, none for an unknown result; sandbox addresses such as valid@example.com are free. Takes 1 to 30 seconds, up to 60 with a longer timeout.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The address to validate. Sandbox addresses such as `valid@example.com` or `invalid@example.com` return fixed results and spend no credits."
+          },
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "string",
+            "description": "The IP address the address signed up from. Fills the geo fields (city, region, zipcode, country)."
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds ZeroBounce may spend before answering `unknown`. 3 to 60; ZeroBounce defaults to 30."
+          },
+          {
+            "key": "activity_data",
+            "optional": true,
+            "type": "boolean",
+            "description": "Adds `active_in_days` and `active_first_seen`."
+          },
+          {
+            "key": "verify_plus",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use the Verify+ method for this call, overriding the account setting."
+          },
+          {
+            "key": "domain_info",
+            "optional": true,
+            "type": "boolean",
+            "description": "Adds `domain_website_exists`, `domain_registrant_company_name` and `domain_detected_services`."
+          },
+          {
+            "key": "await",
+            "optional": true,
+            "type": "boolean",
+            "description": "With `domain_info`, wait for the domain checks to finish (up to about 30 seconds more). No effect without `domain_info`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string | null",
+            "description": "The address that was checked."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "valid | invalid | catch-all | unknown | spamtrap | abuse | do_not_mail | string",
+            "description": "`valid`, `invalid`, `catch-all`, `unknown`, `spamtrap`, `abuse` or `do_not_mail`."
+          },
+          {
+            "key": "sub_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Why, such as `mailbox_not_found`, `disposable`, `role_based` or `greylisted`. Empty for a plain valid address."
+          },
+          {
+            "key": "account",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "did_you_mean",
+            "optional": true,
+            "type": "string | null",
+            "description": "A suggested fix for a typo in the domain."
+          },
+          {
+            "key": "domain_age_days",
+            "optional": true,
+            "type": "string | number | boolean | null"
+          },
+          {
+            "key": "active_in_days",
+            "optional": true,
+            "type": "string | number | boolean | null",
+            "description": "With `activity_data`: 30, 60, 90, 180, 365 or 365+."
+          },
+          {
+            "key": "active_first_seen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "free_email",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "mx_found",
+            "optional": true,
+            "type": "string | number | boolean | null",
+            "description": "\"true\" or \"false\", sent as a string."
+          },
+          {
+            "key": "mx_record",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "smtp_provider",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catchall_domain",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "zipcode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "processed_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "UTC, as `YYYY-MM-DD HH:MM:SS.fff`."
+          },
+          {
+            "key": "domain_website_exists",
+            "optional": true,
+            "type": "string | number | boolean | null"
+          },
+          {
+            "key": "domain_registrant_company_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "domain_detected_services",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.validation.validateBatch",
+      "shortPath": "validation.validateBatch",
+      "description": "Validate up to 100 email addresses in one call, each with an optional sign-up IP. Answers one result per address plus a list of addresses that could not be checked. One credit per address, none for unknown results. Takes up to its timeout (10 to 120 seconds); ZeroBounce allows 30 batches a minute before blocking the key for 10 minutes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_batch",
+            "optional": false,
+            "type": "{ email_address: string, ip_address?: string | null }[]",
+            "description": "Up to 100 addresses."
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds for the whole batch, 10 to 120. Sent as a string, which is the form ZeroBounce accepts."
+          },
+          {
+            "key": "activity_data",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "verify_plus",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_batch",
+            "optional": false,
+            "type": "{ address?: string | null, status: valid | invalid | catch-all | unknown | spamtrap | abuse | do_not_mail | string, sub_status?: string | null, account?: string | null, domain?: string | null, did_you_mean?: string | null, domain_age_days?: string | number | boolean | null, active_in_days?: string | number | boolean | null, active_first_seen?: string | null, free_email?: boolean | null, mx_found?: string | number | boolean | null, mx_record?: string | null, smtp_provider?: string | null, catchall_domain?: boolean | null, firstname?: string | null, lastname?: string | null, gender?: string | null, city?: string | null, region?: string | null, zipcode?: string | null, country?: string | null, processed_at?: string | null, domain_website_exists?: string | number | boolean | null, domain_registrant_company_name?: string | null, domain_detected_services?: any }[]"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ error?: string | null, email_address?: string | null }[] | null",
+            "description": "Addresses ZeroBounce could not check, with the reason."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.validationFiles.delete",
+      "shortPath": "validationFiles.delete",
+      "description": "Delete a finished bulk validation file and its results from ZeroBounce. This cannot be undone; only a Complete file can be deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.validationFiles.download",
+      "shortPath": "validationFiles.download",
+      "description": "Download the results CSV of a finished bulk validation file, optionally with activity-data columns or only the first or second pass. The CSV comes back as text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          },
+          {
+            "key": "activity_data",
+            "optional": true,
+            "type": "boolean",
+            "description": "Add the activity-data columns."
+          },
+          {
+            "key": "download_type",
+            "optional": true,
+            "type": "phase_1 | phase_2 | combined",
+            "description": "Which results to get when a second (catch-all) pass ran. `phase_2` and `combined` only once that pass is Complete."
+          },
+          {
+            "key": "includeContent",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to false to get only the size and type of the results file, without its content."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.validationFiles.getStatus",
+      "shortPath": "validationFiles.getStatus",
+      "description": "Get a bulk validation file’s progress: file_status (such as Queued, Processing or Complete), complete_percentage and, when a catch-all second pass ran, its status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `file_id` ZeroBounce returned when the file was sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "upload_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Such as `Queued`, `Processing`, `Greylisted` or `Complete`."
+          },
+          {
+            "key": "file_phase_2_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "complete_percentage",
+            "optional": true,
+            "type": "string | number | boolean | null",
+            "description": "Such as \"100%\"."
+          },
+          {
+            "key": "error_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "return_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.validationFiles.send",
+      "shortPath": "validationFiles.send",
+      "description": "Upload a CSV or TXT list of email addresses for bulk validation. Spends one credit per address (none for unknowns) once processing starts. Returns a file_id to poll with validationFiles.getStatus and fetch with validationFiles.download.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The CSV or TXT file of rows to process: a public URL, or {base64, filename} for a small one."
+          },
+          {
+            "key": "email_address_column",
+            "optional": false,
+            "type": "number",
+            "description": "The column holding the addresses. Columns are numbered from 1."
+          },
+          {
+            "key": "first_name_column",
+            "optional": true,
+            "type": "number",
+            "description": "The first-name column. Columns are numbered from 1."
+          },
+          {
+            "key": "last_name_column",
+            "optional": true,
+            "type": "number",
+            "description": "The last-name column. Columns are numbered from 1."
+          },
+          {
+            "key": "gender_column",
+            "optional": true,
+            "type": "number",
+            "description": "The gender column. Columns are numbered from 1."
+          },
+          {
+            "key": "ip_address_column",
+            "optional": true,
+            "type": "number",
+            "description": "The sign-up IP column. Columns are numbered from 1."
+          },
+          {
+            "key": "has_header_row",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the first row holds column names."
+          },
+          {
+            "key": "remove_duplicate",
+            "optional": true,
+            "type": "boolean",
+            "description": "Drop duplicate addresses (ZeroBounce’s default). If more than half the rows are duplicates, ZeroBounce refuses the file."
+          },
+          {
+            "key": "allow_phase_2",
+            "optional": true,
+            "type": "boolean",
+            "description": "With Verify+ on and more than 5 catch-all results, run a second pass on the catch-alls."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "Pass this to the status, download and delete operations."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupAccounts.add",
+      "shortPath": "warmupAccounts.add",
+      "description": "Register an address for warmup. self_managed needs an engagement rule (0-4); zb_managed has ZeroBounce write and pace the mail from email_content and managed_sending. Warmup mail then goes out from the address. 409 if it is already registered (unless ignore_conflict).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_address",
+            "optional": false,
+            "type": "string",
+            "description": "The address to warm up."
+          },
+          {
+            "key": "onboarding_model",
+            "optional": false,
+            "type": "self_managed | zb_managed",
+            "description": "`self_managed`: you send and pick an engagement rule. `zb_managed`: ZeroBounce writes and paces the mail."
+          },
+          {
+            "key": "engagement_rule_id",
+            "optional": true,
+            "type": "number",
+            "description": "Required for `self_managed`. 0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect."
+          },
+          {
+            "key": "ignore_conflict",
+            "optional": true,
+            "type": "boolean",
+            "description": "Without true, an address already registered gives 409."
+          },
+          {
+            "key": "email_content",
+            "optional": true,
+            "type": "{ company_name?: string, company_website?: string, company_description?: string, types_of_emails?: (transactional | newsletter | marketing)[], example_email?: string }",
+            "description": "`zb_managed` only."
+          },
+          {
+            "key": "managed_sending",
+            "optional": true,
+            "type": "{ weekdays_only?: boolean, timezone?: string, timezone_offset?: number, warmup_start_date?: string }",
+            "description": "`zb_managed` only."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any>"
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupAccounts.changeFromAddress",
+      "shortPath": "warmupAccounts.changeFromAddress",
+      "description": "Move a Warmup account to a new from address, keeping its history.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "old_from_address",
+            "optional": false,
+            "type": "string",
+            "description": "The address registered now."
+          },
+          {
+            "key": "new_from_address",
+            "optional": false,
+            "type": "string",
+            "description": "The address to use from now on."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupAccounts.checkDmarc",
+      "shortPath": "warmupAccounts.checkDmarc",
+      "description": "Check SPF, DKIM (with an optional selector) and DMARC for the domain of a from address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_address",
+            "optional": false,
+            "type": "string",
+            "description": "An address on the domain to check."
+          },
+          {
+            "key": "dkim_selector",
+            "optional": true,
+            "type": "string",
+            "description": "DKIM selector to look up, such as `google`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SPF_status",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "DKIM_status",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "DMARC_status",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "dkim_selector",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupAccounts.delete",
+      "shortPath": "warmupAccounts.delete",
+      "description": "Remove an address from Warmup. Its warmup history goes with it; this cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_address",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupAccounts.get",
+      "shortPath": "warmupAccounts.get",
+      "description": "Get one Warmup sending account by its from address. Needs the Warmup API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_address",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any>"
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupAccounts.list",
+      "shortPath": "warmupAccounts.list",
+      "description": "List the team’s Warmup sending accounts with their status and engagement rule. Needs the Warmup API key (ZeroBounce ONE).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accounts: Record<string, any>[], statistics?: any } | Record<string, any>[]"
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupAccounts.listFromAddresses",
+      "shortPath": "warmupAccounts.listFromAddresses",
+      "description": "List the team’s Warmup from addresses, optionally filtered, with offset and limit (default 100).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search_from",
+            "optional": true,
+            "type": "string",
+            "description": "Only addresses containing this."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 0."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "(string | Record<string, any>)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupAccounts.testSmtp",
+      "shortPath": "warmupAccounts.testSmtp",
+      "description": "Send one test email through an SMTP server (host, port, user name, password) to check the settings before warmup. The password goes to ZeroBounce only and is never logged.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_address",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address."
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "SMTP user name."
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "SMTP password. Sent to ZeroBounce only, never logged."
+          },
+          {
+            "key": "server",
+            "optional": false,
+            "type": "string",
+            "description": "SMTP host, such as smtp.example.com."
+          },
+          {
+            "key": "port",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupAccounts.update",
+      "shortPath": "warmupAccounts.update",
+      "description": "Change a Warmup account’s engagement rule or status (4 pauses it, 5 disables it), and whether it turns itself back on.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_address",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address to change."
+          },
+          {
+            "key": "engagement_rule_id",
+            "optional": false,
+            "type": "number",
+            "description": "0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect."
+          },
+          {
+            "key": "status_id",
+            "optional": false,
+            "type": "number",
+            "description": "Account status, 0 to 8: 4 pauses it, 5 disables it."
+          },
+          {
+            "key": "auto_enable",
+            "optional": false,
+            "type": "boolean",
+            "description": "Turn warmup back on by itself; true only for a paused or disabled account."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any>"
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupEngagement.createCustom",
+      "shortPath": "warmupEngagement.createCustom",
+      "description": "Create a custom engagement rule for a from address: reply, important and click percentages. Starts a 7-day cooldown; 409 if one exists.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "c_from",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address."
+          },
+          {
+            "key": "reply_pct",
+            "optional": false,
+            "type": "number",
+            "description": "Share of warmup mail answered, 5 to 45."
+          },
+          {
+            "key": "important_pct",
+            "optional": false,
+            "type": "number",
+            "description": "Share marked important, 5 to 40."
+          },
+          {
+            "key": "click_pct",
+            "optional": false,
+            "type": "number",
+            "description": "Share with a link clicked, 0 to 70 and at most important_pct × 1.75."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "can_update",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "remaining_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Seconds left in the 7-day cooldown before the next change."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupEngagement.deleteCustom",
+      "shortPath": "warmupEngagement.deleteCustom",
+      "description": "Delete a from address’s custom engagement rule and fall back to a standard one (1-4).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "c_from",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address."
+          },
+          {
+            "key": "engagement_rule_id",
+            "optional": false,
+            "type": "number",
+            "description": "Rule to fall back to: 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupEngagement.getCustom",
+      "shortPath": "warmupEngagement.getCustom",
+      "description": "Get a from address’s custom engagement rule and whether it can be changed yet (seconds left in the 7-day cooldown).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "c_from",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "can_update",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "remaining_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Seconds left in the 7-day cooldown before the next change."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupEngagement.listRules",
+      "shortPath": "warmupEngagement.listRules",
+      "description": "List the Warmup engagement rules: -1 Custom, 0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect, each with a description.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null, description?: string | null }[]"
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupEngagement.setRule",
+      "shortPath": "warmupEngagement.setRule",
+      "description": "Set the engagement rule (0-4) of a Warmup from address.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "c_from",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address."
+          },
+          {
+            "key": "rule_id",
+            "optional": false,
+            "type": "number",
+            "description": "0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupEngagement.updateCustom",
+      "shortPath": "warmupEngagement.updateCustom",
+      "description": "Change a from address’s custom engagement rule. Answers 429 during the 7-day cooldown.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "c_from",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address."
+          },
+          {
+            "key": "reply_pct",
+            "optional": false,
+            "type": "number",
+            "description": "Share of warmup mail answered, 5 to 45."
+          },
+          {
+            "key": "important_pct",
+            "optional": false,
+            "type": "number",
+            "description": "Share marked important, 5 to 40."
+          },
+          {
+            "key": "click_pct",
+            "optional": false,
+            "type": "number",
+            "description": "Share with a link clicked, 0 to 70 and at most important_pct × 1.75."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "can_update",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "remaining_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Seconds left in the 7-day cooldown before the next change."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupSeeds.count",
+      "shortPath": "warmupSeeds.count",
+      "description": "Count the Warmup seed addresses ZeroBounce currently sends warmup mail to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupSeeds.download",
+      "shortPath": "warmupSeeds.download",
+      "description": "Download the Warmup seed list as CSV (seed, provider).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupSeeds.list",
+      "shortPath": "warmupSeeds.list",
+      "description": "List the Warmup seed addresses and their providers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ seed: string, provider?: string | null }[]"
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupStats.detailed",
+      "shortPath": "warmupStats.detailed",
+      "description": "Get detailed Warmup statistics for a from address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "c_from",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupStats.download",
+      "shortPath": "warmupStats.download",
+      "description": "Download a from address’s Warmup statistics as CSV.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "c_from",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupStats.emailsPerDay",
+      "shortPath": "warmupStats.emailsPerDay",
+      "description": "Get the team’s daily Warmup allowance: total and remaining emails.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "remaining_emails",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_emails",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupStats.fromAddress",
+      "shortPath": "warmupStats.fromAddress",
+      "description": "Get the summary statistics of one Warmup from address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_address",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupStats.get",
+      "shortPath": "warmupStats.get",
+      "description": "Get Warmup statistics for a from address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_address",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupStats.perDay",
+      "shortPath": "warmupStats.perDay",
+      "description": "Get a from address’s Warmup statistics per day between two dates (YYYY-MM-DD).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_address",
+            "optional": false,
+            "type": "string",
+            "description": "The sending address."
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "First day, as YYYY-MM-DD."
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string",
+            "description": "Last day, as YYYY-MM-DD."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupStats.progressToday",
+      "shortPath": "warmupStats.progressToday",
+      "description": "Get today’s Warmup progress: emails processed and today’s maximum.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processed_today",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_emails_today",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupStats.sentToday",
+      "shortPath": "warmupStats.sentToday",
+      "description": "Get the number of Warmup emails sent today.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sent_today",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupWebhooks.create",
+      "shortPath": "warmupWebhooks.create",
+      "description": "Register a Warmup webhook endpoint (HTTPS, port 443, a hostname). Answers the signing secret once: save it as webhook_signature so deliveries verify. ZeroBounce sends webhook.test about a minute later; a 2xx activates it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS URL on port 443 with a hostname (not an IP or localhost)."
+          },
+          {
+            "key": "event_types",
+            "optional": false,
+            "type": "string[]",
+            "description": "Events to send, such as `seeds.updated`. `webhook.test` is always sent."
+          },
+          {
+            "key": "interval_minutes",
+            "optional": true,
+            "type": "number",
+            "description": "Required for paced events such as `seeds.updated`."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "pending_verification, active, paused or disabled."
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "interval_minutes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "secret",
+            "optional": true,
+            "type": "string | null",
+            "description": "The signing secret (`whsec_…`). Shown once; save it as webhook_signature."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupWebhooks.delete",
+      "shortPath": "warmupWebhooks.delete",
+      "description": "Delete a Warmup webhook endpoint. Deliveries stop and its secret is gone; this cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The webhook endpoint `id`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupWebhooks.endPreviousSecret",
+      "shortPath": "warmupWebhooks.endPreviousSecret",
+      "description": "End a Warmup webhook endpoint’s previous signing secret now, after a rotation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The webhook endpoint `id`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupWebhooks.get",
+      "shortPath": "warmupWebhooks.get",
+      "description": "Get one Warmup webhook endpoint: URL, status, events and interval.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The webhook endpoint `id`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "pending_verification, active, paused or disabled."
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "interval_minutes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupWebhooks.list",
+      "shortPath": "warmupWebhooks.list",
+      "description": "List the team’s Warmup webhook endpoints (at most 5) with their status and events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, url?: string | null, status?: string | null, event_types?: string[] | null, interval_minutes?: number | null, description?: string | null }[] | { results: { id: string | number, url?: string | null, status?: string | null, event_types?: string[] | null, interval_minutes?: number | null, description?: string | null }[] } | { webhooks: { id: string | number, url?: string | null, status?: string | null, event_types?: string[] | null, interval_minutes?: number | null, description?: string | null }[] }"
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupWebhooks.listDeliveries",
+      "shortPath": "warmupWebhooks.listDeliveries",
+      "description": "List recent deliveries to a Warmup webhook endpoint with their results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The webhook endpoint `id`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[] | null"
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupWebhooks.listEventTypes",
+      "shortPath": "warmupWebhooks.listEventTypes",
+      "description": "List the Warmup webhook event types (seeds.updated, and webhook.test, which is always sent).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "(string | Record<string, any>)[] | Record<string, any>"
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupWebhooks.rotateSecret",
+      "shortPath": "warmupWebhooks.rotateSecret",
+      "description": "Rotate a Warmup webhook endpoint’s signing secret. The old one keeps working for 24 hours unless expire_previous_in_hours says otherwise (0 ends it now).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The webhook endpoint `id`."
+          },
+          {
+            "key": "expire_previous_in_hours",
+            "optional": true,
+            "type": "number",
+            "description": "Hours the old secret keeps working. ZeroBounce defaults to 24; 0 ends it now."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "secret",
+            "optional": false,
+            "type": "string",
+            "description": "The new signing secret (`whsec_…`), shown once. Save it as webhook_signature."
+          },
+          {
+            "key": "previous_secret_expires_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the old secret stops verifying."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupWebhooks.sendTest",
+      "shortPath": "warmupWebhooks.sendTest",
+      "description": "Send a webhook.test delivery to a Warmup webhook endpoint.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The webhook endpoint `id`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "The `id` the test message arrives with."
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`pending` when queued."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zerobounce.api.warmupWebhooks.update",
+      "shortPath": "warmupWebhooks.update",
+      "description": "Change a Warmup webhook endpoint’s URL, events, interval or description, or pause and resume it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The webhook endpoint `id`."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "string[]",
+            "description": "Events to send, such as `seeds.updated`. `webhook.test` is always sent."
+          },
+          {
+            "key": "interval_minutes",
+            "optional": true,
+            "type": "number",
+            "description": "Minutes between deliveries of a paced event such as `seeds.updated`."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | paused"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "pending_verification, active, paused or disabled."
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "interval_minutes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "zerobounce.webhooks.warmup.seedsUpdated",
+      "shortPath": "warmup.seedsUpdated",
+      "description": "The Warmup seed list changed: new_seeds and replaced_seeds, each a seed address and its provider. Paced by the endpoint’s interval_minutes.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "`evt_…`; the same for every retry."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "seeds.updated"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "occurred_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "UTC, ISO 8601."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ new_seeds: { seed: string, provider?: string | null }[], replaced_seeds: { seed: string, provider?: string | null }[] }"
+          }
+        ]
+      },
+      "responseType": "{ id: string, type: seeds.updated, api_version?: string | null, occurred_at?: string | null, data: { new_seeds: { seed: string, provider?: string | null }[], replaced_seeds: { seed: string, provider?: string | null }[] } }",
+      "usageExample": "zerobounce({\n    webhookHooks: {\n        warmup: {\n            seedsUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zerobounce.webhooks.warmup.test",
+      "shortPath": "warmup.test",
+      "description": "A test delivery: sent once after registering (any 2xx activates the endpoint) and on warmupWebhooks.sendTest.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "`evt_…`; the same for every retry."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "webhook.test"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "occurred_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "UTC, ISO 8601."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ message?: string | null, requested_by?: string | null, webhook_id?: string | number | null }"
+          }
+        ]
+      },
+      "responseType": "{ id: string, type: webhook.test, api_version?: string | null, occurred_at?: string | null, data: { message?: string | null, requested_by?: string | null, webhook_id?: string | number | null } }",
+      "usageExample": "zerobounce({\n    webhookHooks: {\n        warmup: {\n            test: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

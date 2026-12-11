@@ -1,0 +1,789 @@
+---
+title: "Avalara API: Tax Rules"
+sidebarTitle: "Tax Rules"
+description: "Avalara API reference for Tax Rules: 8 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxRules.create`
+
+Create one or more custom tax rules attached to this company. A tax rule represents a rule that changes the default AvaTax behavior for a product or jurisdiction. Custom tax rules can be used to change the taxability of an item, to change the tax base of an item, or to change the tax rate charged when selling an item. Tax rules can also change tax behavior depending on the `entityUseCode` value submitted with the transaction. You can create custom tax rules to customize the behavior of AvaTax to match specific rules that are custom to your business. Needs approval: a tax rule changes the taxability of an item or the rate charged on every future transaction it matches.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.taxRules.create({
+	companyId: 1,
+	items: [{
+		id: 56789,
+		companyId: 12345,
+		taxCode: 'FR020800',
+		stateFIPS: '04',
+		jurisName: 'MARICOPA',
+		jurisCode: '013',
+		jurisdictionTypeId: 'County',
+		taxTypeId: 'BothSalesAndUseTax',
+		taxTypeCode: 'ALL',
+		taxRuleTypeId: 'ProductTaxabilityRule',
+		isAllJuris: false,
+		value: 0,
+		cap: 0,
+		threshold: 0,
+		effectiveDate: '2026-12-10',
+		description: 'Freight',
+		countyFIPS: '013',
+		country: 'US',
+		region: 'AZ',
+		taxTypeGroup: 'SalesAndUse',
+		taxSubType: 'ALL',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this tax rule. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  companyId?: number,
+  taxCodeId?: number,
+  taxCode?: string,
+  stateFIPS?: string,
+  jurisName?: string,
+  jurisCode: string,
+  jurisTypeId?: STA | CTY | CIT | STJ | CNT,
+  jurisdictionTypeId?: Country | State | County | City | Special,
+  customerUsageType?: string,
+  entityUseCode?: string,
+  taxTypeId?: E | Lodging | Bottle | RentToOwn | BikeTax | LandedCost | CheckoutBag | Alcohol | Amusement | Hospitality | RentalLeasing | GrossReceipts | Mattress | Lumber | Paint | Tires | EI | All | BothSalesAndUseTax | ConsumerUseTax | ConsumersUseAndSellersUseTax | ConsumerUseAndSalesTax | Fee | VATInputTax | LightBulbs | Meals | VATNonrecoverableInputTax | VATOutputTax | PIF | Rental | SalesTax | UseTax | EWaste | Batteries,
+  taxTypeCode?: string,
+  taxRuleProductDetail?: {
+    taxRuleProductDetailId?: number,
+    taxRuleId?: number,
+    productCode?: string,
+    effectiveDate?: string,
+    endDate?: string,
+    systemId?: number
+  }[],
+  rateTypeId?: ReducedA | ReducedB | Food | General | IncreasedStandard | LinenRental | Medical | Construction | Parking | SuperReduced | ReducedR | Standard | Leasing | LeasingLow | Services | Zero,
+  rateTypeCode?: string,
+  taxRuleTypeId: RateRule | RateOverrideRule | BaseRule | ExemptEntityRule | ProductTaxabilityRule | NexusRule | RateCapRule | TaxOverrideRule | FeeRule | OtherRule,
+  isAllJuris?: boolean,
+  value?: number,
+  cap?: number,
+  threshold?: number,
+  options?: string,
+  effectiveDate?: string,
+  endDate?: string,
+  description?: string,
+  countyFIPS?: string,
+  isSTPro?: boolean,
+  country: string,
+  region?: string,
+  sourcing?: Mixed | Destination | Origin,
+  taxTypeGroup?: string,
+  taxSubType?: string,
+  nonPassthroughExpression?: string,
+  currencyCode?: string,
+  preferredProgramId?: number,
+  uomId?: number,
+  unitOfBasis?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  taxCodeId?: number | null,
+  taxCode?: string | null,
+  stateFIPS?: string | null,
+  jurisName?: string | null,
+  jurisCode?: string | null,
+  jurisTypeId?: string | null,
+  jurisdictionTypeId?: string | null,
+  customerUsageType?: string | null,
+  entityUseCode?: string | null,
+  taxTypeId?: string | null,
+  taxTypeCode?: string | null,
+  taxRuleProductDetail?: {
+    taxRuleProductDetailId?: number | null,
+    taxRuleId?: number | null,
+    productCode?: string | null,
+    effectiveDate?: string | null,
+    endDate?: string | null,
+    systemId?: number | null
+  }[] | null,
+  rateTypeId?: string | null,
+  rateTypeCode?: string | null,
+  taxRuleTypeId?: string | null,
+  isAllJuris?: boolean | null,
+  value?: number | null,
+  cap?: number | null,
+  threshold?: number | null,
+  options?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  description?: string | null,
+  countyFIPS?: string | null,
+  isSTPro?: boolean | null,
+  country?: string | null,
+  region?: string | null,
+  sourcing?: string | null,
+  taxTypeGroup?: string | null,
+  taxSubType?: string | null,
+  nonPassthroughExpression?: string | null,
+  currencyCode?: string | null,
+  preferredProgramId?: number | null,
+  uomId?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  unitOfBasis?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCountryCoefficients
+
+`taxRules.createCountryCoefficients`
+
+Create one or more Country Coefficients for particular country. Country coefficients are used during Cross-Border calculations to slightly increase or decrease a calculation for a line based on the tax-subtype and Country of destination for a transaction. This will allow AvaTax to minimize the variance caused between actual transaction taken place on ground Vs Tax Calculated by AvaTax. Make sure to use the same API to update the country coefficients that is already present in the database. This will make existing entry for specific country as ineffective for that date. And new entry created will get applicable to the newer transactions. Needs approval: coefficients raise or lower every future Cross-Border calculation for the tax subtype and country.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.taxRules.createCountryCoefficients({
+	accountId: 123456789,
+	coefficientDetails: [{
+		companyCode: 'DEFAULT',
+		country: 'CA',
+		coefficient: 0,
+		taxSubTypeId: 'S',
+		currencyCode: 'USD',
+		unitOfBasisId: 0,
+		isApplicable: false,
+		startDate: '2026-12-10',
+		endDate: '9999-12-31',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | AccountId |
+| `coefficientDetails` | `object[]` | Yes | CountryCoefficientsRequestModel list |
+
+<AccordionGroup>
+<Accordion title="coefficientDetails full type">
+
+```text
+{
+  companyCode: string,
+  country: string,
+  coefficient: number,
+  taxSubTypeId: string,
+  currencyCode: string,
+  unitOfBasisId: number,
+  isApplicable: boolean,
+  startDate: string,
+  endDate: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`taxRules.delete`
+
+Mark the custom tax rule identified by this URL as deleted. A tax rule represents a rule that changes the default AvaTax behavior for a product or jurisdiction. Custom tax rules can be used to change the taxability of an item, to change the tax base of an item, or to change the tax rate charged when selling an item. Tax rules can also change tax behavior depending on the `entityUseCode` value submitted with the transaction. You can create custom tax rules to customize the behavior of AvaTax to match specific rules that are custom to your business.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.taxRules.delete({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this tax rule. |
+| `id` | `number` | Yes | The ID of the tax rule you wish to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`taxRules.get`
+
+Get the taxrule object identified by this URL. A tax rule represents a rule that changes the default AvaTax behavior for a product or jurisdiction. Custom tax rules can be used to change the taxability of an item, to change the tax base of an item, or to change the tax rate charged when selling an item. Tax rules can also change tax behavior depending on the `entityUseCode` value submitted with the transaction. You can create custom tax rules to customize the behavior of AvaTax to match specific rules that are custom to your business.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.taxRules.get({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this tax rule |
+| `id` | `number` | Yes | The primary key of this tax rule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this tax rule. |
+| `companyId` | `number \| null` | No | The unique ID number of the company that owns this tax rule. |
+| `taxCodeId` | `number \| null` | No | For rules that apply to a specific tax code only, this specifies which tax code is affected by this rule. You can choose to specify a tax code either by passing its unique ID number in the `taxCodeId` field or by passing its alphanumeric code in the `taxCode` field. To search for the appropriate tax code for your custom rule, use the `ListTaxCodes` API. The `RateOverrideRule`, `BaseRule`, and `ExemptEntityRule` rule types can be applied to all tax codes. To make a rule that applies to all tax codes, leave both fields blank. The `ProductTaxabilityRule` rule must be associated with a tax code. If you attempt to create a product taxability rule without a tax code, you will get an error message. |
+| `taxCode` | `string \| null` | No | For rules that apply to a specific tax code only, this specifies which tax code is affected by this rule. You can choose to specify a tax code either by passing its unique ID number in the `taxCodeId` field or by passing its alphanumeric code in the `taxCode` field. To search for the appropriate tax code for your custom rule, use the `ListTaxCodes` API. The `RateOverrideRule`, `BaseRule`, and `ExemptEntityRule` rule types can be applied to all tax codes. To make a rule that applies to all tax codes, leave both fields blank. The `ProductTaxabilityRule` rule must be associated with a tax code. If you attempt to create a product taxability rule without a tax code, you will get an error message. |
+| `stateFIPS` | `string \| null` | No | For U.S. tax rules, this is the state's Federal Information Processing Standard (FIPS) code. This field is required for rules that apply to specific jurisdictions in the United States. It is not required if you set the `isAllJuris` flag to true. |
+| `jurisName` | `string \| null` | No | The name of the jurisdiction to which this tax rule applies. Custom tax rules can apply to a specific jurisdiction or to all jurisdictions. To select a jurisdiction, use the [ListJurisdictions API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictions/) or the [ListJurisdictionsByAddress API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictionsByAddress/). To set a rule that applies to all jurisdictions of a specific type, see `isAllJuris`. Once you have determined which jurisdiction you wish to assign to the tax rule, you should fill in the `jurisName`, `jurisCode`, and `jurisdictionTypeId` fields using the information you retrieved from the API above. |
+| `jurisCode` | `string \| null` | No | The code of the jurisdiction to which this tax rule applies. Custom tax rules can apply to a specific jurisdiction or to all jurisdictions. To select a jurisdiction, use the [ListJurisdictions API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictions/) or the [ListJurisdictionsByAddress API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictionsByAddress/). Once you have determined which jurisdiction you wish to assign to the tax rule, you should fill in the `jurisName`, `jurisCode`, and `jurisdictionTypeId` fields using the information you retrieved from the API above. |
+| `jurisTypeId` | `string \| null` | No | DEPRECATED - Date: 12/20/2017, Version: 18.1, Message: Please use `jurisdictionTypeId` instead. |
+| `jurisdictionTypeId` | `string \| null` | No | The type of the jurisdiction to which this tax rule applies. Custom tax rules can apply to a specific jurisdiction or to all jurisdictions. To select a jurisdiction, use the [ListJurisdictions API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictions/) or the [ListJurisdictionsByAddress API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictionsByAddress/). Once you have determined which jurisdiction you wish to assign to the tax rule, you should fill in the `jurisName`, `jurisCode`, and `jurisdictionTypeId` fields using the information you retrieved from the API above. To make a custom tax rule for US or Canada that applies to all jurisdictions of a specific type, see the `isAllJuris` field for more information. |
+| `customerUsageType` | `string \| null` | No | DEPRECATED - Date: 10/16/2017, Version: 17.11, Message: Please use `entityUseCode` instead. |
+| `entityUseCode` | `string \| null` | No | The entity use code to which this rule applies. You can create custom `entityUseCode` values with specific behavior using this API, or you can change the behavior of Avalara's system-defined entity use codes. For a full list of Avalara-defined entity use codes, see the [ListEntityUseCodes API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListEntityUseCodes/). |
+| `taxTypeId` | `string \| null` | No | DEPRECATED - Date: 09/30/2021, Version: 21.9.0, Message: Please use `taxTypeCode` instead. Some tax type groups contain multiple different types of tax. To create a rule that affects only one type of tax within a tax type group, set this value to the code matching the specific tax type within that group. The custom tax rule will then only apply to taxes calculated for that specific type. For rules that affect all tax types, use the value `A` to match `All` tax types within that group. |
+| `taxTypeCode` | `string \| null` | No | Indicates the code of the tax type that applies to this rule. Use /api/v2/definitions/taxtypes endpoint to retrieve the list of tax types applicable for your company. |
+| `taxRuleProductDetail` | `object[] \| null` | No | TaxRule Product Detail indicates the HSCode(s) to which the tax rule applies. |
+| `rateTypeId` | `string \| null` | No | DEPRECATED - Date: 8/27/2018, Version: 18.9, Message: Please use `rateTypeCode`, `taxTypeGroup` and `subTaxType` instead. |
+| `rateTypeCode` | `string \| null` | No | Indicates the code of the rate type that applies to this rule. Use [ListRateTypesByCountry](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListRateTypesByCountry/) API for a full list of rate type codes. If you specify a value in the rateTypeCode field, this rule will cause tax lines that are affected by the rule to change to a different rate type code. |
+| `taxRuleTypeId` | `string \| null` | No | This type value determines the behavior of the tax rule. You can specify that this rule controls the product's taxability or exempt / nontaxable status, the product's rate (for example, if you have been granted an official ruling for your product's rate that differs from the official rate), or other types of behavior. |
+| `isAllJuris` | `boolean \| null` | No | Allows you to make tax rules apply to lower jurisdictions. This feature is only available in the United States and Canada. * In the United States, this value can be used for rules written at the `State` jurisdictional level. If set to `true`, this rule will at the state level, county level, city level, and special jurisdiction level. * In Canada, this value can be used for rules written at the `Country` or `State` jurisdictional levels. If set to `true`, this rule will at all lower jurisdictional levels. For any other use case, this value must be `false`. |
+| `value` | `number \| null` | No | This field has different behavior based on the type of the tax rule. * For a product taxability rule, this value is either 1 or 0, indicating taxable or non-taxable. * For a rate override rule, this value is the corrected rate stored as a decimal, for example, a rate of 5% would be stored as 0.05 decimal. If you use the special value of 1.0, only the cap and threshold values will be applied and the rate will be left alone. |
+| `cap` | `number \| null` | No | The maximum cap for the price of this item according to this rule. Any amount above this cap will not be subject to this rule. For example, if you must pay 5% of a product's value up to a maximum value of $1000, you would set the `cap` to `1000.00` and the `value` to `0.05`. |
+| `threshold` | `number \| null` | No | The per-unit threshold that must be met before this rule applies. For example, if your product is nontaxable unless it is above $100 per product, you would set the `threshold` value to `100`. In this case, the rate for the rule would apply to the entire amount above $100. You can also create rules that make the entire product taxable if it exceeds a threshold, but is nontaxable if it is below the threshold. To choose this, set the `options` field to the value `TaxAll`. |
+| `options` | `string \| null` | No | Supports custom options for your tax rule. Supported options include: * `TaxAll` - This value indicates that the entire amount of the line becomes taxable when the line amount exceeds the `threshold`. |
+| `effectiveDate` | `string \| null` | No | The first date at which this rule applies. If `null`, this rule will apply to all dates prior to the end date. |
+| `endDate` | `string \| null` | No | The last date for which this rule applies. If `null`, this rule will apply to all dates after the effective date. |
+| `description` | `string \| null` | No | A friendly name for this tax rule. |
+| `countyFIPS` | `string \| null` | No | For U.S. tax rules, this is the county's Federal Information Processing Standard (FIPS) code. This field is required for rules that apply to specific jurisdictions in the United States. It is not required if you set the `isAllJuris` flag to true. |
+| `isSTPro` | `boolean \| null` | No | DEPRECATED - Date: 8/27/2018, Version: 18.9, Message: This field is no longer required. |
+| `country` | `string \| null` | No | Name or ISO 3166 code identifying the country where this rule will apply. This field supports many different country identifiers: * Two character ISO 3166 codes * Three character ISO 3166 codes * Fully spelled out names of the country in ISO supported languages * Common alternative spellings for many countries For a full list of all supported codes and names, please see the Definitions API `ListCountries`. |
+| `region` | `string \| null` | No | Name or ISO 3166 code identifying the region where this rule will apply. This field supports many different region identifiers: * Two and three character ISO 3166 region codes * Fully spelled out names of the region in ISO supported languages * Common alternative spellings for many regions For a full list of all supported codes and names, please see the Definitions API `ListRegions`. NOTE: Region is required for US and not required for non-US countries because the user may be either creating a Country-level or Region-level rule. |
+| `sourcing` | `string \| null` | No | The sourcing types to which this rule applies. |
+| `taxTypeGroup` | `string \| null` | No | This field has different behavior based on the type of rule. * For a product taxability rule, if the rule applies to an item, this value will override the tax type group of the original product. * For other rules, this value determines what tax type groups will be affected by the rule. Refer to `ListTaxTypeGroups` for a list of tax type groups supported by AvaTax. |
+| `taxSubType` | `string \| null` | No | This field has different behavior based on the type of rule. * For a product taxability rule, if the rule applies to an item, this value will override the tax sub type of the original product. * For other rules, this value determines what tax sub types will be affected by the rule. Refer to `ListTaxSubtypes` for a list of tax sub types supported by AvaTax. |
+| `nonPassthroughExpression` | `string \| null` | No | Reserved for Avalara internal usage. Leave this field null. |
+| `currencyCode` | `string \| null` | No | The currency code to use for this rule. For a list of currencies supported by AvaTax, use the [ListCurrencies API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListCurrencies/). |
+| `preferredProgramId` | `number \| null` | No | Reserved for Avalara internal usage. Leave this field null. |
+| `uomId` | `number \| null` | No | For tax rules that are calculated using units of measurement, this indicates the unit of measurement type used to calculate the amounts for this rule. For a list of units of measurement, use the [ListUnitsOfMeasurement API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListUnitOfMeasurement/). |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `unitOfBasis` | `string \| null` | No | The UnitOfBasis for the TaxRule |
+
+<AccordionGroup>
+<Accordion title="taxRuleProductDetail full type">
+
+```text
+{
+  taxRuleProductDetailId?: number | null,
+  taxRuleId?: number | null,
+  productCode?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  systemId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taxRules.list`
+
+List all taxrule objects attached to this company. A tax rule represents a rule that changes the default AvaTax behavior for a product or jurisdiction. Custom tax rules can be used to change the taxability of an item, to change the tax base of an item, or to change the tax rate charged when selling an item. Tax rules can also change tax behavior depending on the `entityUseCode` value submitted with the transaction. You can create custom tax rules to customize the behavior of AvaTax to match specific rules that are custom to your business.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.taxRules.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns these tax rules |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* taxCode, taxTypeCode, taxRuleProductDetail, rateTypeCode, taxTypeGroup, taxSubType, unitOfBasis |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  taxCodeId?: number | null,
+  taxCode?: string | null,
+  stateFIPS?: string | null,
+  jurisName?: string | null,
+  jurisCode?: string | null,
+  jurisTypeId?: string | null,
+  jurisdictionTypeId?: string | null,
+  customerUsageType?: string | null,
+  entityUseCode?: string | null,
+  taxTypeId?: string | null,
+  taxTypeCode?: string | null,
+  taxRuleProductDetail?: {
+    taxRuleProductDetailId?: number | null,
+    taxRuleId?: number | null,
+    productCode?: string | null,
+    effectiveDate?: string | null,
+    endDate?: string | null,
+    systemId?: number | null
+  }[] | null,
+  rateTypeId?: string | null,
+  rateTypeCode?: string | null,
+  taxRuleTypeId?: string | null,
+  isAllJuris?: boolean | null,
+  value?: number | null,
+  cap?: number | null,
+  threshold?: number | null,
+  options?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  description?: string | null,
+  countyFIPS?: string | null,
+  isSTPro?: boolean | null,
+  country?: string | null,
+  region?: string | null,
+  sourcing?: string | null,
+  taxTypeGroup?: string | null,
+  taxSubType?: string | null,
+  nonPassthroughExpression?: string | null,
+  currencyCode?: string | null,
+  preferredProgramId?: number | null,
+  uomId?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  unitOfBasis?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`taxRules.listAll`
+
+Get multiple taxrule objects across all companies. A tax rule represents a rule that changes the default AvaTax behavior for a product or jurisdiction. Custom tax rules can be used to change the taxability of an item, to change the tax base of an item, or to change the tax rate charged when selling an item. Tax rules can also change tax behavior depending on the `entityUseCode` value submitted with the transaction. You can create custom tax rules to customize the behavior of AvaTax to match specific rules that are custom to your business.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.taxRules.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* taxCode, taxTypeCode, taxRuleProductDetail, rateTypeCode, taxTypeGroup, taxSubType, unitOfBasis |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  taxCodeId?: number | null,
+  taxCode?: string | null,
+  stateFIPS?: string | null,
+  jurisName?: string | null,
+  jurisCode?: string | null,
+  jurisTypeId?: string | null,
+  jurisdictionTypeId?: string | null,
+  customerUsageType?: string | null,
+  entityUseCode?: string | null,
+  taxTypeId?: string | null,
+  taxTypeCode?: string | null,
+  taxRuleProductDetail?: {
+    taxRuleProductDetailId?: number | null,
+    taxRuleId?: number | null,
+    productCode?: string | null,
+    effectiveDate?: string | null,
+    endDate?: string | null,
+    systemId?: number | null
+  }[] | null,
+  rateTypeId?: string | null,
+  rateTypeCode?: string | null,
+  taxRuleTypeId?: string | null,
+  isAllJuris?: boolean | null,
+  value?: number | null,
+  cap?: number | null,
+  threshold?: number | null,
+  options?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  description?: string | null,
+  countyFIPS?: string | null,
+  isSTPro?: boolean | null,
+  country?: string | null,
+  region?: string | null,
+  sourcing?: string | null,
+  taxTypeGroup?: string | null,
+  taxSubType?: string | null,
+  nonPassthroughExpression?: string | null,
+  currencyCode?: string | null,
+  preferredProgramId?: number | null,
+  uomId?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  unitOfBasis?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCountryCoefficients
+
+`taxRules.listCountryCoefficients`
+
+Retrieve all or any specific records of Country Coefficients based on the filters(optional) for specific country.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.taxRules.listCountryCoefficients({ country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | Country for which data need to be pulled for. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* CoefficientsId, AccountId, ModifiedUserId, CreatedUserId |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  coefficientsId?: number | null,
+  accountId?: number | null,
+  companyId?: number | null,
+  country?: string | null,
+  coefficient?: number | null,
+  taxSubTypeId?: string | null,
+  currencyCode?: string | null,
+  unitOfBasisId?: number | null,
+  isApplicable?: boolean | null,
+  modifiedDate?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  modifiedUserId?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taxRules.update`
+
+Replace the existing custom tax rule object at this URL with an updated object. A tax rule represents a rule that changes the default AvaTax behavior for a product or jurisdiction. Custom tax rules can be used to change the taxability of an item, to change the tax base of an item, or to change the tax rate charged when selling an item. Tax rules can also change tax behavior depending on the `entityUseCode` value submitted with the transaction. You can create custom tax rules to customize the behavior of AvaTax to match specific rules that are custom to your business. Needs approval: a tax rule changes the taxability of an item or the rate charged on every future transaction it matches. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `createdDate`, `createdUserId`, `modifiedDate` and `modifiedUserId`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.taxRules.update({
+	companyId: 1,
+	id: 1,
+	taxCode: 'FR020800',
+	stateFIPS: '04',
+	jurisName: 'MARICOPA',
+	jurisCode: '013',
+	jurisdictionTypeId: 'County',
+	taxTypeId: 'BothSalesAndUseTax',
+	taxTypeCode: 'ALL',
+	taxRuleTypeId: 'ProductTaxabilityRule',
+	isAllJuris: false,
+	value: 0,
+	cap: 0,
+	threshold: 0,
+	effectiveDate: '2026-12-10',
+	description: 'Freight',
+	countyFIPS: '013',
+	country: 'US',
+	region: 'AZ',
+	taxTypeGroup: 'SalesAndUse',
+	taxSubType: 'ALL',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that this tax rule belongs to. |
+| `id` | `number` | Yes | The ID of the tax rule you wish to update |
+| `taxCodeId` | `number` | No | For rules that apply to a specific tax code only, this specifies which tax code is affected by this rule. You can choose to specify a tax code either by passing its unique ID number in the `taxCodeId` field or by passing its alphanumeric code in the `taxCode` field. To search for the appropriate tax code for your custom rule, use the `ListTaxCodes` API. The `RateOverrideRule`, `BaseRule`, and `ExemptEntityRule` rule types can be applied to all tax codes. To make a rule that applies to all tax codes, leave both fields blank. The `ProductTaxabilityRule` rule must be associated with a tax code. If you attempt to create a product taxability rule without a tax code, you will get an error message. |
+| `taxCode` | `string` | No | For rules that apply to a specific tax code only, this specifies which tax code is affected by this rule. You can choose to specify a tax code either by passing its unique ID number in the `taxCodeId` field or by passing its alphanumeric code in the `taxCode` field. To search for the appropriate tax code for your custom rule, use the `ListTaxCodes` API. The `RateOverrideRule`, `BaseRule`, and `ExemptEntityRule` rule types can be applied to all tax codes. To make a rule that applies to all tax codes, leave both fields blank. The `ProductTaxabilityRule` rule must be associated with a tax code. If you attempt to create a product taxability rule without a tax code, you will get an error message. |
+| `stateFIPS` | `string` | No | For U.S. tax rules, this is the state's Federal Information Processing Standard (FIPS) code. This field is required for rules that apply to specific jurisdictions in the United States. It is not required if you set the `isAllJuris` flag to true. |
+| `jurisName` | `string` | No | The name of the jurisdiction to which this tax rule applies. Custom tax rules can apply to a specific jurisdiction or to all jurisdictions. To select a jurisdiction, use the [ListJurisdictions API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictions/) or the [ListJurisdictionsByAddress API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictionsByAddress/). To set a rule that applies to all jurisdictions of a specific type, see `isAllJuris`. Once you have determined which jurisdiction you wish to assign to the tax rule, you should fill in the `jurisName`, `jurisCode`, and `jurisdictionTypeId` fields using the information you retrieved from the API above. |
+| `jurisCode` | `string` | Yes | The code of the jurisdiction to which this tax rule applies. Custom tax rules can apply to a specific jurisdiction or to all jurisdictions. To select a jurisdiction, use the [ListJurisdictions API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictions/) or the [ListJurisdictionsByAddress API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictionsByAddress/). Once you have determined which jurisdiction you wish to assign to the tax rule, you should fill in the `jurisName`, `jurisCode`, and `jurisdictionTypeId` fields using the information you retrieved from the API above. |
+| `jurisTypeId` | `STA \| CTY \| CIT \| STJ \| CNT` | No | DEPRECATED - Date: 12/20/2017, Version: 18.1, Message: Please use `jurisdictionTypeId` instead. |
+| `jurisdictionTypeId` | `Country \| State \| County \| City \| Special` | No | The type of the jurisdiction to which this tax rule applies. Custom tax rules can apply to a specific jurisdiction or to all jurisdictions. To select a jurisdiction, use the [ListJurisdictions API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictions/) or the [ListJurisdictionsByAddress API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictionsByAddress/). Once you have determined which jurisdiction you wish to assign to the tax rule, you should fill in the `jurisName`, `jurisCode`, and `jurisdictionTypeId` fields using the information you retrieved from the API above. To make a custom tax rule for US or Canada that applies to all jurisdictions of a specific type, see the `isAllJuris` field for more information. |
+| `customerUsageType` | `string` | No | DEPRECATED - Date: 10/16/2017, Version: 17.11, Message: Please use `entityUseCode` instead. |
+| `entityUseCode` | `string` | No | The entity use code to which this rule applies. You can create custom `entityUseCode` values with specific behavior using this API, or you can change the behavior of Avalara's system-defined entity use codes. For a full list of Avalara-defined entity use codes, see the [ListEntityUseCodes API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListEntityUseCodes/). |
+| `taxTypeId` | `E \| Lodging \| Bottle \| RentToOwn \| BikeTax \| LandedCost \| CheckoutBag \| Alcohol \| Amusement \| Hospitality \| RentalLeasing \| GrossReceipts \| Mattress \| Lumber \| Paint \| Tires \| EI \| All \| BothSalesAndUseTax \| ConsumerUseTax \| ConsumersUseAndSellersUseTax \| ConsumerUseAndSalesTax \| Fee \| VATInputTax \| LightBulbs \| Meals \| VATNonrecoverableInputTax \| VATOutputTax \| PIF \| Rental \| SalesTax \| UseTax \| EWaste \| Batteries` | No | DEPRECATED - Date: 09/30/2021, Version: 21.9.0, Message: Please use `taxTypeCode` instead. Some tax type groups contain multiple different types of tax. To create a rule that affects only one type of tax within a tax type group, set this value to the code matching the specific tax type within that group. The custom tax rule will then only apply to taxes calculated for that specific type. For rules that affect all tax types, use the value `A` to match `All` tax types within that group. |
+| `taxTypeCode` | `string` | No | Indicates the code of the tax type that applies to this rule. Use /api/v2/definitions/taxtypes endpoint to retrieve the list of tax types applicable for your company. |
+| `taxRuleProductDetail` | `object[]` | No | TaxRule Product Detail indicates the HSCode(s) to which the tax rule applies. |
+| `rateTypeId` | `ReducedA \| ReducedB \| Food \| General \| IncreasedStandard \| LinenRental \| Medical \| Construction \| Parking \| SuperReduced \| ReducedR \| Standard \| Leasing \| LeasingLow \| Services \| Zero` | No | DEPRECATED - Date: 8/27/2018, Version: 18.9, Message: Please use `rateTypeCode`, `taxTypeGroup` and `subTaxType` instead. |
+| `rateTypeCode` | `string` | No | Indicates the code of the rate type that applies to this rule. Use [ListRateTypesByCountry](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListRateTypesByCountry/) API for a full list of rate type codes. If you specify a value in the rateTypeCode field, this rule will cause tax lines that are affected by the rule to change to a different rate type code. |
+| `taxRuleTypeId` | `RateRule \| RateOverrideRule \| BaseRule \| ExemptEntityRule \| ProductTaxabilityRule \| NexusRule \| RateCapRule \| TaxOverrideRule \| FeeRule \| OtherRule` | Yes | This type value determines the behavior of the tax rule. You can specify that this rule controls the product's taxability or exempt / nontaxable status, the product's rate (for example, if you have been granted an official ruling for your product's rate that differs from the official rate), or other types of behavior. |
+| `isAllJuris` | `boolean` | No | Allows you to make tax rules apply to lower jurisdictions. This feature is only available in the United States and Canada. * In the United States, this value can be used for rules written at the `State` jurisdictional level. If set to `true`, this rule will at the state level, county level, city level, and special jurisdiction level. * In Canada, this value can be used for rules written at the `Country` or `State` jurisdictional levels. If set to `true`, this rule will at all lower jurisdictional levels. For any other use case, this value must be `false`. |
+| `value` | `number` | No | This field has different behavior based on the type of the tax rule. * For a product taxability rule, this value is either 1 or 0, indicating taxable or non-taxable. * For a rate override rule, this value is the corrected rate stored as a decimal, for example, a rate of 5% would be stored as 0.05 decimal. If you use the special value of 1.0, only the cap and threshold values will be applied and the rate will be left alone. |
+| `cap` | `number` | No | The maximum cap for the price of this item according to this rule. Any amount above this cap will not be subject to this rule. For example, if you must pay 5% of a product's value up to a maximum value of $1000, you would set the `cap` to `1000.00` and the `value` to `0.05`. |
+| `threshold` | `number` | No | The per-unit threshold that must be met before this rule applies. For example, if your product is nontaxable unless it is above $100 per product, you would set the `threshold` value to `100`. In this case, the rate for the rule would apply to the entire amount above $100. You can also create rules that make the entire product taxable if it exceeds a threshold, but is nontaxable if it is below the threshold. To choose this, set the `options` field to the value `TaxAll`. |
+| `options` | `string` | No | Supports custom options for your tax rule. Supported options include: * `TaxAll` - This value indicates that the entire amount of the line becomes taxable when the line amount exceeds the `threshold`. |
+| `effectiveDate` | `string` | No | The first date at which this rule applies. If `null`, this rule will apply to all dates prior to the end date. |
+| `endDate` | `string` | No | The last date for which this rule applies. If `null`, this rule will apply to all dates after the effective date. |
+| `description` | `string` | No | A friendly name for this tax rule. |
+| `countyFIPS` | `string` | No | For U.S. tax rules, this is the county's Federal Information Processing Standard (FIPS) code. This field is required for rules that apply to specific jurisdictions in the United States. It is not required if you set the `isAllJuris` flag to true. |
+| `isSTPro` | `boolean` | No | DEPRECATED - Date: 8/27/2018, Version: 18.9, Message: This field is no longer required. |
+| `country` | `string` | Yes | Name or ISO 3166 code identifying the country where this rule will apply. This field supports many different country identifiers: * Two character ISO 3166 codes * Three character ISO 3166 codes * Fully spelled out names of the country in ISO supported languages * Common alternative spellings for many countries For a full list of all supported codes and names, please see the Definitions API `ListCountries`. |
+| `region` | `string` | No | Name or ISO 3166 code identifying the region where this rule will apply. This field supports many different region identifiers: * Two and three character ISO 3166 region codes * Fully spelled out names of the region in ISO supported languages * Common alternative spellings for many regions For a full list of all supported codes and names, please see the Definitions API `ListRegions`. NOTE: Region is required for US and not required for non-US countries because the user may be either creating a Country-level or Region-level rule. |
+| `sourcing` | `Mixed \| Destination \| Origin` | No | The sourcing types to which this rule applies. |
+| `taxTypeGroup` | `string` | No | This field has different behavior based on the type of rule. * For a product taxability rule, if the rule applies to an item, this value will override the tax type group of the original product. * For other rules, this value determines what tax type groups will be affected by the rule. Refer to `ListTaxTypeGroups` for a list of tax type groups supported by AvaTax. |
+| `taxSubType` | `string` | No | This field has different behavior based on the type of rule. * For a product taxability rule, if the rule applies to an item, this value will override the tax sub type of the original product. * For other rules, this value determines what tax sub types will be affected by the rule. Refer to `ListTaxSubtypes` for a list of tax sub types supported by AvaTax. |
+| `nonPassthroughExpression` | `string` | No | Reserved for Avalara internal usage. Leave this field null. |
+| `currencyCode` | `string` | No | The currency code to use for this rule. For a list of currencies supported by AvaTax, use the [ListCurrencies API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListCurrencies/). |
+| `preferredProgramId` | `number` | No | Reserved for Avalara internal usage. Leave this field null. |
+| `uomId` | `number` | No | For tax rules that are calculated using units of measurement, this indicates the unit of measurement type used to calculate the amounts for this rule. For a list of units of measurement, use the [ListUnitsOfMeasurement API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListUnitOfMeasurement/). |
+| `unitOfBasis` | `string` | No | The UnitOfBasis for the TaxRule |
+
+<AccordionGroup>
+<Accordion title="taxRuleProductDetail full type">
+
+```text
+{
+  taxRuleProductDetailId?: number,
+  taxRuleId?: number,
+  productCode?: string,
+  effectiveDate?: string,
+  endDate?: string,
+  systemId?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this tax rule. |
+| `companyId` | `number \| null` | No | The unique ID number of the company that owns this tax rule. |
+| `taxCodeId` | `number \| null` | No | For rules that apply to a specific tax code only, this specifies which tax code is affected by this rule. You can choose to specify a tax code either by passing its unique ID number in the `taxCodeId` field or by passing its alphanumeric code in the `taxCode` field. To search for the appropriate tax code for your custom rule, use the `ListTaxCodes` API. The `RateOverrideRule`, `BaseRule`, and `ExemptEntityRule` rule types can be applied to all tax codes. To make a rule that applies to all tax codes, leave both fields blank. The `ProductTaxabilityRule` rule must be associated with a tax code. If you attempt to create a product taxability rule without a tax code, you will get an error message. |
+| `taxCode` | `string \| null` | No | For rules that apply to a specific tax code only, this specifies which tax code is affected by this rule. You can choose to specify a tax code either by passing its unique ID number in the `taxCodeId` field or by passing its alphanumeric code in the `taxCode` field. To search for the appropriate tax code for your custom rule, use the `ListTaxCodes` API. The `RateOverrideRule`, `BaseRule`, and `ExemptEntityRule` rule types can be applied to all tax codes. To make a rule that applies to all tax codes, leave both fields blank. The `ProductTaxabilityRule` rule must be associated with a tax code. If you attempt to create a product taxability rule without a tax code, you will get an error message. |
+| `stateFIPS` | `string \| null` | No | For U.S. tax rules, this is the state's Federal Information Processing Standard (FIPS) code. This field is required for rules that apply to specific jurisdictions in the United States. It is not required if you set the `isAllJuris` flag to true. |
+| `jurisName` | `string \| null` | No | The name of the jurisdiction to which this tax rule applies. Custom tax rules can apply to a specific jurisdiction or to all jurisdictions. To select a jurisdiction, use the [ListJurisdictions API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictions/) or the [ListJurisdictionsByAddress API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictionsByAddress/). To set a rule that applies to all jurisdictions of a specific type, see `isAllJuris`. Once you have determined which jurisdiction you wish to assign to the tax rule, you should fill in the `jurisName`, `jurisCode`, and `jurisdictionTypeId` fields using the information you retrieved from the API above. |
+| `jurisCode` | `string \| null` | No | The code of the jurisdiction to which this tax rule applies. Custom tax rules can apply to a specific jurisdiction or to all jurisdictions. To select a jurisdiction, use the [ListJurisdictions API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictions/) or the [ListJurisdictionsByAddress API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictionsByAddress/). Once you have determined which jurisdiction you wish to assign to the tax rule, you should fill in the `jurisName`, `jurisCode`, and `jurisdictionTypeId` fields using the information you retrieved from the API above. |
+| `jurisTypeId` | `string \| null` | No | DEPRECATED - Date: 12/20/2017, Version: 18.1, Message: Please use `jurisdictionTypeId` instead. |
+| `jurisdictionTypeId` | `string \| null` | No | The type of the jurisdiction to which this tax rule applies. Custom tax rules can apply to a specific jurisdiction or to all jurisdictions. To select a jurisdiction, use the [ListJurisdictions API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictions/) or the [ListJurisdictionsByAddress API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListJurisdictionsByAddress/). Once you have determined which jurisdiction you wish to assign to the tax rule, you should fill in the `jurisName`, `jurisCode`, and `jurisdictionTypeId` fields using the information you retrieved from the API above. To make a custom tax rule for US or Canada that applies to all jurisdictions of a specific type, see the `isAllJuris` field for more information. |
+| `customerUsageType` | `string \| null` | No | DEPRECATED - Date: 10/16/2017, Version: 17.11, Message: Please use `entityUseCode` instead. |
+| `entityUseCode` | `string \| null` | No | The entity use code to which this rule applies. You can create custom `entityUseCode` values with specific behavior using this API, or you can change the behavior of Avalara's system-defined entity use codes. For a full list of Avalara-defined entity use codes, see the [ListEntityUseCodes API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListEntityUseCodes/). |
+| `taxTypeId` | `string \| null` | No | DEPRECATED - Date: 09/30/2021, Version: 21.9.0, Message: Please use `taxTypeCode` instead. Some tax type groups contain multiple different types of tax. To create a rule that affects only one type of tax within a tax type group, set this value to the code matching the specific tax type within that group. The custom tax rule will then only apply to taxes calculated for that specific type. For rules that affect all tax types, use the value `A` to match `All` tax types within that group. |
+| `taxTypeCode` | `string \| null` | No | Indicates the code of the tax type that applies to this rule. Use /api/v2/definitions/taxtypes endpoint to retrieve the list of tax types applicable for your company. |
+| `taxRuleProductDetail` | `object[] \| null` | No | TaxRule Product Detail indicates the HSCode(s) to which the tax rule applies. |
+| `rateTypeId` | `string \| null` | No | DEPRECATED - Date: 8/27/2018, Version: 18.9, Message: Please use `rateTypeCode`, `taxTypeGroup` and `subTaxType` instead. |
+| `rateTypeCode` | `string \| null` | No | Indicates the code of the rate type that applies to this rule. Use [ListRateTypesByCountry](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListRateTypesByCountry/) API for a full list of rate type codes. If you specify a value in the rateTypeCode field, this rule will cause tax lines that are affected by the rule to change to a different rate type code. |
+| `taxRuleTypeId` | `string \| null` | No | This type value determines the behavior of the tax rule. You can specify that this rule controls the product's taxability or exempt / nontaxable status, the product's rate (for example, if you have been granted an official ruling for your product's rate that differs from the official rate), or other types of behavior. |
+| `isAllJuris` | `boolean \| null` | No | Allows you to make tax rules apply to lower jurisdictions. This feature is only available in the United States and Canada. * In the United States, this value can be used for rules written at the `State` jurisdictional level. If set to `true`, this rule will at the state level, county level, city level, and special jurisdiction level. * In Canada, this value can be used for rules written at the `Country` or `State` jurisdictional levels. If set to `true`, this rule will at all lower jurisdictional levels. For any other use case, this value must be `false`. |
+| `value` | `number \| null` | No | This field has different behavior based on the type of the tax rule. * For a product taxability rule, this value is either 1 or 0, indicating taxable or non-taxable. * For a rate override rule, this value is the corrected rate stored as a decimal, for example, a rate of 5% would be stored as 0.05 decimal. If you use the special value of 1.0, only the cap and threshold values will be applied and the rate will be left alone. |
+| `cap` | `number \| null` | No | The maximum cap for the price of this item according to this rule. Any amount above this cap will not be subject to this rule. For example, if you must pay 5% of a product's value up to a maximum value of $1000, you would set the `cap` to `1000.00` and the `value` to `0.05`. |
+| `threshold` | `number \| null` | No | The per-unit threshold that must be met before this rule applies. For example, if your product is nontaxable unless it is above $100 per product, you would set the `threshold` value to `100`. In this case, the rate for the rule would apply to the entire amount above $100. You can also create rules that make the entire product taxable if it exceeds a threshold, but is nontaxable if it is below the threshold. To choose this, set the `options` field to the value `TaxAll`. |
+| `options` | `string \| null` | No | Supports custom options for your tax rule. Supported options include: * `TaxAll` - This value indicates that the entire amount of the line becomes taxable when the line amount exceeds the `threshold`. |
+| `effectiveDate` | `string \| null` | No | The first date at which this rule applies. If `null`, this rule will apply to all dates prior to the end date. |
+| `endDate` | `string \| null` | No | The last date for which this rule applies. If `null`, this rule will apply to all dates after the effective date. |
+| `description` | `string \| null` | No | A friendly name for this tax rule. |
+| `countyFIPS` | `string \| null` | No | For U.S. tax rules, this is the county's Federal Information Processing Standard (FIPS) code. This field is required for rules that apply to specific jurisdictions in the United States. It is not required if you set the `isAllJuris` flag to true. |
+| `isSTPro` | `boolean \| null` | No | DEPRECATED - Date: 8/27/2018, Version: 18.9, Message: This field is no longer required. |
+| `country` | `string \| null` | No | Name or ISO 3166 code identifying the country where this rule will apply. This field supports many different country identifiers: * Two character ISO 3166 codes * Three character ISO 3166 codes * Fully spelled out names of the country in ISO supported languages * Common alternative spellings for many countries For a full list of all supported codes and names, please see the Definitions API `ListCountries`. |
+| `region` | `string \| null` | No | Name or ISO 3166 code identifying the region where this rule will apply. This field supports many different region identifiers: * Two and three character ISO 3166 region codes * Fully spelled out names of the region in ISO supported languages * Common alternative spellings for many regions For a full list of all supported codes and names, please see the Definitions API `ListRegions`. NOTE: Region is required for US and not required for non-US countries because the user may be either creating a Country-level or Region-level rule. |
+| `sourcing` | `string \| null` | No | The sourcing types to which this rule applies. |
+| `taxTypeGroup` | `string \| null` | No | This field has different behavior based on the type of rule. * For a product taxability rule, if the rule applies to an item, this value will override the tax type group of the original product. * For other rules, this value determines what tax type groups will be affected by the rule. Refer to `ListTaxTypeGroups` for a list of tax type groups supported by AvaTax. |
+| `taxSubType` | `string \| null` | No | This field has different behavior based on the type of rule. * For a product taxability rule, if the rule applies to an item, this value will override the tax sub type of the original product. * For other rules, this value determines what tax sub types will be affected by the rule. Refer to `ListTaxSubtypes` for a list of tax sub types supported by AvaTax. |
+| `nonPassthroughExpression` | `string \| null` | No | Reserved for Avalara internal usage. Leave this field null. |
+| `currencyCode` | `string \| null` | No | The currency code to use for this rule. For a list of currencies supported by AvaTax, use the [ListCurrencies API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListCurrencies/). |
+| `preferredProgramId` | `number \| null` | No | Reserved for Avalara internal usage. Leave this field null. |
+| `uomId` | `number \| null` | No | For tax rules that are calculated using units of measurement, this indicates the unit of measurement type used to calculate the amounts for this rule. For a list of units of measurement, use the [ListUnitsOfMeasurement API](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListUnitOfMeasurement/). |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `unitOfBasis` | `string \| null` | No | The UnitOfBasis for the TaxRule |
+
+<AccordionGroup>
+<Accordion title="taxRuleProductDetail full type">
+
+```text
+{
+  taxRuleProductDetailId?: number | null,
+  taxRuleId?: number | null,
+  productCode?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  systemId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

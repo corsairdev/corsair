@@ -1,0 +1,901 @@
+---
+title: "Maritime API: Sandboxes"
+sidebarTitle: "Sandboxes"
+description: "Maritime API reference for Sandboxes: 26 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## code.run
+
+`sandboxes.code.run`
+
+Run python in a persistent kernel on a code-interpreter sandbox
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.sandboxes.code.run({ sandbox_id: 'sbx-k3m7q2ab', code: 'print(1 + 1)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id (sbx-...) or name. The plugin reads its data plane URL and secret first. |
+| `code` | `string` | Yes | The code to run. |
+| `language` | `python` | No | 'python' (the only language). |
+| `context` | `string` | No | A kernel context name; calls without one share the default context. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `logs` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `executionCount` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="logs full type">
+
+```text
+{
+  stdout?: string[] | null,
+  stderr?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null,
+  traceback?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## commands.get
+
+`sandboxes.commands.get`
+
+Get a command and its output
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.sandboxes.commands.get({ sandbox_id: 'sbx-k3m7q2ab', command_id: 'cmd_2b7x9k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id (sbx-...) or name. The plugin reads its data plane URL and secret first. |
+| `command_id` | `string` | Yes | The command id from sandboxes.commands.run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `sandboxId` | `string \| null` | No | — |
+| `cmd` | `string \| string[] \| null` | No | — |
+| `cwd` | `string \| null` | No | — |
+| `background` | `boolean \| null` | No | — |
+| `state` | `string \| null` | No | 'running', 'exited' or 'killed'. |
+| `exitCode` | `number \| null \| null` | No | — |
+| `signal` | `string \| null \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `endedAt` | `string \| null \| null` | No | — |
+| `stdout` | `string \| null` | No | The first 1 MiB of output. |
+| `stderr` | `string \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+---
+
+## commands.history
+
+`sandboxes.commands.history`
+
+Get ``{ data }`` with recent commands from the host, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.sandboxes.commands.history({ sandbox_id: 'sbx-k3m7q2ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+| `limit` | `number` | No | Page size, 1 to 100 (Maritime default 50). |
+| `cursor` | `string` | No | The previous page's nextCursor. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## commands.kill
+
+`sandboxes.commands.kill`
+
+Kill a running command in a virtual machine (SIGTERM, then SIGKILL after 10 s)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.sandboxes.commands.kill({ sandbox_id: 'sbx-k3m7q2ab', command_id: 'cmd_2b7x9k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id (sbx-...) or name. The plugin reads its data plane URL and secret first. |
+| `command_id` | `string` | Yes | The command id. |
+| `signal` | `SIGTERM \| SIGKILL` | No | SIGTERM (default; SIGKILL follows after 10 seconds) or SIGKILL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `sandboxId` | `string \| null` | No | — |
+| `cmd` | `string \| string[] \| null` | No | — |
+| `cwd` | `string \| null` | No | — |
+| `background` | `boolean \| null` | No | — |
+| `state` | `string \| null` | No | 'running', 'exited' or 'killed'. |
+| `exitCode` | `number \| null \| null` | No | — |
+| `signal` | `string \| null \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `endedAt` | `string \| null \| null` | No | — |
+| `stdout` | `string \| null` | No | The first 1 MiB of output. |
+| `stderr` | `string \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+---
+
+## commands.run
+
+`sandboxes.commands.run`
+
+Run a command in a virtual machine and get exitCode, stdout and stderr (or a command id with background)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.sandboxes.commands.run({ sandbox_id: 'sbx-k3m7q2ab', cmd: 'uname -a', timeoutSeconds: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id (sbx-...) or name. The plugin reads its data plane URL and secret first. |
+| `cmd` | `string \| string[]` | Yes | A string runs through /bin/sh -c; an array runs as argv with no shell. |
+| `cwd` | `string` | No | Absolute working directory. Default: the home directory of 'user'. |
+| `env` | `Record<string, string>` | No | Extra environment variables. |
+| `stdin` | `string` | No | UTF-8 text sent to the process, then stdin closes. |
+| `background` | `boolean` | No | true returns at once with the command id (read it with sandboxes.commands.get); false (default) waits for the exit. |
+| `timeoutSeconds` | `number` | No | Kill the command after this long, 1 to 3,600. Default 60 in the foreground, none in the background. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `sandboxId` | `string \| null` | No | — |
+| `cmd` | `string \| string[] \| null` | No | — |
+| `cwd` | `string \| null` | No | — |
+| `background` | `boolean \| null` | No | — |
+| `state` | `string \| null` | No | 'running', 'exited' or 'killed'. |
+| `exitCode` | `number \| null \| null` | No | — |
+| `signal` | `string \| null \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `endedAt` | `string \| null \| null` | No | — |
+| `stdout` | `string \| null` | No | The first 1 MiB of output. |
+| `stderr` | `string \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+---
+
+## create
+
+`sandboxes.create`
+
+Create a virtual machine (sbx-...) from a snapshot, template or image, or return the live one with the same name; billed per second while running
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.sandboxes.create({
+	name: 'build-42',
+	size: 'small',
+	idleTimeoutSeconds: 300,
+	onIdle: 'kill',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | A name; creating with a name a live sandbox already has returns that sandbox. |
+| `from` | `string` | No | What to start from: a saved snapshot name, a stock or customer template name, or a public OCI image. Default 'base'. |
+| `size` | `small \| medium \| large \| xlarge` | No | A size preset: small (default), medium, large or xlarge. vcpu, memoryMib and diskGib override its values. |
+| `vcpu` | `number` | No | vCPUs, 1 to 16. |
+| `memoryMib` | `number` | No | Memory in MiB: 1,024 to 65,536, whole GiB. |
+| `diskGib` | `number` | No | Disk in GiB, 5 to 500. |
+| `screen` | `none \| linux` | No | 'linux' gives the sandbox a desktop screen (see sandboxes.createScreenViewer). |
+| `network` | `object` | No | Outbound network policy. |
+| `endUser` | `string` | No | Your end user's id, for per-user caps and usage. |
+| `forEndUser` | `boolean` | No | Count the sandbox against the end user (endUser) rather than the account. |
+| `env` | `Record<string, string>` | No | Environment variables for every command. |
+| `metadata` | `Record<string, string>` | No | Your own string labels; sandboxes.list filters on them. |
+| `idleTimeoutSeconds` | `number` | No | Seconds without activity before onIdle acts, 60 to 86,400. Default 300. |
+| `onIdle` | `pause \| kill` | No | What going idle does: 'pause' (default) or 'kill'. |
+| `timeLimitSeconds` | `number` | No | Kills the sandbox this long after it starts running, whatever its activity: 60 to 86,400. |
+| `keepAwake` | `boolean` | No | Never pause or end for idleness. |
+| `failFast` | `boolean` | No | Fail at once when there is no capacity instead of waiting. |
+
+<AccordionGroup>
+<Accordion title="network full type">
+
+```text
+{
+  egress: all | none | allowlist,
+  hosts?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## createScreenViewer
+
+`sandboxes.createScreenViewer`
+
+Get ``{ url }`` of a screen viewer that works for one hour
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.sandboxes.createScreenViewer({ sandbox_id: 'sbx-k3m7q2ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## createUrl
+
+`sandboxes.createUrl`
+
+Get ``{ url }`` for one port, private with the URL token or public
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.sandboxes.createUrl({ sandbox_id: 'sbx-k3m7q2ab', port: 3000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+| `port` | `number` | Yes | The port a server in the sandbox listens on. |
+| `token` | `boolean` | No | true (default): the URL carries the sandbox urlToken and the port stays private. false makes the port public. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## ephemeral.create
+
+`sandboxes.ephemeral.create`
+
+Create a virtual machine that ends with its disk after idleMinutes without activity or at timeLimitMinutes; billed per second
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.sandboxes.ephemeral.create({ name: 'job-42', idleMinutes: 5, timeLimitMinutes: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | A name; creating with a name a live sandbox already has returns that sandbox. |
+| `from` | `string` | No | What to start from: a saved snapshot name, a stock or customer template name, or a public OCI image. Default 'base'. |
+| `size` | `small \| medium \| large \| xlarge` | No | A size preset: small (default), medium, large or xlarge. vcpu, memoryMib and diskGib override its values. |
+| `vcpu` | `number` | No | vCPUs, 1 to 16. |
+| `memoryMib` | `number` | No | Memory in MiB: 1,024 to 65,536, whole GiB. |
+| `diskGib` | `number` | No | Disk in GiB, 5 to 500. |
+| `screen` | `none \| linux` | No | 'linux' gives the sandbox a desktop screen (see sandboxes.createScreenViewer). |
+| `network` | `object` | No | Outbound network policy. |
+| `endUser` | `string` | No | Your end user's id, for per-user caps and usage. |
+| `forEndUser` | `boolean` | No | Count the sandbox against the end user (endUser) rather than the account. |
+| `env` | `Record<string, string>` | No | Environment variables for every command. |
+| `metadata` | `Record<string, string>` | No | Your own string labels; sandboxes.list filters on them. |
+| `idleMinutes` | `number` | No | Minutes without activity before the sandbox ends: 1 to 60. Default 5. |
+| `timeLimitMinutes` | `number` | No | Minutes until the sandbox ends whatever its activity: 5 to 1440. Default 1440. |
+| `onIdle` | `kill \| pause` | No | What going idle does: 'kill' (default) or 'pause'. |
+
+<AccordionGroup>
+<Accordion title="network full type">
+
+```text
+{
+  egress: all | none | allowlist,
+  hosts?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## ephemeral.extend
+
+`sandboxes.ephemeral.extend`
+
+Restarts the sandbox's time limit from now: ``timeLimitMinutes`` (or ``lifetimeMinutes``) more
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.sandboxes.ephemeral.extend({ sandbox_id: 'sbx-k3m7q2ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+| `timeLimitMinutes` | `number` | No | Minutes from now until the time limit ends the sandbox: 5 to 1440. Default 1440. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## ephemeral.kill
+
+`sandboxes.ephemeral.kill`
+
+Ends the sandbox now
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.sandboxes.ephemeral.kill({ sandbox_id: 'sbx-k3m7q2ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## ephemeral.list
+
+`sandboxes.ephemeral.list`
+
+Lists the sandboxes that have not ended, newest first, as ``{ sandboxes, nextCursor }``
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.sandboxes.ephemeral.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The previous page's nextCursor. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## files.delete
+
+`sandboxes.files.delete`
+
+Remove a file, or a directory with recursive
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.sandboxes.files.delete({ sandbox_id: 'sbx-k3m7q2ab', path: '/home/user/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id (sbx-...) or name. The plugin reads its data plane URL and secret first. |
+| `path` | `string` | Yes | Absolute path. |
+| `recursive` | `boolean` | No | Remove a directory and everything in it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## files.list
+
+`sandboxes.files.list`
+
+List one directory of a sandbox (not recursive)
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.sandboxes.files.list({ sandbox_id: 'sbx-k3m7q2ab', path: '/home/user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id (sbx-...) or name. The plugin reads its data plane URL and secret first. |
+| `path` | `string` | Yes | Absolute path of the directory. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  path?: string | null,
+  type?: string | null,
+  sizeBytes?: number | null,
+  modifiedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## files.read
+
+`sandboxes.files.read`
+
+Read a file from a virtual machine's disk (returned as a file)
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.sandboxes.files.read({ sandbox_id: 'sbx-k3m7q2ab', path: '/home/user/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id (sbx-...) or name. The plugin reads its data plane URL and secret first. |
+| `path` | `string` | Yes | Absolute path of the file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## files.write
+
+`sandboxes.files.write`
+
+Create or replace a file on a sandbox's disk
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.sandboxes.files.write({ sandbox_id: 'sbx-k3m7q2ab', path: '/home/user/notes.md', content: 'hello from Corsair' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | The sandbox id (sbx-...) or name. The plugin reads its data plane URL and secret first. |
+| `path` | `string` | Yes | Absolute path; parent directories are created. |
+| `content` | `string` | Yes | The file content: UTF-8 text, or base64 when encoding is base64. |
+| `encoding` | `utf8 \| base64` | No | How content is written: 'utf8' (default) or 'base64' for binary data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`sandboxes.get`
+
+Get one sandbox by id or name
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.sandboxes.get({ id_or_name: 'sbx-k3m7q2ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## info
+
+`sandboxes.info`
+
+Get Sandbox info read from the host
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.sandboxes.info({ sandbox_id: 'sbx-k3m7q2ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## kill
+
+`sandboxes.kill`
+
+End a virtual machine and delete its disk
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.sandboxes.kill({ sandbox_id: 'sbx-k3m7q2ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`sandboxes.list`
+
+Lists the account's sandboxes, newest first, as ``{ data, nextCursor }``
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.sandboxes.list({
+	state: ['running'],
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `(starting \| running \| pausing \| paused \| resuming \| ended)[]` | No | Only sandboxes in these states. |
+| `namePrefix` | `string` | No | Only sandboxes whose name starts with this. |
+| `endUser` | `string` | No | Only sandboxes of this end user. |
+| `metadata` | `Record<string, string>` | No | Only sandboxes with these metadata values (sent as metadata[key]=value). |
+| `limit` | `number` | No | Page size, 1 to 100 (Maritime default 50). |
+| `cursor` | `string` | No | The previous page's nextCursor. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## pause
+
+`sandboxes.pause`
+
+Pauses the sandbox and returns it once paused
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.sandboxes.pause({ sandbox_id: 'sbx-k3m7q2ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## promote
+
+`sandboxes.promote`
+
+Promote a virtual machine to a kept agent box (Maritime answers 501 promote_unavailable in API version 1)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.sandboxes.promote({ sandbox_id: 'sbx-k3m7q2ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## rotateSecret
+
+`sandboxes.rotateSecret`
+
+Replaces the sandbox secret and URL token and returns the Sandbox object
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.sandboxes.rotateSecret({ sandbox_id: 'sbx-k3m7q2ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## save
+
+`sandboxes.save`
+
+Saves a snapshot of the sandbox under ``name``
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.sandboxes.save({ sandbox_id: 'sbx-k3m7q2ab', name: 'build-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+| `name` | `string` | Yes | The snapshot name: pass it as from to sandboxes.create. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`sandboxes.update`
+
+Changes metadata, the idle timer, keepAwake, or the network policy
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.sandboxes.update({
+	sandbox_id: 'sbx-k3m7q2ab',
+	network: { egress: 'all' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+| `metadata` | `Record<string, string>` | No | Replaces the metadata labels. |
+| `idleTimeoutSeconds` | `number` | No | Seconds without activity before onIdle acts. |
+| `keepAwake` | `boolean` | No | Never pause or end for idleness. |
+| `network` | `object` | No | Outbound network policy. |
+
+<AccordionGroup>
+<Accordion title="network full type">
+
+```text
+{
+  egress: all | none | allowlist,
+  hosts?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## usage
+
+`sandboxes.usage`
+
+Get what the sandbox uses now, measured by its host
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.sandboxes.usage({ sandbox_id: 'sbx-k3m7q2ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+

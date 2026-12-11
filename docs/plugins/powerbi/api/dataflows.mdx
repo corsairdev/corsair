@@ -1,0 +1,168 @@
+---
+title: "Power BI API: Dataflows"
+sidebarTitle: "Dataflows"
+description: "Power BI API reference for Dataflows: 4 `powerbi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Power BI API reference](/plugins/powerbi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`dataflows.delete`
+
+Deletes a dataflow from Power BI data prep storage, including its definition file and model.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.dataflows.delete({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', dataflowId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `dataflowId` | `string` | Yes | The dataflow ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`dataflows.list`
+
+Returns a list of all dataflows from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.dataflows.list({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `value` | `object[] \| null` | No | The dataflow metadata list |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  objectId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  modelUrl?: string | null,
+  configuredBy?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    DataflowUserAccessRight?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refresh
+
+`dataflows.refresh`
+
+Triggers a refresh for the specified dataflow.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.dataflows.refresh({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', dataflowId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', notifyOption: 'NoNotification' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `dataflowId` | `string` | Yes | The dataflow ID |
+| `processType` | `default \| processFull` | No | Type of refresh process to use. |
+| `notifyOption` | `NoNotification \| MailOnFailure` | Yes | Mail notification options |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`dataflows.update`
+
+Updates dataflow properties, capabilities and settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.dataflows.update({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', dataflowId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `dataflowId` | `string` | Yes | The dataflow ID |
+| `name` | `string` | No | The new name for the dataflow |
+| `description` | `string` | No | The new description for the dataflow |
+| `allowNativeQueries` | `boolean` | No | Whether to allow native queries |
+| `computeEngineBehavior` | `computeOptimized \| computeOn \| computeDisabled` | No | The behavior of the compute engine |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+

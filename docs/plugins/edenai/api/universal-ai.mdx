@@ -1,0 +1,106 @@
+---
+title: "Eden AI API: Universal Ai"
+sidebarTitle: "Universal Ai"
+description: "Eden AI API reference for Universal Ai: 1 `edenai.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## run
+
+`universalAi.run`
+
+Universal AI endpoint for synchronous non-LLM AI features. Model format: feature/subfeature/provider[/model] Supported features: - text/ai_detection, text/moderation, etc. - ocr/ocr, ocr/identity_parser, etc. - image/generation, image/background_removal, etc. For async features (e.g., audio/speech_to_text_async), use POST /v3/universal-ai/async. Request body: - model: Model string in format feature/subfeature/provider[/model] - input: Feature-specific input parameters - fallbacks: Optional list of fallback provider strings (max 3); not supported on audio/tts or image/face_recognition, since a voice or a face collection belongs to one provider - provider_params: Optional provider-specific parameters - show_original_response: Include raw provider response (default: false) Example: ```json { "model": "text/ai_detection/openai/gpt-4", "input": {"text": "Analyze this text"} } ```.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.universalAi.run({
+	model: 'text/moderation/openai',
+	input: { text: 'Thanks for the quick reply, the refund arrived this morning.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace` | `object \| null` | No | Groups this call with others of your app in one trace, in Monitoring and in the traces exported to your tools, for an app that sends no W3C `traceparent` header. The header wins when both are sent. |
+| `tags` | `any` | No | Up to 10 key/value labels recorded with this call, for filtering and grouping usage. Merged with the `X-EdenAI-Tags` header. |
+| `model` | `string` | Yes | Model in format: feature/subfeature/provider[/model] |
+| `provider_params` | `object \| null` | No | Native parameters in the provider's own request format, forwarded to the provider alongside `input`. On some features each provider accepts only an allowlist of parameters, and any other returns 400. |
+| `input` | `object` | Yes | Feature-specific input fields, nested here rather than at the top level of the body. The fields accepted for the feature/subfeature named in `model` are its `input_schema`, served by GET /v3/info/&#123;feature&#125;/&#123;subfeature&#125;. Examples: - text/ai_detection: &#123;'text': 'content to analyze'&#125; - ocr/ocr: &#123;'file': '&lt;file ID or URL&gt;', 'language': 'en'&#125; - image/generation: &#123;'text': 'prompt', 'resolution': '1024x1024'&#125; - translation/document_translation: &#123;'file': '&lt;file ID or URL&gt;', 'target_language': 'fr'&#125; |
+| `fallbacks` | `string[]` | No | Fallback providers to try if the primary provider fails, in order. Accepted formats: - 'provider' or 'provider/model' (e.g. 'amazon', 'openai/gpt-4') - full model id (e.g 'text/moderation/google', 'image/generation/minimax/image-01') |
+| `session_id` | `string \| null` | No | Lists this call with the other requests of one session in Monitoring: an agent run, a conversation or a pipeline, LLM calls included. Any stable string you choose. Also accepted as the `x-session-id` header; the body field wins if both are sent. |
+| `show_original_response` | `boolean \| null` | No | Include raw provider response in the output |
+| `output_format` | `full \| compact` | No | `compact` trims `output` for LLM and agent callers: base64-encoded media is dropped wherever it appears (the `*_resource_url` download link next to it stays), and so is dense position data such as per-word OCR boxes, table cell boxes and face landmarks; one box per detected item stays. Fields the output schema marks required may therefore be absent. `original_response` is not trimmed. `full` returns the output unchanged. The response echoes the format. Applies to this response only: an async job keeps its full output, so pass `output_format=compact` again when fetching it. |
+
+<AccordionGroup>
+<Accordion title="trace full type">
+
+```text
+{
+  trace_id?: string | null,
+  parent_span_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="provider_params full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Whether the request succeeded or failed |
+| `cost` | `string \| null` | No | Cost in credits for this request |
+| `provider` | `string \| null` | No | Provider name that processed the request |
+| `feature` | `string \| null` | No | Feature category (e.g., text, ocr, image) |
+| `subfeature` | `string \| null` | No | Specific subfeature (e.g., ai_detection, sentiment) |
+| `output_format` | `string \| null` | No | Whether `output`, the normalized output, is whole (`full`) or trimmed for LLM callers (`compact`); echoes the request parameter. Unrelated to `original_response`, the raw provider payload behind `show_original_response`. |
+| `output` | `any \| null` | No | Normalized output from the provider |
+| `error` | `object \| null` | No | Error details from the provider (only present when status is 'fail') |
+| `original_response` | `any \| null` | No | Raw response from the provider (if show_original_response=true) |
+| `edenai_metadata` | `object \| null` | No | How the request was served: the attempts in order and which one answered. Only present when the request sends `x-edenai-metadata: enabled` |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="edenai_metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

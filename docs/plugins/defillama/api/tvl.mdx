@@ -1,0 +1,566 @@
+---
+title: "DefiLlama API: Tvl"
+sidebarTitle: "Tvl"
+description: "DefiLlama API reference for Tvl: 13 `defillama.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DefiLlama API reference](/plugins/defillama/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## chainAssets
+
+`tvl.chainAssets`
+
+Get assets of all chains (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.tvl.chainAssets({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain` | `object \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chain full type">
+
+```text
+{
+  canonical?: {
+    total?: string | null,
+    breakdown?: Record<string, string> | null
+  } | null,
+  native?: {
+    total?: string | null,
+    breakdown?: Record<string, string> | null
+  } | null,
+  thirdParty?: {
+    total?: string | null,
+    breakdown?: Record<string, string> | null
+  } | null,
+  total?: {
+    total?: string | null,
+    breakdown?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chains
+
+`tvl.chains`
+
+Get current TVL of all chains
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.tvl.chains({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  gecko_id?: string | null | null,
+  tvl?: number | null,
+  tokenSymbol?: string | null | null,
+  cmcId?: string | null | null,
+  name?: string | null,
+  chainId?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## chart
+
+`tvl.chart`
+
+Get historical TVL chart for a protocol
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.tvl.chart({ protocol: 'aave' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocol` | `string` | Yes | protocol slug |
+| `key` | `all \| staking \| borrowed \| vesting \| pool2` | No | Metric to return. Omit for default TVL. Use "all" for the sum of tvl+borrowed+staking+pool2+vesting, or a specific metric like "staking", "borrowed", "vesting", "pool2". |
+
+
+
+**Output:** `number[][]`
+
+
+---
+
+## chartByChain
+
+`tvl.chartByChain`
+
+Get historical TVL chart for a protocol broken down by chain
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.tvl.chartByChain({ protocol: 'aave' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocol` | `string` | Yes | protocol slug |
+| `key` | `all \| staking \| borrowed \| vesting \| pool2` | No | Metric to return. Omit for default TVL. Use "all" for the sum of tvl+borrowed+staking+pool2+vesting, or a specific metric like "staking", "borrowed", "vesting", "pool2". |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## chartByToken
+
+`tvl.chartByToken`
+
+Get historical TVL chart for a protocol broken down by token
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.tvl.chartByToken({ protocol: 'aave' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocol` | `string` | Yes | protocol slug |
+| `key` | `all \| staking \| borrowed \| vesting \| pool2` | No | Metric to return. Omit for default TVL. Use "all" for the sum of tvl+borrowed+staking+pool2+vesting, or a specific metric like "staking", "borrowed", "vesting", "pool2". |
+| `currency` | `usd \| token \| raw` | No | Set to "tokens" to return values denominated in raw token amounts instead of USD |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## current
+
+`tvl.current`
+
+Simplified endpoint to get current TVL of a protocol
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.tvl.current({ protocol: 'aave' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocol` | `string` | Yes | protocol slug |
+
+
+
+**Output:** `number`
+
+
+---
+
+## historicalChainTvl
+
+`tvl.historicalChainTvl`
+
+Get historical TVL (excludes liquid staking and double counted tvl) of DeFi on all chains
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.tvl.historicalChainTvl({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: number | null,
+  tvl?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## historicalChainTvlByChain
+
+`tvl.historicalChainTvlByChain`
+
+Get historical TVL (excludes liquid staking and double counted tvl) of a chain
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.tvl.historicalChainTvlByChain({ chain: 'Ethereum' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain` | `string` | Yes | chain slug, you can get these from /chains or the chains property on /protocols |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: number | null,
+  tvl?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## inflows
+
+`tvl.inflows`
+
+Lists the amount of inflows and outflows for a protocol at a given date (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.tvl.inflows({ protocol: 'aave', timestamp: 1764547200 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocol` | `string` | Yes | protocol slug |
+| `timestamp` | `number` | Yes | unix timestamp |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outflows` | `number \| null` | No | — |
+| `oldTokens` | `object \| null` | No | — |
+| `currentTokens` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="oldTokens full type">
+
+```text
+{
+  date?: number | null,
+  tvl?: Record<string, number> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currentTokens full type">
+
+```text
+{
+  date?: number | null,
+  tvl?: Record<string, number> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics
+
+`tvl.metrics`
+
+Get aggregate TVL metrics for a protocol
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.tvl.metrics({ protocol: 'aave' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocol` | `string` | Yes | protocol slug |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `address` | `string \| null \| null` | No | — |
+| `symbol` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `referralUrl` | `string \| null \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `chain` | `string \| null` | No | — |
+| `logo` | `string \| null` | No | — |
+| `audits` | `string \| null \| null` | No | — |
+| `audit_note` | `string \| null \| null` | No | — |
+| `gecko_id` | `string \| null \| null` | No | — |
+| `cmcId` | `string \| null \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `tags` | `string[] \| null \| null` | No | — |
+| `chains` | `string[] \| null` | No | — |
+| `module` | `string \| null \| null` | No | — |
+| `treasury` | `string \| null \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `audit_links` | `string[] \| null` | No | — |
+| `openSource` | `boolean \| null` | No | — |
+| `forkedFrom` | `string[] \| null` | No | — |
+| `oraclesByChain` | `Record<string, string[]> \| null` | No | — |
+| `parentProtocol` | `string \| null` | No | — |
+| `governanceID` | `string[] \| null` | No | — |
+| `github` | `string[] \| null` | No | — |
+| `currentChainTvls` | `Record<string, number> \| null` | No | — |
+| `isParentProtocol` | `boolean \| null` | No | — |
+| `mcap` | `number \| null \| null` | No | — |
+| `methodology` | `string \| null \| null` | No | — |
+| `raises` | `object[] \| null` | No | — |
+| `otherProtocols` | `string[] \| null` | No | — |
+| `hallmarks` | `any[][] \| null` | No | Notable events in the protocol's history as [timestamp, description] pairs |
+| `stablecoins` | `string[] \| null` | No | — |
+| `misrepresentedTokens` | `boolean \| null` | No | — |
+| `deprecated` | `boolean \| null` | No | — |
+| `rugged` | `boolean \| null` | No | — |
+| `deadUrl` | `boolean \| null` | No | — |
+| `warningBanners` | `object[] \| null` | No | — |
+| `tokenRights` | `object \| null` | No | Token governance and value accrual rights |
+| `wrongLiquidity` | `boolean \| null` | No | — |
+| `tvlCodePath` | `string \| null` | No | Path to the TVL adapter source code |
+
+<AccordionGroup>
+<Accordion title="raises full type">
+
+```text
+{
+  round?: string | null,
+  amount?: number | null,
+  valuation?: string | null,
+  source?: string | null,
+  date?: number | null,
+  defillamaId?: string | null,
+  leadInvestors?: string[] | null,
+  otherInvestors?: string[] | null,
+  investors?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warningBanners full type">
+
+```text
+{
+  message?: string | null,
+  until?: string | null | null,
+  level?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tokenRights full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## protocol
+
+`tvl.protocol`
+
+Get historical TVL of a protocol and breakdowns by token and chain
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.tvl.protocol({ protocol: 'aave' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocol` | `string` | Yes | protocol slug |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `symbol` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `chains` | `string[] \| null` | No | — |
+| `currentChainTvls` | `Record<string, number> \| null` | No | — |
+| `chainTvls` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chainTvls full type">
+
+```text
+Record<string, {
+  tvl?: {
+    date?: number | null,
+    totalLiquidityUSD?: number | null
+  }[] | null,
+  tokens?: {
+    date?: number | null,
+    tokens?: Record<string, number> | null
+  }[] | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## protocols
+
+`tvl.protocols`
+
+List all protocols on defillama along with their tvl
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.tvl.protocols({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  symbol?: string | null,
+  category?: string | null,
+  chains?: string[] | null,
+  tvl?: number | null | null,
+  chainTvls?: Record<string, number> | null,
+  change_1d?: number | null | null,
+  change_7d?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tokenProtocols
+
+`tvl.tokenProtocols`
+
+Lists the amount of a certain token within all protocols. Data for the Token Usage page (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.tvl.tokenProtocols({ symbol: 'USDT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | token slug |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  category?: string | null,
+  amountUsd?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

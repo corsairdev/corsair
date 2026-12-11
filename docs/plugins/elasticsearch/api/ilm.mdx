@@ -1,0 +1,820 @@
+---
+title: "Elasticsearch API: Ilm"
+sidebarTitle: "Ilm"
+description: "Elasticsearch API reference for Ilm: 11 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## explainLifecycle
+
+`ilm.explainLifecycle`
+
+Explain the lifecycle state.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.ilm.explainLifecycle({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `only_errors` | `boolean` | No | Filters the returned indices to only indices that are managed by ILM and are in an error state, either due to an encountering an error while executing the policy, or attempting to use a policy that does not exist. |
+| `only_managed` | `boolean` | No | Filters the returned indices to only indices that are managed by ILM. |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Type of index that wildcard patterns can match. If the request can target data streams, this argument determines whether wildcard expressions match hidden data streams. Supports comma-separated values, such as `open,hidden`. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `indices` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="indices full type">
+
+```text
+Record<string, {
+  action?: string | null,
+  action_time?: string | number | null,
+  action_time_millis?: number | null,
+  age?: string | string | string | null,
+  age_in_millis?: number | null,
+  failed_step?: string | null,
+  failed_step_retry_count?: number | null,
+  index?: string | null,
+  index_creation_date?: string | number | null,
+  index_creation_date_millis?: number | null,
+  is_auto_retryable_error?: boolean | null,
+  lifecycle_date?: string | number | null,
+  lifecycle_date_millis?: number | null,
+  managed?: string | null,
+  phase?: string | null,
+  phase_time?: string | number | null,
+  phase_time_millis?: number | null,
+  policy?: string | null,
+  previous_step_info?: Record<string, {
+  }> | null,
+  repository_name?: string | null,
+  snapshot_name?: string | null,
+  shrink_index_name?: string | null,
+  step?: string | null,
+  step_info?: Record<string, {
+  }> | null,
+  step_time?: string | number | null,
+  step_time_millis?: number | null,
+  phase_execution?: {
+    phase_definition?: {
+      actions?: {
+        allocate?: {
+          number_of_replicas?: number | null,
+          total_shards_per_node?: number | null,
+          include?: Record<string, string> | null,
+          exclude?: Record<string, string> | null,
+          require?: Record<string, string> | null
+        } | null,
+        delete?: {
+          delete_searchable_snapshot?: boolean | null
+        } | null,
+        downsample?: {
+          fixed_interval?: string | null,
+          wait_timeout?: string | string | string | null
+        } | null,
+        freeze?: {
+        } | null,
+        forcemerge?: {
+          max_num_segments?: number | null,
+          index_codec?: string | null
+        } | null,
+        migrate?: {
+          enabled?: boolean | null
+        } | null,
+        readonly?: {
+        } | null,
+        rollover?: {
+          max_size?: number | string | null,
+          max_primary_shard_size?: number | string | null,
+          max_age?: string | string | string | null,
+          max_docs?: number | null,
+          max_primary_shard_docs?: number | null,
+          min_size?: number | string | null,
+          min_primary_shard_size?: number | string | null,
+          min_age?: string | string | string | null,
+          min_docs?: number | null,
+          min_primary_shard_docs?: number | null
+        } | null,
+        set_priority?: {
+          priority?: number | null
+        } | null,
+        searchable_snapshot?: {
+          snapshot_repository?: string | null,
+          force_merge_index?: boolean | null,
+          force_merge_on_clone?: boolean | null,
+          total_shards_per_node?: number | null,
+          replicate_for?: string | string | string | null
+        } | null,
+        shrink?: {
+          number_of_shards?: number | null,
+          max_primary_shard_size?: number | string | null,
+          allow_write_after_shrink?: boolean | null
+        } | null,
+        unfollow?: {
+        } | null,
+        wait_for_snapshot?: {
+          policy?: string | null
+        } | null
+      } | null,
+      min_age?: string | string | string | null
+    } | null,
+    policy?: string | null,
+    version?: number | null,
+    modified_date_in_millis?: number | null
+  } | null,
+  time_since_index_creation?: string | string | string | null,
+  skip?: boolean | null
+} | {
+  index?: string | null,
+  managed?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lifecycle.delete
+
+`ilm.lifecycle.delete`
+
+Delete a lifecycle policy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.ilm.lifecycle.delete({ policy: 'checkout-retention' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## lifecycle.get
+
+`ilm.lifecycle.get`
+
+Get lifecycle policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.ilm.lifecycle.get({ policy: 'checkout-retention' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  modified_date?: string | number | null,
+  policy?: {
+    phases?: {
+      cold?: {
+        actions?: {
+          allocate?: {
+            number_of_replicas?: number | null,
+            total_shards_per_node?: number | null,
+            include?: Record<string, string> | null,
+            exclude?: Record<string, string> | null,
+            require?: Record<string, string> | null
+          } | null,
+          delete?: {
+            delete_searchable_snapshot?: boolean | null
+          } | null,
+          downsample?: {
+            fixed_interval?: string | null,
+            wait_timeout?: string | string | string | null
+          } | null,
+          freeze?: {
+          } | null,
+          forcemerge?: {
+            max_num_segments?: number | null,
+            index_codec?: string | null
+          } | null,
+          migrate?: {
+            enabled?: boolean | null
+          } | null,
+          readonly?: {
+          } | null,
+          rollover?: {
+            max_size?: number | string | null,
+            max_primary_shard_size?: number | string | null,
+            max_age?: string | string | string | null,
+            max_docs?: number | null,
+            max_primary_shard_docs?: number | null,
+            min_size?: number | string | null,
+            min_primary_shard_size?: number | string | null,
+            min_age?: string | string | string | null,
+            min_docs?: number | null,
+            min_primary_shard_docs?: number | null
+          } | null,
+          set_priority?: {
+            priority?: number | null
+          } | null,
+          searchable_snapshot?: {
+            snapshot_repository?: string | null,
+            force_merge_index?: boolean | null,
+            force_merge_on_clone?: boolean | null,
+            total_shards_per_node?: number | null,
+            replicate_for?: string | string | string | null
+          } | null,
+          shrink?: {
+            number_of_shards?: number | null,
+            max_primary_shard_size?: number | string | null,
+            allow_write_after_shrink?: boolean | null
+          } | null,
+          unfollow?: {
+          } | null,
+          wait_for_snapshot?: {
+            policy?: string | null
+          } | null
+        } | null,
+        min_age?: string | string | string | null
+      } | null,
+      delete?: {
+        actions?: {
+          allocate?: {
+            number_of_replicas?: number | null,
+            total_shards_per_node?: number | null,
+            include?: Record<string, string> | null,
+            exclude?: Record<string, string> | null,
+            require?: Record<string, string> | null
+          } | null,
+          delete?: {
+            delete_searchable_snapshot?: boolean | null
+          } | null,
+          downsample?: {
+            fixed_interval?: string | null,
+            wait_timeout?: string | string | string | null
+          } | null,
+          freeze?: {
+          } | null,
+          forcemerge?: {
+            max_num_segments?: number | null,
+            index_codec?: string | null
+          } | null,
+          migrate?: {
+            enabled?: boolean | null
+          } | null,
+          readonly?: {
+          } | null,
+          rollover?: {
+            max_size?: number | string | null,
+            max_primary_shard_size?: number | string | null,
+            max_age?: string | string | string | null,
+            max_docs?: number | null,
+            max_primary_shard_docs?: number | null,
+            min_size?: number | string | null,
+            min_primary_shard_size?: number | string | null,
+            min_age?: string | string | string | null,
+            min_docs?: number | null,
+            min_primary_shard_docs?: number | null
+          } | null,
+          set_priority?: {
+            priority?: number | null
+          } | null,
+          searchable_snapshot?: {
+            snapshot_repository?: string | null,
+            force_merge_index?: boolean | null,
+            force_merge_on_clone?: boolean | null,
+            total_shards_per_node?: number | null,
+            replicate_for?: string | string | string | null
+          } | null,
+          shrink?: {
+            number_of_shards?: number | null,
+            max_primary_shard_size?: number | string | null,
+            allow_write_after_shrink?: boolean | null
+          } | null,
+          unfollow?: {
+          } | null,
+          wait_for_snapshot?: {
+            policy?: string | null
+          } | null
+        } | null,
+        min_age?: string | string | string | null
+      } | null,
+      frozen?: {
+        actions?: {
+          allocate?: {
+            number_of_replicas?: number | null,
+            total_shards_per_node?: number | null,
+            include?: Record<string, string> | null,
+            exclude?: Record<string, string> | null,
+            require?: Record<string, string> | null
+          } | null,
+          delete?: {
+            delete_searchable_snapshot?: boolean | null
+          } | null,
+          downsample?: {
+            fixed_interval?: string | null,
+            wait_timeout?: string | string | string | null
+          } | null,
+          freeze?: {
+          } | null,
+          forcemerge?: {
+            max_num_segments?: number | null,
+            index_codec?: string | null
+          } | null,
+          migrate?: {
+            enabled?: boolean | null
+          } | null,
+          readonly?: {
+          } | null,
+          rollover?: {
+            max_size?: number | string | null,
+            max_primary_shard_size?: number | string | null,
+            max_age?: string | string | string | null,
+            max_docs?: number | null,
+            max_primary_shard_docs?: number | null,
+            min_size?: number | string | null,
+            min_primary_shard_size?: number | string | null,
+            min_age?: string | string | string | null,
+            min_docs?: number | null,
+            min_primary_shard_docs?: number | null
+          } | null,
+          set_priority?: {
+            priority?: number | null
+          } | null,
+          searchable_snapshot?: {
+            snapshot_repository?: string | null,
+            force_merge_index?: boolean | null,
+            force_merge_on_clone?: boolean | null,
+            total_shards_per_node?: number | null,
+            replicate_for?: string | string | string | null
+          } | null,
+          shrink?: {
+            number_of_shards?: number | null,
+            max_primary_shard_size?: number | string | null,
+            allow_write_after_shrink?: boolean | null
+          } | null,
+          unfollow?: {
+          } | null,
+          wait_for_snapshot?: {
+            policy?: string | null
+          } | null
+        } | null,
+        min_age?: string | string | string | null
+      } | null,
+      hot?: {
+        actions?: {
+          allocate?: {
+            number_of_replicas?: number | null,
+            total_shards_per_node?: number | null,
+            include?: Record<string, string> | null,
+            exclude?: Record<string, string> | null,
+            require?: Record<string, string> | null
+          } | null,
+          delete?: {
+            delete_searchable_snapshot?: boolean | null
+          } | null,
+          downsample?: {
+            fixed_interval?: string | null,
+            wait_timeout?: string | string | string | null
+          } | null,
+          freeze?: {
+          } | null,
+          forcemerge?: {
+            max_num_segments?: number | null,
+            index_codec?: string | null
+          } | null,
+          migrate?: {
+            enabled?: boolean | null
+          } | null,
+          readonly?: {
+          } | null,
+          rollover?: {
+            max_size?: number | string | null,
+            max_primary_shard_size?: number | string | null,
+            max_age?: string | string | string | null,
+            max_docs?: number | null,
+            max_primary_shard_docs?: number | null,
+            min_size?: number | string | null,
+            min_primary_shard_size?: number | string | null,
+            min_age?: string | string | string | null,
+            min_docs?: number | null,
+            min_primary_shard_docs?: number | null
+          } | null,
+          set_priority?: {
+            priority?: number | null
+          } | null,
+          searchable_snapshot?: {
+            snapshot_repository?: string | null,
+            force_merge_index?: boolean | null,
+            force_merge_on_clone?: boolean | null,
+            total_shards_per_node?: number | null,
+            replicate_for?: string | string | string | null
+          } | null,
+          shrink?: {
+            number_of_shards?: number | null,
+            max_primary_shard_size?: number | string | null,
+            allow_write_after_shrink?: boolean | null
+          } | null,
+          unfollow?: {
+          } | null,
+          wait_for_snapshot?: {
+            policy?: string | null
+          } | null
+        } | null,
+        min_age?: string | string | string | null
+      } | null,
+      warm?: {
+        actions?: {
+          allocate?: {
+            number_of_replicas?: number | null,
+            total_shards_per_node?: number | null,
+            include?: Record<string, string> | null,
+            exclude?: Record<string, string> | null,
+            require?: Record<string, string> | null
+          } | null,
+          delete?: {
+            delete_searchable_snapshot?: boolean | null
+          } | null,
+          downsample?: {
+            fixed_interval?: string | null,
+            wait_timeout?: string | string | string | null
+          } | null,
+          freeze?: {
+          } | null,
+          forcemerge?: {
+            max_num_segments?: number | null,
+            index_codec?: string | null
+          } | null,
+          migrate?: {
+            enabled?: boolean | null
+          } | null,
+          readonly?: {
+          } | null,
+          rollover?: {
+            max_size?: number | string | null,
+            max_primary_shard_size?: number | string | null,
+            max_age?: string | string | string | null,
+            max_docs?: number | null,
+            max_primary_shard_docs?: number | null,
+            min_size?: number | string | null,
+            min_primary_shard_size?: number | string | null,
+            min_age?: string | string | string | null,
+            min_docs?: number | null,
+            min_primary_shard_docs?: number | null
+          } | null,
+          set_priority?: {
+            priority?: number | null
+          } | null,
+          searchable_snapshot?: {
+            snapshot_repository?: string | null,
+            force_merge_index?: boolean | null,
+            force_merge_on_clone?: boolean | null,
+            total_shards_per_node?: number | null,
+            replicate_for?: string | string | string | null
+          } | null,
+          shrink?: {
+            number_of_shards?: number | null,
+            max_primary_shard_size?: number | string | null,
+            allow_write_after_shrink?: boolean | null
+          } | null,
+          unfollow?: {
+          } | null,
+          wait_for_snapshot?: {
+            policy?: string | null
+          } | null
+        } | null,
+        min_age?: string | string | string | null
+      } | null
+    } | null,
+    _meta?: Record<string, {
+    }> | null
+  } | null,
+  version?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lifecycle.replace
+
+`ilm.lifecycle.replace`
+
+Create or update a lifecycle policy.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ilm.lifecycle.replace({ policy: 'checkout-retention' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## migrateToDataTiers
+
+`ilm.migrateToDataTiers`
+
+Migrate to data tiers routing.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ilm.migrateToDataTiers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dry_run` | `boolean` | No | If true, simulates the migration from node attributes based allocation filters to data tiers, but does not perform the migration. This provides a way to retrieve the indices and ILM policies that need to be migrated. |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+| `legacy_template_to_delete` | `string` | No | — |
+| `node_attribute` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dry_run` | `boolean \| null` | No | — |
+| `removed_legacy_template` | `string \| null` | No | The name of the legacy index template that was deleted. This information is missing if no legacy index templates were deleted. |
+| `migrated_ilm_policies` | `string[] \| null` | No | The ILM policies that were updated. |
+| `migrated_indices` | `string \| string[] \| null` | No | The indices that were migrated to tier preference routing. |
+| `migrated_legacy_templates` | `string[] \| null` | No | The legacy index templates that were updated to not contain custom routing settings for the provided data attribute. |
+| `migrated_composable_templates` | `string[] \| null` | No | The composable index templates that were updated to not contain custom routing settings for the provided data attribute. |
+| `migrated_component_templates` | `string[] \| null` | No | The component templates that were updated to not contain custom routing settings for the provided data attribute. |
+
+
+
+---
+
+## moveToStep
+
+`ilm.moveToStep`
+
+Move to a lifecycle step.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ilm.moveToStep({
+	index: 'checkout-events',
+	current_step: { phase: 'warm' },
+	next_step: { phase: 'warm' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `current_step` | `object` | Yes | The step that the index is expected to be in. |
+| `next_step` | `object` | Yes | The step that you want to run. |
+
+<AccordionGroup>
+<Accordion title="current_step full type">
+
+```text
+{
+  action?: string,
+  name?: string,
+  phase: string
+}
+```
+</Accordion>
+
+<Accordion title="next_step full type">
+
+```text
+{
+  action?: string,
+  name?: string,
+  phase: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## policy.remove
+
+`ilm.policy.remove`
+
+Remove policies from an index.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ilm.policy.remove({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failed_indexes` | `string[] \| null` | No | — |
+| `has_failures` | `boolean \| null` | No | — |
+
+
+
+---
+
+## retry
+
+`ilm.retry`
+
+Retry a policy (POST /&#123;index&#125;/_ilm/retry).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ilm.retry({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## start
+
+`ilm.start`
+
+Start the ILM plugin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.ilm.start({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## status.get
+
+`ilm.status.get`
+
+Get the ILM status (GET /_ilm/status).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.ilm.status.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation_mode` | `string \| null` | No | — |
+
+
+
+---
+
+## stop
+
+`ilm.stop`
+
+Stop the ILM plugin (POST /_ilm/stop).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.ilm.stop({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+

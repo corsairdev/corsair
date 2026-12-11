@@ -1,0 +1,75 @@
+---
+title: "Bland AI API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "Bland AI API reference for Audit Logs: 1 `blandai.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`auditLogs.list`
+
+Retrieve a paginated, filterable list of audit events for your organization. Designed for SIEM integration and compliance workflows. Audit logs are an enterprise feature and not yet available for all accounts. To enable audit logging for your organization, contact your Bland representative or reach out to sales (https://www.bland.ai/book-a-demo).
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.auditLogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | No | Filter by exact event type (e.g. `pathway.created`, `auth.sso_login`). |
+| `actor_id` | `string` | No | Filter by the user ID that performed the action. |
+| `created_after` | `string` | No | ISO 8601 timestamp. Only return events created after this time. Example: `2025-01-01T00:00:00Z` |
+| `created_before` | `string` | No | ISO 8601 timestamp. Only return events created before this time. Example: `2025-02-01T00:00:00Z` |
+| `page` | `number` | No | Page number (1-indexed). |
+| `page_size` | `number` | No | Results per page. Min `1`, max `100`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  events?: {
+    id?: string | null,
+    org_id?: string | null,
+    actor_id?: string | null,
+    event_type?: string | null,
+    resource_type?: string | null | null,
+    resource_id?: string | null | null,
+    metadata?: {
+      version_number?: number | null,
+      environment?: string | null,
+      provider_id?: string | null,
+      email?: string | null
+    } | null | null,
+    created_at?: string | null
+  }[] | null,
+  total?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

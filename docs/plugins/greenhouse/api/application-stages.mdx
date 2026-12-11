@@ -1,0 +1,94 @@
+---
+title: "Greenhouse API: Application Stages"
+sidebarTitle: "Application Stages"
+description: "Greenhouse API reference for Application Stages: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`applicationStages.list`
+
+Lists one row per interview stage on each candidate application's job, with entry and exit times and days in stage. A stage the application never entered has a null `entered_at`. To list stage definitions, use `GET /v3/job_interview_stages`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:application_stages:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.applicationStages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `application_ids` | `number[]` | No | Comma separated list |
+| `job_interview_stage_ids` | `number[]` | No | Return only rows for these interview stages, from `GET /v3/job_interview_stages`, whether or not the application reached them. |
+| `fields` | `(application_id \| created_at \| current \| days_in_stage \| entered_at \| exited_at \| id \| job_interview_stage_id \| updated_at)[]` | No | Comma separated list of fields to return |
+| `current` | `boolean` | No | When `true`, return each application's current stage. Hired applications have no current stage. When `false`, return every other stage, whether or not the application reached it. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  application_id?: number | null,
+  job_interview_stage_id?: number | null,
+  entered_at?: string | null | null,
+  exited_at?: string | null | null,
+  days_in_stage?: number | null,
+  current?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

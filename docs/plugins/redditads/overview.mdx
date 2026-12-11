@@ -1,0 +1,148 @@
+---
+title: "Reddit Ads plugin"
+sidebarTitle: "Overview"
+description: "Manage Reddit Ads accounts, campaigns, ad groups, ads, custom and saved audiences, product catalogs, creative assets, structured posts and reports through the Reddit Ads API v3 (103 operations)."
+---
+
+Use **Reddit Ads** through Corsair: one client, typed API calls.
+
+This plugin covers the Reddit Ads API v3 (`https://ads-api.reddit.com/api/v3`), not Reddit's posts and communities API (the `reddit` plugin). Reddit says the Ads API "is open to all developers and does not require allowlisting or approval from Reddit to access": create a Reddit app at [reddit.com/prefs/apps](https://www.reddit.com/prefs/apps) (type "web app", with your redirect URI), store its client id and secret on the integration, and each tenant signs in with the Reddit account that has access to its ad accounts. The plugin asks for `adsread`, `adsedit`, `adsconversions` and `adsdatadeletion` with `duration=permanent`, so Reddit returns a refresh token; access tokens last an hour and core refreshes them.
+
+Reddit throttles default user agents. Set `userAgent` to `<platform>:<app id>:<version> (by /u/<your username>)` as Reddit asks; it applies to every tenant. Rate limits are per signed-in user and per endpoint group (from 10 requests a minute for audience estimates to 7,000 per 5 minutes for product catalogs). A 429 is retried up to three times when the spent policy in Reddit's `RateLimit` header resets within a minute; a longer wait (the 15-minute custom audience window) comes back at once with `retryAfter`.
+
+Lists take `page_size` and `page_token` (sent as `page.size` and `page.token`) and return Reddit's `pagination` object plus `next_page_token`, the token of `pagination.next_url`, to pass as `page_token` for the next page (null on the last page).
+
+Approval: creating or changing campaigns, ad groups and ads (their `configured_status`, budgets, bids and spend caps start or change spend), the ad account's settings, uploading people to a custom audience, sending conversion events, data deletion jobs, publishing a structured post and storing a product feed's password. Reports, forecasts, bid suggestions and targeting validations are reads. Product feed reads never return the feed `password`, and credentials inside a feed URL are masked.
+
+Left out: the 7 routes the spec marks deprecated (lead generation forms and the old post routes, which structured posts replace). The Ads API sends no webhooks.
+
+**What you get:**
+
+- 103 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/redditads better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/redditads better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/redditads better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/redditads better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { redditads } from '@corsair-dev/redditads';
+
+export const corsair = createCorsair({
+	plugins: [
+		redditads(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Reddit Ads OAuth app.
+
+```ts
+redditads()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'redditads',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List an ad account's campaigns**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.redditads.api.campaigns.list({ ad_account_id: 'a2_abcdefg', page_size: 25 });
+```
+
+
+**Save an audience for reuse in ad groups**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.redditads.api.savedAudiences.create({
+	ad_account_id: 'a2_abcdefg',
+	data: {
+		name: 'US and Canada animal fans',
+		type: 'REDDIT_AUDIENCE',
+		targeting: {
+			communities: ['aww'],
+			geolocations: ['US', 'CA:6167865'],
+			interests: ['entertainment'],
+		},
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/redditads/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/redditads/api">
+    Every `redditads.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

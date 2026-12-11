@@ -1,0 +1,337 @@
+---
+title: "DevCycle API: Custom Properties"
+sidebarTitle: "Custom Properties"
+description: "DevCycle API reference for Custom Properties: 5 `devcycle.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DevCycle API reference](/plugins/devcycle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customProperties.create`
+
+Creates a custom property (a user attribute targeting rules can filter on): display name, key, the propertyKey SDKs send it under, type (String, Boolean or Number) and an optional schema of allowed values. Returns it.
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.customProperties.create({
+	project: 'checkout-web',
+	name: 'New checkout flow',
+	key: 'new-checkout-flow',
+	type: 'String',
+	propertyKey: 'Delivery App Secret Agent Code',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A Project key or ID |
+| `name` | `string` | Yes | Display name for Custom Property. |
+| `key` | `string` | Yes | Auto generated key to be used by the API to reference by 'key' rather then _id for CRUD operations. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `type` | `String \| Boolean \| Number` | Yes | Type of the Custom Propety. Must be one of: "Boolean", "Number" or "String" |
+| `propertyKey` | `string` | Yes | Custom Property key, must be unique by Project. Only to be used by the SDKs to reference the Custom Property.. |
+| `schema` | `object` | No | Schema definition for the custom property. |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  schemaType?: enum,
+  required?: boolean,
+  enumSchema?: {
+    allowedValues: {
+      value: string | number,
+      label: string
+    }[],
+    allowAdditionalValues: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Display name for Custom Property. |
+| `key` | `string \| null` | No | Auto generated key to be used by the API to reference by 'key' rather then _id for CRUD operations. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `_id` | `string \| null` | No | A unique CustomProperty ID |
+| `_project` | `string \| null` | No | The Project owning the Custom Property |
+| `_createdBy` | `string \| null` | No | ID of the User who created the project |
+| `propertyKey` | `string \| null` | No | Custom Property key, must be unique by Project. Only to be used by the SDKs to reference the Custom Property.. |
+| `type` | `string \| null` | No | The Custom Property type |
+| `createdAt` | `string \| null` | No | The date the Project was created |
+| `updatedAt` | `string \| null` | No | The date the Project was last updated |
+| `schema` | `object \| null` | No | Schema definition for the custom property. |
+| `hasUsage` | `boolean \| null` | No | Whether the custom property is in use by a feature |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  schemaType?: string | null,
+  required?: boolean | null,
+  enumSchema?: {
+    allowedValues?: {
+      value?: string | number | null,
+      label?: string | null
+    }[] | null,
+    allowAdditionalValues?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customProperties.delete`
+
+Deletes a custom property by key or ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.devcycle.api.customProperties.delete({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Custom Property key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customProperties.get`
+
+Returns a custom property by key or ID: its propertyKey, type and schema of allowed values.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.customProperties.get({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Custom Property key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Display name for Custom Property. |
+| `key` | `string \| null` | No | Auto generated key to be used by the API to reference by 'key' rather then _id for CRUD operations. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `_id` | `string \| null` | No | A unique CustomProperty ID |
+| `_project` | `string \| null` | No | The Project owning the Custom Property |
+| `_createdBy` | `string \| null` | No | ID of the User who created the project |
+| `propertyKey` | `string \| null` | No | Custom Property key, must be unique by Project. Only to be used by the SDKs to reference the Custom Property.. |
+| `type` | `string \| null` | No | The Custom Property type |
+| `createdAt` | `string \| null` | No | The date the Project was created |
+| `updatedAt` | `string \| null` | No | The date the Project was last updated |
+| `schema` | `object \| null` | No | Schema definition for the custom property. |
+| `hasUsage` | `boolean \| null` | No | Whether the custom property is in use by a feature |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  schemaType?: string | null,
+  required?: boolean | null,
+  enumSchema?: {
+    allowedValues?: {
+      value?: string | number | null,
+      label?: string | null
+    }[] | null,
+    allowAdditionalValues?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customProperties.list`
+
+Lists a project's custom properties, filtered by search or type. includeUsage adds whether each one is used. Paged with page (from 1) and perPage, sorted with sortBy and sortOrder.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.customProperties.list({ project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sortBy` | `createdAt \| updatedAt \| name \| key \| propertyKey` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `search` | `string` | No | — |
+| `type` | `String \| Boolean \| Number` | No | — |
+| `includeUsage` | `boolean` | No | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  key?: string | null,
+  _id?: string | null,
+  _project?: string | null,
+  _createdBy?: string | null,
+  propertyKey?: string | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  schema?: {
+    schemaType?: string | null,
+    required?: boolean | null,
+    enumSchema?: {
+      allowedValues?: {
+        value?: string | number | null,
+        label?: string | null
+      }[] | null,
+      allowAdditionalValues?: boolean | null
+    } | null
+  } | null,
+  hasUsage?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customProperties.update`
+
+Updates a custom property's name, propertyKey, type or schema by key or ID (key), and renames it with newKey.
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.customProperties.update({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Custom Property key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `name` | `string` | No | Display name for Custom Property. |
+| `newKey` | `string` | No | A new key for the custom property (renames it); key names the custom property to update. |
+| `propertyKey` | `string` | No | Custom Property key, must be unique by Project. Only to be used by the SDKs to reference the Custom Property.. |
+| `type` | `String \| Boolean \| Number` | No | Type of the Custom Propety. Must be one of: "Boolean", "Number" or "String" |
+| `schema` | `object` | No | Schema definition for the custom property. |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  schemaType?: enum,
+  required?: boolean,
+  enumSchema?: {
+    allowedValues: {
+      value: string | number,
+      label: string
+    }[],
+    allowAdditionalValues: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Display name for Custom Property. |
+| `key` | `string \| null` | No | Auto generated key to be used by the API to reference by 'key' rather then _id for CRUD operations. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `_id` | `string \| null` | No | A unique CustomProperty ID |
+| `_project` | `string \| null` | No | The Project owning the Custom Property |
+| `_createdBy` | `string \| null` | No | ID of the User who created the project |
+| `propertyKey` | `string \| null` | No | Custom Property key, must be unique by Project. Only to be used by the SDKs to reference the Custom Property.. |
+| `type` | `string \| null` | No | The Custom Property type |
+| `createdAt` | `string \| null` | No | The date the Project was created |
+| `updatedAt` | `string \| null` | No | The date the Project was last updated |
+| `schema` | `object \| null` | No | Schema definition for the custom property. |
+| `hasUsage` | `boolean \| null` | No | Whether the custom property is in use by a feature |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  schemaType?: string | null,
+  required?: boolean | null,
+  enumSchema?: {
+    allowedValues?: {
+      value?: string | number | null,
+      label?: string | null
+    }[] | null,
+    allowAdditionalValues?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

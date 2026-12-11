@@ -1,0 +1,308 @@
+---
+title: "Voiceflow API: Variables"
+sidebarTitle: "Variables"
+description: "Voiceflow API reference for Variables: 6 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variables.create`
+
+Adds a variable to the project, a named slot of project state an agent can read and write. The name takes letters, digits and underscores only, up to 64 characters, and must not already be used by a variable or entity in the environment. The response carries the ID that later calls address it by.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.variables.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'customer_tier',
+	color: '#515A63',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `name` | `string` | Yes | The name of the variable. Letters, digits and underscores only, at most 64 characters — this is what a &#123;token&#125; in a text field binds to. Must not already be used by a variable or an entity in this environment. When updating, omit this field unless you are renaming: a variable stored before this rule can hold a name outside the grammar, and echoing that name back would be rejected. |
+| `color` | `string` | Yes | The display color of the variable in the Voiceflow editor, as a hex code from the editor's color picker. Use #515A63 (the editor's default) unless the user asks for a color; otherwise pick the closest of #5B9FD7, #CB627B, #56B365, #DC8879, #9A63BC. Do not invent other hex codes. |
+| `description` | `string \| null` | No | A short description of what the variable stores. |
+| `defaultValue` | `string \| null` | No | The initial value of the variable at the start of a conversation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variable full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  isSystem?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  description?: string | null | null,
+  defaultValue?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`variables.createMany`
+
+Adds several variables to the project in one request, each taking the fields the single-create call takes, including its name rules. The response carries the created variables in the same shape the list call returns.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.variables.createMany({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	variables: [{ name: 'customer_tier', color: '#515A63' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `variables` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  name: string,
+  color: string,
+  description?: string | null,
+  defaultValue?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  isSystem?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  description?: string | null | null,
+  defaultValue?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`variables.delete`
+
+Deletes a single variable by ID. A variable is a named slot of project state an agent can read and write. The response carries only a confirmation message, so refetch the variables to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.variables.delete({ variableID: '6745c1a9e3b0f2a1d4c8e906', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variableID` | `string` | Yes | The ID of the variable to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`variables.get`
+
+Returns a single variable by ID, with the fields that define it. A variable is a named slot of project state an agent can read and write.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.variables.get({ variableID: '6745c1a9e3b0f2a1d4c8e906', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variableID` | `string` | Yes | The ID of the variable to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variable full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  isSystem?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  description?: string | null | null,
+  defaultValue?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`variables.list`
+
+Returns every variable in the project. A variable is a named slot of project state an agent can read and write. The call takes no paging parameters, so one request yields the whole set.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.variables.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  isSystem?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  description?: string | null | null,
+  defaultValue?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`variables.update`
+
+Changes an existing variable in place. Send `name` only when renaming, because a new name must use letters, digits and underscores and be unused by any variable or entity in the environment. The response carries only a confirmation message, so refetch the variable to read its new values.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.variables.update({
+	variableID: '6745c1a9e3b0f2a1d4c8e906',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	defaultValue: 'standard',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variableID` | `string` | Yes | The ID of the variable to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `name` | `string` | No | The name of the variable. Letters, digits and underscores only, at most 64 characters — this is what a &#123;token&#125; in a text field binds to. Must not already be used by a variable or an entity in this environment. When updating, omit this field unless you are renaming: a variable stored before this rule can hold a name outside the grammar, and echoing that name back would be rejected. |
+| `color` | `string` | No | The display color of the variable in the Voiceflow editor, as a hex code from the editor's color picker. Use #515A63 (the editor's default) unless the user asks for a color; otherwise pick the closest of #5B9FD7, #CB627B, #56B365, #DC8879, #9A63BC. Do not invent other hex codes. |
+| `description` | `string \| null` | No | A short description of what the variable stores. |
+| `defaultValue` | `string \| null` | No | The initial value of the variable at the start of a conversation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+

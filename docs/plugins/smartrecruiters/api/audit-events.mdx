@@ -1,0 +1,86 @@
+---
+title: "SmartRecruiters API: Audit Events"
+sidebarTitle: "Audit Events"
+description: "SmartRecruiters API reference for Audit Events: 1 `smartrecruiters.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [SmartRecruiters API reference](/plugins/smartrecruiters/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`auditEvents.list`
+
+List audit events. The ADMINISTRATOR role is required to access the Audit API. Data collected via the Audit API will be retained at least 26 months. When eventDateAfter and eventDateBefore are not set, by default, the time range is set to the last 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.auditEvents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventDateAfter` | `string` | No | ISO8601-formatted time boundaries for the event time, Format: yyyy-MM-ddTHH:mm:ss.SSSZZ (example: 2023-01-21T12:50:02.594Z) |
+| `eventDateBefore` | `string` | No | ISO8601-formatted time boundaries for the event time, Format: yyyy-MM-ddTHH:mm:ss.SSSZZ (example: 2023-01-21T12:50:02.594Z) |
+| `eventName` | `(USER_ACCOUNT_ACTIVATED \| USER_ACCOUNT_CREATED \| USER_ACCOUNT_DEACTIVATED \| USER_ACCOUNT_UPDATED \| USER_AUTHENTICATION_INVALID_CREDENTIALS \| USER_AUTHENTICATION_SUCCESS \| USER_PASSWORD_CHANGED \| USER_PASSWORD_RESET \| USER_ROLE_CHANGED \| USER_API_KEY_RENEWED \| USER_LOGOUT \| CREDENTIALS_CREATED \| CREDENTIALS_CHANGED \| CREDENTIALS_REVOKED \| SEARCH \| CANDIDATE_PERSONAL_DATA_MODIFIED \| CANDIDATE_PROFILE_MODIFIED \| CANDIDATE_DELETED \| CANDIDATE_PROFILE_OPENED \| CANDIDATE_PROFILE_UPDATED_DUE_TO_MERGE \| CANDIDATE_DELETED_DUE_TO_MERGE \| CANDIDATE_TAGS_MODIFIED \| APPLICATION_PROPERTIES_UPDATED \| APPLICATION_SOURCE_MODIFIED \| ONBOARDING_STATUS_UPDATED \| JOB_APPLICATION_CREATED \| JOB_APPLICATION_STATE_MODIFIED \| JOB_DELETED \| HIRING_TEAM_MEMBER_ADDED \| HIRING_TEAM_MEMBER_REMOVED \| HIRING_TEAM_ROLE_UPDATED \| APPROVAL_DELEGATION_FROM_USER_CREATED \| APPROVAL_DELEGATION_FROM_USER_CANCELLED \| APPROVAL_DELEGATION_TO_USER_CREATED \| APPROVAL_DELEGATION_TO_USER_CANCELLED \| JOB_APPROVAL_REQUESTED \| JOB_APPROVAL_APPROVED \| JOB_APPROVAL_REJECTED \| JOB_APPROVAL_ABANDONED \| JOB_APPROVAL_STEP_APPROVED \| JOB_APPROVAL_STEP_REJECTED \| JOB_APPROVAL_STEP_SKIPPED \| JOB_APPROVAL_STEP_DELEGATED \| OFFER_APPROVAL_APPROVED \| OFFER_APPROVAL_REJECTED \| OFFER_APPROVAL_ABANDONED \| OFFER_APPROVAL_STEP_APPROVED \| OFFER_APPROVAL_STEP_REJECTED \| OFFER_APPROVAL_STEP_SKIPPED \| OFFER_APPROVAL_STEP_DELEGATED \| OFFER_ACCEPTED \| OFFER_DECLINED \| CANDIDATE_EEO_FILLED \| LRSC_CONSENT_GIVEN \| OAUTH_APPLICATION_ACCESS_GRANTED \| JOB_PROPERTY_CREATED \| JOB_PROPERTY_UPDATED \| JOB_PROPERTY_ACTIVATED \| JOB_PROPERTY_DEACTIVATED \| JOB_PROPERTY_UPDATED_VALUES \| JOB_PROPERTY_UPDATED_VALUE \| JOB_PROPERTY_ADDED_VALUE \| JOB_PROPERTY_ARCHIVED_VALUE \| JOB_PROPERTY_DEPENDENT_PROPERTIES_UPDATED \| JOB_PROPERTY_DEPENDENT_VALUES_UPDATED \| JOB_PROPERTY_DEPENDENT_VALUES_MODIFIED \| JOB_PROPERTIES_CHANGED \| POSITION_UPDATED \| POSITION_DELETED \| POSITION_CREATED \| POSITION_ASSIGNED \| CANCEL_NOT_FILLED_POSITION \| JOB_AD_CREATED \| JOB_AD_UPDATED \| JOB_AD_DELETED \| ONBOARDING_PROCESS_DELETED \| CUSTOMER_REPORT_DOWNLOADED \| COMPANY_HIRING_TEAM_ROLE_CREATED \| COMPANY_HIRING_TEAM_ROLE_UPDATED \| COMPANY_HIRING_TEAM_ROLE_DELETED \| COMPANY_HIRING_TEAM_ROLE_ACTIVATION_CHANGED \| EMPLOYEE_FLAG_SET \| EMPLOYEE_FLAG_REMOVED \| EMPLOYEE_BADGE_ASSIGNED \| EMPLOYEE_BADGE_REMOVED \| WEB_SSO_CONFIGURATION_UPDATED \| MFA_AUTH_APP_CONFIGURATION_SETUP_SUCCESS \| MFA_AUTH_APP_CONFIGURATION_REMOVED \| MFA_COMPANY_CONFIGURATION_UPDATED \| MFA_OTP_GENERATED \| MFA_OTP_LOGIN_SUCCESS \| MFA_OTP_LOGIN_FAILED \| MFA_RECOVERY_CODES_GENERATED \| MFA_RECOVERY_CODE_LOGIN_SUCCESS \| MFA_RECOVERY_CODE_LOGIN_FAILED \| MFA_LOGIN_STEP_STARTED \| MFA_OTP_LOGIN_ATTEMPTS_EXCEEDED \| MFA_RECOVERY_CODE_LOGIN_ATTEMPTS_EXCEEDED \| MFA_AUTH_APP_CONFIGURATION_SETUP_FAILED)[]` | No | Name of the event |
+| `authorType` | `(USER \| SUPPORT_USER \| SYSTEM \| CANDIDATE)[]` | No | Type of the author who generated the event |
+| `authorId` | `string` | No | Unique identifier of the author |
+| `entityType` | `(USER \| CANDIDATE \| APPLICATION \| OFFER \| JOB \| COMPANY \| JOB_PROPERTY \| JOB_AD \| CREDENTIAL \| REPORT_FILE \| ONBOARDING_PROCESS \| HIRING_TEAM_ROLE)[]` | No | Type of the entity that the event is related to |
+| `entityId` | `string` | No | Unique identifier of the entity that the event is related to |
+| `nextPageId` | `string` | No | Unique identifier for the next page of events |
+| `limit` | `number` | No | Number of audit events to return. Maximum value is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageId` | `string \| null` | No | Unique identifier for the next page of events |
+| `limit` | `number \| null` | No | Number of audit events that were requested |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  eventName?: string | null,
+  eventDate?: string | null,
+  authorType?: string | null,
+  authorId?: string | null,
+  entityType?: string | null,
+  entityId?: string | null,
+  context?: {
+    aggregationId?: string | null,
+    authenticationType?: string | null,
+    currentRole?: string | null,
+    previousRole?: string | null,
+    officeName?: string | null,
+    previousEnableWebSso?: boolean | null,
+    currentEnableWebSso?: boolean | null,
+    currentCertificateFingerprint?: string | null,
+    previousCertificateFingerprint?: string | null,
+    currentIdentityProviderUrl?: string | null,
+    previousIdentityProviderUrl?: string | null,
+    currentNameIDFormat?: string | null,
+    previousNameIDFormat?: string | null,
+    currentEnableStrictReplayAttackProtection?: boolean | null,
+    previousEnableStrictReplayAttackProtection?: boolean | null,
+    factorType?: string | null,
+    mode?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

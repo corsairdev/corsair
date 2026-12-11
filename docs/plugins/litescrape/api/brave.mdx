@@ -1,0 +1,237 @@
+---
+title: "LiteScrape API: Brave"
+sidebarTitle: "Brave"
+description: "LiteScrape API reference for Brave: 2 `litescrape.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## aiMode
+
+`brave.aiMode`
+
+Get Brave AI answers with citations
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.brave.aiMode({
+	q: 'How do rainbows form?',
+	country: 'us',
+	language: 'en',
+	safeSearch: 'moderate',
+	units_of_measurement: 'us',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | City or postal code from the location catalog, such as Berlin, Germany or Austin, Texas, United States. Qualify ambiguous names with a state or country. Unknown locations fail; lat and lon take precedence when supplied together. On follow-ups, a supplied location replaces inherited coordinates. Send location: null in JSON to clear an inherited location. Resolved coordinates are returned in… |
+| `lat` | `number \| null` | No | Latitude from -90 to 90. Supply with lon; explicit coordinates take precedence over location. |
+| `lon` | `number \| null` | No | Longitude from -180 to 180. Supply with lat. |
+| `country` | `string` | No | Two-letter country preference, or all for all regions. Brave determines regional availability. |
+| `language` | `string` | No | Search language preference such as en, de or de-de. Brave also considers the language of your question when generating its answer. |
+| `safeSearch` | `off \| moderate \| strict` | No | Adult-content filtering preference: off, moderate or strict. |
+| `units_of_measurement` | `us \| metric` | No | Unit preference: us for US customary units or metric for metric units. |
+| `q` | `string` | Yes | Question for Brave AI Mode. Required for both a new conversation and each follow-up. |
+| `continuation_token` | `string \| null` | No | Token from the previous response. Send with a new q to continue that conversation. Omitted preferences carry over from the token; supplied preferences override them. Use the latest token returned by each successful response. Treat this token as a conversation credential and keep it private. Prefer JSON POST for follow-ups. Tokens expire after one hour and require the same API key and endpoint… |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `answer` | `string \| null` | No | — |
+| `text_blocks` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `follow_up_questions` | `string[] \| null` | No | — |
+| `continuation_token` | `string \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  processed_at?: string | null,
+  total_time_taken?: number | null,
+  brave_ai_mode_url?: string | null,
+  json_endpoint?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+  location?: string | null | null,
+  lat?: number | null | null,
+  lon?: number | null | null,
+  country?: string | null,
+  language?: string | null,
+  safeSearch?: string | null,
+  units_of_measurement?: string | null,
+  q?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="text_blocks full type">
+
+```text
+{
+  type?: string | null,
+  snippet?: string | null,
+  reference_indexes?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  index?: number | null,
+  link?: string | null,
+  title?: string | null | null,
+  snippet?: string | null | null,
+  favicon?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`brave.search`
+
+Get Brave web search results
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.brave.search({ q: 'python programming' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Search text. Brave query operators are supported; Brave may relax them when there are few matches. |
+| `offset` | `number` | No | Zero-based page number, not a result offset. Follow litescrape_pagination.next when present. Results per page depend on Brave. Organic positions start at 1 within each page. |
+| `country` | `string` | No | Two-letter country preference, or all for all regions. Brave determines regional availability. |
+| `ui_lang` | `string` | No | Interface language preference such as en-us or de-de. This does not restrict result languages. |
+| `safesearch` | `off \| moderate \| strict` | No | Adult-content filtering preference. |
+| `tf` | `pd \| pw \| pm \| py \| null` | No | Optional date window: pd for past day, pw for past week, pm for past month, py for past year. |
+| `spellcheck` | `boolean` | No | Allow Brave to correct the query spelling. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `organic_results` | `object[] \| null` | No | — |
+| `search_information` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `litescrape_pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  processed_at?: string | null,
+  total_time_taken?: number | null,
+  brave_url?: string | null,
+  json_endpoint?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+  q?: string | null,
+  offset?: number | null,
+  country?: string | null,
+  ui_lang?: string | null,
+  safesearch?: string | null,
+  tf?: string | null | null,
+  spellcheck?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organic_results full type">
+
+```text
+{
+  position?: number | null,
+  title?: string | null,
+  link?: string | null,
+  snippet?: string | null | null,
+  displayed_link?: string | null | null,
+  favicon?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  organic_results_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current?: number | null,
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="litescrape_pagination full type">
+
+```text
+{
+  current?: number | null,
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

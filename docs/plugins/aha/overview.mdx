@@ -1,0 +1,131 @@
+---
+title: "Aha! plugin"
+sidebarTitle: "Overview"
+description: "Manage Aha! features, ideas, epics, roadmaps, releases, and related records."
+---
+
+Use **Aha!** through Corsair: one client, typed API calls.
+
+Store each tenant's domain label and personal API key together. For company.aha.io, use company as the domain. The default tenant can instead supply both in plugin options. The plugin prefers v3 for equivalent routes and uses v1 for the remaining documented operations. For v3 list operations, pass the returned next cursor as after. For v1 lists, increment page up to the total pages. Aha! can send notification emails when creating records.
+
+**What you get:**
+
+- 473 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/aha better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/aha better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/aha better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/aha better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { aha } from '@corsair-dev/aha';
+
+export const corsair = createCorsair({
+	plugins: [
+		aha(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Aha! API key before the first call: `pnpm corsair setup --plugin=aha --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+aha()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'aha',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List features**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.aha.api.features.list({ per_page: 20 });
+```
+
+
+**Create a feature**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.aha.api.features.create({
+	record: { name: 'Add buttons everywhere', release: 'APP-R-1' },
+});
+```
+
+
+See the full list on the [API](/plugins/aha/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/aha/api">
+    Every `aha.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

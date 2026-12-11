@@ -1,0 +1,96 @@
+---
+title: "Printful API: Legacy Shipping"
+sidebarTitle: "Legacy Shipping"
+description: "Printful API reference for Legacy Shipping: 1 `printful.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Printful API reference](/plugins/printful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calculateRates
+
+`legacyShipping.calculateRates`
+
+Calculate shipping rates. Printful POST /shipping/rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.legacyShipping.calculateRates({
+	recipient: { country_code: 'US' },
+	items: [{ quantity: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `recipient` | `object` | Yes | Recipient address information for shipping rate calculation. **Required fields:** - `country_code`: Always required **Conditionally required fields:** - `state_code`: Required for United States (US), Australia (AU), and Canada (CA) **Optional fields:** - All other fields are optional but providing more information may produce more precise results and more shipping options. |
+| `items` | `object[]` | Yes | Array of order items |
+| `currency` | `string` | No | 3 letter currency code (optional), required if the rates need to be converted to another currency instead of store default currency |
+| `locale` | `string` | No | Locale in which shipping rate names will be returned. Available options: `en_US` (default), `es_ES` |
+
+<AccordionGroup>
+<Accordion title="recipient full type">
+
+```text
+{
+  address1?: string,
+  address2?: string | null,
+  city?: string,
+  state_code?: string | null,
+  country_code: string,
+  zip?: string | null,
+  phone?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  variant_id?: string,
+  external_variant_id?: string,
+  warehouse_product_variant_id?: string,
+  quantity: number,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  rate?: string | null,
+  currency?: string | null,
+  minDeliveryDays?: number | null,
+  maxDeliveryDays?: number | null,
+  minDeliveryDate?: number | null,
+  maxDeliveryDate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

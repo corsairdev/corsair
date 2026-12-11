@@ -1,0 +1,180 @@
+---
+title: "Railway API: Api Tokens"
+sidebarTitle: "Api Tokens"
+description: "Railway API reference for Api Tokens: 4 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiTokens.create`
+
+Creates a new API token
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.apiTokens.create({
+	input: { name: 'api' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name: string,
+  workspaceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## current
+
+`apiTokens.current`
+
+Introspect the current API token and its accessible workspaces
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.apiTokens.current({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaces` | `object[] \| null` | No | Workspaces this subject can operate on via this token or session. |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`apiTokens.delete`
+
+Deletes an API token
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.apiTokens.delete({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## list
+
+`apiTokens.list`
+
+Gets all API tokens for the authenticated user, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.apiTokens.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `first` | `number` | No | — |
+| `last` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  createdAt?: string | null,
+  creator?: {
+    avatar?: string | null,
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  displayToken?: string | null,
+  expiresAt?: string | null,
+  id?: string | null,
+  name?: string | null,
+  workspaceId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

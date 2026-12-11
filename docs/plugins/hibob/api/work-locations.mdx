@@ -1,0 +1,173 @@
+---
+title: "HiBob API: Work Locations"
+sidebarTitle: "Work Locations"
+description: "HiBob API reference for Work Locations: 2 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`workLocations.search`
+
+Searches the work locations of a single employer, identified by the path parameter `{employerId}`. Returns a page of work locations matching the supplied filters. Use the work-location metadata endpoint (`/v1/employers/work-locations/metadata/search`) to discover available field IDs and supported filter operators. There is no single-work-location endpoint — read one by filtering on `/workLocation/id`. (Work-location metadata is not employer-scoped; its endpoint is `/v1/employers/work-locations/metadata/search`.) **Before using this endpoint** - Discover readable field IDs (including custom fields) via the &lt;a href="https://apidocs.hibob.com/reference/post_employers-work-locations-metadata-search" target="_blank"&gt;work-location metadata search endpoint&lt;/a&gt;. Out-of-the-box field IDs are also listed as keys on the `WorkLocation` response schema for this search endpoint. - Provide a numeric `employerId` in the path — use the employer search endpoint to look up employer IDs. - There is no sin
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.workLocations.search({
+	employerId: '7423',
+	filters: [{
+		fieldId: 'root.firstName',
+		operator: 'equals',
+		values: ['Engineering'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employerId` | `string` | Yes | Identifier of the parent employer whose work locations to search. |
+| `fields` | `string[] \| null` | No | Field IDs to include in each result item. When omitted, all available fields are returned. Discover the authoritative field catalog (including custom fields) via the work-location metadata search endpoint; out-of-the-box field IDs are also listed as keys on the `WorkLocation` response schema. |
+| `filters` | `object[]` | Yes | Filters to apply within the employer's work locations. An empty list returns every work location of the employer the caller has permission to view. |
+| `limit` | `number \| null` | No | Maximum number of items per page (allowed range 1–200). Defaults to 50. |
+| `cursor` | `string \| null` | No | Opaque cursor from a previous response's `response_metadata.next_cursor`. Omit on the first request. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: string,
+  operator: string,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Page of matching work locations. Each item is a flat map keyed by field ID; only the requested `fields` are populated. |
+| `response_metadata` | `object \| null` | No | Pagination metadata returned on every search response. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  /workLocation/id?: string | null | null,
+  /workLocation/employerId?: string | null | null,
+  /workLocation/name?: string | null | null,
+  /workLocation/type?: string | null | null,
+  /workLocation/country?: string | null | null,
+  /workLocation/addressLine1?: string | null | null,
+  /workLocation/addressLine2?: string | null | null,
+  /workLocation/postalCode?: string | null | null,
+  /workLocation/city?: string | null | null,
+  /workLocation/stateProvinceRegion?: string | null | null,
+  /workLocation/status?: string | null | null,
+  /workLocation/verificationStatus?: string | null | null,
+  /workLocation/verificationReason?: string | null | null,
+  /workLocation/createdAt?: string | null | null,
+  /workLocation/createdBy?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchMetadata
+
+`workLocations.searchMetadata`
+
+Returns the field catalog for the `workLocation` object — the set of fields a client can read, with their types, validations, and status. Use it to discover the path-style field IDs (for example `/workLocation/name`) that drive the work-location search endpoint. The catalog is the same across employers, so this endpoint is not scoped to a specific employer. Out-of-the-box fields are documented on the search endpoint; metadata search is primarily useful for discovering custom fields. **Before using this endpoint** - Use this endpoint before the work-location search endpoint to discover the full field catalog — every readable field ID (including custom fields), its type, and status. - Out-of-the-box field IDs are also listed as keys on the `WorkLocation` response schema on the search endpoint. - Send an empty body (`{}`) to return the object with default properties and all active fields. **Testing notes** - Use the testing widget's **Try It!** option to test this endpoint. - Open **Examp
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.workLocations.searchMetadata({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectProperties` | `string[] \| null` | No | Object properties to fetch. When empty, only `id` is returned. |
+| `fields` | `object \| null` | No | Field-selection options. When omitted, the response does not include the `fields` array. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  properties?: string[] | null,
+  filters?: {
+    property: string,
+    operator: string,
+    values: string[]
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Object-metadata entries. One entry per matching object type. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null | null,
+  fields?: {
+    id?: string | null,
+    type?: {
+      dataType?: string | null,
+      referenceId?: string | null | null
+    } | null,
+    displayName?: string | null | null,
+    description?: string | null | null,
+    isRequired?: boolean | null | null,
+    status?: string | null | null,
+    validations?: {
+      type?: string | null | null,
+      value?: string | null | null
+    }[] | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

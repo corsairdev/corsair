@@ -1,0 +1,211 @@
+---
+title: "Amika API: Slack"
+sidebarTitle: "Slack"
+description: "Amika API reference for Slack: 5 `amika.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amika API reference](/plugins/amika/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## channelSettings.delete
+
+`slack.channelSettings.delete`
+
+Deletes one Slack channel's defaults; it falls back to the workspace defaults.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amika.api.slack.channelSettings.delete({ slack_team_id: 'T0123456', slack_channel_id: 'C0123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slack_team_id` | `string` | Yes | — |
+| `slack_channel_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amika accepted the call; it answers with no body. |
+
+
+
+---
+
+## channelSettings.list
+
+`slack.channelSettings.list`
+
+Lists per-channel Slack defaults and the channels the Amika bot has seen recently.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.slack.channelSettings.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settings` | `object[] \| null` | No | — |
+| `seen_channels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  org_id?: string | null,
+  slack_team_id?: string | null,
+  slack_channel_id?: string | null,
+  repository_id?: string | null | null,
+  agent_name?: string | null | null,
+  system_prompt?: string | null | null,
+  created_at?: string | string | null,
+  updated_at?: string | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="seen_channels full type">
+
+```text
+{
+  slack_team_id?: string | null,
+  slack_team_name?: string | null | null,
+  slack_channel_id?: string | null,
+  slack_channel_name?: string | null | null,
+  last_seen_at?: string | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## channelSettings.set
+
+`slack.channelSettings.set`
+
+Sets the repository, agent and system prompt one Slack channel uses.
+
+**Risk:** `write`
+
+```ts
+await corsair.amika.api.slack.channelSettings.set({
+	slack_team_id: 'T0123456',
+	slack_channel_id: 'C0123456',
+	repository_id: 'repo_01M82E3F5H7K9M1P3R5T7V9X1Z',
+	agent_name: 'claude',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slack_team_id` | `string` | Yes | — |
+| `slack_channel_id` | `string` | Yes | — |
+| `repository_id` | `string \| null` | No | — |
+| `agent_name` | `claude \| codex \| null` | No | — |
+| `system_prompt` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string \| null` | No | — |
+| `slack_team_id` | `string \| null` | No | — |
+| `slack_channel_id` | `string \| null` | No | — |
+| `repository_id` | `string \| null \| null` | No | — |
+| `agent_name` | `string \| null \| null` | No | — |
+| `system_prompt` | `string \| null \| null` | No | — |
+| `created_at` | `string \| string \| null` | No | — |
+| `updated_at` | `string \| string \| null` | No | — |
+
+
+
+---
+
+## settings.get
+
+`slack.settings.get`
+
+Reads the organization's Slack defaults: repository, agent and system prompt. 404 when not set.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.slack.settings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string \| null` | No | — |
+| `repository_id` | `string \| null \| null` | No | — |
+| `agent_name` | `string \| null \| null` | No | — |
+| `system_prompt` | `string \| null \| null` | No | — |
+| `created_at` | `string \| string \| null` | No | — |
+| `updated_at` | `string \| string \| null` | No | — |
+
+
+
+---
+
+## settings.set
+
+`slack.settings.set`
+
+Sets the organization's Slack defaults: the repository and agent a new Slack thread uses, and an optional system prompt.
+
+**Risk:** `write`
+
+```ts
+await corsair.amika.api.slack.settings.set({ repository_id: 'repo_01M82E3F5H7K9M1P3R5T7V9X1Z', agent_name: 'claude', system_prompt: 'Open a pull request for every change.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository_id` | `string \| null` | Yes | — |
+| `agent_name` | `claude \| codex \| null` | Yes | — |
+| `system_prompt` | `string \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string \| null` | No | — |
+| `repository_id` | `string \| null \| null` | No | — |
+| `agent_name` | `string \| null \| null` | No | — |
+| `system_prompt` | `string \| null \| null` | No | — |
+| `created_at` | `string \| string \| null` | No | — |
+| `updated_at` | `string \| string \| null` | No | — |
+
+
+
+---
+

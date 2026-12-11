@@ -1,0 +1,859 @@
+---
+title: "Clover API: Modifier Groups"
+sidebarTitle: "Modifier Groups"
+description: "Clover API reference for Modifier Groups: 14 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`modifierGroups.create`
+
+Create a modifier group. Clover POST /v3/merchants/&#123;mId&#125;/modifier_groups.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.modifierGroups.create({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', name: '' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier (mId). |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [modifiers, items]. |
+| `id` | `string` | No | Unique identifier of the modifier group. |
+| `name` | `string` | Yes | Name of the modifier group. |
+| `alternateName` | `string` | No | Alternate name of the modifier group. |
+| `minRequired` | `number` | No | Minimum number of modifiers from this group that must be applied to associated lineItems when using the Register merchant plan. |
+| `maxAllowed` | `number` | No | Maximum number modifiers from this group that can be applied to associated lineItems when using the Register merchant plan. |
+| `showByDefault` | `boolean` | No | Indicates whether employees receive an automatic message to add modifiers from this group when using the Register merchant plan. |
+| `modifiers` | `object[]` | No | — |
+| `modifierIds` | `string` | No | Unique identifiers of the modifiers in a group. Displays as a read-only, sorted, comma-separated list. |
+| `items` | `object[]` | No | — |
+| `sortOrder` | `number` | No | Sorted list (ascending or descending) that indicates the ranking of the modifier group as compared to other modifier groups. |
+
+<AccordionGroup>
+<Accordion title="modifiers full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  alternateName?: string,
+  available?: boolean,
+  price?: number,
+  modifierGroup?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## createModifiers
+
+`modifierGroups.createModifiers`
+
+Create a modifier. Clover POST /v3/merchants/&#123;mId&#125;/modifier_groups/&#123;modGroupId&#125;/modifiers.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.modifierGroups.createModifiers({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', modGroupId: 'd10979fb-aaf4-54b9-baa7-6beed521b20c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `modGroupId` | `string` | Yes | Modifier Group Id |
+| `expand` | `string` | No | Expandable field: [modifierGroup] |
+| `id` | `string` | No | Unique identifier |
+| `name` | `string` | No | Name of the modifier |
+| `alternateName` | `string` | No | Alternate name of the modifier |
+| `available` | `boolean` | No | Indicates whether the modifier is available for sale across all channels, including point of sale (POS) devices, customer-facing kiosks, and online ordering websites. |
+| `price` | `number` | No | Additional cost when used |
+| `modifierGroup` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="modifierGroup full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`modifierGroups.delete`
+
+Delete a modifier group. Clover DELETE /v3/merchants/&#123;mId&#125;/modifier_groups/&#123;modGroupId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.modifierGroups.delete({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', modGroupId: 'd10979fb-aaf4-54b9-baa7-6beed521b20c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `modGroupId` | `string` | Yes | Modifier Group Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`modifierGroups.deleteMany`
+
+Delete modifier groups. Clover DELETE /v3/merchants/&#123;mId&#125;/modifier_groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.modifierGroups.deleteMany({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteModifier
+
+`modifierGroups.deleteModifier`
+
+Delete a single modifier. Clover DELETE /v3/merchants/&#123;mId&#125;/modifier_groups/&#123;modGroupId&#125;/modifiers/&#123;modId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.modifierGroups.deleteModifier({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', modGroupId: 'd10979fb-aaf4-54b9-baa7-6beed521b20c', modId: 'f5bf9b8c-433c-5df9-b16a-833b92e6cb67' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `modGroupId` | `string` | Yes | Modifier Group Id |
+| `modId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`modifierGroups.get`
+
+Get a modifier group. Clover GET /v3/merchants/&#123;mId&#125;/modifier_groups/&#123;modGroupId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.modifierGroups.get({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', modGroupId: 'd10979fb-aaf4-54b9-baa7-6beed521b20c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `modGroupId` | `string` | Yes | Modifier Group Id |
+| `expand` | `string` | No | Expandable fields: [modifiers, items] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `name` | `string \| null` | No | Name of the modifier group |
+| `alternateName` | `string \| null` | No | — |
+| `minRequired` | `number \| null` | No | The minimum amount of modifiers from this group that must be applied to associated lineItems when using Register |
+| `maxAllowed` | `number \| null` | No | The maximum amount of modifiers from this group that can be applied to associated lineItems when using Register |
+| `showByDefault` | `boolean \| null` | No | Whether employees will be automatically prompted to add modifiers from this category when using Register |
+| `modifiers` | `object[] \| null` | No | — |
+| `modifierIds` | `string \| null` | No | An ordered, comma-separated list of modifier ids in this group. (READ ONLY) |
+| `items` | `object[] \| null` | No | — |
+| `sortOrder` | `number \| null` | No | The ordinal value used to determine where in an ordered list this modifier group should appear relative to others. |
+
+<AccordionGroup>
+<Accordion title="modifiers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alternateName?: string | null,
+  available?: boolean | null,
+  price?: number | null,
+  modifierGroup?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getModifier
+
+`modifierGroups.getModifier`
+
+Get a single modifier. Clover GET /v3/merchants/&#123;mId&#125;/modifier_groups/&#123;modGroupId&#125;/modifiers/&#123;modId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.modifierGroups.getModifier({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', modGroupId: 'd10979fb-aaf4-54b9-baa7-6beed521b20c', modId: 'f5bf9b8c-433c-5df9-b16a-833b92e6cb67' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `modGroupId` | `string` | Yes | Modifier Group Id |
+| `modId` | `string` | Yes | — |
+| `expand` | `string` | No | Expandable field: [modifierGroup] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `name` | `string \| null` | No | Name of the modifier |
+| `alternateName` | `string \| null` | No | Alternate name of the modifier |
+| `available` | `boolean \| null` | No | True if this modifier is available across all channels |
+| `price` | `number \| null` | No | Additional cost when used |
+| `modifierGroup` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="modifierGroup full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`modifierGroups.list`
+
+Get all modifier groups. Clover GET /v3/merchants/&#123;mId&#125;/modifier_groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.modifierGroups.list({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier (mId). |
+| `filter` | `string` | No | Filter fields to display search results: [modifiedTime, category.id, negativeSortOrder, item.id, sortOrder, name, id, showByDefault] |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [modifiers, items] |
+| `offset` | `number` | No | Position of the first line item returned in the search results. Indicates the number of line items that are excluded from the search results. |
+| `limit` | `number` | No | Maximum number of line items returned in the search result. Default: 100 Maximum limit: 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the modifier group. |
+| `name` | `string \| null` | No | Modifier group name. |
+| `alternateName` | `string \| null` | No | Alternate name of the modifier group. |
+| `minRequired` | `number \| null` | No | Minimum number of modifiers from this group that must be applied to associated lineItems when using the Register app. |
+| `maxAllowed` | `number \| null` | No | Maximum number of modifiers from this group that can be applied to associated lineItems when using the Register app. |
+| `showByDefault` | `boolean \| null` | No | Indicates whether employees are automatically prompted to add modifiers from this category when using the Register app. |
+| `modifiers` | `object[] \| null` | No | — |
+| `modifierIds` | `string \| null` | No | Read-only. Comma-separated list of sorted modifier IDs in the modifier group. |
+| `items` | `object[] \| null` | No | — |
+| `sortOrder` | `number \| null` | No | Sort order of the modifier group. |
+
+<AccordionGroup>
+<Accordion title="modifiers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alternateName?: string | null,
+  available?: boolean | null,
+  price?: number | null,
+  modifierGroup?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`modifierGroups.listItems`
+
+Get all items in a single modifier group. Clover GET /v3/merchants/&#123;mId&#125;/modifier_groups/&#123;modGroupId&#125;/items.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.modifierGroups.listItems({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', modGroupId: 'd10979fb-aaf4-54b9-baa7-6beed521b20c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `modGroupId` | `string` | Yes | Modifier group identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [modifiedTime, hidden, itemCode, available, option.id, modifierGroup.id, autoManage, price, id, sku, defaultTaxRates, tags.id, alternateName, isRevenue, tags.name, deleted, item.id, name, itemStock.quantity, itemGroup.id] |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [tags, categories, taxRates, modifierGroups, itemStock, options] |
+| `offset` | `number` | No | Position of the first line item returned in the search results. Indicates the number of line items that are excluded from the search results. |
+| `limit` | `number` | No | Maximum number of line items returned in the search result. Default: 100 Maximum limit: 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the item. |
+| `hidden` | `boolean \| null` | No | Indicates whether the inventory item does not display on the Register app. |
+| `available` | `boolean \| null` | No | Indicates whether the inventory item is available for sale across all channels. |
+| `autoManage` | `boolean \| null` | No | Indicates whether the inventory item's availability is automatically or manually managed. Values: True - Item availability is automatically managed. False - Item availability is manually managed. |
+| `itemGroup` | `object \| null` | No | Reference to an item group. |
+| `options` | `object[] \| null` | No | List of variants (options) available within an attribute. For example, an attribute of size can have small, medium, and large options. |
+| `name` | `string \| null` | No | Item name. |
+| `alternateName` | `string \| null` | No | Item alternate name. |
+| `code` | `string \| null` | No | Item product code, such as Universal Product Code (UPC) or European Article Number (EAN). |
+| `sku` | `string \| null` | No | Stock keeping unit (SKU). |
+| `price` | `number \| null` | No | Price of the item. Use price type and merchant currency to determine the actual item price. For non-VAT merchants who do not pay value-added tax, this field is exclusive of tax. For VAT merchants, this field is inclusive of tax. Format: Cents |
+| `priceType` | `string \| null` | No | Price type, such as fixed, variable, or per unit price. |
+| `defaultTaxRates` | `boolean \| null` | No | Indicates whether or not to use the default tax rate. |
+| `unitName` | `string \| null` | No | Unit of measurement for the item, such as pound or meter. |
+| `cost` | `number \| null` | No | Cost of the item to a merchant as compared to the price payable by the customer, for example: wholesale versus retail price. |
+| `isRevenue` | `boolean \| null` | No | Indicates whether this item is counted as revenue, for example: gift cards and donations are not counted as revenue. |
+| `stockCount` | `number \| null` | No | Deprecated. Use quantity instead. |
+| `taxRates` | `object[] \| null` | No | — |
+| `modifierGroups` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | Categories associated with the item. |
+| `tags` | `object[] \| null` | No | Tags associated with the item. |
+| `canonical` | `object \| null` | No | Reference to canonical category in an item inventory. |
+| `itemStock` | `object \| null` | No | Item stock attribute that can contain the stock quantity. |
+| `modifiedTime` | `number \| null` | No | Time when the item was modified. |
+| `deletedTime` | `number \| null` | No | Time when the item was deleted. |
+| `priceWithoutVat` | `number \| null` | No | Item price without value-added tax (VAT). For non-VAT merchants, this field is not used. For VAT merchants, this field is the base price of an item. |
+| `colorCode` | `string \| null` | No | Hex code of the color assigned to the category and its items. Format: #fff, #ffffff, or #ffffffff. |
+
+<AccordionGroup>
+<Accordion title="itemGroup full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  attribute?: {
+    id?: string | null
+  } | null,
+  items?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxRates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  taxType?: string | null,
+  rate?: number | null,
+  isDefault?: boolean | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  taxAmount?: number | null,
+  deletedTime?: number | null,
+  modifiedTime?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="modifierGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alternateName?: string | null,
+  minRequired?: number | null,
+  maxAllowed?: number | null,
+  showByDefault?: boolean | null,
+  modifiers?: {
+    id?: string | null,
+    name?: string | null,
+    alternateName?: string | null,
+    available?: boolean | null,
+    price?: number | null,
+    modifierGroup?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  modifierIds?: string | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  sortOrder?: number | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  colorCode?: string | null,
+  deleted?: boolean | null,
+  modifiedTime?: number | null,
+  canonical?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  showInReporting?: boolean | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  printers?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="canonical full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="itemStock full type">
+
+```text
+{
+  item?: {
+    id?: string | null
+  } | null,
+  stockCount?: number | null,
+  quantity?: number | null,
+  modifiedTime?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listModifiers
+
+`modifierGroups.listModifiers`
+
+Get all modifiers in a single modifier group. Clover GET /v3/merchants/&#123;mId&#125;/modifier_groups/&#123;modGroupId&#125;/modifiers.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.modifierGroups.listModifiers({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', modGroupId: 'd10979fb-aaf4-54b9-baa7-6beed521b20c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `modGroupId` | `string` | Yes | Modifier group identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [modifiedTime, price, name, alternateName, id, modifierGroup.id] |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [modifiers, items] |
+| `offset` | `number` | No | Position of the first line item returned in the search results. Indicates the number of line items that are excluded from the search results. |
+| `limit` | `number` | No | Maximum number of line items returned in the search result. Default: 100 Maximum limit: 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Modifier group identifier. |
+| `name` | `string \| null` | No | Name of the modifier group. |
+| `alternateName` | `string \| null` | No | Alternate name of the modifier. |
+| `available` | `boolean \| null` | No | Indicates whether the modifier group is available for sale across all channels, including point of sale (POS) devices, customer-facing kiosks, and online ordering websites. |
+| `price` | `number \| null` | No | Price of the modifier group. Use price type and merchant currency to determine the actual item price. For non-VAT merchants who do not pay value-added tax, this field is exclusive of tax. For VAT merchants, this field is inclusive of tax. Format: Cents |
+| `modifierGroup` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="modifierGroup full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`modifierGroups.update`
+
+Update a modifier group. Clover POST /v3/merchants/&#123;mId&#125;/modifier_groups/&#123;modGroupId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.modifierGroups.update({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', modGroupId: 'd10979fb-aaf4-54b9-baa7-6beed521b20c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `modGroupId` | `string` | Yes | Modifier Group Id |
+| `expand` | `string` | No | Expandable fields: [modifiers, items] |
+| `id` | `string` | No | Unique identifier |
+| `name` | `string` | No | Name of the modifier group |
+| `alternateName` | `string` | No | — |
+| `minRequired` | `number` | No | The minimum amount of modifiers from this group that must be applied to associated lineItems when using Register |
+| `maxAllowed` | `number` | No | The maximum amount of modifiers from this group that can be applied to associated lineItems when using Register |
+| `showByDefault` | `boolean` | No | Whether employees will be automatically prompted to add modifiers from this category when using Register |
+| `modifiers` | `object[]` | No | — |
+| `modifierIds` | `string` | No | An ordered, comma-separated list of modifier ids in this group. (READ ONLY) |
+| `items` | `object[]` | No | — |
+| `sortOrder` | `number` | No | The ordinal value used to determine where in an ordered list this modifier group should appear relative to others. |
+
+<AccordionGroup>
+<Accordion title="modifiers full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  alternateName?: string,
+  available?: boolean,
+  price?: number,
+  modifierGroup?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateLayoutAdd
+
+`modifierGroups.updateLayoutAdd`
+
+Add Modifiers to a Group. Clover PUT /v3/merchants/&#123;mId&#125;/modifier_groups/&#123;modGroupId&#125;/layout_add.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.modifierGroups.updateLayoutAdd({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', modGroupId: 'd10979fb-aaf4-54b9-baa7-6beed521b20c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `modGroupId` | `string` | Yes | Modifier Group Id |
+| `ids` | `object[]` | No | A complete list of modifier `id` objects in the desired final order. |
+
+<AccordionGroup>
+<Accordion title="ids full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateLayoutRemove
+
+`modifierGroups.updateLayoutRemove`
+
+Remove Modifiers from a Group. Clover PUT /v3/merchants/&#123;mId&#125;/modifier_groups/&#123;modGroupId&#125;/layout_remove.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.modifierGroups.updateLayoutRemove({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', modGroupId: 'd10979fb-aaf4-54b9-baa7-6beed521b20c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `modGroupId` | `string` | Yes | Modifier Group Id |
+| `ids` | `object[]` | No | A list containing only the modifier `id` objects you want to keep. |
+
+<AccordionGroup>
+<Accordion title="ids full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateModifier
+
+`modifierGroups.updateModifier`
+
+Update a single modifier. Clover POST /v3/merchants/&#123;mId&#125;/modifier_groups/&#123;modGroupId&#125;/modifiers/&#123;modId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.modifierGroups.updateModifier({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', modGroupId: 'd10979fb-aaf4-54b9-baa7-6beed521b20c', modId: 'f5bf9b8c-433c-5df9-b16a-833b92e6cb67' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `modGroupId` | `string` | Yes | Modifier Group Id |
+| `modId` | `string` | Yes | — |
+| `expand` | `string` | No | Expandable field: [modifierGroup] |
+| `id` | `string` | No | Unique identifier |
+| `name` | `string` | No | Name of the modifier |
+| `alternateName` | `string` | No | Alternate name of the modifier |
+| `available` | `boolean` | No | True if this modifier is available across all channels |
+| `price` | `number` | No | Additional cost when used |
+| `modifierGroup` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="modifierGroup full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+

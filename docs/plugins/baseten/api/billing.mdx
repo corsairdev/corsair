@@ -1,0 +1,385 @@
+---
+title: "Baseten API: Billing"
+sidebarTitle: "Billing"
+description: "Baseten API reference for Billing: 3 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getModelApiCosts
+
+`billing.getModelApiCosts`
+
+Gets daily Model APIs costs. Returns daily Model API costs in USD for the teams you can manage, with optional filtering and grouping by API key, user, model, service tier, and team.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.billing.getModelApiCosts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Number of daily cost buckets to return. Defaults to 7; maximum 31. |
+| `start_date` | `string \| null` | No | Inclusive UTC calendar day at the start of the query range. Defaults to the previous UTC date, cannot be before 2026-08-05, and is ignored when you pass a cursor. |
+| `end_date` | `string \| null` | No | Exclusive UTC calendar day at the end of the query range. Defaults to the day after the current UTC date so current-day usage is included. The date range cannot exceed 90 days. |
+| `group_by` | `(api_key_prefix \| user \| model \| service_tier \| team)[]` | No | Dimensions to break costs down by, repeated once per dimension: api_key_prefix, user, model, service_tier, or team. Each result represents one observed combination of the requested dimensions within that day. For example, grouping by api_key_prefix and user returns each API-key and user pair that had usage. Combinations without usage are omitted, so result counts can differ between days. Omit for daily totals across all teams you can manage. |
+| `api_key_prefixes` | `string[]` | No | Return only costs for these exact API key prefixes, repeated once per prefix. |
+| `user_ids` | `string[]` | No | Return only costs attributed to these exact user IDs, repeated once per ID. |
+| `models` | `string[]` | No | Return only costs for these exact model identifiers, repeated once per model. |
+| `service_tiers` | `string[]` | No | Return only costs for these exact service tiers, repeated once per tier. |
+| `team_ids` | `string[]` | No | Return only costs attributed to these teams, repeated once per team. Defaults to all teams you can manage. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  date?: string | null,
+  results?: {
+    api_key_prefixes?: string[] | null | null,
+    user_id?: string | null | null,
+    model?: string | null | null,
+    service_tier?: string | null | null,
+    team_id?: string | null | null,
+    subtotal?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getToolCallUsage
+
+`billing.getToolCallUsage`
+
+Gets server-side tool call usage. Returns your organization's server-side tool call usage (web search and fetch tools Baseten executes on your behalf) as daily rows grouped by provider, charge unit (sku), and model. Defaults to teams you can manage; org admins include all organization history.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.billing.getToolCallUsage({ start_date: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Inclusive UTC calendar day at the start of the query range. |
+| `end_date` | `string \| null` | No | Exclusive UTC calendar day at the end of the query range. Defaults to the day after the current UTC date so current-day usage is included. The date range cannot exceed 90 days. |
+| `team_ids` | `string[]` | No | Return only usage for these teams, repeated once per team. Defaults to all teams you can manage. An unauthorized team ID causes a 403 response. |
+| `group_by` | `TEAM[]` | No | Pass TEAM to split daily rows by team. Defaults to aggregating across teams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  date?: string | null,
+  provider?: string | null,
+  sku?: string | null,
+  model?: string | null,
+  calls?: number | null,
+  quantity?: number | null,
+  team_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsageSummary
+
+`billing.getUsageSummary`
+
+Gets billing usage summary for a date range. Returns billing usage within [start_date, end_date): the start date is inclusive and the end date is exclusive. Both dates are normalized to midnight UTC. Includes dedicated model serving, training, and model APIs usage. For multi-team organizations, Model APIs usage is split by team.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.billing.getUsageSummary({ start_date: 'example', end_date: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Inclusive start date (ISO 8601, normalized to midnight UTC). Earliest queryable: 2026-01-01. |
+| `end_date` | `string` | Yes | Exclusive end date (ISO 8601, normalized to midnight UTC). Date range cannot exceed 31 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dedicated_usage` | `object \| null` | No | Dedicated model serving usage |
+| `training_usage` | `object \| null` | No | Training usage |
+| `model_apis_usage` | `object \| null` | No | Model APIs usage |
+| `loops_usage` | `object \| null` | No | Serverless Loops usage, billed per token. Loops usage on dedicated trainers and samplers is billed by the minute and is part of training usage. |
+
+<AccordionGroup>
+<Accordion title="dedicated_usage full type">
+
+```text
+{
+  subtotal?: number | string | null,
+  credits_used?: number | string | null,
+  total?: number | string | null,
+  minutes?: number | null,
+  breakdown?: {
+    billable_resource?: {
+      id?: string | null,
+      kind?: string | null,
+      name?: string | null | null,
+      model_id?: string | null | null,
+      model_name?: string | null | null,
+      is_deleted?: boolean | null,
+      instance_type?: string | null | null,
+      base_model?: string | null | null,
+      environment_name?: string | null | null,
+      chain_metadata?: {
+        chain_id?: string | null,
+        chain_name?: string | null | null,
+        chain_deployment_id?: string | null
+      } | null | null,
+      team_id?: string | null | null,
+      team_name?: string | null | null
+    } | null,
+    subtotal?: number | string | null,
+    compute_cost?: number | string | null,
+    surcharge_cost?: number | string | null,
+    minutes?: number | null,
+    inference_requests?: number | null,
+    daily?: {
+      date?: string | null,
+      subtotal?: number | string | null,
+      compute_cost?: number | string | null,
+      surcharge_cost?: number | string | null,
+      minutes?: number | null,
+      inference_requests?: number | null
+    }[] | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="training_usage full type">
+
+```text
+{
+  subtotal?: number | string | null,
+  credits_used?: number | string | null,
+  total?: number | string | null,
+  minutes?: number | null,
+  breakdown?: {
+    billable_resource?: {
+      id?: string | null,
+      kind?: string | null,
+      name?: string | null | null,
+      model_id?: string | null | null,
+      model_name?: string | null | null,
+      is_deleted?: boolean | null,
+      instance_type?: string | null | null,
+      base_model?: string | null | null,
+      environment_name?: string | null | null,
+      chain_metadata?: {
+        chain_id?: string | null,
+        chain_name?: string | null | null,
+        chain_deployment_id?: string | null
+      } | null | null,
+      team_id?: string | null | null,
+      team_name?: string | null | null
+    } | null,
+    subtotal?: number | string | null,
+    minutes?: number | null,
+    daily?: {
+      date?: string | null,
+      subtotal?: number | string | null,
+      minutes?: number | null
+    }[] | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="model_apis_usage full type">
+
+```text
+{
+  subtotal?: number | string | null,
+  credits_used?: number | string | null,
+  total?: number | string | null,
+  breakdown?: {
+    model_name?: string | null,
+    model_family?: string | null | null,
+    subtotal?: number | string | null,
+    team_id?: string | null | null,
+    team_name?: string | null | null,
+    input_tokens?: number | null,
+    output_tokens?: number | null,
+    cached_input_tokens?: number | null,
+    daily?: {
+      date?: string | null,
+      subtotal?: number | string | null,
+      input_tokens?: number | null,
+      output_tokens?: number | null,
+      cached_input_tokens?: number | null
+    }[] | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="loops_usage full type">
+
+```text
+{
+  subtotal?: number | string | null,
+  credits_used?: number | string | null,
+  total?: number | string | null,
+  breakdown?: {
+    subtotal?: number | string | null,
+    uncached_prefill?: {
+      tokens?: number | null,
+      subtotal?: number | string | null
+    } | null,
+    cached_prefill?: {
+      tokens?: number | null,
+      subtotal?: number | string | null
+    } | null,
+    sample?: {
+      tokens?: number | null,
+      subtotal?: number | string | null
+    } | null,
+    train?: {
+      tokens?: number | null,
+      subtotal?: number | string | null
+    } | null,
+    base_model?: string | null,
+    daily?: {
+      subtotal?: number | string | null,
+      uncached_prefill?: {
+        tokens?: number | null,
+        subtotal?: number | string | null
+      } | null,
+      cached_prefill?: {
+        tokens?: number | null,
+        subtotal?: number | string | null
+      } | null,
+      sample?: {
+        tokens?: number | null,
+        subtotal?: number | string | null
+      } | null,
+      train?: {
+        tokens?: number | null,
+        subtotal?: number | string | null
+      } | null,
+      date?: string | null
+    }[] | null,
+    breakdown?: {
+      subtotal?: number | string | null,
+      uncached_prefill?: {
+        tokens?: number | null,
+        subtotal?: number | string | null
+      } | null,
+      cached_prefill?: {
+        tokens?: number | null,
+        subtotal?: number | string | null
+      } | null,
+      sample?: {
+        tokens?: number | null,
+        subtotal?: number | string | null
+      } | null,
+      train?: {
+        tokens?: number | null,
+        subtotal?: number | string | null
+      } | null,
+      billable_resource?: {
+        id?: string | null,
+        kind?: string | null,
+        name?: string | null | null,
+        model_id?: string | null | null,
+        model_name?: string | null | null,
+        is_deleted?: boolean | null,
+        instance_type?: string | null | null,
+        base_model?: string | null | null,
+        environment_name?: string | null | null,
+        chain_metadata?: {
+          chain_id?: string | null,
+          chain_name?: string | null | null,
+          chain_deployment_id?: string | null
+        } | null | null,
+        team_id?: string | null | null,
+        team_name?: string | null | null
+      } | null,
+      daily?: {
+        subtotal?: number | string | null,
+        uncached_prefill?: {
+          tokens?: number | null,
+          subtotal?: number | string | null
+        } | null,
+        cached_prefill?: {
+          tokens?: number | null,
+          subtotal?: number | string | null
+        } | null,
+        sample?: {
+          tokens?: number | null,
+          subtotal?: number | string | null
+        } | null,
+        train?: {
+          tokens?: number | null,
+          subtotal?: number | string | null
+        } | null,
+        date?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

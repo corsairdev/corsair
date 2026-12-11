@@ -1,0 +1,805 @@
+---
+title: "Gumroad API: Products"
+sidebarTitle: "Products"
+description: "Gumroad API reference for Products: 13 `gumroad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gumroad API reference](/plugins/gumroad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## categoriesList
+
+`products.categoriesList`
+
+List every product category; a category path feeds the category parameter when creating or updating products
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.products.categoriesList({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `categories` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  label?: string | null,
+  path?: string | null,
+  parent_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## coversAdd
+
+`products.coversAdd`
+
+Attach a cover to a product from a public image/video or YouTube/Vimeo URL
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.products.coversAdd({ product_id: 'A-m3CDDC5dlrSdKZp0RFhA==', url: 'https://example.com/cover.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | Product id from products.list |
+| `url` | `string` | Yes | A publicly accessible image/video URL, or a YouTube/Vimeo URL |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `covers` | `object[]` | Yes | — |
+| `main_cover_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="covers full type">
+
+```text
+{
+  id: string,
+  url?: string | null,
+  original_url?: string | null,
+  thumbnail?: string | null,
+  type?: string | null,
+  filetype?: string | null,
+  width?: number | null,
+  height?: number | null,
+  native_width?: number | null,
+  native_height?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## coversDelete
+
+`products.coversDelete`
+
+Permanently delete one of a product's covers by id
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gumroad.api.products.coversDelete({ product_id: 'A-m3CDDC5dlrSdKZp0RFhA==', id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | Product id from products.list |
+| `id` | `string` | Yes | Cover id from the covers response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `covers` | `object[]` | Yes | — |
+| `main_cover_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="covers full type">
+
+```text
+{
+  id: string,
+  url?: string | null,
+  original_url?: string | null,
+  thumbnail?: string | null,
+  type?: string | null,
+  filetype?: string | null,
+  width?: number | null,
+  height?: number | null,
+  native_width?: number | null,
+  native_height?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`products.create`
+
+Create a product with name, price in cents, type, tags, refund policy, rich content pages and attached files
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.products.create({ name: 'Pencil Icon PSD', price: 100, native_type: 'digital' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft` | `true \| false` | No | "true" saves as an unpublished draft instead of publishing |
+| `published` | `true \| false` | No | "false" saves as an unpublished draft, same as draft="true" |
+| `native_type` | `digital \| course \| ebook \| membership \| bundle \| coffee \| call \| commission` | No | Product type; cannot be changed later |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | HTML |
+| `custom_permalink` | `string` | No | — |
+| `price` | `number` | Yes | Price in the smallest currency unit (e.g. cents) |
+| `price_currency_type` | `string` | No | Defaults to the account's currency |
+| `subscription_duration` | `monthly \| quarterly \| biannually \| yearly \| every_two_years` | No | Membership products only |
+| `customizable_price` | `true \| false` | No | "true" for pay-what-you-want |
+| `suggested_price_cents` | `number` | No | — |
+| `max_purchase_count` | `number` | No | — |
+| `category` | `string` | No | Full category path from categories.list |
+| `taxonomy_id` | `number` | No | — |
+| `tags` | `string[]` | No | — |
+| `custom_summary` | `string` | No | — |
+| `refund_period` | `7 \| 14 \| 30 \| 183 \| inherit \| none` | No | Product-level refund policy |
+| `refund_fine_print` | `string` | No | — |
+| `rich_content` | `object[]` | No | — |
+| `files` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="rich_content full type">
+
+```text
+{
+  id: string,
+  title: string,
+  description: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  id?: string,
+  external_id?: string,
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `product` | `object` | Yes | — |
+| `warning` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  published?: boolean | null,
+  deleted?: boolean | null,
+  price?: number | null,
+  currency?: string | null,
+  short_url?: string | null,
+  thumbnail_url?: string | null,
+  preview_url?: string | null,
+  custom_permalink?: string | null,
+  custom_summary?: string | null,
+  custom_receipt?: string | null,
+  custom_html?: string | null,
+  require_shipping?: boolean | null,
+  customizable_price?: boolean | null,
+  max_purchase_count?: number | null,
+  subscription_duration?: string | null,
+  tags?: string[] | null,
+  formatted_price?: string | null,
+  sales_count?: number | null,
+  sales_usd_cents?: number | null,
+  is_tiered_membership?: boolean | null,
+  recurrences?: string[] | null,
+  purchasing_power_parity_prices?: Record<string, number> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Permanently delete a product
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gumroad.api.products.delete({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Product id from products.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## disable
+
+`products.disable`
+
+Unpublish (disable) an existing product
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gumroad.api.products.disable({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Product id from products.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  published?: boolean | null,
+  deleted?: boolean | null,
+  price?: number | null,
+  currency?: string | null,
+  short_url?: string | null,
+  thumbnail_url?: string | null,
+  preview_url?: string | null,
+  custom_permalink?: string | null,
+  custom_summary?: string | null,
+  custom_receipt?: string | null,
+  custom_html?: string | null,
+  require_shipping?: boolean | null,
+  customizable_price?: boolean | null,
+  max_purchase_count?: number | null,
+  subscription_duration?: string | null,
+  tags?: string[] | null,
+  formatted_price?: string | null,
+  sales_count?: number | null,
+  sales_usd_cents?: number | null,
+  is_tiered_membership?: boolean | null,
+  recurrences?: string[] | null,
+  purchasing_power_parity_prices?: Record<string, number> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enable
+
+`products.enable`
+
+Publish (enable) an existing product
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.products.enable({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Product id from products.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  published?: boolean | null,
+  deleted?: boolean | null,
+  price?: number | null,
+  currency?: string | null,
+  short_url?: string | null,
+  thumbnail_url?: string | null,
+  preview_url?: string | null,
+  custom_permalink?: string | null,
+  custom_summary?: string | null,
+  custom_receipt?: string | null,
+  custom_html?: string | null,
+  require_shipping?: boolean | null,
+  customizable_price?: boolean | null,
+  max_purchase_count?: number | null,
+  subscription_duration?: string | null,
+  tags?: string[] | null,
+  formatted_price?: string | null,
+  sales_count?: number | null,
+  sales_usd_cents?: number | null,
+  is_tiered_membership?: boolean | null,
+  recurrences?: string[] | null,
+  purchasing_power_parity_prices?: Record<string, number> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get one product by id, including description, price, tags and purchasing-power-parity prices
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.products.get({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Product id from products.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  published?: boolean | null,
+  deleted?: boolean | null,
+  price?: number | null,
+  currency?: string | null,
+  short_url?: string | null,
+  thumbnail_url?: string | null,
+  preview_url?: string | null,
+  custom_permalink?: string | null,
+  custom_summary?: string | null,
+  custom_receipt?: string | null,
+  custom_html?: string | null,
+  require_shipping?: boolean | null,
+  customizable_price?: boolean | null,
+  max_purchase_count?: number | null,
+  subscription_duration?: string | null,
+  tags?: string[] | null,
+  formatted_price?: string | null,
+  sales_count?: number | null,
+  sales_usd_cents?: number | null,
+  is_tiered_membership?: boolean | null,
+  recurrences?: string[] | null,
+  purchasing_power_parity_prices?: Record<string, number> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+List the authenticated user's Gumroad products with price, publication state and sales counts
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.products.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `products` | `object[]` | Yes | — |
+| `next_page_url` | `string \| null` | No | — |
+| `next_page_key` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  published?: boolean | null,
+  deleted?: boolean | null,
+  price?: number | null,
+  currency?: string | null,
+  short_url?: string | null,
+  thumbnail_url?: string | null,
+  preview_url?: string | null,
+  custom_permalink?: string | null,
+  custom_summary?: string | null,
+  custom_receipt?: string | null,
+  custom_html?: string | null,
+  require_shipping?: boolean | null,
+  customizable_price?: boolean | null,
+  max_purchase_count?: number | null,
+  subscription_duration?: string | null,
+  tags?: string[] | null,
+  formatted_price?: string | null,
+  sales_count?: number | null,
+  sales_usd_cents?: number | null,
+  is_tiered_membership?: boolean | null,
+  recurrences?: string[] | null,
+  purchasing_power_parity_prices?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewsList
+
+`products.reviewsList`
+
+List one product's reviews with rating, message and the seller's public reply
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.products.reviewsList({ product_id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | Product id from products.list |
+| `page_key` | `string` | No | Cursor from next_page_key of the previous response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `product_reviews` | `object[]` | Yes | — |
+| `next_page_url` | `string \| null` | No | — |
+| `next_page_key` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_reviews full type">
+
+```text
+{
+  id: string,
+  rating?: number | null,
+  message?: string | null,
+  created_at?: string | null,
+  purchase_id?: string | null,
+  rater_name?: string | null,
+  response?: {
+    message?: string | null,
+    created_at?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## thumbnailDelete
+
+`products.thumbnailDelete`
+
+Remove a product's thumbnail
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gumroad.api.products.thumbnailDelete({ product_id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | Product id from products.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `thumbnail` | `string \| null` | No | — |
+
+
+
+---
+
+## thumbnailSet
+
+`products.thumbnailSet`
+
+Set a product's thumbnail from a public image URL or a direct-upload signed blob id
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.products.thumbnailSet({ product_id: 'A-m3CDDC5dlrSdKZp0RFhA==', url: 'https://example.com/thumb.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | Product id from products.list |
+| `url` | `string` | No | — |
+| `signed_blob_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `thumbnail` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="thumbnail full type">
+
+```text
+{
+  url?: string | null,
+  guid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Update a product; files and tags are full replacements, and custom_html or cover_ids can be rewritten
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.products.update({ id: 'A-m3CDDC5dlrSdKZp0RFhA==', name: 'Pencil Icon PSD v2', files: [{ url: 'https://example.com/bundle.zip' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Product id from products.list |
+| `name` | `string` | No | — |
+| `description` | `string` | No | HTML |
+| `custom_permalink` | `string` | No | — |
+| `price` | `number` | No | — |
+| `price_currency_type` | `string` | No | — |
+| `customizable_price` | `true \| false` | No | — |
+| `suggested_price_cents` | `number` | No | — |
+| `max_purchase_count` | `number` | No | — |
+| `quantity_enabled` | `true \| false` | No | — |
+| `is_adult` | `true \| false` | No | — |
+| `display_product_reviews` | `true \| false` | No | — |
+| `should_show_sales_count` | `true \| false` | No | — |
+| `category` | `string` | No | — |
+| `taxonomy_id` | `number` | No | — |
+| `tags` | `string[]` | No | Full replacement |
+| `custom_receipt` | `string` | No | — |
+| `custom_summary` | `string` | No | — |
+| `refund_period` | `7 \| 14 \| 30 \| 183 \| inherit \| none` | No | — |
+| `refund_fine_print` | `string` | No | — |
+| `custom_html` | `string` | No | Custom landing page HTML; an empty string clears it |
+| `cover_ids` | `string[]` | No | Display order |
+| `rich_content` | `object[]` | No | Full replacement |
+| `has_same_rich_content_for_all_variants` | `true \| false` | No | — |
+| `files` | `object[]` | No | Full replacement; omitted files are deleted |
+
+<AccordionGroup>
+<Accordion title="rich_content full type">
+
+```text
+{
+  id: string,
+  title: string,
+  description: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  id?: string,
+  external_id?: string,
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `product` | `object` | Yes | — |
+| `warning` | `string \| null` | No | — |
+| `file_id_mappings` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  published?: boolean | null,
+  deleted?: boolean | null,
+  price?: number | null,
+  currency?: string | null,
+  short_url?: string | null,
+  thumbnail_url?: string | null,
+  preview_url?: string | null,
+  custom_permalink?: string | null,
+  custom_summary?: string | null,
+  custom_receipt?: string | null,
+  custom_html?: string | null,
+  require_shipping?: boolean | null,
+  customizable_price?: boolean | null,
+  max_purchase_count?: number | null,
+  subscription_duration?: string | null,
+  tags?: string[] | null,
+  formatted_price?: string | null,
+  sales_count?: number | null,
+  sales_usd_cents?: number | null,
+  is_tiered_membership?: boolean | null,
+  recurrences?: string[] | null,
+  purchasing_power_parity_prices?: Record<string, number> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

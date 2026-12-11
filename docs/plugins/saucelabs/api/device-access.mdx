@@ -1,0 +1,1513 @@
+---
+title: "Sauce Labs API: Device Access"
+sidebarTitle: "Device Access"
+description: "Sauce Labs API reference for Device Access: 37 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## appium.getServer
+
+`deviceAccess.appium.getServer`
+
+Returns the current status of the hosted Appium server for this session, including the server URL and version. Use this to check if the Appium server is running and to retrieve the endpoint URL for connecting your Appium client.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.appium.getServer({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The hosted appium server endpoint associated to this session |
+| `version` | `string \| null` | No | The hosted appium server version |
+
+
+
+---
+
+## appium.listVersions
+
+`deviceAccess.appium.listVersions`
+
+Returns all Appium versions currently available for use on Real Devices, sorted by end-of-life date (latest EOL first). Versions with no scheduled EOL appear at the end of the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.appium.listVersions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  name?: string | null,
+  eolDate?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## appium.startServer
+
+`deviceAccess.appium.startServer`
+
+Starts a hosted Appium server co-located with the device. Once started, the response includes the Appium server URL that you can use with any Appium client. Optionally specify an Appium version — use listAppiumVersions to see available versions. If omitted, the platform default version is used.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.appium.startServer({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `appiumVersion` | `string` | No | The Appium version to use. If omitted, the platform default version is used. Use `GET /appium/versions` to list available versions. See https://docs.saucelabs.com/mobile-apps/automated-testing/appium/appium-versions/#real-devices |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The hosted appium server endpoint associated to this session |
+| `version` | `string \| null` | No | The hosted appium server version |
+
+
+
+---
+
+## device.applySettings
+
+`deviceAccess.device.applySettings`
+
+Changes device settings such as orientation, locale, or animations during an active session. The request body must contain at least one of the properties below. Note: Some settings are OS-specific. Please review the parameter descriptions for details.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.device.applySettings({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `orientation` | `PORTRAIT \| LANDSCAPE` | No | The desired screen orientation. Supported on both **Android** and **iOS**. |
+| `locale` | `string` | No | **Android only.** Sets the system-wide language and country (IETF BCP 47 format, e.g., 'en-US', 'fr-CA'). Not supported on iOS because changing locale requires a device reboot, which is not supported during an active session. |
+| `animations` | `boolean` | No | **Android only.** Enable or disable system animations to improve test stability and speed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## device.getWebDriverAgentStatus
+
+`deviceAccess.device.getWebDriverAgentStatus`
+
+Returns the current state of WebDriverAgent on the device. The state can be PENDING, LAUNCHING, RUNNING, or ERROR. When RUNNING, the response includes the device port and host port for connecting automation tools. Use this to poll after calling launchWebDriverAgent to confirm WDA is ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.device.getWebDriverAgentStatus({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundleId` | `string \| null` | No | Bundle identifier of the running WDA |
+| `devicePort` | `number \| null` | No | Port of WDA running in the device |
+| `hostPort` | `number \| null` | No | Forwarded WDA for hosted appium use |
+| `state` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## device.installApp
+
+`deviceAccess.device.installApp`
+
+Install an app on the device. The installation will take place in the background. Use listAppInstallations to query for status.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.device.installApp({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c', app: 'storage:c78ec45e-ea3e-ac6a-b094-00364171addb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `app` | `string` | Yes | This should be the location of your app in Sauce Labs App Storage Service (e.g., storage:filename=myapp.apk or storage:uuid) |
+| `enableInstrumentation` | `boolean` | No | Enable app instrumentation (includes app re-signing for iOS). Required for iOS app installation on cloud devices. Unlocks advanced features on both platforms. Automatically set to `true` if iOS app uses ad-hoc signing or advanced features are enabled. Setting to `false` may cause iOS installation failures and disables Android advanced features. Recommended: `true`. |
+| `launchAfterInstall` | `boolean` | No | If set to `true`, the app will automatically launch after a successful installation. |
+| `features` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  networkCapture?: boolean,
+  deviceVitals?: boolean,
+  imageInjection?: boolean,
+  biometricsInterception?: boolean,
+  bypassScreenshotRestriction?: boolean,
+  errorReporting?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `installationId` | `string \| null` | No | Identifier of this app installation process |
+| `app` | `string \| null` | No | This should be the location of your app in Sauce Labs App Storage Service or Ephemeral app (e.g., storage:filename=myapp.apk, storage:uuid, https://www.myserver.com/files/myapp.apk) |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## device.launchApp
+
+`deviceAccess.device.launchApp`
+
+Launches an installed app on the device. For iOS, provide the bundleId (e.g., 'com.apple.mobilesafari'). For Android, provide the packageName and optionally the activityName for the main activity. The app must already be installed on the device — use installApp first if needed.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.device.launchApp({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `bundleId` | `string` | No | Bundle identifier (iOS) |
+| `packageName` | `string` | No | Package Name of app to launch (Android) |
+| `activityName` | `string` | No | Main Activity Name of app to launch (Android) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## device.launchWebDriverAgent
+
+`deviceAccess.device.launchWebDriverAgent`
+
+Launches WebDriverAgent (WDA) on an iOS device. WDA enables Appium-based automation by providing a WebDriver-compatible interface to the device. Please use the installApp endpoint to provide your own WDA binary and use getWebDriverAgentStatus to check if WDA is running. After launching, you can interact with the newly installed WDA using the HTTP Proxy endpoints provided by this API.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.device.launchWebDriverAgent({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `bundleId` | `string` | No | Bundle identifier of the installed WDA |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundleId` | `string \| null` | No | Bundle identifier of the running WDA |
+| `devicePort` | `number \| null` | No | Port of WDA running in the device |
+| `hostPort` | `number \| null` | No | Forwarded WDA for hosted appium use |
+| `state` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## device.listAppInstallations
+
+`deviceAccess.device.listAppInstallations`
+
+Returns the status of all app installations for this session. Each entry includes an installationId, the app reference, and a status (PENDING, FINISHED, or ERROR). Use this to poll for installation completion after calling installApp, since app installation runs in the background.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.device.listAppInstallations({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appInstallations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="appInstallations full type">
+
+```text
+{
+  installationId?: string | null,
+  app?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## device.openUrl
+
+`deviceAccess.device.openUrl`
+
+Opens a URL or deeplink based on the URL scheme. iOS supports deeplinking; Android opens all URLs in Chrome.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.device.openUrl({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c', url: 'https://saucelabs.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## device.runShellCommand
+
+`deviceAccess.device.runShellCommand`
+
+Runs an adb shell command on the device and returns stdout. This command is not available for iOS devices. The adbShellCommand should be the shell command without the 'adb shell' prefix (e.g., 'ls /' not 'adb shell ls /'). Use for checking device properties, listing packages, granting permissions, or any operation available through adb. On a private device any adb shell command runs. On a public device, which is shared infrastructure, commands are restricted to an allowlist and anything outside it comes back as a `400`. The allowlist is published in the mobile FAQ (https://docs.saucelabs.com/mobile-apps/mobile-faq/#im-encountering-errors-when-executing-adb-shell-commands-what-could-be-the-issue).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.device.runShellCommand({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c', adbShellCommand: 'ls /' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `adbShellCommand` | `string` | Yes | The shell command to execute on the device. Note: you do not need to prefix your command with 'adb shell' to run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stdout` | `string \| null` | No | The stdout of your shell command. |
+
+
+
+---
+
+## device.takeScreenshot
+
+`deviceAccess.device.takeScreenshot`
+
+Takes a screenshot of a real device in an open Real Device Access session and returns it as a PNG file.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.device.takeScreenshot({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## device.uninstallApp
+
+`deviceAccess.device.uninstallApp`
+
+Removes an installed app from the device. Requires either a bundleId for iOS or a packageName for Android, but not both. The request body must contain exactly one of these identifiers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.device.uninstallApp({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `bundleId` | `string` | No | The bundle identifier of the iOS app to uninstall. |
+| `packageName` | `string` | No | The package name of the Android app to uninstall. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## devices.list
+
+`deviceAccess.devices.list`
+
+List our catalog of devices available for AccessAPI usage. Use this endpoint to retrieve 'device descriptors'.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.devices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceName` | `string` | No | Filter by device identifier (supports regex). Matches the descriptor ID or device name. |
+| `os` | `string` | No | Filter by device OS. Accepted values are ANDROID or IOS. |
+| `osVersion` | `string` | No | Filter by device OS version. Will match major version or Regex. |
+| `deviceType` | `string` | No | Filter by device type. Accepted values are TABLET or PHONE. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  modelNumber?: string | null,
+  manufacturer?: string[] | null,
+  os?: string | null,
+  osVersion?: string | null,
+  apiLevel?: number | null,
+  abiType?: string | null,
+  screenSize?: number | null,
+  resolutionWidth?: number | null,
+  resolutionHeight?: number | null,
+  dpi?: number | null,
+  dpiName?: string | null,
+  pixelsPerPoint?: number | null,
+  isTablet?: boolean | null,
+  isArm?: boolean | null,
+  isPrivate?: boolean | null,
+  hasOnScreenButtons?: boolean | null,
+  internalOrientation?: string | null,
+  defaultOrientation?: string | null,
+  ramSize?: number | null,
+  internalStorageSize?: number | null,
+  sdCardSize?: number | null,
+  cpuCores?: number | null,
+  cpuFrequency?: number | null,
+  cpuType?: string | null,
+  deviceFamily?: string | null,
+  supportsMockLocations?: boolean | null,
+  supportsAppiumWebAppTesting?: boolean | null,
+  supportsGlobalProxy?: boolean | null,
+  supportsMinicapSocketConnection?: boolean | null,
+  supportsManualWebTesting?: boolean | null,
+  supportsMultiTouch?: boolean | null,
+  supportsXcuiTest?: boolean | null,
+  isKeyGuardDisabled?: boolean | null,
+  isRooted?: boolean | null,
+  isAlternativeIoEnabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## devices.listStatus
+
+`deviceAccess.devices.listStatus`
+
+Lists the current status of all devices. For private devices, additional details are available, including the precise state and current user. The delay of this state is &lt; 1s.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.devices.listStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `AVAILABLE \| IN_USE \| CLEANING \| REBOOTING \| MAINTENANCE \| OFFLINE` | No | Current device state. Private devices show specific states; public devices show aggregated states. If any device sharing a descriptorId is available, the descriptor is marked as available. |
+| `privateOnly` | `boolean` | No | Show only private devices for the authenticated customer |
+| `deviceName` | `string` | No | Filter by device identifier (supports regex). Matches both descriptor and deviceName fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `devices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  descriptor?: string | null,
+  isPrivateDevice?: boolean | null,
+  state?: string | null,
+  inUseBy?: {
+    username?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## files.list
+
+`deviceAccess.files.list`
+
+Lists the files and directories at a path on a real device in an open Real Device Access session.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.files.list({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c', path: '/Download/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `path` | `string` | Yes | The path to the directory to list files from. |
+| `bundleId` | `string` | No | The iOS app bundle identifier (e.g., `com.example.app`). Required for iOS devices, not needed for Android. On iOS, each app runs in its own **sandbox** — an isolated file system container that restricts access to only that app's data. This means you must specify which app's sandbox to operate on by providing its bundle ID. You can find the bundle ID in Xcode, in the app's `Info.plist`, or via the Sauce Labs app management API. See [Apple's File System documentation](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html) for more details. |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## files.pull
+
+`deviceAccess.files.pull`
+
+Downloads a file from a real device in an open Real Device Access session.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.files.pull({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c', path: '/Download/report.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `path` | `string` | Yes | The absolute path of the file on the device to retrieve. |
+| `bundleId` | `string` | No | The iOS app bundle identifier (e.g., `com.example.app`). Required for iOS devices, not needed for Android. On iOS, each app runs in its own **sandbox** — an isolated file system container that restricts access to only that app's data. This means you must specify which app's sandbox to operate on by providing its bundle ID. You can find the bundle ID in Xcode, in the app's `Info.plist`, or via the Sauce Labs app management API. See [Apple's File System documentation](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html) for more details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## files.push
+
+`deviceAccess.files.push`
+
+Uploads a file to the specified destination path on the device storage. Format: Multipart Form Data.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.files.push({
+	sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c',
+	destinationPath: '/Download/test-image.png',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `destinationPath` | `string` | Yes | The absolute path on the device where the file should be saved (e.g., /Download/image.png). |
+| `bundleId` | `string` | No | The iOS app bundle identifier (e.g., `com.example.app`). Required for iOS devices, not needed for Android. On iOS, each app runs in its own **sandbox** — an isolated file system container that restricts access to only that app's data. This means you must specify which app's sandbox to operate on by providing its bundle ID. You can find the bundle ID in Xcode, in the app's `Info.plist`, or via the Sauce Labs app management API. See [Apple's File System documentation](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html) for more details. |
+| `file` | `string \| object \| custom` | Yes | The binary content of the file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## files.remove
+
+`deviceAccess.files.remove`
+
+Deletes a file from a real device in an open Real Device Access session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.files.remove({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c', path: '/folder/test.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `path` | `string` | Yes | The path of the file to remove. |
+| `bundleId` | `string` | No | The iOS app bundle identifier (e.g., `com.example.app`). Required for iOS devices, not needed for Android. On iOS, each app runs in its own **sandbox** — an isolated file system container that restricts access to only that app's data. This means you must specify which app's sandbox to operate on by providing its bundle ID. You can find the bundle ID in Xcode, in the app's `Info.plist`, or via the Sauce Labs app management API. See [Apple's File System documentation](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html) for more details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## files.stat
+
+`deviceAccess.files.stat`
+
+Returns metadata about a specific file or directory on the device storage, including its path, size, and whether it is a directory.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.files.stat({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c', path: '/Download/report.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `path` | `string` | Yes | The absolute path of the file or directory on the device to get information about. |
+| `bundleId` | `string` | No | The iOS app bundle identifier (e.g., `com.example.app`). Required for iOS devices, not needed for Android. On iOS, each app runs in its own **sandbox** — an isolated file system container that restricts access to only that app's data. This means you must specify which app's sandbox to operate on by providing its bundle ID. You can find the bundle ID in Xcode, in the app's `Info.plist`, or via the Sauce Labs app management API. See [Apple's File System documentation](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html) for more details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string \| null` | No | The absolute path of the file or directory on the device. |
+| `size` | `number \| null` | No | The size of the file in bytes. 0 for directories. |
+| `isDirectory` | `boolean \| null` | No | Whether the path is a directory. |
+
+
+
+---
+
+## network.listProfiles
+
+`deviceAccess.network.listProfiles`
+
+Returns the list of predefined network profiles that can be applied to the device session.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.network.listProfiles({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkProfiles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="networkProfiles full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  conditions?: {
+    downloadSpeed?: number | null,
+    uploadSpeed?: number | null,
+    latency?: number | null,
+    loss?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## network.resetConditions
+
+`deviceAccess.network.resetConditions`
+
+Removes all network throttling from the device session, restoring normal network connectivity. This resets conditions regardless of whether they were set via a predefined profile or custom conditions, since profiles are mapped to conditions internally.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.deviceAccess.network.resetConditions({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## network.setConditions
+
+`deviceAccess.network.setConditions`
+
+Applies custom network conditions to the device session. Only specified parameters will be conditioned. The applied network conditions are returned in the response.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.network.setConditions({
+	sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c',
+	networkConditions: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `networkConditions` | `object` | Yes | Network condition parameters applied to the device. |
+
+<AccordionGroup>
+<Accordion title="networkConditions full type">
+
+```text
+{
+  downloadSpeed?: number,
+  uploadSpeed?: number,
+  latency?: number,
+  loss?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloadSpeed` | `number \| null` | No | Download speed in kbps (0 - 50000). |
+| `uploadSpeed` | `number \| null` | No | Upload speed in kbps (0 - 50000). |
+| `latency` | `number \| null` | No | Latency in ms (0 - 3000). |
+| `loss` | `number \| null` | No | Packet loss percentage (0 - 100). |
+
+
+
+---
+
+## network.setProfile
+
+`deviceAccess.network.setProfile`
+
+Applies a predefined network profile (e.g. `2G`, `4G-fast`) to the device session. Profiles are mapped to network conditions internally—the resolved conditions are returned in the response. Use `DELETE /sessions/{sessionId}/network/condition` to reset.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.network.setProfile({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c', networkProfile: '4G-fast' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `networkProfile` | `string` | Yes | The ID of the predefined network profile to apply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloadSpeed` | `number \| null` | No | Download speed in kbps (0 - 50000). |
+| `uploadSpeed` | `number \| null` | No | Upload speed in kbps (0 - 50000). |
+| `latency` | `number \| null` | No | Latency in ms (0 - 3000). |
+| `loss` | `number \| null` | No | Packet loss percentage (0 - 100). |
+
+
+
+---
+
+## network.startCapture
+
+`deviceAccess.network.startCapture`
+
+Starts capturing the network traffic of a real device in an open Real Device Access session; the capture is attached to the test.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.network.startCapture({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## network.stopCapture
+
+`deviceAccess.network.stopCapture`
+
+Stops the ongoing system-wide network traffic capture for the device session. Returns HTTP 204.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.network.stopCapture({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## proxy.delete
+
+`deviceAccess.proxy.delete`
+
+Sends a DELETE request through the proxy on a real device in an open Real Device Access session, to targetHost:targetPort/targetPath as the device sees them (localhost is the device itself), and returns the answer. targetPath keeps its slashes; a query string in it is sent encoded, so give a path without one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.deviceAccess.proxy.delete({
+	sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c',
+	targetHost: 'localhost',
+	targetPort: '8080',
+	targetPath: 'status',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `targetHost` | `string` | Yes | The target host to make the request to |
+| `targetPort` | `string` | Yes | The port the target host is listening on |
+| `targetPath` | `string` | Yes | The path to make the request to. Can contain query parameters, which will be forwarded too. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## proxy.get
+
+`deviceAccess.proxy.get`
+
+Sends a GET request through the proxy on a real device in an open Real Device Access session, to targetHost:targetPort/targetPath as the device sees them (localhost is the device itself), and returns the answer. targetPath keeps its slashes; a query string in it is sent encoded, so give a path without one.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.proxy.get({
+	sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c',
+	targetHost: 'localhost',
+	targetPort: '8080',
+	targetPath: 'status',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `targetHost` | `string` | Yes | The target host to make the request to |
+| `targetPort` | `string` | Yes | The port the target host is listening on |
+| `targetPath` | `string` | Yes | The path to make the request to. Can contain query parameters, which will be forwarded too. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## proxy.post
+
+`deviceAccess.proxy.post`
+
+Sends a POST request without a body through the proxy on a real device in an open Real Device Access session, to targetHost:targetPort/targetPath as the device sees them (localhost is the device itself), and returns the answer. targetPath keeps its slashes; a query string in it is sent encoded, so give a path without one. The target can change anything it serves, so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.proxy.post({
+	sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c',
+	targetHost: 'localhost',
+	targetPort: '8080',
+	targetPath: 'status',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `targetHost` | `string` | Yes | The target host to make the request to |
+| `targetPort` | `string` | Yes | The port the target host is listening on |
+| `targetPath` | `string` | Yes | The path to make the request to. Can contain query parameters, which will be forwarded too. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## proxy.put
+
+`deviceAccess.proxy.put`
+
+Sends a PUT request without a body through the proxy on a real device in an open Real Device Access session, to targetHost:targetPort/targetPath as the device sees them (localhost is the device itself), and returns the answer. targetPath keeps its slashes; a query string in it is sent encoded, so give a path without one. The target can change anything it serves, so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.proxy.put({
+	sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c',
+	targetHost: 'localhost',
+	targetPort: '8080',
+	targetPath: 'status',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `targetHost` | `string` | Yes | The target host to make the request to |
+| `targetPort` | `string` | Yes | The port the target host is listening on |
+| `targetPath` | `string` | Yes | The path to make the request to. Can contain query parameters, which will be forwarded too. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## sessions.close
+
+`deviceAccess.sessions.close`
+
+Closes an active device session and releases the device back to the pool. The session transitions to CLOSING state and then CLOSED. For private devices, set rebootDevice to true to reboot the device after release. Once closed, the session cannot be reused — create a new session to continue testing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.deviceAccess.sessions.close({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `rebootDevice` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| null` | No | Unique id of device session |
+| `state` | `string \| null` | No | — |
+
+
+
+---
+
+## sessions.create
+
+`deviceAccess.sessions.create`
+
+Creates a new device session. The session runs on a private device or on a public device from the shared Sauce Labs cloud, depending on which devices match your query.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.sessions.create({
+	device: { deviceName: 'iPhone.*', os: 'ios' },
+	configuration: { sessionDuration: 'PT30M' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device` | `object` | No | — |
+| `configuration` | `object` | No | — |
+| `autoStartTest` | `object` | No | Opens a test as soon as the device is ready, so you don't have to call [`startTest`](#operation/startTest) yourself. Takes the same fields as that endpoint; send `{}` for a test with a generated name, no build, no tags, and no artifacts. Needs `configuration.sessionDuration` set to 30 minutes (`PT30M`) or shorter, otherwise you get a `400`. |
+
+<AccordionGroup>
+<Accordion title="device full type">
+
+```text
+{
+  deviceName?: string,
+  os?: android | ios
+}
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  tunnel?: {
+    name: string,
+    owner?: string
+  },
+  sessionDuration?: string
+}
+```
+</Accordion>
+
+<Accordion title="autoStartTest full type">
+
+```text
+{
+  testName?: string,
+  build?: string,
+  tags?: string[],
+  artifacts?: {
+    video?: boolean,
+    deviceLogs?: boolean,
+    networkCapture?: boolean,
+    screenshots?: boolean,
+    appiumLogs?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+
+
+---
+
+## sessions.endTest
+
+`deviceAccess.sessions.endTest`
+
+Ends the test that is currently active on the session and reports its result. Any artifact recordings started by `startTest` are stopped and collected. Collection happens asynchronously, so the artifacts appear on the test shortly after the call returns. Once the test is ended, the session is free to start the next one. The session itself stays active; closing the session while a test is running ends that test automatically. The request body is optional. Omit it, or omit `status`, and the test is stored without a pass/fail result.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.sessions.endTest({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `status` | `passed \| failed` | No | The test result. Case insensitive. Omit to leave the result undefined. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | The Sauce Labs job id of the test that was ended. |
+| `status` | `string \| null` | No | The status stored on the test. |
+
+
+
+---
+
+## sessions.get
+
+`deviceAccess.sessions.get`
+
+Returns full session metadata including device info (name, OS, version), session state (PENDING, ACTIVE, CLOSING, CLOSED), WebSocket URLs for I/O and companion channels, and the live view URL. Use the session state to determine if the device is ready for interaction. The response includes links to related resources like the device descriptor.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.sessions.get({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique id of device session |
+| `state` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | UTC timestamp when the active session expires and will be forcefully closed. Set via `sessionDuration` at creation. Mutually exclusive with `retainUntil`. Sessions longer than 6 hours may be closed before this time. When closed, transitions to terminal state and `retainUntil` is set. |
+| `retainUntil` | `string \| null` | No | UTC timestamp until which closed/errored sessions are retained before deletion. Mutually exclusive with `expiresAt`. Typically 5 minutes after closure or error. |
+| `device` | `object \| null` | No | — |
+| `appium` | `object \| null` | No | — |
+| `links` | `object \| null` | No | Links to the resources of this session. The low-level device access links — `adbUrl`, `usbmuxdUrl` and `vusbUrl` — are only present on sessions running on a private device. Low-level device access is not supported on public devices, so on a public session the three fields are absent. |
+
+<AccordionGroup>
+<Accordion title="device full type">
+
+```text
+{
+  descriptor?: string | null,
+  deviceName?: string | null,
+  os?: string | null,
+  osVersion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appium full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  ioWebsocketUrl?: string | null,
+  eventsWebsocketUrl?: string | null,
+  liveViewUrl?: string | null,
+  adbUrl?: string | null | null,
+  usbmuxdUrl?: string | null | null,
+  vusbUrl?: string | null | null,
+  deviceDescriptorUrl?: string | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.list
+
+`deviceAccess.sessions.list`
+
+Retrieves a list of device sessions, including pending, active and recently closed sessions.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.sessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `PENDING \| CREATING \| ACTIVE \| CLOSING \| CLOSED \| ERRORED` | No | — |
+| `deviceName` | `string` | No | Filter by device identifier (supports regex). Matches both descriptor and deviceName fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null,
+  expiresAt?: string | null,
+  retainUntil?: string | null,
+  device?: {
+    descriptor?: string | null,
+    deviceName?: string | null,
+    os?: string | null,
+    osVersion?: string | null
+  } | null,
+  appium?: {
+    url?: string | null,
+    version?: string | null
+  } | null,
+  links?: {
+    ioWebsocketUrl?: string | null,
+    eventsWebsocketUrl?: string | null,
+    liveViewUrl?: string | null,
+    adbUrl?: string | null | null,
+    usbmuxdUrl?: string | null | null,
+    vusbUrl?: string | null | null,
+    deviceDescriptorUrl?: string | null,
+    self?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.listTests
+
+`deviceAccess.sessions.listTests`
+
+Returns every test created on the session, oldest first. Every entry also carries two links: `self` points at the test on the jobs API (where the pass/fail result lives), and `uiViewUrl` opens the test details page in the Sauce Labs UI.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.sessions.listTests({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tests` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tests full type">
+
+```text
+{
+  jobId?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  links?: {
+    self?: string | null,
+    uiViewUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.startTest
+
+`deviceAccess.sessions.startTest`
+
+Starts a new test on the session. From this point on we start recording what happens on the device. This lets you mark the start of a test that you are executing on the device. Afterwards you define whether the test passed or failed, and you review it on the Test Results page in the Sauce Labs UI, just like any other job you ran on Sauce Labs. The response contains the `jobId`. Use the links returned by `getTests` to fetch the report through the 'jobs' API (https://docs.saucelabs.com/dev/api/rdc/#jobs). Only one test can be active on a session at a time — call `endTest` to finish the current test before starting the next one. If you created the session with `autoStartTest`, a test is already running on it, so end that one first or this call comes back as a `409`. A session can hold at most 500 tests.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.deviceAccess.sessions.startTest({ sessionId: '6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | The id of the device session |
+| `testName` | `string` | No | The name the test is shown under in the Sauce Labs UI. Defaults to a generated name. |
+| `build` | `string` | No | Build identifier used to group this test with other tests of the same build. |
+| `tags` | `string[]` | No | Tags to attach to the test, for filtering in the Sauce Labs UI. |
+| `artifacts` | `object` | No | The artifacts to capture for the duration of the test. All toggles are opt-in and default to `false`. |
+
+<AccordionGroup>
+<Accordion title="artifacts full type">
+
+```text
+{
+  video?: boolean,
+  deviceLogs?: boolean,
+  networkCapture?: boolean,
+  screenshots?: boolean,
+  appiumLogs?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | The Sauce Labs job id of the test that was started. Use it to fetch the test and its artifacts from the jobs API. |
+
+
+
+---
+

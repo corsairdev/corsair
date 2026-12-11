@@ -1,0 +1,164 @@
+---
+title: "EODHD API: News"
+sidebarTitle: "News"
+description: "EODHD API reference for News: 3 `eodhd.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [EODHD API reference](/plugins/eodhd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getNewsWordWeights
+
+`news.getNewsWordWeights`
+
+Top weighted news keywords for a ticker.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.news.getNewsWordWeights({ s: 'AAPL.US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `s` | `string` | Yes | Ticker to analyze, e.g., AAPL or AAPL.US |
+| `filterDateFrom` | `string` | No | Start date (YYYY-MM-DD) |
+| `filterDateTo` | `string` | No | End date (YYYY-MM-DD). Prefer this over the legacy alias `filter[to]`. |
+| `filterTo` | `string` | No | Deprecated alias for `filter[date_to]` (YYYY-MM-DD). Use only one of these parameters. |
+| `pageLimit` | `number` | No | Number of top words to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, number> \| null` | No | Map of keyword Ã¢ÂÂ weight |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  news_found?: number | null,
+  news_processed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSentimentData
+
+`news.getSentimentData`
+
+Retrieve market news sentiment data.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.news.getSentimentData({ s: 'AAPL.US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `s` | `string` | Yes | Comma-separated list of ticker codes to retrieve sentiment data for (e.g., 'btc-usd.cc,aapl.us'). |
+| `from` | `string` | No | Start date for sentiment data (YYYY-MM-DD). |
+| `to` | `string` | No | End date for sentiment data (YYYY-MM-DD). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ticker full type">
+
+```text
+Record<string, {
+  date?: string | null,
+  count?: number | null,
+  normalized?: number | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`news.list`
+
+Retrieve financial news articles.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.news.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `s` | `string` | No | Ticker code to filter news, such as AAPL.US. When neither s nor t is supplied, the endpoint returns the latest general news feed. |
+| `t` | `string` | No | Topic tag to filter news, such as technology. When neither s nor t is supplied, the endpoint returns the latest general news feed. |
+| `from` | `string` | No | Start date for news data (YYYY-MM-DD) |
+| `to` | `string` | No | End date for news data (YYYY-MM-DD) |
+| `limit` | `number` | No | The number of results to return |
+| `offset` | `number` | No | The offset of the data. Maximum 9000; to reach older articles, narrow the period with from and to |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  title?: string | null,
+  content?: string | null,
+  link?: string | null,
+  symbols?: string[] | null,
+  tags?: string[] | null,
+  sentiment?: {
+    polarity?: number | null,
+    neg?: number | null,
+    neu?: number | null,
+    pos?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

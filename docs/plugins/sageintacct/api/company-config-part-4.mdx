@@ -1,0 +1,1220 @@
+---
+title: "Sage Intacct API: Company Config, part 4 of 4"
+sidebarTitle: "Company Config (4/4)"
+description: "Sage Intacct API reference for Company Config, part 4 of 4: 7 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `companyConfig.updatePurchasingPreference` to `companyConfig.updateUserGroup`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updatePurchasingPreference
+
+`companyConfig.updatePurchasingPreference`
+
+Update a Purchasing preference. Updates an existing Purchasing preference by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.updatePurchasingPreference({ key: 'setup', displayPaymentStatus: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the Purchasing preference. This value must be set to `setup`. |
+| `installedWorkflow` | `any` | No | Set by Intacct; left out when sent. |
+| `accountingPreferences` | `object` | No | Offset account information for Purchasing transactions in a simplified company setup. |
+| `enableForeignCurrency` | `boolean \| true \| false` | No | Indicates whether Purchasing transactions use multiple currencies in multi-currency companies. |
+| `enableFuturePostingRestriction` | `boolean \| true \| false` | No | Indicates whether Purchasing inherits the thresholds configured for General Ledger and Accounts Payable when handling transactions with a future GL posting date. |
+| `enableDraftMode` | `boolean \| true \| false` | No | Indicates whether users can save transactions as drafts to finish and post later. This setting does not apply to recurring transactions. |
+| `restrictEmployeeToPurchasing` | `boolean \| true \| false` | No | Indicates whether access to Purchasing transactions is restricted for employee users:<br />- When `true`, employee users can only access the Purchasing transactions that they created.<br />- When `false`, employee users can access all Purchasing transactions that have a template type set to `quote`. |
+| `displayPaymentStatus` | `boolean \| true \| false` | No | Indicates whether users can access payment details for Purchasing transactions directly. Applies only to transactions that post to Accounts Payable. |
+| `enableAdvanceTxnProcessing` | `boolean \| true \| false` | No | Indicates whether advanced transaction processing is enabled for Purchasing transactions, providing access to these features:<br />- Convert two or more transactions into one transaction.<br />- Convert line items from different transactions into one transaction.<br />- Process two or more transactions at a time. |
+| `deliverToContactPreferences` | `object` | No | Use deliver-to contacts on Purchasing transactions to:<br />- Calculate tax using the contact that corresponds to where your company will take possession of products or services and optionally calculate line-level tax subtotals for different deliver-to contacts. Only applicable to Avalara and Advanced Tax.<br />- Specify multiple delivery addresses on a single Purchasing transaction for use when printing Purchasing documents. |
+| `postAdditionsInTxnCurrency` | `boolean \| true \| false` | No | Indicates whether additional postings for multi-currency companies use the transaction currency instead of the base currency.<br />Posting in the transaction currency ensures that journal entries are consistently recorded for all posted transactions in compliance with the rules for multi-currency transaction posting. The transaction currency is converted to the base currency using the exchange rate in effect when transactions are posted. |
+| `enableMatchTolerances` | `boolean \| true \| false` | No | Indicates whether match tolerances are enabled. Match tolerances validate the percent tolerance for quantity and unit price when converting a source transaction to the transaction being validated. Sage Intacct flags transaction lines as exceptions when the quantity, unit price, or both are higher or lower than the percent tolerance.<br />Manage the transaction definitions to validate and the percent tolerances for quantity and unit price using the `purchasing/match-tolerance-setup` object. |
+| `matchTolerancesGLAccount` | `object` | No | Match tolerance GL account. When `enableMatchTolerances` is `true`, the variance posts to this account.<br />When this value is `null`, the variance posts according to the account mapping in the transaction definition. |
+| `useLineItemDimensionsInSubtotal` | `boolean \| true \| false` | No | For top-level transactions in a multi-entity environment, this setting indicates whether dimension values specified for line items are used as the dimension values in subtotal lines.<br />If `editDimensionInSubtotal` is also `true`, the dimension values from line items override any dimension values specified for subtotal lines. |
+| `editDimensionInSubtotal` | `boolean \| true \| false` | No | For top-level transactions in a multi-entity environment, this setting indicates whether dimension values can be specified in transaction subtotal lines.<br />If `useLineItemDimensionsInSubtotal` is also `true`, the dimension values from line items override any dimension values specified for subtotal lines. |
+| `editLocationDepartmentInSubtotal` | `boolean \| true \| false` | No | For top-level transactions in a multi-entity company, this setting indicates whether location and department values can be specified in subtotal lines when `allowEditDimensionInSubtotal` is `true`. |
+| `distributeDimensions` | `boolean \| true \| false` | No | For entity-level users in multi-entity companies, this setting indicates whether dimensions are distributed across subtotal lines, including proportional distributions.<br />When you run custom reports for subtotal details, subtotal information for entity-level transactions is included. |
+| `enablePriceConversion` | `boolean \| true \| false` | No | Indicates whether price is selected instead of quantity (the default) as a conversion option for non-inventory line items on orders and invoices. |
+| `overrideDefaultTxnConversionType` | `boolean \| true \| false` | No | For non-inventory items, this setting indicates whether the default conversion type on orders and invoices is changed to price. |
+| `enableMultipleDocumentConversion` | `boolean \| true \| false` | No | Indicates whether multiple documents, including document lines, can be converted into a single Purchasing transaction so you can pay a vendor in one payment. |
+| `constructionPreferences` | `object` | No | Preferences for companies that have Construction enabled. |
+| `contactPreferences` | `object` | No | Contact preferences for Purchasing transactions. |
+| `taxPreferences` | `object` | No | Tax preferences for Purchasing transactions. |
+| `priceAndDiscountPreferences` | `object` | No | Price and discount preferences for Purchasing transactions. |
+| `itemPrecision` | `number \| string` | No | Default number of decimal places for unit price and cost is 2. Depending on your required precision, you can set up to 10 decimal places. |
+| `disableQuantityChange` | `boolean \| true \| false` | No | Indicates whether certain changes are prevented during the workflow, such as increasing a line item's quantity or adding new line items. You can still decrease quantities and delete line items. |
+| `priceVarianceGLPostingPreferences` | `object` | No | Price variance GL posting preferences for Purchasing transactions. |
+| `approvalPreferences` | `object` | No | Approval preferences for Purchasing transactions. |
+| `enableAdvanceWorkflow` | `boolean \| true \| false` | No | Indicates whether advanced workflows are enabled for Purchasing transactions. Turning on advanced workflows cannot be reversed. If you enable advanced workflows in one application, they are automatically enabled for Order Entry, Purchasing, and Inventory Control. |
+| `automationPreferences` | `object` | No | With AP Automation with Purchasing, you define which Purchasing transactions to automate. You can automate transactions with document matching, without document matching, or both.<br />Instead of manually adding and converting Purchasing documents to vendor invoices, you can let Sage Intacct create incoming transactions using email or upload vendor invoice documents for automated processing. |
+| `enableForm1099` | `boolean \| true \| false` | No | Indicates whether users can manage individual transaction line items for a 1099 vendor, excluding those items from a 1099 form. By default, transaction line items for a 1099 vendor are flagged for 1099 treatment. |
+| `enableOverrideForm1099` | `boolean \| true \| false` | No | Indicates whether the default 1099 form and box associated with all transaction line items for a vendor can be overridden for an individual line item within a transaction. By default, all transaction line items for a vendor are associated with a specific 1099 form and box. |
+| `doNotValidateLinesBeforeDeleting` | `boolean \| true \| false` | No | Set to `true` to validate whether a line reference exists between change order documents. A line reference between change orders determines the order in which you can delete change orders. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `txnMatchToleranceLines` | `object[]` | No | Match tolerance configuration details. |
+| `txnAutomationLines` | `object[]` | No | Transaction automation preference details. |
+| `txnAutomationWithoutMatchLines` | `object[]` | No | Transaction automation preference details for transactions without matching. |
+| `documentConfigurationLines` | `object[]` | No | Document configuration preference details. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="accountingPreferences full type">
+
+```text
+{
+  offsetGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  unbilledGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="deliverToContactPreferences full type">
+
+```text
+{
+  deliverToHeaderLevelContact?: boolean | true | false,
+  deliverToContact?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  deliverToLineLevelContact?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="matchTolerancesGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="constructionPreferences full type">
+
+```text
+{
+  prefillConversionZero?: boolean | true | false,
+  includeFullyConvertedLines?: boolean | true | false,
+  enableReverseConversions?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="contactPreferences full type">
+
+```text
+{
+  senderEmailProfile?: userProfile | contactProfile | null,
+  contactsInTxn?: all | vendorContacts
+}
+```
+</Accordion>
+
+<Accordion title="taxPreferences full type">
+
+```text
+{
+  enableAdvancedTax?: boolean | true | false,
+  enableSubtotalTemplates?: boolean | true | false,
+  overrideTaxScheduleOnLine?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="priceAndDiscountPreferences full type">
+
+```text
+{
+  enablePriceSchedule?: boolean | true | false,
+  enableVendorPriceLists?: boolean | true | false,
+  enableFixedVendorDiscount?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="priceVarianceGLPostingPreferences full type">
+
+```text
+{
+  automatePriceVariancePosting?: boolean | true | false,
+  purchasePriceVarianceGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  invoicePriceVarianceGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="approvalPreferences full type">
+
+```text
+{
+  enablePurchasingApproval?: boolean | true | false,
+  requireVendorForApproval?: boolean | true | false,
+  requireReapproval?: noReapproval | lineAmountChange | anyLineOrSubtotalAmountChange,
+  enableEmailNotifications?: boolean | true | false,
+  enableDelegation?: boolean | true | false,
+  adminApprover?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="automationPreferences full type">
+
+```text
+{
+  enableAutomationWithDocumentMatching?: boolean | true | false,
+  enableLineLevelPOMatching?: boolean | true | false,
+  enableAutomationNoDocumentMatching?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="txnMatchToleranceLines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  moduleName?: any,
+  txnDefinitionToValidate?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  quantityTolerance?: string | number | null,
+  priceTolerance?: string | number | null,
+  href?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="txnAutomationLines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  moduleName?: any,
+  entity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  sourceDocumentType?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  targetDocumentType?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  href?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="txnAutomationWithoutMatchLines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  moduleName?: any,
+  entity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  targetDocumentType?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  href?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="documentConfigurationLines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  moduleName?: any,
+  documentType?: {
+    key?: any,
+    id?: any,
+    name?: any,
+    status?: any,
+    href?: any
+  },
+  summaryFrequency?: eachDocument | daily | monthly | null,
+  additionalPostingJournal?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  purchasingJournal?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  emailTemplate?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  href?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRole
+
+`companyConfig.updateRole`
+
+Update a role. Updates an existing role by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.updateRole({
+	key: '470',
+	description: 'Administrator role with permissions',
+	rolePermissionAssignments: [{
+		key: '30',
+		accessRights: ['list'],
+	}, {
+		permission: { key: '274' },
+		accessRights: ['add'],
+	}],
+	customRolePermissionAssignments: [{
+		application: {
+			key: '10004',
+			id: 'SaaS Subscription Management',
+			permissions: [{ name: 'Org Department', group: 'objects' }],
+		},
+		allowedAccessRights: ['list', 'readonly', 'modify'],
+	}],
+	agentRolePermissionAssignments: [{
+		agent: {
+			key: '9030801000000002',
+			id: 'scm-to-transaction-converter',
+			permissions: [{ name: 'Convert an SCM document to the specified transaction type', group: 'agents' }],
+		},
+		allowedAccessRights: ['run'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the role. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Description of the role. |
+| `roleType` | `enterprise \| eConsole \| multiEntityDistributed \| multiEntityShared` | No | The type of company in which the role will be used.<br /><br />* `enterprise`: A single-entity company with a unique chart of accounts.<br />* `eConsole`: An accountant or partner console.<br />* `multiEntityDistributed`: Separate companies with different charts of accounts accessed from a Management console.<br />* `multiEntityShared`: Multiple units or locations with the same chart of accounts. |
+| `applyTo` | `loginAndSlideIn \| loginOnly \| slideInOnly` | No | Access methods to which the role applies. |
+| `rolePermissionAssignments` | `object[]` | No | Permissions and access rights assigned to the role. |
+| `customRolePermissionAssignments` | `object[]` | No | Permissions for custom applications. |
+| `agentRolePermissionAssignments` | `object[]` | No | Permissions for Copilot agents. |
+| `roleUsers` | `any` | No | Set by Intacct; left out when sent. |
+| `roleGroups` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="rolePermissionAssignments full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  role?: any,
+  permission?: {
+    key?: string | number,
+    id?: string | number,
+    module?: accountsPayable | accountsReceivable | administration | advancedAuditTrail | aiMachineLearning | avalaraTax | budgets | cashManagement | company | console | consolidation | construction | constructionPayroll | contracts | customizationServices | dataDeliveryService | dataImport | digitalBoardBook | digitalNetworkSync | dimensionSync | dynamicAllocations | eInvoicing | externalServicesProvider | fixedAssets | generalLedger | globalTransactionSecurity | intacctCollaborate | intacctSalesforceIntegration | intacctSalesforceIntegrationV2 | interactiveCustomReportWriter | interactiveVisualExplorer | inventoryApplications | inventoryControl | managementConsole | managementConsoleConsolidation | msTeamsIntegration | multiEntity | myAccounting | myClients | myPractice | orderEntry | outboundPaymentServices | outsourcedPaymentServices | paymentServices | projects | purchasing | quickbooksMigration | realEstate | revenueManagement | saasMetrics | sageCloudServices | sageCopilotCloseAssistant | sageIntacctBudgetingAndPlanningConnector | sagePeople | siCollaboration | siFundRaising | smartTransaction | spendManagement | suppliesInventory | taxExport | taxes | expenses | vendorCompliance | webServices | wellsFargoPaymentManager | loanManagement | budgetVsActual | depositoryManagement | time | siEMRConnect | closeWorkspace | paymentAcceptanceServices | fieldWorkOrderManagement | taxServices | financeIntelligenceAgent | managementConsoleReporting | smartReporting | approvals,
+    name?: 1099Reports | aatrix | accessLog | accountAllocationDefinitions | accountAllocationGroups | accountGroups | accountMappingStatus | accountTitleByEntity | accountingEntriesFile | accountingPeriods | accounts | accumulationTypes | achBankConfigurations | achFileGenerator | achPaymentFile | addToCheckRun | adjustAccount | adjustedAvailableCash | adjustingJournalEntries | adjustmentJournals | adjustments | affiliateEntityGroups | aisle | analysisAndReporting | apAccountLabels | apAdvances | apAmortizationForecastReport | apAmortizationTemplate | apBillsApprovalLevels | apLedger | apOpenItemsRevaluationReport | apReleaseRetainage | apTerms | applicationAdministration | applicationSetup | applicationSubscriptions | applyPenalties | approveBills | approveExpenses | approveJournalEntries | approvePayments | approvePurchaseTransaction | approveReimbursements | approveTimesheets | approveVendors | arAccountLabelTaxGroups | arAccountLabels | arAmortizationForecastReport | arAmortizationTemplate | arLedger | arOpenItemsRevaluationReport | arReleaseRetainage | arTerms | archive | assignmentCategories | assignmentConstraints | assignmentDependents | assignmentStatus | assignments | assuranceDocuments | attachmentFolders | attachments | auditLog | automatedTransactions | bankAccounts | bankCheckRegister | bankFeeds | bankFile | bankFileGenerator | bankInterestAndCharges | bankTransactionAssignmentRules | bankTransactionRuleSets | bankTransactionRules | bankTransactions | billBackTemplates | billPercentageRent | billingGroup | billingGroupInvoicePreview | billingGroupInvoiceRuns | billingTemplate | bills | bin | binFace | binSize | books | budgetVariance | budgets | buildAndDisassembleKits | bulkActionRuns | caDe542Report | cancelService | cashAnalysis | cashBalances | cashRequirements | changeRequestStatus | changeRequestTypes | changeRequests | chargeCardAccounts | chargeCardRegister | chargeCardTransactions | chargePayoffs | checkReconciliation | checkRegister | checkRun | checkRunDetail | checkingAccounts | checklistCategories | checklistItem | checklistOptions | checklistStatus | checklists | checks | class | classGroups | classId | clearCompanyData | clients | closeAnalytics | closeAssistant | closeChecklistTemplateTasks | closeChecklistTemplates | closeChecklists | closeDashboard | closeTaskCategories | closeTaskTemplates | closeTasks | closeTemplateCategories | cloudStorage | cmRevaluationReport | communications | companyInformationMyPractice | companySetupChecklist | compensationTables | complianceRecords | complianceSetup | configuration | consolidateStructure | consolidateSubsidiaryData | constructionReporting | consumerPriceIndexEscalations | consumerPriceIndexTemplates | contactTaxGroup | contacts | contract | contractBillingTemplate | contractComplianceChecklist | contractComplianceTaskItem | contractExpenseTemplate | contractGroups | contractMEAPriceList | contractPriceList | contractRevenueTemplate | contractTypes | contracts | contributions | costCodeOverrides | costLayers | costTypeGroups | costTypes | costingChanges | coverLetters | creditCardChargesAndOtherFees | customApplicationsWithUserDefinedDimensions | customApprovalPolicies | customApprovalRuleSets | customReports | customerAgingReportsGraphs | customerBacklog | customerBankAccounts | customerCardAccounts | customerGLGroups | customerGroups | customerListReport | customerReconciliation | customerTypes | customers | cycleCounts | dashboard | dataDeliveryService | datevDataExport | deferredRevenueDetails | deferredRevenueForecast | deferredRevenueForecastGraph | deferredRevenueRevaluationReport | departmentActivityReport | departmentGroups | departmentId | departmentMappingStatus | departments | deposits | depositsRegister | documentNumbering | drillDownToAllTransactionsFromReports | dunningLevels | eReports | earningTypes | electronicReceipts | emailDeliveryLog | emailTemplates | employeeAgingReportsGraphs | employeeGroups | employeeOutOfOffice | employeePositions | employeeRates | employeeTypes | employees | entities | entitlements | entity | escalations | estimateTypes | evergreenTemplates | exchangeRate | exchangeRateTypes | executiveSummary | expenseAdjustments | expenseApprovalLevels | expenseLedger | expensePaymentTypes | expenseRecovery | expenseSummaries | expenseTypes | exportClientTaxData | extendedGeneralLedger | externalAuthorizations | fairValuePriceListEntry | fairValuePriceLists | financeIntelligenceAgentAccess | financialContexts | financialInstitution | financials | floorplanTemplates | form1099 | fulfillment | fundsTransfers | gaapAdjustingEntries | gaapAdjustmentJournals | ganttChart | generalLedger | generalLedgerRevaluationReport | generateAllocation | generateInvoices | generateLateCharges | generateReceipt | generateScheduledCharges | glAccountId | glDynamicAccountReclassificationReport | glMatching | glMatchingActivity | goBDDataExport | grantAdminRights | graphs | hourTypes | imports | individualCharges | initialOpenItems | interEntityAccountMapping | interEntityTransactions | interactiveAccountGroups | interactiveCustomReports | interactiveDataVisualizationReports | interactiveReportAreas | interactiveReportsMasterConsumerRole | interestrates | inventoryAnalysis | inventoryControlSetup | inventoryCosting | inventoryCycles | inventoryFulfillment | inventoryJournal | inventoryRecurring | inventoryRegister | inventoryReorders | inventorySelfHelp | inventoryStatus | inventoryTotals | inventoryTransactionDefinitions | inventoryTransactions | inventoryValuation | inventoryValuationByCost | invoicePolicies | invoices | itemActivity | itemGLGroups | itemGroups | itemProfitability | itemTaxGroups | items | jobs | journalActivityReport | journalEntries | journalEntryMappingLink | journals | kitAnalysis | laborClasses | laborShifts | laborUnions | landedCostAdjustment | landedCostsCategory | leaseRenewal | leases | linkSubsidiaries | loanTypes | loans | locationActivityReport | locationGroups | locationMappingStatus | locations | lotCategory | lotTracking | maintainInventoryValuation | manageBooks | manageContributions | managePayments | managePlan | manageProjectBillableExpenses | manageResourceSchedules | manageSchedules | manageSupplies | manageTimesheets | managementCompanies | managementFees | managersAndBrokers | mandates | manualPayment | mapReportingInstance | meaAllocation | memorizedEntryTemplates | memorizedReportGroups | memorizedReports | messages | multiCurrencyProcessing | myExpenses | myTimesheets | notes | offlineJobQueue | opsbidBills | orderAnalysis | orderEntrySetup | orderEntryStatus | orderEntryTransactionDefinitions | orderEntryTransactions | otherReceipts | ownerDistribution | ownerInformation | ownershipStructure | partnerSyncEvents | payBills | payGroups | payInAdvance | paymentAccountInformation | paymentDefaults | paymentExchangeRateInformation | paymentManagerPayments | paymentRequests | payments | payrollReportCheck | payrollReportCheckSummary | payrollReportCompensationTable | payrollReportEmployee | payrollReportGrossPay | payrollReportHourType | payrollReportPTOAccrualSchedule | payrollReportPayGroup | payrollReportPayModifier | payrollReportPayModifierSetup | payrollReportPtoActivity | payrollReportPtoType | payrollReportTax | payrollReportTaxSetup | payrollReportTimecard | payrollReportTimecardReport | payrollReportTrade | payrollReportUnionLocal | pendingReimbursements | period | periodMappingStatus | physicalInventory | pickEngagements | pickList | pickingList | planStatement | poTransactionDefinitions | positionsAndSkills | postExpenseReports | postScheduledTransactions | postTemplates | postedAdvances | postedPayments | postedReimbursements | preferences | preparerSignoff | priceListEntry | priceListEntryTier | priceLists | priceSchedules | printChecks | printEMailDocuments | printEMailDunningNotice | printEMailInvoices | printEMailStatements | printPaymentCopies | printedDocumentTemplates | priorPeriodCogsAdjustments | processContractSchedules | productLine | productLines | projectChangeOrders | projectContractInvoicing | projectContractRateTables | projectContractTypes | projectContracts | projectDetailReporting | projectEstimates | projectExpenses | projectGroups | projectResources | projectStatus | projectTransactions | projectTypes | projects | properties | propertyLeaseBusinessCategories | propertyLeaseGroups | propertyLeaseStates | propertyLeaseTerminationReasons | propertyLeaseTypes | propertyLeases | ptoAccrualSchedules | ptoTypes | purchasePriceVarianceInvoicePriceVariance | purchasingAnalysis | purchasingApprovalLevels | purchasingRecurring | purchasingSetup | purchasingTransaction | purchasingTransactions | quantityRecord | quickCheckEntry | quickDeposits | receiptHistory | receiptsRegister | receiveAdvances | reclassificationReport | reconcileBank | reconcileCharges | reconcileCreditCard | recoveryTemplates | recurringAllocations | recurringBills | recurringInvoices | recurringJournalEntries | recurringSchedules | recurringStatisticalJournalEntries | recurringTransactionForecast | recurringTransactionStatus | recurringTransactions | refunds | releaseToPay | remitExpenses | renewalTemplates | renewalsForecast | replenishInventory | replenishmentFluctuatingForecasts | reporting | reportingAccounts | reportingAccountsMappingReport | reportingCategories | reportingPeriods | reports | requestSupplies | restrictionRelease | revenueRecognitionCategory | revenueRecognitionSchedule | revenueRecognitionTemplate | revenueSummaries | revenueTxnEntries | reverseConversions | reviewNote | reviewPendingApprovals | reviewerSignoff | rolesPermissionsReport | row | ruleSetPerformanceLog | runConsolidations | saasChangeType | saasSchedule | saasScheduleEntry | salesAnalysis | salesEntry | salesRecurring | salesTaxReport | salesforceSyncJobs | salesforceSynchronizationReport | salesforceSynchronizationStatus | sandbox | savingsAccounts | selectToReimburse | sendgridEmailDeliveryLog | serialMask | serialTracking | serviceAuthorizations | sharedLimits | shipmentHistory | shippingMethods | sireReportDashboard | smartEventJobs | sovosTransactions | spendInsight | staffTimesheets | standardCostTypes | standardTasks | statisticalAccountId | statisticalAccountMappingStatus | statisticalAccounts | statisticalAdjustingJournalEntries | statisticalAdjustingJournals | statisticalJournalEntries | statisticalJournals | statisticalMemorizedEntryTemplates | subledgerAndScmCombinedObjects | subscriptionUsage | subsidiaryAccounts | subsidiaryDepartments | subsidiaryLocations | subsidiaryReportingPeriods | subsidiaryStatisticalAccounts | summaries | support | switchToConsole | switchToManagementConsole | switchToMyAccounting | systemPayModifiers | t5018ReportForCanada | taskGroups | taskResources | taskTypes | tasks | taxAdjustingEntries | taxAdjustmentJournals | taxAuthority | taxDetail | taxDetailBox | taxReciprocity | taxRecords | taxReport | taxSchedule | taxScheduleMap | taxSolutions | taxSubmissions | taxablePaymentsAnnualReport | taxes | taxesLink | templates | tenantConfiguration | tenantchargeback | tenantledger | tenants | tenantstatement | terminateLeases | territories | territoryGroups | timeCards | timePreferences | timeSources | timeTypes | timesheetRules | trades | transactionAllocations | transactionCurrencies | transactionRule | transactionTemplates | trialBalance | triggerLogs | unions | units | unitsOfMeasure | usageAndMetrics | userDefinedBooks | userDefinedJournalEntries | userDefinedJournals | users | vendorAgingReportsGraphs | vendorException | vendorGLGroups | vendorGroups | vendorInsuranceReport | vendorReconciliation | vendorTypes | vendors | viewAllocationLog | viewMyClients | viewMyServiceAuthorizations | warehouseGroups | warehouseTransfer | warehouses | wipManagement | wipRelief | workOrderCallTypes | workOrderGroups | workOrderProblemCodes | workOrderStates | workOrderTypes | workOrders | zone,
+    href?: any
+  },
+  accessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[],
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="customRolePermissionAssignments full type">
+
+```text
+{
+  application?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    permission?: {
+      name?: any,
+      group?: any
+    }[],
+    permissions?: {
+      name?: string | number,
+      group?: actions | objects | menus
+    }[]
+  },
+  accessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[],
+  allowedAccessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="agentRolePermissionAssignments full type">
+
+```text
+{
+  agent?: {
+    key?: string | number,
+    id?: string | number,
+    permissions?: {
+      name?: string | number,
+      group?: agents
+    }[]
+  },
+  allowedAccessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRolePermissionAssignment
+
+`companyConfig.updateRolePermissionAssignment`
+
+Update a role permission assignment. Updates an existing role permission assignment by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.updateRolePermissionAssignment({
+	key: '1748',
+	permission: { key: '3295' },
+	accessRights: ['list', 'readonly', 'add', 'modify'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the role permission assignment. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `role` | `any` | No | Set by Intacct; left out when sent. |
+| `permission` | `object` | No | Permission assigned to the role. |
+| `accessRights` | `(ach \| achSetup \| add \| addExpense \| apiProxy \| approvalLevel1 \| approvalLevel2 \| approvalLevel3 \| approvalLevel4 \| approvalLevel5 \| approvalLevel6 \| authorize \| cancel \| calendar \| clone \| close \| config \| confirm \| delete \| deleteExpense \| edit \| editExpense \| enable \| export \| final \| financial \| group \| ignore \| import \| impersonate \| level1 \| level2 \| level3 \| level4 \| level5 \| level6 \| list \| listExpenses \| manualMatch \| mapAccount \| menu \| modify \| offsetAccount \| open \| overrideException \| permission \| post \| print \| readonly \| readonlyExpense \| receipts \| reclass \| reclassExpense \| reconcile \| refresh \| release \| reopen \| report \| resend \| reversalEdit \| reverse \| reverseExpense \| run \| statutoryReportingPeriod \| submit \| subscribe \| template \| uncancel \| unmask \| upload \| view \| viewAll \| void \| reassignDimensions)[]` | No | Permission access rights. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="permission full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  module?: accountsPayable | accountsReceivable | administration | advancedAuditTrail | aiMachineLearning | avalaraTax | budgets | cashManagement | company | console | consolidation | construction | constructionPayroll | contracts | customizationServices | dataDeliveryService | dataImport | digitalBoardBook | digitalNetworkSync | dimensionSync | dynamicAllocations | eInvoicing | externalServicesProvider | fixedAssets | generalLedger | globalTransactionSecurity | intacctCollaborate | intacctSalesforceIntegration | intacctSalesforceIntegrationV2 | interactiveCustomReportWriter | interactiveVisualExplorer | inventoryApplications | inventoryControl | managementConsole | managementConsoleConsolidation | msTeamsIntegration | multiEntity | myAccounting | myClients | myPractice | orderEntry | outboundPaymentServices | outsourcedPaymentServices | paymentServices | projects | purchasing | quickbooksMigration | realEstate | revenueManagement | saasMetrics | sageCloudServices | sageCopilotCloseAssistant | sageIntacctBudgetingAndPlanningConnector | sagePeople | siCollaboration | siFundRaising | smartTransaction | spendManagement | suppliesInventory | taxExport | taxes | expenses | vendorCompliance | webServices | wellsFargoPaymentManager | loanManagement | budgetVsActual | depositoryManagement | time | siEMRConnect | closeWorkspace | paymentAcceptanceServices | fieldWorkOrderManagement | taxServices | financeIntelligenceAgent | managementConsoleReporting | smartReporting | approvals,
+  name?: 1099Reports | aatrix | accessLog | accountAllocationDefinitions | accountAllocationGroups | accountGroups | accountMappingStatus | accountTitleByEntity | accountingEntriesFile | accountingPeriods | accounts | accumulationTypes | achBankConfigurations | achFileGenerator | achPaymentFile | addToCheckRun | adjustAccount | adjustedAvailableCash | adjustingJournalEntries | adjustmentJournals | adjustments | affiliateEntityGroups | aisle | analysisAndReporting | apAccountLabels | apAdvances | apAmortizationForecastReport | apAmortizationTemplate | apBillsApprovalLevels | apLedger | apOpenItemsRevaluationReport | apReleaseRetainage | apTerms | applicationAdministration | applicationSetup | applicationSubscriptions | applyPenalties | approveBills | approveExpenses | approveJournalEntries | approvePayments | approvePurchaseTransaction | approveReimbursements | approveTimesheets | approveVendors | arAccountLabelTaxGroups | arAccountLabels | arAmortizationForecastReport | arAmortizationTemplate | arLedger | arOpenItemsRevaluationReport | arReleaseRetainage | arTerms | archive | assignmentCategories | assignmentConstraints | assignmentDependents | assignmentStatus | assignments | assuranceDocuments | attachmentFolders | attachments | auditLog | automatedTransactions | bankAccounts | bankCheckRegister | bankFeeds | bankFile | bankFileGenerator | bankInterestAndCharges | bankTransactionAssignmentRules | bankTransactionRuleSets | bankTransactionRules | bankTransactions | billBackTemplates | billPercentageRent | billingGroup | billingGroupInvoicePreview | billingGroupInvoiceRuns | billingTemplate | bills | bin | binFace | binSize | books | budgetVariance | budgets | buildAndDisassembleKits | bulkActionRuns | caDe542Report | cancelService | cashAnalysis | cashBalances | cashRequirements | changeRequestStatus | changeRequestTypes | changeRequests | chargeCardAccounts | chargeCardRegister | chargeCardTransactions | chargePayoffs | checkReconciliation | checkRegister | checkRun | checkRunDetail | checkingAccounts | checklistCategories | checklistItem | checklistOptions | checklistStatus | checklists | checks | class | classGroups | classId | clearCompanyData | clients | closeAnalytics | closeAssistant | closeChecklistTemplateTasks | closeChecklistTemplates | closeChecklists | closeDashboard | closeTaskCategories | closeTaskTemplates | closeTasks | closeTemplateCategories | cloudStorage | cmRevaluationReport | communications | companyInformationMyPractice | companySetupChecklist | compensationTables | complianceRecords | complianceSetup | configuration | consolidateStructure | consolidateSubsidiaryData | constructionReporting | consumerPriceIndexEscalations | consumerPriceIndexTemplates | contactTaxGroup | contacts | contract | contractBillingTemplate | contractComplianceChecklist | contractComplianceTaskItem | contractExpenseTemplate | contractGroups | contractMEAPriceList | contractPriceList | contractRevenueTemplate | contractTypes | contracts | contributions | costCodeOverrides | costLayers | costTypeGroups | costTypes | costingChanges | coverLetters | creditCardChargesAndOtherFees | customApplicationsWithUserDefinedDimensions | customApprovalPolicies | customApprovalRuleSets | customReports | customerAgingReportsGraphs | customerBacklog | customerBankAccounts | customerCardAccounts | customerGLGroups | customerGroups | customerListReport | customerReconciliation | customerTypes | customers | cycleCounts | dashboard | dataDeliveryService | datevDataExport | deferredRevenueDetails | deferredRevenueForecast | deferredRevenueForecastGraph | deferredRevenueRevaluationReport | departmentActivityReport | departmentGroups | departmentId | departmentMappingStatus | departments | deposits | depositsRegister | documentNumbering | drillDownToAllTransactionsFromReports | dunningLevels | eReports | earningTypes | electronicReceipts | emailDeliveryLog | emailTemplates | employeeAgingReportsGraphs | employeeGroups | employeeOutOfOffice | employeePositions | employeeRates | employeeTypes | employees | entities | entitlements | entity | escalations | estimateTypes | evergreenTemplates | exchangeRate | exchangeRateTypes | executiveSummary | expenseAdjustments | expenseApprovalLevels | expenseLedger | expensePaymentTypes | expenseRecovery | expenseSummaries | expenseTypes | exportClientTaxData | extendedGeneralLedger | externalAuthorizations | fairValuePriceListEntry | fairValuePriceLists | financeIntelligenceAgentAccess | financialContexts | financialInstitution | financials | floorplanTemplates | form1099 | fulfillment | fundsTransfers | gaapAdjustingEntries | gaapAdjustmentJournals | ganttChart | generalLedger | generalLedgerRevaluationReport | generateAllocation | generateInvoices | generateLateCharges | generateReceipt | generateScheduledCharges | glAccountId | glDynamicAccountReclassificationReport | glMatching | glMatchingActivity | goBDDataExport | grantAdminRights | graphs | hourTypes | imports | individualCharges | initialOpenItems | interEntityAccountMapping | interEntityTransactions | interactiveAccountGroups | interactiveCustomReports | interactiveDataVisualizationReports | interactiveReportAreas | interactiveReportsMasterConsumerRole | interestrates | inventoryAnalysis | inventoryControlSetup | inventoryCosting | inventoryCycles | inventoryFulfillment | inventoryJournal | inventoryRecurring | inventoryRegister | inventoryReorders | inventorySelfHelp | inventoryStatus | inventoryTotals | inventoryTransactionDefinitions | inventoryTransactions | inventoryValuation | inventoryValuationByCost | invoicePolicies | invoices | itemActivity | itemGLGroups | itemGroups | itemProfitability | itemTaxGroups | items | jobs | journalActivityReport | journalEntries | journalEntryMappingLink | journals | kitAnalysis | laborClasses | laborShifts | laborUnions | landedCostAdjustment | landedCostsCategory | leaseRenewal | leases | linkSubsidiaries | loanTypes | loans | locationActivityReport | locationGroups | locationMappingStatus | locations | lotCategory | lotTracking | maintainInventoryValuation | manageBooks | manageContributions | managePayments | managePlan | manageProjectBillableExpenses | manageResourceSchedules | manageSchedules | manageSupplies | manageTimesheets | managementCompanies | managementFees | managersAndBrokers | mandates | manualPayment | mapReportingInstance | meaAllocation | memorizedEntryTemplates | memorizedReportGroups | memorizedReports | messages | multiCurrencyProcessing | myExpenses | myTimesheets | notes | offlineJobQueue | opsbidBills | orderAnalysis | orderEntrySetup | orderEntryStatus | orderEntryTransactionDefinitions | orderEntryTransactions | otherReceipts | ownerDistribution | ownerInformation | ownershipStructure | partnerSyncEvents | payBills | payGroups | payInAdvance | paymentAccountInformation | paymentDefaults | paymentExchangeRateInformation | paymentManagerPayments | paymentRequests | payments | payrollReportCheck | payrollReportCheckSummary | payrollReportCompensationTable | payrollReportEmployee | payrollReportGrossPay | payrollReportHourType | payrollReportPTOAccrualSchedule | payrollReportPayGroup | payrollReportPayModifier | payrollReportPayModifierSetup | payrollReportPtoActivity | payrollReportPtoType | payrollReportTax | payrollReportTaxSetup | payrollReportTimecard | payrollReportTimecardReport | payrollReportTrade | payrollReportUnionLocal | pendingReimbursements | period | periodMappingStatus | physicalInventory | pickEngagements | pickList | pickingList | planStatement | poTransactionDefinitions | positionsAndSkills | postExpenseReports | postScheduledTransactions | postTemplates | postedAdvances | postedPayments | postedReimbursements | preferences | preparerSignoff | priceListEntry | priceListEntryTier | priceLists | priceSchedules | printChecks | printEMailDocuments | printEMailDunningNotice | printEMailInvoices | printEMailStatements | printPaymentCopies | printedDocumentTemplates | priorPeriodCogsAdjustments | processContractSchedules | productLine | productLines | projectChangeOrders | projectContractInvoicing | projectContractRateTables | projectContractTypes | projectContracts | projectDetailReporting | projectEstimates | projectExpenses | projectGroups | projectResources | projectStatus | projectTransactions | projectTypes | projects | properties | propertyLeaseBusinessCategories | propertyLeaseGroups | propertyLeaseStates | propertyLeaseTerminationReasons | propertyLeaseTypes | propertyLeases | ptoAccrualSchedules | ptoTypes | purchasePriceVarianceInvoicePriceVariance | purchasingAnalysis | purchasingApprovalLevels | purchasingRecurring | purchasingSetup | purchasingTransaction | purchasingTransactions | quantityRecord | quickCheckEntry | quickDeposits | receiptHistory | receiptsRegister | receiveAdvances | reclassificationReport | reconcileBank | reconcileCharges | reconcileCreditCard | recoveryTemplates | recurringAllocations | recurringBills | recurringInvoices | recurringJournalEntries | recurringSchedules | recurringStatisticalJournalEntries | recurringTransactionForecast | recurringTransactionStatus | recurringTransactions | refunds | releaseToPay | remitExpenses | renewalTemplates | renewalsForecast | replenishInventory | replenishmentFluctuatingForecasts | reporting | reportingAccounts | reportingAccountsMappingReport | reportingCategories | reportingPeriods | reports | requestSupplies | restrictionRelease | revenueRecognitionCategory | revenueRecognitionSchedule | revenueRecognitionTemplate | revenueSummaries | revenueTxnEntries | reverseConversions | reviewNote | reviewPendingApprovals | reviewerSignoff | rolesPermissionsReport | row | ruleSetPerformanceLog | runConsolidations | saasChangeType | saasSchedule | saasScheduleEntry | salesAnalysis | salesEntry | salesRecurring | salesTaxReport | salesforceSyncJobs | salesforceSynchronizationReport | salesforceSynchronizationStatus | sandbox | savingsAccounts | selectToReimburse | sendgridEmailDeliveryLog | serialMask | serialTracking | serviceAuthorizations | sharedLimits | shipmentHistory | shippingMethods | sireReportDashboard | smartEventJobs | sovosTransactions | spendInsight | staffTimesheets | standardCostTypes | standardTasks | statisticalAccountId | statisticalAccountMappingStatus | statisticalAccounts | statisticalAdjustingJournalEntries | statisticalAdjustingJournals | statisticalJournalEntries | statisticalJournals | statisticalMemorizedEntryTemplates | subledgerAndScmCombinedObjects | subscriptionUsage | subsidiaryAccounts | subsidiaryDepartments | subsidiaryLocations | subsidiaryReportingPeriods | subsidiaryStatisticalAccounts | summaries | support | switchToConsole | switchToManagementConsole | switchToMyAccounting | systemPayModifiers | t5018ReportForCanada | taskGroups | taskResources | taskTypes | tasks | taxAdjustingEntries | taxAdjustmentJournals | taxAuthority | taxDetail | taxDetailBox | taxReciprocity | taxRecords | taxReport | taxSchedule | taxScheduleMap | taxSolutions | taxSubmissions | taxablePaymentsAnnualReport | taxes | taxesLink | templates | tenantConfiguration | tenantchargeback | tenantledger | tenants | tenantstatement | terminateLeases | territories | territoryGroups | timeCards | timePreferences | timeSources | timeTypes | timesheetRules | trades | transactionAllocations | transactionCurrencies | transactionRule | transactionTemplates | trialBalance | triggerLogs | unions | units | unitsOfMeasure | usageAndMetrics | userDefinedBooks | userDefinedJournalEntries | userDefinedJournals | users | vendorAgingReportsGraphs | vendorException | vendorGLGroups | vendorGroups | vendorInsuranceReport | vendorReconciliation | vendorTypes | vendors | viewAllocationLog | viewMyClients | viewMyServiceAuthorizations | warehouseGroups | warehouseTransfer | warehouses | wipManagement | wipRelief | workOrderCallTypes | workOrderGroups | workOrderProblemCodes | workOrderStates | workOrderTypes | workOrders | zone,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSandbox
+
+`companyConfig.updateSandbox`
+
+Update a sandbox. Updates an existing sandbox by setting field values. Depending on the sandbox state, you may be able to update the sandbox name or description.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.updateSandbox({ key: '10', description: 'New sandbox description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the sandbox. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `title` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | The suffix that is appended to the company ID to form the full title of the sandbox. |
+| `description` | `string \| number` | No | Description of the sandbox. |
+| `state` | `any` | No | Set by Intacct; left out when sent. |
+| `expirationDate` | `any` | No | Set by Intacct; left out when sent. |
+| `lastRefreshedDate` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTxnCurrency
+
+`companyConfig.updateTxnCurrency`
+
+Update a transaction currency. Updates an existing transaction currency by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.updateTxnCurrency({ key: '74', currencyFormat: 'indian' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction currency. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `currencyType` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `any` | No | Set by Intacct; left out when sent. |
+| `isoCode` | `any` | No | Set by Intacct; left out when sent. |
+| `currencyFormat` | `australian \| brazilian \| british \| canadian \| danish \| dutch \| european \| finnish \| flemish \| french \| frenchCanadian \| german \| greek \| indian \| italian \| mexican \| norwegian \| southAfrica \| spanish \| swedish \| swissFrench \| swissGerman \| swissItalian \| swissFranc \| unitedStates \| unitedArabEmirates \| custom` | No | Format of the transaction currency. Required when `currencyType` is set to `custom`. |
+| `unit` | `string \| number` | No | Indicates the major unit of currency, such as dollars, pounds, or yen. Required when `currencyType` is set to `custom`. |
+| `subUnit` | `string \| number` | No | Indicates the sub-unit of currency, such as cents, pence, or centavos. Required when `currencyType` is set to `custom`. |
+| `symbol` | `string \| number` | No | Specifies the standard currency symbol, such as $, £, €, or ¥. Required when `currencyType` is set to `custom`. |
+| `thousandSeparator` | `string \| number` | No | Indicates the symbol used as the thousand separator, such as a comma or period. This has no mathematical impact, but helps the reader distinguish large values. Required when `currencyType` is set to `custom`. |
+| `decimalSeparator` | `string \| number` | No | Indicates the symbol used to separate the main units from the subunits, such as a period or comma. Required when `currencyType` is set to `custom`. |
+| `alignment` | `left \| right` | No | Indicates whether the currency symbol is displayed to the left or the right of the number. Required when `currencyType` is set to `custom`. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateUser
+
+`companyConfig.updateUser`
+
+Update a user. Updates an existing user by setting field values. External users cannot be updated using this operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.updateUser({
+	key: '65',
+	userName: 'Admin',
+	status: 'inactive',
+	productAccess: ['SI_FINANCIALS', 'SI_PLANNING_ACCELERATE'],
+	permissionAssignments: [{
+		permission: { key: '404' },
+		accessRights: ['list'],
+	}],
+	customPermissionAssignments: [{
+		application: {
+			key: '10002',
+			permissions: [{ name: 'Custom Dimensions', group: 'objects' }],
+		},
+		allowedAccessRights: ['list', 'readonly', 'template'],
+	}],
+	agentPermissionAssignments: [{
+		agent: {
+			key: '9030801000000002',
+			permissions: [{ name: 'Convert an SCM document to the specified transaction type', group: 'agents' }],
+		},
+		allowedAccessRights: ['run'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for a user. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `userName` | `string \| number` | No | Name used to identify the user and displayed in the user interface. |
+| `accountEmail` | `string \| number` | No | Email address for the user. |
+| `lastEmailVerifiedDate` | `any` | No | Set by Intacct; left out when sent. |
+| `userType` | `business \| employee \| viewOnly \| dashboard \| projectManager \| paymentApprover \| client \| platform \| crm \| warehouse \| constructionManager` | No | User type that determines the _maximum_ set of features and activities the user can access and perform in Intacct. The user's permissions also determine what they can do. For more information, see User types (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=About_user_types). |
+| `adminPrivileges` | `off \| limited \| full` | No | Level of administrator privileges for the user.<br /><br />* `off` - No admin privileges<br />* `full` - Complete administration privileges including the ability to create other full administrators and use Platform Services features. Requires that `userType` is set to `business`.<br />* `limited` - All administration privileges, except for the previously mentioned items.  Requires that `userType` is set to `business`. |
+| `status` | `active \| inactive \| lockedOut` | No | Current status of the user.<br /><br />- `active` - The user can log in and access Intacct.<br />- `inactive` -  Hides the user from lists throughout Intacct but retains the user information in the system. Cannot be used when creating a new user.<br />- `lockedOut` - Set by Intacct due to too many failed login attempts, or by an administrator to prevent the user from logging in. The user cannot log in until an administrator sets the status to `active`. |
+| `webServices` | `object` | No | Web Services access settings for the user. |
+| `password` | `object` | No | Password properties. |
+| `sso` | `object` | No | Single sign-on settings for the user. |
+| `entityAccess` | `object` | No | Entity-level access restrictions for the user. |
+| `contact` | `object` | No | Contact associated with the user. |
+| `productAccess` | `(string \| number)[]` | No | Suite application IDs for products that the user can access. Each suite application must be enabled in<br />the Suites configuration and assigned to the company before it can be assigned to a user.<br />`SI_FINANCIALS` is required when `userType` is `business`.<br /><br />Examples include `SI_FINANCIALS`, `SI_PLANNING_ACCELERATE`, and `SI_CONSTRUCTION_MANAGEMENT`. |
+| `trustedDevices` | `companyDefault \| always \| never` | No | Whether to recognize trusted devices for the user-- always, never, or use the company setting. |
+| `isChatterDisabled` | `boolean \| true \| false` | No | Indicates whether the Intacct Collaborate feature is disabled for the user. |
+| `hideOtherDepartmentTransactions` | `boolean \| true \| false` | No | Indicates whether to hide transactions from the user that do not belong to the departments listed in the `departments` array. |
+| `locations` | `object[]` | No | Deprecated. Use the `entities` array instead. |
+| `entities` | `object[]` | No | Locations that the user is allowed to view and work with. Leave empty to allow the user to work with all locations. |
+| `departments` | `object[]` | No | Departments that the user is allowed to view and work with. Leave empty to allow the user to work with all departments. |
+| `territories` | `object[]` | No | List of territories that the user is assigned to. |
+| `roles` | `object[]` | No | List of roles assigned to the user. The array will be empty for companies that have user-based permissions. |
+| `permissionAssignments` | `object[]` | No | Array of objects that define the permissions and access rights assigned to the user. |
+| `customPermissionAssignments` | `object[]` | No | Array of objects that define the user's permissions and access rights for custom applications. |
+| `agentPermissionAssignments` | `object[]` | No | List of permissions for Copilot agents. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the user is associated with. Users created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="webServices full type">
+
+```text
+{
+  isEnabled?: any,
+  isRestricted?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="password full type">
+
+```text
+{
+  neverExpires?: boolean | true | false,
+  requiresReset?: boolean | true | false,
+  disablePassword?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="sso full type">
+
+```text
+{
+  isSSOEnabled?: boolean | true | false,
+  federatedSSOId?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="entityAccess full type">
+
+```text
+{
+  allowUnrestrictedAccess?: boolean | true | false,
+  allowTopLevelAccess?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  lastName?: string | number | null,
+  firstName?: string | number | null,
+  middleName?: string | number | null,
+  prefix?: string | number | null,
+  printAs?: string | number,
+  email1?: string | number | null,
+  email2?: string | number | null,
+  phone1?: string | number | null,
+  phone2?: string | number | null,
+  mobile?: string | number | null,
+  pager?: string | number | null,
+  fax?: string | number | null,
+  URL1?: string | number | null,
+  URL2?: string | number | null,
+  companyName?: string | number | null,
+  mailingAddress?: {
+    addressLine1?: string | number | null,
+    addressLine2?: string | number | null,
+    addressLine3?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    postCode?: string | number | null,
+    country?: string | number | null,
+    isoCountryCode?: string | number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="entities full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="departments full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="territories full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="permissionAssignments full type">
+
+```text
+{
+  permission?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  accessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="customPermissionAssignments full type">
+
+```text
+{
+  application?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    permission?: {
+      name?: any,
+      group?: any
+    }[],
+    permissions?: {
+      name?: string | number,
+      group?: actions | objects | menus
+    }[]
+  },
+  accessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[],
+  allowedAccessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="agentPermissionAssignments full type">
+
+```text
+{
+  agent?: {
+    key?: string | number,
+    id?: string | number,
+    permissions?: {
+      name?: string | number,
+      group?: agents
+    }[]
+  },
+  allowedAccessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateUserGroup
+
+`companyConfig.updateUserGroup`
+
+Update a user group. Updates an existing user group by setting field values. You can update the role-based permissions assigned to the group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.updateUserGroup({ key: '41', description: 'Who can manage GL accounts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the user group. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Description of the user group. |
+| `roles` | `object[]` | No | List of roles assigned to the user group. All users in the group inherit the permissions defined by the roles. Only applies to companies that use role-based permissions instead of user-based permissions. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

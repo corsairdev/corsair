@@ -1,0 +1,407 @@
+---
+title: "eBay API: Compatibilities"
+sidebarTitle: "Compatibilities"
+description: "eBay API reference for Compatibilities: 5 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCompatibilitiesBySpecification
+
+`compatibilities.getCompatibilitiesBySpecification`
+
+compatibilities.getCompatibilitiesBySpecification. eBay POST /sell/metadata/v1/compatibilities/get_compatibilities_by_specification.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.compatibilities.getCompatibilitiesBySpecification({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-ebay-c-marketplace-id` | `string` | No | This header identifies the seller's eBay marketplace.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/sell/metadata/overview.html#requirements" target="_blank "&gt;Metadata API requirements and restrictions&lt;/a&gt; for supported values. |
+| `categoryId` | `string` | No | The unique identifier of the eBay leaf category for which compatibility details are being retrieved. This category must be a valid eBay category on the specified eBay marketplace, and the category must support parts compatibility for cars, trucks, or motorcycles.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/metadata/resources/marketplace/methods/getAutomotivePartsCompatibilityPolicies" target="_blank "&gt;getAutomotivePartsCompatibilityPolicies&lt;/a&gt; method to retrieve a list of categories that support parts compatibility by specification. For the categories in the response that support compatibility by specification, you’ll see &lt;code&gt;SPECIFICATIONS&lt;/code&gt; as the value for the &lt;b&gt;compatibilityBasedOn&lt;/b&gt; field |
+| `compatibilityPropertyFilters` | `object[]` | No | This comma-delimited array can be used to restrict the number of compatible application name-value pairs returned in the response by specifying the properties that the seller wishes to be included in the response.&lt;br&gt;&lt;br&gt;Only compatible applications with the specified properties will be returned. Properties that can be specified here include make, model, year, and trim. |
+| `dataset` | `string` | No | This field can be used to define the type of properties that will be returned in the response.&lt;br&gt;&lt;br&gt; For example, if you specify &lt;code&gt;Searchable&lt;/code&gt;, the compatibility details will contain properties that can be used to search for products, such as make or model.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; This field cannot be used alongside &lt;b&gt;dataPropertyName&lt;/b&gt;. If both are used, an error will occur.&lt;/span&gt;&lt;br&gt;&lt;b&gt;Valid values:&lt;/b&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;DisplayableProductDetails&lt;/code&gt;: Properties for use in a user interface to describe products.&lt;/li&gt;&lt;li&gt;&lt;code&gt;DisplayableSearchResults&lt;/code&gt;: Properties for use in results for product searches.&lt;/li&gt;&lt;li&gt;&lt;code&gt;Searchable&lt;/code&gt;: Properties for use in searches.&lt;/li&gt;&lt;li&gt;&lt;code&gt;Sortable&lt;/code&gt;: Properties that are suitable for sorting.&lt;/li&gt;&lt;/ul&gt;&lt;b&gt;Default value:&lt;/b&gt; &lt;code&gt;DisplayableSearchResults&lt;/code&gt; |
+| `datasetPropertyName` | `string[]` | No | This comma-delimited array can be used to define the specific property name(s) that will be returned in the response.&lt;br&gt;&lt;br&gt;For example, if you specify &lt;code&gt;Engine&lt;/code&gt;, the result set will only contain engines that are compatible with the input criteria.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; This array cannot be used alongside &lt;b&gt;dataset&lt;/b&gt;. If both are used, an error will occur.&lt;/span&gt; |
+| `exactMatch` | `boolean` | No | This boolean can be used to specify that the compatibilities returned in the response are to be defined by an exact match on the input value of specification properties.&lt;br&gt;&lt;br&gt;By default, an expanded compatibility match is done when it applies, such as for Load Index, where a compatible vehicle is one that has a load index requirement that is less than or equal to the input. By specifying this field as &lt;code&gt;true&lt;/code&gt;, only exact matches are returned. |
+| `paginationInput` | `object` | No | This type defines the fields used to control the pagination of the result set. |
+| `sortOrders` | `object[]` | No | This array specifies the sorting order of the compatibility properties. Any of the searchable properties can be used to specify search order. Up to 5 levels of sort order may be specified.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If no sort order is specified through this field, the default sort order of &lt;b&gt;popularity descending&lt;/b&gt; is applied.&lt;/span&gt; |
+| `specifications` | `object[]` | No | This array defines the specifications of the part, in the form of name-value pairs, for which compatible applications will be retrieved. |
+
+<AccordionGroup>
+<Accordion title="compatibilityPropertyFilters full type">
+
+```text
+{
+  propertyName?: string,
+  propertyValue?: string,
+  unitOfMeasurement?: string,
+  url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paginationInput full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="sortOrders full type">
+
+```text
+{
+  sortOrder?: {
+    order?: string,
+    propertyName?: string
+  },
+  sortPriority?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="specifications full type">
+
+```text
+{
+  propertyName?: string,
+  propertyValue?: string,
+  unitOfMeasurement?: string,
+  url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  compatibilityDetails?: {
+    compatibilityDetails?: {
+      propertyName?: string | null,
+      propertyValue?: string | null
+    }[] | null
+  }[] | null,
+  pagination?: {
+    count?: number | null,
+    limit?: number | null,
+    offset?: number | null,
+    total?: number | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCompatibilityPropertyNames
+
+`compatibilities.getCompatibilityPropertyNames`
+
+compatibilities.getCompatibilityPropertyNames. eBay POST /sell/metadata/v1/compatibilities/get_compatibility_property_names.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.compatibilities.getCompatibilityPropertyNames({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-ebay-c-marketplace-id` | `string` | No | This header identifies the seller's eBay marketplace.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/sell/metadata/overview.html#requirements" target="_blank "&gt;Metadata API requirements and restrictions&lt;/a&gt; for supported values. |
+| `categoryId` | `string` | No | The unique identifier of the eBay leaf category for which to retrieve compatibility property names. This category must be a valid eBay category on the specified eBay marketplace, and the category must support parts compatibility.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/metadata/resources/marketplace/methods/getAutomotivePartsCompatibilityPolicies" target="_blank "&gt;getAutomotivePartsCompatibilityPolicies&lt;/a&gt; method to retrieve a list of categories that support parts compatibility. |
+| `dataset` | `string[]` | No | This array defines the properties that will be returned for the compatibility-enabled category.&lt;br&gt;&lt;br&gt; For example, if you specify &lt;code&gt;Searchable&lt;/code&gt;, the compatibility details will contain properties that can be used to search for products, such as make or model.&lt;br&gt;&lt;br&gt;&lt;b&gt;Valid values:&lt;/b&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;DisplayableProductDetails&lt;/code&gt;: Properties for use in a user interface to describe products.&lt;/li&gt;&lt;li&gt;&lt;code&gt;DisplayableSearchResults&lt;/code&gt;: Properties for use in results for product searches.&lt;/li&gt;&lt;li&gt;&lt;code&gt;Searchable&lt;/code&gt;: Properties for use in searches.&lt;/li&gt;&lt;li&gt;&lt;code&gt;Sortable&lt;/code&gt;: Properties that are suitable for sorting.&lt;/li&gt;&lt;/ul&gt;&lt;b&gt;Default:&lt;/b&gt; &lt;code&gt;DisplayableSearchResults&lt;/code&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  categoryId?: string | null,
+  properties?: {
+    dataset?: string | null,
+    propertyNames?: {
+      propertyDisplayName?: string | null,
+      propertyName?: string | null,
+      propertyNameMetadata?: {
+        displaySequence?: number | null
+      } | null
+    }[] | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCompatibilityPropertyValues
+
+`compatibilities.getCompatibilityPropertyValues`
+
+compatibilities.getCompatibilityPropertyValues. eBay POST /sell/metadata/v1/compatibilities/get_compatibility_property_values.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.compatibilities.getCompatibilityPropertyValues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-ebay-c-marketplace-id` | `string` | No | This header identifies the seller's eBay marketplace.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/sell/metadata/overview.html#requirements" target="_blank "&gt;Metadata API requirements and restrictions&lt;/a&gt; for supported values. |
+| `categoryId` | `string` | No | The unique identifier of the eBay leaf category for which to retrieve compatibility property values. This category must be a valid eBay category on the specified eBay marketplace, and the category must support parts compatibility.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/metadata/resources/marketplace/methods/getAutomotivePartsCompatibilityPolicies" target="_blank "&gt;getAutomotivePartsCompatibilityPolicies&lt;/a&gt; method to retrieve a list of categories that support parts compatibility. |
+| `propertyFilters` | `object[]` | No | This array can be used to specify the compatibility properties used limit the result set. Only values associated with the specified name-value pairs will be returned in the response.&lt;br&gt;&lt;br&gt;For example, if the &lt;b&gt;propertyName&lt;/b&gt; is set to &lt;code&gt;Make&lt;/code&gt; and the &lt;b&gt;propertyValue&lt;/b&gt; is set to &lt;code&gt;Honda&lt;/code&gt;, only compatible Honda vehicles will be returned. |
+| `propertyName` | `string` | No | This field specifies the name of the property for which to retrieve associated property values.&lt;br&gt;&lt;br&gt;For example, typical vehicle property names are 'Make', 'Model', 'Year', 'Engine', and 'Trim', but will vary based on the eBay marketplace and the eBay category. Use the &lt;a href="/api-docs/sell/metadata/resources/compatibilities/methods/getCompatibilityPropertyNames" target="_blank "&gt;getCompatibilityPropertyNames&lt;/a&gt; method to retrieve valid property names for a specified category. |
+| `sortOrder` | `string` | No | This field specifies the sort order for the property values in the result set.&lt;br&gt;&lt;br&gt;&lt;b&gt;Valid values:&lt;/b&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;Ascending&lt;/code&gt;&lt;/li&gt;&lt;li&gt;Descending&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If no search order is specified, values are sorted in ascending order.&lt;/span&gt; |
+
+<AccordionGroup>
+<Accordion title="propertyFilters full type">
+
+```text
+{
+  propertyName?: string,
+  propertyValue?: string,
+  unitOfMeasurement?: string,
+  url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  metadataVersion?: string | null,
+  propertyName?: string | null,
+  propertyValues?: string[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMultiCompatibilityPropertyValues
+
+`compatibilities.getMultiCompatibilityPropertyValues`
+
+compatibilities.getMultiCompatibilityPropertyValues. eBay POST /sell/metadata/v1/compatibilities/get_multi_compatibility_property_values.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.compatibilities.getMultiCompatibilityPropertyValues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-ebay-c-marketplace-id` | `string` | No | This header identifies the seller's eBay marketplace.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/sell/metadata/overview.html#requirements" target="_blank "&gt;Metadata API requirements and restrictions&lt;/a&gt; for supported values. |
+| `categoryId` | `string` | No | The unique identifier of the eBay leaf category for which to retrieve property values.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/metadata/resources/marketplace/methods/getAutomotivePartsCompatibilityPolicies" target="_blank "&gt;getAutomotivePartsCompatibilityPolicies&lt;/a&gt; method to retrieve a list of categories that support parts compatibility. |
+| `propertyFilters` | `object[]` | No | This array can be used to specify the compatibility properties used to limit the result set. Only values associated with the specified name-value pairs will be returned in the response.&lt;br&gt;&lt;br&gt;For example, if the &lt;b&gt;propertyName&lt;/b&gt; is set to &lt;code&gt;Year&lt;/code&gt; and the &lt;b&gt;propertyValue&lt;/b&gt; is set to &lt;code&gt;2022&lt;/code&gt;, only compatible vehicles from 2022 will be returned.&lt;br&gt;&lt;br&gt;At least one property name-value pair must be used. |
+| `propertyNames` | `string[]` | No | This comma-delimited array specifies the names of the properties for which to retrieve associated property values.&lt;br&gt;&lt;br&gt;For example, typical vehicle property names are 'Make', 'Model', 'Year', 'Engine', and 'Trim', but will vary based on the eBay marketplace and the eBay category. |
+
+<AccordionGroup>
+<Accordion title="propertyFilters full type">
+
+```text
+{
+  propertyName?: string,
+  propertyValue?: string,
+  unitOfMeasurement?: string,
+  url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  compatibilities?: {
+    compatibilityDetails?: {
+      propertyName?: string | null,
+      propertyValue?: string | null
+    }[] | null
+  }[] | null,
+  metadataVersion?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProductCompatibilities
+
+`compatibilities.getProductCompatibilities`
+
+compatibilities.getProductCompatibilities. eBay POST /sell/metadata/v1/compatibilities/get_product_compatibilities.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.compatibilities.getProductCompatibilities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-ebay-c-marketplace-id` | `string` | No | This header identifies the seller's eBay marketplace.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/sell/metadata/overview.html#requirements" target="_blank "&gt;Metadata API requirements and restrictions&lt;/a&gt; for supported values. |
+| `applicationPropertyFilters` | `object[]` | No | This array is used to filter the properties of an application, such as a vehicle's make or model, that will be returned in the response.&lt;br&gt;&lt;br&gt;Application property filters are specified as name-value pairs. Only products compatible with these name-value pairs will be returned. |
+| `dataset` | `string[]` | No | This array defines the type of properties that are returned for the catalog-enabled category.&lt;br&gt;&lt;br&gt;For example, if you specify &lt;code&gt;Searchable&lt;/code&gt;, the compatibility details will contain properties that can be used to search for products, such as make or model.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; This field cannot be used alongside &lt;b&gt;dataPropertyName&lt;/b&gt;. If both are used, an error will occur.&lt;/span&gt;&lt;br&gt;&lt;b&gt;Valid values:&lt;/b&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;DisplayableProductDetails&lt;/code&gt;: Properties for use in a user interface to describe products.&lt;/li&gt;&lt;li&gt;&lt;code&gt;DisplayableSearchResults&lt;/code&gt;: Properties for use in results for product searches.&lt;/li&gt;&lt;li&gt;&lt;code&gt;Searchable&lt;/code&gt;: Properties for use in searches.&lt;/li&gt;&lt;li&gt;&lt;code&gt;Sortable&lt;/code&gt;: Properties that are suitable for sorting.&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;&lt;b&gt;Default:&lt;/b&gt; &lt;code&gt;DisplayableSearchResults&lt;/code&gt; |
+| `datasetPropertyName` | `string[]` | No | This comma-delimted array can be used to define the specific property name(s) that will be returned in the response.&lt;br&gt;&lt;br&gt;For example, if you specify &lt;code&gt;Engine&lt;/code&gt;, the result set will only contain engines that are compatible with the input criteria.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; This array cannot be used alongside &lt;b&gt;dataset&lt;/b&gt;. If both are used, an error will occur.&lt;/span&gt; |
+| `disabledProductFilter` | `object` | No | This type defines the booleans used to determine if a product is excluded from eBay selling and/or review. |
+| `paginationInput` | `object` | No | This type defines the fields used to control the pagination of the result set. |
+| `productIdentifier` | `object` | No | This type defines the supported product identifiers. |
+| `sortOrders` | `object[]` | No | This array controls the sort order of compatibility properties. |
+
+<AccordionGroup>
+<Accordion title="applicationPropertyFilters full type">
+
+```text
+{
+  propertyName?: string,
+  propertyValue?: string,
+  unitOfMeasurement?: string,
+  url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="disabledProductFilter full type">
+
+```text
+{
+  excludeForEbayReviews?: boolean,
+  excludeForEbaySelling?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="paginationInput full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="productIdentifier full type">
+
+```text
+{
+  ean?: string,
+  epid?: string,
+  isbn?: string,
+  productId?: string,
+  upc?: string
+}
+```
+</Accordion>
+
+<Accordion title="sortOrders full type">
+
+```text
+{
+  sortOrder?: {
+    order?: string,
+    propertyName?: string
+  },
+  sortPriority?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  compatibilityDetails?: {
+    noteDetails?: {
+      propertyName?: string | null,
+      propertyValue?: string | null,
+      unitOfMeasurement?: string | null,
+      url?: string | null
+    }[] | null,
+    productDetails?: {
+      propertyName?: string | null,
+      propertyValue?: string | null
+    }[] | null
+  }[] | null,
+  pagination?: {
+    count?: number | null,
+    limit?: number | null,
+    offset?: number | null,
+    total?: number | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

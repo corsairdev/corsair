@@ -1,0 +1,84 @@
+---
+title: "Smartsheet API: Data Classification"
+sidebarTitle: "Data Classification"
+description: "Smartsheet API reference for Data Classification: 1 `smartsheet.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSettings
+
+`dataClassification.getSettings`
+
+Get classification settings. &gt; **Who can use this?** &gt; &gt; **Plans:** Enterprise (requires Smartsheet Safeguard), Platinum Advance Gets the classification settings for a plan, including published classification labels, guidelines, manual change permissions, and downgrade approval configuration. Provide either `planId`, or both `assetType` and `assetId`: - To get the settings for a plan, send `planId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.dataClassification.getSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planId` | `number` | No | The ID of the plan whose classification settings to return. Required unless `assetType` and `assetId` are provided. If all three parameters are provided, `assetType` and `assetId` take precedence. |
+| `assetType` | `sheet \| report \| sight` | No | The type of the asset: `sheet`, `report`, or `sight` (dashboard). Must be provided together with `assetId`. |
+| `assetId` | `number` | No | The ID of the sheet, report, or dashboard. Must be provided together with `assetType`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number \| null` | No | The organization ID that owns this plan. |
+| `planId` | `number \| null` | No | The plan ID these settings apply to. |
+| `isDisabled` | `boolean \| null` | No | Whether data classification is disabled for this plan. |
+| `guidelinesUrl` | `string \| null \| null` | No | URL to the organization's classification guidelines document. |
+| `allowManualChange` | `boolean \| null \| null` | No | Whether users are allowed to manually change the classification label on items. |
+| `labels` | `object[] \| null` | No | The list of published classification labels for this plan, ordered by sensitivity. |
+| `downgradeApprovalSettings` | `object \| null` | No | Configuration for approval workflows when a classification label is downgraded to a less sensitive level. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  color?: string | null,
+  sensitivityOrder?: number | null,
+  isDefault?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="downgradeApprovalSettings full type">
+
+```text
+{
+  mode?: string | null,
+  approvers?: {
+    type?: string | null,
+    ids?: number[] | null
+  }[] | null,
+  labelApprovers?: {
+    labelId?: string | null,
+    approvers?: {
+      type?: string | null,
+      ids?: number[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

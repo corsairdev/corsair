@@ -1,0 +1,139 @@
+---
+title: "Square API: Inventory"
+sidebarTitle: "Inventory"
+description: "Square API reference for Inventory: 2 `square.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Square API reference](/plugins/square/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchGet
+
+`inventory.batchGet`
+
+Returns current counts for the provided CatalogObjects at the requested Locations.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.inventory.batchGet({ cursor: '<cursor>', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_object_ids` | `string[] \| null` | No | The filter to return results by `CatalogObject` ID. The filter is applicable only when set. The default is null. |
+| `location_ids` | `string[] \| null` | No | The filter to return results by `Location` ID. This filter is applicable only when set. The default is null. |
+| `updated_after` | `string \| null` | No | The filter to return results with their `calculated_at` value after the given time as specified in an RFC 3339 timestamp. |
+| `cursor` | `string \| null` | No | A pagination cursor returned by a previous call to this endpoint. Provide this to retrieve the next set of results for the original query. |
+| `states` | `(CUSTOM \| IN_STOCK \| SOLD \| RETURNED_BY_CUSTOMER \| RESERVED_FOR_SALE \| SOLD_ONLINE \| ORDERED_FROM_VENDOR \| RECEIVED_FROM_VENDOR \| IN_TRANSIT_TO \| NONE \| WASTE \| UNLINKED_RETURN \| COMPOSED \| DECOMPOSED \| SUPPORTED_BY_NEWER_VERSION \| IN_TRANSIT \| UNTRACKED)[] \| null` | No | The filter to return results by `InventoryState`. The filter is only applicable when set. Ignored are untracked states of `NONE`, `SOLD`, and `UNLINKED_RETURN`. |
+| `limit` | `number \| null` | No | The number of records to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `counts` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  catalog_object_id?: string | null,
+  catalog_object_type?: string | null,
+  state?: string | null,
+  location_id?: string | null,
+  quantity?: string | null,
+  calculated_at?: string | null,
+  is_estimated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`inventory.get`
+
+Retrieves the current calculated stock count for a given CatalogObject at a given set of Locations. Responses are paginated and unsorted. For more sophisticated queries, use a batch endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.inventory.get({ catalog_object_id: '<catalog object id>', cursor: '<cursor>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_object_id` | `string` | Yes | ID of the CatalogObject to retrieve. |
+| `location_ids` | `string` | No | The Location IDs to look up as a comma-separated list. An empty list queries all locations. |
+| `cursor` | `string` | No | A pagination cursor returned by a previous call to this endpoint. Provide this to retrieve the next set of results for the original query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `counts` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  catalog_object_id?: string | null,
+  catalog_object_type?: string | null,
+  state?: string | null,
+  location_id?: string | null,
+  quantity?: string | null,
+  calculated_at?: string | null,
+  is_estimated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

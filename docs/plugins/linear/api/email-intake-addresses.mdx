@@ -1,0 +1,624 @@
+---
+title: "Linear API: Email Intake Addresses"
+sidebarTitle: "Email Intake Addresses"
+description: "Linear API reference for Email Intake Addresses: 7 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`emailIntakeAddresses.create`
+
+Creates an address that accepts email for one team or issue template. For team and template types, an existing active address for that destination is returned instead of creating another. Use the returned emailAddress as the forwarding destination in your mail provider.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.emailIntakeAddresses.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The email intake address object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  customerRequestsEnabled?: boolean | null,
+  forwardingEmailAddress?: string | null,
+  id?: string | null,
+  issueCanceledAutoReply?: string | null,
+  issueCanceledAutoReplyEnabled?: boolean | null,
+  issueCompletedAutoReply?: string | null,
+  issueCompletedAutoReplyEnabled?: boolean | null,
+  issueCreatedAutoReply?: string | null,
+  issueCreatedAutoReplyEnabled?: boolean | null,
+  reopenOnReply?: boolean | null,
+  repliesEnabled?: boolean | null,
+  senderName?: string | null,
+  teamId?: string | null,
+  templateId?: string | null,
+  type?: asks | asksWeb | team | template | null,
+  useUserNamesInReplies?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailIntakeAddress` | `object \| null` | No | The email address that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="emailIntakeAddress full type">
+
+```text
+{
+  address?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  customerRequestsEnabled?: boolean | null,
+  emailAddress?: string | null,
+  enabled?: boolean | null,
+  forwardingEmailAddress?: string | null,
+  id?: string | null,
+  issueCanceledAutoReply?: string | null,
+  issueCanceledAutoReplyEnabled?: boolean | null,
+  issueCompletedAutoReply?: string | null,
+  issueCompletedAutoReplyEnabled?: boolean | null,
+  issueCreatedAutoReply?: string | null,
+  issueCreatedAutoReplyEnabled?: boolean | null,
+  lastUsedAt?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  reopenOnReply?: boolean | null,
+  repliesEnabled?: boolean | null,
+  senderName?: string | null,
+  sesDomainIdentity?: {
+    canSendFromCustomDomain?: boolean | null,
+    domain?: string | null,
+    id?: string | null,
+    dnsRecords?: {
+      content?: string | null,
+      isVerified?: boolean | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  template?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  useUserNamesInReplies?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`emailIntakeAddresses.delete`
+
+Deletes an email intake address object.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.emailIntakeAddresses.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the email intake address to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`emailIntakeAddresses.get`
+
+An accessible intake address by ID, including archived addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.emailIntakeAddresses.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The UUID of the intake address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | The unique routing token within the intake address. Use emailAddress for the full address to send email to. |
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `creator` | `object \| null` | No | The user who created the intake address. Null if the creator is unavailable. |
+| `customerRequestsEnabled` | `boolean \| null` | No | Whether issues created from emails sent to this address are automatically converted into customer requests, linking the sender as a customer contact. |
+| `emailAddress` | `string \| null` | No | The full email address, including the domain, to which incoming emails can be sent. |
+| `enabled` | `boolean \| null` | No | Whether the email address is enabled. |
+| `forwardingEmailAddress` | `string \| null` | No | The address your requesters use, such as support@example.com, before your mail provider forwards messages to emailAddress. It can also provide the custom sending domain for Asks replies. Configure the actual forwarding rule with your mail provider. Null means no customer-facing forwarding address is recorded. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `issueCanceledAutoReply` | `string \| null` | No | Custom message sent when the issue is canceled. Null uses the default reply. |
+| `issueCanceledAutoReplyEnabled` | `boolean \| null` | No | Whether to email the requester when their issue is canceled. |
+| `issueCompletedAutoReply` | `string \| null` | No | Custom message sent when the issue is completed. Null uses the default reply. |
+| `issueCompletedAutoReplyEnabled` | `boolean \| null` | No | Whether to email the requester when their issue is completed. |
+| `issueCreatedAutoReply` | `string \| null` | No | Custom message sent when a request creates an issue. Null uses the default reply. |
+| `issueCreatedAutoReplyEnabled` | `boolean \| null` | No | Whether to email an acknowledgment when a request creates an issue. |
+| `lastUsedAt` | `string \| null` | No | The time an incoming email was last processed successfully. Null if none has been processed. |
+| `organization` | `object \| null` | No | The workspace that the email address is associated with. |
+| `reopenOnReply` | `boolean \| null` | No | Whether to reopen completed or canceled issues when a substantive email reply is received. |
+| `repliesEnabled` | `boolean \| null` | No | Whether replies to Asks requests can be sent by email. |
+| `senderName` | `string \| null` | No | The sender name for outgoing Asks emails. Null if no custom name is set. |
+| `sesDomainIdentity` | `object \| null` | No | The custom sending domain for outgoing Asks email, including the DNS records needed to verify it. Read canSendFromCustomDomain to determine whether verification is complete. Null means no custom sending domain is configured. |
+| `team` | `object \| null` | No | The team that receives incoming requests directly. Null when the destination comes from a template or Asks web settings. |
+| `template` | `object \| null` | No | The issue template used for incoming requests. Null when this address routes directly to a team. |
+| `type` | `string \| null` | No | The type of the email address. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `useUserNamesInReplies` | `boolean \| null` | No | Whether the commenter's name is included in the email replies. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sesDomainIdentity full type">
+
+```text
+{
+  canSendFromCustomDomain?: boolean | null,
+  domain?: string | null,
+  id?: string | null,
+  dnsRecords?: {
+    content?: string | null,
+    isVerified?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emailIntakeAddresses.list`
+
+Email intake addresses accessible to the user in the workspace. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.emailIntakeAddresses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  address?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  customerRequestsEnabled?: boolean | null,
+  emailAddress?: string | null,
+  enabled?: boolean | null,
+  forwardingEmailAddress?: string | null,
+  id?: string | null,
+  issueCanceledAutoReply?: string | null,
+  issueCanceledAutoReplyEnabled?: boolean | null,
+  issueCompletedAutoReply?: string | null,
+  issueCompletedAutoReplyEnabled?: boolean | null,
+  issueCreatedAutoReply?: string | null,
+  issueCreatedAutoReplyEnabled?: boolean | null,
+  lastUsedAt?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  reopenOnReply?: boolean | null,
+  repliesEnabled?: boolean | null,
+  senderName?: string | null,
+  sesDomainIdentity?: {
+    canSendFromCustomDomain?: boolean | null,
+    domain?: string | null,
+    id?: string | null,
+    dnsRecords?: {
+      content?: string | null,
+      isVerified?: boolean | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  template?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  useUserNamesInReplies?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refreshSesDomainStatus
+
+`emailIntakeAddresses.refreshSesDomainStatus`
+
+Rechecks the DNS verification of the custom sending domain of an email intake address. The result is only success; emailIntakeAddresses.get then shows sesDomainIdentity.canSendFromCustomDomain.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.emailIntakeAddresses.refreshSesDomainStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the email intake address to refresh the domain status for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether a verification check was queued. False if no custom domain is configured or it is already verified. |
+
+
+
+---
+
+## rotate
+
+`emailIntakeAddresses.rotate`
+
+Generates a new email address for an existing team or template intake configuration. The old address no longer routes incoming mail, so update any forwarding rules or places where you published it. The intake record and its settings are retained.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.emailIntakeAddresses.rotate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the email intake address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailIntakeAddress` | `object \| null` | No | The email address that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="emailIntakeAddress full type">
+
+```text
+{
+  address?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  customerRequestsEnabled?: boolean | null,
+  emailAddress?: string | null,
+  enabled?: boolean | null,
+  forwardingEmailAddress?: string | null,
+  id?: string | null,
+  issueCanceledAutoReply?: string | null,
+  issueCanceledAutoReplyEnabled?: boolean | null,
+  issueCompletedAutoReply?: string | null,
+  issueCompletedAutoReplyEnabled?: boolean | null,
+  issueCreatedAutoReply?: string | null,
+  issueCreatedAutoReplyEnabled?: boolean | null,
+  lastUsedAt?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  reopenOnReply?: boolean | null,
+  repliesEnabled?: boolean | null,
+  senderName?: string | null,
+  sesDomainIdentity?: {
+    canSendFromCustomDomain?: boolean | null,
+    domain?: string | null,
+    id?: string | null,
+    dnsRecords?: {
+      content?: string | null,
+      isVerified?: boolean | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  template?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  useUserNamesInReplies?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`emailIntakeAddresses.update`
+
+Updates an existing email intake address.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.emailIntakeAddresses.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the email intake address. |
+| `input` | `object` | Yes | The properties of the email intake address to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  customerRequestsEnabled?: boolean | null,
+  enabled?: boolean | null,
+  forwardingEmailAddress?: string | null,
+  issueCanceledAutoReply?: string | null,
+  issueCanceledAutoReplyEnabled?: boolean | null,
+  issueCompletedAutoReply?: string | null,
+  issueCompletedAutoReplyEnabled?: boolean | null,
+  issueCreatedAutoReply?: string | null,
+  issueCreatedAutoReplyEnabled?: boolean | null,
+  reopenOnReply?: boolean | null,
+  repliesEnabled?: boolean | null,
+  senderName?: string | null,
+  teamId?: string | null,
+  templateId?: string | null,
+  useUserNamesInReplies?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailIntakeAddress` | `object \| null` | No | The email address that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="emailIntakeAddress full type">
+
+```text
+{
+  address?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  customerRequestsEnabled?: boolean | null,
+  emailAddress?: string | null,
+  enabled?: boolean | null,
+  forwardingEmailAddress?: string | null,
+  id?: string | null,
+  issueCanceledAutoReply?: string | null,
+  issueCanceledAutoReplyEnabled?: boolean | null,
+  issueCompletedAutoReply?: string | null,
+  issueCompletedAutoReplyEnabled?: boolean | null,
+  issueCreatedAutoReply?: string | null,
+  issueCreatedAutoReplyEnabled?: boolean | null,
+  lastUsedAt?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  reopenOnReply?: boolean | null,
+  repliesEnabled?: boolean | null,
+  senderName?: string | null,
+  sesDomainIdentity?: {
+    canSendFromCustomDomain?: boolean | null,
+    domain?: string | null,
+    id?: string | null,
+    dnsRecords?: {
+      content?: string | null,
+      isVerified?: boolean | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  template?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  useUserNamesInReplies?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

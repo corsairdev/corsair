@@ -1,0 +1,215 @@
+---
+title: "Boat API: Ai Proxy"
+sidebarTitle: "Ai Proxy"
+description: "Boat API reference for Ai Proxy: 3 `boat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Boat API reference](/plugins/boat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`aiProxy.get`
+
+Get AI credentials proxy. Returns the AI credentials proxy switch of the account in scope, a person or an organization, with its price. Needs an API key with account.admin. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.aiProxy.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `success` | `boolean \| null` | No | — |
+| `accountId` | `string \| null` | No | The account the switch belongs to, a person or an organization. |
+| `org` | `boolean \| null` | No | True when `accountId` is an organization. |
+| `enabled` | `boolean \| null` | No | — |
+| `enabledAt` | `string \| null \| null` | No | — |
+| `pricing` | `object \| null` | No | — |
+| `proxyUrl` | `string \| null` | No | The base URL sandboxes call instead of the providers. |
+
+<AccordionGroup>
+<Accordion title="pricing full type">
+
+```text
+{
+  dailyDollars?: number | null,
+  dollarsPer1000Requests?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`aiProxy.getUsage`
+
+Get AI usage. Proxied AI usage, per sandbox and in total, per UTC day, credential and model. Without profile, the usage charged to the wallet in scope. With profile, the requests made with that profile's credentials, whoever pays; only its managers can read it. Needs an API key with account.read. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.aiProxy.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | Days of history, today included. |
+| `profile` | `string` | No | A credential profile id. Counts that profile's requests instead of a wallet's. |
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `accountId` | `string \| null \| null` | No | The wallet the usage is charged to. Null with `profile`. |
+| `profileId` | `string \| null \| null` | No | The credential profile whose requests are counted. Null without `profile`. |
+| `since` | `string \| null` | No | First UTC day included. |
+| `sandboxes` | `object[] \| null` | No | — |
+| `usage` | `object[] \| null` | No | — |
+| `totals` | `object \| null` | No | Token counts are the numbers the provider reports in its replies. |
+| `dollars` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sandboxes full type">
+
+```text
+{
+  sandboxId?: string | null | null,
+  name?: string | null | null,
+  blocked?: boolean | null,
+  usage?: {
+    day?: string | null,
+    credential?: string | null,
+    model?: string | null,
+    requests?: number | null,
+    errors?: number | null,
+    inputTokens?: number | null,
+    outputTokens?: number | null,
+    cacheReadTokens?: number | null,
+    cacheWriteTokens?: number | null
+  }[] | null,
+  totals?: {
+    requests?: number | null,
+    errors?: number | null,
+    inputTokens?: number | null,
+    outputTokens?: number | null,
+    cacheReadTokens?: number | null,
+    cacheWriteTokens?: number | null
+  } | null,
+  dollars?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  day?: string | null,
+  credential?: string | null,
+  model?: string | null,
+  requests?: number | null,
+  errors?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null,
+  cacheReadTokens?: number | null,
+  cacheWriteTokens?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  requests?: number | null,
+  errors?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null,
+  cacheReadTokens?: number | null,
+  cacheWriteTokens?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`aiProxy.update`
+
+Turn the AI credentials proxy on or off. With the proxy on, sandboxes get placeholder keys and base URLs that point at Boat. Boat swaps in the real key on each request. Real keys never enter the sandbox. Running sandboxes switch at their next start. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `write`
+
+```ts
+await corsair.boat.api.aiProxy.update({ enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+| `enabled` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `success` | `boolean \| null` | No | — |
+| `accountId` | `string \| null` | No | The account the switch belongs to, a person or an organization. |
+| `org` | `boolean \| null` | No | True when `accountId` is an organization. |
+| `enabled` | `boolean \| null` | No | — |
+| `enabledAt` | `string \| null \| null` | No | — |
+| `pricing` | `object \| null` | No | — |
+| `proxyUrl` | `string \| null` | No | The base URL sandboxes call instead of the providers. |
+
+<AccordionGroup>
+<Accordion title="pricing full type">
+
+```text
+{
+  dailyDollars?: number | null,
+  dollarsPer1000Requests?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

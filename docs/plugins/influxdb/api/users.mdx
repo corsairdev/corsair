@@ -1,0 +1,266 @@
+---
+title: "InfluxDB API: Users"
+sidebarTitle: "Users"
+description: "InfluxDB API reference for Users: 6 `influxdb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InfluxDB API reference](/plugins/influxdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create a user in the connected InfluxDB instance.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.users.create({ name: 'get-started' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The user name. |
+| `status` | `active \| inactive` | No | If `inactive`, the user is inactive. Default is `active`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The user ID. |
+| `name` | `string \| null` | No | The user name. |
+| `status` | `string \| null` | No | The status of a user. An inactive user can't read or write resources. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a user in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.users.delete({ userID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | A user ID. Specifies the [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user) to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Retrieve a user in the connected InfluxDB instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.users.get({ userID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | A user ID. Retrieves the specified [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The user ID. |
+| `name` | `string \| null` | No | The user name. |
+| `status` | `string \| null` | No | The status of a user. An inactive user can't read or write resources. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List users in the connected InfluxDB instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | The offset for pagination. The number of records to skip. For more information about pagination parameters, see [Pagination](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/api/#tag/Pagination). |
+| `limit` | `number` | No | Limits the number of records returned. Default is `20`. |
+| `after` | `string` | No | A resource ID to seek from. Returns records created after the specified record; results don't include the specified record. Use `after` instead of the `offset` parameter. For more information about pagination parameters, see [Pagination](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/api/#tag/Pagination). |
+| `name` | `string` | No | A user name. Only lists the specified [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user). |
+| `id` | `string` | No | A user ID. Only lists the specified [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  links?: {
+    self?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetPassword
+
+`users.resetPassword`
+
+Update a password in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.users.resetPassword({ userID: '09cfb87051cbe000', password: 'INFLUXDB_NEW_PASSWORD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | The ID of the user to set the password for. |
+| `password` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update a user in the connected InfluxDB instance.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.users.update({ userID: '09cfb87051cbe000', name: 'get-started' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | A user ID. Specifies the [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user) to update. |
+| `name` | `string` | Yes | The user name. |
+| `status` | `active \| inactive` | No | If `inactive`, the user is inactive. Default is `active`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The user ID. |
+| `name` | `string \| null` | No | The user name. |
+| `status` | `string \| null` | No | The status of a user. An inactive user can't read or write resources. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

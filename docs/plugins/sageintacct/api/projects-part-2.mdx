@@ -1,0 +1,1734 @@
+---
+title: "Sage Intacct API: Projects, part 2 of 2"
+sidebarTitle: "Projects (2/2)"
+description: "Sage Intacct API reference for Projects, part 2 of 2: 11 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `projects.updateProject` to `projects.updateTaskResource`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updateProject
+
+`projects.updateProject`
+
+Update a project. Updates an existing project by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.projects.updateProject({
+	key: '635',
+	name: 'Global Implementation Project',
+	description: 'Global Software Implementation Project',
+	projectCurrency: 'USD',
+	category: 'contract',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the project. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Name for the project. |
+| `description` | `string \| number \| null` | No | Provides a brief description for the project. |
+| `projectCurrency` | `string \| number \| null` | No | Specifies the currency used for the project. |
+| `category` | `contract \| capitalized \| internalNonBillable \| internalBillable \| null` | No | Specifies the project category, used mainly for reporting and filtering purposes. You can use project categories to group and categorize projects. |
+| `projectStatus` | `object` | No | References the current project status, used to track the progress of projects through different states. You can also use the project status to restrict transactions in the project. |
+| `startDate` | `string \| number \| null` | No | Specifies the scheduled start date for the project. |
+| `endDate` | `string \| number \| null` | No | Specifies the scheduled end date for the project. |
+| `budget` | `object` | No | Indicates the budget projections for the project. |
+| `glBudget` | `object` | No | References the General Ledger (GL) budget used by revenue recognition to calculate the projected cost amount for the project. |
+| `contractAmount` | `string \| number \| null` | No | Specifies the contracted amount for the project for reporting purposes. |
+| `actualAmount` | `string \| number \| null` | No | Specifies the actual amount for the project for reporting purposes. |
+| `progress` | `any` | No | Set by Intacct; left out when sent. |
+| `billingType` | `timeAndMaterial \| fixedFee \| fixedFeeAndExpenses \| null` | No | Specifies how the project will be invoiced:<br /><br />- `timeAndMaterial` - Invoices the customer for any time entry, expense, or AP/PO purchase that's marked as billable and assigned to this project.<br />- `fixedFee` - Invoices the customer for fixed fees, based on line items in an Order Entry transaction definition.<br />- `fixedFeeAndExpenses` - Invoices the customer for fixed fees, based on line items in an Order Entry transaction definition, plus any billable expenses. |
+| `salesOrderNumber` | `string \| number \| null` | No | Specifies the sales order number for the project. |
+| `purchaseOrderNumber` | `string \| number \| null` | No | Indicates the purchase order number for the project. |
+| `purchaseOrderAmount` | `string \| number \| null` | No | Specifies the project purchase order amount. |
+| `purchaseQuoteNumber` | `string \| number \| null` | No | Indicates the project purchase quote number. |
+| `salesforceKey` | `any` | No | Set by Intacct; left out when sent. |
+| `documentNumber` | `string \| number \| null` | No | Specifies a document number that can be used for custom project reporting. |
+| `parent` | `object` | No | References the immediate parent project in the project hierarchy when the current project is a child project. |
+| `invoiceWithParent` | `boolean \| true \| false \| null` | No | Indicates whether to include project transactions in invoices for the parent project. |
+| `rootProject` | `any` | No | Set by Intacct; left out when sent. |
+| `wipScheduleProject` | `object` | No | References the project included in the work-in-progress (WIP) schedule. This project consolidates values from multiple projects into a single WIP reporting project.<br /><br />For more information, read include projects in work in progress (WIP) schedules (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=include_projects_in_wip) in the Sage Intacct Help Center. |
+| `excludeFromWIPSchedule` | `boolean \| true \| false` | No | Indicates whether to exclude the project from work in progress schedules. |
+| `customer` | `object` | No | References the customer associated with the project. |
+| `salesContact` | `object` | No | References the sales contact for the project. |
+| `projectType` | `object` | No | References the project type, used to categorize and report on projects. Project types let you group projects into categories for reporting. |
+| `manager` | `object` | No | References the project manager for the project. Project managers usually approve timesheets and expense reports, they can also run and view project reports. |
+| `quantitySurveyor` | `object` | No | References the quantity surveyor for the project. Quantity surveyor is responsible for the commercial and financial management of the project. |
+| `department` | `object` | No | References the department associated with this project. The project department overrides any department associated with an employee on a timesheet. If a project department is not set, the employee department is used. |
+| `location` | `object` | No | References the location associated with this project. The project location overrides any location associated with an employee on a timesheet. If a project location is not set, the employee location is used.<br /><br />If you subscribe to Construction and you use WIP management, changing a project's location can cause the project to be handled incorrectly in WIP schedules. After changing a project's location, check WIP project settings to ensure that the project is handled correctly in WIP schedules (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=include_projects_in_wip). |
+| `cipAsset` | `object` | No | References the asset in construction in progress (CIP) associated with the project. |
+| `paymentTerm` | `object` | No | References the Accounts Receivable (AR) payment term for the project, included on the invoice header. If `paymentTerm` is not set, the customer's terms are used. |
+| `customerUser` | `object` | No | References the Sage Intacct user assigned as a customer representative with the ability to approve timesheets for the project. |
+| `class` | `object` | No | References the class associated with this project. A class adds a value to the dimension that you can use to tag transactions for reporting. |
+| `userRestrictions` | `systemDefault \| anyUser \| projectUsers \| projectTaskUsers \| null` | No | Indicates the user restrictions for entering project time and expenses, overriding default user restrictions for the Projects application:<br /><br /><br /><br /><br /><br />  - `systemDefault` - Use the restrictions set for the Projects application.<br />  - `anyUser` - Allow any user to enter time and expenses for the project.<br />  - `projectUsers` - Allow only users assigned to the project to enter time and expenses.<br />  - `projectTaskUsers` - Allow only users assigned to the project and task to enter time and expenses. |
+| `isBillableEmployeeExpense` | `boolean \| true \| false` | No | Indicates whether to bill employee expenses for the project. |
+| `isBillablePurchasingAPExpense` | `boolean \| true \| false` | No | Indicates whether to bill Accounts Payable (AP) and Purchase Order (PO) expenses for the project. Set to `true` to bill AP/PO expenses. |
+| `ratesAndPricing` | `object` | No | Specifies the methods used to determine project billing rates and pricing, either `laborPricing` or `expensePricing`. |
+| `contacts` | `object` | No | References contact information for the project. |
+| `invoiceMessage` | `string \| number \| null` | No | Specifies a custom invoice message that appears on the invoice header when you generate invoices for the project. |
+| `invoiceCurrency` | `string \| number \| null` | No | Specifies the currency to use when generating invoices for the project. |
+| `billingOverMax` | `doNothing \| issueAWarningMessage \| preventBilling` | No | Indicates the billing control to prevent or warn of billings that exceed the budgeted billing amount:<br /><br /><br /><br /><br /><br />  - `doNothing` - Take no action if billings exceed the projected billing amount.<br />  - `issueAWarningMessage` - Issue a warning message when billings exceed the budgeted billing amount, but allow the billing to proceed.<br />  - `preventBilling` - If the invoice amount exceeds your projected billing amount, you cannot generate an invoice. |
+| `excludeExpenses` | `boolean \| true \| false \| null` | No | Indicates whether to exclude employee, Accounts Payable (AP), and Purchase Order (PO) expenses from the over-budget calculation. Set to `true` to exclude these expenses. |
+| `contract` | `any` | No | Set by Intacct; left out when sent. |
+| `attachment` | `object` | No | References documents associated with the project, such as statements of work, specifications, or agreements. |
+| `grant` | `object` | No | References grant funding information for the project. |
+| `scopeDetails` | `object` | No | References information about the scope and schedule for the project, including scope of work, inclusions, exclusions, and terms. (Construction subscription)<br /><br />For more information, read add the scope and schedule to a project (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Add_scope_and_schedule_to_project) in the Sage Intacct Help Center. |
+| `scheduleDetails` | `object` | No | References the schedule information for the project. |
+| `taxSchedule` | `object` | No | If Advanced Tax or VAT is enabled, the tax schedule used to capture tax details for the project. |
+| `taxSolution` | `object` | No | Tax solution used to calculate and capture taxes on the project. |
+| `multiEntityLocation` | `object` | No | — |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `webURL` | `any` | No | Set by Intacct; left out when sent. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="projectStatus full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  disableGenerateInvoice?: any,
+  disablePurchasingAPEntry?: any,
+  disableExpenseEntry?: any,
+  disableTimesheetEntry?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+  billingAmount?: string | number | null,
+  budgetedDuration?: string | number | null,
+  budgetedCost?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="glBudget full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="wipScheduleProject full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="salesContact full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="projectType full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="manager full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="quantitySurveyor full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="cipAsset full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="paymentTerm full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="customerUser full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="class full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="ratesAndPricing full type">
+
+```text
+{
+  laborPricing?: billingRate | costPlusFee,
+  laborMarkup?: string | number | null,
+  expensePricing?: billingRate | costPlusFee,
+  expenseMarkup?: string | number,
+  defaultRate?: string | number,
+  purchasingAPPricing?: any
+}
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  site?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  primary?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  billTo?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  shipTo?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="grant full type">
+
+```text
+{
+  aln?: string | number | null,
+  fundedProjectName?: string | number | null,
+  agency?: string | number | null,
+  payer?: federal | thirdParty | null,
+  otherId?: string | number | null,
+  assistanceType?: cash | nonCash | null,
+  revenueRestriction?: purpose | time | NA | null,
+  restrictionExpiry?: string | number | null,
+  restrictionExpirationDate?: string | number | null,
+  isTimeSatisfactionScheduled?: boolean | true | false | null
+}
+```
+</Accordion>
+
+<Accordion title="scopeDetails full type">
+
+```text
+{
+  scope?: string | number | null,
+  inclusions?: string | number | null,
+  exclusions?: string | number | null,
+  terms?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="scheduleDetails full type">
+
+```text
+{
+  scheduledStartDate?: string | number | null,
+  scheduledCompletionDate?: string | number | null,
+  actualStartDate?: string | number | null,
+  actualCompletionDate?: string | number | null,
+  revisedCompletionDate?: string | number | null,
+  substantialCompletionDate?: string | number | null,
+  noticeToProceedDate?: string | number | null,
+  responseDueDate?: string | number | null,
+  executedOnDate?: string | number | null,
+  scheduleImpactNotes?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="taxSchedule full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="taxSolution full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="multiEntityLocation full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateProjectBillingTemplate
+
+`projects.updateProjectBillingTemplate`
+
+Update a billing template. Updates an existing billing template by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.projects.updateProjectBillingTemplate({ key: '15', description: 'Bill by actual project hours' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | system-assigned unique key for the billing template. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Provides additional descriptive context for the project billing template. |
+| `billingMethod` | `percentCompleted \| milestone` | No | Indicates the billing method used in the project billing template. |
+| `calculateOn` | `project \| task` | No | Indicates the type of billing calculation for the project billing template. |
+| `basedOn` | `plannedHours \| estimatedHours \| budgetedHours \| observedPercentCompleted` | No | Indicates the metric used to determine how the billing amount is calculated in the project billing template. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `milestones` | `object[]` | No | Represents a collection of milestones associated with the project billing template. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="milestones full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  percentCompleted?: string | number,
+  percentToInvoice?: any,
+  description?: string | number | null,
+  href?: any,
+  projectBillingTemplate?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateProjectGroup
+
+`projects.updateProjectGroup`
+
+Update a project group. Updates an existing project group by setting field values. Providing a new value for the `groupMembers` array replaces the entire array.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.projects.updateProjectGroup({
+	key: '46',
+	name: 'Global Client Level 1 Project Group - Updated',
+	description: 'Global Client Level 1 Project Group - Updated',
+	groupMembers: [{ id: 'GLB SER - BTI' }, { id: 'GLB SER - HCS' }, { id: 'GLB SER - JHC' }, { id: 'GLB SER - LGX' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the project group. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Name for the project group. |
+| `description` | `string \| number \| null` | No | Description of the project group. |
+| `groupType` | `all \| specific` | No | Specifies the group membership type for the project. The group type and related fields determine how projects will be organized hierarchically and how related projects will be managed in the Projects list. There are two types of project groups:<br /><br /><br /><br /><br /><br />  - `specific` - Specify the projects to include and their hierarchical relationships in the `groupMembers` array.<br />  - `all` - Include all projects that match the `memberFilter` criteria.<br /><br />Depending on the group type, you can either specify individual projects to include and their order, or include all projects that match certain criteria. This will impact how parent and child projects are displayed and managed, providing up to 5 levels of hierarchical organization for enhanced billing flexibility and organizational clarity. |
+| `memberFilter` | `object` | No | One or more filters to select the projects to include in the project group, can be used with both `all` and `specific` group types. <br /><br />You can use this filter to show only projects managed by the current user: `{"$eq":{"manager.id":"current(user)"}}` |
+| `groupMembers` | `object[]` | No | References member projects of the project group and their sort order. Applies only when `groupType` = `specific`. |
+| `isDimensionStructure` | `boolean \| true \| false` | No | Indicates whether a dimension structure is created from the group. If `true`, the group can be added to the rows or columns of a financial report. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="memberFilter full type">
+
+```text
+{
+  object?: string | number,
+  filters?: (
+    {
+      $eq?: {
+        id?: any,
+        name?: any,
+        measurements.area?: any,
+        status?: any,
+        billable?: any,
+        projectId?: any
+      }
+    } | {
+      $ne?: Record<string, string | number | null | number | string | null | number | string | null | boolean | true | false>
+    } | {
+      $lt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $lte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $gt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $gte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $in?: {
+        projectStatus.id?: any
+      }
+    } | {
+      $notIn?: Record<string, (string | number | number | string | number | string | boolean | true | false)[]>
+    } | {
+      $contains?: {
+        id?: any
+      }
+    } | {
+      $notContains?: Record<string, string | number | number | string | number | string>
+    } | {
+      $startsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notStartsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $endsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notEndsWith?: Record<string, string | number | number | string | number | string>
+    }
+  )[],
+  filterExpression?: string | number,
+  orderBy?: {
+    id?: any,
+    name?: any
+  }[],
+  size?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="groupMembers full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any,
+  status?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateProjectObservedPercentCompleted
+
+`projects.updateProjectObservedPercentCompleted`
+
+Update a project observed percent completed object. Updates an existing project observed percent completed object by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.projects.updateProjectObservedPercentCompleted({ key: '23', notes: 'As of Jan 11, 2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the project observed percent completed. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `asOfDate` | `string \| number` | No | Observation date. |
+| `percentComplete` | `string \| number` | No | Percent completed by the `asOfDate`. |
+| `notes` | `string \| number` | No | Note for the completion entry. |
+| `audit` | `object` | No | — |
+| `project` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateProjectResource
+
+`projects.updateProjectResource`
+
+Update a project resource. Updates an existing project resource by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.projects.updateProjectResource({ key: '23', description: 'Hourly Rate - Project Resource Updated' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for a project resource. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number \| null` | No | Description of the project resource. |
+| `startDate` | `string \| number \| null` | No | Start date for the project resource, the date on which the project resource is scheduled to begin work. |
+| `employee` | `object` | No | References the employee identified as the project resource. |
+| `employeeContact` | `any` | No | Set by Intacct; left out when sent. |
+| `item` | `object` | No | References an item for setting project-specific pricing for the project resource. You can assign an item to a project resource to set project-specific pricing for the resource.  The following rules apply when assigning an item to a project resource: <br /><br />- If pricing is set for an item without specifying an employee, the pricing applies to the item regardless of the employee.<br />- If an employee and item are specified together with a `laborRate` or `expenseRate`, the pricing applies to timesheet entries or expenses entered by the employee.<br /><br />  For more information, watch the video assign project resources and pricing (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Video_assign_project_resources_pricing) in the Sage Intacct Help Center. |
+| `pricing` | `object` | No | Specifies the method used to determine pricing for the project resource, either `laborPricingMethod` or `expensePricingMethod`.<br /><br />For more information, watch the video assign project resources and pricing (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Video_assign_project_resources_pricing) in the Sage Intacct Help Center. |
+| `project` | `object` | No | References the project associated with this project resource. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="employee full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  startDate?: any,
+  endDate?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  laborPricingMethod?: any,
+  laborRate?: number | string | null,
+  expensePricingMethod?: any,
+  expenseRate?: number | string | null,
+  apPurchasingPricingMethod?: any,
+  apPurchasingRate?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateProjectStatus
+
+`projects.updateProjectStatus`
+
+Update a project status. Updates an existing project status by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.projects.updateProjectStatus({ key: '1038', disableTimesheetEntry: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the project status. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number \| null` | No | Provides a brief description of the purpose of the project status. |
+| `disableTimesheetEntry` | `boolean \| true \| false` | No | Indicates whether to create timesheet entries for the project in the specified status. Set to `true` to prevent timesheet entries. |
+| `disableExpenseEntry` | `boolean \| true \| false` | No | Indicates whether to create expense entries for the project in the specified status. Set to `true` to prevent expense entries. |
+| `disablePurchasingAPEntry` | `boolean \| true \| false` | No | Indicates whether to create Accounts Payable (AP) or Purchase Order (PO) entries for the project in the specified status. Set to `true` to prevent AP/PO entries. |
+| `disableGenerateInvoice` | `boolean \| true \| false` | No | Indicates whether to generate project invoices for the project in the specified status. Set to `true` to prevent invoice generation. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateProjectType
+
+`projects.updateProjectType`
+
+Update a project type. Updates an existing project type by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.projects.updateProjectType({ key: '956', status: 'inactive' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the project type. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `parent` | `object` | No | References the project type of the immediate parent project in the project hierarchy when the current project is a child project. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTask
+
+`projects.updateTask`
+
+Update a task. Updates an existing task by setting field values. If the task does not already reference a standard task, you may assign one by by providing a standard task `id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.projects.updateTask({
+	key: '497',
+	taskStatus: 'completed',
+	duration: { estimated: 27 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the task. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Unique name for the task. |
+| `description` | `string \| number \| null` | No | Description for the task. |
+| `parent` | `object` | No | Specifies the parent task to which this task is subordinate. |
+| `project` | `any` | No | Set by Intacct; left out when sent. |
+| `customer` | `any` | No | Set by Intacct; left out when sent. |
+| `item` | `object` | No | Specifies the work item associated with this task. Assigning an item is required for the task to be billable and included in customer invoicing. |
+| `planned` | `object` | No | Defines the scheduled start and end dates for the task. |
+| `actual` | `any` | No | Set by Intacct; left out when sent. |
+| `duration` | `object` | No | Indicates planned, estimated, actual, approved and remaining time values, including both total and billable durations. |
+| `percentComplete` | `any` | No | Set by Intacct; left out when sent. |
+| `observedPercentComplete` | `any` | No | Set by Intacct; left out when sent. |
+| `isMilestone` | `boolean \| true \| false` | No | Indicates whether the task is a milestone. Set to `true` to designate the task as a key project checkpoint or deliverable. |
+| `isUtilized` | `boolean \| true \| false` | No | Indicates whether the task contributes to project utilization. Set to `true` to mark the task as utilized, meaning the time spent is considered productive work on a customer or internal project. When set to `false`, represents a non-productive task, such as administration. |
+| `isBillable` | `boolean \| true \| false` | No | Indicates whether the time recorded against the task is billable to a customer. Set to `true` to include the task in invoicing. |
+| `wbsCode` | `string \| number \| null` | No | Specifies the work breakdown structure (WBS) code for the task. This code can contain up to 8 characters and is used to categorize and organize tasks within the project. |
+| `priority` | `number \| string \| null` | No | Specifies the task's priority using a numeric value, A numeric value indicating the task priority. |
+| `taskStatus` | `notStarted \| planned \| inProgress \| completed \| onHold` | No | Indicates the current status of the task. Once a task is marked as `completed`, no additional time entries can be recorded against it. |
+| `timeType` | `object` | No | Specifies the time type to be associated with this task, such as salary or overtime. Used for posting labor costs to the general ledger and for tracking how working time is categorized. <br /><br />This field is required if labor cost posting is enabled. For more information, read about how to setup labor cost posting (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Set_up_labor_cost_posting) in the Sage Intacct Help Center. |
+| `class` | `object` | No | Specifies the class associated with the task. |
+| `attachment` | `object` | No | Identifies a document associated with the task, such as a statement of work, technical specification, project plan or agreement. |
+| `dependentOn` | `object` | No | Specifies the predecessor task that must be completed before this task can begin. Used to establish task dependencies and enforce proper sequencing within the project schedule. |
+| `productionUnits` | `object` | No | Used to track measurable output resulting from various cost inputs, such as material, labor, and equipment. |
+| `root` | `any` | No | Set by Intacct; left out when sent. |
+| `standardTask` | `object` | No | Specifies a predefined standard task used as the template for this task, defining consistent settings such as name, duration and billing attributes.<br /><br />For more information, read about the Standard Task Catalog (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Standard_tasks_catalog) in the Sage Intacct Help Center. |
+| `overridePurchasingTaxSchedule` | `boolean \| true \| false` | No | Indicates whether the purchasing tax schedule has been overridden for the task. |
+| `taxSchedule` | `object` | No | If Advanced Tax or VAT is enabled, the tax schedule used to capture tax details for the task. |
+| `taxSolution` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="planned full type">
+
+```text
+{
+  startDate?: string | number | null,
+  endDate?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  planned?: number | string | null,
+  plannedBillable?: any,
+  estimated?: number | string | null,
+  estimatedBillable?: any,
+  actual?: any,
+  actualBillable?: any,
+  approved?: any,
+  approvedBillable?: any,
+  remaining?: any
+}
+```
+</Accordion>
+
+<Accordion title="timeType full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="class full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="dependentOn full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="productionUnits full type">
+
+```text
+{
+  estimate?: number | string | null,
+  description?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="standardTask full type">
+
+```text
+{
+  id?: string | number | null,
+  key?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="taxSchedule full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTaskGroup
+
+`projects.updateTaskGroup`
+
+Update a task group. Updates an existing task group by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.projects.updateTaskGroup({
+	key: '4',
+	memberFilter: {
+		object: 'projects/task',
+		filterExpression: 'and',
+		filters: [{
+			$eq: { billable: true },
+		}, {
+			$eq: { projectId: 'DIM - HCS' },
+		}],
+		orderBy: [{ id: 'asc' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the task group. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Name of the task group. |
+| `description` | `string \| number` | No | Provides additional descriptive context about the task group. |
+| `groupType` | `all` | No | Specifies the group membership for the task group, which determines how tasks are selected for inclusion in the group. All tasks that meet the `memberFilter` criteria are included in the group. <br /><br />When creating reports that use tasks in rows or columns, `groupType`, `memberFilter`, and `isDimensionStructure` determine which headings will appear in the report and the order in which they will be displayed. |
+| `memberFilter` | `object` | No | Defines the criteria used to select tasks to include in the task group. When `groupType` is set to `all`, all tasks that meet the criteria defined in the `memberFilter` are included in the group. |
+| `isDimensionStructure` | `boolean \| true \| false` | No | Indicates whether a dimension structure is created from the task group, which, if `true`, can be added to the rows or columns of a financial report. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="memberFilter full type">
+
+```text
+{
+  object?: string | number,
+  filters?: (
+    {
+      $eq?: {
+        id?: any,
+        name?: any,
+        measurements.area?: any,
+        status?: any,
+        billable?: any,
+        projectId?: any
+      }
+    } | {
+      $ne?: Record<string, string | number | null | number | string | null | number | string | null | boolean | true | false>
+    } | {
+      $lt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $lte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $gt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $gte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $in?: {
+        projectStatus.id?: any
+      }
+    } | {
+      $notIn?: Record<string, (string | number | number | string | number | string | boolean | true | false)[]>
+    } | {
+      $contains?: {
+        id?: any
+      }
+    } | {
+      $notContains?: Record<string, string | number | number | string | number | string>
+    } | {
+      $startsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notStartsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $endsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notEndsWith?: Record<string, string | number | number | string | number | string>
+    }
+  )[],
+  filterExpression?: string | number,
+  orderBy?: {
+    id?: any,
+    name?: any
+  }[],
+  size?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTaskObservedPercentCompleted
+
+`projects.updateTaskObservedPercentCompleted`
+
+Update a task observed percent completed object. Updates an existing task observed percent completed object by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.projects.updateTaskObservedPercentCompleted({ key: '1', notes: 'As of Jan 11, 2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the task observed percent completed object. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `asOfDate` | `string \| number` | No | Observation date. |
+| `percentComplete` | `string \| number` | No | Percent completed by the `asOfDate`. |
+| `notes` | `string \| number` | No | Note for the completion entry. |
+| `audit` | `object` | No | — |
+| `task` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTaskResource
+
+`projects.updateTaskResource`
+
+Update a task resource. Updates an existing task resource by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.projects.updateTaskResource({ key: '215', description: 'Resource of task RR-27-Q5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the task resource. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `planned` | `object` | No | Planned dates for the task resource. |
+| `actual` | `object` | No | Actual dates for the task resource. |
+| `duration` | `object` | No | Duration details for the task resource in hours. |
+| `percentComplete` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number \| null` | No | Description of the task resource. |
+| `isFullTime` | `boolean \| true \| false` | No | Indicates whether the task resource is fully booked. |
+| `isSoftBook` | `boolean \| true \| false` | No | Indicates whether the task resource is soft booked. |
+| `employee` | `object` | No | Employee assigned to the task resource. |
+| `employeeContact` | `any` | No | Set by Intacct; left out when sent. |
+| `project` | `any` | No | Set by Intacct; left out when sent. |
+| `task` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="planned full type">
+
+```text
+{
+  startDate?: string | number | null,
+  endDate?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="actual full type">
+
+```text
+{
+  startDate?: any,
+  endDate?: any
+}
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  planned?: number | string | null,
+  estimated?: number | string | null,
+  actual?: any,
+  approved?: any,
+  remaining?: any,
+  plannedBillable?: any,
+  estimatedBillable?: any,
+  actualBillable?: any,
+  approvedBillable?: any
+}
+```
+</Accordion>
+
+<Accordion title="employee full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number,
+  startDate?: any,
+  endDate?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

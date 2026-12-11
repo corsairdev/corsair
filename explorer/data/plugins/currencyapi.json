@@ -1,0 +1,857 @@
+{
+  "id": "currencyapi",
+  "displayName": "currencyapi",
+  "description": "Retrieve market and central bank exchange rates, convert currencies, and check available currencies and quota.",
+  "npmPackageName": "@corsair-dev/currencyapi",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 16,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "currencyapi.api.countries.list",
+      "shortPath": "countries.list",
+      "description": "Returns the list of countries known to currencyapi, including their associated currency information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, {}> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "currencyapi.api.currencies.list",
+      "shortPath": "currencies.list",
+      "description": "List supported currencies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currencies",
+            "optional": true,
+            "type": "(AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG)[]",
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "fiat | metal | crypto",
+            "description": "Filter the returned currencies by type."
+          },
+          {
+            "key": "as_html",
+            "optional": true,
+            "type": "boolean",
+            "description": "When `true`, returns an HTML table of currency codes and names instead of a JSON payload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ text: string, contentType: string | null } | { data?: Record<string, { symbol?: string | null, name?: string | null, symbol_native?: string | null, decimal_digits?: number | null, rounding?: number | null, code?: string | null, name_plural?: string | null, type?: string | null, countries?: string[] | null }> | null }"
+      }
+    },
+    {
+      "path": "currencyapi.api.official.compare",
+      "shortPath": "official.compare",
+      "description": "Compare one currency pair across central banks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base_currency",
+            "optional": false,
+            "type": "string",
+            "description": "The currency to convert from."
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string",
+            "description": "The currency to convert to. Must differ from `base_currency`."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Compare the publications for this date (format `YYYY-MM-DD`): each bank's newest publication on or before it, from up to 14 days before. Omit for each bank's newest publication."
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "string[]",
+            "description": "Comma-separated list of the central banks to compare (codes of `/v3/official/sources`, e.g. `ecb,fed`). By default every bank."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv | xlsx",
+            "description": "`json` (default), `csv` (`source,source_name,country,date,base_currency,currency,value,cross_rates,reference`) or `xlsx` (the same table as an Excel workbook, `official-compare.xlsx`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { meta?: { base_currency?: string | null, currency?: string | null, requested_date?: string | null | null, sources?: number | null, high?: number | null, low?: number | null, spread_pct?: number | null | null } | null, data?: { source?: string | null, source_name?: string | null, country?: string | null, date?: string | null, value?: number | null, cross_rates?: boolean | null, reference?: string | null | null }[] | null }"
+      }
+    },
+    {
+      "path": "currencyapi.api.official.get",
+      "shortPath": "official.get",
+      "description": "Official central bank exchange rates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "ecb | boe | cnb | nbp | norges | riksbank | nationalbanken | mnb | bnr | nbu | tcmb | nbm | nbrm | cbbh | cbr | nbg | cba | cbar | nbk | cbu | nbt | boi | pboc | bnm | bi | nrb | rba | fed | boc | bcb | bcra | bcrp | sfc | cbn | sarb",
+            "description": "The central bank whose official rates to return. See `/v3/official/sources` for each bank's currencies and history."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Date to get the official rates for (format `YYYY-MM-DD`). Omit for the newest publication. May be tomorrow, since some banks (e.g. the NBU) set their rate a day ahead."
+          },
+          {
+            "key": "base_currency",
+            "optional": true,
+            "type": "string",
+            "description": "The currency all values are relative to. Defaults to the bank's own currency, which gives the official values as published; any other currency the bank publishes gives cross rates calculated from them."
+          },
+          {
+            "key": "currencies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Comma-separated list of currency codes to include (e.g. `USD,GBP`). Codes the bank does not publish are left out. By default every currency of the publication is returned."
+          },
+          {
+            "key": "compare",
+            "optional": true,
+            "type": "market",
+            "description": "`market` adds the market rate of the publication day to each rate: `market`, that day's close from `/v3/historical` (for a publication dated today, the latest market rate at your plan's update interval), and `difference_pct`, (official / market − 1) × 100 with 4 decimals. Both are null where the market has no rate for the currency or the base currency. Adds `market_last_updated_at`, when that market rate is from."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv | xlsx",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has one row per currency and publication: `date,source,base_currency,currency,value,reference` (plus `market,difference_pct` with `compare=market`), values without exponent notation, ready for spreadsheets. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as the download `official.xlsx`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { meta?: { source?: string | null, source_name?: string | null, date?: string | null, requested_date?: string | null | null, base_currency?: string | null, source_base_currency?: string | null, cross_rates?: boolean | null, reference?: string | null | null, last_updated_at?: string | null, market_last_updated_at?: string | null | null } | null, data?: Record<string, { code?: string | null, value?: number | null, market?: number | null | null, difference_pct?: number | null | null }> | null }"
+      }
+    },
+    {
+      "path": "currencyapi.api.official.listRange",
+      "shortPath": "official.listRange",
+      "description": "Official central bank exchange rates for a date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "ecb | boe | cnb | nbp | norges | riksbank | nationalbanken | mnb | bnr | nbu | tcmb | nbm | nbrm | cbbh | cbr | nbg | cba | cbar | nbk | cbu | nbt | boi | pboc | bnm | bi | nrb | rba | fed | boc | bcb | bcra | bcrp | sfc | cbn | sarb",
+            "description": "The central bank whose official rates to return. See `/v3/official/sources` for each bank's currencies and history."
+          },
+          {
+            "key": "date_from",
+            "optional": false,
+            "type": "string",
+            "description": "First date of the range (format `YYYY-MM-DD`)."
+          },
+          {
+            "key": "date_to",
+            "optional": false,
+            "type": "string",
+            "description": "Last date of the range (format `YYYY-MM-DD`), at most 366 days after `date_from`."
+          },
+          {
+            "key": "base_currency",
+            "optional": true,
+            "type": "string",
+            "description": "The currency all values are relative to. Defaults to the bank's own currency, which gives the official values as published; any other currency the bank publishes gives cross rates calculated from them."
+          },
+          {
+            "key": "currencies",
+            "optional": true,
+            "type": "string[]",
+            "description": "Comma-separated list of currency codes to include (e.g. `USD,GBP`). Codes the bank does not publish are left out. By default every currency of the publication is returned."
+          },
+          {
+            "key": "compare",
+            "optional": true,
+            "type": "market",
+            "description": "`market` adds the market rate of the publication day to each rate: `market`, that day's close from `/v3/historical` (for a publication dated today, the latest market rate at your plan's update interval), and `difference_pct`, (official / market − 1) × 100 with 4 decimals. Both are null where the market has no rate for the currency or the base currency. Adds `market_last_updated_at`, when that market rate is from."
+          },
+          {
+            "key": "accuracy",
+            "optional": true,
+            "type": "day | week | month",
+            "description": "`day` (default): every publication. `week`: only the last publication of each week (Monday to Sunday). `month`: only the last publication of each month (the month-end rates)."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv | xlsx | datev | erpnext | odoo",
+            "description": "`json` (default), `csv` (`date,source,base_currency,currency,value,reference`, plus `market,difference_pct` with `compare=market`), `xlsx` (the same table as an Excel workbook, `official-range.xlsx`), or a file to import into accounting software: `datev` (rates against EUR only), `erpnext` or `odoo` (exactly one currency)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { meta?: { source?: string | null, source_name?: string | null, base_currency?: string | null, source_base_currency?: string | null, cross_rates?: boolean | null } | null, data?: { date?: string | null, reference?: string | null | null, currencies?: Record<string, { code?: string | null, value?: number | null, market?: number | null | null, difference_pct?: number | null | null }> | null, market_last_updated_at?: string | null | null }[] | null }"
+      }
+    },
+    {
+      "path": "currencyapi.api.official.listSources",
+      "shortPath": "official.listSources",
+      "description": "List central bank sources.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string",
+            "description": "Only banks that publish a rate for this currency, or publish against it."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "europe | asia | africa | north-america | south-america | oceania",
+            "description": "Only banks in this region."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, { code?: string | null, name?: string | null, country?: string | null, region?: string | null, base_currency?: string | null, rate_type?: string | null, schedule?: string | null, website?: string | null, history?: { from?: string | null, to?: string | null } | null | null, currencies?: string[] | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "currencyapi.api.rates.convert",
+      "shortPath": "rates.convert",
+      "description": "Convert a value between currencies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number",
+            "description": "The value to convert. Must be greater than 0 and at most 10^18. Required unless `values` is sent; not together with `values`."
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "number[]",
+            "description": "Up to 100 values to convert (each greater than 0 and at most 10^18), comma-separated or as `values[]=`. `data` becomes a list with one entry per value, in the order sent. The request costs one request."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Optional date to convert against historical rates (format `YYYY-MM-DD`). Must be at least one day in the past. Omit for the latest rates. Not together with `datetime`."
+          },
+          {
+            "key": "datetime",
+            "optional": true,
+            "type": "string",
+            "description": "Convert at this moment within your plan's intraday history (ISO 8601): the rate of the minute, quarter hour or hour it falls in, as `/v3/rate` finds it. `meta.last_updated_at` is that point. Needs a plan with intraday updates (`403` on daily plans); moments beyond the plan's history return a `422`."
+          },
+          {
+            "key": "base_currency",
+            "optional": true,
+            "type": "AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG",
+            "description": "A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto)."
+          },
+          {
+            "key": "currencies",
+            "optional": true,
+            "type": "(AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG)[]",
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "fiat | metal | crypto",
+            "description": "Filter the returned currencies by type."
+          },
+          {
+            "key": "round_step",
+            "optional": true,
+            "type": "number",
+            "description": "Adds `rounded`: every converted value rounded to a multiple of this step (greater than 0, at most 10^18), e.g. `0.05`, `1` or `10`. Not together with `price_ending`; not with `shape=compact`."
+          },
+          {
+            "key": "price_ending",
+            "optional": true,
+            "type": "number",
+            "description": "Adds `rounded`: every converted value rounded to a price with this ending (at least 0, below 1), e.g. `0.99` turns 10.97 into 10.99. Not together with `round_step`; not with `shape=compact`."
+          },
+          {
+            "key": "round_mode",
+            "optional": true,
+            "type": "nearest | up | down",
+            "description": "How `round_step` and `price_ending` round: to the `nearest` candidate (default), always `up` or always `down`."
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Adds `formatted`: every converted value as text in this ICU locale (e.g. `de_AT`, `en-US`), with the currency's symbol and decimal places (at most 8; none with a whole-number `round_step`). With rounding, the rounded price is formatted. An unknown locale returns a `422`. Not with `shape=compact`."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "default | compact",
+            "description": "`default`: every rate as `{\"code\": \"EUR\", \"value\": 0.918456}`. `compact`: plain values, `\"EUR\": 0.918456`."
+          },
+          {
+            "key": "precision",
+            "optional": true,
+            "type": "number",
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1)."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv | xlsx",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { meta?: { last_updated_at?: string | null, base_currency?: string | null, date?: string | null, value?: number | null, change_since?: string | null } | null, data?: Record<string, { code?: string | null, value?: number | null, inverse?: number | null | null, change?: number | null | null, change_pct?: number | null | null, rounded?: number | null, formatted?: string | null } | number> | null } | { meta?: { last_updated_at?: string | null, base_currency?: string | null, values?: number[] | null, date?: string | null } | null, data?: { value?: number | null, currencies?: Record<string, { code?: string | null, value?: number | null, inverse?: number | null | null, change?: number | null | null, change_pct?: number | null | null, rounded?: number | null, formatted?: string | null } | number> | null }[] | null }"
+      }
+    },
+    {
+      "path": "currencyapi.api.rates.getAverage",
+      "shortPath": "rates.getAverage",
+      "description": "Average, low and high rates per month, quarter or year.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date_from",
+            "optional": false,
+            "type": "string",
+            "description": "First day (`YYYY-MM-DD`), 1999-01-01 or later."
+          },
+          {
+            "key": "date_to",
+            "optional": false,
+            "type": "string",
+            "description": "Last day (`YYYY-MM-DD`), yesterday at the latest."
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "month | quarter | year | total",
+            "description": "How to group the days."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "ecb | boe | cnb | nbp | norges | riksbank | nationalbanken | mnb | bnr | nbu | tcmb | nbm | nbrm | cbbh | cbr | nbg | cba | cbar | nbk | cbu | nbt | boi | pboc | bnm | bi | nrb | rba | fed | boc | bcb | bcra | bcrp | sfc | cbn | sarb",
+            "description": "Average a central bank's official publications instead of market rates (see `/v3/official/sources`). Rates are then against the bank's own currency unless `base_currency` is set, `date_from` and `date_to` may be at most 366 days apart, `days` counts publications and currencies are those the bank publishes. Cannot be combined with `type`."
+          },
+          {
+            "key": "base_currency",
+            "optional": true,
+            "type": "AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG",
+            "description": "A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto)."
+          },
+          {
+            "key": "currencies",
+            "optional": true,
+            "type": "(AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG)[]",
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "fiat | metal | crypto",
+            "description": "Filter the returned currencies by type."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv | xlsx",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { meta?: { source?: string | null, base_currency?: string | null, period?: string | null, date_from?: string | null, date_to?: string | null } | null, data?: { period?: string | null, date_from?: string | null, date_to?: string | null, days?: number | null, currencies?: Record<string, { code?: string | null, value?: number | null, min?: number | null, max?: number | null }> | null }[] | null }"
+      }
+    },
+    {
+      "path": "currencyapi.api.rates.getFluctuation",
+      "shortPath": "rates.getFluctuation",
+      "description": "How rates changed between two dates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date_from",
+            "optional": false,
+            "type": "string",
+            "description": "First day (`YYYY-MM-DD`)."
+          },
+          {
+            "key": "date_to",
+            "optional": false,
+            "type": "string",
+            "description": "Last day (`YYYY-MM-DD`), on or after `date_from`."
+          },
+          {
+            "key": "base_currency",
+            "optional": true,
+            "type": "AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG",
+            "description": "A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto)."
+          },
+          {
+            "key": "currencies",
+            "optional": true,
+            "type": "(AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG)[]",
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "fiat | metal | crypto",
+            "description": "Filter the returned currencies by type."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv | xlsx",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { meta?: { base_currency?: string | null, date_from?: string | null, date_to?: string | null } | null, data?: Record<string, { code?: string | null, start_rate?: number | null, end_rate?: number | null, change?: number | null, change_pct?: number | null, high?: number | null | null, low?: number | null | null, average?: number | null | null }> | null }"
+      }
+    },
+    {
+      "path": "currencyapi.api.rates.getHistorical",
+      "shortPath": "rates.getHistorical",
+      "description": "Historical exchange rates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Date to retrieve historical rates for (format `YYYY-MM-DD`). Required unless `dates` is sent; not together with `dates`."
+          },
+          {
+            "key": "dates",
+            "optional": true,
+            "type": "string[]",
+            "description": "Up to 31 dates (format `YYYY-MM-DD`), comma-separated or as `dates[]=`. Each date is answered once, oldest first, and costs one request."
+          },
+          {
+            "key": "base_currency",
+            "optional": true,
+            "type": "AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG",
+            "description": "A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto)."
+          },
+          {
+            "key": "currencies",
+            "optional": true,
+            "type": "(AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG)[]",
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "fiat | metal | crypto",
+            "description": "Filter the returned currencies by type."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "default | compact",
+            "description": "`default`: every rate as `{\"code\": \"EUR\", \"value\": 0.918456}`. `compact`: plain values, `\"EUR\": 0.918456`."
+          },
+          {
+            "key": "inverse",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` adds `inverse` to every rate: the value of one unit of the currency in the base currency (1 / value). Not with `shape=compact`."
+          },
+          {
+            "key": "precision",
+            "optional": true,
+            "type": "number",
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1)."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv | xlsx",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { meta?: { last_updated_at?: string | null, base_currency?: string | null, date?: string | null, value?: number | null, change_since?: string | null } | null, data?: Record<string, { code?: string | null, value?: number | null, inverse?: number | null | null, change?: number | null | null, change_pct?: number | null | null, rounded?: number | null, formatted?: string | null } | number> | null } | { meta?: { base_currency?: string | null, dates?: string[] | null } | null, data?: Record<string, Record<string, { code?: string | null, value?: number | null, inverse?: number | null | null, change?: number | null | null, change_pct?: number | null | null, rounded?: number | null, formatted?: string | null } | number>> | null }"
+      }
+    },
+    {
+      "path": "currencyapi.api.rates.getLatest",
+      "shortPath": "rates.getLatest",
+      "description": "Latest exchange rates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base_currency",
+            "optional": true,
+            "type": "AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG",
+            "description": "A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto)."
+          },
+          {
+            "key": "currencies",
+            "optional": true,
+            "type": "(AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG)[]",
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "fiat | metal | crypto",
+            "description": "Filter the returned currencies by type."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "change",
+            "description": "`change` adds `change` and `change_pct` to every rate: the difference to the close of the day before `last_updated_at` (`meta.change_since`), computed like `/v3/fluctuation`. Null when that close has no rate for the currency. Not with `shape=compact`."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "default | compact",
+            "description": "`default`: every rate as `{\"code\": \"EUR\", \"value\": 0.918456}`. `compact`: plain values, `\"EUR\": 0.918456`."
+          },
+          {
+            "key": "inverse",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` adds `inverse` to every rate: the value of one unit of the currency in the base currency (1 / value). Not with `shape=compact`."
+          },
+          {
+            "key": "precision",
+            "optional": true,
+            "type": "number",
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1)."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv | xlsx",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { meta?: { last_updated_at?: string | null, base_currency?: string | null, date?: string | null, value?: number | null, change_since?: string | null } | null, data?: Record<string, { code?: string | null, value?: number | null, inverse?: number | null | null, change?: number | null | null, change_pct?: number | null | null, rounded?: number | null, formatted?: string | null } | number> | null }"
+      }
+    },
+    {
+      "path": "currencyapi.api.rates.getMatrix",
+      "shortPath": "rates.getMatrix",
+      "description": "Cross rates between several currencies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currencies",
+            "optional": false,
+            "type": "(AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG)[]",
+            "description": "2 to 25 currency codes, comma-separated (e.g. `USD,EUR,GBP`) or as `currencies[]=`. Rows and columns keep this order."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "The close of this past day (format `YYYY-MM-DD`)."
+          },
+          {
+            "key": "precision",
+            "optional": true,
+            "type": "number",
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1)."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv | xlsx",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { meta?: { last_updated_at?: string | null, currencies?: string[] | null } | null, data?: Record<string, Record<string, number | null>> | null }"
+      }
+    },
+    {
+      "path": "currencyapi.api.rates.getPair",
+      "shortPath": "rates.getPair",
+      "description": "Exchange rate of one currency pair.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG",
+            "description": "A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto)."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG",
+            "description": "A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto)."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "The close of this past day (format `YYYY-MM-DD`). Not together with `datetime`."
+          },
+          {
+            "key": "datetime",
+            "optional": true,
+            "type": "string",
+            "description": "A moment within your plan's intraday history (ISO 8601). A moment not stored yet gets the newest rate."
+          },
+          {
+            "key": "precision",
+            "optional": true,
+            "type": "number",
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1)."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv | text | xlsx",
+            "description": "`json` (default), `csv` (`from,to,rate,inverse,last_updated_at`), `xlsx` (the same table as an Excel workbook, `rate.xlsx`) or `text` (only the rate, as plain text without exponent notation)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { text: string, contentType: string | null } | { meta?: { last_updated_at?: string | null } | null, data?: { from?: string | null, to?: string | null, rate?: number | null, inverse?: number | null | null } | null }"
+      }
+    },
+    {
+      "path": "currencyapi.api.rates.listOhlc",
+      "shortPath": "rates.listOhlc",
+      "description": "Hourly or daily OHLC candles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currencies",
+            "optional": false,
+            "type": "(AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG)[]",
+            "description": "1 to 10 currency codes, comma-separated (e.g. `EUR,GBP`) or as `currencies[]=`."
+          },
+          {
+            "key": "base_currency",
+            "optional": true,
+            "type": "AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG",
+            "description": "A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto)."
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "hour | day",
+            "description": "The length of each candle."
+          },
+          {
+            "key": "datetime_start",
+            "optional": false,
+            "type": "string",
+            "description": "Start of the range as an ISO 8601 datetime or date (e.g. `2026-09-29T00:00:00Z`). The first candle is the one this moment falls in."
+          },
+          {
+            "key": "datetime_end",
+            "optional": false,
+            "type": "string",
+            "description": "End of the range as an ISO 8601 datetime or date, on or after `datetime_start`. The last candle is the one this moment falls in."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "default | compact",
+            "description": "`default`: every rate as `{\"code\": \"EUR\", \"value\": 0.918456}`. `compact`: plain values, `\"EUR\": 0.918456`."
+          },
+          {
+            "key": "precision",
+            "optional": true,
+            "type": "number",
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1)."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv | xlsx",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { meta?: { base_currency?: string | null, interval?: string | null, datetime_start?: string | null, datetime_end?: string | null } | null, data?: Record<string, ({ datetime?: string | null, open?: number | null, high?: number | null, low?: number | null, close?: number | null } | [string, number, number, number, number])[]> | null }"
+      }
+    },
+    {
+      "path": "currencyapi.api.rates.listRange",
+      "shortPath": "rates.listRange",
+      "description": "Historical exchange rates for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datetime_start",
+            "optional": false,
+            "type": "string",
+            "description": "Start of the range as an ISO 8601 datetime (e.g. `2021-11-30T23:59:59Z`). Must be before or equal to `datetime_end`."
+          },
+          {
+            "key": "datetime_end",
+            "optional": false,
+            "type": "string",
+            "description": "End of the range as an ISO 8601 datetime (e.g. `2021-12-31T23:59:59Z`). Must be after or equal to `datetime_start`."
+          },
+          {
+            "key": "accuracy",
+            "optional": true,
+            "type": "day | hour | quarter_hour | minute | week | month",
+            "description": "The interval accuracy of the returned data."
+          },
+          {
+            "key": "base_currency",
+            "optional": true,
+            "type": "AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG",
+            "description": "A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto)."
+          },
+          {
+            "key": "currencies",
+            "optional": true,
+            "type": "(AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLF | CLP | CNH | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL | XPT | XPD | BTC | ETH | BNB | XRP | SOL | DOT | AVAX | MATIC | LTC | ADA | USDT | USDC | DAI | ARB | OP | TRX | VES | STN | MRU | ZWG | SLE | XCG)[]",
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "fiat | metal | crypto",
+            "description": "Filter the returned currencies by type."
+          },
+          {
+            "key": "orient",
+            "optional": true,
+            "type": "datetime | currency",
+            "description": "`datetime` (default): one point per datetime. `currency`: one series per currency, keyed by code."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "default | compact",
+            "description": "`default`: every rate as `{\"code\": \"EUR\", \"value\": 0.918456}`. `compact`: plain values, `\"EUR\": 0.918456`."
+          },
+          {
+            "key": "precision",
+            "optional": true,
+            "type": "number",
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1)."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv | xlsx",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { meta?: { base_currency?: string | null, accuracy?: string | null, datetime_start?: string | null, datetime_end?: string | null } | null, data?: { datetime?: string | null, currencies?: Record<string, { code?: string | null, value?: number | null, inverse?: number | null | null, change?: number | null | null, change_pct?: number | null | null, rounded?: number | null, formatted?: string | null } | number> | null }[] | Record<string, ({ datetime?: string | null, value?: number | null } | [string, number])[]> | null }"
+      }
+    },
+    {
+      "path": "currencyapi.api.status.get",
+      "shortPath": "status.get",
+      "description": "Account quota status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id?: number | null, account_id_str?: string | null, quotas?: { month?: { total?: number | null, used?: number | null, remaining?: number | null } | null, grace?: { total?: number | null, used?: number | null, remaining?: number | null } | null } | null, plan?: { name?: string | null | null, interval?: string | null | null, price_id?: string | null | null, free?: boolean | null | null, custom?: boolean | null, status?: string | null | null, renews_at?: string | null | null, scheduled?: { name?: string | null | null, interval?: string | null | null, starts_at?: string | null } | null | null, upgrade_url?: string | null | null, plans_url?: string | null } | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "finance"
+}

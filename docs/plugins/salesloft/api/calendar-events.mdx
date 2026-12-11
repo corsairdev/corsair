@@ -1,0 +1,539 @@
+---
+title: "Salesloft API: Calendar Events"
+sidebarTitle: "Calendar Events"
+description: "Salesloft API reference for Calendar Events: 6 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## availability
+
+`calendarEvents.availability`
+
+Fetches available time slots for a user's calendar within the specified date range. This endpoint returns periods of free time that can be used for scheduling meetings. The endpoint validates date ranges and duration values, and returns availability data based on the user's calendar settings and existing events.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.calendarEvents.availability({ start_date: '2026-12-15', end_date: '2026-12-22', duration: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Availability start date |
+| `end_date` | `string` | Yes | Availability end date |
+| `duration` | `number` | Yes | Duration of desired open time in minutes |
+| `client_tz` | `string` | No | Browser timezone |
+| `with_slots` | `boolean` | No | Include available slots |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  calendar_date?: string | null,
+  meeting_duration?: number | null,
+  total_available_count?: number | null,
+  calendar_available_times?: {
+    start_time?: string | null,
+    end_time?: string | null,
+    available_count?: number | null,
+    slots?: {
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`calendarEvents.create`
+
+Creates a new Meeting in the user's calendar. This endpoint supports both external calendar synchronization and internal-only event creation for CRM tracking. You can create meetings with attendees, time slots, and additional details, and optionally prevent syncing to external calendars. Sends the calendar invitation to every guest unless do_not_sync_external_calendar is true or the calendar is internal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.calendarEvents.create({
+	calendar_id: 'primary',
+	calendar_type: 'internal',
+	title: 'Intro call',
+	start_time: '2026-12-15T15:00:00.000000-05:00',
+	end_time: '2026-12-15T15:30:00.000000-05:00',
+	person_id: '1',
+	do_not_sync_external_calendar: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | No | Calendar id |
+| `calendar_type` | `gmail \| azure \| nylas \| cerebro \| external \| internal` | No | Calendar type. Supported values: gmail, azure, nylas, cerebro, external, internal. Use 'internal' for events that should not sync to external calendars. |
+| `title` | `string` | No | Title of the meeting |
+| `description` | `string` | No | Description of the meeting |
+| `start_time` | `string` | No | Start time of the meeting |
+| `end_time` | `string` | No | End time of the meeting |
+| `location` | `string` | No | Location of the meeting |
+| `on_behalf_of` | `string` | No | User GUID on behalf of whom meeting is created |
+| `recipient_name` | `string` | No | Recipient name of the meeting |
+| `recipient_email` | `string` | No | Recipient email of the meeting |
+| `recipient_company` | `string` | No | Recipient company of the meeting |
+| `recipient_phone` | `string` | No | Recipient phone of the meeting |
+| `guests` | `string[]` | No | Emails of attendees to invite |
+| `partial_persons` | `string[]` | No | Emails of attendees that do not yet exist as Salesloft people; merged into guests when the event is on-demand and the ENABLE_LOG_MEETING_CREATE_PERSON flag is enabled. Must contain valid emails and at most 15 entries. |
+| `mark_busy` | `boolean` | No | Mark the event as busy on the calendar |
+| `person_id` | `string` | No | Associated person ID |
+| `meeting_detail` | `string` | No | Meeting details |
+| `meeting_type_id` | `number` | No | Meeting type ID |
+| `cadence_id` | `number` | No | Cadence ID |
+| `enable_dynamic_location` | `boolean` | No | Enable dynamic location for the meeting |
+| `crm_references` | `object` | No | CRM references of the meeting |
+| `do_not_notify_organizer` | `boolean` | No | Prevent notifications to the organizer |
+| `do_not_sync_external_calendar` | `boolean` | No | Prevent event from syncing to external calendar |
+| `ignored_meeting_ids` | `string[]` | No | List of ID's of events on the User's calendar to ignore when calculating availability. |
+| `crm_custom_fields` | `object` | No | Activities custom fields |
+| `notes` | `string` | No | Notes for the event |
+
+<AccordionGroup>
+<Accordion title="crm_references full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="crm_custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  i_cal_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calendarEvents.list`
+
+Returns all calendar events, paginated and filtered by the date.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.calendarEvents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `sort_by` | `start_time` | No | Key to sort on, must be one of: start_time. Defaults to start_time |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `start_time` | `string` | No | Lower bound (inclusive) for a calendar event's end time to filter by. Must be in ISO 8601 format. Example: `2022-02-14T10:12:59+00:00`. |
+| `end_time` | `string` | No | Upper bound (exclusive) for a calendar event's start time to filter by. Must be in ISO 8601 format. Example: `2022-02-14T10:12:59+00:00`. |
+| `user_guid` | `string` | No | user_guid of the user who created or included as a guest to the event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  series_master_event_id?: string | null,
+  attendees?: {
+  }[] | null,
+  previous_values?: {
+  } | null,
+  title?: string | null,
+  created_at?: string | null,
+  time_zone?: string | null,
+  organizer?: string | null,
+  recurring_interval?: string | null,
+  body_html?: string | null,
+  calendar_id?: string | null,
+  busy?: boolean | null,
+  conference_data?: {
+  } | null,
+  status?: string | null,
+  out_of_office_properties?: {
+  } | null,
+  canceled_at?: string | null,
+  recurring?: boolean | null,
+  provider?: string | null,
+  meeting_link?: string | null,
+  updated_at?: string | null,
+  i_cal_uid?: string | null,
+  all_day?: boolean | null,
+  tenant_id?: number | null,
+  is_performed_by_organizer?: boolean | null,
+  creator?: string | null,
+  description?: string | null,
+  id?: string | null,
+  last_occurrence_at?: string | null,
+  recurrence?: string[] | null,
+  start_time?: string | null,
+  html_link?: string | null,
+  end_time?: string | null,
+  user_guid?: string | null,
+  extended_properties?: {
+  } | null,
+  location?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWithRecurring
+
+`calendarEvents.listWithRecurring`
+
+Returns all calendar events including expanded recurring event occurrences, paginated and filtered by date. This endpoint includes performance optimizations for handling recurring events efficiently.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.calendarEvents.listWithRecurring({ start_time: '2026-12-15T00:00:00Z', end_time: '2026-12-22T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `sort_by` | `start_time` | No | Key to sort on, must be one of: start_time. Defaults to start_time |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `start_time` | `string` | Yes | Lower bound (inclusive) for a calendar event's end time to filter by. Must be in ISO 8601 format. Example: `2022-02-14T10:12:59+00:00`. |
+| `end_time` | `string` | Yes | Upper bound (exclusive) for a calendar event's start time to filter by. Must be in ISO 8601 format. Example: `2022-02-14T10:12:59+00:00`. |
+| `user_guid` | `string` | No | user_guid of the user who created or included as a guest to the event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  series_master_event_id?: string | null,
+  attendees?: {
+  }[] | null,
+  previous_values?: {
+  } | null,
+  title?: string | null,
+  created_at?: string | null,
+  time_zone?: string | null,
+  organizer?: string | null,
+  recurring_interval?: string | null,
+  body_html?: string | null,
+  calendar_id?: string | null,
+  busy?: boolean | null,
+  conference_data?: {
+  } | null,
+  status?: string | null,
+  out_of_office_properties?: {
+  } | null,
+  canceled_at?: string | null,
+  recurring?: boolean | null,
+  provider?: string | null,
+  meeting_link?: string | null,
+  updated_at?: string | null,
+  i_cal_uid?: string | null,
+  all_day?: boolean | null,
+  tenant_id?: number | null,
+  is_performed_by_organizer?: boolean | null,
+  creator?: string | null,
+  description?: string | null,
+  id?: string | null,
+  last_occurrence_at?: string | null,
+  recurrence?: string[] | null,
+  start_time?: string | null,
+  html_link?: string | null,
+  end_time?: string | null,
+  user_guid?: string | null,
+  extended_properties?: {
+  } | null,
+  location?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`calendarEvents.update`
+
+Updates a meeting, by ID only.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.calendarEvents.update({ id: '1', no_show: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Meeting ID |
+| `no_show` | `boolean` | No | Whether the meeting is a No Show meeting |
+| `status` | `pending \| booked \| failed \| retry` | No | Status of the meeting creation progress. Possible values are: pending, booked, failed, retry |
+| `reschedule_status` | `pending \| booked \| failed \| retry` | No | Status of the meeting rescheduling progress. Possible values are: pending, booked, failed, retry |
+| `event_id` | `string` | No | Meeting ID from the calendar provider |
+| `i_cal_uid` | `string` | No | Meeting unique identifier (iCalUID) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  i_cal_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`calendarEvents.upsert`
+
+Upserts a calendar event object. Upsert key is a combination of `id` and `i_cal_uid` scoped to the given `calendar_id`. Bulk operations: This endpoint is used for bulk operations, see [bulk jobs](https://developers.salesloft.com/docs/platform/bulk-jobs) for integration instructions. Use `calendar/events/upsert` as an event type, and this spec as a data spec. This endpoint should be used directly for the time sensitive calendar event updates.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.calendarEvents.upsert({
+	id: 'evt_7c1d',
+	i_cal_uid: '7c1d2f4a@acme.example',
+	start_time: '2026-12-15T15:00:00.000000-05:00',
+	end_time: '2026-12-15T15:30:00.000000-05:00',
+	calendar_id: 'primary',
+	title: 'Intro call',
+	status: 'confirmed',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upsert_key` | `any[]` | No | This parameter customizes the keys used for identifying events in our database. Default: `["id", "i_cal_uid"]`. By default, events are identified based on both :id and :i_cal_uid fields. Example: If `:upsert_key` is set to `["id"]`, events will be identified using :id & :user_guid as keys. This will help prevent creating duplicates in cases where i_cal_uid changes during event updates. |
+| `updated_at` | `string` | No | Last modification time of the event in the ISO 8601 format with a time zone offset. The event will not be updated if the 'updated_at' timestamp from the payload is earlier than the one in the database. Example: `2022-02-14T10:12:59+00:00`. |
+| `transparency` | `opaque \| transparent` | No | Transparency of the calendar event. Possible values: `opaque`, `transparent`. Example: `opaque`. |
+| `title` | `string` | No | Title of the calendar event |
+| `status` | `confirmed \| tentative \| cancelled` | No | Status of the calendar event. Depending on the status, the calendar event will or will not impact user's availability. Possible values: `confirmed`, `tentative`, `cancelled`. Example: `confirmed`. |
+| `start_time` | `string` | Yes | Start time of the calendar event, as a combined date-time value in the ISO 8601 format with a time zone offset. Example: `2022-02-14T10:12:59+00:00`. |
+| `recurring` | `boolean` | No | Should be set to `true` if this is one of recurring series calendar event. |
+| `recurrence` | `any[]` | No | List of RRULE for a recurring event, as specified in RFC5545. This field is omitted for single events or instances of recurring events. For recurring events, you can optionally include the 'UNTIL' key to specify the date/time after which the recurrence rule should stop repeating. The 'UNTIL' value must be in UTC and in the format 'YYYYMMDD'T'HHMMSS'Z'. Example: `["RRULE:FREQ=DAILY;INTERVAL=1;UNTIL=20230731T000000Z"]` |
+| `organizer` | `string` | No | Email address of the organizer |
+| `location` | `string` | No | Location of the calendar event as free-form text. |
+| `id` | `string` | Yes | Id of the calendar event, different for each occurrence in a recurring series. Used as an upsert key. |
+| `i_cal_uid` | `string` | Yes | icalUID of the calendar event. Unique identifier for a calendar event across calendars. Used as an upsert key. |
+| `end_time` | `string` | Yes | End time of the calendar event, as a combined date-time value in the ISO 8601 format with a time zone offset. Example: `2022-02-14T10:12:59+00:00`. |
+| `description` | `string` | No | Description of the calendar event |
+| `canceled_at` | `string` | No | Cancellation time of the calendar event, as a combined date-time value in the ISO 8601 format with a time zone offset. Example: `2022-02-14T10:12:59+00:00`. |
+| `calendar_id` | `string` | Yes | Calendar ID of the calendar event owner. For the External Calendar connection use `external_{salesloft_user_guid}` format. Example: `external_00210d1a-df8a-459f-af75-89b953b618b0`. |
+| `busy` | `boolean` | No | Should be set to `true` if the user is busy during the calendar event. Can be used in exchange with transparency param. Busy param has higher priority. Default: `true`. |
+| `attendees` | `object[]` | No | The attendees of the calendar event. |
+| `all_day` | `boolean` | No | Should be set to `true` for all day calendar events. |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  name?: string,
+  email?: string,
+  status?: needsAction | accepted | tentative | declined,
+  organizer?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  series_master_event_id?: string | null,
+  attendees?: {
+  }[] | null,
+  previous_values?: {
+  } | null,
+  title?: string | null,
+  created_at?: string | null,
+  time_zone?: string | null,
+  organizer?: string | null,
+  recurring_interval?: string | null,
+  body_html?: string | null,
+  calendar_id?: string | null,
+  busy?: boolean | null,
+  conference_data?: {
+  } | null,
+  status?: string | null,
+  out_of_office_properties?: {
+  } | null,
+  canceled_at?: string | null,
+  recurring?: boolean | null,
+  provider?: string | null,
+  meeting_link?: string | null,
+  updated_at?: string | null,
+  i_cal_uid?: string | null,
+  all_day?: boolean | null,
+  tenant_id?: number | null,
+  is_performed_by_organizer?: boolean | null,
+  creator?: string | null,
+  description?: string | null,
+  id?: string | null,
+  last_occurrence_at?: string | null,
+  recurrence?: string[] | null,
+  start_time?: string | null,
+  html_link?: string | null,
+  end_time?: string | null,
+  user_guid?: string | null,
+  extended_properties?: {
+  } | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

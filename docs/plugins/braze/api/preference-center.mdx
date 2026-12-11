@@ -1,0 +1,251 @@
+---
+title: "Braze API: Preference Center"
+sidebarTitle: "Preference Center"
+description: "Braze API reference for Preference Center: 5 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`preferenceCenter.create`
+
+Create preference center.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.preferenceCenter.create({ name: 'loyalty_members', preference_center_page_html: '<main><h1>Email preferences</h1></main>', confirmation_page_html: '<main><h1>Preferences saved</h1></main>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the preference center that meets the following requirements: - Only contains letters, numbers, hyphens, and underscores - Does not have spaces The preference center name can't be edited after it's created. |
+| `preference_center_title` | `string` | No | The title for the preference center and confirmation pages. If a title is not specified, the title of the pages will default to "Preference Center". |
+| `preference_center_page_html` | `string` | Yes | The HTML for the preference center page. For the Liquid tags you can include in it, see [Liquid tags](#liquid-tags). |
+| `confirmation_page_html` | `string` | Yes | The HTML for the confirmation page. |
+| `state` | `active \| draft` | No | Choose `active` or `draft`. Defaults to `active` if not specified. |
+| `options` | `object` | No | Attributes: `meta-viewport-content`: When present, a `viewport` meta tag will be added to the page with `content= <value of attribute>`. `links-tags`: Set a favicon for the page. When set, a `<link>` tag with a rel attribute is added to the page. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  meta-viewport-content?: string,
+  links-tags?: {
+    rel: icon | shortcut icon | apple-touch-icon,
+    type?: image/png | image/svg | image/gif | image/x-icon | image/svg+xml | mask-icon,
+    sizes?: string,
+    color?: string,
+    href: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preference_center_api_id` | `string \| null` | No | The ID for your preference center. |
+| `liquid_tag` | `string \| null` | No | The Liquid tag for this preference center. |
+| `created_at` | `string \| null` | No | When the preference center was created, in ISO 8601 format. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`preferenceCenter.get`
+
+View details for preference center.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.preferenceCenter.get({ preferenceCenterExternalID: 'cf551b98-4e58-5a3c-9239-83c4bacea1c9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preferenceCenterExternalID` | `string` | Yes | The ID for your preference center. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the preference center. |
+| `preference_center_api_id` | `string \| null` | No | The ID for your preference center. |
+| `created_at` | `string \| null` | No | When the preference center was created, in ISO 8601 format. |
+| `updated_at` | `string \| null` | No | When the preference center was last updated, in ISO 8601 format. |
+| `preference_center_title` | `string \| null` | No | The title for the preference center and confirmation pages. |
+| `preference_center_page_html` | `string \| null` | No | The HTML for the preference center page. |
+| `confirmation_page_html` | `string \| null` | No | The HTML for the confirmation page. |
+| `redirect_page_html` | `string \| null \| null` | No | The HTML for the redirect page, or `null` if the preference center has none. |
+| `preference_center_options` | `object \| null` | No | — |
+| `state` | `string \| null` | No | Whether the preference center is `active` or `draft`. |
+
+<AccordionGroup>
+<Accordion title="preference_center_options full type">
+
+```text
+{
+  meta-viewport-content?: string | null,
+  links-tags?: {
+    rel?: string | null,
+    type?: string | null,
+    sizes?: string | null,
+    color?: string | null,
+    href?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUserUrl
+
+`preferenceCenter.getUserUrl`
+
+Generate preference center URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.preferenceCenter.getUserUrl({ preferenceCenterExternalID: 'cf551b98-4e58-5a3c-9239-83c4bacea1c9', userID: 'customer-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preferenceCenterExternalID` | `string` | Yes | The ID for your preference center. This is the preference center's `preference_center_api_id`. |
+| `userID` | `string` | Yes | The user ID. This is the external ID for a user (`external_id`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preference_center_url` | `string \| null` | No | The preference center URL for this user. |
+
+
+
+---
+
+## list
+
+`preferenceCenter.list`
+
+List preference centers.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.preferenceCenter.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preference_centers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="preference_centers full type">
+
+```text
+{
+  name?: string | null,
+  preference_center_api_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`preferenceCenter.replace`
+
+Update preference center.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.preferenceCenter.replace({ preferenceCenterExternalID: 'cf551b98-4e58-5a3c-9239-83c4bacea1c9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preferenceCenterExternalID` | `string` | Yes | The ID for your preference center. |
+| `name` | `string` | No | The preference center name can't be edited after it's created, so this endpoint ignores `name`. |
+| `preference_center_page_html` | `string` | No | The HTML for the preference center page. |
+| `preference_center_title` | `string` | No | The title for the preference center and confirmation pages. If a title is not specified, the title of the pages will default to "Preference Center". |
+| `confirmation_page_html` | `string` | No | The HTML for the confirmation page. |
+| `state` | `active \| draft` | No | Choose `active` or `draft`. You can't change an active preference center to `draft`. |
+| `options` | `object` | No | Attributes: `meta-viewport-content`: When present, a `viewport` meta tag will be added to the page with `content= <value of attribute>`. `links-tags`: Set a favicon for the page. When set, a `<link>` tag with a rel attribute is added to the page. Each attribute you send replaces that attribute on the preference center. Attributes you omit keep their current values. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  meta-viewport-content?: string,
+  links-tags?: {
+    rel: icon | shortcut icon | apple-touch-icon,
+    type?: image/png | image/svg | image/gif | image/x-icon | image/svg+xml | mask-icon,
+    sizes?: string,
+    color?: string,
+    href: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preference_center_api_id` | `string \| null` | No | The ID for your preference center. |
+| `created_at` | `string \| null` | No | When the preference center was created, in ISO 8601 format. |
+| `updated_at` | `string \| null` | No | When the preference center was last updated, in ISO 8601 format. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,117 @@
+---
+title: "Sixtyfour API: Templates"
+sidebarTitle: "Templates"
+description: "Sixtyfour API reference for Templates: 2 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTemplate
+
+`templates.getTemplate`
+
+Returns one template with its blocks. Free. A template your organization owns needs your API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.templates.getTemplate({ template_id: 'icp-fit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string \| null` | No | Template ID. A readable name such as `personal-email-enrichment` for a Sixtyfour template, or `<org_id>:<name>` for one your organization owns. |
+| `scope` | `string \| null` | No | `global` for a Sixtyfour template. `org` for one your organization owns. |
+| `name` | `string \| null` | No | Display name. |
+| `description` | `string \| null` | No | What the template does. |
+| `category` | `string \| null` | No | Category, such as `Lead Generation`. |
+| `tags` | `string[] \| null \| null` | No | Tags for filtering. |
+| `featured` | `boolean \| null \| null` | No | If true, Sixtyfour highlights this template. |
+| `difficulty` | `string \| null` | No | How much setup the template needs. |
+| `estimated_time` | `string \| null` | No | Typical time to set up and run. |
+| `use_case` | `string \| null` | No | When to use the template. |
+| `preview_blocks` | `string[] \| null \| null` | No | Block types in the template, in order. |
+| `blocks` | `any \| null` | No | The template's blocks. Send them as `blocks` to create a workflow from the template. |
+| `edges` | `any \| null` | No | Connections between the blocks. Send them as `edges` to create a workflow from the template. |
+| `author_name` | `string \| null` | No | Who wrote the template. |
+| `created_at` | `string \| null \| null` | No | When the template was created. |
+| `updated_at` | `string \| null \| null` | No | When the template last changed. |
+
+
+
+---
+
+## listTemplates
+
+`templates.listTemplates`
+
+Lists ready-made workflows you can copy. Free. Without an API key you get Sixtyfour's templates. With one you also get the templates your organization owns.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.templates.listTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string \| null` | No | Only this category, matched exactly. Example: `Lead Generation`. |
+| `featured` | `boolean \| null` | No | If true, only featured templates. |
+| `tags` | `string[] \| null` | No | Only templates with at least one of these tags. |
+| `q` | `string \| null` | No | Text to find in the name, description, use case, category or tags. |
+| `page_size` | `number` | No | Templates per page. Default: 20. Range: 1 to 100. |
+| `cursor` | `string \| null` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Your organization's templates first, newest first with ties ordered by ID. Sixtyfour templates follow, featured first, then ordered by ID. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  template_id?: string | null,
+  scope?: string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  tags?: string[] | null | null,
+  featured?: boolean | null | null,
+  difficulty?: string | null,
+  estimated_time?: string | null,
+  use_case?: string | null,
+  preview_blocks?: string[] | null | null,
+  blocks?: any | null,
+  edges?: any | null,
+  author_name?: string | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

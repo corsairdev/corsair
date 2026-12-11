@@ -1,0 +1,771 @@
+---
+title: "Pinata webhooks"
+sidebarTitle: "Webhooks"
+description: "Pinata incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Pinata plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/pinata/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `carImports`
+  - `failed` (`carImports.failed`)
+  - `succeeded` (`carImports.succeeded`)
+- `pins`
+  - `added` (`pins.added`)
+  - `failed` (`pins.failed`)
+  - `succeeded` (`pins.succeeded`)
+- `privateFiles`
+  - `added` (`privateFiles.added`)
+  - `deleted` (`privateFiles.deleted`)
+  - `updated` (`privateFiles.updated`)
+- `publicFiles`
+  - `added` (`publicFiles.added`)
+  - `deleted` (`publicFiles.deleted`)
+  - `updated` (`publicFiles.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Car Imports
+
+### Failed
+
+`carImports.failed`
+
+A CAR import failed
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `ipfs.private.file_added \| ipfs.private.file_deleted \| ipfs.private.file_updated \| ipfs.public.car_import_failed \| ipfs.public.car_import_succeeded \| ipfs.public.file_added \| ipfs.public.file_deleted \| ipfs.public.file_updated \| ipfs.public.pin_by_cid_added \| ipfs.public.pin_by_cid_failed \| ipfs.public.pin_by_cid_succeeded` | No | — |
+| `event` | `ipfs.public.car_import_failed` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `timestamp` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded,
+  event: ipfs.public.car_import_failed,
+  workspace_id: string,
+  timestamp?: string | null,
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pinata({
+    webhookHooks: {
+        carImports: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Succeeded
+
+`carImports.succeeded`
+
+A CAR import succeeded
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `ipfs.private.file_added \| ipfs.private.file_deleted \| ipfs.private.file_updated \| ipfs.public.car_import_failed \| ipfs.public.car_import_succeeded \| ipfs.public.file_added \| ipfs.public.file_deleted \| ipfs.public.file_updated \| ipfs.public.pin_by_cid_added \| ipfs.public.pin_by_cid_failed \| ipfs.public.pin_by_cid_succeeded` | No | — |
+| `event` | `ipfs.public.car_import_succeeded` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `timestamp` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded,
+  event: ipfs.public.car_import_succeeded,
+  workspace_id: string,
+  timestamp?: string | null,
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pinata({
+    webhookHooks: {
+        carImports: {
+            succeeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Pins
+
+### Added
+
+`pins.added`
+
+A pin-by-CID job was queued
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `ipfs.public.pin_by_cid_added` | Yes | — |
+| `event` | `ipfs.private.file_added \| ipfs.private.file_deleted \| ipfs.private.file_updated \| ipfs.public.car_import_failed \| ipfs.public.car_import_succeeded \| ipfs.public.file_added \| ipfs.public.file_deleted \| ipfs.public.file_updated \| ipfs.public.pin_by_cid_added \| ipfs.public.pin_by_cid_failed \| ipfs.public.pin_by_cid_succeeded` | No | — |
+| `workspace_id` | `string` | Yes | — |
+| `timestamp` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: ipfs.public.pin_by_cid_added,
+  event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded,
+  workspace_id: string,
+  timestamp?: string | null,
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pinata({
+    webhookHooks: {
+        pins: {
+            added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`pins.failed`
+
+A pin-by-CID job failed
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `ipfs.public.pin_by_cid_failed` | Yes | — |
+| `event` | `ipfs.private.file_added \| ipfs.private.file_deleted \| ipfs.private.file_updated \| ipfs.public.car_import_failed \| ipfs.public.car_import_succeeded \| ipfs.public.file_added \| ipfs.public.file_deleted \| ipfs.public.file_updated \| ipfs.public.pin_by_cid_added \| ipfs.public.pin_by_cid_failed \| ipfs.public.pin_by_cid_succeeded` | No | — |
+| `workspace_id` | `string` | Yes | — |
+| `timestamp` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: ipfs.public.pin_by_cid_failed,
+  event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded,
+  workspace_id: string,
+  timestamp?: string | null,
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pinata({
+    webhookHooks: {
+        pins: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Succeeded
+
+`pins.succeeded`
+
+A pin-by-CID job succeeded
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `ipfs.public.pin_by_cid_succeeded` | Yes | — |
+| `event` | `ipfs.private.file_added \| ipfs.private.file_deleted \| ipfs.private.file_updated \| ipfs.public.car_import_failed \| ipfs.public.car_import_succeeded \| ipfs.public.file_added \| ipfs.public.file_deleted \| ipfs.public.file_updated \| ipfs.public.pin_by_cid_added \| ipfs.public.pin_by_cid_failed \| ipfs.public.pin_by_cid_succeeded` | No | — |
+| `workspace_id` | `string` | Yes | — |
+| `timestamp` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: ipfs.public.pin_by_cid_succeeded,
+  event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded,
+  workspace_id: string,
+  timestamp?: string | null,
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pinata({
+    webhookHooks: {
+        pins: {
+            succeeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Private Files
+
+### Added
+
+`privateFiles.added`
+
+A private file was added
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `ipfs.private.file_added` | Yes | — |
+| `event` | `ipfs.private.file_added \| ipfs.private.file_deleted \| ipfs.private.file_updated \| ipfs.public.car_import_failed \| ipfs.public.car_import_succeeded \| ipfs.public.file_added \| ipfs.public.file_deleted \| ipfs.public.file_updated \| ipfs.public.pin_by_cid_added \| ipfs.public.pin_by_cid_failed \| ipfs.public.pin_by_cid_succeeded` | No | — |
+| `workspace_id` | `string` | Yes | — |
+| `timestamp` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: ipfs.private.file_added,
+  event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded,
+  workspace_id: string,
+  timestamp?: string | null,
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pinata({
+    webhookHooks: {
+        privateFiles: {
+            added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`privateFiles.deleted`
+
+A private file was deleted
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `ipfs.private.file_deleted` | Yes | — |
+| `event` | `ipfs.private.file_added \| ipfs.private.file_deleted \| ipfs.private.file_updated \| ipfs.public.car_import_failed \| ipfs.public.car_import_succeeded \| ipfs.public.file_added \| ipfs.public.file_deleted \| ipfs.public.file_updated \| ipfs.public.pin_by_cid_added \| ipfs.public.pin_by_cid_failed \| ipfs.public.pin_by_cid_succeeded` | No | — |
+| `workspace_id` | `string` | Yes | — |
+| `timestamp` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: ipfs.private.file_deleted,
+  event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded,
+  workspace_id: string,
+  timestamp?: string | null,
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pinata({
+    webhookHooks: {
+        privateFiles: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`privateFiles.updated`
+
+A private file was updated
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `ipfs.private.file_updated` | Yes | — |
+| `event` | `ipfs.private.file_added \| ipfs.private.file_deleted \| ipfs.private.file_updated \| ipfs.public.car_import_failed \| ipfs.public.car_import_succeeded \| ipfs.public.file_added \| ipfs.public.file_deleted \| ipfs.public.file_updated \| ipfs.public.pin_by_cid_added \| ipfs.public.pin_by_cid_failed \| ipfs.public.pin_by_cid_succeeded` | No | — |
+| `workspace_id` | `string` | Yes | — |
+| `timestamp` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: ipfs.private.file_updated,
+  event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded,
+  workspace_id: string,
+  timestamp?: string | null,
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pinata({
+    webhookHooks: {
+        privateFiles: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Public Files
+
+### Added
+
+`publicFiles.added`
+
+A public file was added
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `ipfs.public.file_added` | Yes | — |
+| `event` | `ipfs.private.file_added \| ipfs.private.file_deleted \| ipfs.private.file_updated \| ipfs.public.car_import_failed \| ipfs.public.car_import_succeeded \| ipfs.public.file_added \| ipfs.public.file_deleted \| ipfs.public.file_updated \| ipfs.public.pin_by_cid_added \| ipfs.public.pin_by_cid_failed \| ipfs.public.pin_by_cid_succeeded` | No | — |
+| `workspace_id` | `string` | Yes | — |
+| `timestamp` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: ipfs.public.file_added,
+  event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded,
+  workspace_id: string,
+  timestamp?: string | null,
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pinata({
+    webhookHooks: {
+        publicFiles: {
+            added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`publicFiles.deleted`
+
+A public file was deleted
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `ipfs.public.file_deleted` | Yes | — |
+| `event` | `ipfs.private.file_added \| ipfs.private.file_deleted \| ipfs.private.file_updated \| ipfs.public.car_import_failed \| ipfs.public.car_import_succeeded \| ipfs.public.file_added \| ipfs.public.file_deleted \| ipfs.public.file_updated \| ipfs.public.pin_by_cid_added \| ipfs.public.pin_by_cid_failed \| ipfs.public.pin_by_cid_succeeded` | No | — |
+| `workspace_id` | `string` | Yes | — |
+| `timestamp` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: ipfs.public.file_deleted,
+  event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded,
+  workspace_id: string,
+  timestamp?: string | null,
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pinata({
+    webhookHooks: {
+        publicFiles: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`publicFiles.updated`
+
+A public file was updated
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `ipfs.public.file_updated` | Yes | — |
+| `event` | `ipfs.private.file_added \| ipfs.private.file_deleted \| ipfs.private.file_updated \| ipfs.public.car_import_failed \| ipfs.public.car_import_succeeded \| ipfs.public.file_added \| ipfs.public.file_deleted \| ipfs.public.file_updated \| ipfs.public.pin_by_cid_added \| ipfs.public.pin_by_cid_failed \| ipfs.public.pin_by_cid_succeeded` | No | — |
+| `workspace_id` | `string` | Yes | — |
+| `timestamp` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: ipfs.public.file_updated,
+  event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded,
+  workspace_id: string,
+  timestamp?: string | null,
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pinata({
+    webhookHooks: {
+        publicFiles: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

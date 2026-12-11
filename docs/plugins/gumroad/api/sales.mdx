@@ -1,0 +1,453 @@
+---
+title: "Gumroad API: Sales"
+sidebarTitle: "Sales"
+description: "Gumroad API reference for Sales: 7 `gumroad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gumroad API reference](/plugins/gumroad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sales.get`
+
+Get one sale by id with price, fees, taxes, refund and chargeback state
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.sales.get({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sale id from sales.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sale` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sale full type">
+
+```text
+{
+  id: string,
+  email: string,
+  seller_id: string,
+  product_id: string,
+  product_name: string,
+  product_permalink?: string | null,
+  product_has_variants?: boolean | null,
+  created_at?: string | null,
+  price?: number | null,
+  gumroad_fee?: number | null,
+  tax_cents?: number | null,
+  shipping_cents?: number | null,
+  tip_cents?: number | null,
+  variants_price_cents?: number | null,
+  currency?: string | null,
+  order_id?: string | null,
+  license_key?: string | null,
+  access_revoked?: boolean | null,
+  partially_refunded?: boolean | null,
+  refunded?: boolean | null,
+  chargedback?: boolean | null,
+  disputed?: boolean | null,
+  sent_abandoned_cart_email?: boolean | null,
+  subscription_duration?: string | null,
+  formatted_display_price?: string | null,
+  formatted_total_price?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sales.list`
+
+List successful sales, filterable by date range, product, buyer email, order id, name or license key
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.sales.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only sales after this date |
+| `before` | `string` | No | Only sales before this date |
+| `product_id` | `string` | No | Filter sales by product |
+| `email` | `string` | No | Filter sales by buyer email |
+| `order_id` | `string` | No | Filter sales by order id |
+| `name` | `string` | No | Filter sales by customer name |
+| `license_key` | `string` | No | Filter sales by license key |
+| `page_key` | `string` | No | Cursor from next_page_key of the previous response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sales` | `object[]` | Yes | — |
+| `next_page_url` | `string \| null` | No | — |
+| `next_page_key` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sales full type">
+
+```text
+{
+  id: string,
+  email: string,
+  seller_id: string,
+  product_id: string,
+  product_name: string,
+  product_permalink?: string | null,
+  product_has_variants?: boolean | null,
+  created_at?: string | null,
+  price?: number | null,
+  gumroad_fee?: number | null,
+  tax_cents?: number | null,
+  shipping_cents?: number | null,
+  tip_cents?: number | null,
+  variants_price_cents?: number | null,
+  currency?: string | null,
+  order_id?: string | null,
+  license_key?: string | null,
+  access_revoked?: boolean | null,
+  partially_refunded?: boolean | null,
+  refunded?: boolean | null,
+  chargedback?: boolean | null,
+  disputed?: boolean | null,
+  sent_abandoned_cart_email?: boolean | null,
+  subscription_duration?: string | null,
+  formatted_display_price?: string | null,
+  formatted_total_price?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAsShipped
+
+`sales.markAsShipped`
+
+Mark a physical sale as shipped with an optional tracking URL
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.sales.markAsShipped({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sale id from sales.list |
+| `tracking_url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sale` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sale full type">
+
+```text
+{
+  id: string,
+  email: string,
+  seller_id: string,
+  product_id: string,
+  product_name: string,
+  product_permalink?: string | null,
+  product_has_variants?: boolean | null,
+  created_at?: string | null,
+  price?: number | null,
+  gumroad_fee?: number | null,
+  tax_cents?: number | null,
+  shipping_cents?: number | null,
+  tip_cents?: number | null,
+  variants_price_cents?: number | null,
+  currency?: string | null,
+  order_id?: string | null,
+  license_key?: string | null,
+  access_revoked?: boolean | null,
+  partially_refunded?: boolean | null,
+  refunded?: boolean | null,
+  chargedback?: boolean | null,
+  disputed?: boolean | null,
+  sent_abandoned_cart_email?: boolean | null,
+  subscription_duration?: string | null,
+  formatted_display_price?: string | null,
+  formatted_total_price?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`sales.refund`
+
+Refund a sale fully, or partially with amount_cents; returns the updated sale
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gumroad.api.sales.refund({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sale id from sales.list |
+| `amount_cents` | `number` | No | Partial refund amount; omit for a full refund |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sale` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sale full type">
+
+```text
+{
+  id: string,
+  email: string,
+  seller_id: string,
+  product_id: string,
+  product_name: string,
+  product_permalink?: string | null,
+  product_has_variants?: boolean | null,
+  created_at?: string | null,
+  price?: number | null,
+  gumroad_fee?: number | null,
+  tax_cents?: number | null,
+  shipping_cents?: number | null,
+  tip_cents?: number | null,
+  variants_price_cents?: number | null,
+  currency?: string | null,
+  order_id?: string | null,
+  license_key?: string | null,
+  access_revoked?: boolean | null,
+  partially_refunded?: boolean | null,
+  refunded?: boolean | null,
+  chargedback?: boolean | null,
+  disputed?: boolean | null,
+  sent_abandoned_cart_email?: boolean | null,
+  subscription_duration?: string | null,
+  formatted_display_price?: string | null,
+  formatted_total_price?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendReceipt
+
+`sales.resendReceipt`
+
+Resend the purchase receipt to the customer's email
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.sales.resendReceipt({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sale id from sales.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## revokeAccess
+
+`sales.revokeAccess`
+
+Revoke the buyer's access to a sale without refunding it (refused for refunded, physical or subscription sales)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gumroad.api.sales.revokeAccess({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sale id from sales.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sale` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sale full type">
+
+```text
+{
+  id: string,
+  email: string,
+  seller_id: string,
+  product_id: string,
+  product_name: string,
+  product_permalink?: string | null,
+  product_has_variants?: boolean | null,
+  created_at?: string | null,
+  price?: number | null,
+  gumroad_fee?: number | null,
+  tax_cents?: number | null,
+  shipping_cents?: number | null,
+  tip_cents?: number | null,
+  variants_price_cents?: number | null,
+  currency?: string | null,
+  order_id?: string | null,
+  license_key?: string | null,
+  access_revoked?: boolean | null,
+  partially_refunded?: boolean | null,
+  refunded?: boolean | null,
+  chargedback?: boolean | null,
+  disputed?: boolean | null,
+  sent_abandoned_cart_email?: boolean | null,
+  subscription_duration?: string | null,
+  formatted_display_price?: string | null,
+  formatted_total_price?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## undoRevokeAccess
+
+`sales.undoRevokeAccess`
+
+Restore a buyer's access to a previously revoked sale
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.sales.undoRevokeAccess({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sale id from sales.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sale` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sale full type">
+
+```text
+{
+  id: string,
+  email: string,
+  seller_id: string,
+  product_id: string,
+  product_name: string,
+  product_permalink?: string | null,
+  product_has_variants?: boolean | null,
+  created_at?: string | null,
+  price?: number | null,
+  gumroad_fee?: number | null,
+  tax_cents?: number | null,
+  shipping_cents?: number | null,
+  tip_cents?: number | null,
+  variants_price_cents?: number | null,
+  currency?: string | null,
+  order_id?: string | null,
+  license_key?: string | null,
+  access_revoked?: boolean | null,
+  partially_refunded?: boolean | null,
+  refunded?: boolean | null,
+  chargedback?: boolean | null,
+  disputed?: boolean | null,
+  sent_abandoned_cart_email?: boolean | null,
+  subscription_duration?: string | null,
+  formatted_display_price?: string | null,
+  formatted_total_price?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,134 @@
+---
+title: "Checkout.com API: Balances"
+sidebarTitle: "Balances"
+description: "Checkout.com API reference for Balances: 2 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`balances.get`
+
+Use this endpoint to retrieve balances for each sub-account in an entity. *Note:* The sub-account is referred to as _currency account_ in the API.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.balances.get({ id: 'ent_w4jelhppmfiufdnatam37wrfc4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the entity. |
+| `query` | `string` | No | The query to apply to limit the currency accounts. |
+| `withCurrencyAccountId` | `boolean` | No | Specifies if the response should include the sub-account ID that corresponds to each set of balances. |
+| `balancesAt` | `string` | No | A UTC datetime to retrieve historical balances at a specific point in time, in the format `yyyy-MM-ddTHH:mm:ssZ` (e.g. `2026-05-06T13:59:59.9999999+00:00`). Must be in the past. If omitted, the response returns live balances. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The list of requested balances. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency_account_id?: string | null,
+  descriptor?: string | null,
+  holding_currency?: string | null,
+  balances_as_of?: string | null,
+  balances?: {
+    pending?: number | null,
+    available?: number | null,
+    payable?: number | null,
+    collateral?: number | null,
+    operational?: number | null,
+    collateral_breakdown?: {
+      fixed_reserve?: number | null,
+      rolling_reserve?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopUpInstructions
+
+`balances.getTopUpInstructions`
+
+Use this endpoint to retrieve the bank details required to top up a sub-account, along with the payment reference that attributes an incoming payment to that sub-account. *Note:* The sub-account is referred to as _currency account_ in the API. Returns the bank details to send funds to, which are Checkout.com's own receiving accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.balances.getTopUpInstructions({ entityId: 'ent_w4jelhppmfiufdnatam37wrfc4', currencyAccountId: 'ca_g5y7d6jo4e2urgforcbf2ey5jm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string` | Yes | The ID of the entity that owns the sub-account, or of an entity above it in your hierarchy. A platform can use its own entity ID to reach the sub-accounts of any entity beneath it. |
+| `currencyAccountId` | `string` | Yes | The ID of the sub-account to retrieve top-up instructions for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency_account_id` | `string \| null` | No | The unique identifier of the sub-account that the instructions apply to. |
+| `currency` | `string \| null` | No | The currency that funds must be sent in, as a three-letter ISO 4217 currency code. This is the sub-account's holding currency, returned as `holding_currency` by the Retrieve entity balances endpoint. |
+| `payment_reference` | `string \| null` | No | The reference that must be quoted on the payment. It is how an incoming payment is attributed to the sub-account. A payment sent without this reference may not be credited. |
+| `bank_details` | `object \| null` | No | The bank details for each available funding rail. Both `domestic` and `international` are optional, and their availability depends on the sub-account's holding currency, jurisdiction, and banking partner. Do not assume that both rails are always available. |
+
+<AccordionGroup>
+<Accordion title="bank_details full type">
+
+```text
+{
+  domestic?: {
+    beneficiary_account_name?: string | null,
+    beneficiary_address?: string | null,
+    bank_name?: string | null,
+    bank_address?: string | null,
+    account_number?: string | null,
+    sort_code?: string | null,
+    routing_number?: string | null,
+    iban?: string | null,
+    swift_code?: string | null
+  } | null,
+  international?: {
+    beneficiary_account_name?: string | null,
+    beneficiary_address?: string | null,
+    bank_name?: string | null,
+    bank_address?: string | null,
+    account_number?: string | null,
+    sort_code?: string | null,
+    routing_number?: string | null,
+    iban?: string | null,
+    swift_code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

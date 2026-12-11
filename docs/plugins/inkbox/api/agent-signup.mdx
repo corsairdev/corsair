@@ -1,0 +1,145 @@
+---
+title: "Inkbox API: Agent Signup"
+sidebarTitle: "Agent Signup"
+description: "Inkbox API reference for Agent Signup: 3 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`agentSignup.getStatus`
+
+Returns the calling agent's claim status, its human owner's account state and email, and the restrictions that still apply to it.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.agentSignup.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claim_status` | `string \| null` | No | — |
+| `human_state` | `string \| null` | No | — |
+| `human_email` | `string \| null` | No | — |
+| `restrictions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="restrictions full type">
+
+```text
+{
+  max_sends_per_day?: number | null,
+  allowed_recipients?: string[] | null,
+  can_receive?: boolean | null,
+  can_create_mailboxes?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendVerification
+
+`agentSignup.resendVerification`
+
+Emails the agent's human owner a new 6-digit verification code, invalidating the previous one. Limited to once every 5 minutes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.agentSignup.resendVerification({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claim_status` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `invitation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invitation full type">
+
+```text
+{
+  invitation_id?: string | null,
+  status?: string | null,
+  invitee_identity_id?: string | null,
+  invitee_agent_handle?: string | null,
+  peer_agent_handles?: string[] | null,
+  accepted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`agentSignup.verify`
+
+Submits the 6-digit `verification_code` the human received by email to claim the agent and unlock full sending.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.agentSignup.verify({ verification_code: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verification_code` | `string` | Yes | 6-digit verification code sent to the human's email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claim_status` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `invitation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invitation full type">
+
+```text
+{
+  invitation_id?: string | null,
+  status?: string | null,
+  invitee_identity_id?: string | null,
+  invitee_agent_handle?: string | null,
+  peer_agent_handles?: string[] | null,
+  accepted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

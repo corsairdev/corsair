@@ -1,0 +1,636 @@
+---
+title: "NextDNS API: Profiles"
+sidebarTitle: "Profiles"
+description: "NextDNS API reference for Profiles: 6 `nextdns.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [NextDNS API reference](/plugins/nextdns/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`profiles.create`
+
+Create a new profile
+
+**Risk:** `write`
+
+```ts
+await corsair.nextdns.api.profiles.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `security` | `object` | No | — |
+| `privacy` | `object` | No | — |
+| `parentalControl` | `object` | No | — |
+| `settings` | `object` | No | — |
+| `denylist` | `object[]` | No | — |
+| `allowlist` | `object[]` | No | — |
+| `rewrites` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="security full type">
+
+```text
+{
+  threatIntelligenceFeeds?: boolean,
+  aiThreatDetection?: boolean,
+  googleSafeBrowsing?: boolean,
+  cryptojacking?: boolean,
+  dnsRebinding?: boolean,
+  idnHomographs?: boolean,
+  typosquatting?: boolean,
+  dga?: boolean,
+  nrd?: boolean,
+  ddns?: boolean,
+  parking?: boolean,
+  csam?: boolean,
+  tlds?: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="privacy full type">
+
+```text
+{
+  blocklists?: {
+    id: string,
+    name?: string | null,
+    website?: string | null,
+    description?: string | null,
+    entries?: number | null,
+    updatedOn?: string | null
+  }[],
+  natives?: {
+    id: string
+  }[],
+  disguisedTrackers?: boolean,
+  allowAffiliate?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="parentalControl full type">
+
+```text
+{
+  services?: {
+    id: string,
+    active?: boolean,
+    recreation?: boolean
+  }[],
+  categories?: {
+    id: string,
+    active?: boolean,
+    recreation?: boolean
+  }[],
+  recreation?: {
+    times?: Record<string, {
+      start: string,
+      end: string
+    }> | null,
+    timezone?: string | null
+  },
+  safeSearch?: boolean,
+  youtubeRestrictedMode?: boolean,
+  blockBypass?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  logs?: {
+    enabled?: boolean,
+    drop?: {
+      ip?: boolean,
+      domain?: boolean
+    },
+    retention?: number | null,
+    location?: string | null
+  },
+  blockPage?: {
+    enabled?: boolean
+  },
+  performance?: {
+    ecs?: boolean,
+    cacheBoost?: boolean,
+    cnameFlattening?: boolean
+  },
+  web3?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="denylist full type">
+
+```text
+{
+  id: string,
+  active?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="allowlist full type">
+
+```text
+{
+  id: string,
+  active?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="rewrites full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  type?: string,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `fingerprint` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`profiles.delete`
+
+Delete a profile - cannot be undone
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nextdns.api.profiles.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`profiles.get`
+
+Get full profile details including nested settings and lists
+
+**Risk:** `read`
+
+```ts
+await corsair.nextdns.api.profiles.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fingerprint` | `string \| null` | No | — |
+| `security` | `object` | No | — |
+| `privacy` | `object` | No | — |
+| `parentalControl` | `object` | No | — |
+| `settings` | `object` | No | — |
+| `setup` | `object` | No | — |
+| `denylist` | `object[]` | No | — |
+| `allowlist` | `object[]` | No | — |
+| `rewrites` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="security full type">
+
+```text
+{
+  threatIntelligenceFeeds?: boolean,
+  aiThreatDetection?: boolean,
+  googleSafeBrowsing?: boolean,
+  cryptojacking?: boolean,
+  dnsRebinding?: boolean,
+  idnHomographs?: boolean,
+  typosquatting?: boolean,
+  dga?: boolean,
+  nrd?: boolean,
+  ddns?: boolean,
+  parking?: boolean,
+  csam?: boolean,
+  tlds?: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="privacy full type">
+
+```text
+{
+  blocklists?: {
+    id: string,
+    name?: string | null,
+    website?: string | null,
+    description?: string | null,
+    entries?: number | null,
+    updatedOn?: string | null
+  }[],
+  natives?: {
+    id: string
+  }[],
+  disguisedTrackers?: boolean,
+  allowAffiliate?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="parentalControl full type">
+
+```text
+{
+  services?: {
+    id: string,
+    active?: boolean,
+    recreation?: boolean
+  }[],
+  categories?: {
+    id: string,
+    active?: boolean,
+    recreation?: boolean
+  }[],
+  recreation?: {
+    times?: Record<string, {
+      start: string,
+      end: string
+    }> | null,
+    timezone?: string | null
+  },
+  safeSearch?: boolean,
+  youtubeRestrictedMode?: boolean,
+  blockBypass?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  logs?: {
+    enabled?: boolean,
+    drop?: {
+      ip?: boolean,
+      domain?: boolean
+    },
+    retention?: number | null,
+    location?: string | null
+  },
+  blockPage?: {
+    enabled?: boolean
+  },
+  performance?: {
+    ecs?: boolean,
+    cacheBoost?: boolean,
+    cnameFlattening?: boolean
+  },
+  web3?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="setup full type">
+
+```text
+{
+  ipv4?: string[],
+  ipv6?: string[],
+  linkedIp?: {
+    servers?: string[],
+    ip?: string | null,
+    ddns?: string | null,
+    updateToken?: string
+  } | null,
+  dnscrypt?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="denylist full type">
+
+```text
+{
+  id: string,
+  active?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="allowlist full type">
+
+```text
+{
+  id: string,
+  active?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="rewrites full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  type?: string,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`profiles.list`
+
+List every profile the API key can see
+
+**Risk:** `read`
+
+```ts
+await corsair.nextdns.api.profiles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  fingerprint?: string | null,
+  role?: string | null,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rename
+
+`profiles.rename`
+
+Rename a profile
+
+**Risk:** `write`
+
+```ts
+await corsair.nextdns.api.profiles.rename({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`profiles.update`
+
+Partially update a profile
+
+**Risk:** `write`
+
+```ts
+await corsair.nextdns.api.profiles.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `security` | `object` | No | — |
+| `privacy` | `object` | No | — |
+| `parentalControl` | `object` | No | — |
+| `settings` | `object` | No | — |
+| `denylist` | `object[]` | No | — |
+| `allowlist` | `object[]` | No | — |
+| `rewrites` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="security full type">
+
+```text
+{
+  threatIntelligenceFeeds?: boolean,
+  aiThreatDetection?: boolean,
+  googleSafeBrowsing?: boolean,
+  cryptojacking?: boolean,
+  dnsRebinding?: boolean,
+  idnHomographs?: boolean,
+  typosquatting?: boolean,
+  dga?: boolean,
+  nrd?: boolean,
+  ddns?: boolean,
+  parking?: boolean,
+  csam?: boolean,
+  tlds?: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="privacy full type">
+
+```text
+{
+  blocklists?: {
+    id: string,
+    name?: string | null,
+    website?: string | null,
+    description?: string | null,
+    entries?: number | null,
+    updatedOn?: string | null
+  }[],
+  natives?: {
+    id: string
+  }[],
+  disguisedTrackers?: boolean,
+  allowAffiliate?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="parentalControl full type">
+
+```text
+{
+  services?: {
+    id: string,
+    active?: boolean,
+    recreation?: boolean
+  }[],
+  categories?: {
+    id: string,
+    active?: boolean,
+    recreation?: boolean
+  }[],
+  recreation?: {
+    times?: Record<string, {
+      start: string,
+      end: string
+    }> | null,
+    timezone?: string | null
+  },
+  safeSearch?: boolean,
+  youtubeRestrictedMode?: boolean,
+  blockBypass?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  logs?: {
+    enabled?: boolean,
+    drop?: {
+      ip?: boolean,
+      domain?: boolean
+    },
+    retention?: number | null,
+    location?: string | null
+  },
+  blockPage?: {
+    enabled?: boolean
+  },
+  performance?: {
+    ecs?: boolean,
+    cacheBoost?: boolean,
+    cnameFlattening?: boolean
+  },
+  web3?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="denylist full type">
+
+```text
+{
+  id: string,
+  active?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="allowlist full type">
+
+```text
+{
+  id: string,
+  active?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="rewrites full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  type?: string,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+

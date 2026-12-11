@@ -1,0 +1,910 @@
+---
+title: "Squarespace API: Orders"
+sidebarTitle: "Orders"
+description: "Squarespace API reference for Orders: 4 `squarespace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Squarespace API reference](/plugins/squarespace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orders.create`
+
+Create order. Squarespace POST /1.0/commerce/orders.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.orders.create({
+	idempotencyKey: 'northwind-idempotencykey',
+	channelName: 'northwind-channelname',
+	createdOn: 'northwind-createdon',
+	externalOrderReference: 'northwind-externalorderreference',
+	fulfillments: [{
+		carrierName: 'northwind-carriername',
+		service: 'northwind-service',
+		shipDate: '2026-04-10',
+		trackingNumber: 'northwind-trackingnumber',
+	}],
+	grandTotal: {},
+	lineItems: [{
+		lineItemType: 'PHYSICAL_PRODUCT',
+		quantity: 1,
+		unitPricePaid: {},
+	}],
+	priceTaxInterpretation: 'INCLUSIVE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | Idempotency key to prevent duplicate order creation. |
+| `billingAddress` | `object` | No | Customer's shipping address. |
+| `channelName` | `string` | Yes | Name of third-party sales channel. |
+| `createdOn` | `string` | Yes | ISO 8601 UTC date and time string. Represents the date and time when the order was placed through the third-party sales channel. |
+| `customerEmail` | `string` | No | Email address provided at checkout on the third-party sales channel. |
+| `discountLines` | `object[]` | No | Array of discount line items. Describes the promotions redeemed during checkout. |
+| `discountTotal` | `object` | No | A monetary amount with currency code and decimal value. |
+| `externalOrderReference` | `string` | Yes | Order reference identifier used by the third-party sales channel. |
+| `fulfilledOn` | `string` | No | ISO 8601 UTC date and time string. Represents the moment the order was fulfilled. Required if fulfillmentStatus is FULFILLED. |
+| `fulfillmentStatus` | `PENDING \| FULFILLED` | No | Current fulfillment status of the order. Value may be PENDING or FULFILLED. |
+| `fulfillments` | `object[]` | Yes | Array of shipping fulfillments; up to 100 entries. Describes shipment information for the order. |
+| `grandTotal` | `object` | Yes | A monetary amount with currency code and decimal value. |
+| `inventoryBehavior` | `DEDUCT \| SKIP` | No | Indicates whether to deduct stock quantity for the product variant upon Order creation. Values may be DEDUCT or SKIP. Defaults to SKIP. |
+| `lineItems` | `object[]` | Yes | Array of purchased line items; cannot be empty. |
+| `priceTaxInterpretation` | `INCLUSIVE \| EXCLUSIVE` | Yes | Indicates that lineItems.unitPricePaid includes tax. Values may be EXCLUSIVE or INCLUSIVE. |
+| `shippingAddress` | `object` | No | Customer's shipping address. |
+| `shippingLines` | `object[]` | No | Array of shipping line items. Describes the shipping options chosen at checkout. Currently accepts only one shipping entry. |
+| `shippingTotal` | `object` | No | A monetary amount with currency code and decimal value. |
+| `shopperFulfillmentNotificationBehavior` | `SEND \| SKIP` | No | Indicates whether to send a fulfillment notification email to the customer. Value may be SEND or SKIP. |
+| `subtotal` | `object` | No | A monetary amount with currency code and decimal value. |
+| `taxTotal` | `object` | No | A monetary amount with currency code and decimal value. |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```text
+{
+  address1?: string,
+  address2?: string,
+  city?: string,
+  countryCode?: string,
+  firstName?: string,
+  lastName?: string,
+  phone?: string,
+  postalCode?: string,
+  state?: string
+}
+```
+</Accordion>
+
+<Accordion title="discountLines full type">
+
+```text
+{
+  amount?: {
+    currency?: string,
+    value?: number
+  },
+  name?: string,
+  promoCode?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="discountTotal full type">
+
+```text
+{
+  currency?: string,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="fulfillments full type">
+
+```text
+{
+  carrierName: string,
+  service: string,
+  shipDate: string,
+  trackingNumber: string,
+  trackingUrl?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="grandTotal full type">
+
+```text
+{
+  currency?: string,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  lineItemType: PHYSICAL_PRODUCT | CUSTOM,
+  nonSaleUnitPrice?: {
+    currency?: string,
+    value?: number
+  },
+  quantity: number,
+  title?: string,
+  unitPricePaid: {
+    currency?: string,
+    value?: number
+  },
+  variantId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  address1?: string,
+  address2?: string,
+  city?: string,
+  countryCode?: string,
+  firstName?: string,
+  lastName?: string,
+  phone?: string,
+  postalCode?: string,
+  state?: string
+}
+```
+</Accordion>
+
+<Accordion title="shippingLines full type">
+
+```text
+{
+  amount: {
+    currency?: string,
+    value?: number
+  },
+  method: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shippingTotal full type">
+
+```text
+{
+  currency?: string,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  currency?: string,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="taxTotal full type">
+
+```text
+{
+  currency?: string,
+  value?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billingAddress` | `object \| null` | No | Customer's shipping address provided at checkout or, for recurring subscription orders, the customer's current mailing address. |
+| `channel` | `string \| null` | No | Where the order originated; possible values are: web and pos. |
+| `channelName` | `string \| null` | No | Name of the third-party sales channel. |
+| `createdOn` | `string \| null` | No | ISO 8601 UTC date and time string; represents the moment when the order was placed. |
+| `customerEmail` | `string \| null` | No | Email address entered at checkout or, for recurring subscription orders, the customer's current email address. |
+| `customerId` | `string \| null` | No | Unique customer id. |
+| `discountLines` | `object[] \| null` | No | Array of discount line items; describes the promotions redeemed during checkout. |
+| `discountTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `externalOrderReference` | `string \| null` | No | Order reference identifier used by the third-party sales channel. |
+| `formSubmission` | `object[] \| null` | No | Array of form data submitted via the checkout page. |
+| `fulfilledOn` | `string \| null` | No | ISO 8601 UTC date and time string; represents the moment the order was fulfilled. |
+| `fulfillmentStatus` | `string \| null` | No | Current fulfillment status of the order. Value may be: PENDING, FULFILLED, or CANCELED. |
+| `fulfillments` | `object[] \| null` | No | Array of shipping fulfillments; describes shipment information for the order. |
+| `grandTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `id` | `string \| null` | No | Unique Order id. |
+| `internalNotes` | `object[] \| null` | No | Array of internal notes added to the order by the merchant. |
+| `lineItems` | `object[] \| null` | No | Array of purchased line items; line items describe what product or product variant was purchased, how many of that item were purchased, and additional details. |
+| `modifiedOn` | `string \| null` | No | ISO 8601 UTC date and time string; represents when the order was last modified. |
+| `orderNumber` | `string \| null` | No | Unique, sequential number for the Order. |
+| `paymentState` | `string \| null` | No | Current state of payment for the order. |
+| `priceTaxInterpretation` | `string \| null` | No | Indicates whether lineItems.unitPricePaid includes tax. Values may be EXCLUSIVE or INCLUSIVE. |
+| `refundedTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `shippingAddress` | `object \| null` | No | Customer's shipping address provided at checkout or, for recurring subscription orders, the customer's current mailing address. |
+| `shippingLines` | `object[] \| null` | No | Array of shipping line items; describes the shipping options chosen at checkout. |
+| `shippingOptionName` | `string \| null` | No | the specific shipping service name selected at checkout (e.g. "USPS Ground Advantage", "Royal Mail Tracked 48"). |
+| `shippingOptionServiceType` | `string \| null` | No | The carrier service type identifier. |
+| `shippingTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `subtotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `taxTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `testmode` | `boolean \| null` | No | If true, the order is a test order created using a payment method in test mode. |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  postalCode?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discountLines full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  description?: string | null,
+  name?: string | null,
+  promoCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="discountTotal full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="formSubmission full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fulfillments full type">
+
+```text
+{
+  carrierName?: string | null,
+  service?: string | null,
+  shipDate?: string | null,
+  trackingNumber?: string | null,
+  trackingUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="grandTotal full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="internalNotes full type">
+
+```text
+{
+  content?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  customizations?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  height?: number | null,
+  id?: string | null,
+  imageUrl?: string | null,
+  length?: number | null,
+  lineItemType?: string | null,
+  productId?: string | null,
+  productName?: string | null,
+  quantity?: number | null,
+  sku?: string | null,
+  unitPricePaid?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  variantId?: string | null,
+  variantOptions?: {
+    optionName?: string | null,
+    value?: string | null
+  }[] | null,
+  weight?: number | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refundedTotal full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  postalCode?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingLines full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingTotal full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxTotal full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fulfill
+
+`orders.fulfill`
+
+Fulfill order. Squarespace POST /1.0/commerce/orders/&#123;id&#125;/fulfillments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.orders.fulfill({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specifies the Order to update. |
+| `shipments` | `object[]` | No | Array of shipment data. |
+| `shouldSendNotification` | `boolean` | No | Indicates whether the customer should receive an email notification about the added shipments. |
+
+<AccordionGroup>
+<Accordion title="shipments full type">
+
+```text
+{
+  carrierName: string,
+  service: string,
+  shipDate: string,
+  trackingNumber: string,
+  trackingUrl?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Get order. Squarespace GET /1.0/commerce/orders/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.orders.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specifies the Order to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billingAddress` | `object \| null` | No | Customer's shipping address provided at checkout or, for recurring subscription orders, the customer's current mailing address. |
+| `channel` | `string \| null` | No | Where the order originated; possible values are: web and pos. |
+| `channelName` | `string \| null` | No | Name of the third-party sales channel. |
+| `createdOn` | `string \| null` | No | ISO 8601 UTC date and time string; represents the moment when the order was placed. |
+| `customerEmail` | `string \| null` | No | Email address entered at checkout or, for recurring subscription orders, the customer's current email address. |
+| `customerId` | `string \| null` | No | Unique customer id. |
+| `discountLines` | `object[] \| null` | No | Array of discount line items; describes the promotions redeemed during checkout. |
+| `discountTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `externalOrderReference` | `string \| null` | No | Order reference identifier used by the third-party sales channel. |
+| `formSubmission` | `object[] \| null` | No | Array of form data submitted via the checkout page. |
+| `fulfilledOn` | `string \| null` | No | ISO 8601 UTC date and time string; represents the moment the order was fulfilled. |
+| `fulfillmentStatus` | `string \| null` | No | Current fulfillment status of the order. Value may be: PENDING, FULFILLED, or CANCELED. |
+| `fulfillments` | `object[] \| null` | No | Array of shipping fulfillments; describes shipment information for the order. |
+| `grandTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `id` | `string \| null` | No | Unique Order id. |
+| `internalNotes` | `object[] \| null` | No | Array of internal notes added to the order by the merchant. |
+| `lineItems` | `object[] \| null` | No | Array of purchased line items; line items describe what product or product variant was purchased, how many of that item were purchased, and additional details. |
+| `modifiedOn` | `string \| null` | No | ISO 8601 UTC date and time string; represents when the order was last modified. |
+| `orderNumber` | `string \| null` | No | Unique, sequential number for the Order. |
+| `paymentState` | `string \| null` | No | Current state of payment for the order. |
+| `priceTaxInterpretation` | `string \| null` | No | Indicates whether lineItems.unitPricePaid includes tax. Values may be EXCLUSIVE or INCLUSIVE. |
+| `refundedTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `shippingAddress` | `object \| null` | No | Customer's shipping address provided at checkout or, for recurring subscription orders, the customer's current mailing address. |
+| `shippingLines` | `object[] \| null` | No | Array of shipping line items; describes the shipping options chosen at checkout. |
+| `shippingOptionName` | `string \| null` | No | the specific shipping service name selected at checkout (e.g. "USPS Ground Advantage", "Royal Mail Tracked 48"). |
+| `shippingOptionServiceType` | `string \| null` | No | The carrier service type identifier. |
+| `shippingTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `subtotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `taxTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `testmode` | `boolean \| null` | No | If true, the order is a test order created using a payment method in test mode. |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  postalCode?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discountLines full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  description?: string | null,
+  name?: string | null,
+  promoCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="discountTotal full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="formSubmission full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fulfillments full type">
+
+```text
+{
+  carrierName?: string | null,
+  service?: string | null,
+  shipDate?: string | null,
+  trackingNumber?: string | null,
+  trackingUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="grandTotal full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="internalNotes full type">
+
+```text
+{
+  content?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  customizations?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  height?: number | null,
+  id?: string | null,
+  imageUrl?: string | null,
+  length?: number | null,
+  lineItemType?: string | null,
+  productId?: string | null,
+  productName?: string | null,
+  quantity?: number | null,
+  sku?: string | null,
+  unitPricePaid?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  variantId?: string | null,
+  variantOptions?: {
+    optionName?: string | null,
+    value?: string | null
+  }[] | null,
+  weight?: number | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refundedTotal full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  postalCode?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingLines full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingTotal full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxTotal full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List orders. Squarespace GET /1.0/commerce/orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | No | Used to filter Orders by Customer ID. |
+| `modifiedAfter` | `string` | No | Time-boxes the request to Orders that were modified after a given ISO 8601 UTC date and time string (YYYY-MM-DDThh:mm:ss.sZ). Required when modifiedBefore is passed; cannot be used with cursor. |
+| `modifiedBefore` | `string` | No | Time-boxes the request to Orders that were modified before a given ISO 8601 UTC date and time string (YYYY-MM-DDThh:mm:ss.sZ). Required when modifiedAfter is passed; cannot be used with cursor. |
+| `cursor` | `string` | No | Identifies where the next page of results should begin. Should be the value of pagination.nextPageCursor from a previous response. Cannot be used with other parameters. |
+| `fulfillmentStatus` | `string` | No | Used to filter Orders by fulfillment status. Values may be PENDING, FULFILLED, or CANCELED. |
+| `paymentStates` | `string` | No | Used to filter Orders by payment state. Accepts a comma-separated list of values. Possible values are: NOT_CHARGED, AUTHORIZED, PAID, REFUNDED, PENDING, FAILED, REFUND_PENDING, REFUND_FAILED, PARTIALLY_PAID. If not specified, defaults to NOT_CHARGED, AUTHORIZED, PAID, and REFUNDED. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `result` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null,
+  nextPageUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  billingAddress?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    postalCode?: string | null,
+    state?: string | null
+  } | null,
+  channel?: string | null,
+  channelName?: string | null,
+  createdOn?: string | null,
+  customerEmail?: string | null,
+  customerId?: string | null,
+  discountLines?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    description?: string | null,
+    name?: string | null,
+    promoCode?: string | null
+  }[] | null,
+  discountTotal?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  externalOrderReference?: string | null,
+  formSubmission?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  fulfilledOn?: string | null,
+  fulfillmentStatus?: string | null,
+  fulfillments?: {
+    carrierName?: string | null,
+    service?: string | null,
+    shipDate?: string | null,
+    trackingNumber?: string | null,
+    trackingUrl?: string | null
+  }[] | null,
+  grandTotal?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  id?: string | null,
+  internalNotes?: {
+    content?: string | null
+  }[] | null,
+  lineItems?: {
+    customizations?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    height?: number | null,
+    id?: string | null,
+    imageUrl?: string | null,
+    length?: number | null,
+    lineItemType?: string | null,
+    productId?: string | null,
+    productName?: string | null,
+    quantity?: number | null,
+    sku?: string | null,
+    unitPricePaid?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    variantId?: string | null,
+    variantOptions?: {
+      optionName?: string | null,
+      value?: string | null
+    }[] | null,
+    weight?: number | null,
+    width?: number | null
+  }[] | null,
+  modifiedOn?: string | null,
+  orderNumber?: string | null,
+  paymentState?: string | null,
+  priceTaxInterpretation?: string | null,
+  refundedTotal?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  shippingAddress?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    postalCode?: string | null,
+    state?: string | null
+  } | null,
+  shippingLines?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    method?: string | null
+  }[] | null,
+  shippingOptionName?: string | null,
+  shippingOptionServiceType?: string | null,
+  shippingTotal?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  subtotal?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  taxTotal?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  testmode?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

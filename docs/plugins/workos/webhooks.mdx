@@ -1,0 +1,241 @@
+---
+title: "WorkOS webhooks"
+sidebarTitle: "Webhooks"
+description: "WorkOS incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The WorkOS plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/workos/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `agent`
+  - [`blueprintCreated`](/plugins/workos/webhooks/agent#blueprint-created) (`agent.blueprintCreated`)
+  - [`blueprintDeleted`](/plugins/workos/webhooks/agent#blueprint-deleted) (`agent.blueprintDeleted`)
+  - [`blueprintUpdated`](/plugins/workos/webhooks/agent#blueprint-updated) (`agent.blueprintUpdated`)
+  - [`identityDeleted`](/plugins/workos/webhooks/agent#identity-deleted) (`agent.identityDeleted`)
+  - [`identityMerged`](/plugins/workos/webhooks/agent#identity-merged) (`agent.identityMerged`)
+  - [`instanceCreated`](/plugins/workos/webhooks/agent#instance-created) (`agent.instanceCreated`)
+  - [`instanceDeleted`](/plugins/workos/webhooks/agent#instance-deleted) (`agent.instanceDeleted`)
+  - [`instanceSessionCreated`](/plugins/workos/webhooks/agent#instance-session-created) (`agent.instanceSessionCreated`)
+  - [`instanceSessionRevoked`](/plugins/workos/webhooks/agent#instance-session-revoked) (`agent.instanceSessionRevoked`)
+  - [`registrationClaimAttemptCreated`](/plugins/workos/webhooks/agent#registration-claim-attempt-created) (`agent.registrationClaimAttemptCreated`)
+  - [`registrationClaimCompleted`](/plugins/workos/webhooks/agent#registration-claim-completed) (`agent.registrationClaimCompleted`)
+  - [`registrationCreated`](/plugins/workos/webhooks/agent#registration-created) (`agent.registrationCreated`)
+  - [`registrationCredentialIssued`](/plugins/workos/webhooks/agent#registration-credential-issued) (`agent.registrationCredentialIssued`)
+  - [`registrationDeleted`](/plugins/workos/webhooks/agent#registration-deleted) (`agent.registrationDeleted`)
+  - [`registrationExpired`](/plugins/workos/webhooks/agent#registration-expired) (`agent.registrationExpired`)
+  - [`registrationOrganizationSwitched`](/plugins/workos/webhooks/agent#registration-organization-switched) (`agent.registrationOrganizationSwitched`)
+  - [`registrationRefreshed`](/plugins/workos/webhooks/agent#registration-refreshed) (`agent.registrationRefreshed`)
+  - [`registrationRevoked`](/plugins/workos/webhooks/agent#registration-revoked) (`agent.registrationRevoked`)
+- `apiKey`
+  - [`created`](/plugins/workos/webhooks/api-key#created) (`apiKey.created`)
+  - [`revoked`](/plugins/workos/webhooks/api-key#revoked) (`apiKey.revoked`)
+  - [`updated`](/plugins/workos/webhooks/api-key#updated) (`apiKey.updated`)
+- `application`
+  - [`tokenExchangeFailed`](/plugins/workos/webhooks/application#token-exchange-failed) (`application.tokenExchangeFailed`)
+  - [`tokenExchangeSucceeded`](/plugins/workos/webhooks/application#token-exchange-succeeded) (`application.tokenExchangeSucceeded`)
+- `authentication`
+  - [`emailVerificationFailed`](/plugins/workos/webhooks/authentication#email-verification-failed) (`authentication.emailVerificationFailed`)
+  - [`emailVerificationSucceeded`](/plugins/workos/webhooks/authentication#email-verification-succeeded) (`authentication.emailVerificationSucceeded`)
+  - [`magicAuthFailed`](/plugins/workos/webhooks/authentication#magic-auth-failed) (`authentication.magicAuthFailed`)
+  - [`magicAuthSucceeded`](/plugins/workos/webhooks/authentication#magic-auth-succeeded) (`authentication.magicAuthSucceeded`)
+  - [`mfaFailed`](/plugins/workos/webhooks/authentication#mfa-failed) (`authentication.mfaFailed`)
+  - [`mfaSucceeded`](/plugins/workos/webhooks/authentication#mfa-succeeded) (`authentication.mfaSucceeded`)
+  - [`oauthFailed`](/plugins/workos/webhooks/authentication#oauth-failed) (`authentication.oauthFailed`)
+  - [`oauthSucceeded`](/plugins/workos/webhooks/authentication#oauth-succeeded) (`authentication.oauthSucceeded`)
+  - [`passkeyFailed`](/plugins/workos/webhooks/authentication#passkey-failed) (`authentication.passkeyFailed`)
+  - [`passkeySucceeded`](/plugins/workos/webhooks/authentication#passkey-succeeded) (`authentication.passkeySucceeded`)
+  - [`passwordFailed`](/plugins/workos/webhooks/authentication#password-failed) (`authentication.passwordFailed`)
+  - [`passwordSucceeded`](/plugins/workos/webhooks/authentication#password-succeeded) (`authentication.passwordSucceeded`)
+  - [`radarRiskDetected`](/plugins/workos/webhooks/authentication#radar-risk-detected) (`authentication.radarRiskDetected`)
+  - [`reauthenticationSucceeded`](/plugins/workos/webhooks/authentication#reauthentication-succeeded) (`authentication.reauthenticationSucceeded`)
+  - [`ssoFailed`](/plugins/workos/webhooks/authentication#sso-failed) (`authentication.ssoFailed`)
+  - [`ssoStarted`](/plugins/workos/webhooks/authentication#sso-started) (`authentication.ssoStarted`)
+  - [`ssoSucceeded`](/plugins/workos/webhooks/authentication#sso-succeeded) (`authentication.ssoSucceeded`)
+  - [`ssoTimedOut`](/plugins/workos/webhooks/authentication#sso-timed-out) (`authentication.ssoTimedOut`)
+- `connection`
+  - [`activated`](/plugins/workos/webhooks/connection#activated) (`connection.activated`)
+  - [`deactivated`](/plugins/workos/webhooks/connection#deactivated) (`connection.deactivated`)
+  - [`deleted`](/plugins/workos/webhooks/connection#deleted) (`connection.deleted`)
+  - [`samlCertificateRenewalRequired`](/plugins/workos/webhooks/connection#saml-certificate-renewal-required) (`connection.samlCertificateRenewalRequired`)
+  - [`samlCertificateRenewed`](/plugins/workos/webhooks/connection#saml-certificate-renewed) (`connection.samlCertificateRenewed`)
+  - [`samlCertificateReplaced`](/plugins/workos/webhooks/connection#saml-certificate-replaced) (`connection.samlCertificateReplaced`)
+- `dsync`
+  - [`activated`](/plugins/workos/webhooks/dsync#activated) (`dsync.activated`)
+  - [`deleted`](/plugins/workos/webhooks/dsync#deleted) (`dsync.deleted`)
+  - [`groupCreated`](/plugins/workos/webhooks/dsync#group-created) (`dsync.groupCreated`)
+  - [`groupDeleted`](/plugins/workos/webhooks/dsync#group-deleted) (`dsync.groupDeleted`)
+  - [`groupUpdated`](/plugins/workos/webhooks/dsync#group-updated) (`dsync.groupUpdated`)
+  - [`groupUserAdded`](/plugins/workos/webhooks/dsync#group-user-added) (`dsync.groupUserAdded`)
+  - [`groupUserRemoved`](/plugins/workos/webhooks/dsync#group-user-removed) (`dsync.groupUserRemoved`)
+  - [`userCreated`](/plugins/workos/webhooks/dsync#user-created) (`dsync.userCreated`)
+  - [`userDeleted`](/plugins/workos/webhooks/dsync#user-deleted) (`dsync.userDeleted`)
+  - [`userUpdated`](/plugins/workos/webhooks/dsync#user-updated) (`dsync.userUpdated`)
+- `emailVerification`
+  - [`created`](/plugins/workos/webhooks/email-verification#created) (`emailVerification.created`)
+- `featureFlags`
+  - [`flagCreated`](/plugins/workos/webhooks/feature-flags#flag-created) (`featureFlags.flagCreated`)
+  - [`flagDeleted`](/plugins/workos/webhooks/feature-flags#flag-deleted) (`featureFlags.flagDeleted`)
+  - [`flagRuleCreated`](/plugins/workos/webhooks/feature-flags#flag-rule-created) (`featureFlags.flagRuleCreated`)
+  - [`flagRuleDeleted`](/plugins/workos/webhooks/feature-flags#flag-rule-deleted) (`featureFlags.flagRuleDeleted`)
+  - [`flagRuleUpdated`](/plugins/workos/webhooks/feature-flags#flag-rule-updated) (`featureFlags.flagRuleUpdated`)
+  - [`flagTargetCreated`](/plugins/workos/webhooks/feature-flags#flag-target-created) (`featureFlags.flagTargetCreated`)
+  - [`flagTargetDeleted`](/plugins/workos/webhooks/feature-flags#flag-target-deleted) (`featureFlags.flagTargetDeleted`)
+  - [`flagUpdated`](/plugins/workos/webhooks/feature-flags#flag-updated) (`featureFlags.flagUpdated`)
+- `flag`
+  - [`created`](/plugins/workos/webhooks/flag#created) (`flag.created`)
+  - [`deleted`](/plugins/workos/webhooks/flag#deleted) (`flag.deleted`)
+  - [`ruleUpdated`](/plugins/workos/webhooks/flag#rule-updated) (`flag.ruleUpdated`)
+  - [`updated`](/plugins/workos/webhooks/flag#updated) (`flag.updated`)
+- `group`
+  - [`created`](/plugins/workos/webhooks/group#created) (`group.created`)
+  - [`deleted`](/plugins/workos/webhooks/group#deleted) (`group.deleted`)
+  - [`memberAdded`](/plugins/workos/webhooks/group#member-added) (`group.memberAdded`)
+  - [`memberRemoved`](/plugins/workos/webhooks/group#member-removed) (`group.memberRemoved`)
+  - [`updated`](/plugins/workos/webhooks/group#updated) (`group.updated`)
+- `invitation`
+  - [`accepted`](/plugins/workos/webhooks/invitation#accepted) (`invitation.accepted`)
+  - [`created`](/plugins/workos/webhooks/invitation#created) (`invitation.created`)
+  - [`resent`](/plugins/workos/webhooks/invitation#resent) (`invitation.resent`)
+  - [`revoked`](/plugins/workos/webhooks/invitation#revoked) (`invitation.revoked`)
+- `issuerTrust`
+  - [`created`](/plugins/workos/webhooks/issuer-trust#created) (`issuerTrust.created`)
+  - [`deleted`](/plugins/workos/webhooks/issuer-trust#deleted) (`issuerTrust.deleted`)
+  - [`updated`](/plugins/workos/webhooks/issuer-trust#updated) (`issuerTrust.updated`)
+- `magicAuth`
+  - [`created`](/plugins/workos/webhooks/magic-auth#created) (`magicAuth.created`)
+- `organization`
+  - [`created`](/plugins/workos/webhooks/organization#created) (`organization.created`)
+  - [`deleted`](/plugins/workos/webhooks/organization#deleted) (`organization.deleted`)
+  - [`updated`](/plugins/workos/webhooks/organization#updated) (`organization.updated`)
+- `organizationDomain`
+  - [`created`](/plugins/workos/webhooks/organization-domain#created) (`organizationDomain.created`)
+  - [`deleted`](/plugins/workos/webhooks/organization-domain#deleted) (`organizationDomain.deleted`)
+  - [`updated`](/plugins/workos/webhooks/organization-domain#updated) (`organizationDomain.updated`)
+  - [`verificationFailed`](/plugins/workos/webhooks/organization-domain#verification-failed) (`organizationDomain.verificationFailed`)
+  - [`verified`](/plugins/workos/webhooks/organization-domain#verified) (`organizationDomain.verified`)
+- `organizationMembership`
+  - [`created`](/plugins/workos/webhooks/organization-membership#created) (`organizationMembership.created`)
+  - [`deleted`](/plugins/workos/webhooks/organization-membership#deleted) (`organizationMembership.deleted`)
+  - [`updated`](/plugins/workos/webhooks/organization-membership#updated) (`organizationMembership.updated`)
+- `organizationRole`
+  - [`created`](/plugins/workos/webhooks/organization-role#created) (`organizationRole.created`)
+  - [`deleted`](/plugins/workos/webhooks/organization-role#deleted) (`organizationRole.deleted`)
+  - [`updated`](/plugins/workos/webhooks/organization-role#updated) (`organizationRole.updated`)
+- `passwordReset`
+  - [`created`](/plugins/workos/webhooks/password-reset#created) (`passwordReset.created`)
+  - [`succeeded`](/plugins/workos/webhooks/password-reset#succeeded) (`passwordReset.succeeded`)
+- `permission`
+  - [`created`](/plugins/workos/webhooks/permission#created) (`permission.created`)
+  - [`deleted`](/plugins/workos/webhooks/permission#deleted) (`permission.deleted`)
+  - [`updated`](/plugins/workos/webhooks/permission#updated) (`permission.updated`)
+- `pipes`
+  - [`accountConnectionAddFailed`](/plugins/workos/webhooks/pipes#account-connection-add-failed) (`pipes.accountConnectionAddFailed`)
+  - [`accountConnectionConnected`](/plugins/workos/webhooks/pipes#account-connection-connected) (`pipes.accountConnectionConnected`)
+  - [`accountConnectionConnectionFailed`](/plugins/workos/webhooks/pipes#account-connection-connection-failed) (`pipes.accountConnectionConnectionFailed`)
+  - [`accountConnectionDisconnected`](/plugins/workos/webhooks/pipes#account-connection-disconnected) (`pipes.accountConnectionDisconnected`)
+  - [`accountConnectionReauthorizationNeeded`](/plugins/workos/webhooks/pipes#account-connection-reauthorization-needed) (`pipes.accountConnectionReauthorizationNeeded`)
+  - [`connectedAccountConnected`](/plugins/workos/webhooks/pipes#connected-account-connected) (`pipes.connectedAccountConnected`)
+  - [`connectedAccountConnectionFailed`](/plugins/workos/webhooks/pipes#connected-account-connection-failed) (`pipes.connectedAccountConnectionFailed`)
+  - [`connectedAccountDisconnected`](/plugins/workos/webhooks/pipes#connected-account-disconnected) (`pipes.connectedAccountDisconnected`)
+  - [`connectedAccountReauthorizationNeeded`](/plugins/workos/webhooks/pipes#connected-account-reauthorization-needed) (`pipes.connectedAccountReauthorizationNeeded`)
+- `protectedResource`
+  - [`created`](/plugins/workos/webhooks/protected-resource#created) (`protectedResource.created`)
+  - [`deleted`](/plugins/workos/webhooks/protected-resource#deleted) (`protectedResource.deleted`)
+  - [`updated`](/plugins/workos/webhooks/protected-resource#updated) (`protectedResource.updated`)
+- `radar`
+  - [`challengeCreated`](/plugins/workos/webhooks/radar#challenge-created) (`radar.challengeCreated`)
+- `role`
+  - [`created`](/plugins/workos/webhooks/role#created) (`role.created`)
+  - [`deleted`](/plugins/workos/webhooks/role#deleted) (`role.deleted`)
+  - [`updated`](/plugins/workos/webhooks/role#updated) (`role.updated`)
+- `session`
+  - [`created`](/plugins/workos/webhooks/session#created) (`session.created`)
+  - [`revoked`](/plugins/workos/webhooks/session#revoked) (`session.revoked`)
+- `user`
+  - [`created`](/plugins/workos/webhooks/user#created) (`user.created`)
+  - [`deleted`](/plugins/workos/webhooks/user#deleted) (`user.deleted`)
+  - [`updated`](/plugins/workos/webhooks/user#updated) (`user.updated`)
+- `vault`
+  - [`byokKeyDeleted`](/plugins/workos/webhooks/vault#byok-key-deleted) (`vault.byokKeyDeleted`)
+  - [`byokKeyVerificationCompleted`](/plugins/workos/webhooks/vault#byok-key-verification-completed) (`vault.byokKeyVerificationCompleted`)
+  - [`dataCreated`](/plugins/workos/webhooks/vault#data-created) (`vault.dataCreated`)
+  - [`dataDeleted`](/plugins/workos/webhooks/vault#data-deleted) (`vault.dataDeleted`)
+  - [`dataRead`](/plugins/workos/webhooks/vault#data-read) (`vault.dataRead`)
+  - [`dataUpdated`](/plugins/workos/webhooks/vault#data-updated) (`vault.dataUpdated`)
+  - [`dekDecrypted`](/plugins/workos/webhooks/vault#dek-decrypted) (`vault.dekDecrypted`)
+  - [`dekRead`](/plugins/workos/webhooks/vault#dek-read) (`vault.dekRead`)
+  - [`dekRekeyed`](/plugins/workos/webhooks/vault#dek-rekeyed) (`vault.dekRekeyed`)
+  - [`kekCreated`](/plugins/workos/webhooks/vault#kek-created) (`vault.kekCreated`)
+  - [`metadataRead`](/plugins/workos/webhooks/vault#metadata-read) (`vault.metadataRead`)
+  - [`namesListed`](/plugins/workos/webhooks/vault#names-listed) (`vault.namesListed`)
+- `waitlistUser`
+  - [`approved`](/plugins/workos/webhooks/waitlist-user#approved) (`waitlistUser.approved`)
+  - [`created`](/plugins/workos/webhooks/waitlist-user#created) (`waitlistUser.created`)
+  - [`denied`](/plugins/workos/webhooks/waitlist-user#denied) (`waitlistUser.denied`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+WorkOS has 138 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Agent | 18 | [Agent](/plugins/workos/webhooks/agent) |
+| Api Key | 3 | [Api Key](/plugins/workos/webhooks/api-key) |
+| Application | 2 | [Application](/plugins/workos/webhooks/application) |
+| Authentication | 18 | [Authentication](/plugins/workos/webhooks/authentication) |
+| Connection | 6 | [Connection](/plugins/workos/webhooks/connection) |
+| Dsync | 10 | [Dsync](/plugins/workos/webhooks/dsync) |
+| Email Verification | 1 | [Email Verification](/plugins/workos/webhooks/email-verification) |
+| Feature Flags | 8 | [Feature Flags](/plugins/workos/webhooks/feature-flags) |
+| Flag | 4 | [Flag](/plugins/workos/webhooks/flag) |
+| Group | 5 | [Group](/plugins/workos/webhooks/group) |
+| Invitation | 4 | [Invitation](/plugins/workos/webhooks/invitation) |
+| Issuer Trust | 3 | [Issuer Trust](/plugins/workos/webhooks/issuer-trust) |
+| Magic Auth | 1 | [Magic Auth](/plugins/workos/webhooks/magic-auth) |
+| Organization | 3 | [Organization](/plugins/workos/webhooks/organization) |
+| Organization Domain | 5 | [Organization Domain](/plugins/workos/webhooks/organization-domain) |
+| Organization Membership | 3 | [Organization Membership](/plugins/workos/webhooks/organization-membership) |
+| Organization Role | 3 | [Organization Role](/plugins/workos/webhooks/organization-role) |
+| Password Reset | 2 | [Password Reset](/plugins/workos/webhooks/password-reset) |
+| Permission | 3 | [Permission](/plugins/workos/webhooks/permission) |
+| Pipes | 9 | [Pipes](/plugins/workos/webhooks/pipes) |
+| Protected Resource | 3 | [Protected Resource](/plugins/workos/webhooks/protected-resource) |
+| Radar | 1 | [Radar](/plugins/workos/webhooks/radar) |
+| Role | 3 | [Role](/plugins/workos/webhooks/role) |
+| Session | 2 | [Session](/plugins/workos/webhooks/session) |
+| User | 3 | [User](/plugins/workos/webhooks/user) |
+| Vault | 12 | [Vault](/plugins/workos/webhooks/vault) |
+| Waitlist User | 3 | [Waitlist User](/plugins/workos/webhooks/waitlist-user) |

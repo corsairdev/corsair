@@ -1,0 +1,188 @@
+---
+title: "GetResponse API: Websites"
+sidebarTitle: "Websites"
+description: "GetResponse API reference for Websites: 3 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`websites.get`
+
+Get a single Website by ID. Takes `websiteId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.websites.get({ websiteId: 'ce84fabc-1349-4992-a2d7-0c44c5534128' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `websiteId` | `string` | Yes | The website ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[] \| null` | No | — |
+| `websiteId` | `string \| null` | No | The website ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The website name |
+| `status` | `string \| null` | No | The website status |
+| `domainUrl` | `string \| null` | No | The website domain |
+| `thumbnailUrl` | `string \| null` | No | The URL of a website thumbnail |
+| `isChatsEnabled` | `string \| null` | No | Chats is enabled on the website |
+| `createdAt` | `string \| null` | No | The date (in GMT) the website was created |
+| `updatedAt` | `string \| null` | No | The date (in GMT) the website was updated |
+| `statistics` | `object \| null` | No | The website statistics |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  uuid?: string | null,
+  name?: string | null,
+  status?: string | null,
+  url?: string | null,
+  redirectUrl?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  pageViews?: number | null,
+  visits?: number | null,
+  uniqueVisitors?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPerformance
+
+`websites.getPerformance`
+
+Get details for website statistics. Takes `query[date][from]`, `query[date][to]`, `query[location]`, `query[device]`, `query[page]`, `websiteId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.websites.getPerformance({ websiteId: 'ce84fabc-1349-4992-a2d7-0c44c5534128' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[date][from]` | `string \| string` | No | — |
+| `query[date][to]` | `string \| string` | No | — |
+| `query[location]` | `string` | No | Website statistics by location |
+| `query[device]` | `desktop \| mobile` | No | Website statistics by device |
+| `query[page]` | `string` | No | Website statistics by a page UUID |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `websiteId` | `string` | Yes | The website ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string \| null` | No | The website ID |
+| `name` | `string \| null` | No | — |
+| `pageViews` | `number \| null` | No | The number of page views |
+| `visits` | `number \| null` | No | The number of visits |
+| `uniqueVisitors` | `number \| null` | No | The number of unique visitors |
+| `thumbnailUrl` | `string \| null` | No | Direct hyperlink to a resource |
+
+
+
+---
+
+## list
+
+`websites.list`
+
+Get the list of websites. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[status]`, `stats[from]`, `stats[to]`, `sort[name]`, `sort[createdAt]` and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.websites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search websites by name |
+| `query[status]` | `published \| unpublished` | No | Search websites by status |
+| `stats[from]` | `string` | No | Show statistics for websites from this date |
+| `stats[to]` | `string` | No | Show statistics for websites to this date |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[createdAt]` | `ASC \| DESC` | No | — |
+| `sort[updatedAt]` | `ASC \| DESC` | No | — |
+| `sort[pageViews]` | `ASC \| DESC` | No | — |
+| `sort[visits]` | `ASC \| DESC` | No | — |
+| `sort[uniqueVisitors]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  websiteId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  status?: string | null,
+  domainUrl?: string | null,
+  thumbnailUrl?: string | null,
+  isChatsEnabled?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  statistics?: {
+    pageViews?: number | null,
+    visits?: number | null,
+    uniqueVisitors?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

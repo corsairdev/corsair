@@ -1,0 +1,370 @@
+---
+title: "SurveyMonkey API: Pages"
+sidebarTitle: "Pages"
+description: "SurveyMonkey API reference for Pages: 5 `surveymonkey.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SurveyMonkey API reference](/plugins/surveymonkey/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pages.create`
+
+Add a page to a survey, optionally at a given position
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.pages.create({ survey_id: '1234', title: 'Page 1', position: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `position` | `number` | No | — |
+
+Answers the created page. `position` is 1-based; omitting it appends the page.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `question_count` | `number \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  id: string,
+  headings?: {
+    heading?: string | null,
+    description?: string | null
+  }[] | null,
+  family?: string | null,
+  subtype?: string | null,
+  position?: number | null,
+  required?: {
+  } | null,
+  visible?: boolean | null,
+  href?: string | null,
+  answers?: {
+    choices?: {
+      id?: string | null,
+      position?: number | null,
+      visible?: boolean | null,
+      text?: string | null
+    }[] | null,
+    rows?: {
+    }[] | null,
+    other?: {
+    }[] | null,
+    cols?: {
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pages.delete`
+
+Delete a page and the questions on it. There is no undo
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.surveymonkey.api.pages.delete({ survey_id: '1234', page_id: '5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `page_id` | `string` | Yes | — |
+
+Answers 200 with an empty body and reports `{ survey_id, page_id, deleted: true }`. The questions on the page go with it.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `page_id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`pages.get`
+
+Read one page of a survey
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.pages.get({ survey_id: '1234', page_id: '5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `page_id` | `string` | Yes | — |
+
+Answers one page with its `question_count`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `question_count` | `number \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  id: string,
+  headings?: {
+    heading?: string | null,
+    description?: string | null
+  }[] | null,
+  family?: string | null,
+  subtype?: string | null,
+  position?: number | null,
+  required?: {
+  } | null,
+  visible?: boolean | null,
+  href?: string | null,
+  answers?: {
+    choices?: {
+      id?: string | null,
+      position?: number | null,
+      visible?: boolean | null,
+      text?: string | null
+    }[] | null,
+    rows?: {
+    }[] | null,
+    other?: {
+    }[] | null,
+    cols?: {
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pages.list`
+
+List the pages of a survey in their order
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.pages.list({ survey_id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+Answers `{ data }` in page order. A survey always has at least one page once it has questions.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  description?: string | null,
+  position?: number | null,
+  question_count?: number | null,
+  href?: string | null,
+  questions?: {
+    id: string,
+    headings?: {
+      heading?: string | null,
+      description?: string | null
+    }[] | null,
+    family?: string | null,
+    subtype?: string | null,
+    position?: number | null,
+    required?: {
+    } | null,
+    visible?: boolean | null,
+    href?: string | null,
+    answers?: {
+      choices?: {
+        id?: string | null,
+        position?: number | null,
+        visible?: boolean | null,
+        text?: string | null
+      }[] | null,
+      rows?: {
+      }[] | null,
+      other?: {
+      }[] | null,
+      cols?: {
+      }[] | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pages.update`
+
+Change a page title, description or position
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.pages.update({ survey_id: '1234', page_id: '5678', title: 'About you' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `page_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `position` | `number` | No | — |
+
+Sends PATCH, so only the fields you pass change. `position` reorders the page within the survey.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `question_count` | `number \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  id: string,
+  headings?: {
+    heading?: string | null,
+    description?: string | null
+  }[] | null,
+  family?: string | null,
+  subtype?: string | null,
+  position?: number | null,
+  required?: {
+  } | null,
+  visible?: boolean | null,
+  href?: string | null,
+  answers?: {
+    choices?: {
+      id?: string | null,
+      position?: number | null,
+      visible?: boolean | null,
+      text?: string | null
+    }[] | null,
+    rows?: {
+    }[] | null,
+    other?: {
+    }[] | null,
+    cols?: {
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,91 @@
+---
+title: "Braze API: Sms"
+sidebarTitle: "Sms"
+description: "Braze API reference for Sms: 2 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listInvalidPhoneNumbers
+
+`sms.listInvalidPhoneNumbers`
+
+Query invalid phone numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.sms.listInvalidPhoneNumbers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | Start date of the range to retrieve invalid phone numbers, must be earlier than `end_date`. This is treated as midnight in UTC time by the API. You must provide either a `start_date` and an `end_date` OR `phone_numbers`. If you provide all three, `start_date`, `end_date`, and `phone_numbers`, we prioritize the given phone numbers and disregard the date range. |
+| `end_date` | `string` | No | End date of the range to retrieve invalid phone numbers. This is treated as midnight in UTC time by the API. Results include invalid numbers detected through the end of this calendar day in UTC (inclusive). You must provide either a `start_date` and an `end_date` OR `phone_numbers`. If you provide all three, `start_date`, `end_date`, and `phone_numbers`, we prioritize the given phone numbers and disregard the date range. |
+| `limit` | `number` | No | Optional field to limit the number of results returned. Defaults to 100, maximum is 500. |
+| `offset` | `number` | No | Optional beginning point in the list to retrieve from. If your date range has more than the `limit` number of invalid phone numbers, you will need to make multiple API calls with increasing the `offset` each time until a call returns either fewer than `limit` or zero results. |
+| `phone_numbers[]` | `string[]` | No | If provided, Braze returns the phone number if it has been found to be invalid. You must provide either a `start_date` and an `end_date` OR `phone_numbers`. If you provide all three, `start_date`, `end_date`, and `phone_numbers`, we prioritize the given phone numbers and disregard the date range. |
+| `reason` | `provider_error \| deactivated \| invalid_format` | No | Available values are `provider_error` (the provider indicates the phone cannot receive SMS), `deactivated` (the phone number has been deactivated), or `invalid_format` (the number failed formatting validation, such as a non-E.164 value). If omitted, all reasons are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+<AccordionGroup>
+<Accordion title="sms full type">
+
+```text
+{
+  phone?: string | null,
+  invalid_detected_at?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeInvalidPhoneNumbers
+
+`sms.removeInvalidPhoneNumbers`
+
+Remove invalid phone numbers.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.sms.removeInvalidPhoneNumbers({
+	phone_numbers: ['+12025550143'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_numbers` | `string[]` | Yes | An array of up to 50 phone numbers to modify. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+

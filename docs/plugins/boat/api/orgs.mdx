@@ -1,0 +1,136 @@
+---
+title: "Boat API: Orgs"
+sidebarTitle: "Orgs"
+description: "Boat API reference for Orgs: 3 `boat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Boat API reference](/plugins/boat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`orgs.list`
+
+List organizations. The wallets this account can bill: your personal account first, then every organization you belong to, each with its id and name. Either spelling works wherever an org is passed (org, X-Boat-Org, teamId).
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.orgs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `activeWalletChosen` | `boolean \| null` | No | Whether this account ever set its active wallet. `false` means personal by default, never a choice. |
+| `orgs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orgs full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  role?: string | null,
+  memberCount?: number | null,
+  subscriptionStatus?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setActive
+
+`orgs.setActive`
+
+Set the active organization. Set the wallet new sandboxes bill when a request names none, for this account on every client: the API, the CLI (boat org switch sets the same value) and the dashboard. Pass an organization id or name you belong to, or personal (or null) for your own account. GET /limits follows it.
+
+**Risk:** `write`
+
+```ts
+await corsair.boat.api.orgs.setActive({ org: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string \| null` | Yes | Organization id or name you belong to; `personal`, your own id or `null` for personal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `active` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="active full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orgs.update`
+
+Update organization settings. The owner renames the organization with name. Requests that name the organization by its old name fail after the rename; its id does not change. The billing name on new invoices follows when it is still the organization name.
+
+**Risk:** `write`
+
+```ts
+await corsair.boat.api.orgs.update({ org: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | Organization id or name. |
+| `name` | `string` | No | New name. Owner only. Leading and trailing spaces are removed. |
+| `newSandboxesPrivate` | `boolean` | No | True = new sandboxes start private. False = they start shared. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `newSandboxesPrivate` | `boolean \| null` | No | — |
+
+
+
+---
+

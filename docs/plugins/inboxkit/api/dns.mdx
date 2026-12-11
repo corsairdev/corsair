@@ -1,0 +1,445 @@
+---
+title: "InboxKit API: Dns"
+sidebarTitle: "Dns"
+description: "InboxKit API reference for Dns: 6 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`dns.add`
+
+Add DNS records to a domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.dns.add({ domain: 'example.com', records: [{ host: 'www', type: 'CNAME', value: 'example.net', ttl: 3600 }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `records` | `object[]` | Yes | Array of DNS records to add |
+| `domain` | `string` | No | Domain name (required if uid not provided) |
+| `uid` | `string` | No | Domain UID (required if domain not provided) |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  host: string,
+  type: string,
+  value: string,
+  ttl?: number,
+  priority?: number,
+  proxied?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `added_records` | `number \| null` | No | — |
+| `dns_record` | `object \| null` | No | Complete DNS record document |
+
+<AccordionGroup>
+<Accordion title="dns_record full type">
+
+```text
+{
+  uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRecords
+
+`dns.deleteRecords`
+
+Delete DNS records from a domain, by id or all of them. Removing MX, SPF, DKIM or DMARC records stops mail from working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.dns.deleteRecords({ domain: 'example.com', record_ids: ['<record _id from dns.list>'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domain` | `string` | No | Domain name (required if uid not provided) |
+| `uid` | `string` | No | Domain UID (required if domain not provided) |
+| `record_ids` | `string[]` | No | Array of DNS record IDs to delete (required if delete_all is false) |
+| `delete_all` | `boolean` | No | Delete all DNS records for the domain. Default false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `deleted_count` | `number \| null` | No | Number of records deleted |
+| `deleted_records` | `object[] \| null` | No | Array of deleted records |
+| `remaining_records` | `number \| null` | No | Number of remaining records (only for specific deletes) |
+| `dns_record` | `object \| null` | No | Updated DNS record document |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deleted_records full type">
+
+```text
+{
+  host?: string | null,
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dns_record full type">
+
+```text
+{
+  uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="records full type">
+
+```text
+{
+  host?: string | null,
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dns.list`
+
+DNS records of one domain, by name or uid.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.dns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domain` | `string` | No | Domain name (required if uid not provided) |
+| `uid` | `string` | No | Domain UID (required if domain not provided) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `dns_record` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dns_record full type">
+
+```text
+{
+  records?: {
+    host?: string | null,
+    type?: string | null,
+    value?: string | null,
+    ttl?: number | null,
+    status?: string | null,
+    priority?: number | null,
+    proxied?: boolean | null
+  }[] | null,
+  uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## repair
+
+`dns.repair`
+
+Fix missing or broken email DNS records on one or more domains. Run dns.verify first to see what would change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.dns.repair({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domain` | `string` | No | Domain name to repair. Use this when fixing a single domain. |
+| `uid` | `string` | No | Domain UID to repair. Use this when fixing a single domain by its UID. |
+| `domains` | `string[]` | No | Array of domain names to repair in bulk. You can include up to 50 domains per request. |
+| `uids` | `string[]` | No | Array of domain UIDs to repair in bulk. You can include up to 50 UIDs per request. |
+
+Changes the domain's email DNS records. Run `dns.verify` first to see what's wrong.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | false when the request was processed successfully. true only when the entire request fails. |
+| `message` | `string \| null` | No | A summary of the repair results. |
+| `summary` | `object \| null` | No | Aggregated counts across all domains in this request. |
+| `results` | `object[] \| null` | No | Per-domain repair results. Each item shows what was fixed for one domain. |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  total_requested?: number | null,
+  total_repaired?: number | null,
+  total_failed?: number | null,
+  total_actions?: number | null,
+  total_added?: number | null,
+  total_reset?: number | null,
+  total_updated?: number | null,
+  total_imported?: number | null,
+  total_reconciled?: number | null,
+  total_duplicates_removed?: number | null,
+  total_skipped?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  domain?: string | null,
+  domain_uid?: string | null,
+  status?: string | null,
+  error_message?: string | null,
+  platform?: string | null,
+  cloudflare_checked?: boolean | null,
+  actions_taken?: {
+    label?: string | null,
+    action?: string | null,
+    type?: string | null,
+    host?: string | null,
+    value?: string | null
+  }[] | null,
+  skipped?: {
+    label?: string | null,
+    reason?: string | null
+  }[] | null,
+  message?: string | null,
+  dns_record?: {
+    records?: (Record<string, any> | null)[] | null
+  } | null,
+  repair_summary?: {
+    added?: number | null,
+    reset?: number | null,
+    updated?: number | null,
+    imported?: number | null,
+    reconciled?: number | null,
+    duplicates_removed?: number | null,
+    skipped?: number | null,
+    total_actions?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dns.update`
+
+Update DNS records on a domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.dns.update({ domain: 'example.com', records: [{ record_id: '<record _id from dns.list>', host: 'www', type: 'CNAME', value: 'example.org', ttl: 3600 }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `records` | `object[]` | Yes | Array of DNS records to update |
+| `domain` | `string` | No | Domain name (required if uid not provided) |
+| `uid` | `string` | No | Domain UID (required if domain not provided) |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  record_id: string,
+  host: string,
+  type: string,
+  value: string,
+  ttl?: number,
+  priority?: number,
+  proxied?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `dns_record` | `Record<string, any> \| null` | No | Complete DNS record document |
+| `updated_records` | `(Record<string, any> \| null)[] \| null` | No | Array of updated records |
+| `updated_count` | `number \| null` | No | Number of records updated |
+
+
+
+---
+
+## verify
+
+`dns.verify`
+
+Check the health of the email DNS records of one or more domains. Nothing changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.dns.verify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domain` | `string` | No | Domain name to verify. Use this when checking a single domain. |
+| `uid` | `string` | No | Domain UID to verify. Use this when checking a single domain by its UID. |
+| `domains` | `string[]` | No | Array of domain names to verify in bulk. You can include up to 50 domains per request. |
+| `uids` | `string[]` | No | Array of domain UIDs to verify in bulk. You can include up to 50 UIDs per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | false when the request was processed successfully (even if some domains have issues). true only when the entire request fails. |
+| `message` | `string \| null` | No | A summary of the verification results. |
+| `summary` | `object \| null` | No | Aggregated counts across all domains in this request. |
+| `results` | `object[] \| null` | No | Per-domain verification results. Each item contains the full health report for one domain. |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  total_requested?: number | null,
+  total_verified?: number | null,
+  total_failed?: number | null,
+  healthy?: number | null,
+  critical?: number | null,
+  issues_found?: number | null,
+  needs_repair?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  domain?: string | null,
+  domain_uid?: string | null,
+  status?: string | null,
+  error_message?: string | null,
+  platform?: string | null,
+  cloudflare_checked?: boolean | null,
+  overall_health?: string | null,
+  needs_repair?: boolean | null,
+  message?: string | null,
+  cloudflare_check_reason?: string | null,
+  records?: {
+    label?: string | null,
+    type?: string | null,
+    host?: string | null,
+    status?: string | null,
+    current_value?: string | null,
+    expected_value?: string | null,
+    issue?: string | null,
+    fix_description?: string | null
+  }[] | null,
+  record_summary?: {
+    total_checked?: number | null,
+    ok?: number | null,
+    missing?: number | null,
+    misconfigured?: number | null,
+    errored?: number | null,
+    pending?: number | null,
+    not_applicable?: number | null,
+    out_of_sync?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

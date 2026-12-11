@@ -1,0 +1,693 @@
+---
+title: "Instantly API: Subsequences"
+sidebarTitle: "Subsequences"
+description: "Instantly API reference for Subsequences: 11 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subsequences.create`
+
+Create a subsequence: follow-up emails for a campaign's leads who meet its conditions (a reply, a lead status, an email opened...). While the campaign runs, matching leads get its emails
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.subsequences.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent_campaign` | `string` | Yes | ID of the parent campaign |
+| `name` | `string` | Yes | Name of the subsequence |
+| `conditions` | `object` | Yes | Conditions that trigger the subsequence |
+| `subsequence_schedule` | `object` | No | Schedule for the subsequence; omit to use the parent campaign's. Time zones take the same aliases as campaigns (America/New_York is sent as America/Detroit) |
+| `sequences` | `object[]` | No | Exactly one sequence holding every step: Instantly reads only the first element |
+| `auto_variant_select` | `object \| null` | No | Automatically select the winning variant for each step using open, click, or reply rate. Set to `null` to disable automatic selection. |
+| `daily_limit_mode` | `inherit \| custom \| unlimited` | No | Daily limit mode for the subsequence. "inherit" uses the parent campaign limit, "custom" uses a subsequence-specific limit, "unlimited" bypasses the campaign-level daily limit. |
+| `daily_limit` | `number \| null` | No | Custom daily limit for the subsequence. Only used when `daily_limit_mode` is "custom". |
+| `ignore_account_daily_limit` | `boolean` | No | When enabled, the subsequence will send even when sending accounts have reached their daily limit. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  crm_status?: number[],
+  lead_activity?: (4 | 91 | 2)[],
+  reply_contains?: string
+}
+```
+</Accordion>
+
+<Accordion title="subsequence_schedule full type">
+
+```text
+{
+  schedules: {
+    name: string,
+    timing: {
+      from: string,
+      to: string
+    },
+    days: {
+      0?: boolean,
+      1?: boolean,
+      2?: boolean,
+      3?: boolean,
+      4?: boolean,
+      5?: boolean,
+      6?: boolean
+    },
+    timezone: Etc/GMT+12 | Etc/GMT+11 | Etc/GMT+10 | America/Anchorage | America/Dawson | America/Creston | America/Chihuahua | America/Boise | America/Belize | America/Chicago | America/Bahia_Banderas | America/Regina | America/Bogota | America/Detroit | America/Indiana/Marengo | America/Caracas | America/Asuncion | America/Glace_Bay | America/Campo_Grande | America/Anguilla | America/Santiago | America/St_Johns | America/Sao_Paulo | America/Argentina/La_Rioja | America/Araguaina | America/Godthab | America/Montevideo | America/Bahia | America/Noronha | America/Scoresbysund | Atlantic/Cape_Verde | Africa/Casablanca | America/Danmarkshavn | Europe/Isle_of_Man | Atlantic/Canary | Africa/Abidjan | Arctic/Longyearbyen | Europe/Belgrade | Africa/Ceuta | Europe/Sarajevo | Africa/Algiers | Africa/Windhoek | Asia/Nicosia | Asia/Beirut | Africa/Cairo | Asia/Damascus | Europe/Bucharest | Africa/Blantyre | Europe/Helsinki | Europe/Istanbul | Asia/Jerusalem | Africa/Tripoli | Asia/Amman | Asia/Baghdad | Europe/Kaliningrad | Asia/Aden | Africa/Addis_Ababa | Europe/Kirov | Europe/Astrakhan | Asia/Tehran | Asia/Dubai | Asia/Baku | Indian/Mahe | Asia/Tbilisi | Asia/Yerevan | Asia/Kabul | Antarctica/Mawson | Asia/Yekaterinburg | Asia/Karachi | Asia/Kolkata | Asia/Colombo | Asia/Kathmandu | Antarctica/Vostok | Asia/Dhaka | Asia/Rangoon | Antarctica/Davis | Asia/Novokuznetsk | Asia/Hong_Kong | Asia/Krasnoyarsk | Asia/Brunei | Australia/Perth | Asia/Taipei | Asia/Choibalsan | Asia/Irkutsk | Asia/Dili | Asia/Pyongyang | Australia/Adelaide | Australia/Darwin | Australia/Brisbane | Australia/Melbourne | Antarctica/DumontDUrville | Australia/Currie | Asia/Chita | Antarctica/Macquarie | Asia/Sakhalin | Pacific/Auckland | Etc/GMT-12 | Pacific/Fiji | Asia/Anadyr | Asia/Kamchatka | Etc/GMT-13 | Pacific/Apia | America/New_York | US/Eastern | America/Indiana/Indianapolis | America/Kentucky/Louisville | US/Central | America/Denver | US/Mountain | America/Phoenix | US/Arizona | US/Alaska | Pacific/Honolulu | US/Hawaii | America/Mexico_City | America/Lima | America/Argentina/Buenos_Aires | Europe/London | Europe/Dublin | Europe/Lisbon | Europe/Paris | Europe/Berlin | Europe/Madrid | Europe/Rome | Europe/Amsterdam | Europe/Brussels | Europe/Vienna | Europe/Zurich | Europe/Stockholm | Europe/Oslo | Europe/Copenhagen | Europe/Prague | Europe/Warsaw | Europe/Budapest | Europe/Athens | Europe/Kyiv | Europe/Kiev | Europe/Riga | Europe/Sofia | Europe/Moscow | Asia/Riyadh | Asia/Qatar | Asia/Kuwait | Asia/Tel_Aviv | Africa/Nairobi | Africa/Lagos | Africa/Johannesburg | Asia/Calcutta | Asia/Yangon | Asia/Bangkok | Asia/Jakarta | Asia/Ho_Chi_Minh | Asia/Singapore | Asia/Kuala_Lumpur | Asia/Shanghai | Asia/Manila | Asia/Tokyo | Asia/Seoul | Australia/Sydney | Australia/Canberra | Australia/Hobart | UTC | Etc/UTC | GMT | Etc/GMT
+  }[],
+  start_date?: string | null,
+  end_date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="sequences full type">
+
+```text
+{
+  steps: {
+    type: email,
+    delay: number,
+    delay_unit?: minutes | hours | days,
+    pre_delay?: number,
+    pre_delay_unit?: minutes | hours | days,
+    variants: {
+      subject: string,
+      body: string,
+      v_disabled?: boolean
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="auto_variant_select full type">
+
+```text
+{
+  trigger: reply_rate | click_rate | open_rate
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  parent_campaign?: string | null,
+  workspace?: string | null,
+  status?: number | null,
+  timestamp_leads_updated?: string | null,
+  name?: string | null,
+  conditions?: Record<string, any> | null,
+  subsequence_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  auto_variant_select?: Record<string, any> | null,
+  daily_limit_mode?: string | null,
+  daily_limit?: number | null,
+  ignore_account_daily_limit?: boolean | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`subsequences.delete`
+
+Delete a subsequence; its leads stop getting its emails
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instantly.api.subsequences.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  parent_campaign?: string | null,
+  workspace?: string | null,
+  status?: number | null,
+  timestamp_leads_updated?: string | null,
+  name?: string | null,
+  conditions?: Record<string, any> | null,
+  subsequence_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  auto_variant_select?: Record<string, any> | null,
+  daily_limit_mode?: string | null,
+  daily_limit?: number | null,
+  ignore_account_daily_limit?: boolean | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`subsequences.duplicate`
+
+Copy a subsequence, with the same trigger conditions, into a campaign
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.subsequences.duplicate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subsequence to duplicate. |
+| `parent_campaign` | `string` | Yes | The ID of the campaign to duplicate the subsequence to. |
+| `name` | `string` | No | The name of the duplicate subsequence. Defaults to the source subsequence name when omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  parent_campaign?: string | null,
+  workspace?: string | null,
+  status?: number | null,
+  timestamp_leads_updated?: string | null,
+  name?: string | null,
+  conditions?: Record<string, any> | null,
+  subsequence_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  auto_variant_select?: Record<string, any> | null,
+  daily_limit_mode?: string | null,
+  daily_limit?: number | null,
+  ignore_account_daily_limit?: boolean | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`subsequences.get`
+
+Get one subsequence with its conditions, schedule and steps
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.subsequences.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the requested item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the subsequence |
+| `timestamp_created` | `string \| null` | No | Timestamp when the subsequence was created |
+| `parent_campaign` | `string \| null` | No | ID of the parent campaign |
+| `workspace` | `string \| null` | No | ID of the workspace this subsequence belongs to |
+| `status` | `number \| null` | No | Status of the subsequence; 0 Draft - The subsequence is in draft mode and not yet active, 1 Active - The subsequence is currently running, 2 Paused - The subsequence has been manually paused, 3 Completed - The subsequence has f |
+| `timestamp_leads_updated` | `string \| null` | No | Timestamp when the leads were last updated |
+| `name` | `string \| null` | No | Name of the subsequence |
+| `conditions` | `Record<string, any> \| null` | No | Conditions that trigger the subsequence |
+| `subsequence_schedule` | `Record<string, any> \| null` | No | Schedule configuration for the subsequence. When omitted on create, inherits the parent campaign's schedule. |
+| `sequences` | `any[] \| null` | No | — |
+| `auto_variant_select` | `Record<string, any> \| null` | No | Automatically select the winning variant for each step using open, click, or reply rate. Set to `null` to disable automatic selection. |
+| `daily_limit_mode` | `string \| null` | No | Daily limit mode for the subsequence. "inherit" uses the parent campaign limit, "custom" uses a subsequence-specific limit, "unlimited"... |
+| `daily_limit` | `number \| null` | No | Custom daily limit for the subsequence. Only used when `daily_limit_mode` is "custom". |
+| `ignore_account_daily_limit` | `boolean \| null` | No | When enabled, the subsequence will send even when sending accounts have reached their daily limit. |
+
+
+
+---
+
+## getAnalytics
+
+`subsequences.getAnalytics`
+
+Emails sent, unique opens and unique replies for each of a campaign's subsequences
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.subsequences.getAnalytics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | The ID of the campaign to fetch subsequence analytics for. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  subsequence_id?: string | null,
+  emails_sent?: number | null,
+  unique_opens?: number | null,
+  unique_replies?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSendingStatus
+
+`subsequences.getSendingStatus`
+
+Explain why a subsequence is not sending, or sending slower than expected
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.subsequences.getSendingStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Subsequence ID |
+| `with_ai_summary` | `boolean` | No | Include AI-generated summary |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `diagnostics` | `Record<string, any> \| null` | No | Raw sending status data. Some fields may be missing when campaign is out of schedule. |
+| `summary` | `Record<string, any> \| null` | No | Human-readable summary of the sending status |
+
+
+
+---
+
+## getStepAnalytics
+
+`subsequences.getStepAnalytics`
+
+Sent, opens, replies and clicks per step and A/B variant of one subsequence
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.subsequences.getStepAnalytics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subsequence to analyze. |
+| `start_date` | `string` | No | Inclusive start of the analytics range. Accepts a date-only value (`YYYY-MM-DD`) or an ISO 8601 timestamp. Timestamps are normalized to their UTC calendar date. |
+| `end_date` | `string` | No | Inclusive end of the analytics range. Accepts a date-only value (`YYYY-MM-DD`) or an ISO 8601 timestamp. Timestamps are normalized to their UTC calendar date. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  step?: string | null,
+  variant?: string | null,
+  sent?: number | null,
+  opened?: number | null,
+  unique_opened?: number | null,
+  replies?: number | null,
+  unique_replies?: number | null,
+  replies_automatic?: number | null,
+  unique_replies_automatic?: number | null,
+  clicks?: number | null,
+  unique_clicks?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`subsequences.list`
+
+List subsequences, by parent campaign or name
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.subsequences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return |
+| `starting_after` | `string` | No | The ID of the last item in the previous page - used for pagination. You can use the value of the `next_starting_after` field from the previous response. |
+| `parent_campaign` | `string` | No | The ID of the campaign to list the subsequences of. |
+| `parent_campaign_not` | `string` | No | The ID of a campaign to exclude subsequences of, returning reusable subsequences from the workspace's other campaigns instead. |
+| `search` | `string` | No | The search query to filter the subsequences by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  parent_campaign?: string | null,
+  workspace?: string | null,
+  status?: number | null,
+  timestamp_leads_updated?: string | null,
+  name?: string | null,
+  conditions?: Record<string, any> | null,
+  subsequence_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  auto_variant_select?: Record<string, any> | null,
+  daily_limit_mode?: string | null,
+  daily_limit?: number | null,
+  ignore_account_daily_limit?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`subsequences.pause`
+
+Pause a subsequence: it stops sending until resumed
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.subsequences.pause({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Subsequence ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  parent_campaign?: string | null,
+  workspace?: string | null,
+  status?: number | null,
+  timestamp_leads_updated?: string | null,
+  name?: string | null,
+  conditions?: Record<string, any> | null,
+  subsequence_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  auto_variant_select?: Record<string, any> | null,
+  daily_limit_mode?: string | null,
+  daily_limit?: number | null,
+  ignore_account_daily_limit?: boolean | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resume
+
+`subsequences.resume`
+
+Resume a paused subsequence. This SENDS REAL EMAIL to the leads that meet its conditions
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.subsequences.resume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subsequence to resume. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  parent_campaign?: string | null,
+  workspace?: string | null,
+  status?: number | null,
+  timestamp_leads_updated?: string | null,
+  name?: string | null,
+  conditions?: Record<string, any> | null,
+  subsequence_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  auto_variant_select?: Record<string, any> | null,
+  daily_limit_mode?: string | null,
+  daily_limit?: number | null,
+  ignore_account_daily_limit?: boolean | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`subsequences.update`
+
+Change a subsequence's name, conditions, schedule, steps or daily limit
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.subsequences.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to update |
+| `name` | `string` | No | Name of the subsequence |
+| `conditions` | `object` | No | Conditions that trigger the subsequence |
+| `subsequence_schedule` | `object` | No | Schedule for the subsequence; omit to use the parent campaign's. Time zones take the same aliases as campaigns (America/New_York is sent as America/Detroit) |
+| `sequences` | `object[]` | No | Exactly one sequence holding every step: Instantly reads only the first element |
+| `auto_variant_select` | `object \| null` | No | Automatically select the winning variant for each step using open, click, or reply rate. Set to `null` to disable automatic selection. |
+| `daily_limit_mode` | `inherit \| custom \| unlimited` | No | Daily limit mode for the subsequence. "inherit" uses the parent campaign limit, "custom" uses a subsequence-specific limit, "unlimited" bypasses the campaign-level daily limit. |
+| `daily_limit` | `number \| null` | No | Custom daily limit for the subsequence. Only used when `daily_limit_mode` is "custom". |
+| `ignore_account_daily_limit` | `boolean` | No | When enabled, the subsequence will send even when sending accounts have reached their daily limit. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  crm_status?: number[],
+  lead_activity?: (4 | 91 | 2)[],
+  reply_contains?: string
+}
+```
+</Accordion>
+
+<Accordion title="subsequence_schedule full type">
+
+```text
+{
+  schedules: {
+    name: string,
+    timing: {
+      from: string,
+      to: string
+    },
+    days: {
+      0?: boolean,
+      1?: boolean,
+      2?: boolean,
+      3?: boolean,
+      4?: boolean,
+      5?: boolean,
+      6?: boolean
+    },
+    timezone: Etc/GMT+12 | Etc/GMT+11 | Etc/GMT+10 | America/Anchorage | America/Dawson | America/Creston | America/Chihuahua | America/Boise | America/Belize | America/Chicago | America/Bahia_Banderas | America/Regina | America/Bogota | America/Detroit | America/Indiana/Marengo | America/Caracas | America/Asuncion | America/Glace_Bay | America/Campo_Grande | America/Anguilla | America/Santiago | America/St_Johns | America/Sao_Paulo | America/Argentina/La_Rioja | America/Araguaina | America/Godthab | America/Montevideo | America/Bahia | America/Noronha | America/Scoresbysund | Atlantic/Cape_Verde | Africa/Casablanca | America/Danmarkshavn | Europe/Isle_of_Man | Atlantic/Canary | Africa/Abidjan | Arctic/Longyearbyen | Europe/Belgrade | Africa/Ceuta | Europe/Sarajevo | Africa/Algiers | Africa/Windhoek | Asia/Nicosia | Asia/Beirut | Africa/Cairo | Asia/Damascus | Europe/Bucharest | Africa/Blantyre | Europe/Helsinki | Europe/Istanbul | Asia/Jerusalem | Africa/Tripoli | Asia/Amman | Asia/Baghdad | Europe/Kaliningrad | Asia/Aden | Africa/Addis_Ababa | Europe/Kirov | Europe/Astrakhan | Asia/Tehran | Asia/Dubai | Asia/Baku | Indian/Mahe | Asia/Tbilisi | Asia/Yerevan | Asia/Kabul | Antarctica/Mawson | Asia/Yekaterinburg | Asia/Karachi | Asia/Kolkata | Asia/Colombo | Asia/Kathmandu | Antarctica/Vostok | Asia/Dhaka | Asia/Rangoon | Antarctica/Davis | Asia/Novokuznetsk | Asia/Hong_Kong | Asia/Krasnoyarsk | Asia/Brunei | Australia/Perth | Asia/Taipei | Asia/Choibalsan | Asia/Irkutsk | Asia/Dili | Asia/Pyongyang | Australia/Adelaide | Australia/Darwin | Australia/Brisbane | Australia/Melbourne | Antarctica/DumontDUrville | Australia/Currie | Asia/Chita | Antarctica/Macquarie | Asia/Sakhalin | Pacific/Auckland | Etc/GMT-12 | Pacific/Fiji | Asia/Anadyr | Asia/Kamchatka | Etc/GMT-13 | Pacific/Apia | America/New_York | US/Eastern | America/Indiana/Indianapolis | America/Kentucky/Louisville | US/Central | America/Denver | US/Mountain | America/Phoenix | US/Arizona | US/Alaska | Pacific/Honolulu | US/Hawaii | America/Mexico_City | America/Lima | America/Argentina/Buenos_Aires | Europe/London | Europe/Dublin | Europe/Lisbon | Europe/Paris | Europe/Berlin | Europe/Madrid | Europe/Rome | Europe/Amsterdam | Europe/Brussels | Europe/Vienna | Europe/Zurich | Europe/Stockholm | Europe/Oslo | Europe/Copenhagen | Europe/Prague | Europe/Warsaw | Europe/Budapest | Europe/Athens | Europe/Kyiv | Europe/Kiev | Europe/Riga | Europe/Sofia | Europe/Moscow | Asia/Riyadh | Asia/Qatar | Asia/Kuwait | Asia/Tel_Aviv | Africa/Nairobi | Africa/Lagos | Africa/Johannesburg | Asia/Calcutta | Asia/Yangon | Asia/Bangkok | Asia/Jakarta | Asia/Ho_Chi_Minh | Asia/Singapore | Asia/Kuala_Lumpur | Asia/Shanghai | Asia/Manila | Asia/Tokyo | Asia/Seoul | Australia/Sydney | Australia/Canberra | Australia/Hobart | UTC | Etc/UTC | GMT | Etc/GMT
+  }[],
+  start_date?: string | null,
+  end_date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="sequences full type">
+
+```text
+{
+  steps: {
+    type: email,
+    delay: number,
+    delay_unit?: minutes | hours | days,
+    pre_delay?: number,
+    pre_delay_unit?: minutes | hours | days,
+    variants: {
+      subject: string,
+      body: string,
+      v_disabled?: boolean
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="auto_variant_select full type">
+
+```text
+{
+  trigger: reply_rate | click_rate | open_rate
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  parent_campaign?: string | null,
+  workspace?: string | null,
+  status?: number | null,
+  timestamp_leads_updated?: string | null,
+  name?: string | null,
+  conditions?: Record<string, any> | null,
+  subsequence_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  auto_variant_select?: Record<string, any> | null,
+  daily_limit_mode?: string | null,
+  daily_limit?: number | null,
+  ignore_account_daily_limit?: boolean | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

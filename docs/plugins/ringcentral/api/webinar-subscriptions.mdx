@@ -1,0 +1,473 @@
+---
+title: "RingCentral API: Webinar Subscriptions"
+sidebarTitle: "Webinar Subscriptions"
+description: "RingCentral API reference for Webinar Subscriptions: 6 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webinarSubscriptions.create`
+
+Create Webinar Subscription. Creates a new webinar subscription for the current authorized user / client application. RingCentral sends the webinar events to the address. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarSubscriptions.create({
+	eventFilters: ['/webinar/v1/webinars/98989898/sessions/353535353'],
+	deliveryMode: { transportType: 'WebHook', address: 'https://example.com/webhooks/ringcentral', verificationToken: 'rc-verify-7f3a9c2e5b1d4086' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventFilters` | `string[]` | Yes | The list of event filters corresponding to events the user is subscribed to |
+| `expiresIn` | `number` | No | Subscription lifetime in seconds. The maximum subscription lifetime depends upon the specified `transportType`: \| Transport type \| Maximum permitted lifetime \| \| ------------------- \| ------------------------------ \| \| `WebHook` \| 315360000 seconds (10 years) \| \| `RC/APNS`, `RC/GSM` \| 7776000 seconds (90 days) \| \| `PubNub` \| 900 seconds (15 minutes) \| \| `WebSocket` \| n/a (the parameter is ignored) \| |
+| `deliveryMode` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="deliveryMode full type">
+
+```text
+{
+  transportType: WebHook,
+  address: string,
+  verificationToken?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a subscription resource |
+| `id` | `string \| null` | No | Internal identifier of a subscription |
+| `eventFilters` | `string[] \| null` | No | The list of event filter names corresponding to events the user is subscribed to |
+| `disabledFilters` | `object[] \| null` | No | The list of event filter names corresponding to events the user is not subscribed to due to certain limitations |
+| `expirationTime` | `string \| null` | No | Subscription expiration time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534Z* |
+| `expiresIn` | `number \| null` | No | Subscription lifetime in seconds |
+| `status` | `string \| null` | No | Subscription status |
+| `creationTime` | `string \| null` | No | Subscription creation time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534* |
+| `deliveryMode` | `object \| null` | No | Notification delivery transport information |
+| `blacklistedData` | `object \| null` | No | Returned if a WebHook subscription is blacklisted |
+
+<AccordionGroup>
+<Accordion title="disabledFilters full type">
+
+```text
+{
+  filter?: string | null,
+  reason?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliveryMode full type">
+
+```text
+{
+  transportType?: string | null,
+  address?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  certificateName?: string | null,
+  registrationId?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  encryption?: boolean | null,
+  address?: string | null,
+  encryptionAlgorithm?: string | null
+} | {
+  transportType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blacklistedData full type">
+
+```text
+{
+  blacklistedAt?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webinarSubscriptions.delete`
+
+Cancel Webinar Subscription. Cancels the existing webinar subscription. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarSubscriptions.delete({ subscriptionId: '12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | Internal identifier of a subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webinarSubscriptions.get`
+
+Get Webinar Subscription. Returns the webinar subscription by ID. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarSubscriptions.get({ subscriptionId: '12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | Internal identifier of a subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a subscription resource |
+| `id` | `string \| null` | No | Internal identifier of a subscription |
+| `eventFilters` | `string[] \| null` | No | The list of event filter names corresponding to events the user is subscribed to |
+| `disabledFilters` | `object[] \| null` | No | The list of event filter names corresponding to events the user is not subscribed to due to certain limitations |
+| `expirationTime` | `string \| null` | No | Subscription expiration time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534Z* |
+| `expiresIn` | `number \| null` | No | Subscription lifetime in seconds |
+| `status` | `string \| null` | No | Subscription status |
+| `creationTime` | `string \| null` | No | Subscription creation time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534* |
+| `deliveryMode` | `object \| null` | No | Notification delivery transport information |
+| `blacklistedData` | `object \| null` | No | Returned if a WebHook subscription is blacklisted |
+
+<AccordionGroup>
+<Accordion title="disabledFilters full type">
+
+```text
+{
+  filter?: string | null,
+  reason?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliveryMode full type">
+
+```text
+{
+  transportType?: string | null,
+  address?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  certificateName?: string | null,
+  registrationId?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  encryption?: boolean | null,
+  address?: string | null,
+  encryptionAlgorithm?: string | null
+} | {
+  transportType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blacklistedData full type">
+
+```text
+{
+  blacklistedAt?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webinarSubscriptions.list`
+
+List Webinar Subscriptions. Returns a list of webinar subscriptions created by the user for the current authorized client application. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarSubscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a resource |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  eventFilters?: string[] | null,
+  disabledFilters?: {
+    filter?: string | null,
+    reason?: string | null,
+    message?: string | null
+  }[] | null,
+  expirationTime?: string | null,
+  expiresIn?: number | null,
+  status?: string | null,
+  creationTime?: string | null,
+  deliveryMode?: {
+    transportType?: string | null,
+    address?: string | null,
+    encryption?: boolean | null
+  } | {
+    transportType?: string | null,
+    certificateName?: string | null,
+    registrationId?: string | null,
+    encryption?: boolean | null
+  } | {
+    transportType?: string | null,
+    encryption?: boolean | null,
+    address?: string | null,
+    encryptionAlgorithm?: string | null
+  } | {
+    transportType?: string | null
+  } | null,
+  blacklistedData?: {
+    blacklistedAt?: string | null,
+    reason?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## renew
+
+`webinarSubscriptions.renew`
+
+Renew Webinar Subscription. Renews the existing webinar subscription. It keeps the webinar events going to the subscription's address. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarSubscriptions.renew({ subscriptionId: '12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | Internal identifier of a subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a subscription resource |
+| `id` | `string \| null` | No | Internal identifier of a subscription |
+| `eventFilters` | `string[] \| null` | No | The list of event filter names corresponding to events the user is subscribed to |
+| `disabledFilters` | `object[] \| null` | No | The list of event filter names corresponding to events the user is not subscribed to due to certain limitations |
+| `expirationTime` | `string \| null` | No | Subscription expiration time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534Z* |
+| `expiresIn` | `number \| null` | No | Subscription lifetime in seconds |
+| `status` | `string \| null` | No | Subscription status |
+| `creationTime` | `string \| null` | No | Subscription creation time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534* |
+| `deliveryMode` | `object \| null` | No | Notification delivery transport information |
+| `blacklistedData` | `object \| null` | No | Returned if a WebHook subscription is blacklisted |
+
+<AccordionGroup>
+<Accordion title="disabledFilters full type">
+
+```text
+{
+  filter?: string | null,
+  reason?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliveryMode full type">
+
+```text
+{
+  transportType?: string | null,
+  address?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  certificateName?: string | null,
+  registrationId?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  encryption?: boolean | null,
+  address?: string | null,
+  encryptionAlgorithm?: string | null
+} | {
+  transportType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blacklistedData full type">
+
+```text
+{
+  blacklistedAt?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webinarSubscriptions.update`
+
+Update Webinar Subscription. Updates the existing subscription. The client application can extend/narrow the list of events for which it receives notifications within this subscription. If event filters are specified, calling this method modifies them for the existing subscription. The method also allows setting the subscription expiration time. If other than `events` and `expiresIn` parameters are passed in the request they will be ignored. If the request body is empty then the specified subscription will be just renewed without any event filter modifications and with default expiration time. RingCentral sends the webinar events to the address. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarSubscriptions.update({
+	subscriptionId: '12345678',
+	eventFilters: ['/webinar/v1/webinars/98989898/sessions/353535353'],
+	expiresIn: 604800,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | Internal identifier of a subscription |
+| `eventFilters` | `string[]` | Yes | The list of event filters corresponding to events the user is subscribed to |
+| `expiresIn` | `number` | No | Subscription lifetime in seconds. The maximum subscription lifetime depends upon the specified `transportType`: \| Transport type \| Maximum permitted lifetime \| \| ------------------- \| ------------------------------ \| \| `WebHook` \| 315360000 seconds (10 years) \| \| `RC/APNS`, `RC/GSM` \| 7776000 seconds (90 days) \| \| `PubNub` \| 900 seconds (15 minutes) \| \| `WebSocket` \| n/a (the parameter is ignored) \| |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a subscription resource |
+| `id` | `string \| null` | No | Internal identifier of a subscription |
+| `eventFilters` | `string[] \| null` | No | The list of event filter names corresponding to events the user is subscribed to |
+| `disabledFilters` | `object[] \| null` | No | The list of event filter names corresponding to events the user is not subscribed to due to certain limitations |
+| `expirationTime` | `string \| null` | No | Subscription expiration time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534Z* |
+| `expiresIn` | `number \| null` | No | Subscription lifetime in seconds |
+| `status` | `string \| null` | No | Subscription status |
+| `creationTime` | `string \| null` | No | Subscription creation time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534* |
+| `deliveryMode` | `object \| null` | No | Notification delivery transport information |
+| `blacklistedData` | `object \| null` | No | Returned if a WebHook subscription is blacklisted |
+
+<AccordionGroup>
+<Accordion title="disabledFilters full type">
+
+```text
+{
+  filter?: string | null,
+  reason?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliveryMode full type">
+
+```text
+{
+  transportType?: string | null,
+  address?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  certificateName?: string | null,
+  registrationId?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  encryption?: boolean | null,
+  address?: string | null,
+  encryptionAlgorithm?: string | null
+} | {
+  transportType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blacklistedData full type">
+
+```text
+{
+  blacklistedAt?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

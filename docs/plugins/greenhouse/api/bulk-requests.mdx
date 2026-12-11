@@ -1,0 +1,153 @@
+---
+title: "Greenhouse API: Bulk Requests"
+sidebarTitle: "Bulk Requests"
+description: "Greenhouse API reference for Bulk Requests: 2 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`bulkRequests.get`
+
+Retrieves a bulk request as a one-item array, with its status, row counts and links to its per-row result files. It finds only requests that the calling client application started, for bulk endpoints that its scopes cover. The links expire after a few minutes, so call again for fresh ones. The request and its result files are deleted after `expires_at`. Requires harvest:openings:create.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.bulkRequests.get({ bulk_action_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string` | Yes | The `bulk_action_uuid` returned by a bulk endpoint such as `POST /v3/openings/bulk`, not an integer id. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  bulk_action_uuid?: string | null,
+  requested_by_user_id?: number | null,
+  status?: string | null,
+  record_count?: number | null,
+  success_count?: number | null,
+  failure_count?: number | null,
+  callback_url?: string | null | null,
+  callback_response?: string | null | null,
+  completed_at?: string | null | null,
+  expires_at?: string | null | null,
+  api_endpoint?: string | null,
+  requested_at?: string | null | null,
+  success_results_url?: string | null | null,
+  failure_results_url?: string | null | null,
+  results_urls_expire_in?: string | null,
+  results_urls_expire_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`bulkRequests.list`
+
+Lists the bulk requests started by the calling client application, with each request's status and row counts. It returns only requests for bulk endpoints that the token's scopes cover. For per-row result files, use `GET /v3/bulk_requests/{bulk_action_uuid}`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:openings:create.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.bulkRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `fields` | `(api_endpoint \| bulk_action_uuid \| callback_response \| callback_url \| completed_at \| created_at \| expires_at \| failure_count \| id \| record_count \| requested_at \| requested_by_user_id \| status \| success_count \| updated_at)[]` | No | Comma separated list of fields to return |
+| `bulk_action_uuid` | `string` | No | Return only the bulk request with this UUID. Equivalent to hitting `GET /v3/bulk_requests/{bulk_action_uuid}` but useful when you want the list-endpoint response shape. |
+| `active` | `boolean` | No | When `true`, return only bulk requests that are still running (`building`, `pending`, or `in_progress`). When `false`, return only finished requests (`completed` or `failed`). Omit to include every status. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  bulk_action_uuid?: string | null,
+  requested_by_user_id?: number | null,
+  status?: string | null,
+  record_count?: number | null,
+  success_count?: number | null,
+  failure_count?: number | null,
+  callback_url?: string | null | null,
+  callback_response?: string | null | null,
+  completed_at?: string | null | null,
+  expires_at?: string | null | null,
+  api_endpoint?: string | null,
+  requested_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,5149 @@
+---
+title: "Mindbody API: Sales"
+sidebarTitle: "Sales"
+description: "Mindbody API reference for Sales: 27 `mindbody.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mindbody API reference](/plugins/mindbody/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkoutShoppingCart
+
+`sales.checkoutShoppingCart`
+
+This endpoint provides a wide range of functionality. For example, you can use it when a client purchases new pricing options, retail products, packages, and tips. You can also combine purchasing a new pricing option and many other functions, such as booking a client into a class, booking a new appointment for a client, enrolling a client into an enrollment or course, or reconciling an unpaid, already booked appointment or class. Use this call when a client purchases: * a pricing option, after calling `GET Services` and choosing a specific pricing option’s ID * a retail product, after calling `GET Products` and choosing a specific retail product’s ID * a package, after calling `GET Packages` and choosing a specific package’s ID * a tip to give to a staff member, after calling `GET Staff` and choosing a specific staff member ID, and the amount that the client wants to tip The documentation provides explanations of the request body and response, as well as the cart item metadata, payment item metadata, and purchased cart items. This endpoint had been updated to support Strong Customer Authentication (SCA). Note : Protect yourself from processor fees and credit card fraud.Remember to always protect your web forms that leverage POST CheckoutShoppingCart, POST PurchaseContract or POST PurchaseGiftCard with a CAPTCHA!. Charges the client for the cart: a stored or new credit card, account credit, a gift card or another payment method, and gives them the pricing options, products or packages. With SendEmail true the client gets a receipt. Test true checks the cart and its totals without a sale.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mindbody.api.sales.checkoutShoppingCart({
+	ClientId: '100015642',
+	LocationId: 1,
+	Test: true,
+	Items: [{
+		Item: {
+			Type: 'Service',
+			Metadata: { Id: 1475 },
+		},
+		Quantity: 1,
+	}],
+	Payments: [{
+		Type: 'StoredCard',
+		Metadata: { Amount: 120, LastFour: '4242' },
+	}],
+	SendEmail: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CartId` | `string` | No | The unique ID of the shopping cart to be processed. You can use this value to maintain a persistent cart. If you do not specify a cart ID, the MINDBODY software generates one. |
+| `ClientId` | `string` | No | The RSSID of the client making the purchase. A 'ClientId' OR 'UniqueClientId' must be specified to complete a sale. |
+| `UniqueClientId` | `number` | No | The UniqueId of the client making the purchase. A 'ClientId' OR 'UniqueClientId' must be specified to complete a sale. Note: you need to provide the 'UniqueClientId' OR the 'ClientId'. If both are provided, the 'UniqueClientId' takes precedence. |
+| `PayerClientId` | `string` | No | The RSSID of the client paying for the purchase. This client needs to have a relationship of type "Pays for" with the client specified in the 'ClientId' or 'UniqueClientId' fields. |
+| `UniquePayerClientId` | `number` | No | The UniqueId of the client paying for the purchase. This client needs to have a relationship of type "Pays for" with the client specified in the 'ClientId' or 'UniqueClientId' field. Note: you need to provide the 'UniquePayerClientId' OR the 'PayerClientId'. If both are provided, the 'UniquePayerClientId' takes precedence. |
+| `Test` | `boolean` | No | When `true`, indicates that the contents of the cart are validated, but the transaction does not take place. You should use this parameter during testing and when checking the calculated totals of the items in the cart.&lt;br /&gt; When `false`, the transaction takes place and the database is affected.&lt;br /&gt; Default: **false** |
+| `Items` | `object[]` | Yes | A list of the items in the cart. |
+| `InStore` | `boolean` | No | When `true`, indicates that the cart is to be completed by a staff member and is to take place at one of the business’ physical locations.&lt;br /&gt; When `false`, indicates that the cart is to be completed by a client from the business’ online store.&lt;br /&gt; Default: **false** |
+| `CalculateTax` | `boolean` | No | When `true`, indicates that the tax should be calculated. When `false`, indicates that the tax should not be calculated. Default: **true** |
+| `PromotionCode` | `string` | No | Promotion code to be applied to the cart. |
+| `Payments` | `object[]` | Yes | A list of payment information objects to be applied to payment against the items in the cart. |
+| `SendEmail` | `boolean` | No | When `true`, sends a purchase receipt email to the client. Note that all appropriate permissions and settings must be enabled for the client to receive an email.&lt;br /&gt; Default: **false** |
+| `LocationId` | `number` | No | The location ID to be used for pulling business mode prices and taxes. If no location ID is supplied, it defaults to the online store, represented by a null value. Default: **null** (the online store) |
+| `Image` | `string` | No | The byte array data of the signature image. |
+| `ImageFileName` | `string` | No | The name of the signature image being uploaded. |
+| `ConsumerPresent` | `boolean` | No | When `true`, indicates that the consumer is present or otherwise able to successfully negotiate an SCA challenge. It is not a good idea to have this always be `false` as that could very likely lead to a bank declining all transactions for the merchant. Defaults to `false`. |
+| `PaymentAuthenticationCallbackUrl` | `string` | No | The URL consumer is redirected to if the bank requests SCA. This field is only needed if ConsumerPresent is `true` |
+| `TransactionIds` | `number[]` | No | The list of TransactionIds provided with initial response containing SCA Challenge URLs for ConsumerPresent transactions |
+| `IsBillingPostalCodeRequired` | `boolean` | No | the flag to check billing post code is required or not. |
+| `EnforceLocationRestrictions` | `boolean` | No | When `true`, enforces "sell at" location restrictions on the cart items. When `false`, "sell at" location restrictions are not enforced. Default: **false** |
+| `EnforceSoldOnline` | `boolean` | No | When `true` and the cart is completed from the business’ online store (`InStore` is `false`), items that are not marked "Sold Online" are rejected with an error instead of being added to the cart. When `false`, the "Sold Online" setting is not enforced. Carts with `InStore` set to `true` are never affected. Default: **false** |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Item?: {
+    Type?: string,
+    Metadata?: Record<string, any>
+  },
+  SalesNotes?: string,
+  DiscountAmount?: number,
+  AppointmentBookingRequests?: {
+    StaffId?: number,
+    LocationId?: number,
+    SessionTypeId?: number,
+    Resources?: {
+      Id?: number,
+      Name?: string
+    }[],
+    StartDateTime?: string,
+    EndDateTime?: string,
+    ProviderId?: string
+  }[],
+  EnrollmentIds?: number[],
+  ClassIds?: number[],
+  CourseIds?: number[],
+  VisitIds?: number[],
+  AppointmentIds?: number[],
+  Id?: number,
+  Quantity?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="Payments full type">
+
+```text
+{
+  Type?: string,
+  Metadata?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ShoppingCart` | `object \| null` | No | Represents a shopping cart. |
+| `Classes` | `object[] \| null` | No | Contains information about the classes. |
+| `Appointments` | `object[] \| null` | No | Contains information about the appointments. |
+| `Enrollments` | `object[] \| null` | No | Contains information about enrollment class schedules. |
+
+<AccordionGroup>
+<Accordion title="ShoppingCart full type">
+
+```text
+{
+  Id?: string | null,
+  CartItems?: {
+    Item?: {
+    } | null,
+    SalesNotes?: string | null,
+    DiscountAmount?: number | null,
+    VisitIds?: number[] | null,
+    AppointmentIds?: number[] | null,
+    Appointments?: {
+      GenderPreference?: string | null,
+      Duration?: number | null,
+      ProviderId?: string | null,
+      Id?: number | null,
+      Status?: string | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      Notes?: string | null,
+      PartnerExternalId?: string | null,
+      StaffRequested?: boolean | null,
+      ProgramId?: number | null,
+      SessionTypeId?: number | null,
+      LocationId?: number | null,
+      StaffId?: number | null,
+      Staff?: {
+        Id?: number | null,
+        FirstName?: string | null,
+        LastName?: string | null,
+        DisplayName?: string | null
+      } | null,
+      ClientId?: string | null,
+      FirstAppointment?: boolean | null,
+      IsWaitlist?: boolean | null,
+      WaitlistEntryId?: number | null,
+      ClientServiceId?: number | null,
+      Resources?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      AddOns?: {
+        Id?: number | null,
+        Name?: string | null,
+        StaffId?: number | null,
+        TypeId?: number | null
+      }[] | null,
+      OnlineDescription?: string | null
+    }[] | null,
+    Id?: number | null,
+    Quantity?: number | null
+  }[] | null,
+  SubTotal?: number | null,
+  DiscountTotal?: number | null,
+  TaxTotal?: number | null,
+  GrandTotal?: number | null,
+  Transactions?: {
+    TransactionId?: number | null,
+    AuthenticationUrl?: string | null
+  }[] | null,
+  SaleId?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Classes full type">
+
+```text
+{
+  ClassScheduleId?: number | null,
+  Visits?: {
+    AppointmentId?: number | null,
+    AppointmentGenderPreference?: string | null,
+    AppointmentStatus?: string | null,
+    ClassId?: number | null,
+    ClientId?: string | null,
+    ClientPhotoUrl?: string | null,
+    ClientUniqueId?: number | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    Id?: number | null,
+    LastModifiedDateTime?: string | null,
+    LateCancelled?: boolean | null,
+    SiteId?: number | null,
+    LocationId?: number | null,
+    MakeUp?: boolean | null,
+    Name?: string | null,
+    ServiceId?: number | null,
+    ServiceName?: string | null,
+    Service?: {
+      ActiveDate?: string | null,
+      Count?: number | null,
+      Current?: boolean | null,
+      ExpirationDate?: string | null,
+      Id?: number | null,
+      ProductId?: number | null,
+      Name?: string | null,
+      PaymentDate?: string | null,
+      Program?: {
+        Id?: number | null,
+        Name?: string | null,
+        ScheduleType?: string | null,
+        CancelOffset?: number | null,
+        ContentFormats?: string[] | null,
+        PricingRelationships?: {
+          PaysFor?: number[] | null,
+          PaidBy?: number[] | null
+        } | null
+      } | null,
+      Remaining?: number | null,
+      SiteId?: number | null,
+      Action?: string | null,
+      ClientID?: string | null,
+      Returned?: boolean | null
+    } | null,
+    ProductId?: number | null,
+    SignedIn?: boolean | null,
+    StaffId?: number | null,
+    WebSignup?: boolean | null,
+    Action?: string | null,
+    Missed?: boolean | null,
+    VisitType?: number | null,
+    TypeGroup?: number | null,
+    TypeTaken?: string | null
+  }[] | null,
+  Clients?: {
+    AppointmentGenderPreference?: string | null,
+    BirthDate?: string | null,
+    Country?: string | null,
+    CreationDate?: string | null,
+    CustomClientFields?: {
+      Value?: string | null,
+      Id?: number | null,
+      DataType?: string | null,
+      Name?: string | null
+    }[] | null,
+    ClientCreditCard?: {
+      Address?: string | null,
+      CardId?: string | null,
+      CardHolder?: string | null,
+      CardNumber?: string | null,
+      CardType?: string | null,
+      City?: string | null,
+      ExpMonth?: string | null,
+      ExpYear?: string | null,
+      LastFour?: string | null,
+      PostalCode?: string | null,
+      State?: string | null
+    } | null,
+    ClientIndexes?: {
+      Id?: number | null,
+      ValueId?: number | null
+    }[] | null,
+    ClientRelationships?: {
+      RelatedClientId?: string | null,
+      RelatedUniqueId?: number | null,
+      Relationship?: {
+        Id?: number | null,
+        RelationshipName1?: string | null,
+        RelationshipName2?: string | null
+      } | null,
+      RelationshipName?: string | null,
+      Delete?: boolean | null
+    }[] | null,
+    FirstAppointmentDate?: string | null,
+    FirstClassDate?: string | null,
+    FirstName?: string | null,
+    Id?: string | null,
+    IsCompany?: boolean | null,
+    IsProspect?: boolean | null,
+    LastName?: string | null,
+    Liability?: {
+      AgreementDate?: string | null,
+      IsReleased?: boolean | null,
+      ReleasedBy?: number | null
+    } | null,
+    LiabilityRelease?: boolean | null,
+    MembershipIcon?: number | null,
+    MobileProvider?: number | null,
+    Notes?: string | null,
+    State?: string | null,
+    UniqueId?: number | null,
+    LastModifiedDateTime?: string | null,
+    RedAlert?: string | null,
+    YellowAlert?: string | null,
+    MiddleName?: string | null,
+    ProspectStage?: {
+      Active?: boolean | null,
+      Description?: string | null,
+      Id?: number | null
+    } | null,
+    Email?: string | null,
+    MobilePhone?: string | null,
+    HomePhone?: string | null,
+    WorkPhone?: string | null,
+    AccountBalance?: number | null,
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    City?: string | null,
+    PostalCode?: string | null,
+    WorkExtension?: string | null,
+    ReferredBy?: string | null,
+    PhotoUrl?: string | null,
+    EmergencyContactInfoName?: string | null,
+    EmergencyContactInfoEmail?: string | null,
+    EmergencyContactInfoPhone?: string | null,
+    EmergencyContactInfoRelationship?: string | null,
+    Gender?: string | null,
+    LastFormulaNotes?: string | null,
+    Active?: boolean | null,
+    SalesReps?: {
+      FirstName?: string | null,
+      Id?: number | null,
+      LastName?: string | null,
+      SalesRepNumber?: number | null,
+      SalesRepNumbers?: number[] | null
+    }[] | null,
+    Status?: string | null,
+    Action?: string | null,
+    SendAccountEmails?: boolean | null,
+    SendAccountTexts?: boolean | null,
+    SendPromotionalEmails?: boolean | null,
+    SendPromotionalTexts?: boolean | null,
+    SendScheduleEmails?: boolean | null,
+    SendScheduleTexts?: boolean | null,
+    HomeLocation?: {
+      AdditionalImageURLs?: string[] | null,
+      Address?: string | null,
+      Address2?: string | null,
+      Amenities?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      BusinessDescription?: string | null,
+      City?: string | null,
+      Description?: string | null,
+      HasClasses?: boolean | null,
+      Id?: number | null,
+      Latitude?: number | null,
+      Longitude?: number | null,
+      Name?: string | null,
+      Phone?: string | null,
+      PhoneExtension?: string | null,
+      PostalCode?: string | null,
+      SiteID?: number | null,
+      StateProvCode?: string | null,
+      Tax1?: number | null,
+      Tax2?: number | null,
+      Tax3?: number | null,
+      Tax4?: number | null,
+      Tax5?: number | null,
+      TotalNumberOfRatings?: number | null,
+      AverageRating?: number | null,
+      TotalNumberOfDeals?: number | null
+    } | null,
+    LockerNumber?: string | null,
+    ClientType?: {
+      Id?: number | null,
+      Name?: string | null
+    } | null
+  }[] | null,
+  Location?: {
+    AdditionalImageURLs?: string[] | null,
+    Address?: string | null,
+    Address2?: string | null,
+    Amenities?: {
+      Id?: number | null,
+      Name?: string | null
+    }[] | null,
+    BusinessDescription?: string | null,
+    City?: string | null,
+    Description?: string | null,
+    HasClasses?: boolean | null,
+    Id?: number | null,
+    Latitude?: number | null,
+    Longitude?: number | null,
+    Name?: string | null,
+    Phone?: string | null,
+    PhoneExtension?: string | null,
+    PostalCode?: string | null,
+    SiteID?: number | null,
+    StateProvCode?: string | null,
+    Tax1?: number | null,
+    Tax2?: number | null,
+    Tax3?: number | null,
+    Tax4?: number | null,
+    Tax5?: number | null,
+    TotalNumberOfRatings?: number | null,
+    AverageRating?: number | null,
+    TotalNumberOfDeals?: number | null
+  } | null,
+  Resource?: {
+    Id?: number | null,
+    Name?: string | null
+  } | null,
+  MaxCapacity?: number | null,
+  WebCapacity?: number | null,
+  TotalBooked?: number | null,
+  TotalSignedIn?: number | null,
+  TotalBookedWaitlist?: number | null,
+  WebBooked?: number | null,
+  SemesterId?: number | null,
+  IsCanceled?: boolean | null,
+  Substitute?: boolean | null,
+  Active?: boolean | null,
+  IsWaitlistAvailable?: boolean | null,
+  IsEnrolled?: boolean | null,
+  HideCancel?: boolean | null,
+  Id?: number | null,
+  IsAvailable?: boolean | null,
+  StartDateTime?: string | null,
+  EndDateTime?: string | null,
+  LastModifiedDateTime?: string | null,
+  ClassDescription?: {
+    Active?: boolean | null,
+    Description?: string | null,
+    Id?: number | null,
+    ImageURL?: string | null,
+    LastUpdated?: string | null,
+    Level?: {
+      Id?: number | null,
+      Name?: string | null,
+      Description?: string | null
+    } | null,
+    Name?: string | null,
+    Notes?: string | null,
+    Prereq?: string | null,
+    Program?: {
+      Id?: number | null,
+      Name?: string | null,
+      ScheduleType?: string | null,
+      CancelOffset?: number | null,
+      ContentFormats?: string[] | null,
+      PricingRelationships?: {
+        PaysFor?: number[] | null,
+        PaidBy?: number[] | null
+      } | null
+    } | null,
+    SessionType?: {
+      Type?: string | null,
+      DefaultTimeLength?: number | null,
+      StaffTimeLength?: number | null,
+      Id?: number | null,
+      Name?: string | null,
+      OnlineDescription?: string | null,
+      NumDeducted?: number | null,
+      ProgramId?: number | null,
+      Category?: string | null,
+      CategoryId?: number | null,
+      Subcategory?: string | null,
+      SubcategoryId?: number | null,
+      AvailableForAddOn?: boolean | null,
+      ResourceRequired?: boolean | null
+    } | null,
+    Category?: string | null,
+    CategoryId?: number | null,
+    Subcategory?: string | null,
+    SubcategoryId?: number | null
+  } | null,
+  Staff?: {
+    Active?: boolean | null,
+    Address?: string | null,
+    AppointmentInstructor?: boolean | null,
+    AlwaysAllowDoubleBooking?: boolean | null,
+    Bio?: string | null,
+    City?: string | null,
+    Country?: string | null,
+    Email?: string | null,
+    FirstName?: string | null,
+    DisplayName?: string | null,
+    HomePhone?: string | null,
+    Id?: number | null,
+    IndependentContractor?: boolean | null,
+    IsMale?: boolean | null,
+    LastName?: string | null,
+    MobilePhone?: string | null,
+    Name?: string | null,
+    PostalCode?: string | null,
+    ClassTeacher?: boolean | null,
+    SortOrder?: number | null,
+    State?: string | null,
+    WorkPhone?: string | null,
+    ImageUrl?: string | null,
+    ClassAssistant?: boolean | null,
+    ClassAssistant2?: boolean | null,
+    EmploymentStart?: string | null,
+    EmploymentEnd?: string | null,
+    ProviderIDs?: string[] | null,
+    Rep?: boolean | null,
+    Rep2?: boolean | null,
+    Rep3?: boolean | null,
+    Rep4?: boolean | null,
+    Rep5?: boolean | null,
+    Rep6?: boolean | null,
+    StaffSettings?: {
+      UseStaffNicknames?: boolean | null,
+      ShowStaffLastNamesOnSchedules?: boolean | null
+    } | null,
+    Appointments?: {
+      GenderPreference?: string | null,
+      Duration?: number | null,
+      ProviderId?: string | null,
+      Id?: number | null,
+      Status?: string | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      Notes?: string | null,
+      PartnerExternalId?: string | null,
+      StaffRequested?: boolean | null,
+      ProgramId?: number | null,
+      SessionTypeId?: number | null,
+      LocationId?: number | null,
+      StaffId?: number | null,
+      Staff?: {
+        Id?: number | null,
+        FirstName?: string | null,
+        LastName?: string | null,
+        DisplayName?: string | null
+      } | null,
+      ClientId?: string | null,
+      FirstAppointment?: boolean | null,
+      IsWaitlist?: boolean | null,
+      WaitlistEntryId?: number | null,
+      ClientServiceId?: number | null,
+      Resources?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      AddOns?: {
+        Id?: number | null,
+        Name?: string | null,
+        StaffId?: number | null,
+        TypeId?: number | null
+      }[] | null,
+      OnlineDescription?: string | null
+    }[] | null,
+    Unavailabilities?: {
+      Id?: number | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      Description?: string | null
+    }[] | null,
+    Availabilities?: {
+      Id?: number | null,
+      Staff?: {
+        Active?: boolean | null,
+        Address?: string | null,
+        AppointmentInstructor?: boolean | null,
+        AlwaysAllowDoubleBooking?: boolean | null,
+        Bio?: string | null,
+        City?: string | null,
+        Country?: string | null,
+        Email?: string | null,
+        FirstName?: string | null,
+        DisplayName?: string | null,
+        HomePhone?: string | null,
+        Id?: number | null,
+        IndependentContractor?: boolean | null,
+        IsMale?: boolean | null,
+        LastName?: string | null,
+        MobilePhone?: string | null,
+        Name?: string | null,
+        PostalCode?: string | null,
+        ClassTeacher?: boolean | null,
+        SortOrder?: number | null,
+        State?: string | null,
+        WorkPhone?: string | null,
+        ImageUrl?: string | null,
+        ClassAssistant?: boolean | null,
+        ClassAssistant2?: boolean | null,
+        EmploymentStart?: string | null,
+        EmploymentEnd?: string | null,
+        ProviderIDs?: string[] | null,
+        Rep?: boolean | null,
+        Rep2?: boolean | null,
+        Rep3?: boolean | null,
+        Rep4?: boolean | null,
+        Rep5?: boolean | null,
+        Rep6?: boolean | null,
+        StaffSettings?: {
+          UseStaffNicknames?: boolean | null,
+          ShowStaffLastNamesOnSchedules?: boolean | null
+        } | null,
+        Appointments?: {
+          GenderPreference?: string | null,
+          Duration?: number | null,
+          ProviderId?: string | null,
+          Id?: number | null,
+          Status?: string | null,
+          StartDateTime?: string | null,
+          EndDateTime?: string | null,
+          Notes?: string | null,
+          PartnerExternalId?: string | null,
+          StaffRequested?: boolean | null,
+          ProgramId?: number | null,
+          SessionTypeId?: number | null,
+          LocationId?: number | null,
+          StaffId?: number | null,
+          Staff?: {
+            Id?: number | null,
+            FirstName?: string | null,
+            LastName?: string | null,
+            DisplayName?: string | null
+          } | null,
+          ClientId?: string | null,
+          FirstAppointment?: boolean | null,
+          IsWaitlist?: boolean | null,
+          WaitlistEntryId?: number | null,
+          ClientServiceId?: number | null,
+          Resources?: {
+            Id?: number | null,
+            Name?: string | null
+          }[] | null,
+          AddOns?: {
+            Id?: number | null,
+            Name?: string | null,
+            StaffId?: number | null,
+            TypeId?: number | null
+          }[] | null,
+          OnlineDescription?: string | null
+        }[] | null,
+        Unavailabilities?: {
+          Id?: number | null,
+          StartDateTime?: string | null,
+          EndDateTime?: string | null,
+          Description?: string | null
+        }[] | null,
+        Availabilities?: (recursive)[] | null,
+        EmpID?: string | null,
+        DefaultClassPayRate?: number | null
+      } | null,
+      SessionType?: {
+        Type?: string | null,
+        DefaultTimeLength?: number | null,
+        StaffTimeLength?: number | null,
+        Id?: number | null,
+        Name?: string | null,
+        OnlineDescription?: string | null,
+        NumDeducted?: number | null,
+        ProgramId?: number | null,
+        Category?: string | null,
+        CategoryId?: number | null,
+        Subcategory?: string | null,
+        SubcategoryId?: number | null,
+        AvailableForAddOn?: boolean | null,
+        ResourceRequired?: boolean | null
+      } | null,
+      Programs?: {
+        Id?: number | null,
+        Name?: string | null,
+        ScheduleType?: string | null,
+        CancelOffset?: number | null,
+        ContentFormats?: string[] | null,
+        PricingRelationships?: {
+          PaysFor?: number[] | null,
+          PaidBy?: number[] | null
+        } | null
+      }[] | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      BookableEndDateTime?: string | null,
+      Location?: {
+        AdditionalImageURLs?: string[] | null,
+        Address?: string | null,
+        Address2?: string | null,
+        Amenities?: {
+          Id?: number | null,
+          Name?: string | null
+        }[] | null,
+        BusinessDescription?: string | null,
+        City?: string | null,
+        Description?: string | null,
+        HasClasses?: boolean | null,
+        Id?: number | null,
+        Latitude?: number | null,
+        Longitude?: number | null,
+        Name?: string | null,
+        Phone?: string | null,
+        PhoneExtension?: string | null,
+        PostalCode?: string | null,
+        SiteID?: number | null,
+        StateProvCode?: string | null,
+        Tax1?: number | null,
+        Tax2?: number | null,
+        Tax3?: number | null,
+        Tax4?: number | null,
+        Tax5?: number | null,
+        TotalNumberOfRatings?: number | null,
+        AverageRating?: number | null,
+        TotalNumberOfDeals?: number | null
+      } | null,
+      PrepTime?: number | null,
+      FinishTime?: number | null,
+      IsMasked?: boolean | null,
+      ShowPublic?: boolean | null,
+      ResourceAvailabilities?: {
+        ResourceId?: number | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null
+      }[] | null
+    }[] | null,
+    EmpID?: string | null,
+    DefaultClassPayRate?: number | null
+  } | null,
+  BookingWindow?: {
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    DailyStartTime?: string | null,
+    DailyEndTime?: string | null
+  } | null,
+  BookingStatus?: string | null,
+  WaitListSize?: number | null,
+  ClassNotes?: string | null,
+  ThemeName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Appointments full type">
+
+```text
+{
+  GenderPreference?: string | null,
+  Duration?: number | null,
+  ProviderId?: string | null,
+  Id?: number | null,
+  Status?: string | null,
+  StartDateTime?: string | null,
+  EndDateTime?: string | null,
+  Notes?: string | null,
+  PartnerExternalId?: string | null,
+  StaffRequested?: boolean | null,
+  ProgramId?: number | null,
+  SessionTypeId?: number | null,
+  LocationId?: number | null,
+  StaffId?: number | null,
+  Staff?: {
+    Id?: number | null,
+    FirstName?: string | null,
+    LastName?: string | null,
+    DisplayName?: string | null
+  } | null,
+  ClientId?: string | null,
+  FirstAppointment?: boolean | null,
+  IsWaitlist?: boolean | null,
+  WaitlistEntryId?: number | null,
+  ClientServiceId?: number | null,
+  Resources?: {
+    Id?: number | null,
+    Name?: string | null
+  }[] | null,
+  AddOns?: {
+    Id?: number | null,
+    Name?: string | null,
+    StaffId?: number | null,
+    TypeId?: number | null
+  }[] | null,
+  OnlineDescription?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Enrollments full type">
+
+```text
+{
+  Classes?: {
+    ClassScheduleId?: number | null,
+    Visits?: {
+      AppointmentId?: number | null,
+      AppointmentGenderPreference?: string | null,
+      AppointmentStatus?: string | null,
+      ClassId?: number | null,
+      ClientId?: string | null,
+      ClientPhotoUrl?: string | null,
+      ClientUniqueId?: number | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      Id?: number | null,
+      LastModifiedDateTime?: string | null,
+      LateCancelled?: boolean | null,
+      SiteId?: number | null,
+      LocationId?: number | null,
+      MakeUp?: boolean | null,
+      Name?: string | null,
+      ServiceId?: number | null,
+      ServiceName?: string | null,
+      Service?: {
+        ActiveDate?: string | null,
+        Count?: number | null,
+        Current?: boolean | null,
+        ExpirationDate?: string | null,
+        Id?: number | null,
+        ProductId?: number | null,
+        Name?: string | null,
+        PaymentDate?: string | null,
+        Program?: {
+          Id?: number | null,
+          Name?: string | null,
+          ScheduleType?: string | null,
+          CancelOffset?: number | null,
+          ContentFormats?: string[] | null,
+          PricingRelationships?: {
+            PaysFor?: number[] | null,
+            PaidBy?: number[] | null
+          } | null
+        } | null,
+        Remaining?: number | null,
+        SiteId?: number | null,
+        Action?: string | null,
+        ClientID?: string | null,
+        Returned?: boolean | null
+      } | null,
+      ProductId?: number | null,
+      SignedIn?: boolean | null,
+      StaffId?: number | null,
+      WebSignup?: boolean | null,
+      Action?: string | null,
+      Missed?: boolean | null,
+      VisitType?: number | null,
+      TypeGroup?: number | null,
+      TypeTaken?: string | null
+    }[] | null,
+    Clients?: {
+      AppointmentGenderPreference?: string | null,
+      BirthDate?: string | null,
+      Country?: string | null,
+      CreationDate?: string | null,
+      CustomClientFields?: {
+        Value?: string | null,
+        Id?: number | null,
+        DataType?: string | null,
+        Name?: string | null
+      }[] | null,
+      ClientCreditCard?: {
+        Address?: string | null,
+        CardId?: string | null,
+        CardHolder?: string | null,
+        CardNumber?: string | null,
+        CardType?: string | null,
+        City?: string | null,
+        ExpMonth?: string | null,
+        ExpYear?: string | null,
+        LastFour?: string | null,
+        PostalCode?: string | null,
+        State?: string | null
+      } | null,
+      ClientIndexes?: {
+        Id?: number | null,
+        ValueId?: number | null
+      }[] | null,
+      ClientRelationships?: {
+        RelatedClientId?: string | null,
+        RelatedUniqueId?: number | null,
+        Relationship?: {
+          Id?: number | null,
+          RelationshipName1?: string | null,
+          RelationshipName2?: string | null
+        } | null,
+        RelationshipName?: string | null,
+        Delete?: boolean | null
+      }[] | null,
+      FirstAppointmentDate?: string | null,
+      FirstClassDate?: string | null,
+      FirstName?: string | null,
+      Id?: string | null,
+      IsCompany?: boolean | null,
+      IsProspect?: boolean | null,
+      LastName?: string | null,
+      Liability?: {
+        AgreementDate?: string | null,
+        IsReleased?: boolean | null,
+        ReleasedBy?: number | null
+      } | null,
+      LiabilityRelease?: boolean | null,
+      MembershipIcon?: number | null,
+      MobileProvider?: number | null,
+      Notes?: string | null,
+      State?: string | null,
+      UniqueId?: number | null,
+      LastModifiedDateTime?: string | null,
+      RedAlert?: string | null,
+      YellowAlert?: string | null,
+      MiddleName?: string | null,
+      ProspectStage?: {
+        Active?: boolean | null,
+        Description?: string | null,
+        Id?: number | null
+      } | null,
+      Email?: string | null,
+      MobilePhone?: string | null,
+      HomePhone?: string | null,
+      WorkPhone?: string | null,
+      AccountBalance?: number | null,
+      AddressLine1?: string | null,
+      AddressLine2?: string | null,
+      City?: string | null,
+      PostalCode?: string | null,
+      WorkExtension?: string | null,
+      ReferredBy?: string | null,
+      PhotoUrl?: string | null,
+      EmergencyContactInfoName?: string | null,
+      EmergencyContactInfoEmail?: string | null,
+      EmergencyContactInfoPhone?: string | null,
+      EmergencyContactInfoRelationship?: string | null,
+      Gender?: string | null,
+      LastFormulaNotes?: string | null,
+      Active?: boolean | null,
+      SalesReps?: {
+        FirstName?: string | null,
+        Id?: number | null,
+        LastName?: string | null,
+        SalesRepNumber?: number | null,
+        SalesRepNumbers?: number[] | null
+      }[] | null,
+      Status?: string | null,
+      Action?: string | null,
+      SendAccountEmails?: boolean | null,
+      SendAccountTexts?: boolean | null,
+      SendPromotionalEmails?: boolean | null,
+      SendPromotionalTexts?: boolean | null,
+      SendScheduleEmails?: boolean | null,
+      SendScheduleTexts?: boolean | null,
+      HomeLocation?: {
+        AdditionalImageURLs?: string[] | null,
+        Address?: string | null,
+        Address2?: string | null,
+        Amenities?: {
+          Id?: number | null,
+          Name?: string | null
+        }[] | null,
+        BusinessDescription?: string | null,
+        City?: string | null,
+        Description?: string | null,
+        HasClasses?: boolean | null,
+        Id?: number | null,
+        Latitude?: number | null,
+        Longitude?: number | null,
+        Name?: string | null,
+        Phone?: string | null,
+        PhoneExtension?: string | null,
+        PostalCode?: string | null,
+        SiteID?: number | null,
+        StateProvCode?: string | null,
+        Tax1?: number | null,
+        Tax2?: number | null,
+        Tax3?: number | null,
+        Tax4?: number | null,
+        Tax5?: number | null,
+        TotalNumberOfRatings?: number | null,
+        AverageRating?: number | null,
+        TotalNumberOfDeals?: number | null
+      } | null,
+      LockerNumber?: string | null,
+      ClientType?: {
+        Id?: number | null,
+        Name?: string | null
+      } | null
+    }[] | null,
+    Location?: {
+      AdditionalImageURLs?: string[] | null,
+      Address?: string | null,
+      Address2?: string | null,
+      Amenities?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      BusinessDescription?: string | null,
+      City?: string | null,
+      Description?: string | null,
+      HasClasses?: boolean | null,
+      Id?: number | null,
+      Latitude?: number | null,
+      Longitude?: number | null,
+      Name?: string | null,
+      Phone?: string | null,
+      PhoneExtension?: string | null,
+      PostalCode?: string | null,
+      SiteID?: number | null,
+      StateProvCode?: string | null,
+      Tax1?: number | null,
+      Tax2?: number | null,
+      Tax3?: number | null,
+      Tax4?: number | null,
+      Tax5?: number | null,
+      TotalNumberOfRatings?: number | null,
+      AverageRating?: number | null,
+      TotalNumberOfDeals?: number | null
+    } | null,
+    Resource?: {
+      Id?: number | null,
+      Name?: string | null
+    } | null,
+    MaxCapacity?: number | null,
+    WebCapacity?: number | null,
+    TotalBooked?: number | null,
+    TotalSignedIn?: number | null,
+    TotalBookedWaitlist?: number | null,
+    WebBooked?: number | null,
+    SemesterId?: number | null,
+    IsCanceled?: boolean | null,
+    Substitute?: boolean | null,
+    Active?: boolean | null,
+    IsWaitlistAvailable?: boolean | null,
+    IsEnrolled?: boolean | null,
+    HideCancel?: boolean | null,
+    Id?: number | null,
+    IsAvailable?: boolean | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    LastModifiedDateTime?: string | null,
+    ClassDescription?: {
+      Active?: boolean | null,
+      Description?: string | null,
+      Id?: number | null,
+      ImageURL?: string | null,
+      LastUpdated?: string | null,
+      Level?: {
+        Id?: number | null,
+        Name?: string | null,
+        Description?: string | null
+      } | null,
+      Name?: string | null,
+      Notes?: string | null,
+      Prereq?: string | null,
+      Program?: {
+        Id?: number | null,
+        Name?: string | null,
+        ScheduleType?: string | null,
+        CancelOffset?: number | null,
+        ContentFormats?: string[] | null,
+        PricingRelationships?: {
+          PaysFor?: number[] | null,
+          PaidBy?: number[] | null
+        } | null
+      } | null,
+      SessionType?: {
+        Type?: string | null,
+        DefaultTimeLength?: number | null,
+        StaffTimeLength?: number | null,
+        Id?: number | null,
+        Name?: string | null,
+        OnlineDescription?: string | null,
+        NumDeducted?: number | null,
+        ProgramId?: number | null,
+        Category?: string | null,
+        CategoryId?: number | null,
+        Subcategory?: string | null,
+        SubcategoryId?: number | null,
+        AvailableForAddOn?: boolean | null,
+        ResourceRequired?: boolean | null
+      } | null,
+      Category?: string | null,
+      CategoryId?: number | null,
+      Subcategory?: string | null,
+      SubcategoryId?: number | null
+    } | null,
+    Staff?: {
+      Active?: boolean | null,
+      Address?: string | null,
+      AppointmentInstructor?: boolean | null,
+      AlwaysAllowDoubleBooking?: boolean | null,
+      Bio?: string | null,
+      City?: string | null,
+      Country?: string | null,
+      Email?: string | null,
+      FirstName?: string | null,
+      DisplayName?: string | null,
+      HomePhone?: string | null,
+      Id?: number | null,
+      IndependentContractor?: boolean | null,
+      IsMale?: boolean | null,
+      LastName?: string | null,
+      MobilePhone?: string | null,
+      Name?: string | null,
+      PostalCode?: string | null,
+      ClassTeacher?: boolean | null,
+      SortOrder?: number | null,
+      State?: string | null,
+      WorkPhone?: string | null,
+      ImageUrl?: string | null,
+      ClassAssistant?: boolean | null,
+      ClassAssistant2?: boolean | null,
+      EmploymentStart?: string | null,
+      EmploymentEnd?: string | null,
+      ProviderIDs?: string[] | null,
+      Rep?: boolean | null,
+      Rep2?: boolean | null,
+      Rep3?: boolean | null,
+      Rep4?: boolean | null,
+      Rep5?: boolean | null,
+      Rep6?: boolean | null,
+      StaffSettings?: {
+        UseStaffNicknames?: boolean | null,
+        ShowStaffLastNamesOnSchedules?: boolean | null
+      } | null,
+      Appointments?: {
+        GenderPreference?: string | null,
+        Duration?: number | null,
+        ProviderId?: string | null,
+        Id?: number | null,
+        Status?: string | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Notes?: string | null,
+        PartnerExternalId?: string | null,
+        StaffRequested?: boolean | null,
+        ProgramId?: number | null,
+        SessionTypeId?: number | null,
+        LocationId?: number | null,
+        StaffId?: number | null,
+        Staff?: {
+          Id?: number | null,
+          FirstName?: string | null,
+          LastName?: string | null,
+          DisplayName?: string | null
+        } | null,
+        ClientId?: string | null,
+        FirstAppointment?: boolean | null,
+        IsWaitlist?: boolean | null,
+        WaitlistEntryId?: number | null,
+        ClientServiceId?: number | null,
+        Resources?: {
+          Id?: number | null,
+          Name?: string | null
+        }[] | null,
+        AddOns?: {
+          Id?: number | null,
+          Name?: string | null,
+          StaffId?: number | null,
+          TypeId?: number | null
+        }[] | null,
+        OnlineDescription?: string | null
+      }[] | null,
+      Unavailabilities?: {
+        Id?: number | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Description?: string | null
+      }[] | null,
+      Availabilities?: {
+        Id?: number | null,
+        Staff?: {
+          Active?: boolean | null,
+          Address?: string | null,
+          AppointmentInstructor?: boolean | null,
+          AlwaysAllowDoubleBooking?: boolean | null,
+          Bio?: string | null,
+          City?: string | null,
+          Country?: string | null,
+          Email?: string | null,
+          FirstName?: string | null,
+          DisplayName?: string | null,
+          HomePhone?: string | null,
+          Id?: number | null,
+          IndependentContractor?: boolean | null,
+          IsMale?: boolean | null,
+          LastName?: string | null,
+          MobilePhone?: string | null,
+          Name?: string | null,
+          PostalCode?: string | null,
+          ClassTeacher?: boolean | null,
+          SortOrder?: number | null,
+          State?: string | null,
+          WorkPhone?: string | null,
+          ImageUrl?: string | null,
+          ClassAssistant?: boolean | null,
+          ClassAssistant2?: boolean | null,
+          EmploymentStart?: string | null,
+          EmploymentEnd?: string | null,
+          ProviderIDs?: string[] | null,
+          Rep?: boolean | null,
+          Rep2?: boolean | null,
+          Rep3?: boolean | null,
+          Rep4?: boolean | null,
+          Rep5?: boolean | null,
+          Rep6?: boolean | null,
+          StaffSettings?: {
+            UseStaffNicknames?: boolean | null,
+            ShowStaffLastNamesOnSchedules?: boolean | null
+          } | null,
+          Appointments?: {
+            GenderPreference?: string | null,
+            Duration?: number | null,
+            ProviderId?: string | null,
+            Id?: number | null,
+            Status?: string | null,
+            StartDateTime?: string | null,
+            EndDateTime?: string | null,
+            Notes?: string | null,
+            PartnerExternalId?: string | null,
+            StaffRequested?: boolean | null,
+            ProgramId?: number | null,
+            SessionTypeId?: number | null,
+            LocationId?: number | null,
+            StaffId?: number | null,
+            Staff?: {
+              Id?: number | null,
+              FirstName?: string | null,
+              LastName?: string | null,
+              DisplayName?: string | null
+            } | null,
+            ClientId?: string | null,
+            FirstAppointment?: boolean | null,
+            IsWaitlist?: boolean | null,
+            WaitlistEntryId?: number | null,
+            ClientServiceId?: number | null,
+            Resources?: {
+              Id?: number | null,
+              Name?: string | null
+            }[] | null,
+            AddOns?: {
+              Id?: number | null,
+              Name?: string | null,
+              StaffId?: number | null,
+              TypeId?: number | null
+            }[] | null,
+            OnlineDescription?: string | null
+          }[] | null,
+          Unavailabilities?: {
+            Id?: number | null,
+            StartDateTime?: string | null,
+            EndDateTime?: string | null,
+            Description?: string | null
+          }[] | null,
+          Availabilities?: (recursive)[] | null,
+          EmpID?: string | null,
+          DefaultClassPayRate?: number | null
+        } | null,
+        SessionType?: {
+          Type?: string | null,
+          DefaultTimeLength?: number | null,
+          StaffTimeLength?: number | null,
+          Id?: number | null,
+          Name?: string | null,
+          OnlineDescription?: string | null,
+          NumDeducted?: number | null,
+          ProgramId?: number | null,
+          Category?: string | null,
+          CategoryId?: number | null,
+          Subcategory?: string | null,
+          SubcategoryId?: number | null,
+          AvailableForAddOn?: boolean | null,
+          ResourceRequired?: boolean | null
+        } | null,
+        Programs?: {
+          Id?: number | null,
+          Name?: string | null,
+          ScheduleType?: string | null,
+          CancelOffset?: number | null,
+          ContentFormats?: string[] | null,
+          PricingRelationships?: {
+            PaysFor?: number[] | null,
+            PaidBy?: number[] | null
+          } | null
+        }[] | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        BookableEndDateTime?: string | null,
+        Location?: {
+          AdditionalImageURLs?: string[] | null,
+          Address?: string | null,
+          Address2?: string | null,
+          Amenities?: {
+            Id?: number | null,
+            Name?: string | null
+          }[] | null,
+          BusinessDescription?: string | null,
+          City?: string | null,
+          Description?: string | null,
+          HasClasses?: boolean | null,
+          Id?: number | null,
+          Latitude?: number | null,
+          Longitude?: number | null,
+          Name?: string | null,
+          Phone?: string | null,
+          PhoneExtension?: string | null,
+          PostalCode?: string | null,
+          SiteID?: number | null,
+          StateProvCode?: string | null,
+          Tax1?: number | null,
+          Tax2?: number | null,
+          Tax3?: number | null,
+          Tax4?: number | null,
+          Tax5?: number | null,
+          TotalNumberOfRatings?: number | null,
+          AverageRating?: number | null,
+          TotalNumberOfDeals?: number | null
+        } | null,
+        PrepTime?: number | null,
+        FinishTime?: number | null,
+        IsMasked?: boolean | null,
+        ShowPublic?: boolean | null,
+        ResourceAvailabilities?: {
+          ResourceId?: number | null,
+          StartDateTime?: string | null,
+          EndDateTime?: string | null
+        }[] | null
+      }[] | null,
+      EmpID?: string | null,
+      DefaultClassPayRate?: number | null
+    } | null,
+    BookingWindow?: {
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      DailyStartTime?: string | null,
+      DailyEndTime?: string | null
+    } | null,
+    BookingStatus?: string | null,
+    WaitListSize?: number | null,
+    ClassNotes?: string | null,
+    ThemeName?: string | null
+  }[] | null,
+  Clients?: {
+    AppointmentGenderPreference?: string | null,
+    BirthDate?: string | null,
+    Country?: string | null,
+    CreationDate?: string | null,
+    CustomClientFields?: {
+      Value?: string | null,
+      Id?: number | null,
+      DataType?: string | null,
+      Name?: string | null
+    }[] | null,
+    ClientCreditCard?: {
+      Address?: string | null,
+      CardId?: string | null,
+      CardHolder?: string | null,
+      CardNumber?: string | null,
+      CardType?: string | null,
+      City?: string | null,
+      ExpMonth?: string | null,
+      ExpYear?: string | null,
+      LastFour?: string | null,
+      PostalCode?: string | null,
+      State?: string | null
+    } | null,
+    ClientIndexes?: {
+      Id?: number | null,
+      ValueId?: number | null
+    }[] | null,
+    ClientRelationships?: {
+      RelatedClientId?: string | null,
+      RelatedUniqueId?: number | null,
+      Relationship?: {
+        Id?: number | null,
+        RelationshipName1?: string | null,
+        RelationshipName2?: string | null
+      } | null,
+      RelationshipName?: string | null,
+      Delete?: boolean | null
+    }[] | null,
+    FirstAppointmentDate?: string | null,
+    FirstClassDate?: string | null,
+    FirstName?: string | null,
+    Id?: string | null,
+    IsCompany?: boolean | null,
+    IsProspect?: boolean | null,
+    LastName?: string | null,
+    Liability?: {
+      AgreementDate?: string | null,
+      IsReleased?: boolean | null,
+      ReleasedBy?: number | null
+    } | null,
+    LiabilityRelease?: boolean | null,
+    MembershipIcon?: number | null,
+    MobileProvider?: number | null,
+    Notes?: string | null,
+    State?: string | null,
+    UniqueId?: number | null,
+    LastModifiedDateTime?: string | null,
+    RedAlert?: string | null,
+    YellowAlert?: string | null,
+    MiddleName?: string | null,
+    ProspectStage?: {
+      Active?: boolean | null,
+      Description?: string | null,
+      Id?: number | null
+    } | null,
+    Email?: string | null,
+    MobilePhone?: string | null,
+    HomePhone?: string | null,
+    WorkPhone?: string | null,
+    AccountBalance?: number | null,
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    City?: string | null,
+    PostalCode?: string | null,
+    WorkExtension?: string | null,
+    ReferredBy?: string | null,
+    PhotoUrl?: string | null,
+    EmergencyContactInfoName?: string | null,
+    EmergencyContactInfoEmail?: string | null,
+    EmergencyContactInfoPhone?: string | null,
+    EmergencyContactInfoRelationship?: string | null,
+    Gender?: string | null,
+    LastFormulaNotes?: string | null,
+    Active?: boolean | null,
+    SalesReps?: {
+      FirstName?: string | null,
+      Id?: number | null,
+      LastName?: string | null,
+      SalesRepNumber?: number | null,
+      SalesRepNumbers?: number[] | null
+    }[] | null,
+    Status?: string | null,
+    Action?: string | null,
+    SendAccountEmails?: boolean | null,
+    SendAccountTexts?: boolean | null,
+    SendPromotionalEmails?: boolean | null,
+    SendPromotionalTexts?: boolean | null,
+    SendScheduleEmails?: boolean | null,
+    SendScheduleTexts?: boolean | null,
+    HomeLocation?: {
+      AdditionalImageURLs?: string[] | null,
+      Address?: string | null,
+      Address2?: string | null,
+      Amenities?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      BusinessDescription?: string | null,
+      City?: string | null,
+      Description?: string | null,
+      HasClasses?: boolean | null,
+      Id?: number | null,
+      Latitude?: number | null,
+      Longitude?: number | null,
+      Name?: string | null,
+      Phone?: string | null,
+      PhoneExtension?: string | null,
+      PostalCode?: string | null,
+      SiteID?: number | null,
+      StateProvCode?: string | null,
+      Tax1?: number | null,
+      Tax2?: number | null,
+      Tax3?: number | null,
+      Tax4?: number | null,
+      Tax5?: number | null,
+      TotalNumberOfRatings?: number | null,
+      AverageRating?: number | null,
+      TotalNumberOfDeals?: number | null
+    } | null,
+    LockerNumber?: string | null,
+    ClientType?: {
+      Id?: number | null,
+      Name?: string | null
+    } | null
+  }[] | null,
+  Course?: {
+    Id?: number | null,
+    Name?: string | null,
+    Description?: string | null,
+    Notes?: string | null,
+    StartDate?: string | null,
+    EndDate?: string | null,
+    Location?: {
+      AdditionalImageURLs?: string[] | null,
+      Address?: string | null,
+      Address2?: string | null,
+      Amenities?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      BusinessDescription?: string | null,
+      City?: string | null,
+      Description?: string | null,
+      HasClasses?: boolean | null,
+      Id?: number | null,
+      Latitude?: number | null,
+      Longitude?: number | null,
+      Name?: string | null,
+      Phone?: string | null,
+      PhoneExtension?: string | null,
+      PostalCode?: string | null,
+      SiteID?: number | null,
+      StateProvCode?: string | null,
+      Tax1?: number | null,
+      Tax2?: number | null,
+      Tax3?: number | null,
+      Tax4?: number | null,
+      Tax5?: number | null,
+      TotalNumberOfRatings?: number | null,
+      AverageRating?: number | null,
+      TotalNumberOfDeals?: number | null
+    } | null,
+    Organizer?: {
+      Active?: boolean | null,
+      Address?: string | null,
+      AppointmentInstructor?: boolean | null,
+      AlwaysAllowDoubleBooking?: boolean | null,
+      Bio?: string | null,
+      City?: string | null,
+      Country?: string | null,
+      Email?: string | null,
+      FirstName?: string | null,
+      DisplayName?: string | null,
+      HomePhone?: string | null,
+      Id?: number | null,
+      IndependentContractor?: boolean | null,
+      IsMale?: boolean | null,
+      LastName?: string | null,
+      MobilePhone?: string | null,
+      Name?: string | null,
+      PostalCode?: string | null,
+      ClassTeacher?: boolean | null,
+      SortOrder?: number | null,
+      State?: string | null,
+      WorkPhone?: string | null,
+      ImageUrl?: string | null,
+      ClassAssistant?: boolean | null,
+      ClassAssistant2?: boolean | null,
+      EmploymentStart?: string | null,
+      EmploymentEnd?: string | null,
+      ProviderIDs?: string[] | null,
+      Rep?: boolean | null,
+      Rep2?: boolean | null,
+      Rep3?: boolean | null,
+      Rep4?: boolean | null,
+      Rep5?: boolean | null,
+      Rep6?: boolean | null,
+      StaffSettings?: {
+        UseStaffNicknames?: boolean | null,
+        ShowStaffLastNamesOnSchedules?: boolean | null
+      } | null,
+      Appointments?: {
+        GenderPreference?: string | null,
+        Duration?: number | null,
+        ProviderId?: string | null,
+        Id?: number | null,
+        Status?: string | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Notes?: string | null,
+        PartnerExternalId?: string | null,
+        StaffRequested?: boolean | null,
+        ProgramId?: number | null,
+        SessionTypeId?: number | null,
+        LocationId?: number | null,
+        StaffId?: number | null,
+        Staff?: {
+          Id?: number | null,
+          FirstName?: string | null,
+          LastName?: string | null,
+          DisplayName?: string | null
+        } | null,
+        ClientId?: string | null,
+        FirstAppointment?: boolean | null,
+        IsWaitlist?: boolean | null,
+        WaitlistEntryId?: number | null,
+        ClientServiceId?: number | null,
+        Resources?: {
+          Id?: number | null,
+          Name?: string | null
+        }[] | null,
+        AddOns?: {
+          Id?: number | null,
+          Name?: string | null,
+          StaffId?: number | null,
+          TypeId?: number | null
+        }[] | null,
+        OnlineDescription?: string | null
+      }[] | null,
+      Unavailabilities?: {
+        Id?: number | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Description?: string | null
+      }[] | null,
+      Availabilities?: {
+        Id?: number | null,
+        Staff?: {
+          Active?: boolean | null,
+          Address?: string | null,
+          AppointmentInstructor?: boolean | null,
+          AlwaysAllowDoubleBooking?: boolean | null,
+          Bio?: string | null,
+          City?: string | null,
+          Country?: string | null,
+          Email?: string | null,
+          FirstName?: string | null,
+          DisplayName?: string | null,
+          HomePhone?: string | null,
+          Id?: number | null,
+          IndependentContractor?: boolean | null,
+          IsMale?: boolean | null,
+          LastName?: string | null,
+          MobilePhone?: string | null,
+          Name?: string | null,
+          PostalCode?: string | null,
+          ClassTeacher?: boolean | null,
+          SortOrder?: number | null,
+          State?: string | null,
+          WorkPhone?: string | null,
+          ImageUrl?: string | null,
+          ClassAssistant?: boolean | null,
+          ClassAssistant2?: boolean | null,
+          EmploymentStart?: string | null,
+          EmploymentEnd?: string | null,
+          ProviderIDs?: string[] | null,
+          Rep?: boolean | null,
+          Rep2?: boolean | null,
+          Rep3?: boolean | null,
+          Rep4?: boolean | null,
+          Rep5?: boolean | null,
+          Rep6?: boolean | null,
+          StaffSettings?: {
+            UseStaffNicknames?: boolean | null,
+            ShowStaffLastNamesOnSchedules?: boolean | null
+          } | null,
+          Appointments?: {
+            GenderPreference?: string | null,
+            Duration?: number | null,
+            ProviderId?: string | null,
+            Id?: number | null,
+            Status?: string | null,
+            StartDateTime?: string | null,
+            EndDateTime?: string | null,
+            Notes?: string | null,
+            PartnerExternalId?: string | null,
+            StaffRequested?: boolean | null,
+            ProgramId?: number | null,
+            SessionTypeId?: number | null,
+            LocationId?: number | null,
+            StaffId?: number | null,
+            Staff?: {
+              Id?: number | null,
+              FirstName?: string | null,
+              LastName?: string | null,
+              DisplayName?: string | null
+            } | null,
+            ClientId?: string | null,
+            FirstAppointment?: boolean | null,
+            IsWaitlist?: boolean | null,
+            WaitlistEntryId?: number | null,
+            ClientServiceId?: number | null,
+            Resources?: {
+              Id?: number | null,
+              Name?: string | null
+            }[] | null,
+            AddOns?: {
+              Id?: number | null,
+              Name?: string | null,
+              StaffId?: number | null,
+              TypeId?: number | null
+            }[] | null,
+            OnlineDescription?: string | null
+          }[] | null,
+          Unavailabilities?: {
+            Id?: number | null,
+            StartDateTime?: string | null,
+            EndDateTime?: string | null,
+            Description?: string | null
+          }[] | null,
+          Availabilities?: (recursive)[] | null,
+          EmpID?: string | null,
+          DefaultClassPayRate?: number | null
+        } | null,
+        SessionType?: {
+          Type?: string | null,
+          DefaultTimeLength?: number | null,
+          StaffTimeLength?: number | null,
+          Id?: number | null,
+          Name?: string | null,
+          OnlineDescription?: string | null,
+          NumDeducted?: number | null,
+          ProgramId?: number | null,
+          Category?: string | null,
+          CategoryId?: number | null,
+          Subcategory?: string | null,
+          SubcategoryId?: number | null,
+          AvailableForAddOn?: boolean | null,
+          ResourceRequired?: boolean | null
+        } | null,
+… 410 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## completeCheckoutShoppingCart
+
+`sales.completeCheckoutShoppingCart`
+
+This endpoint complements the InitiateCheckoutShoppintCart endpoint. Please visit its documentation to understand further. The currently supported alternative payments are: - iDEAL | Wero - Apple Pay - Bancontact - Google Pay How to use : InitiateCheckoutShoppingCart and CompleteCheckoutShoppingCart endpoints work together. InitiateCheckoutShoppingCart endpoint will capture the intent to perform a checkout, and return a redirect URL for the end user to make the payment. Once the payment concludes, the end user will be redirected back to the PaymentAuthenticationCallbackUrl, which was provided while invoking the InitiateCheckoutShoppingCart endpoint. You can then invoke the CompleteCheckoutShoppingCart endpoint to complete the remaining checkout activities and obtain the CheckoutShoppingCartResponse. For a comprehensive guide, follow this tutorial: Checkout Shopping Cart Using Alternative Payments Notes: - This endpoint is only available for Studios on MBPS (Mindbody Payments) with Stripe payment processor. - Protect yourself from processor fees. Remember to always protect your web forms that leverage POST InitiateCheckoutShoppingCart or POST CompleteCheckoutShoppingCart with a CAPTCHA!. Completes the sale started with sales.initiateCheckoutShoppingCart once the client has paid, giving them the items.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mindbody.api.sales.completeCheckoutShoppingCart({ AccessToken: 'f2a91c7e-3d0b-4b8a-9b64-0c51e2d7a3f9', ClientId: '100015642' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AccessToken` | `string` | Yes | The Access Token generated during Pre-Payment step. |
+| `ClientId` | `string` | Yes | The RSSID of the client making the purchase. A cart can be validated without a client ID, but a client ID must be specified to complete a sale. |
+| `Test` | `boolean` | No | When `true`, indicates that the contents of the cart are validated, but the transaction does not take place. You should use this parameter during testing and when checking the calculated totals of the items in the cart.&lt;br /&gt; When `false`, the transaction takes place and the database is affected.&lt;br /&gt; Default: **false** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ShoppingCart` | `object \| null` | No | Represents a shopping cart. |
+| `Classes` | `object[] \| null` | No | Contains information about the classes. |
+| `Appointments` | `object[] \| null` | No | Contains information about the appointments. |
+| `Enrollments` | `object[] \| null` | No | Contains information about enrollment class schedules. |
+
+<AccordionGroup>
+<Accordion title="ShoppingCart full type">
+
+```text
+{
+  Id?: string | null,
+  CartItems?: {
+    Item?: {
+    } | null,
+    SalesNotes?: string | null,
+    DiscountAmount?: number | null,
+    VisitIds?: number[] | null,
+    AppointmentIds?: number[] | null,
+    Appointments?: {
+      GenderPreference?: string | null,
+      Duration?: number | null,
+      ProviderId?: string | null,
+      Id?: number | null,
+      Status?: string | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      Notes?: string | null,
+      PartnerExternalId?: string | null,
+      StaffRequested?: boolean | null,
+      ProgramId?: number | null,
+      SessionTypeId?: number | null,
+      LocationId?: number | null,
+      StaffId?: number | null,
+      Staff?: {
+        Id?: number | null,
+        FirstName?: string | null,
+        LastName?: string | null,
+        DisplayName?: string | null
+      } | null,
+      ClientId?: string | null,
+      FirstAppointment?: boolean | null,
+      IsWaitlist?: boolean | null,
+      WaitlistEntryId?: number | null,
+      ClientServiceId?: number | null,
+      Resources?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      AddOns?: {
+        Id?: number | null,
+        Name?: string | null,
+        StaffId?: number | null,
+        TypeId?: number | null
+      }[] | null,
+      OnlineDescription?: string | null
+    }[] | null,
+    Id?: number | null,
+    Quantity?: number | null
+  }[] | null,
+  SubTotal?: number | null,
+  DiscountTotal?: number | null,
+  TaxTotal?: number | null,
+  GrandTotal?: number | null,
+  Transactions?: {
+    TransactionId?: number | null,
+    AuthenticationUrl?: string | null
+  }[] | null,
+  SaleId?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Classes full type">
+
+```text
+{
+  ClassScheduleId?: number | null,
+  Visits?: {
+    AppointmentId?: number | null,
+    AppointmentGenderPreference?: string | null,
+    AppointmentStatus?: string | null,
+    ClassId?: number | null,
+    ClientId?: string | null,
+    ClientPhotoUrl?: string | null,
+    ClientUniqueId?: number | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    Id?: number | null,
+    LastModifiedDateTime?: string | null,
+    LateCancelled?: boolean | null,
+    SiteId?: number | null,
+    LocationId?: number | null,
+    MakeUp?: boolean | null,
+    Name?: string | null,
+    ServiceId?: number | null,
+    ServiceName?: string | null,
+    Service?: {
+      ActiveDate?: string | null,
+      Count?: number | null,
+      Current?: boolean | null,
+      ExpirationDate?: string | null,
+      Id?: number | null,
+      ProductId?: number | null,
+      Name?: string | null,
+      PaymentDate?: string | null,
+      Program?: {
+        Id?: number | null,
+        Name?: string | null,
+        ScheduleType?: string | null,
+        CancelOffset?: number | null,
+        ContentFormats?: string[] | null,
+        PricingRelationships?: {
+          PaysFor?: number[] | null,
+          PaidBy?: number[] | null
+        } | null
+      } | null,
+      Remaining?: number | null,
+      SiteId?: number | null,
+      Action?: string | null,
+      ClientID?: string | null,
+      Returned?: boolean | null
+    } | null,
+    ProductId?: number | null,
+    SignedIn?: boolean | null,
+    StaffId?: number | null,
+    WebSignup?: boolean | null,
+    Action?: string | null,
+    Missed?: boolean | null,
+    VisitType?: number | null,
+    TypeGroup?: number | null,
+    TypeTaken?: string | null
+  }[] | null,
+  Clients?: {
+    AppointmentGenderPreference?: string | null,
+    BirthDate?: string | null,
+    Country?: string | null,
+    CreationDate?: string | null,
+    CustomClientFields?: {
+      Value?: string | null,
+      Id?: number | null,
+      DataType?: string | null,
+      Name?: string | null
+    }[] | null,
+    ClientCreditCard?: {
+      Address?: string | null,
+      CardId?: string | null,
+      CardHolder?: string | null,
+      CardNumber?: string | null,
+      CardType?: string | null,
+      City?: string | null,
+      ExpMonth?: string | null,
+      ExpYear?: string | null,
+      LastFour?: string | null,
+      PostalCode?: string | null,
+      State?: string | null
+    } | null,
+    ClientIndexes?: {
+      Id?: number | null,
+      ValueId?: number | null
+    }[] | null,
+    ClientRelationships?: {
+      RelatedClientId?: string | null,
+      RelatedUniqueId?: number | null,
+      Relationship?: {
+        Id?: number | null,
+        RelationshipName1?: string | null,
+        RelationshipName2?: string | null
+      } | null,
+      RelationshipName?: string | null,
+      Delete?: boolean | null
+    }[] | null,
+    FirstAppointmentDate?: string | null,
+    FirstClassDate?: string | null,
+    FirstName?: string | null,
+    Id?: string | null,
+    IsCompany?: boolean | null,
+    IsProspect?: boolean | null,
+    LastName?: string | null,
+    Liability?: {
+      AgreementDate?: string | null,
+      IsReleased?: boolean | null,
+      ReleasedBy?: number | null
+    } | null,
+    LiabilityRelease?: boolean | null,
+    MembershipIcon?: number | null,
+    MobileProvider?: number | null,
+    Notes?: string | null,
+    State?: string | null,
+    UniqueId?: number | null,
+    LastModifiedDateTime?: string | null,
+    RedAlert?: string | null,
+    YellowAlert?: string | null,
+    MiddleName?: string | null,
+    ProspectStage?: {
+      Active?: boolean | null,
+      Description?: string | null,
+      Id?: number | null
+    } | null,
+    Email?: string | null,
+    MobilePhone?: string | null,
+    HomePhone?: string | null,
+    WorkPhone?: string | null,
+    AccountBalance?: number | null,
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    City?: string | null,
+    PostalCode?: string | null,
+    WorkExtension?: string | null,
+    ReferredBy?: string | null,
+    PhotoUrl?: string | null,
+    EmergencyContactInfoName?: string | null,
+    EmergencyContactInfoEmail?: string | null,
+    EmergencyContactInfoPhone?: string | null,
+    EmergencyContactInfoRelationship?: string | null,
+    Gender?: string | null,
+    LastFormulaNotes?: string | null,
+    Active?: boolean | null,
+    SalesReps?: {
+      FirstName?: string | null,
+      Id?: number | null,
+      LastName?: string | null,
+      SalesRepNumber?: number | null,
+      SalesRepNumbers?: number[] | null
+    }[] | null,
+    Status?: string | null,
+    Action?: string | null,
+    SendAccountEmails?: boolean | null,
+    SendAccountTexts?: boolean | null,
+    SendPromotionalEmails?: boolean | null,
+    SendPromotionalTexts?: boolean | null,
+    SendScheduleEmails?: boolean | null,
+    SendScheduleTexts?: boolean | null,
+    HomeLocation?: {
+      AdditionalImageURLs?: string[] | null,
+      Address?: string | null,
+      Address2?: string | null,
+      Amenities?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      BusinessDescription?: string | null,
+      City?: string | null,
+      Description?: string | null,
+      HasClasses?: boolean | null,
+      Id?: number | null,
+      Latitude?: number | null,
+      Longitude?: number | null,
+      Name?: string | null,
+      Phone?: string | null,
+      PhoneExtension?: string | null,
+      PostalCode?: string | null,
+      SiteID?: number | null,
+      StateProvCode?: string | null,
+      Tax1?: number | null,
+      Tax2?: number | null,
+      Tax3?: number | null,
+      Tax4?: number | null,
+      Tax5?: number | null,
+      TotalNumberOfRatings?: number | null,
+      AverageRating?: number | null,
+      TotalNumberOfDeals?: number | null
+    } | null,
+    LockerNumber?: string | null,
+    ClientType?: {
+      Id?: number | null,
+      Name?: string | null
+    } | null
+  }[] | null,
+  Location?: {
+    AdditionalImageURLs?: string[] | null,
+    Address?: string | null,
+    Address2?: string | null,
+    Amenities?: {
+      Id?: number | null,
+      Name?: string | null
+    }[] | null,
+    BusinessDescription?: string | null,
+    City?: string | null,
+    Description?: string | null,
+    HasClasses?: boolean | null,
+    Id?: number | null,
+    Latitude?: number | null,
+    Longitude?: number | null,
+    Name?: string | null,
+    Phone?: string | null,
+    PhoneExtension?: string | null,
+    PostalCode?: string | null,
+    SiteID?: number | null,
+    StateProvCode?: string | null,
+    Tax1?: number | null,
+    Tax2?: number | null,
+    Tax3?: number | null,
+    Tax4?: number | null,
+    Tax5?: number | null,
+    TotalNumberOfRatings?: number | null,
+    AverageRating?: number | null,
+    TotalNumberOfDeals?: number | null
+  } | null,
+  Resource?: {
+    Id?: number | null,
+    Name?: string | null
+  } | null,
+  MaxCapacity?: number | null,
+  WebCapacity?: number | null,
+  TotalBooked?: number | null,
+  TotalSignedIn?: number | null,
+  TotalBookedWaitlist?: number | null,
+  WebBooked?: number | null,
+  SemesterId?: number | null,
+  IsCanceled?: boolean | null,
+  Substitute?: boolean | null,
+  Active?: boolean | null,
+  IsWaitlistAvailable?: boolean | null,
+  IsEnrolled?: boolean | null,
+  HideCancel?: boolean | null,
+  Id?: number | null,
+  IsAvailable?: boolean | null,
+  StartDateTime?: string | null,
+  EndDateTime?: string | null,
+  LastModifiedDateTime?: string | null,
+  ClassDescription?: {
+    Active?: boolean | null,
+    Description?: string | null,
+    Id?: number | null,
+    ImageURL?: string | null,
+    LastUpdated?: string | null,
+    Level?: {
+      Id?: number | null,
+      Name?: string | null,
+      Description?: string | null
+    } | null,
+    Name?: string | null,
+    Notes?: string | null,
+    Prereq?: string | null,
+    Program?: {
+      Id?: number | null,
+      Name?: string | null,
+      ScheduleType?: string | null,
+      CancelOffset?: number | null,
+      ContentFormats?: string[] | null,
+      PricingRelationships?: {
+        PaysFor?: number[] | null,
+        PaidBy?: number[] | null
+      } | null
+    } | null,
+    SessionType?: {
+      Type?: string | null,
+      DefaultTimeLength?: number | null,
+      StaffTimeLength?: number | null,
+      Id?: number | null,
+      Name?: string | null,
+      OnlineDescription?: string | null,
+      NumDeducted?: number | null,
+      ProgramId?: number | null,
+      Category?: string | null,
+      CategoryId?: number | null,
+      Subcategory?: string | null,
+      SubcategoryId?: number | null,
+      AvailableForAddOn?: boolean | null,
+      ResourceRequired?: boolean | null
+    } | null,
+    Category?: string | null,
+    CategoryId?: number | null,
+    Subcategory?: string | null,
+    SubcategoryId?: number | null
+  } | null,
+  Staff?: {
+    Active?: boolean | null,
+    Address?: string | null,
+    AppointmentInstructor?: boolean | null,
+    AlwaysAllowDoubleBooking?: boolean | null,
+    Bio?: string | null,
+    City?: string | null,
+    Country?: string | null,
+    Email?: string | null,
+    FirstName?: string | null,
+    DisplayName?: string | null,
+    HomePhone?: string | null,
+    Id?: number | null,
+    IndependentContractor?: boolean | null,
+    IsMale?: boolean | null,
+    LastName?: string | null,
+    MobilePhone?: string | null,
+    Name?: string | null,
+    PostalCode?: string | null,
+    ClassTeacher?: boolean | null,
+    SortOrder?: number | null,
+    State?: string | null,
+    WorkPhone?: string | null,
+    ImageUrl?: string | null,
+    ClassAssistant?: boolean | null,
+    ClassAssistant2?: boolean | null,
+    EmploymentStart?: string | null,
+    EmploymentEnd?: string | null,
+    ProviderIDs?: string[] | null,
+    Rep?: boolean | null,
+    Rep2?: boolean | null,
+    Rep3?: boolean | null,
+    Rep4?: boolean | null,
+    Rep5?: boolean | null,
+    Rep6?: boolean | null,
+    StaffSettings?: {
+      UseStaffNicknames?: boolean | null,
+      ShowStaffLastNamesOnSchedules?: boolean | null
+    } | null,
+    Appointments?: {
+      GenderPreference?: string | null,
+      Duration?: number | null,
+      ProviderId?: string | null,
+      Id?: number | null,
+      Status?: string | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      Notes?: string | null,
+      PartnerExternalId?: string | null,
+      StaffRequested?: boolean | null,
+      ProgramId?: number | null,
+      SessionTypeId?: number | null,
+      LocationId?: number | null,
+      StaffId?: number | null,
+      Staff?: {
+        Id?: number | null,
+        FirstName?: string | null,
+        LastName?: string | null,
+        DisplayName?: string | null
+      } | null,
+      ClientId?: string | null,
+      FirstAppointment?: boolean | null,
+      IsWaitlist?: boolean | null,
+      WaitlistEntryId?: number | null,
+      ClientServiceId?: number | null,
+      Resources?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      AddOns?: {
+        Id?: number | null,
+        Name?: string | null,
+        StaffId?: number | null,
+        TypeId?: number | null
+      }[] | null,
+      OnlineDescription?: string | null
+    }[] | null,
+    Unavailabilities?: {
+      Id?: number | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      Description?: string | null
+    }[] | null,
+    Availabilities?: {
+      Id?: number | null,
+      Staff?: {
+        Active?: boolean | null,
+        Address?: string | null,
+        AppointmentInstructor?: boolean | null,
+        AlwaysAllowDoubleBooking?: boolean | null,
+        Bio?: string | null,
+        City?: string | null,
+        Country?: string | null,
+        Email?: string | null,
+        FirstName?: string | null,
+        DisplayName?: string | null,
+        HomePhone?: string | null,
+        Id?: number | null,
+        IndependentContractor?: boolean | null,
+        IsMale?: boolean | null,
+        LastName?: string | null,
+        MobilePhone?: string | null,
+        Name?: string | null,
+        PostalCode?: string | null,
+        ClassTeacher?: boolean | null,
+        SortOrder?: number | null,
+        State?: string | null,
+        WorkPhone?: string | null,
+        ImageUrl?: string | null,
+        ClassAssistant?: boolean | null,
+        ClassAssistant2?: boolean | null,
+        EmploymentStart?: string | null,
+        EmploymentEnd?: string | null,
+        ProviderIDs?: string[] | null,
+        Rep?: boolean | null,
+        Rep2?: boolean | null,
+        Rep3?: boolean | null,
+        Rep4?: boolean | null,
+        Rep5?: boolean | null,
+        Rep6?: boolean | null,
+        StaffSettings?: {
+          UseStaffNicknames?: boolean | null,
+          ShowStaffLastNamesOnSchedules?: boolean | null
+        } | null,
+        Appointments?: {
+          GenderPreference?: string | null,
+          Duration?: number | null,
+          ProviderId?: string | null,
+          Id?: number | null,
+          Status?: string | null,
+          StartDateTime?: string | null,
+          EndDateTime?: string | null,
+          Notes?: string | null,
+          PartnerExternalId?: string | null,
+          StaffRequested?: boolean | null,
+          ProgramId?: number | null,
+          SessionTypeId?: number | null,
+          LocationId?: number | null,
+          StaffId?: number | null,
+          Staff?: {
+            Id?: number | null,
+            FirstName?: string | null,
+            LastName?: string | null,
+            DisplayName?: string | null
+          } | null,
+          ClientId?: string | null,
+          FirstAppointment?: boolean | null,
+          IsWaitlist?: boolean | null,
+          WaitlistEntryId?: number | null,
+          ClientServiceId?: number | null,
+          Resources?: {
+            Id?: number | null,
+            Name?: string | null
+          }[] | null,
+          AddOns?: {
+            Id?: number | null,
+            Name?: string | null,
+            StaffId?: number | null,
+            TypeId?: number | null
+          }[] | null,
+          OnlineDescription?: string | null
+        }[] | null,
+        Unavailabilities?: {
+          Id?: number | null,
+          StartDateTime?: string | null,
+          EndDateTime?: string | null,
+          Description?: string | null
+        }[] | null,
+        Availabilities?: (recursive)[] | null,
+        EmpID?: string | null,
+        DefaultClassPayRate?: number | null
+      } | null,
+      SessionType?: {
+        Type?: string | null,
+        DefaultTimeLength?: number | null,
+        StaffTimeLength?: number | null,
+        Id?: number | null,
+        Name?: string | null,
+        OnlineDescription?: string | null,
+        NumDeducted?: number | null,
+        ProgramId?: number | null,
+        Category?: string | null,
+        CategoryId?: number | null,
+        Subcategory?: string | null,
+        SubcategoryId?: number | null,
+        AvailableForAddOn?: boolean | null,
+        ResourceRequired?: boolean | null
+      } | null,
+      Programs?: {
+        Id?: number | null,
+        Name?: string | null,
+        ScheduleType?: string | null,
+        CancelOffset?: number | null,
+        ContentFormats?: string[] | null,
+        PricingRelationships?: {
+          PaysFor?: number[] | null,
+          PaidBy?: number[] | null
+        } | null
+      }[] | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      BookableEndDateTime?: string | null,
+      Location?: {
+        AdditionalImageURLs?: string[] | null,
+        Address?: string | null,
+        Address2?: string | null,
+        Amenities?: {
+          Id?: number | null,
+          Name?: string | null
+        }[] | null,
+        BusinessDescription?: string | null,
+        City?: string | null,
+        Description?: string | null,
+        HasClasses?: boolean | null,
+        Id?: number | null,
+        Latitude?: number | null,
+        Longitude?: number | null,
+        Name?: string | null,
+        Phone?: string | null,
+        PhoneExtension?: string | null,
+        PostalCode?: string | null,
+        SiteID?: number | null,
+        StateProvCode?: string | null,
+        Tax1?: number | null,
+        Tax2?: number | null,
+        Tax3?: number | null,
+        Tax4?: number | null,
+        Tax5?: number | null,
+        TotalNumberOfRatings?: number | null,
+        AverageRating?: number | null,
+        TotalNumberOfDeals?: number | null
+      } | null,
+      PrepTime?: number | null,
+      FinishTime?: number | null,
+      IsMasked?: boolean | null,
+      ShowPublic?: boolean | null,
+      ResourceAvailabilities?: {
+        ResourceId?: number | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null
+      }[] | null
+    }[] | null,
+    EmpID?: string | null,
+    DefaultClassPayRate?: number | null
+  } | null,
+  BookingWindow?: {
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    DailyStartTime?: string | null,
+    DailyEndTime?: string | null
+  } | null,
+  BookingStatus?: string | null,
+  WaitListSize?: number | null,
+  ClassNotes?: string | null,
+  ThemeName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Appointments full type">
+
+```text
+{
+  GenderPreference?: string | null,
+  Duration?: number | null,
+  ProviderId?: string | null,
+  Id?: number | null,
+  Status?: string | null,
+  StartDateTime?: string | null,
+  EndDateTime?: string | null,
+  Notes?: string | null,
+  PartnerExternalId?: string | null,
+  StaffRequested?: boolean | null,
+  ProgramId?: number | null,
+  SessionTypeId?: number | null,
+  LocationId?: number | null,
+  StaffId?: number | null,
+  Staff?: {
+    Id?: number | null,
+    FirstName?: string | null,
+    LastName?: string | null,
+    DisplayName?: string | null
+  } | null,
+  ClientId?: string | null,
+  FirstAppointment?: boolean | null,
+  IsWaitlist?: boolean | null,
+  WaitlistEntryId?: number | null,
+  ClientServiceId?: number | null,
+  Resources?: {
+    Id?: number | null,
+    Name?: string | null
+  }[] | null,
+  AddOns?: {
+    Id?: number | null,
+    Name?: string | null,
+    StaffId?: number | null,
+    TypeId?: number | null
+  }[] | null,
+  OnlineDescription?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Enrollments full type">
+
+```text
+{
+  Classes?: {
+    ClassScheduleId?: number | null,
+    Visits?: {
+      AppointmentId?: number | null,
+      AppointmentGenderPreference?: string | null,
+      AppointmentStatus?: string | null,
+      ClassId?: number | null,
+      ClientId?: string | null,
+      ClientPhotoUrl?: string | null,
+      ClientUniqueId?: number | null,
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      Id?: number | null,
+      LastModifiedDateTime?: string | null,
+      LateCancelled?: boolean | null,
+      SiteId?: number | null,
+      LocationId?: number | null,
+      MakeUp?: boolean | null,
+      Name?: string | null,
+      ServiceId?: number | null,
+      ServiceName?: string | null,
+      Service?: {
+        ActiveDate?: string | null,
+        Count?: number | null,
+        Current?: boolean | null,
+        ExpirationDate?: string | null,
+        Id?: number | null,
+        ProductId?: number | null,
+        Name?: string | null,
+        PaymentDate?: string | null,
+        Program?: {
+          Id?: number | null,
+          Name?: string | null,
+          ScheduleType?: string | null,
+          CancelOffset?: number | null,
+          ContentFormats?: string[] | null,
+          PricingRelationships?: {
+            PaysFor?: number[] | null,
+            PaidBy?: number[] | null
+          } | null
+        } | null,
+        Remaining?: number | null,
+        SiteId?: number | null,
+        Action?: string | null,
+        ClientID?: string | null,
+        Returned?: boolean | null
+      } | null,
+      ProductId?: number | null,
+      SignedIn?: boolean | null,
+      StaffId?: number | null,
+      WebSignup?: boolean | null,
+      Action?: string | null,
+      Missed?: boolean | null,
+      VisitType?: number | null,
+      TypeGroup?: number | null,
+      TypeTaken?: string | null
+    }[] | null,
+    Clients?: {
+      AppointmentGenderPreference?: string | null,
+      BirthDate?: string | null,
+      Country?: string | null,
+      CreationDate?: string | null,
+      CustomClientFields?: {
+        Value?: string | null,
+        Id?: number | null,
+        DataType?: string | null,
+        Name?: string | null
+      }[] | null,
+      ClientCreditCard?: {
+        Address?: string | null,
+        CardId?: string | null,
+        CardHolder?: string | null,
+        CardNumber?: string | null,
+        CardType?: string | null,
+        City?: string | null,
+        ExpMonth?: string | null,
+        ExpYear?: string | null,
+        LastFour?: string | null,
+        PostalCode?: string | null,
+        State?: string | null
+      } | null,
+      ClientIndexes?: {
+        Id?: number | null,
+        ValueId?: number | null
+      }[] | null,
+      ClientRelationships?: {
+        RelatedClientId?: string | null,
+        RelatedUniqueId?: number | null,
+        Relationship?: {
+          Id?: number | null,
+          RelationshipName1?: string | null,
+          RelationshipName2?: string | null
+        } | null,
+        RelationshipName?: string | null,
+        Delete?: boolean | null
+      }[] | null,
+      FirstAppointmentDate?: string | null,
+      FirstClassDate?: string | null,
+      FirstName?: string | null,
+      Id?: string | null,
+      IsCompany?: boolean | null,
+      IsProspect?: boolean | null,
+      LastName?: string | null,
+      Liability?: {
+        AgreementDate?: string | null,
+        IsReleased?: boolean | null,
+        ReleasedBy?: number | null
+      } | null,
+      LiabilityRelease?: boolean | null,
+      MembershipIcon?: number | null,
+      MobileProvider?: number | null,
+      Notes?: string | null,
+      State?: string | null,
+      UniqueId?: number | null,
+      LastModifiedDateTime?: string | null,
+      RedAlert?: string | null,
+      YellowAlert?: string | null,
+      MiddleName?: string | null,
+      ProspectStage?: {
+        Active?: boolean | null,
+        Description?: string | null,
+        Id?: number | null
+      } | null,
+      Email?: string | null,
+      MobilePhone?: string | null,
+      HomePhone?: string | null,
+      WorkPhone?: string | null,
+      AccountBalance?: number | null,
+      AddressLine1?: string | null,
+      AddressLine2?: string | null,
+      City?: string | null,
+      PostalCode?: string | null,
+      WorkExtension?: string | null,
+      ReferredBy?: string | null,
+      PhotoUrl?: string | null,
+      EmergencyContactInfoName?: string | null,
+      EmergencyContactInfoEmail?: string | null,
+      EmergencyContactInfoPhone?: string | null,
+      EmergencyContactInfoRelationship?: string | null,
+      Gender?: string | null,
+      LastFormulaNotes?: string | null,
+      Active?: boolean | null,
+      SalesReps?: {
+        FirstName?: string | null,
+        Id?: number | null,
+        LastName?: string | null,
+        SalesRepNumber?: number | null,
+        SalesRepNumbers?: number[] | null
+      }[] | null,
+      Status?: string | null,
+      Action?: string | null,
+      SendAccountEmails?: boolean | null,
+      SendAccountTexts?: boolean | null,
+      SendPromotionalEmails?: boolean | null,
+      SendPromotionalTexts?: boolean | null,
+      SendScheduleEmails?: boolean | null,
+      SendScheduleTexts?: boolean | null,
+      HomeLocation?: {
+        AdditionalImageURLs?: string[] | null,
+        Address?: string | null,
+        Address2?: string | null,
+        Amenities?: {
+          Id?: number | null,
+          Name?: string | null
+        }[] | null,
+        BusinessDescription?: string | null,
+        City?: string | null,
+        Description?: string | null,
+        HasClasses?: boolean | null,
+        Id?: number | null,
+        Latitude?: number | null,
+        Longitude?: number | null,
+        Name?: string | null,
+        Phone?: string | null,
+        PhoneExtension?: string | null,
+        PostalCode?: string | null,
+        SiteID?: number | null,
+        StateProvCode?: string | null,
+        Tax1?: number | null,
+        Tax2?: number | null,
+        Tax3?: number | null,
+        Tax4?: number | null,
+        Tax5?: number | null,
+        TotalNumberOfRatings?: number | null,
+        AverageRating?: number | null,
+        TotalNumberOfDeals?: number | null
+      } | null,
+      LockerNumber?: string | null,
+      ClientType?: {
+        Id?: number | null,
+        Name?: string | null
+      } | null
+    }[] | null,
+    Location?: {
+      AdditionalImageURLs?: string[] | null,
+      Address?: string | null,
+      Address2?: string | null,
+      Amenities?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      BusinessDescription?: string | null,
+      City?: string | null,
+      Description?: string | null,
+      HasClasses?: boolean | null,
+      Id?: number | null,
+      Latitude?: number | null,
+      Longitude?: number | null,
+      Name?: string | null,
+      Phone?: string | null,
+      PhoneExtension?: string | null,
+      PostalCode?: string | null,
+      SiteID?: number | null,
+      StateProvCode?: string | null,
+      Tax1?: number | null,
+      Tax2?: number | null,
+      Tax3?: number | null,
+      Tax4?: number | null,
+      Tax5?: number | null,
+      TotalNumberOfRatings?: number | null,
+      AverageRating?: number | null,
+      TotalNumberOfDeals?: number | null
+    } | null,
+    Resource?: {
+      Id?: number | null,
+      Name?: string | null
+    } | null,
+    MaxCapacity?: number | null,
+    WebCapacity?: number | null,
+    TotalBooked?: number | null,
+    TotalSignedIn?: number | null,
+    TotalBookedWaitlist?: number | null,
+    WebBooked?: number | null,
+    SemesterId?: number | null,
+    IsCanceled?: boolean | null,
+    Substitute?: boolean | null,
+    Active?: boolean | null,
+    IsWaitlistAvailable?: boolean | null,
+    IsEnrolled?: boolean | null,
+    HideCancel?: boolean | null,
+    Id?: number | null,
+    IsAvailable?: boolean | null,
+    StartDateTime?: string | null,
+    EndDateTime?: string | null,
+    LastModifiedDateTime?: string | null,
+    ClassDescription?: {
+      Active?: boolean | null,
+      Description?: string | null,
+      Id?: number | null,
+      ImageURL?: string | null,
+      LastUpdated?: string | null,
+      Level?: {
+        Id?: number | null,
+        Name?: string | null,
+        Description?: string | null
+      } | null,
+      Name?: string | null,
+      Notes?: string | null,
+      Prereq?: string | null,
+      Program?: {
+        Id?: number | null,
+        Name?: string | null,
+        ScheduleType?: string | null,
+        CancelOffset?: number | null,
+        ContentFormats?: string[] | null,
+        PricingRelationships?: {
+          PaysFor?: number[] | null,
+          PaidBy?: number[] | null
+        } | null
+      } | null,
+      SessionType?: {
+        Type?: string | null,
+        DefaultTimeLength?: number | null,
+        StaffTimeLength?: number | null,
+        Id?: number | null,
+        Name?: string | null,
+        OnlineDescription?: string | null,
+        NumDeducted?: number | null,
+        ProgramId?: number | null,
+        Category?: string | null,
+        CategoryId?: number | null,
+        Subcategory?: string | null,
+        SubcategoryId?: number | null,
+        AvailableForAddOn?: boolean | null,
+        ResourceRequired?: boolean | null
+      } | null,
+      Category?: string | null,
+      CategoryId?: number | null,
+      Subcategory?: string | null,
+      SubcategoryId?: number | null
+    } | null,
+    Staff?: {
+      Active?: boolean | null,
+      Address?: string | null,
+      AppointmentInstructor?: boolean | null,
+      AlwaysAllowDoubleBooking?: boolean | null,
+      Bio?: string | null,
+      City?: string | null,
+      Country?: string | null,
+      Email?: string | null,
+      FirstName?: string | null,
+      DisplayName?: string | null,
+      HomePhone?: string | null,
+      Id?: number | null,
+      IndependentContractor?: boolean | null,
+      IsMale?: boolean | null,
+      LastName?: string | null,
+      MobilePhone?: string | null,
+      Name?: string | null,
+      PostalCode?: string | null,
+      ClassTeacher?: boolean | null,
+      SortOrder?: number | null,
+      State?: string | null,
+      WorkPhone?: string | null,
+      ImageUrl?: string | null,
+      ClassAssistant?: boolean | null,
+      ClassAssistant2?: boolean | null,
+      EmploymentStart?: string | null,
+      EmploymentEnd?: string | null,
+      ProviderIDs?: string[] | null,
+      Rep?: boolean | null,
+      Rep2?: boolean | null,
+      Rep3?: boolean | null,
+      Rep4?: boolean | null,
+      Rep5?: boolean | null,
+      Rep6?: boolean | null,
+      StaffSettings?: {
+        UseStaffNicknames?: boolean | null,
+        ShowStaffLastNamesOnSchedules?: boolean | null
+      } | null,
+      Appointments?: {
+        GenderPreference?: string | null,
+        Duration?: number | null,
+        ProviderId?: string | null,
+        Id?: number | null,
+        Status?: string | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Notes?: string | null,
+        PartnerExternalId?: string | null,
+        StaffRequested?: boolean | null,
+        ProgramId?: number | null,
+        SessionTypeId?: number | null,
+        LocationId?: number | null,
+        StaffId?: number | null,
+        Staff?: {
+          Id?: number | null,
+          FirstName?: string | null,
+          LastName?: string | null,
+          DisplayName?: string | null
+        } | null,
+        ClientId?: string | null,
+        FirstAppointment?: boolean | null,
+        IsWaitlist?: boolean | null,
+        WaitlistEntryId?: number | null,
+        ClientServiceId?: number | null,
+        Resources?: {
+          Id?: number | null,
+          Name?: string | null
+        }[] | null,
+        AddOns?: {
+          Id?: number | null,
+          Name?: string | null,
+          StaffId?: number | null,
+          TypeId?: number | null
+        }[] | null,
+        OnlineDescription?: string | null
+      }[] | null,
+      Unavailabilities?: {
+        Id?: number | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Description?: string | null
+      }[] | null,
+      Availabilities?: {
+        Id?: number | null,
+        Staff?: {
+          Active?: boolean | null,
+          Address?: string | null,
+          AppointmentInstructor?: boolean | null,
+          AlwaysAllowDoubleBooking?: boolean | null,
+          Bio?: string | null,
+          City?: string | null,
+          Country?: string | null,
+          Email?: string | null,
+          FirstName?: string | null,
+          DisplayName?: string | null,
+          HomePhone?: string | null,
+          Id?: number | null,
+          IndependentContractor?: boolean | null,
+          IsMale?: boolean | null,
+          LastName?: string | null,
+          MobilePhone?: string | null,
+          Name?: string | null,
+          PostalCode?: string | null,
+          ClassTeacher?: boolean | null,
+          SortOrder?: number | null,
+          State?: string | null,
+          WorkPhone?: string | null,
+          ImageUrl?: string | null,
+          ClassAssistant?: boolean | null,
+          ClassAssistant2?: boolean | null,
+          EmploymentStart?: string | null,
+          EmploymentEnd?: string | null,
+          ProviderIDs?: string[] | null,
+          Rep?: boolean | null,
+          Rep2?: boolean | null,
+          Rep3?: boolean | null,
+          Rep4?: boolean | null,
+          Rep5?: boolean | null,
+          Rep6?: boolean | null,
+          StaffSettings?: {
+            UseStaffNicknames?: boolean | null,
+            ShowStaffLastNamesOnSchedules?: boolean | null
+          } | null,
+          Appointments?: {
+            GenderPreference?: string | null,
+            Duration?: number | null,
+            ProviderId?: string | null,
+            Id?: number | null,
+            Status?: string | null,
+            StartDateTime?: string | null,
+            EndDateTime?: string | null,
+            Notes?: string | null,
+            PartnerExternalId?: string | null,
+            StaffRequested?: boolean | null,
+            ProgramId?: number | null,
+            SessionTypeId?: number | null,
+            LocationId?: number | null,
+            StaffId?: number | null,
+            Staff?: {
+              Id?: number | null,
+              FirstName?: string | null,
+              LastName?: string | null,
+              DisplayName?: string | null
+            } | null,
+            ClientId?: string | null,
+            FirstAppointment?: boolean | null,
+            IsWaitlist?: boolean | null,
+            WaitlistEntryId?: number | null,
+            ClientServiceId?: number | null,
+            Resources?: {
+              Id?: number | null,
+              Name?: string | null
+            }[] | null,
+            AddOns?: {
+              Id?: number | null,
+              Name?: string | null,
+              StaffId?: number | null,
+              TypeId?: number | null
+            }[] | null,
+            OnlineDescription?: string | null
+          }[] | null,
+          Unavailabilities?: {
+            Id?: number | null,
+            StartDateTime?: string | null,
+            EndDateTime?: string | null,
+            Description?: string | null
+          }[] | null,
+          Availabilities?: (recursive)[] | null,
+          EmpID?: string | null,
+          DefaultClassPayRate?: number | null
+        } | null,
+        SessionType?: {
+          Type?: string | null,
+          DefaultTimeLength?: number | null,
+          StaffTimeLength?: number | null,
+          Id?: number | null,
+          Name?: string | null,
+          OnlineDescription?: string | null,
+          NumDeducted?: number | null,
+          ProgramId?: number | null,
+          Category?: string | null,
+          CategoryId?: number | null,
+          Subcategory?: string | null,
+          SubcategoryId?: number | null,
+          AvailableForAddOn?: boolean | null,
+          ResourceRequired?: boolean | null
+        } | null,
+        Programs?: {
+          Id?: number | null,
+          Name?: string | null,
+          ScheduleType?: string | null,
+          CancelOffset?: number | null,
+          ContentFormats?: string[] | null,
+          PricingRelationships?: {
+            PaysFor?: number[] | null,
+            PaidBy?: number[] | null
+          } | null
+        }[] | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        BookableEndDateTime?: string | null,
+        Location?: {
+          AdditionalImageURLs?: string[] | null,
+          Address?: string | null,
+          Address2?: string | null,
+          Amenities?: {
+            Id?: number | null,
+            Name?: string | null
+          }[] | null,
+          BusinessDescription?: string | null,
+          City?: string | null,
+          Description?: string | null,
+          HasClasses?: boolean | null,
+          Id?: number | null,
+          Latitude?: number | null,
+          Longitude?: number | null,
+          Name?: string | null,
+          Phone?: string | null,
+          PhoneExtension?: string | null,
+          PostalCode?: string | null,
+          SiteID?: number | null,
+          StateProvCode?: string | null,
+          Tax1?: number | null,
+          Tax2?: number | null,
+          Tax3?: number | null,
+          Tax4?: number | null,
+          Tax5?: number | null,
+          TotalNumberOfRatings?: number | null,
+          AverageRating?: number | null,
+          TotalNumberOfDeals?: number | null
+        } | null,
+        PrepTime?: number | null,
+        FinishTime?: number | null,
+        IsMasked?: boolean | null,
+        ShowPublic?: boolean | null,
+        ResourceAvailabilities?: {
+          ResourceId?: number | null,
+          StartDateTime?: string | null,
+          EndDateTime?: string | null
+        }[] | null
+      }[] | null,
+      EmpID?: string | null,
+      DefaultClassPayRate?: number | null
+    } | null,
+    BookingWindow?: {
+      StartDateTime?: string | null,
+      EndDateTime?: string | null,
+      DailyStartTime?: string | null,
+      DailyEndTime?: string | null
+    } | null,
+    BookingStatus?: string | null,
+    WaitListSize?: number | null,
+    ClassNotes?: string | null,
+    ThemeName?: string | null
+  }[] | null,
+  Clients?: {
+    AppointmentGenderPreference?: string | null,
+    BirthDate?: string | null,
+    Country?: string | null,
+    CreationDate?: string | null,
+    CustomClientFields?: {
+      Value?: string | null,
+      Id?: number | null,
+      DataType?: string | null,
+      Name?: string | null
+    }[] | null,
+    ClientCreditCard?: {
+      Address?: string | null,
+      CardId?: string | null,
+      CardHolder?: string | null,
+      CardNumber?: string | null,
+      CardType?: string | null,
+      City?: string | null,
+      ExpMonth?: string | null,
+      ExpYear?: string | null,
+      LastFour?: string | null,
+      PostalCode?: string | null,
+      State?: string | null
+    } | null,
+    ClientIndexes?: {
+      Id?: number | null,
+      ValueId?: number | null
+    }[] | null,
+    ClientRelationships?: {
+      RelatedClientId?: string | null,
+      RelatedUniqueId?: number | null,
+      Relationship?: {
+        Id?: number | null,
+        RelationshipName1?: string | null,
+        RelationshipName2?: string | null
+      } | null,
+      RelationshipName?: string | null,
+      Delete?: boolean | null
+    }[] | null,
+    FirstAppointmentDate?: string | null,
+    FirstClassDate?: string | null,
+    FirstName?: string | null,
+    Id?: string | null,
+    IsCompany?: boolean | null,
+    IsProspect?: boolean | null,
+    LastName?: string | null,
+    Liability?: {
+      AgreementDate?: string | null,
+      IsReleased?: boolean | null,
+      ReleasedBy?: number | null
+    } | null,
+    LiabilityRelease?: boolean | null,
+    MembershipIcon?: number | null,
+    MobileProvider?: number | null,
+    Notes?: string | null,
+    State?: string | null,
+    UniqueId?: number | null,
+    LastModifiedDateTime?: string | null,
+    RedAlert?: string | null,
+    YellowAlert?: string | null,
+    MiddleName?: string | null,
+    ProspectStage?: {
+      Active?: boolean | null,
+      Description?: string | null,
+      Id?: number | null
+    } | null,
+    Email?: string | null,
+    MobilePhone?: string | null,
+    HomePhone?: string | null,
+    WorkPhone?: string | null,
+    AccountBalance?: number | null,
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    City?: string | null,
+    PostalCode?: string | null,
+    WorkExtension?: string | null,
+    ReferredBy?: string | null,
+    PhotoUrl?: string | null,
+    EmergencyContactInfoName?: string | null,
+    EmergencyContactInfoEmail?: string | null,
+    EmergencyContactInfoPhone?: string | null,
+    EmergencyContactInfoRelationship?: string | null,
+    Gender?: string | null,
+    LastFormulaNotes?: string | null,
+    Active?: boolean | null,
+    SalesReps?: {
+      FirstName?: string | null,
+      Id?: number | null,
+      LastName?: string | null,
+      SalesRepNumber?: number | null,
+      SalesRepNumbers?: number[] | null
+    }[] | null,
+    Status?: string | null,
+    Action?: string | null,
+    SendAccountEmails?: boolean | null,
+    SendAccountTexts?: boolean | null,
+    SendPromotionalEmails?: boolean | null,
+    SendPromotionalTexts?: boolean | null,
+    SendScheduleEmails?: boolean | null,
+    SendScheduleTexts?: boolean | null,
+    HomeLocation?: {
+      AdditionalImageURLs?: string[] | null,
+      Address?: string | null,
+      Address2?: string | null,
+      Amenities?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      BusinessDescription?: string | null,
+      City?: string | null,
+      Description?: string | null,
+      HasClasses?: boolean | null,
+      Id?: number | null,
+      Latitude?: number | null,
+      Longitude?: number | null,
+      Name?: string | null,
+      Phone?: string | null,
+      PhoneExtension?: string | null,
+      PostalCode?: string | null,
+      SiteID?: number | null,
+      StateProvCode?: string | null,
+      Tax1?: number | null,
+      Tax2?: number | null,
+      Tax3?: number | null,
+      Tax4?: number | null,
+      Tax5?: number | null,
+      TotalNumberOfRatings?: number | null,
+      AverageRating?: number | null,
+      TotalNumberOfDeals?: number | null
+    } | null,
+    LockerNumber?: string | null,
+    ClientType?: {
+      Id?: number | null,
+      Name?: string | null
+    } | null
+  }[] | null,
+  Course?: {
+    Id?: number | null,
+    Name?: string | null,
+    Description?: string | null,
+    Notes?: string | null,
+    StartDate?: string | null,
+    EndDate?: string | null,
+    Location?: {
+      AdditionalImageURLs?: string[] | null,
+      Address?: string | null,
+      Address2?: string | null,
+      Amenities?: {
+        Id?: number | null,
+        Name?: string | null
+      }[] | null,
+      BusinessDescription?: string | null,
+      City?: string | null,
+      Description?: string | null,
+      HasClasses?: boolean | null,
+      Id?: number | null,
+      Latitude?: number | null,
+      Longitude?: number | null,
+      Name?: string | null,
+      Phone?: string | null,
+      PhoneExtension?: string | null,
+      PostalCode?: string | null,
+      SiteID?: number | null,
+      StateProvCode?: string | null,
+      Tax1?: number | null,
+      Tax2?: number | null,
+      Tax3?: number | null,
+      Tax4?: number | null,
+      Tax5?: number | null,
+      TotalNumberOfRatings?: number | null,
+      AverageRating?: number | null,
+      TotalNumberOfDeals?: number | null
+    } | null,
+    Organizer?: {
+      Active?: boolean | null,
+      Address?: string | null,
+      AppointmentInstructor?: boolean | null,
+      AlwaysAllowDoubleBooking?: boolean | null,
+      Bio?: string | null,
+      City?: string | null,
+      Country?: string | null,
+      Email?: string | null,
+      FirstName?: string | null,
+      DisplayName?: string | null,
+      HomePhone?: string | null,
+      Id?: number | null,
+      IndependentContractor?: boolean | null,
+      IsMale?: boolean | null,
+      LastName?: string | null,
+      MobilePhone?: string | null,
+      Name?: string | null,
+      PostalCode?: string | null,
+      ClassTeacher?: boolean | null,
+      SortOrder?: number | null,
+      State?: string | null,
+      WorkPhone?: string | null,
+      ImageUrl?: string | null,
+      ClassAssistant?: boolean | null,
+      ClassAssistant2?: boolean | null,
+      EmploymentStart?: string | null,
+      EmploymentEnd?: string | null,
+      ProviderIDs?: string[] | null,
+      Rep?: boolean | null,
+      Rep2?: boolean | null,
+      Rep3?: boolean | null,
+      Rep4?: boolean | null,
+      Rep5?: boolean | null,
+      Rep6?: boolean | null,
+      StaffSettings?: {
+        UseStaffNicknames?: boolean | null,
+        ShowStaffLastNamesOnSchedules?: boolean | null
+      } | null,
+      Appointments?: {
+        GenderPreference?: string | null,
+        Duration?: number | null,
+        ProviderId?: string | null,
+        Id?: number | null,
+        Status?: string | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Notes?: string | null,
+        PartnerExternalId?: string | null,
+        StaffRequested?: boolean | null,
+        ProgramId?: number | null,
+        SessionTypeId?: number | null,
+        LocationId?: number | null,
+        StaffId?: number | null,
+        Staff?: {
+          Id?: number | null,
+          FirstName?: string | null,
+          LastName?: string | null,
+          DisplayName?: string | null
+        } | null,
+        ClientId?: string | null,
+        FirstAppointment?: boolean | null,
+        IsWaitlist?: boolean | null,
+        WaitlistEntryId?: number | null,
+        ClientServiceId?: number | null,
+        Resources?: {
+          Id?: number | null,
+          Name?: string | null
+        }[] | null,
+        AddOns?: {
+          Id?: number | null,
+          Name?: string | null,
+          StaffId?: number | null,
+          TypeId?: number | null
+        }[] | null,
+        OnlineDescription?: string | null
+      }[] | null,
+      Unavailabilities?: {
+        Id?: number | null,
+        StartDateTime?: string | null,
+        EndDateTime?: string | null,
+        Description?: string | null
+      }[] | null,
+      Availabilities?: {
+        Id?: number | null,
+        Staff?: {
+          Active?: boolean | null,
+          Address?: string | null,
+          AppointmentInstructor?: boolean | null,
+          AlwaysAllowDoubleBooking?: boolean | null,
+          Bio?: string | null,
+          City?: string | null,
+          Country?: string | null,
+          Email?: string | null,
+          FirstName?: string | null,
+          DisplayName?: string | null,
+          HomePhone?: string | null,
+          Id?: number | null,
+          IndependentContractor?: boolean | null,
+          IsMale?: boolean | null,
+          LastName?: string | null,
+          MobilePhone?: string | null,
+          Name?: string | null,
+          PostalCode?: string | null,
+          ClassTeacher?: boolean | null,
+          SortOrder?: number | null,
+          State?: string | null,
+          WorkPhone?: string | null,
+          ImageUrl?: string | null,
+          ClassAssistant?: boolean | null,
+          ClassAssistant2?: boolean | null,
+          EmploymentStart?: string | null,
+          EmploymentEnd?: string | null,
+          ProviderIDs?: string[] | null,
+          Rep?: boolean | null,
+          Rep2?: boolean | null,
+          Rep3?: boolean | null,
+          Rep4?: boolean | null,
+          Rep5?: boolean | null,
+          Rep6?: boolean | null,
+          StaffSettings?: {
+            UseStaffNicknames?: boolean | null,
+            ShowStaffLastNamesOnSchedules?: boolean | null
+          } | null,
+          Appointments?: {
+            GenderPreference?: string | null,
+            Duration?: number | null,
+            ProviderId?: string | null,
+            Id?: number | null,
+            Status?: string | null,
+            StartDateTime?: string | null,
+            EndDateTime?: string | null,
+            Notes?: string | null,
+            PartnerExternalId?: string | null,
+            StaffRequested?: boolean | null,
+            ProgramId?: number | null,
+            SessionTypeId?: number | null,
+            LocationId?: number | null,
+            StaffId?: number | null,
+            Staff?: {
+              Id?: number | null,
+              FirstName?: string | null,
+              LastName?: string | null,
+              DisplayName?: string | null
+            } | null,
+            ClientId?: string | null,
+            FirstAppointment?: boolean | null,
+            IsWaitlist?: boolean | null,
+            WaitlistEntryId?: number | null,
+            ClientServiceId?: number | null,
+            Resources?: {
+              Id?: number | null,
+              Name?: string | null
+            }[] | null,
+            AddOns?: {
+              Id?: number | null,
+              Name?: string | null,
+              StaffId?: number | null,
+              TypeId?: number | null
+            }[] | null,
+            OnlineDescription?: string | null
+          }[] | null,
+          Unavailabilities?: {
+            Id?: number | null,
+            StartDateTime?: string | null,
+            EndDateTime?: string | null,
+            Description?: string | null
+          }[] | null,
+          Availabilities?: (recursive)[] | null,
+          EmpID?: string | null,
+          DefaultClassPayRate?: number | null
+        } | null,
+        SessionType?: {
+          Type?: string | null,
+          DefaultTimeLength?: number | null,
+          StaffTimeLength?: number | null,
+          Id?: number | null,
+          Name?: string | null,
+          OnlineDescription?: string | null,
+          NumDeducted?: number | null,
+          ProgramId?: number | null,
+          Category?: string | null,
+          CategoryId?: number | null,
+          Subcategory?: string | null,
+          SubcategoryId?: number | null,
+          AvailableForAddOn?: boolean | null,
+          ResourceRequired?: boolean | null
+        } | null,
+… 410 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGiftCardBalance
+
+`sales.getGiftCardBalance`
+
+Returns the remaining balance of a gift card, by its barcode.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.getGiftCardBalance({ barcodeId: 'GC-48210-7731' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `barcodeId` | `string` | Yes | The barcode ID of the gift card for which you want the balance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BarcodeId` | `string \| null` | No | The gift card's barcode ID. |
+| `RemainingBalance` | `number \| null` | No | The gift card's remaining balance. |
+
+
+
+---
+
+## getPurchaseContractStatus
+
+`sales.getPurchaseContractStatus`
+
+Fetches the status of an initiate purchase contract given accessToken. This endpoint complements the `Initiate Purchase Contract Using Alternative Payments` endpoint. `Initiate Purchase Contract Using Alternative Payments` endpoint will capture the intent to purchase a contract, and return a redirect URL for the end user to make the payment. Once the payment concludes, the end user will be redirected back to the PaymentAuthenticationCallbackUrl, which was provided while invoking the `Initiate Purchase Contract Using Alternative Payments` endpoint. You can then invoke this endpoint to obtain the `PurchaseContractResponse`. For a comprehensive guide, follow this tutorial: Purchase a Contract The currently supported alternative payments are: - iDEAL | Wero - Apple Pay - Bancontact - Google Pay.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.getPurchaseContractStatus({ accessToken: 'f2a91c7e-3d0b-4b8a-9b64-0c51e2d7a3f9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessToken` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientId` | `string \| null` | No | The ID of the client who is purchasing the contract. |
+| `UniqueClientId` | `number \| null` | No | The Unique ID of the client who is purchasing the contract. |
+| `LocationId` | `number \| null` | No | The ID of the location where the contract is being purchased. |
+| `ContractId` | `number \| null` | No | The ID of the general contract being purchased. |
+| `ClientContractId` | `number \| null` | No | The ID of the specific contract being purchased by this specific client, not to be confused with the `ContractId`, which refers to a general contract that the business offers. |
+| `Totals` | `object \| null` | No | Totals for the purchase |
+| `PaymentProcessingFailures` | `object[] \| null` | No | Contains information only if SCA challenge is indicated. |
+
+<AccordionGroup>
+<Accordion title="Totals full type">
+
+```text
+{
+  Total?: number | null,
+  TransactionFee?: number | null,
+  SubTotal?: number | null,
+  Discount?: number | null,
+  Tax?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PaymentProcessingFailures full type">
+
+```text
+{
+  Type?: string | null,
+  Message?: string | null,
+  AuthenticationRedirectUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## initiateCheckoutShoppingCart
+
+`sales.initiateCheckoutShoppingCart`
+
+This endpoint provides a wide range of functionality. For example, you can use it when a client purchases new pricing options, retail products, packages, and tips. You can also combine purchasing a new pricing option and many other functions, such as booking a client into a class, booking a new appointment for a client, enrolling a client into an enrollment or course, or reconciling an unpaid, already booked appointment or class. Use this call when a client purchases: * a pricing option, after calling `GET Services` and choosing a specific pricing option’s ID * a retail product, after calling `GET Products` and choosing a specific retail product’s ID * a package, after calling `GET Packages` and choosing a specific package’s ID * a tip to give to a staff member, after calling `GET Staff` and choosing a specific staff member ID, and the amount that the client wants to tip The documentation provides explanations of the request body and response, as well as the cart item metadata, payment item metadata, and purchased cart items. The currently supported alternative payments are: - iDEAL | Wero - Apple Pay - Bancontact - Google Pay How to use : InitiateCheckoutShoppingCart and CompleteCheckoutShoppingCart endpoints work together. InitiateCheckoutShoppingCart endpoint will capture the intent to perform a checkout, and return a redirect URL for the end user to make the payment. Once the payment concludes, the end user will be redirected back to the PaymentAuthenticationCallbackUrl, which was provided while invoking the InitiateCheckoutShoppingCart endpoint. You can then invoke the CompleteCheckoutShoppingCart endpoint to complete the remaining checkout activities and obtain the CheckoutShoppingCartResponse. For a comprehensive guide, follow this tutorial: Checkout Shopping Cart Using Alternative Payments Notes: - This endpoint is only available for Studios on MBPS (Mindbody Payments) with Stripe payment processor. - This endpoint only supports the online store location (LocationId = 98). If LocationId is not provided, it will default to 98. - Product purchases are currently not supported on the online store location. - This endpoint only supports those payment methods as obtained from the GetAlternativePaymentMethods endpoint. - Protect yourself from processor fees. Remember to always protect your web forms that leverage POST InitiateCheckoutShoppingCart or POST CompleteCheckoutShoppingCart with a CAPTCHA!. Starts a sale paid with an alternative payment method (iDEAL, Apple Pay, Google Pay and others): the client pays on the returned page. With SendEmail true the client gets a receipt.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.sales.initiateCheckoutShoppingCart({
+	ClientId: '100015642',
+	LocationId: 1,
+	Items: [{
+		Item: {
+			Type: 'Service',
+			Metadata: { Id: 1475 },
+		},
+		Quantity: 1,
+	}],
+	Payments: [{ PaymentMethodId: 801, Amount: 120 }],
+	PaymentAuthenticationCallbackUrl: 'https://studio.acme.com/checkout/return',
+	SendEmail: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CartId` | `string` | No | The unique ID of the shopping cart to be processed. You can use this value to maintain a persistent cart. If you do not specify a cart ID, the MINDBODY software generates one. |
+| `ClientId` | `string` | Yes | The RSSID of the client making the purchase. A cart can be validated without a client ID, but a client ID must be specified to complete a sale. |
+| `PayerClientId` | `string` | No | The RSSID of the client paying for the purchase. This client needs to have a relationship of type "Pays for" with the client specified in the "ClientId" field. |
+| `Test` | `boolean` | No | When `true`, indicates that the contents of the cart are validated, but the transaction does not take place. You should use this parameter during testing and when checking the calculated totals of the items in the cart.&lt;br /&gt; When `false`, the transaction takes place and the database is affected.&lt;br /&gt; Default: **false** |
+| `Items` | `object[]` | Yes | A list of the items in the cart. |
+| `InStore` | `boolean` | No | When `true`, indicates that the cart is to be completed by a staff member and is to take place at one of the business’ physical locations.&lt;br /&gt; When `false`, indicates that the cart is to be completed by a client from the business’ online store.&lt;br /&gt; Default: **false** |
+| `CalculateTax` | `boolean` | No | When `true`, indicates that the tax should be calculated. When `false`, indicates that the tax should not be calculated. Default: **true** |
+| `PromotionCode` | `string` | No | Promotion code to be applied to the cart. |
+| `Payments` | `object[]` | Yes | A list of payment information objects to be applied to payment against the items in the cart. |
+| `SendEmail` | `boolean` | No | When `true`, sends a purchase receipt email to the client. Note that all appropriate permissions and settings must be enabled for the client to receive an email.&lt;br /&gt; Default: **false** |
+| `LocationId` | `number` | No | The location ID to be used for pulling business mode prices and taxes. If no location ID is supplied, it defaults to the online store, represented by a null value. Default: **null** (the online store) |
+| `PaymentAuthenticationCallbackUrl` | `string` | Yes | The URL consumer is redirected to after the payment. |
+| `TransactionIds` | `number[]` | No | The list of TransactionIds provided with initial response containing SCA Challenge URLs for ConsumerPresent transactions |
+| `IsBillingPostalCodeRequired` | `boolean` | No | the flag to check billing post code is required or not. |
+| `EnforceLocationRestrictions` | `boolean` | No | When `true`, enforces "sell at" location restrictions on the cart items. When `false`, "sell at" location restrictions are not enforced. Default: **false** |
+| `EnforceSoldOnline` | `boolean` | No | When `true` and the cart is completed from the business’ online store (`InStore` is `false`), items that are not marked "Sold Online" are rejected with an error instead of being added to the cart. When `false`, the "Sold Online" setting is not enforced. Carts with `InStore` set to `true` are never affected. Default: **false** |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Item?: {
+    Type?: string,
+    Metadata?: Record<string, any>
+  },
+  SalesNotes?: string,
+  DiscountAmount?: number,
+  AppointmentBookingRequests?: {
+    StaffId?: number,
+    LocationId?: number,
+    SessionTypeId?: number,
+    Resources?: {
+      Id?: number,
+      Name?: string
+    }[],
+    StartDateTime?: string,
+    EndDateTime?: string,
+    ProviderId?: string
+  }[],
+  EnrollmentIds?: number[],
+  ClassIds?: number[],
+  CourseIds?: number[],
+  VisitIds?: number[],
+  AppointmentIds?: number[],
+  Id?: number,
+  Quantity?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="Payments full type">
+
+```text
+{
+  PaymentMethodId: number,
+  Amount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## initiatePurchaseContract
+
+`sales.initiatePurchaseContract`
+
+Allows a client to sign up for a contract or autopay using the information returned from the `GET Contracts` endpoint. The client can pay with allowed alternative and local payment methods returned from `Get Alternative Payment Method`. The client must exist at the site specified before this call is made. The currently supported alternative payments are: - iDEAL | Wero - Apple Pay - Bancontact - Google Pay For a comprehensive guide, follow this tutorial: Purchase a Contract Notes: - This endpoint is only available for Studios on MBPS (Mindbody Payments) with Stripe payment processor. - This endpoint only supports the online store location (LocationId = 98). If LocationId is not provided, it will default to 98. - This endpoint only supports those payment methods as obtained from the GetAlternativePaymentMethods endpoint. - Protect yourself from processor fees and credit card fraud. Remember to always protect your web forms that leverage POST CheckoutShoppingCart, POST PurchaseContract or POST PurchaseGiftCard with a CAPTCHA!. Signs the client up for a contract paid with an alternative payment method; its autopays follow. SendNotifications (default true) emails and texts the client.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mindbody.api.sales.initiatePurchaseContract({ ClientId: '100015642', ContractId: 112, PaymentMethodId: 18 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Test` | `boolean` | No | When `true`, the Public API validates input information, but does not commit it, so no client data is affected.&lt;br /&gt; When `false` or omitted, the transaction is committed, and client data is affected.&lt;br /&gt; This endpoint DOES NOT support the `Test` parameter.&lt;br /&gt; Default: **false** |
+| `LocationId` | `number` | No | The ID of the location where the client is purchasing the contract; used for AutoPays. If no location ID is supplied, it defaults to the online store, represented by a null value. Default: **null** (Online store location) |
+| `ClientId` | `string` | Yes | The ID of the client. Note that this is not the same as the client’s unique ID. |
+| `ContractId` | `number` | Yes | The ID of the contract being purchased. |
+| `PromotionCode` | `string` | No | A promotion code, if one applies. Promotion codes are applied to items that are both marked as pay now in a contract and are discounted by the promotion code. If a pay now item is an autopay item, its autopay price is the price at the time of checkout, so, if a promotion code was applied, all autopays are scheduled using that discounted price. |
+| `PromotionCodes` | `string[]` | No | Promotion codes, if they apply. Promotion codes are applied to items that are both marked as pay now in a contract and are discounted by the promotion code. If a pay now item is an autopay item, its autopay price is the price at the time of checkout, so, if a promotion code was applied, all autopays are scheduled using that discounted price. |
+| `SendNotifications` | `boolean` | No | When `true`, indicates that email and SMS notifications should be sent to the client after purchase.&lt;br /&gt; Default: **true** |
+| `SalesRepId` | `number` | No | The ID of the staff member to be marked as the sales rep for this contract sale. |
+| `PaymentAuthenticationCallbackUrl` | `string` | No | The URL consumer is redirected to after the payment. |
+| `PaymentMethodId` | `number` | Yes | The type of alternative payment. Possible values are: * 997 - Indicates that the payment method is iDEAL \| Wero. * 801 - Indicates that the payment method is Apple Pay. * 996 - Indicates that the payment method is Bancontact. * 802 - Indicates that the payment method is Google Pay. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`sales.list`
+
+Lists completed sales in a date range: the client, items, payments, discounts and location. Filter by sale id or payment method. Gift card barcodes are left out: they spend the card for whoever has them.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.list({ startSaleDateTime: '2026-12-01T00:00:00', endSaleDateTime: '2026-12-14T23:59:59', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endSaleDateTime` | `string` | No | Filters results to sales that happened before this date and time. |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `paymentMethodId` | `number` | No | Filters results to sales paid for by the given payment method ID which indicates payment method(s) (i.e. cash, VISA, AMEX, Check, etc.). |
+| `saleId` | `number` | No | The sale ID associated with the particular item. It Filters results to the requested sale ID. |
+| `startSaleDateTime` | `string` | No | Filters results to sales that happened after this date and time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Sales` | `object[] \| null` | No | Contains the Sale objects, each of which describes the sale and payment for a purchase event. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Sales full type">
+
+```text
+{
+  Id?: number | null,
+  SaleDate?: string | null,
+  SaleTime?: string | null,
+  SaleDateTime?: string | null,
+  OriginalSaleDateTime?: string | null,
+  SalesRepId?: number | null,
+  ClientId?: string | null,
+  RecipientClientId?: number | null,
+  PurchasedItems?: {
+    SaleDetailId?: number | null,
+    Id?: number | null,
+    IsService?: boolean | null,
+    BarcodeId?: string | null,
+    Description?: string | null,
+    ContractId?: number | null,
+    CategoryId?: number | null,
+    SubCategoryId?: number | null,
+    UnitPrice?: number | null,
+    Quantity?: number | null,
+    DiscountPercent?: number | null,
+    DiscountAmount?: number | null,
+    Tax1?: number | null,
+    Tax2?: number | null,
+    Tax3?: number | null,
+    Tax4?: number | null,
+    Tax5?: number | null,
+    TaxAmount?: number | null,
+    TotalAmount?: number | null,
+    Notes?: string | null,
+    Returned?: boolean | null,
+    PaymentRefId?: number | null,
+    ExpDate?: string | null,
+    ActiveDate?: string | null,
+    RecipientClientId?: number | null
+  }[] | null,
+  LocationId?: number | null,
+  Payments?: {
+    Id?: number | null,
+    Amount?: number | null,
+    Method?: number | null,
+    Type?: string | null,
+    Notes?: string | null,
+    TransactionId?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAcceptedCardTypes
+
+`sales.listAcceptedCardTypes`
+
+Gets a list of card types that the site accepts. You can also use `GET Sites` to return the Site object, which contains individual accepted card types for requested sites. This endpoint has no query parameters.The response returns a list of strings. Possible values are: * Visa * MasterCard * Discover * AMEX.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.listAcceptedCardTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+## listAlternativePaymentMethods
+
+`sales.listAlternativePaymentMethods`
+
+Get alternative and local payment methods that are allowed for a site. These payment methods can later be used in `Initiate Checkout Shopping Cart Using Alternative Payments` and `Initiate Purchase Contract Using Alternative Payments` to make the payment. The currently supported alternative payments are: - iDEAL | Wero - Apple Pay - Bancontact - Google Pay Notes: - This endpoint is only available for Studios on MBPS (Mindbody Payments) with Stripe payment processor. - This endpoint only supports the online store location (LocationId = 98). If LocationId is not provided, it will default to 98.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.listAlternativePaymentMethods({ clientId: '100015642' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | The client ID |
+| `locationId` | `number` | No | The location ID Default: **null** (Online store location) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaymentMethods` | `object[] \| null` | No | Contains information about the alternative payment methods. |
+
+<AccordionGroup>
+<Accordion title="PaymentMethods full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContracts
+
+`sales.listContracts`
+
+Returns the contracts and autopay options that are available on a location-by-location basis. Depending on the configurations established by the site, this endpoint returns options that can be used to sign up clients for recurring payments for services offered by the business.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.listContracts({ locationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractIds` | `number[]` | No | When included, the response only contains details about the specified contract IDs. |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `promoCode` | `string` | No | PromoCode to apply |
+| `soldOnline` | `boolean` | No | When `true`, the response only contains details about contracts and AutoPay options that can be sold online. When `false`, all contracts are returned. Default: **false** |
+| `uniqueClientId` | `number` | No | The ID of the client. |
+| `locationId` | `number` | Yes | The ID of the location that has the requested contracts and AutoPay options. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Contracts` | `object[] \| null` | No | Contains information about each contract. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Contracts full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null,
+  Description?: string | null,
+  AssignsMembershipId?: number | null,
+  AssignsMembershipName?: string | null,
+  SoldOnline?: boolean | null,
+  ContractItems?: {
+    Id?: string | null,
+    Name?: string | null,
+    Description?: string | null,
+    Type?: string | null,
+    Price?: number | null,
+    Quantity?: number | null,
+    OneTimeItem?: boolean | null
+  }[] | null,
+  IntroOffer?: string | null,
+  AutopaySchedule?: {
+    FrequencyType?: string | null,
+    FrequencyValue?: number | null,
+    FrequencyTimeUnit?: string | null
+  } | null,
+  NumberOfAutopays?: number | null,
+  AutopayTriggerType?: string | null,
+  ActionUponCompletionOfAutopays?: string | null,
+  ClientsChargedOn?: string | null,
+  ClientsChargedOnSpecificDate?: string | null,
+  DiscountAmount?: number | null,
+  DepositAmount?: number | null,
+  FirstAutopayFree?: boolean | null,
+  LastAutopayFree?: boolean | null,
+  ClientTerminateOnline?: boolean | null,
+  MembershipTypeRestrictions?: {
+    Id?: number | null,
+    Name?: string | null
+  }[] | null,
+  LocationPurchaseRestrictionIds?: number[] | null,
+  LocationPurchaseRestrictionNames?: string[] | null,
+  AgreementTerms?: string | null,
+  RequiresElectronicConfirmation?: boolean | null,
+  AutopayEnabled?: boolean | null,
+  FirstPaymentAmountSubtotal?: number | null,
+  FirstPaymentAmountTax?: number | null,
+  FirstPaymentAmountTotal?: number | null,
+  RecurringPaymentAmountSubtotal?: number | null,
+  RecurringPaymentAmountTax?: number | null,
+  RecurringPaymentAmountTotal?: number | null,
+  TotalContractAmountSubtotal?: number | null,
+  TotalContractAmountTax?: number | null,
+  TotalContractAmountTotal?: number | null,
+  PromoPaymentAmountSubtotal?: number | null,
+  PromoPaymentAmountTax?: number | null,
+  PromoPaymentAmountTotal?: number | null,
+  NumberOfPromoAutopays?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomPaymentMethods
+
+`sales.listCustomPaymentMethods`
+
+Lists the site's custom payment methods (for example a house account), usable in sales.checkoutShoppingCart.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.listCustomPaymentMethods({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `PaymentMethods` | `object[] \| null` | No | Contains information about the custom payment methods. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PaymentMethods full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGiftCards
+
+`sales.listGiftCards`
+
+Returns information about gift cards that can be purchased.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.listGiftCards({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Filters the results to the requested gift card IDs.&lt;br /&gt; Default: **all** gift cards. |
+| `includeCustomLayouts` | `boolean` | No | When `true`, includes custom gift card layouts.&lt;br /&gt; When `false`, includes only system layouts. Default: **false** |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `locationId` | `number` | No | When included, returns gift cards that are sold at the provided location ID. |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `soldOnline` | `boolean` | No | When `true`, only returns gift cards that are sold online.&lt;br /&gt; Default: **false** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `GiftCards` | `object[] \| null` | No | Contains information about the gift cards. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="GiftCards full type">
+
+```text
+{
+  Id?: number | null,
+  LocationIds?: number[] | null,
+  Description?: string | null,
+  EditableByConsumer?: boolean | null,
+  CardValue?: number | null,
+  SalePrice?: number | null,
+  SoldOnline?: boolean | null,
+  MembershipRestrictionIds?: number[] | null,
+  GiftCardTerms?: string | null,
+  ContactInfo?: string | null,
+  DisplayLogo?: boolean | null,
+  Layouts?: {
+    LayoutId?: number | null,
+    LayoutName?: string | null,
+    LayoutUrl?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPackages
+
+`sales.listPackages`
+
+A package is typically used to combine multiple services and/or products into a single offering. Staff members can check out multiple appointments while selling the package, and can discount the items included. For example, a spa might bundle a massage, a pedicure, a manicure, a facial, and a few selected beauty products into a package.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.listPackages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `locationId` | `number` | No | The location ID to use to determine the tax for the products that this request returns.&lt;br /&gt; Default: **online store** |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `packageIds` | `number[]` | No | A list of the packages IDs to filter by. |
+| `sellOnline` | `boolean` | No | When `true`, only returns products that can be sold online.&lt;br /&gt; When `false`, all products are returned.&lt;br /&gt; Default: **false** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Packages` | `object[] \| null` | No | Contains information about the resulting packages. |
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+
+<AccordionGroup>
+<Accordion title="Packages full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null,
+  DiscountPercentage?: number | null,
+  SellOnline?: boolean | null,
+  Services?: {
+    Price?: number | null,
+    OnlinePrice?: number | null,
+    TaxIncluded?: number | null,
+    ProgramId?: number | null,
+    TaxRate?: number | null,
+    ProductId?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Count?: number | null,
+    SellOnline?: boolean | null,
+    SaleInContractOnly?: boolean | null,
+    Type?: string | null,
+    ExpirationType?: string | null,
+    ExpirationUnit?: string | null,
+    ExpirationLength?: number | null,
+    RevenueCategory?: string | null,
+    MembershipId?: number | null,
+    SellAtLocationIds?: number[] | null,
+    UseAtLocationIds?: number[] | null,
+    Priority?: string | null,
+    IsIntroOffer?: boolean | null,
+    IntroOfferType?: string | null,
+    IsThirdPartyDiscountPricing?: boolean | null,
+    Program?: string | null,
+    Discontinued?: boolean | null,
+    RestrictToMembershipIds?: number[] | null,
+    ApplyMemberDiscountsOfMembershipIds?: number[] | null
+  }[] | null,
+  Products?: {
+    ProductId?: number | null,
+    Id?: string | null,
+    CategoryId?: number | null,
+    SubCategoryId?: number | null,
+    SecondaryCategoryId?: number | null,
+    Price?: number | null,
+    TaxIncluded?: number | null,
+    TaxRate?: number | null,
+    GroupId?: number | null,
+    Name?: string | null,
+    OnlinePrice?: number | null,
+    ShortDescription?: string | null,
+    LongDescription?: string | null,
+    TypeGroup?: number | null,
+    SupplierId?: number | null,
+    SupplierName?: string | null,
+    ImageURL?: string | null,
+    Color?: {
+      Id?: number | null,
+      Name?: string | null
+    } | null,
+    Size?: {
+      Id?: number | null,
+      Name?: string | null
+    } | null,
+    ManufacturerId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProducts
+
+`sales.listProducts`
+
+Lists the retail products for sale: name, price, online price, tax, colors and sizes. Filter by product, category, subcategory, search text or whether they sell online; locationId prices the tax for that location.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.listProducts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryIds` | `number[]` | No | A list of revenue category IDs to filter by. Use this ID when calling the GET Categories endpoint. |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `locationId` | `number` | No | The location ID to use to determine the tax for the products that this request returns.&lt;br /&gt; Default: **online store** |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `productIds` | `string[]` | No | The barcode number of the product to be filter by. |
+| `searchText` | `string` | No | A search filter, used for searching by term. |
+| `secondaryCategoryIds` | `number[]` | No | A list of secondary categories to filter by. Use this ID when calling the GET Categories endpoint. |
+| `sellOnline` | `boolean` | No | When `true`, only products that can be sold online are returned.&lt;br /&gt; When `false`, all products are returned.&lt;br /&gt; Default: **false** |
+| `subCategoryIds` | `number[]` | No | A list of subcategory IDs to filter by. Use this ID when calling the GET Categories endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Products` | `object[] \| null` | No | Contains information about the products. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Products full type">
+
+```text
+{
+  ProductId?: number | null,
+  Id?: string | null,
+  CategoryId?: number | null,
+  SubCategoryId?: number | null,
+  SecondaryCategoryId?: number | null,
+  Price?: number | null,
+  TaxIncluded?: number | null,
+  TaxRate?: number | null,
+  GroupId?: number | null,
+  Name?: string | null,
+  OnlinePrice?: number | null,
+  ShortDescription?: string | null,
+  LongDescription?: string | null,
+  TypeGroup?: number | null,
+  SupplierId?: number | null,
+  SupplierName?: string | null,
+  ImageURL?: string | null,
+  Color?: {
+    Id?: number | null,
+    Name?: string | null
+  } | null,
+  Size?: {
+    Id?: number | null,
+    Name?: string | null
+  } | null,
+  ManufacturerId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProductsInventory
+
+`sales.listProductsInventory`
+
+Returns the stock of retail products per location: units in stock, reorder level and cost. Filter by product, barcode or location.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.listProductsInventory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `barcodeIds` | `string[]` | No | When included, the response only contains details about the specified Barcode Ids. |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `locationIds` | `number[]` | No | When included, the response only contains details about the specified location Ids. |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `productIds` | `string[]` | No | When included, the response only contains details about the specified product Ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `ProductsInventory` | `object[] \| null` | No | Contains information about the products inventory. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ProductsInventory full type">
+
+```text
+{
+  ProductId?: number | null,
+  BarcodeId?: string | null,
+  LocationId?: number | null,
+  UnitsLogged?: number | null,
+  UnitsSold?: number | null,
+  UnitsInStock?: number | null,
+  ReorderLevel?: number | null,
+  MaxLevel?: number | null,
+  CreatedDateTimeUTC?: string | null,
+  ModifiedDateTimeUTC?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServices
+
+`sales.listServices`
+
+Lists the pricing options for sale: price, online price, session count, the program and session types they pay for. Filter by class, schedule, program, session type, location or staff.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.listServices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `classId` | `number` | No | Filters to the pricing options for the specified class ID. |
+| `classScheduleId` | `number` | No | Filters to the pricing options for the specified class schedule ID. |
+| `hideRelatedPrograms` | `boolean` | No | When `true`, indicates that pricing options of related programs are omitted from the response.&lt;br /&gt; Default: **false** |
+| `includeDiscontinued` | `boolean` | No | When `true`, indicates that the filtered pricing option list includes discontinued pricing options.&lt;br /&gt; Default: **false** |
+| `includeSaleInContractOnly` | `boolean` | No | When `true`, indicates that the filtered pricing option list includes sale in contract only pricing options.&lt;br /&gt; Default: **false** |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `locationId` | `number` | No | When specified, for each returned pricing option, `TaxRate` and `TaxIncluded` are calculated according to the specified location. Note that this does not filter results to only services provided at the given location, and for locations where Value-Added Tax (VAT) rules apply, the `TaxRate` is set to zero. |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `programIds` | `number[]` | No | Filters to pricing options with the specified program IDs. |
+| `sellOnline` | `boolean` | No | When `true`, filters the pricing options to display only those available for online purchase. This parameter is only applicable in Business Mode (when a staff authentication header is included) and ignored in Consumer Mode (when no authentication header is passed). &lt;br /&gt;Default: `false` (for staff users) &lt;br /&gt;Business Mode: This parameter controls the filtering behavior. Staff users can set this to `true` to show only pricing options that can be sold online, or `false` to show all available pricing options. &lt;br /&gt;Consumer Mode: This value is automatically set to `true` and cannot be overridden, ensuring consumers only see pricing options available for online purchase. |
+| `serviceIds` | `string[]` | No | Filters to the pricing options with the specified IDs. In this context, service and pricing option are used interchangeably. These are the `PurchasedItems[].Id` returned from GET Sales. |
+| `sessionTypeIds` | `number[]` | No | Filters to the pricing options with the specified session types IDs. |
+| `staffId` | `number` | No | Sets `Price` and `OnlinePrice` to the particular pricing of a specific staff member, if allowed by the business. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Services` | `object[] \| null` | No | Contains information about the services. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Services full type">
+
+```text
+{
+  Price?: number | null,
+  OnlinePrice?: number | null,
+  TaxIncluded?: number | null,
+  ProgramId?: number | null,
+  TaxRate?: number | null,
+  ProductId?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Count?: number | null,
+  SellOnline?: boolean | null,
+  SaleInContractOnly?: boolean | null,
+  Type?: string | null,
+  ExpirationType?: string | null,
+  ExpirationUnit?: string | null,
+  ExpirationLength?: number | null,
+  RevenueCategory?: string | null,
+  MembershipId?: number | null,
+  SellAtLocationIds?: number[] | null,
+  UseAtLocationIds?: number[] | null,
+  Priority?: string | null,
+  IsIntroOffer?: boolean | null,
+  IntroOfferType?: string | null,
+  IsThirdPartyDiscountPricing?: boolean | null,
+  Program?: string | null,
+  Discontinued?: boolean | null,
+  RestrictToMembershipIds?: number[] | null,
+  ApplyMemberDiscountsOfMembershipIds?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`sales.listTransactions`
+
+This endpoint returns a list of transaction details of processed sales.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.listTransactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `number` | No | Filters results to the requested client ID. |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `locationId` | `number` | No | Filters the transaction results with the ID number associated with the location of the sale. |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `saleId` | `number` | No | Filters the transaction results with the ID number associated with the sale. |
+| `status` | `string` | No | Filters the transaction results by the estimated transaction status. |
+| `transactionEndDateTime` | `string` | No | Filters the transaction results that happpened before this date and time. Default: **today’s date** |
+| `transactionId` | `number` | No | Filters the transaction results with the ID number generated when the sale is processed. |
+| `transactionStartDateTime` | `string` | No | Filters the transaction results that happpened after this date and time. Default: **today’s date** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Transactions` | `object[] \| null` | No | Contains the transaction objects, each of which describes the transaction details for a purchase event. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Transactions full type">
+
+```text
+{
+  TransactionId?: number | null,
+  SaleId?: number | null,
+  ClientId?: number | null,
+  Amount?: number | null,
+  Settled?: boolean | null,
+  Status?: string | null,
+  TransactionTime?: string | null,
+  AuthTime?: string | null,
+  LocationId?: number | null,
+  MerchantId?: string | null,
+  TerminalId?: string | null,
+  CardExpirationMonth?: string | null,
+  CardExpirationYear?: string | null,
+  CCLastFour?: string | null,
+  CardType?: string | null,
+  CCSwiped?: boolean | null,
+  ACHLastFour?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## purchaseAccountCredit
+
+`sales.purchaseAccountCredit`
+
+Allows a client to purchase account credit from a business. Charges the client for account credit. With SendEmailReceipt true the client gets a receipt. Test true validates without a sale.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mindbody.api.sales.purchaseAccountCredit({ ClientId: '100015642' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Test` | `boolean` | No | When `true`, allows you to test the request without affecting the database. When `false`, the request is carried out and the database is affected. |
+| `LocationId` | `number` | No | The ID of the location where the account credit is being sold. |
+| `ClientId` | `string` | Yes | The ID of the location where the account credit is being sold. |
+| `SendEmailReceipt` | `boolean` | No | When `true`, indicates that a purchase receipt email should be sent to the purchasing client, if all settings are correctly configured.&lt;br /&gt; When `false`, no email is sent to the purchaser. |
+| `SalesRepId` | `number` | No | The ID of the staff member to be marked as the sales rep for this account credit sale. |
+| `ConsumerPresent` | `boolean` | No | When `true`, indicates that the consumer is present or otherwise able to successfully negotiate an SCA challenge. It is not a good idea to have this always be false as that could very likely lead to a bank declining all transactions for the merchant. Defaults to false. Default: **false** |
+| `PaymentAuthenticationCallbackUrl` | `string` | No | The URL consumer is redirected to if the bank requests SCA. This field is only needed if ConsumerPresent is true. |
+| `PaymentInfo` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="PaymentInfo full type">
+
+```text
+{
+  Type?: string,
+  Metadata?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AmountPaid` | `number \| null` | No | The amount paid for the gift card by the purchaser. |
+| `TransactionFee` | `number \| null` | No | The consumer transaction fee that applies to the purchase. Only returned when a fee applies. This fee is already included in AmountPaid; do not add it again when displaying totals to the end user. |
+| `ClientId` | `string \| null` | No | The client ID of the purchaser. |
+| `SaleId` | `number \| null` | No | The sale ID of the gift card. |
+| `EmailReceipt` | `boolean \| null` | No | Whether or not an email receipt was sent to the purchaser. If true, a receipt was sent. |
+| `PaymentProcessingFailures` | `object[] \| null` | No | Any cart processing failures, for example when SCA challenged, the cart is in PaymentAuthenticationRequired state and at least one of the failures listed will provide an authentication Url. |
+
+<AccordionGroup>
+<Accordion title="PaymentProcessingFailures full type">
+
+```text
+{
+  Type?: string | null,
+  Message?: string | null,
+  AuthenticationRedirectUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## purchaseContract
+
+`sales.purchaseContract`
+
+Allows a client to sign up for a contract or autopay using the information returned from the `GET Contracts` endpoint. The client can pay with a new credit card or with a stored credit card. The client must exist at the site specified before this call is made. This endpoint allows a developer to specify whether a client pays now or pays on the `StartDate`. If you are building a client-facing experience, you should talk with the business owner to understand the owner’s policies before you give clients a choice of the two payment types. This endpoint also allows a developer to specify a `ProrateDate`. If the date is passed, the Totals returned will always include the pro-rate amount for instant payment, like: - `FirstPaymentOccurs` = `Instant` =&gt; returns instant payment total for the contract + pro-rate amount. - `FirstPaymentOccurs` = `StartDate` =&gt; returns pro-rate amount + contract amount requiring instant payment. The rest of the contract will be due on `StartDate`. - Pro-rate amount payment on `StartDate` is not supported by this endpoint. This endpoint has been updated to support Strong Customer Authentication (SCA). Note: Protect yourself from processor fees and credit card fraud. Remember to always protect your web forms that leverage POST CheckoutShoppingCart, POST PurchaseContract or POST PurchaseGiftCard with a CAPTCHA!. Signs the client up for a contract and charges the card or account credit for it; its autopays follow. SendNotifications (default true) emails and texts the client. Test true validates without a sale.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mindbody.api.sales.purchaseContract({ ContractId: 112 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Test` | `boolean` | No | When `true`, the Public API validates input information, but does not commit it, so no client data is affected.&lt;br /&gt; When `false` or omitted, the transaction is committed, and client data is affected.&lt;br /&gt; Default: **false** |
+| `LocationId` | `number` | No | The ID of the location where the client is purchasing the contract; used for AutoPays. |
+| `ClientId` | `string` | No | The ID of the client. Note that this is not the same as the client’s unique ID. |
+| `UniqueClientId` | `number` | No | The unique ID of the client. Note: you need to provide the 'UniqueClientId' OR the 'ClientId'. If both are provided, the 'UniqueClientId' takes precedence. |
+| `ContractId` | `number` | Yes | The ID of the contract being purchased. |
+| `StartDate` | `string` | No | The date that the contract starts.&lt;br /&gt; Default: **today’s date** |
+| `FirstPaymentOccurs` | `string` | No | The date on which the first payment is to occur. Possible values: * Instant * `StartDate` |
+| `ClientSignature` | `string` | No | A representation of the client’s signature. This value can take the form of Base64-encoded byte array. The file type should be PNG. The picture of the client’s signature is uploaded and viewable from the Client Documents page in the Core Business Mode software. The title of the document is:&lt;br /&gt; clientContractSignature-&#123;uniquePurchasedClientContractID&#125;-&#123;contractName&#125;-&#123;contractStartDate&#125;.&#123;fileType&#125; |
+| `PromotionCode` | `string` | No | A promotion code, if one applies. Promotion codes are applied to items that are both marked as pay now in a contract and are discounted by the promotion code. If a pay now item is an autopay item, its autopay price is the price at the time of checkout, so, if a promotion code was applied, all autopays are scheduled using that discounted price. |
+| `PromotionCodes` | `string[]` | No | Promotion codes, if they apply. Promotion codes are applied to items that are both marked as pay now in a contract and are discounted by the promotion code. If a pay now item is an autopay item, its autopay price is the price at the time of checkout, so, if a promotion code was applied, all autopays are scheduled using that discounted price. |
+| `CreditCardInfo` | `object` | No | Information about an individual credit card |
+| `StoredCardInfo` | `object` | No | — |
+| `SendNotifications` | `boolean` | No | When `true`, indicates that email and SMS notifications should be sent to the client after purchase.&lt;br /&gt; Default: **true** |
+| `SalesRepId` | `number` | No | The ID of the staff member to be marked as the sales rep for this contract sale. |
+| `UseDirectDebit` | `boolean` | No | When `true`, indicates that the direct debit information stored on the client's account is to be used to pay for the contract.&lt;br /&gt; This is only required if both `CreditCardInfo` and `StoredCardInfo` are not passed and `UseAccountCredit` is false.&lt;br /&gt; Default: **false** |
+| `UseAccountCredit` | `boolean` | No | When `true`, indicates that the account credit of the client's account is to be used to pay for the contract.&lt;br /&gt; This is only required if both `CreditCardInfo` and `StoredCardInfo` are not passed and `UseDirectDebit` is false. &lt;br /&gt; Default: **false** |
+| `ConsumerPresent` | `boolean` | No | When `true`, indicates that the consumer is present or otherwise able to successfully negotiate an SCA challenge. It is not a good idea to have this always be false as that could very likely lead to a bank declining all transactions for the merchant. Defaults to **false**. |
+| `PaymentAuthenticationCallbackUrl` | `string` | No | The URL consumer is redirected to if the bank requests SCA. This field is only needed if ConsumerPresent is true. |
+| `ProrateDate` | `string` | No | Optional, date to prorate contract |
+
+<AccordionGroup>
+<Accordion title="CreditCardInfo full type">
+
+```text
+{
+  CreditCardNumber?: string,
+  ExpMonth?: string,
+  ExpYear?: string,
+  BillingName?: string,
+  BillingAddress?: string,
+  BillingCity?: string,
+  BillingState?: string,
+  BillingPostalCode?: string,
+  SaveInfo?: boolean,
+  CardId?: string,
+  CVV?: string
+}
+```
+</Accordion>
+
+<Accordion title="StoredCardInfo full type">
+
+```text
+{
+  LastFour?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientId` | `string \| null` | No | The ID of the client who is purchasing the contract. |
+| `UniqueClientId` | `number \| null` | No | The Unique ID of the client who is purchasing the contract. |
+| `LocationId` | `number \| null` | No | The ID of the location where the contract is being purchased. |
+| `ContractId` | `number \| null` | No | The ID of the general contract being purchased. |
+| `ClientContractId` | `number \| null` | No | The ID of the specific contract being purchased by this specific client, not to be confused with the `ContractId`, which refers to a general contract that the business offers. |
+| `Totals` | `object \| null` | No | Totals for the purchase |
+| `PaymentProcessingFailures` | `object[] \| null` | No | Contains information only if SCA challenge is indicated. |
+
+<AccordionGroup>
+<Accordion title="Totals full type">
+
+```text
+{
+  Total?: number | null,
+  TransactionFee?: number | null,
+  SubTotal?: number | null,
+  Discount?: number | null,
+  Tax?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PaymentProcessingFailures full type">
+
+```text
+{
+  Type?: string | null,
+  Message?: string | null,
+  AuthenticationRedirectUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## purchaseGiftCard
+
+`sales.purchaseGiftCard`
+
+Allows a client to purchase a gift card from a business in a variety of designs. The card can be emailed to the recipient on a specific day, and a card title and a personal message can be added. Note Protect yourself from processor fees and credit card fraud.Remember to always protect your web forms that leverage POST CheckoutShoppingCart, POST PurchaseContract or POST PurchaseGiftCard with a CAPTCHA!. Charges the purchaser for a gift card, which can be emailed to RecipientEmail on DeliveryDate. With SendEmailReceipt true the purchaser gets a receipt. Test true validates without a sale.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mindbody.api.sales.purchaseGiftCard({ LocationId: 1, PurchaserClientId: '100015642', GiftCardId: 1402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Test` | `boolean` | No | When `true`, allows you to test the request without affecting the database.&lt;br /&gt; When `false`, the request is carried out and the database is affected. |
+| `LocationId` | `number` | Yes | The ID of the location where the gift card is being sold. |
+| `LayoutId` | `number` | No | The ID of the layout used for the gift card’s image. |
+| `PurchaserClientId` | `string` | Yes | The RSSID of the client who is purchasing the gift card. |
+| `GiftCardId` | `number` | Yes | The product ID of the gift card being purchased. |
+| `SendEmailReceipt` | `boolean` | No | When `true`, indicates that a purchase receipt email should be sent to the purchasing client, if all settings are correctly configured.&lt;br /&gt; When `false`, no email is sent to the purchaser. |
+| `RecipientEmail` | `string` | No | The email address to send the gift card image to. This parameter is required if the `LayoutId` is not 0.&lt;br /&gt; Maximum length: **100** |
+| `RecipientName` | `string` | No | The name of the person who is to receive the gift card. This parameter is required if the `LayoutId` is not 0.&lt;br /&gt; Maximum length: **50** |
+| `Title` | `string` | No | The text to use as the title of the gift card, for example: Happy Birthday, Maria! This parameter is required if the `LayoutId` is not 0.&lt;br /&gt; Maximum length: **50** |
+| `GiftMessage` | `string` | No | A personal message to include in the gift card.&lt;br /&gt; Maximum length: **300** |
+| `DeliveryDate` | `string` | No | The date that the gift card’s image is to be delivered to the recipient. This parameter cannot be set to a date in the past. This parameter is required if the `LayoutId` is not 0. Default: **today** Minimum: **today** |
+| `PaymentInfo` | `object` | No | — |
+| `SalesRepId` | `number` | No | The ID of the staff member who is to be marked as the sales rep for this gift card purchase. |
+| `ConsumerPresent` | `boolean` | No | When `true`, indicates that the consumer is available to address any SCA challenge issued by the bank. EU Only.&lt;br /&gt; Default: **false** |
+| `PaymentAuthenticationCallbackUrl` | `string` | No | This is the Url the consumer will be redirected back to after completion of the Banks SCA challenge. |
+| `BarcodeId` | `string` | No | Sets the barcode ID of the giftcard. When not provided, a barcode ID is automatically generated.&lt;br /&gt; If a giftcard with the given barcode ID already exists and the site supports reloadable giftcards, the existing giftcard is reloaded&lt;br /&gt; Maximum length: **100** |
+| `SenderName` | `string` | No | Overrides the name that would otherwise be populated by specifying PurchaserClientId.&lt;br /&gt; Maximum length: **50** |
+
+<AccordionGroup>
+<Accordion title="PaymentInfo full type">
+
+```text
+{
+  Type?: string,
+  Metadata?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BarcodeId` | `string \| null` | No | The barcode ID assigned to the purchased gift card. |
+| `Value` | `number \| null` | No | The monetary value of the gift card. |
+| `AmountPaid` | `number \| null` | No | The amount paid for the gift card by the purchaser. |
+| `TransactionFee` | `number \| null` | No | The consumer transaction fee that applies to the purchase. Only returned when a fee applies. This fee is already included in AmountPaid; do not add it again when displaying totals to the end user. |
+| `FromName` | `string \| null` | No | The name of the purchaser. |
+| `LayoutId` | `number \| null` | No | The ID of the layout used for this gift card. |
+| `EmailReceipt` | `boolean \| null` | No | Whether or not an email receipt was sent to the purchaser. If true, a receipt was sent. |
+| `PurchaserClientId` | `string \| null` | No | The client ID of the purchaser. |
+| `PurchaserEmail` | `string \| null` | No | The purchaser’s email address. |
+| `RecipientEmail` | `string \| null` | No | The recipient’s email address. |
+| `SaleId` | `number \| null` | No | The sale ID of the gift card. |
+| `PaymentProcessingFailures` | `object[] \| null` | No | Any cart processing failures, for example when SCA challenged, the cart is in PaymentAuthenticationRequired state and at least one of the failures listed will provide an authentication Url. |
+
+<AccordionGroup>
+<Accordion title="PaymentProcessingFailures full type">
+
+```text
+{
+  Type?: string | null,
+  Message?: string | null,
+  AuthenticationRedirectUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## returnSale
+
+`sales.returnSale`
+
+Return a comped sale for a specified sale ID in business mode. The sale is returnable only if it is a sale of a service, product or gift card and it has not been used. Currently, only the comp payment method is supported. Returns the comped sale: the client loses what it gave them.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mindbody.api.sales.returnSale({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SaleId` | `number` | No | The Sale ID of the sale item to be returned. |
+| `ReturnReason` | `string` | No | The reason for the return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReturnSaleID` | `number \| null` | No | The returned sale ID |
+| `TrainerID` | `number \| null` | No | The trainer ID who returned the sale |
+| `Amount` | `number \| null` | No | The returned amount |
+
+
+
+---
+
+## updatePricingOption
+
+`sales.updatePricingOption`
+
+Updates a pricing option (ProductId): name, price, online price, session count, whether it sells online, its revenue category and locations, or discontinues it. Changes the pricing option's name, price, session count and where it is sold.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.sales.updatePricingOption({ ProductId: 1475 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProductId` | `number` | Yes | The id of the pricing option (legacy Id in mongo db) |
+| `Name` | `string` | No | Pricing option name. |
+| `Price` | `number` | No | Price of this Pricing option. |
+| `OnlinePrice` | `number` | No | Online price of this Pricing option. |
+| `Count` | `number` | No | Number of sessions for this pricing option |
+| `SellOnline` | `boolean` | No | Whether this pricing option sell online or not |
+| `RevenueCategory` | `string` | No | Revenue Category of this pricing option |
+| `Discontinued` | `boolean` | No | Whether this pricing option active or inactive |
+| `MembershipId` | `number` | No | The ID of the membership required to purchase the pricing option Default is -1 and will not update Membership if it is not passed in body |
+| `IsThirdPartyDiscountPricing` | `boolean` | No | Is this pricing option sold at discounted rates by third-parties Once set to true it cannot be changed |
+| `Priority` | `string` | No | The priority of the pricing option Priority can be set to Low(-1), Medium (0), High(1) |
+| `SellAtLocationIds` | `number[]` | No | The location IDs where this pricing option is sold (default is null and will not update SellAtLocation if it is not passed in body) |
+| `UseAtLocationIds` | `number[]` | No | The location IDs where this pricing option is used (default is null and will not update UseAtLocation if it is not passed in body) |
+| `ExpirationUnit` | `string` | No | The Expiration unit, either Days or Months |
+| `ExpirationLength` | `number` | No | The number of days or months that the pricing option is active for. |
+| `ExpirationType` | `string` | No | The date the pricing option begins its activation, either the SaleDate or DateOfClientFirstVisit |
+| `RestrictedMembershipIds` | `number[]` | No | This pricing option can be used under these memberships only If null/empty then not restricted to any membership |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateProductPrice
+
+`sales.updateProductPrice`
+
+This endpoint updates the retail price and an online price for a product. Passing at least one of them is mandatory. Changes the product's price and online price.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.sales.updateProductPrice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BarcodeId` | `string` | No | The barcode number of the product. This is the `Products[].Id` returned from GET Products. |
+| `Price` | `number` | No | The price you sell the product for. |
+| `OnlinePrice` | `number` | No | The online price of the product. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Product` | `object \| null` | No | Represents a product. |
+
+<AccordionGroup>
+<Accordion title="Product full type">
+
+```text
+{
+  ProductId?: number | null,
+  Id?: string | null,
+  CategoryId?: number | null,
+  SubCategoryId?: number | null,
+  SecondaryCategoryId?: number | null,
+  Price?: number | null,
+  TaxIncluded?: number | null,
+  TaxRate?: number | null,
+  GroupId?: number | null,
+  Name?: string | null,
+  OnlinePrice?: number | null,
+  ShortDescription?: string | null,
+  LongDescription?: string | null,
+  TypeGroup?: number | null,
+  SupplierId?: number | null,
+  SupplierName?: string | null,
+  ImageURL?: string | null,
+  Color?: {
+    Id?: number | null,
+    Name?: string | null
+  } | null,
+  Size?: {
+    Id?: number | null,
+    Name?: string | null
+  } | null,
+  ManufacturerId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProducts
+
+`sales.updateProducts`
+
+Changes the price and online price of retail products, by barcode, and answers with the updated products. Changes the price and online price of the products.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.sales.updateProducts({
+	items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  BarcodeId?: string,
+  Price?: number,
+  OnlinePrice?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Products` | `object[] \| null` | No | Contains information about the products. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Products full type">
+
+```text
+{
+  ProductId?: number | null,
+  Id?: string | null,
+  CategoryId?: number | null,
+  SubCategoryId?: number | null,
+  SecondaryCategoryId?: number | null,
+  Price?: number | null,
+  TaxIncluded?: number | null,
+  TaxRate?: number | null,
+  GroupId?: number | null,
+  Name?: string | null,
+  OnlinePrice?: number | null,
+  ShortDescription?: string | null,
+  LongDescription?: string | null,
+  TypeGroup?: number | null,
+  SupplierId?: number | null,
+  SupplierName?: string | null,
+  ImageURL?: string | null,
+  Color?: {
+    Id?: number | null,
+    Name?: string | null
+  } | null,
+  Size?: {
+    Id?: number | null,
+    Name?: string | null
+  } | null,
+  ManufacturerId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSaleDate
+
+`sales.updateSaleDate`
+
+Moves a sale (SaleID) to another date (SaleDate) and answers with the sale. Moves the sale to another date, which changes the business's sales reports.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.sales.updateSaleDate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SaleID` | `number` | No | The Sale ID for which saleDate needs to be updated. This is the `Sale[].Id` returned from GET Sales. |
+| `SaleDate` | `string` | No | The sale date which needs to be modified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Sale` | `object \| null` | No | Contains the Sale details. |
+
+<AccordionGroup>
+<Accordion title="Sale full type">
+
+```text
+{
+  Id?: number | null,
+  SaleDate?: string | null,
+  SaleTime?: string | null,
+  SaleDateTime?: string | null,
+  OriginalSaleDateTime?: string | null,
+  SalesRepId?: number | null,
+  ClientId?: string | null,
+  RecipientClientId?: number | null,
+  PurchasedItems?: {
+    SaleDetailId?: number | null,
+    Id?: number | null,
+    IsService?: boolean | null,
+    BarcodeId?: string | null,
+    Description?: string | null,
+    ContractId?: number | null,
+    CategoryId?: number | null,
+    SubCategoryId?: number | null,
+    UnitPrice?: number | null,
+    Quantity?: number | null,
+    DiscountPercent?: number | null,
+    DiscountAmount?: number | null,
+    Tax1?: number | null,
+    Tax2?: number | null,
+    Tax3?: number | null,
+    Tax4?: number | null,
+    Tax5?: number | null,
+    TaxAmount?: number | null,
+    TotalAmount?: number | null,
+    Notes?: string | null,
+    Returned?: boolean | null,
+    PaymentRefId?: number | null,
+    ExpDate?: string | null,
+    ActiveDate?: string | null,
+    RecipientClientId?: number | null
+  }[] | null,
+  LocationId?: number | null,
+  Payments?: {
+    Id?: number | null,
+    Amount?: number | null,
+    Method?: number | null,
+    Type?: string | null,
+    Notes?: string | null,
+    TransactionId?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateServices
+
+`sales.updateServices`
+
+Changes the price and online price of pricing options, by barcode. UpdateContractPrices and UpdateAutopayPrices carry the new price to existing contracts and autopays from AutopayUpdateFromDate. Changes the price and online price of the pricing options, and with UpdateContractPrices or UpdateAutopayPrices what existing contracts and autopays charge.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.sales.updateServices({
+	items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  BarcodeId?: string,
+  Price?: number,
+  OnlinePrice?: number,
+  UpdateContractPrices?: boolean,
+  UpdateAutopayPrices?: boolean,
+  AutopayUpdateFromDate?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Services` | `object[] \| null` | No | List of services as response |
+
+<AccordionGroup>
+<Accordion title="Services full type">
+
+```text
+{
+  Price?: number | null,
+  OnlinePrice?: number | null,
+  TaxIncluded?: number | null,
+  ProgramId?: number | null,
+  TaxRate?: number | null,
+  ProductId?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Count?: number | null,
+  SellOnline?: boolean | null,
+  SaleInContractOnly?: boolean | null,
+  Type?: string | null,
+  ExpirationType?: string | null,
+  ExpirationUnit?: string | null,
+  ExpirationLength?: number | null,
+  RevenueCategory?: string | null,
+  MembershipId?: number | null,
+  SellAtLocationIds?: number[] | null,
+  UseAtLocationIds?: number[] | null,
+  Priority?: string | null,
+  IsIntroOffer?: boolean | null,
+  IntroOfferType?: string | null,
+  IsThirdPartyDiscountPricing?: boolean | null,
+  Program?: string | null,
+  Discontinued?: boolean | null,
+  RestrictToMembershipIds?: number[] | null,
+  ApplyMemberDiscountsOfMembershipIds?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validatePromoCode
+
+`sales.validatePromoCode`
+
+Returns whether the code can be used, and its discount. Nothing is written or held. Requires a staff level or higher user token. A rejected code is a 200 with `IsValid` false, a `ReasonCode` and a `Message`. A valid verdict does not guarantee the checkout: - For some businesses `POST CheckoutShoppingCart` applies its own promo code rules. - A one-time code is not held, so another buyer can use it first. - Item sale rules (for example, sold online) are not checked. - Package IDs are not accepted: send the `ProductId` of each service. - Contract purchases are not covered. A one-time code in use in another checkout is reported as `CodeOnHold`. Send your checkout's `CartId`, or your own hold is reported that way too. Errors: - 400 `MissingRequiredFields` or `InvalidParameter`: incomplete or wrong request, such as an unknown client. - 400 `InvalidLocation`: the `LocationId` does not exist or is not active. - 403 `DeniedAccess`: no staff level or higher user token. - 503 `ServiceUnavailable`: the code could not be checked. Retry after the `Retry-After` header.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sales.validatePromoCode({
+	PromotionCode: 'SPRING15',
+	ClientId: '100015642',
+	Items: [{ ProductId: 1475, Quantity: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PromotionCode` | `string` | Yes | The promo code. |
+| `Items` | `object[]` | Yes | The products being bought. At least one. |
+| `ClientId` | `string` | No | The buyer's ID (RSSID). Omit this and UniqueClientId for a walk-in. |
+| `UniqueClientId` | `number` | No | The buyer's unique ID. Wins over ClientId. |
+| `CartId` | `string` | No | Your checkout CartId, so its own hold on a one-time code isn't reported. |
+| `InStore` | `boolean` | No | True for an in-store sale; otherwise online, as in CheckoutShoppingCart. |
+| `LocationId` | `number` | No | The location of the sale. |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  ProductId: number,
+  Quantity?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IsValid` | `boolean \| null` | No | Whether the code can be used. |
+| `ReasonCode` | `string \| null` | No | Rejection reason as in CheckoutShoppingCart, for example Expired. Null when valid. |
+| `Message` | `string \| null` | No | Rejection message. Null when valid. |
+| `Discount` | `object \| null` | No | A promo code's discount. |
+| `EligibleItems` | `object[] \| null` | No | Items the code discounts. Can be empty for a valid code. |
+| `IneligibleItems` | `object[] \| null` | No | Items a valid code doesn't discount. Empty when rejected. |
+
+<AccordionGroup>
+<Accordion title="Discount full type">
+
+```text
+{
+  Type?: string | null,
+  Value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="EligibleItems full type">
+
+```text
+{
+  ProductId?: number | null,
+  Quantity?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="IneligibleItems full type">
+
+```text
+{
+  ProductId?: number | null,
+  Quantity?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

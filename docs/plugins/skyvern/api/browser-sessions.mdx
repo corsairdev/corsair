@@ -1,0 +1,571 @@
+---
+title: "Skyvern API: Browser Sessions"
+sidebarTitle: "Browser Sessions"
+description: "Skyvern API reference for Browser Sessions: 6 `skyvern.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Skyvern API reference](/plugins/skyvern/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## close
+
+`browserSessions.close`
+
+Close a session. Once closed, the session cannot be used again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.browserSessions.close({ browser_session_id: 'pbs_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_session_id` | `string` | Yes | The ID of the browser session to close. completed_at, recordings, downloads and the browser profile are written when the session's cleanup finishes, which can be after this call returns. browser_session_id starts with `pbs_` |
+
+
+
+**Output:** `any`
+
+
+---
+
+## create
+
+`browserSessions.create`
+
+Create a browser session that persists across multiple runs. Browser uptime costs 200 credits per hour, up to 800 credits for 240 minutes. Retry after a few seconds if Skyvern returns HTTP 504.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.browserSessions.create({ url: 'https://news.ycombinator.com/', timeout: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enable_external_downloads` | `boolean` | No | Enable explicit file retrieval for a standalone Anchor session. The session cannot be adopted by a run. |
+| `url` | `string \| null` | No | Optional URL to open when the standalone browser session starts. |
+| `timeout` | `number \| null` | No | Timeout in minutes for the session. Timeout is applied after the session is started. Must be between 5 and 240. Defaults to 60. |
+| `proxy_location` | `RESIDENTIAL \| US-CA \| US-NY \| US-TX \| US-FL \| US-WA \| RESIDENTIAL_ES \| RESIDENTIAL_IE \| RESIDENTIAL_GB \| RESIDENTIAL_IN \| RESIDENTIAL_JP \| RESIDENTIAL_FR \| RESIDENTIAL_DE \| RESIDENTIAL_NZ \| RESIDENTIAL_ZA \| RESIDENTIAL_AR \| RESIDENTIAL_AU \| RESIDENTIAL_BR \| RESIDENTIAL_TR \| RESIDENTIAL_CA \| RESIDENTIAL_MX \| RESIDENTIAL_IT \| RESIDENTIAL_NL \| RESIDENTIAL_PH \| RESIDENTIAL_KR \| RESIDENTIAL_SA \| RESIDENTIAL_ISP \| NONE \| object \| null` | No | Geographic Proxy location to route the browser traffic through. This is only available in Skyvern Cloud. Available geotargeting options: - RESIDENTIAL: the default value. Skyvern Cloud uses a random US residential proxy. - RESIDENTIAL_ES: Spain - RESIDENTIAL_IE: Ireland - RESIDENTIAL_GB: United Kingdom - RESIDENTIAL_IN: India - RESIDENTIAL_JP: Japan - RESIDENTIAL_FR: France - RESIDENTIAL_DE: Germany - RESIDENTIAL_NZ: New Zealand - RESIDENTIAL_PH: Philippines - RESIDENTIAL_KR: South Korea - RESIDENTIAL_SA: Saudi Arabia - RESIDENTIAL_ZA: South Africa - RESIDENTIAL_AR: Argentina - RESIDENTIAL_AU: Australia - RESIDENTIAL_BR: Brazil - RESIDENTIAL_TR: Turkey - RESIDENTIAL_CA: Canada - RESIDENTIAL_MX: Mexico - RESIDENTIAL_IT: Italy - RESIDENTIAL_NL: Netherlands - RESIDENTIAL_ISP: ISP proxy - US-CA: California (deprecated, routes through RESIDENTIAL_ISP) - US-NY: New York (deprecated, routes through RESIDENTIAL_ISP) - US-TX: Texas (deprecated, routes through RESIDENTIAL_ISP) - US-FL: Florida (deprecated, routes through RESIDENTIAL_ISP) - US-WA: Washington (deprecated, routes through RESIDENTIAL_ISP) - NONE: No proxy For self-hosted deployments, you can pass a custom proxy URL as a dict: &#123;"url": "http://user:password@proxy.example.com:8080"&#125;. This routes the browser through your own proxy server and takes precedence over any globally configured proxy pool. Can also be a GeoTarget object for granular city/state targeting: &#123;"country": "US", "subdivision": "CA", "city": "San Francisco"&#125;, or a custom proxy URL dict for self-hosted deployments: &#123;"url": "http://user:password@proxy.example.com:8080"&#125; |
+| `proxy_session_id` | `string \| null` | No | Opaque Skyvern-managed proxy sticky-session id for pinned Residential ISP sessions. |
+| `extensions` | `(ad-blocker \| captcha-solver)[] \| null` | No | A list of extensions to install in the browser session. |
+| `browser_type` | `msedge \| chrome \| stealth-chromium \| null` | No | The type of browser to use for the session. |
+| `browser_profile_id` | `string \| null` | No | ID of a browser profile to load into this session (restores cookies, localStorage, etc.). browser_profile_id starts with `bp_`. |
+| `generate_browser_profile` | `boolean` | No | When true, the session's browser profile (cookies, localStorage, etc.) is saved to storage when the session ends so it can be turned into a reusable browser profile. Defaults to false to avoid storing profiles for sessions that never need them. Sessions started with a browser_profile_id always persist their profile regardless of this flag. |
+| `browser_settings` | `object \| null` | No | Settings applied when the session's browser is created. A timezone_id here takes precedence over the timezone implied by proxy_location. |
+| `needs_live_view` | `boolean` | No | Whether a person will watch this session's browser live. Defaults to false, which suits unattended automation; the Skyvern app sets it because a session opened in the UI is watched. It requests a capability, not a particular browser, and cannot be used to select where the session runs. |
+| `bot_protection` | `recaptcha \| hcaptcha \| cloudflare \| akamai \| null` | No | The bot protection the target site uses, such as a captcha, when known. Together with url, it can determine where the session runs. |
+
+<AccordionGroup>
+<Accordion title="proxy_location full type">
+
+```text
+RESIDENTIAL | US-CA | US-NY | US-TX | US-FL | US-WA | RESIDENTIAL_ES | RESIDENTIAL_IE | RESIDENTIAL_GB | RESIDENTIAL_IN | RESIDENTIAL_JP | RESIDENTIAL_FR | RESIDENTIAL_DE | RESIDENTIAL_NZ | RESIDENTIAL_ZA | RESIDENTIAL_AR | RESIDENTIAL_AU | RESIDENTIAL_BR | RESIDENTIAL_TR | RESIDENTIAL_CA | RESIDENTIAL_MX | RESIDENTIAL_IT | RESIDENTIAL_NL | RESIDENTIAL_PH | RESIDENTIAL_KR | RESIDENTIAL_SA | RESIDENTIAL_ISP | NONE | {
+  country: string,
+  subdivision?: string | null,
+  city?: string | null,
+  isISP?: boolean
+} | {
+} | null
+```
+</Accordion>
+
+<Accordion title="browser_settings full type">
+
+```text
+{
+  timezone_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_session_id` | `string \| null` | No | Unique identifier for the browser session. browser_session_id starts with `pbs_`. |
+| `organization_id` | `string \| null` | No | ID of the organization that owns this session |
+| `status` | `string \| null \| null` | No | Current status of the browser session |
+| `runnable_type` | `string \| null \| null` | No | Type of the current runnable associated with this session (workflow, task etc). `copilot_build_test_prestart` marks a browser Ember started before a test run. |
+| `runnable_id` | `string \| null \| null` | No | ID of the current runnable |
+| `timeout` | `number \| null \| null` | No | Timeout in minutes for the session. Timeout is applied after the session is started. Defaults to 60 minutes. |
+| `browser_address` | `string \| null \| null` | No | Url for connecting to the browser |
+| `browser_address_redacted` | `boolean \| null` | No | Whether the browser address was withheld because this caller cannot connect |
+| `app_url` | `string \| null \| null` | No | Url for the browser session page |
+| `extensions` | `string[] \| null \| null` | No | A list of extensions installed in the browser session. |
+| `browser_type` | `string \| null \| null` | No | The type of browser used for the session. |
+| `browser_profile_id` | `string \| null \| null` | No | ID of the browser profile loaded into this session, if any. browser_profile_id starts with `bp_`. |
+| `generate_browser_profile` | `boolean \| null` | No | Whether this session's browser profile will be saved when it ends so it can become a reusable browser profile. |
+| `browser_settings` | `object \| null` | No | Browser settings requested when the session was created. |
+| `browser_settings_receipt` | `object \| null` | No | What the browser reported after launch for the requested settings. Null until it is measured, and always null when no settings were requested. |
+| `vnc_streaming_supported` | `boolean \| null` | No | Whether the browser session supports VNC streaming |
+| `stream_transport` | `string \| null \| null` | No | Live-view transport for this session: "vnc" or "cdp". Resolved on the single-session fetch only; null elsewhere. |
+| `download_path` | `string \| null \| null` | No | The path where the browser session downloads files |
+| `downloaded_files` | `object[] \| null` | No | The list of files downloaded by the browser session |
+| `recordings` | `object[] \| null` | No | The list of video recordings from the browser session |
+| `started_at` | `string \| null \| null` | No | Timestamp when the session was started |
+| `completed_at` | `string \| null \| null` | No | Timestamp when the session was completed |
+| `created_by` | `string \| null \| null` | No | ID of the user who created the session, or `copilot`. `copilot` means Ember. |
+| `created_at` | `string \| null` | No | Timestamp when the session was created (the timestamp for the initial request) |
+| `modified_at` | `string \| null` | No | Timestamp when the session was last modified |
+| `deleted_at` | `string \| null \| null` | No | Timestamp when the session was deleted, if applicable |
+| `warning` | `string \| null \| null` | No | Advisory message about how the request was adjusted, if it was. Set when a requested timeout above the maximum was capped at creation, when an extension was granted less than it asked for, or when an extension was accepted but not yet confirmed; null otherwise. |
+| `source` | `string \| null` | No | "external" for a browser the caller registered and runs itself; "managed" for one Skyvern runs. |
+| `remaining_lifetime_seconds` | `number \| null \| null` | No | Seconds left before a registered external browser's fixed deadline. Null for managed sessions and once the session has ended. |
+
+<AccordionGroup>
+<Accordion title="browser_settings full type">
+
+```text
+{
+  timezone_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="browser_settings_receipt full type">
+
+```text
+{
+  requested_timezone_id?: string | null,
+  actual_timezone_id?: string | null | null,
+  source?: string | null,
+  status?: string | null,
+  warning?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="downloaded_files full type">
+
+```text
+{
+  url?: string | null,
+  checksum?: string | null | null,
+  filename?: string | null | null,
+  file_size?: number | null | null,
+  modified_at?: string | null | null,
+  artifact_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  url?: string | null,
+  checksum?: string | null | null,
+  filename?: string | null | null,
+  file_size?: number | null | null,
+  modified_at?: string | null | null,
+  artifact_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## extend
+
+`browserSessions.extend`
+
+Extend a live browser session by a number of minutes. Sessions are created with a timeout of at most 240 minutes and can be extended, one or more times, up to a total lifetime of 360 minutes (6 hours). The minutes are added to the session's current deadline. A request for more than the remaining headroom is granted the remainder, and the response carries a warning. The response's `timeout` is the session's new total budget in minutes, counted from when the session started. Browser uptime costs 200 credits per hour, up to 1,200 credits across a 360-minute session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.browserSessions.extend({ browser_session_id: 'pbs_123', additional_minutes: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_session_id` | `string` | Yes | The ID of the browser session. browser_session_id starts with `pbs_` |
+| `additional_minutes` | `number` | Yes | Minutes to add to the session's current deadline. A session can be extended, one or more times, up to a total lifetime of 360 minutes (6 hours) counted from when it started; a request for more than the remaining headroom is granted the remainder and the response carries a warning. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  browser_session_id?: string | null,
+  organization_id?: string | null,
+  status?: string | null | null,
+  runnable_type?: string | null | null,
+  runnable_id?: string | null | null,
+  timeout?: number | null | null,
+  browser_address?: string | null | null,
+  browser_address_redacted?: boolean | null,
+  app_url?: string | null | null,
+  extensions?: string[] | null | null,
+  browser_type?: string | null | null,
+  browser_profile_id?: string | null | null,
+  generate_browser_profile?: boolean | null,
+  browser_settings?: {
+    timezone_id?: string | null | null
+  } | null | null,
+  browser_settings_receipt?: {
+    requested_timezone_id?: string | null,
+    actual_timezone_id?: string | null | null,
+    source?: string | null,
+    status?: string | null,
+    warning?: string | null | null
+  } | null | null,
+  vnc_streaming_supported?: boolean | null,
+  stream_transport?: string | null | null,
+  download_path?: string | null | null,
+  downloaded_files?: {
+    url?: string | null,
+    checksum?: string | null | null,
+    filename?: string | null | null,
+    file_size?: number | null | null,
+    modified_at?: string | null | null,
+    artifact_id?: string | null | null
+  }[] | null | null,
+  recordings?: {
+    url?: string | null,
+    checksum?: string | null | null,
+    filename?: string | null | null,
+    file_size?: number | null | null,
+    modified_at?: string | null | null,
+    artifact_id?: string | null | null
+  }[] | null | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  deleted_at?: string | null | null,
+  warning?: string | null | null,
+  source?: string | null,
+  remaining_lifetime_seconds?: number | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`browserSessions.get`
+
+Get details about a specific browser session, including the browser address for cdp connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.browserSessions.get({ browser_session_id: 'pbs_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_session_id` | `string` | Yes | The ID of the browser session. browser_session_id starts with `pbs_` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_session_id` | `string \| null` | No | Unique identifier for the browser session. browser_session_id starts with `pbs_`. |
+| `organization_id` | `string \| null` | No | ID of the organization that owns this session |
+| `status` | `string \| null \| null` | No | Current status of the browser session |
+| `runnable_type` | `string \| null \| null` | No | Type of the current runnable associated with this session (workflow, task etc). `copilot_build_test_prestart` marks a browser Ember started before a test run. |
+| `runnable_id` | `string \| null \| null` | No | ID of the current runnable |
+| `timeout` | `number \| null \| null` | No | Timeout in minutes for the session. Timeout is applied after the session is started. Defaults to 60 minutes. |
+| `browser_address` | `string \| null \| null` | No | Url for connecting to the browser |
+| `browser_address_redacted` | `boolean \| null` | No | Whether the browser address was withheld because this caller cannot connect |
+| `app_url` | `string \| null \| null` | No | Url for the browser session page |
+| `extensions` | `string[] \| null \| null` | No | A list of extensions installed in the browser session. |
+| `browser_type` | `string \| null \| null` | No | The type of browser used for the session. |
+| `browser_profile_id` | `string \| null \| null` | No | ID of the browser profile loaded into this session, if any. browser_profile_id starts with `bp_`. |
+| `generate_browser_profile` | `boolean \| null` | No | Whether this session's browser profile will be saved when it ends so it can become a reusable browser profile. |
+| `browser_settings` | `object \| null` | No | Browser settings requested when the session was created. |
+| `browser_settings_receipt` | `object \| null` | No | What the browser reported after launch for the requested settings. Null until it is measured, and always null when no settings were requested. |
+| `vnc_streaming_supported` | `boolean \| null` | No | Whether the browser session supports VNC streaming |
+| `stream_transport` | `string \| null \| null` | No | Live-view transport for this session: "vnc" or "cdp". Resolved on the single-session fetch only; null elsewhere. |
+| `download_path` | `string \| null \| null` | No | The path where the browser session downloads files |
+| `downloaded_files` | `object[] \| null` | No | The list of files downloaded by the browser session |
+| `recordings` | `object[] \| null` | No | The list of video recordings from the browser session |
+| `started_at` | `string \| null \| null` | No | Timestamp when the session was started |
+| `completed_at` | `string \| null \| null` | No | Timestamp when the session was completed |
+| `created_by` | `string \| null \| null` | No | ID of the user who created the session, or `copilot`. `copilot` means Ember. |
+| `created_at` | `string \| null` | No | Timestamp when the session was created (the timestamp for the initial request) |
+| `modified_at` | `string \| null` | No | Timestamp when the session was last modified |
+| `deleted_at` | `string \| null \| null` | No | Timestamp when the session was deleted, if applicable |
+| `warning` | `string \| null \| null` | No | Advisory message about how the request was adjusted, if it was. Set when a requested timeout above the maximum was capped at creation, when an extension was granted less than it asked for, or when an extension was accepted but not yet confirmed; null otherwise. |
+| `source` | `string \| null` | No | "external" for a browser the caller registered and runs itself; "managed" for one Skyvern runs. |
+| `remaining_lifetime_seconds` | `number \| null \| null` | No | Seconds left before a registered external browser's fixed deadline. Null for managed sessions and once the session has ended. |
+
+<AccordionGroup>
+<Accordion title="browser_settings full type">
+
+```text
+{
+  timezone_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="browser_settings_receipt full type">
+
+```text
+{
+  requested_timezone_id?: string | null,
+  actual_timezone_id?: string | null | null,
+  source?: string | null,
+  status?: string | null,
+  warning?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="downloaded_files full type">
+
+```text
+{
+  url?: string | null,
+  checksum?: string | null | null,
+  filename?: string | null | null,
+  file_size?: number | null | null,
+  modified_at?: string | null | null,
+  artifact_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  url?: string | null,
+  checksum?: string | null | null,
+  filename?: string | null | null,
+  file_size?: number | null | null,
+  modified_at?: string | null | null,
+  artifact_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`browserSessions.list`
+
+Get all active browser sessions for the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.browserSessions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  browser_session_id?: string | null,
+  organization_id?: string | null,
+  status?: string | null | null,
+  runnable_type?: string | null | null,
+  runnable_id?: string | null | null,
+  timeout?: number | null | null,
+  browser_address?: string | null | null,
+  browser_address_redacted?: boolean | null,
+  app_url?: string | null | null,
+  extensions?: string[] | null | null,
+  browser_type?: string | null | null,
+  browser_profile_id?: string | null | null,
+  generate_browser_profile?: boolean | null,
+  browser_settings?: {
+    timezone_id?: string | null | null
+  } | null | null,
+  browser_settings_receipt?: {
+    requested_timezone_id?: string | null,
+    actual_timezone_id?: string | null | null,
+    source?: string | null,
+    status?: string | null,
+    warning?: string | null | null
+  } | null | null,
+  vnc_streaming_supported?: boolean | null,
+  stream_transport?: string | null | null,
+  download_path?: string | null | null,
+  downloaded_files?: {
+    url?: string | null,
+    checksum?: string | null | null,
+    filename?: string | null | null,
+    file_size?: number | null | null,
+    modified_at?: string | null | null,
+    artifact_id?: string | null | null
+  }[] | null | null,
+  recordings?: {
+    url?: string | null,
+    checksum?: string | null | null,
+    filename?: string | null | null,
+    file_size?: number | null | null,
+    modified_at?: string | null | null,
+    artifact_id?: string | null | null
+  }[] | null | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  deleted_at?: string | null | null,
+  warning?: string | null | null,
+  source?: string | null,
+  remaining_lifetime_seconds?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`browserSessions.update`
+
+Update a live browser session. Currently supports toggling generate_browser_profile, which is read when the session ends to decide whether to save its browser profile. A session hosted by an external browser provider fixes it at creation and returns 409.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.browserSessions.update({ browser_session_id: 'pbs_123', generate_browser_profile: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_session_id` | `string` | Yes | The ID of the browser session. browser_session_id starts with `pbs_` |
+| `generate_browser_profile` | `boolean` | Yes | Enable or disable saving this session's browser profile when it ends. Can be toggled while the session is still alive, except on a session hosted by an external browser provider, where it is fixed when the session is created (409); the value is read at session teardown. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_session_id` | `string \| null` | No | Unique identifier for the browser session. browser_session_id starts with `pbs_`. |
+| `organization_id` | `string \| null` | No | ID of the organization that owns this session |
+| `status` | `string \| null \| null` | No | Current status of the browser session |
+| `runnable_type` | `string \| null \| null` | No | Type of the current runnable associated with this session (workflow, task etc). `copilot_build_test_prestart` marks a browser Ember started before a test run. |
+| `runnable_id` | `string \| null \| null` | No | ID of the current runnable |
+| `timeout` | `number \| null \| null` | No | Timeout in minutes for the session. Timeout is applied after the session is started. Defaults to 60 minutes. |
+| `browser_address` | `string \| null \| null` | No | Url for connecting to the browser |
+| `browser_address_redacted` | `boolean \| null` | No | Whether the browser address was withheld because this caller cannot connect |
+| `app_url` | `string \| null \| null` | No | Url for the browser session page |
+| `extensions` | `string[] \| null \| null` | No | A list of extensions installed in the browser session. |
+| `browser_type` | `string \| null \| null` | No | The type of browser used for the session. |
+| `browser_profile_id` | `string \| null \| null` | No | ID of the browser profile loaded into this session, if any. browser_profile_id starts with `bp_`. |
+| `generate_browser_profile` | `boolean \| null` | No | Whether this session's browser profile will be saved when it ends so it can become a reusable browser profile. |
+| `browser_settings` | `object \| null` | No | Browser settings requested when the session was created. |
+| `browser_settings_receipt` | `object \| null` | No | What the browser reported after launch for the requested settings. Null until it is measured, and always null when no settings were requested. |
+| `vnc_streaming_supported` | `boolean \| null` | No | Whether the browser session supports VNC streaming |
+| `stream_transport` | `string \| null \| null` | No | Live-view transport for this session: "vnc" or "cdp". Resolved on the single-session fetch only; null elsewhere. |
+| `download_path` | `string \| null \| null` | No | The path where the browser session downloads files |
+| `downloaded_files` | `object[] \| null` | No | The list of files downloaded by the browser session |
+| `recordings` | `object[] \| null` | No | The list of video recordings from the browser session |
+| `started_at` | `string \| null \| null` | No | Timestamp when the session was started |
+| `completed_at` | `string \| null \| null` | No | Timestamp when the session was completed |
+| `created_by` | `string \| null \| null` | No | ID of the user who created the session, or `copilot`. `copilot` means Ember. |
+| `created_at` | `string \| null` | No | Timestamp when the session was created (the timestamp for the initial request) |
+| `modified_at` | `string \| null` | No | Timestamp when the session was last modified |
+| `deleted_at` | `string \| null \| null` | No | Timestamp when the session was deleted, if applicable |
+| `warning` | `string \| null \| null` | No | Advisory message about how the request was adjusted, if it was. Set when a requested timeout above the maximum was capped at creation, when an extension was granted less than it asked for, or when an extension was accepted but not yet confirmed; null otherwise. |
+| `source` | `string \| null` | No | "external" for a browser the caller registered and runs itself; "managed" for one Skyvern runs. |
+| `remaining_lifetime_seconds` | `number \| null \| null` | No | Seconds left before a registered external browser's fixed deadline. Null for managed sessions and once the session has ended. |
+
+<AccordionGroup>
+<Accordion title="browser_settings full type">
+
+```text
+{
+  timezone_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="browser_settings_receipt full type">
+
+```text
+{
+  requested_timezone_id?: string | null,
+  actual_timezone_id?: string | null | null,
+  source?: string | null,
+  status?: string | null,
+  warning?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="downloaded_files full type">
+
+```text
+{
+  url?: string | null,
+  checksum?: string | null | null,
+  filename?: string | null | null,
+  file_size?: number | null | null,
+  modified_at?: string | null | null,
+  artifact_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  url?: string | null,
+  checksum?: string | null | null,
+  filename?: string | null | null,
+  file_size?: number | null | null,
+  modified_at?: string | null | null,
+  artifact_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

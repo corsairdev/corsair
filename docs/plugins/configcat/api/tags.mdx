@@ -1,0 +1,326 @@
+---
+title: "ConfigCat API: Tags"
+sidebarTitle: "Tags"
+description: "ConfigCat API reference for Tags: 6 `configcat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Creates a new Tag in a specified Product identified by the `productId` parameter, which can be obtained from the List Products endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.tags.create({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6', name: 'checkout', color: 'panther' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Organization. |
+| `name` | `string` | Yes | Name of the Tag. |
+| `color` | `string \| null` | No | Color of the Tag. Possible values: `panther`, `whale`, `salmon`, `lizard`, `canary`, `koala`, or any HTML color code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | Details of the Product. |
+| `tagId` | `number \| null` | No | Identifier of the Tag. |
+| `name` | `string \| null` | No | Name of the Tag. |
+| `color` | `string \| null \| null` | No | The configured color of the Tag. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  organization?: {
+    organizationId?: string | null,
+    name?: string | null
+  } | null,
+  productId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Deletes a Tag identified by the `tagId` parameter. To remove a Tag from a Feature Flag or Setting use the Update Flag endpoint.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.configcat.api.tags.delete({ tagId: 61542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `number` | Yes | The identifier of the Tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Returns the metadata of a Tag identified by the `tagId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.tags.get({ tagId: 61542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `number` | Yes | The identifier of the Tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | Details of the Product. |
+| `tagId` | `number \| null` | No | Identifier of the Tag. |
+| `name` | `string \| null` | No | Name of the Tag. |
+| `color` | `string \| null \| null` | No | The configured color of the Tag. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  organization?: {
+    organizationId?: string | null,
+    name?: string | null
+  } | null,
+  productId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Returns the list of the Tags in a specified Product, identified by the `productId` parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.tags.list({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  tagId?: number | null,
+  name?: string | null,
+  color?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## settings.list
+
+`tags.settings.list`
+
+Returns the list of the Settings that has the specified Tag, identified by the `tagId` parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.tags.settings.list({ tagId: 61542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `number` | Yes | The identifier of the Tag. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  settingId?: number | null,
+  key?: string | null,
+  name?: string | null,
+  hint?: string | null | null,
+  order?: number | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  configId?: string | null,
+  configName?: string | null,
+  createdAt?: string | null | null,
+  tags?: {
+    product?: {
+      organization?: {
+        organizationId?: string | null,
+        name?: string | null
+      } | null,
+      productId?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      order?: number | null,
+      reasonRequired?: boolean | null,
+      approveRequired?: boolean | null
+    } | null,
+    tagId?: number | null,
+    name?: string | null,
+    color?: string | null | null
+  }[] | null,
+  predefinedVariations?: {
+    value?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null
+    } | null,
+    name?: string | null | null,
+    hint?: string | null | null,
+    predefinedVariationId?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tags.update`
+
+Updates a Tag identified by the `tagId` parameter.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.tags.update({ tagId: 61542, name: 'checkout', color: 'whale' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `number` | Yes | The identifier of the Tag. |
+| `name` | `string \| null` | No | Name of the Tag. |
+| `color` | `string \| null` | No | Color of the Tag. Possible values: `panther`, `whale`, `salmon`, `lizard`, `canary`, `koala`, or any HTML color code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | Details of the Product. |
+| `tagId` | `number \| null` | No | Identifier of the Tag. |
+| `name` | `string \| null` | No | Name of the Tag. |
+| `color` | `string \| null \| null` | No | The configured color of the Tag. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  organization?: {
+    organizationId?: string | null,
+    name?: string | null
+  } | null,
+  productId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

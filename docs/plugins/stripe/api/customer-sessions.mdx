@@ -1,0 +1,153 @@
+---
+title: "Stripe API: Customer Sessions"
+sidebarTitle: "Customer Sessions"
+description: "Stripe API reference for Customer Sessions: 1 `stripe.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customerSessions.create`
+
+Create a Customer Session. Creates a Customer Session object that includes a single-use client secret that you can use on your front-end to grant client-side API access for certain customer resources.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.customerSessions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `components` | `object` | Yes | Configuration for each component. At least 1 component must be enabled. |
+| `customer` | `string` | No | The ID of an existing customer for which to create the Customer Session. |
+| `customer_account` | `string` | No | The ID of an existing Account for which to create the Customer Session. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  active_entitlements?: {
+    enabled: boolean
+  },
+  buy_button?: {
+    enabled: boolean
+  },
+  customer_portal?: {
+    enabled: boolean
+  },
+  customer_sheet?: {
+    enabled: boolean,
+    features?: {
+      payment_method_allow_redisplay_filters?: (always | limited | unspecified)[],
+      payment_method_remove?: disabled | enabled
+    }
+  },
+  mobile_payment_element?: {
+    enabled: boolean,
+    features?: {
+      payment_method_allow_redisplay_filters?: (always | limited | unspecified)[],
+      payment_method_redisplay?: disabled | enabled,
+      payment_method_remove?: disabled | enabled,
+      payment_method_save?: disabled | enabled,
+      payment_method_save_allow_redisplay_override?: always | limited | unspecified
+    }
+  },
+  payment_element?: {
+    enabled: boolean,
+    features?: {
+      payment_method_allow_redisplay_filters?: (always | limited | unspecified)[],
+      payment_method_redisplay?: disabled | enabled,
+      payment_method_redisplay_limit?: number,
+      payment_method_remove?: disabled | enabled,
+      payment_method_save?: disabled | enabled,
+      payment_method_save_usage?: off_session | on_session
+    }
+  },
+  pricing_table?: {
+    enabled: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_secret` | `string \| null` | No | The client secret of this Customer Session. Used on the client to set up secure access to the given `customer`. The client secret can be used to provide access to `customer` from your frontend. It should not be stored, logged, or exposed to anyone other than the relevant customer. Make sure that you have TLS enabled on any page that includes the client secret. |
+| `components` | `object \| null` | No | Configuration for the components supported by this Customer Session. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `customer` | `string \| object \| null` | No | The Customer the Customer Session was created for. |
+| `customer_account` | `string \| null \| null` | No | The Account that the Customer Session was created for. |
+| `expires_at` | `number \| null` | No | The timestamp at which this Customer Session will expire. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `customer_session \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  active_entitlements?: {
+    enabled?: boolean | null
+  } | null,
+  buy_button?: {
+    enabled?: boolean | null
+  } | null,
+  customer_portal?: {
+    enabled?: boolean | null
+  } | null,
+  customer_sheet?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null,
+  mobile_payment_element?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null,
+  payment_element?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null,
+  pricing_table?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

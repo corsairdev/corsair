@@ -1,0 +1,173 @@
+---
+title: "Langfuse API: Llm Connections"
+sidebarTitle: "Llm Connections"
+description: "Langfuse API reference for Llm Connections: 3 `langfuse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`llmConnections.delete`
+
+Delete an LLM connection by id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.llmConnections.delete({ id: 'cm0n19yj80000cnr7rpgmzv9p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`llmConnections.list`
+
+Get all LLM connections in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.llmConnections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | page number, starts at 1 |
+| `limit` | `number \| null` | No | limit of items per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  adapter?: string | null,
+  displaySecretKey?: string | null,
+  baseURL?: string | null | null,
+  customModels?: string[] | null,
+  withDefaultModels?: boolean | null,
+  extraHeaderKeys?: string[] | null,
+  config?: {
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`llmConnections.replace`
+
+Create or update an LLM connection.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.llmConnections.replace({ provider: 'openai', adapter: 'anthropic', secretKey: 'LANGFUSE_SECRET_KEY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | Provider name (e.g., 'openai', 'my-gateway'). Must be unique in project, used for upserting. |
+| `adapter` | `anthropic \| openai \| azure \| bedrock \| google-vertex-ai \| google-ai-studio` | Yes | — |
+| `secretKey` | `string` | Yes | Secret key for the LLM API. |
+| `baseURL` | `string \| null` | No | Custom base URL for the LLM API |
+| `customModels` | `string[] \| null` | No | List of custom model names |
+| `withDefaultModels` | `boolean \| null` | No | Whether to include default models. Default is true. |
+| `extraHeaders` | `Record<string, string> \| null` | No | Extra headers to send with requests |
+| `config` | `object \| null` | No | Adapter-specific configuration. Validation rules: - **Bedrock**: Required. Must be `{"region": "<aws-region>"}` (e.g., `{"region":"us-east-1"}`) Optionally add `"customModelConfig": {"<custom model>": {"modelFamily": "anthropic"}}` to mark custom models, such as application inference profile ARNs, whose id does not show that they run an Anthropic model. - **OpenAI**: Optional. If provided, must be `{"useResponsesApi": <boolean>}` to control whether Langfuse routes calls through OpenAI's Responses API. - **VertexAI**: Optional. If provided, must be `{"location": "<gcp-location>"}` (e.g., `{"location":"us-central1"}`) - **Other adapters**: Not supported. Omit this field or set to null. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | Provider name (e.g., 'openai', 'my-gateway'). Must be unique in project, used for upserting. |
+| `adapter` | `string \| null` | No | The adapter used to interface with the LLM |
+| `displaySecretKey` | `string \| null` | No | Masked version of the secret key for display purposes |
+| `baseURL` | `string \| null \| null` | No | Custom base URL for the LLM API |
+| `customModels` | `string[] \| null` | No | List of custom model names available for this connection |
+| `withDefaultModels` | `boolean \| null` | No | Whether to include default models for this adapter |
+| `extraHeaderKeys` | `string[] \| null` | No | Keys of extra headers sent with requests (values excluded for security) |
+| `config` | `object \| null` | No | Adapter-specific configuration. Required for Bedrock (`{"region":"us-east-1"}`, optionally with `"customModelConfig"`), optional for OpenAI (`{"useResponsesApi":true}`), optional for VertexAI (`{"location":"us-central1"}`), not used by other adapters. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

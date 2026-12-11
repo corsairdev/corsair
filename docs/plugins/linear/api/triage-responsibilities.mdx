@@ -1,0 +1,364 @@
+---
+title: "Linear API: Triage Responsibilities"
+sidebarTitle: "Triage Responsibilities"
+description: "Linear API reference for Triage Responsibilities: 5 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`triageResponsibilities.create`
+
+Creates the team’s triage responsibility using a manual user selection or an on-call schedule. The team must be writable, the workspace plan must support triage responsibility, and the caller needs team management permission. A team can have only one rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.triageResponsibilities.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The properties of the triage responsibility to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  action: string,
+  id?: string | null,
+  manualSelection?: {
+    userIds: string[]
+  } | null,
+  teamId: string,
+  timeScheduleId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `triageResponsibility` | `object \| null` | No | The triage responsibility that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="triageResponsibility full type">
+
+```text
+{
+  action?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  currentUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  manualSelection?: {
+    userIds?: string[] | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  timeSchedule?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`triageResponsibilities.delete`
+
+Deletes a triage responsibility.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.triageResponsibilities.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the triage responsibility to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`triageResponsibilities.get`
+
+A specific triage responsibility.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.triageResponsibilities.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the triage responsibility to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string \| null` | No | The action to take when an issue is added to triage. |
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `currentUser` | `object \| null` | No | The user selected by the current manual rotation position or active schedule shift, if that user is eligible. Reading this field does not advance the rotation. Null can mean no active shift, an unavailable or ineligible selected user, or a workspace plan without triage responsibility. For a notify rule, this field does not enumerate every notification recipient. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `manualSelection` | `object \| null` | No | Manually selected users. Null when responsibility is determined by timeSchedule. |
+| `team` | `object \| null` | No | The team to which the triage responsibility belongs to. |
+| `timeSchedule` | `object \| null` | No | On-call schedule that determines the responsible user. Null when manualSelection is used. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+
+<AccordionGroup>
+<Accordion title="currentUser full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manualSelection full type">
+
+```text
+{
+  userIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timeSchedule full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`triageResponsibilities.list`
+
+All triage responsibilities. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.triageResponsibilities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  action?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  currentUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  manualSelection?: {
+    userIds?: string[] | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  timeSchedule?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`triageResponsibilities.update`
+
+Updates the action or responsible users for a writable team’s existing rule. Changing to a manual selection clears its schedule, and changing to a schedule clears its manual selection. Omitted fields remain unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.triageResponsibilities.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the triage responsibility to update. |
+| `input` | `object` | Yes | The properties of the triage responsibility to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  action?: string | null,
+  manualSelection?: {
+    userIds: string[]
+  } | null,
+  timeScheduleId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `triageResponsibility` | `object \| null` | No | The triage responsibility that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="triageResponsibility full type">
+
+```text
+{
+  action?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  currentUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  manualSelection?: {
+    userIds?: string[] | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  timeSchedule?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

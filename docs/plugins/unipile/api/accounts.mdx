@@ -1,0 +1,322 @@
+---
+title: "Unipile API: Accounts"
+sidebarTitle: "Accounts"
+description: "Unipile API reference for Accounts: 5 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAuthLink
+
+`accounts.createAuthLink`
+
+Create a Hosted Auth link for a user to connect a LinkedIn (or other) account, or to reconnect one with account_id; LinkedIn sign-in can offer credentials, cookies or the UniLogin extension
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.accounts.createAuthLink({ providers: 'linkedin', redirect_uri: 'https://app.example.com/linkedin/connected', state: 'user_123', config: { linkedin: { allow_methods: ['unilogin', 'credentials'] } } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `* \| *:MESSAGING \| *:EMAILS \| *:CALENDAR \| *:SOCIAL \| linkedin \| mock \| whatsapp \| google \| outlook \| imap \| telegram \| instagram \| (linkedin \| mock \| whatsapp \| google \| outlook \| imap \| telegram \| instagram)[]` | No | Providers to offer when linking a new account, e.g. linkedin. Omit when reconnecting with account_id |
+| `account_id` | `string` | No | Reconnect or reconfigure this existing account instead of linking a new one |
+| `expires_on` | `string` | No | When the link stops working, ISO 8601 with a timezone. Defaults to one hour from now |
+| `redirect_uri` | `string` | Yes | Where to send the user afterwards. On success Unipile adds account_id, provider and state to the query; on failure error_title |
+| `state` | `string` | No | Your own ID for this user or session. Unipile returns it on the redirect and in the account.add / account.reconnect webhook |
+| `account_scope_id` | `string` | No | Scope to assign the account to |
+| `domain` | `string` | No | White-label Hosted Auth hostname already verified by Unipile |
+| `config` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  linkedin?: {
+    allow_methods?: (credentials | cookies | unilogin)[],
+    products?: (classic | company | recruiter | sales_navigator)[],
+    allow_product_selection?: boolean,
+    auto_proxy_config?: {
+      country?: string,
+      ip?: string,
+      allow_country_fallback?: boolean
+    }
+  },
+  global?: {
+    login_hint?: string,
+    allow_user_proxy_override?: boolean,
+    allow_user_country_override?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `link` | `string` | Yes | Hosted Auth URL to send the user to |
+
+
+
+---
+
+## get
+
+`accounts.get`
+
+Get one connected account: provider, status (running, disconnected, errored…), lock state and connection method
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.accounts.get({ account_id: 'acc_9f2c1d7e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | The owner's user ID on the provider |
+| `provider` | `string` | Yes | — |
+| `status` | `string` | Yes | running, errored, disconnected (needs re-authentication), degraded or partial |
+| `is_locked` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `account_scope_id` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  connection_method?: string | null,
+  products_connection_status?: Record<string, string> | null,
+  custom_data?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List connected Unipile accounts (LinkedIn and others) with their acc_ IDs, provider and status; filter by provider or status
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.accounts.list({ provider: 'linkedin', status: 'running' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `linkedin \| mock \| whatsapp \| google \| outlook \| imap \| telegram \| instagram` | No | — |
+| `status` | `running \| errored \| disconnected \| degraded \| partial` | No | — |
+| `search` | `string` | No | Match on account name or id |
+| `account_scope_id` | `string` | No | Scope ID, or `none` for accounts without a scope |
+| `offset` | `number` | No | Number of items to skip |
+| `limit` | `number` | No | Number of items to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  name?: string | null,
+  user_id?: string | null,
+  provider: string,
+  status: string,
+  is_locked?: boolean | null,
+  created_at?: string | null,
+  application_id?: string | null,
+  account_scope_id?: string | null,
+  metadata?: {
+    connection_method?: string | null,
+    products_connection_status?: Record<string, string> | null,
+    custom_data?: Record<string, string> | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`accounts.remove`
+
+Disconnect an account from Unipile and delete all its Unipile data. The user must link it again to use it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.unipile.api.accounts.remove({ account_id: 'acc_9f2c1d7e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`accounts.update`
+
+Update a connected account: its name, custom data, proxy settings or LinkedIn products
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.accounts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `account_scope_id` | `string` | No | The Scope to permanently assign to an unscoped Account. This field requires a Service API Key, and the Scope cannot be removed or replaced after assignment. |
+| `metadata` | `Record<string, string>` | No | Custom key-value data for the account. Replaces the account `metadata.custom_data` field; other metadata fields are not modified. Any fields not provided will be removed. |
+| `auto_proxy_country` | `string` | No | The rotation country to use for Automatic Proxy Protection. Choose from the countries where Unipile offers automatic proxies. A proxy may be temporarily unavailable even in a country included in the offering. |
+| `allow_country_fallback` | `boolean` | No | Whether Automatic Proxy Protection may use an available proxy from another country when none is available in the rotation country, during authentication and throughout the account lifetime. Defaults to true. |
+| `proxy` | `object \| null` | No | A new proxy configuration for the account. This will restart the account. Set to `null` to remove the proxy. Removing the proxy will revert the account to using Automatic Proxy Protection if required for the provider. |
+
+<AccordionGroup>
+<Accordion title="proxy full type">
+
+```text
+{
+  host: string,
+  port: number,
+  username?: string,
+  password?: string,
+  protocol?: https | http | socks5 | socks4
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The type of the returned object. |
+| `user_id` | `string` | Yes | The ID of the user that owns the account for the provider. |
+| `name` | `string \| null` | No | The name of the account. This is usually the display name or public identifier (phone number, email address, etc.) of the user that owns the account. |
+| `created_at` | `string` | Yes | The date and time the account was linked with Unipile. |
+| `id` | `string` | Yes | ID of the account. |
+| `application_id` | `string` | Yes | ID of the parent application. |
+| `account_scope_id` | `string \| null \| null` | No | ID of the Scope assigned to the Account. Once assigned, the Scope cannot be removed or replaced. |
+| `status` | `string` | Yes | The current status of the account. - `running` is Operational. - `errored` is Service Interuption. - `disconnected` requires authentication. |
+| `is_locked` | `boolean` | Yes | Whether API access to the account is locked. |
+| `provider` | `string` | Yes | The provider's of the Account. - `mock` is mock. - `whatsapp` is WhatsApp. - `linkedin` is LinkedIn. - `instagram` is Instagram. - `google` is Google. |
+| `oauth_scope` | `string \| null` | No | If the provider is OAuth, this is the scope of comma-separated permissions granted to the account. |
+| `metadata` | `object` | Yes | Metadata associated with the Account. |
+| `initial_sync` | `object \| null` | No | Sync details if the account has initial sync enabled. |
+| `proxy` | `object \| null` | No | The proxy used for the account. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  auto_proxy_country?: string | null,
+  allow_country_fallback?: boolean | null,
+  connection_method?: string | null,
+  v1_account_id?: string | null,
+  v1_instance_port?: number | null,
+  products_connection_status?: Record<string, any> | null,
+  custom_data?: Record<string, any> | null
+}
+```
+</Accordion>
+
+<Accordion title="initial_sync full type">
+
+```text
+{
+  status: string,
+  started_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="proxy full type">
+
+```text
+{
+  country: string | null,
+  auto_proxy: boolean,
+  host?: string | null,
+  port?: number | null,
+  username?: string | null,
+  protocol?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

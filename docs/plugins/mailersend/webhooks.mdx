@@ -1,0 +1,113 @@
+---
+title: "MailerSend webhooks"
+sidebarTitle: "Webhooks"
+description: "MailerSend incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The MailerSend plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/mailersend/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- [`accountReputationChanged`](/plugins/mailersend/webhooks/account-reputation-changed#account-reputation-changed) (`accountReputationChanged`)
+- [`activityClicked`](/plugins/mailersend/webhooks/activity-clicked#activity-clicked) (`activityClicked`)
+- [`activityClickedUnique`](/plugins/mailersend/webhooks/activity-clicked-unique#activity-clicked-unique) (`activityClickedUnique`)
+- [`activityDeferred`](/plugins/mailersend/webhooks/activity-deferred#activity-deferred) (`activityDeferred`)
+- [`activityDelivered`](/plugins/mailersend/webhooks/activity-delivered#activity-delivered) (`activityDelivered`)
+- [`activityHardBounced`](/plugins/mailersend/webhooks/activity-hard-bounced#activity-hard-bounced) (`activityHardBounced`)
+- [`activityOpened`](/plugins/mailersend/webhooks/activity-opened#activity-opened) (`activityOpened`)
+- [`activityOpenedUnique`](/plugins/mailersend/webhooks/activity-opened-unique#activity-opened-unique) (`activityOpenedUnique`)
+- [`activitySent`](/plugins/mailersend/webhooks/activity-sent#activity-sent) (`activitySent`)
+- [`activitySoftBounced`](/plugins/mailersend/webhooks/activity-soft-bounced#activity-soft-bounced) (`activitySoftBounced`)
+- [`activitySpamComplaint`](/plugins/mailersend/webhooks/activity-spam-complaint#activity-spam-complaint) (`activitySpamComplaint`)
+- [`activitySuppressed`](/plugins/mailersend/webhooks/activity-suppressed#activity-suppressed) (`activitySuppressed`)
+- [`activitySurveyOpened`](/plugins/mailersend/webhooks/activity-survey-opened#activity-survey-opened) (`activitySurveyOpened`)
+- [`activitySurveySubmitted`](/plugins/mailersend/webhooks/activity-survey-submitted#activity-survey-submitted) (`activitySurveySubmitted`)
+- [`activityUnsubscribed`](/plugins/mailersend/webhooks/activity-unsubscribed#activity-unsubscribed) (`activityUnsubscribed`)
+- [`bulkEmailCompleted`](/plugins/mailersend/webhooks/bulk-email-completed#bulk-email-completed) (`bulkEmailCompleted`)
+- [`domainReputationChanged`](/plugins/mailersend/webhooks/domain-reputation-changed#domain-reputation-changed) (`domainReputationChanged`)
+- [`emailListCreated`](/plugins/mailersend/webhooks/email-list-created#email-list-created) (`emailListCreated`)
+- [`emailListVerified`](/plugins/mailersend/webhooks/email-list-verified#email-list-verified) (`emailListVerified`)
+- [`emailSingleVerified`](/plugins/mailersend/webhooks/email-single-verified#email-single-verified) (`emailSingleVerified`)
+- [`inboundForwardFailed`](/plugins/mailersend/webhooks/inbound-forward-failed#inbound-forward-failed) (`inboundForwardFailed`)
+- [`inboundMessage`](/plugins/mailersend/webhooks/inbound-message#inbound-message) (`inboundMessage`)
+- [`inboundMessageRejected`](/plugins/mailersend/webhooks/inbound-message-rejected#inbound-message-rejected) (`inboundMessageRejected`)
+- [`maintenanceEnd`](/plugins/mailersend/webhooks/maintenance-end#maintenance-end) (`maintenanceEnd`)
+- [`maintenanceStart`](/plugins/mailersend/webhooks/maintenance-start#maintenance-start) (`maintenanceStart`)
+- [`recipientOnHoldAdded`](/plugins/mailersend/webhooks/recipient-on-hold-added#recipient-on-hold-added) (`recipientOnHoldAdded`)
+- [`recipientOnHoldRemoved`](/plugins/mailersend/webhooks/recipient-on-hold-removed#recipient-on-hold-removed) (`recipientOnHoldRemoved`)
+- [`senderIdentityVerified`](/plugins/mailersend/webhooks/sender-identity-verified#sender-identity-verified) (`senderIdentityVerified`)
+- [`smsDelivered`](/plugins/mailersend/webhooks/sms-delivered#sms-delivered) (`smsDelivered`)
+- [`smsFailed`](/plugins/mailersend/webhooks/sms-failed#sms-failed) (`smsFailed`)
+- [`smsSent`](/plugins/mailersend/webhooks/sms-sent#sms-sent) (`smsSent`)
+- [`webhookTest`](/plugins/mailersend/webhooks/webhook-test#webhook-test) (`webhookTest`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+MailerSend has 32 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Account Reputation Changed | 1 | [Account Reputation Changed](/plugins/mailersend/webhooks/account-reputation-changed) |
+| Activity Clicked | 1 | [Activity Clicked](/plugins/mailersend/webhooks/activity-clicked) |
+| Activity Clicked Unique | 1 | [Activity Clicked Unique](/plugins/mailersend/webhooks/activity-clicked-unique) |
+| Activity Deferred | 1 | [Activity Deferred](/plugins/mailersend/webhooks/activity-deferred) |
+| Activity Delivered | 1 | [Activity Delivered](/plugins/mailersend/webhooks/activity-delivered) |
+| Activity Hard Bounced | 1 | [Activity Hard Bounced](/plugins/mailersend/webhooks/activity-hard-bounced) |
+| Activity Opened | 1 | [Activity Opened](/plugins/mailersend/webhooks/activity-opened) |
+| Activity Opened Unique | 1 | [Activity Opened Unique](/plugins/mailersend/webhooks/activity-opened-unique) |
+| Activity Sent | 1 | [Activity Sent](/plugins/mailersend/webhooks/activity-sent) |
+| Activity Soft Bounced | 1 | [Activity Soft Bounced](/plugins/mailersend/webhooks/activity-soft-bounced) |
+| Activity Spam Complaint | 1 | [Activity Spam Complaint](/plugins/mailersend/webhooks/activity-spam-complaint) |
+| Activity Suppressed | 1 | [Activity Suppressed](/plugins/mailersend/webhooks/activity-suppressed) |
+| Activity Survey Opened | 1 | [Activity Survey Opened](/plugins/mailersend/webhooks/activity-survey-opened) |
+| Activity Survey Submitted | 1 | [Activity Survey Submitted](/plugins/mailersend/webhooks/activity-survey-submitted) |
+| Activity Unsubscribed | 1 | [Activity Unsubscribed](/plugins/mailersend/webhooks/activity-unsubscribed) |
+| Bulk Email Completed | 1 | [Bulk Email Completed](/plugins/mailersend/webhooks/bulk-email-completed) |
+| Domain Reputation Changed | 1 | [Domain Reputation Changed](/plugins/mailersend/webhooks/domain-reputation-changed) |
+| Email List Created | 1 | [Email List Created](/plugins/mailersend/webhooks/email-list-created) |
+| Email List Verified | 1 | [Email List Verified](/plugins/mailersend/webhooks/email-list-verified) |
+| Email Single Verified | 1 | [Email Single Verified](/plugins/mailersend/webhooks/email-single-verified) |
+| Inbound Forward Failed | 1 | [Inbound Forward Failed](/plugins/mailersend/webhooks/inbound-forward-failed) |
+| Inbound Message | 1 | [Inbound Message](/plugins/mailersend/webhooks/inbound-message) |
+| Inbound Message Rejected | 1 | [Inbound Message Rejected](/plugins/mailersend/webhooks/inbound-message-rejected) |
+| Maintenance End | 1 | [Maintenance End](/plugins/mailersend/webhooks/maintenance-end) |
+| Maintenance Start | 1 | [Maintenance Start](/plugins/mailersend/webhooks/maintenance-start) |
+| Recipient On Hold Added | 1 | [Recipient On Hold Added](/plugins/mailersend/webhooks/recipient-on-hold-added) |
+| Recipient On Hold Removed | 1 | [Recipient On Hold Removed](/plugins/mailersend/webhooks/recipient-on-hold-removed) |
+| Sender Identity Verified | 1 | [Sender Identity Verified](/plugins/mailersend/webhooks/sender-identity-verified) |
+| Sms Delivered | 1 | [Sms Delivered](/plugins/mailersend/webhooks/sms-delivered) |
+| Sms Failed | 1 | [Sms Failed](/plugins/mailersend/webhooks/sms-failed) |
+| Sms Sent | 1 | [Sms Sent](/plugins/mailersend/webhooks/sms-sent) |
+| Webhook Test | 1 | [Webhook Test](/plugins/mailersend/webhooks/webhook-test) |

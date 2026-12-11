@@ -1,0 +1,896 @@
+---
+title: "Zoho CRM API: Ab Testing"
+sidebarTitle: "Ab Testing"
+description: "Zoho CRM API reference for Ab Testing: 10 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkLaunchSuggestions
+
+`abTesting.checkLaunchSuggestions`
+
+Retrieve launch suggestions for an AB Testing configuration. To retrieve Zia AI launch suggestions for a Webform A/B Testing configuration in your Zoho CRM organization, indicating whether the test is ready to launch based on conversion rate analysis.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.abTesting.checkLaunchSuggestions({ id: '487687600000033300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique [Webform ID](webforms.yaml#$.paths./settings/webforms.get). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  AB_testing_launch_suggestions?: {
+    has_launch_suggestion?: boolean | null,
+    conversion_rate_in_abtest?: number | null,
+    conversion_rate_outside_abtest?: number | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`abTesting.create`
+
+Create AB testing configuration. To create a Webform A/B Test in your Zoho CRM organization. Webform A/B testing lets you run an experiment where two or more variations of a webform are shown to different segments of your website visitors, so you can compare their performance and identify the version that delivers the best…
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.abTesting.create({
+	module: 'Leads',
+	AB_testing: [{
+		base_form: {},
+		condition: { type: 'duration' },
+		module: {},
+		name: 'example',
+		status: 'drafted',
+		variant_form: [{}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the module API name for the AB test operation. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module ID and API name. Possible values: **Leads** - Target the Leads module. |
+| `AB_testing` | `object[]` | Yes | Represents the array of AB test configurations to create. The request body must contain a **AB_testing** array with one object. |
+
+<AccordionGroup>
+<Accordion title="AB_testing full type">
+
+```text
+{
+  dynamic_allocation_by_zia?: boolean,
+  base_form: {
+    id?: string,
+    traffic?: number | string
+  },
+  notify?: boolean,
+  traffic_diversion?: null,
+  variant_form: {
+    form_attributes?: {
+      width?: 600 | 700 | 800 | 900,
+      font_attributes?: {
+        size?: number | string,
+        color?: string,
+        family?: string
+      },
+      display_form_name?: boolean,
+      color?: string,
+      align?: right | left | top
+    },
+    button_attributes?: {
+      color?: string,
+      name: string
+    }[],
+    form_fields?: {
+      type: general | advanced | portal,
+      help?: {
+      } | null,
+      field?: {
+        api_name: string,
+        field_label?: string,
+        id: string
+      },
+      hidden?: boolean | null,
+      date_format?: string | null,
+      required?: boolean | null,
+      field_name?: string | null,
+      site_key?: string | null,
+      secret_key?: string | null,
+      recaptcha_label?: string | null,
+      theme?: dark | light | null,
+      privacy_value?: string | null,
+      default_value?: string | null,
+      field_info?: {
+        type: string,
+        field_label?: string
+      } | null
+    }[],
+    traffic?: number | string
+  }[],
+  traffic?: number | string,
+  module: {
+    api_name?: string,
+    id?: string
+  },
+  condition: {
+    visitors?: number | string,
+    unit?: number | string,
+    period?: days | weeks | months,
+    from?: string,
+    to?: string,
+    type: duration | range | visits,
+    remaining?: number | string
+  },
+  name: string,
+  winner_configuration?: {
+    announce_automatically?: true | false,
+    conversion_percentage_difference?: number | string
+  },
+  status: drafted | running | scheduled
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AB_testing` | `object[] \| null` | No | Represents the list of results for the AB test creation operation. |
+
+<AccordionGroup>
+<Accordion title="AB_testing full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`abTesting.delete`
+
+Delete an A/B Testing configuration by ID. To delete a Webform A/B Testing configuration by its unique ID from your Zoho CRM organization. Notes: - Deleting an A/B test is permanent. The test configuration and all metrics collected for it are removed and cannot be recovered. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.abTesting.delete({ id: '4876876000000333001', module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique [AB Testing ID](ab_testing.yaml#$.paths./settings/AB_testing.get). |
+| `module` | `string` | Yes | Specify the module API name for the AB test operation. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module ID and API name. Possible values: **Leads** - Target the Leads module. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AB_testing` | `object[] \| null` | No | Represents the list of results for the AB test delete operation. |
+
+<AccordionGroup>
+<Accordion title="AB_testing full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`abTesting.get`
+
+Get AB Testing configuration by ID. To retrieve the details of a specific AB Testing configuration by ID in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.abTesting.get({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique [AB Testing ID](ab_testing.yaml#$.paths./settings/AB_testing.get). |
+| `module` | `string` | No | Specify the module API name to filter AB test configurations. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module ID and API name. Possible values: **Leads** - Filter by the Leads module. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  AB_testing?: {
+    dynamic_allocation_by_zia?: boolean | null,
+    code?: string | null,
+    base_form?: {
+      embed_code?: string | null,
+      leading?: boolean | null,
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      active?: boolean | null,
+      iframe_code?: string | null,
+      code_formats?: string[] | null,
+      winner?: boolean | null,
+      old_traffic?: null | null,
+      name?: string | null,
+      id?: string | null,
+      no_of_submission?: number | null,
+      winner_confidence?: null | null,
+      source_code?: string | null,
+      no_of_visits?: number | null,
+      traffic?: number | null
+    } | null,
+    notify?: boolean | null,
+    traffic_diversion?: null | null,
+    variant_form?: {
+      embed_code?: string | null,
+      encrypted_form_id?: string | null,
+      leading?: boolean | null,
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      button_attributes?: {
+        color?: string | null,
+        name?: string | null
+      }[] | null,
+      active?: boolean | null,
+      form_attributes?: {
+        width?: number | null,
+        font_attributes?: {
+          size?: number | null,
+          color?: string | null,
+          family?: string | null
+        } | null,
+        display_form_name?: boolean | null,
+        color?: string | null,
+        align?: string | null
+      } | null,
+      tracking_code?: string | null,
+      iframe_code?: string | null,
+      code_formats?: string[] | null,
+      winner?: boolean | null,
+      old_traffic?: null | null,
+      name?: string | null,
+      id?: string | null,
+      no_of_submission?: number | null,
+      form_fields?: {
+        type?: string | null,
+        help?: {
+        } | null | null,
+        field?: {
+          api_name?: string | null,
+          field_label?: string | null,
+          id?: string | null
+        } | null,
+        hidden?: boolean | null | null,
+        date_format?: string | null | null,
+        required?: boolean | null | null,
+        field_name?: string | null | null,
+        site_key?: string | null | null,
+        secret_key?: string | null | null,
+        recaptcha_label?: string | null | null,
+        theme?: string | null | null,
+        privacy_value?: string | null | null,
+        default_value?: string | null | null,
+        field_info?: {
+          type?: string | null,
+          field_label?: string | null
+        } | null | null
+      }[] | null,
+      winner_confidence?: null | null,
+      source_code?: string | null,
+      no_of_visits?: number | null,
+      traffic?: number | null
+    }[] | null,
+    pause_resume_info?: null | null,
+    id?: string | null,
+    traffic?: number | null,
+    created_time?: string | null,
+    complete_restart_info?: null | null,
+    started_time?: string | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    suggestion?: null | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    start_time?: string | null,
+    visitors?: number | null,
+    condition?: {
+      visitors?: number | null,
+      unit?: number | null,
+      period?: string | null,
+      from?: string | null,
+      to?: string | null,
+      type?: string | null,
+      remaining?: number | null
+    } | null,
+    name?: string | null,
+    days?: number | null,
+    winner_configuration?: {
+      announce_automatically?: boolean | null,
+      conversion_percentage_difference?: number | null
+    } | null,
+    status?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPreview
+
+`abTesting.getPreview`
+
+Get AB Testing form preview. To retrieve the HTML preview details of the base form and variant forms configured for a specific Webform A/B Testing in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.abTesting.getPreview({ id: '4876876000000333001', module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique [AB Testing ID](ab_testing.yaml#$.paths./settings/AB_testing.get). |
+| `module` | `string` | Yes | Specify the module API name for the AB test operation. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module ID and API name. Possible values: **Leads** - Target the Leads module. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  AB_testing?: {
+    id?: string | null,
+    variant_form?: {
+      source_code?: string | null,
+      embed_code?: string | null,
+      iframe_code?: string | null,
+      code_formats?: string[] | null,
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      active?: boolean | null,
+      id?: string | null
+    }[] | null,
+    base_form?: {
+      source_code?: string | null,
+      embed_code?: string | null,
+      iframe_code?: string | null,
+      code_formats?: string[] | null,
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      active?: boolean | null,
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSuggestions
+
+`abTesting.getSuggestions`
+
+Get AB testing optimization suggestions. To retrieve optimization suggestions for a specific AB test configuration in your Zoho CRM organization, based on the current performance of the base form and variant forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.abTesting.getSuggestions({ id: '487687600000033300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique [Webform ID](webforms.yaml#$.paths./settings/webforms.get). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  AB_testing_suggestions?: {
+    suggestion_details?: {
+      variant_form?: {
+        underperforming_variant?: boolean | null,
+        name?: string | null,
+        id?: string | null,
+        no_of_submission?: number | null,
+        conversion_rate?: number | null,
+        no_of_visits?: number | null,
+        traffic?: number | null
+      }[] | null,
+      base_form?: {
+        underperforming_variant?: boolean | null,
+        id?: string | null,
+        no_of_submission?: number | null,
+        no_of_visits?: number | null,
+        traffic?: number | null
+      } | null
+    } | null,
+    type?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getVisitors
+
+`abTesting.getVisitors`
+
+Get visitor metrics for a specific Webform A/B Testing. To retrieve the visitor metrics of a specific Webform A/B Testing configuration in your Zoho CRM organization, including the total visitor count, test start time, and number of days elapsed.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.abTesting.getVisitors({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique [AB Testing ID](ab_testing.yaml#$.paths./settings/AB_testing.get). |
+| `module` | `string` | No | Specify the module API name to filter AB test configurations. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module ID and API name. Possible values: **Leads** - Filter by the Leads module. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  AB_testing?: {
+    started_time?: string | null,
+    visitors?: number | null,
+    days?: number | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`abTesting.list`
+
+List Webform A/B Testing configurations. To retrieve all Webform A/B Testing configurations created in your Zoho CRM organization. You can optionally filter the results by module or by the ID of a base webform.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.abTesting.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | No | Specify the module API name to filter AB test configurations. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module ID and API name. Possible values: **Leads** - Filter by the Leads module. |
+| `base_form` | `number` | No | Specify the ID of the base webform to filter AB test configurations. Accepts a single base form ID. Use the [Get Webforms API](webforms.yaml#$.paths./settings/webforms.get) to retrieve the webform ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  AB_testing?: {
+    dynamic_allocation_by_zia?: boolean | null,
+    base_form?: {
+      embed_code?: string | null,
+      leading?: boolean | null,
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      active?: boolean | null,
+      iframe_code?: string | null,
+      code_formats?: string[] | null,
+      winner?: boolean | null,
+      old_traffic?: null | null,
+      name?: string | null,
+      id?: string | null,
+      no_of_submission?: number | null,
+      winner_confidence?: null | null,
+      source_code?: string | null,
+      no_of_visits?: number | null,
+      traffic?: number | null
+    } | null,
+    notify?: boolean | null,
+    traffic_diversion?: null | null,
+    variant_form?: {
+      winner?: boolean | null,
+      old_traffic?: null | null,
+      name?: string | null,
+      id?: string | null,
+      traffic?: number | null
+    }[] | null,
+    id?: string | null,
+    traffic?: number | null,
+    created_time?: string | null,
+    complete_restart_info?: null | null,
+    started_time?: string | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    suggestion?: null | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    start_time?: string | null,
+    condition?: {
+      visitors?: number | null,
+      unit?: number | null,
+      period?: string | null,
+      from?: string | null,
+      to?: string | null,
+      type?: string | null,
+      remaining?: number | null
+    } | null,
+    name?: string | null,
+    winner_configuration?: {
+      announce_automatically?: boolean | null,
+      conversion_percentage_difference?: number | null
+    } | null,
+    status?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVisitors
+
+`abTesting.listVisitors`
+
+Get A/B testing visitor counts. To retrieve the visitor count of Webform A/B Testing configurations in your Zoho CRM organization, including all tests that are currently running as well as completed ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.abTesting.listVisitors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | No | Specify the module API name to filter AB test configurations. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module ID and API name. Possible values: **Leads** - Filter by the Leads module. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  AB_testing?: {
+    started_time?: string | null,
+    visitors?: number | null,
+    days?: number | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`abTesting.update`
+
+Update AB testing configuration by ID. To update the configuration of an existing Webform A/B testing in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.abTesting.update({
+	id: '4876876000000333001',
+	module: 'Leads',
+	AB_testing: [{
+		base_form: { id: '4876876000000333001', traffic: 1 },
+		condition: { type: 'duration' },
+		module: {},
+		name: 'example',
+		status: 'drafted',
+		variant_form: [{
+			button_attributes: [{ name: 'example' }],
+			form_fields: [{ type: 'general' }],
+			traffic: 1,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique [AB Testing ID](ab_testing.yaml#$.paths./settings/AB_testing.get). |
+| `module` | `string` | Yes | Specify the module API name for the AB test operation. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module ID and API name. Possible values: **Leads** - Target the Leads module. |
+| `AB_testing` | `object[]` | Yes | Represents the array of AB test configurations to update. The request body must contain a **AB_testing** array with one object. |
+
+<AccordionGroup>
+<Accordion title="AB_testing full type">
+
+```text
+{
+  dynamic_allocation_by_zia?: boolean,
+  code?: string,
+  base_form: {
+    embed_code?: string,
+    leading?: boolean,
+    module?: {
+      api_name?: string,
+      id?: string
+    },
+    active?: boolean,
+    iframe_code?: string,
+    code_formats?: string[],
+    winner?: boolean,
+    old_traffic?: null,
+    name?: string,
+    id: string,
+    no_of_submission?: number | string,
+    winner_confidence?: null,
+    source_code?: string,
+    no_of_visits?: number | string,
+    traffic: number | string
+  },
+  notify?: boolean,
+  traffic_diversion?: null,
+  variant_form: {
+    embed_code?: string,
+    encrypted_form_id?: string,
+    leading?: boolean,
+    module?: {
+      api_name?: string,
+      id?: string
+    },
+    button_attributes: {
+      color?: string,
+      name: string
+    }[],
+    active?: boolean,
+    form_attributes?: {
+      width?: 600 | 700 | 800 | 900,
+      font_attributes?: {
+        size?: number | string,
+        color?: string,
+        family?: string
+      },
+      display_form_name?: boolean,
+      color?: string,
+      align?: right | left | top
+    },
+    tracking_code?: string,
+    iframe_code?: string,
+    code_formats?: string[],
+    winner?: boolean,
+    old_traffic?: null,
+    name?: string,
+    id?: string,
+    no_of_submission?: number | string,
+    form_fields: {
+      type: general | advanced | portal,
+      help?: {
+      } | null,
+      field?: {
+        api_name: string,
+        field_label?: string,
+        id: string
+      },
+      hidden?: boolean | null,
+      date_format?: string | null,
+      required?: boolean | null,
+      field_name?: string | null,
+      site_key?: string | null,
+      secret_key?: string | null,
+      recaptcha_label?: string | null,
+      theme?: dark | light | null,
+      privacy_value?: string | null,
+      default_value?: string | null,
+      field_info?: {
+        type: string,
+        field_label?: string
+      } | null
+    }[],
+    winner_confidence?: null,
+    source_code?: string,
+    no_of_visits?: number | string,
+    traffic: number | string
+  }[],
+  pause_resume_info?: null,
+  id?: string,
+  traffic?: number | string,
+  created_time?: string,
+  complete_restart_info?: null,
+  started_time?: string,
+  module: {
+    api_name?: string,
+    id?: string
+  },
+  suggestion?: null,
+  created_by?: {
+    name?: string,
+    id?: string
+  },
+  start_time?: string,
+  visitors?: number | string,
+  condition: {
+    visitors?: number | string,
+    unit?: number | string,
+    period?: days | weeks | months,
+    from?: string,
+    to?: string,
+    type: duration | range | visits,
+    remaining?: number | string
+  },
+  name: string,
+  days?: number | string,
+  winner_configuration?: {
+    announce_automatically?: true | false,
+    conversion_percentage_difference?: number | string
+  },
+  status: drafted | running | scheduled | completed | launched | paused
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AB_testing` | `object[] \| null` | No | Represents the list of results for the AB test update operation. |
+
+<AccordionGroup>
+<Accordion title="AB_testing full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

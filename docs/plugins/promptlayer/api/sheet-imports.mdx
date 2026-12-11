@@ -1,0 +1,222 @@
+---
+title: "PromptLayer API: Sheet Imports"
+sidebarTitle: "Sheet Imports"
+description: "PromptLayer API reference for Sheet Imports: 3 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sheetImports.get`
+
+Poll the status of an asynchronous sheet import operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.sheetImports.get({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', operation_id: 'd9428888-122b-11e1-b85c-61cd3cbb3210' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `operation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operation` | `object \| null` | No | Status of an asynchronous sheet import operation. |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  operation_id?: string | null,
+  source?: string | null,
+  status?: string | null,
+  progress?: number | null | null,
+  message?: string | null | null,
+  rows_added?: number | null | null,
+  row_count?: number | null | null,
+  file_name?: string | null | null,
+  error_message?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importFile
+
+`sheetImports.importFile`
+
+Start an asynchronous CSV import into an existing Table sheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetImports.importFile({
+	table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c',
+	sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452',
+	file_name: 'regression.csv',
+	file_content_base64: 'cXVlc3Rpb24KSG93IGNhbiBJIHJldHVybiBteSBvcmRlcj8K',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `operation_id` | `string \| null` | No | Optional client-provided operation ID. A UUID is generated when omitted. |
+| `file_name` | `string` | Yes | CSV file name. Must end with .csv. |
+| `file_content_base64` | `string` | Yes | Base64-encoded CSV file content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `operation_id` | `string \| null` | No | — |
+| `operation` | `object \| null` | No | Status of an asynchronous sheet import operation. |
+| `status_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  operation_id?: string | null,
+  source?: string | null,
+  status?: string | null,
+  progress?: number | null | null,
+  message?: string | null | null,
+  rows_added?: number | null | null,
+  row_count?: number | null | null,
+  file_name?: string | null | null,
+  error_message?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importRequests
+
+`sheetImports.importRequests`
+
+Start an asynchronous request-history import into an existing Table sheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetImports.importRequests({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `filter_group` | `object \| null` | No | A group of filters combined with AND or OR logic. Can be nested recursively. |
+| `q` | `string \| null` | No | Free-text request-log search query applied with filter_group. |
+| `sort_by` | `request_start_time \| input_tokens \| output_tokens \| cost \| latency_ms \| status \| null` | No | Field to sort matching request logs before import. |
+| `sort_order` | `asc \| desc \| null` | No | Sort direction. Must be provided together with sort_by. |
+| `metadata_cost_breakdown_key` | `string \| null` | No | Request-log query metadata key used by shared request-log query payloads. |
+| `operation_id` | `string \| null` | No | Optional client-provided operation ID. A UUID is generated when omitted. |
+| `request_log_ids` | `number[] \| null` | No | Specific request log IDs to import. |
+| `variables_to_parse` | `string[]` | No | Input variable names to parse from matching request logs. |
+| `include_fields` | `string[] \| null` | No | Additional request log fields to include as columns. |
+| `limit` | `number \| null` | No | Maximum number of matching request logs to import. |
+
+<AccordionGroup>
+<Accordion title="filter_group full type">
+
+```text
+{
+  logic?: AND | OR,
+  filters: (
+    {
+      field: pl_id | prompt_id | engine | provider_type | input_text | output_text | prompt_version_number | input_tokens | output_tokens | cost | latency_ms | request_start_time | request_end_time | status | is_json | is_tool_call | is_plain_text | tags | metadata_keys | metadata | tool_names | output | output_keys | input_variables | input_variable_keys | user_intent | agent_intent,
+      operator: is | is_not | in | not_in | contains | not_contains | starts_with | ends_with | eq | neq | gt | gte | lt | lte | between | before | after | is_true | is_false | is_empty | is_not_empty | is_null | is_not_null | key_equals | key_not_equals | key_contains,
+      value?: string | number | boolean | any[] | null,
+      nested_key?: string | null
+    } | {
+      logic?: AND | OR,
+      filters: (
+        {
+          field: pl_id | prompt_id | engine | provider_type | input_text | output_text | prompt_version_number | input_tokens | output_tokens | cost | latency_ms | request_start_time | request_end_time | status | is_json | is_tool_call | is_plain_text | tags | metadata_keys | metadata | tool_names | output | output_keys | input_variables | input_variable_keys | user_intent | agent_intent,
+          operator: is | is_not | in | not_in | contains | not_contains | starts_with | ends_with | eq | neq | gt | gte | lt | lte | between | before | after | is_true | is_false | is_empty | is_not_empty | is_null | is_not_null | key_equals | key_not_equals | key_contains,
+          value?: string | number | boolean | any[] | null,
+          nested_key?: string | null
+        } | (recursive)
+      )[]
+    }
+  )[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `operation_id` | `string \| null` | No | — |
+| `operation` | `object \| null` | No | Status of an asynchronous sheet import operation. |
+| `status_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  operation_id?: string | null,
+  source?: string | null,
+  status?: string | null,
+  progress?: number | null | null,
+  message?: string | null | null,
+  rows_added?: number | null | null,
+  row_count?: number | null | null,
+  file_name?: string | null | null,
+  error_message?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

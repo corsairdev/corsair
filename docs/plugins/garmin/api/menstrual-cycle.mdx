@@ -1,0 +1,313 @@
+---
+title: "Garmin API: Menstrual Cycle"
+sidebarTitle: "Menstrual Cycle"
+description: "Garmin API reference for Menstrual Cycle: 2 `garmin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Garmin API reference](/plugins/garmin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDay
+
+`menstrualCycle.getDay`
+
+Returns detailed menstrual cycle information for a single calendar day, combining the user's logged daily data (symptoms, flow, mood, etc.), the cycle summary for that day, and (for pregnancy tracking) weekly weight goal ranges. Women's health data the user logged in Garmin Connect.
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.menstrualCycle.getDay({ calendarDate: '2026-08-24', todayDate: '2026-08-24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarDate` | `string` | Yes | The calendar date (yyyy-MM-dd) to retrieve data for. |
+| `todayDate` | `string` | No | The current calendar date (yyyy-MM-dd) from the caller's perspective, used as a reference point for predictions and calculations. |
+| `reducedResponse` | `boolean` | No | When true, returns a reduced/lightweight version of the response payload. |
+| `skipbm` | `boolean` | No | When true, excludes baby movement (kick count) data from the response. |
+| `includeAnalysis` | `boolean` | No | When true, includes menstrual cycle analysis data in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dayLog` | `object \| null` | No | The user's logged data for this specific day. |
+| `daySummary` | `object \| null` | No | The menstrual cycle summary covering this day. |
+| `weightGoals` | `object \| null` | No | The recommended weight goal range for the current pregnancy week, if applicable. |
+
+<AccordionGroup>
+<Accordion title="dayLog full type">
+
+```text
+{
+  babyMovements?: {
+    count?: number | null,
+    duration?: number | null,
+    movementType?: string | null,
+    startTimestamp?: {
+      date?: string | null,
+      localDate?: string | null
+    } | null
+  }[] | null,
+  calendarDate?: {
+    date?: string | null,
+    localDate?: string | null
+  } | null,
+  discharge?: string[] | null,
+  flow?: string | null,
+  hasBabyMovement?: boolean | null,
+  hasGlucoseLog?: boolean | null,
+  moods?: string[] | null,
+  notes?: string | null,
+  ovulationDay?: boolean | null,
+  reportTimestamp?: {
+    date?: string | null,
+    localDate?: string | null
+  } | null,
+  sexDrive?: string | null,
+  sexualActivity?: string | null,
+  symptoms?: string[] | null,
+  userProfilePk?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="daySummary full type">
+
+```text
+{
+  analysis?: {
+    cycleTypeAnalysis?: {
+      cycleLengthDeviationDays?: number | null,
+      cycleStartDate?: {
+        date?: string | null,
+        localDate?: string | null
+      } | null,
+      cycleType?: string | null,
+      cycleVariability?: number | null,
+      cycleVariabilityClassifier?: string | null,
+      follicularLengthDeviationDays?: number | null,
+      hasAmenorrhea?: boolean | null,
+      isAtypical?: boolean | null,
+      lutealLengthDeviationDays?: number | null,
+      medianCycleLength?: number | null,
+      medianCycleLengthClassifier?: string | null,
+      periodLengthDeviationDays?: number | null,
+      prolongedPeriods?: number | null,
+      prolongedPeriodsClassifier?: string | null
+    } | null,
+    perimenopauseDetected?: boolean | null
+  } | null,
+  currentPhase?: number | null,
+  cycleType?: string | null,
+  dayInCycle?: number | null,
+  daysUntilNextPhase?: number | null,
+  deliveryDate?: {
+    date?: string | null,
+    localDate?: string | null
+  } | null,
+  dueDate?: {
+    date?: string | null,
+    localDate?: string | null
+  } | null,
+  educationContentMod?: number | null,
+  endDate?: {
+    date?: string | null,
+    localDate?: string | null
+  } | null,
+  feedbackPhrase?: string | null,
+  fertileWindowStart?: number | null,
+  isSkinTempMct?: boolean | null,
+  lengthOfCurrentPhase?: number | null,
+  lengthOfFertileWindow?: number | null,
+  lutealPhaseStart?: number | null,
+  numberOfWeek?: number | null,
+  overlapCycleList?: {
+    periodLength?: number | null,
+    startDate?: {
+      date?: string | null,
+      localDate?: string | null
+    } | null
+  }[] | null,
+  periodLength?: number | null,
+  predictedCycle?: boolean | null,
+  predictedCycleLength?: number | null,
+  predictedOvulationDate?: {
+    date?: string | null,
+    localDate?: string | null
+  } | null,
+  pregnancyCycle?: boolean | null,
+  startDate?: {
+    date?: string | null,
+    localDate?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weightGoals full type">
+
+```text
+{
+  highWeightGoalInGrams?: number | null,
+  lowWeightGoalInGrams?: number | null,
+  weekNum?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`menstrualCycle.getSummary`
+
+Returns a summary of the user's menstrual cycle. Women's health data the user logged in Garmin Connect.
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.menstrualCycle.getSummary({ calendarDate: '2026-08-24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarDate` | `string` | Yes | The calendar date (yyyy-MM-dd) to retrieve data for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `analysis` | `object \| null` | No | Menstrual cycle analysis data. |
+| `currentPhase` | `number \| null` | No | Identifier of the current cycle phase (e.g. menstrual, follicular, ovulation, luteal). |
+| `cycleType` | `string \| null` | No | The type of cycle recorded. |
+| `dayInCycle` | `number \| null` | No | The day number within the current cycle. |
+| `daysUntilNextPhase` | `number \| null` | No | Number of days remaining until the cycle transitions to its next phase. |
+| `deliveryDate` | `object \| null` | No | The actual or recorded delivery date, if this cycle corresponds to a pregnancy. |
+| `dueDate` | `object \| null` | No | The estimated due date for pregnancy, if this cycle corresponds to a pregnancy. |
+| `educationContentMod` | `number \| null` | No | Modulus value used to select which rotating educational content to display to the user. |
+| `endDate` | `object \| null` | No | The date the cycle ended. |
+| `feedbackPhrase` | `string \| null` | No | — |
+| `fertileWindowStart` | `number \| null` | No | — |
+| `isSkinTempMct` | `boolean \| null` | No | Indicates whether skin temperature data influenced the menstrual cycle tracking (MCT) calculations. |
+| `lengthOfCurrentPhase` | `number \| null` | No | The total length, in days, of the current cycle phase. |
+| `lengthOfFertileWindow` | `number \| null` | No | The total length, in days, of the fertile window. |
+| `lutealPhaseStart` | `number \| null` | No | The day in the cycle on which the luteal phase begins. |
+| `numberOfWeek` | `number \| null` | No | The current week number of pregnancy. |
+| `overlapCycleList` | `object[] \| null` | No | List of cycles that overlap with this one. |
+| `periodLength` | `number \| null` | No | — |
+| `predictedCycle` | `boolean \| null` | No | Indicates whether this cycle is a predicted cycle rather than a logged one. |
+| `predictedCycleLength` | `number \| null` | No | The predicted total length, in days, of this cycle. |
+| `predictedOvulationDate` | `object \| null` | No | The predicted date of ovulation for this cycle. |
+| `pregnancyCycle` | `boolean \| null` | No | Indicates whether this cycle represents a pregnancy rather than a regular menstrual cycle. |
+| `startDate` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="analysis full type">
+
+```text
+{
+  cycleTypeAnalysis?: {
+    cycleLengthDeviationDays?: number | null,
+    cycleStartDate?: {
+      date?: string | null,
+      localDate?: string | null
+    } | null,
+    cycleType?: string | null,
+    cycleVariability?: number | null,
+    cycleVariabilityClassifier?: string | null,
+    follicularLengthDeviationDays?: number | null,
+    hasAmenorrhea?: boolean | null,
+    isAtypical?: boolean | null,
+    lutealLengthDeviationDays?: number | null,
+    medianCycleLength?: number | null,
+    medianCycleLengthClassifier?: string | null,
+    periodLengthDeviationDays?: number | null,
+    prolongedPeriods?: number | null,
+    prolongedPeriodsClassifier?: string | null
+  } | null,
+  perimenopauseDetected?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliveryDate full type">
+
+```text
+{
+  date?: string | null,
+  localDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dueDate full type">
+
+```text
+{
+  date?: string | null,
+  localDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="endDate full type">
+
+```text
+{
+  date?: string | null,
+  localDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overlapCycleList full type">
+
+```text
+{
+  periodLength?: number | null,
+  startDate?: {
+    date?: string | null,
+    localDate?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="predictedOvulationDate full type">
+
+```text
+{
+  date?: string | null,
+  localDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startDate full type">
+
+```text
+{
+  date?: string | null,
+  localDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

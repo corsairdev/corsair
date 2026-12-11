@@ -1,0 +1,1870 @@
+---
+title: "Bird API: Whatsapp Messages"
+sidebarTitle: "Whatsapp Messages"
+description: "Bird API reference for Whatsapp Messages: 12 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFile
+
+`whatsappMessages.createFile`
+
+Upload a WhatsApp file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.whatsappMessages.createFile({
+	idempotencyKey: 'send-customer-kickoff-20250115',
+	from: 'agent@northwind.test',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | Required client-supplied deduplication key for this write. Reuse it for retries of the same intent. Successful results replay within the configured idempotency window (three hours by default); selected connected-app writes also replay uncertain-write conflicts. Use a new key only after confirming the prior result and beginning a different action. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `from` | `string` | Yes | Connected E.164 number owned by this workspace that the file is uploaded to WhatsApp with. Only a message sent from this number can send the file. |
+| `name` | `string` | No | Display filename. Defaults to the uploaded filename. |
+| `mime_type` | `string` | No | Media type of the file. Defaults to the type we detect from the contents; send it for a type detection cannot tell apart, such as an Office document or AAC, AMR, M4A or 3GPP media. |
+| `file` | `string \| object \| custom` | Yes | The file, at most 100 MB, as the last part of the form. Its filename becomes the file's name unless `name` is given. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the stored file, which a free-form media send or a template's media header accepts as `file_id`. |
+| `from` | `string \| null` | No | The E.164 number the file was uploaded to WhatsApp with; only a message from this number can send it. |
+| `name` | `string \| null` | No | Display filename. |
+| `mime_type` | `string \| null` | No | Media type of the file. |
+| `size` | `number \| null` | No | File size in bytes. |
+| `created_at` | `string \| null` | No | When the file was stored. |
+| `expires_at` | `string \| null` | No | When the file is removed, 30 days after it was stored. A send within 24 hours of this time is refused. |
+
+
+
+---
+
+## deleteReaction
+
+`whatsappMessages.deleteReaction`
+
+Remove your reaction from a WhatsApp message.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.whatsappMessages.deleteReaction({ message_id: 'wam_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`whatsappMessages.get`
+
+Get a WhatsApp message.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappMessages.get({ message_id: 'wam_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | Whether the message was sent by the business (`outbound`) or received from the contact (`inbound`). |
+| `from` | `object \| null` | No | Sender of the message. On outbound messages, the business number it was sent from; on inbound, the WhatsApp contact. |
+| `to` | `object \| null` | No | Recipient of the message. On outbound messages, the WhatsApp contact; on inbound, the business number. |
+| `template` | `object \| null` | No | The template the message was sent from. For authentication templates the filled-in values are not returned. |
+| `text` | `object \| null` | No | Text the message carried. |
+| `image` | `object \| null` | No | Image the message carried. |
+| `video` | `object \| null` | No | Video the message carried. |
+| `audio` | `object \| null` | No | Audio the message carried. |
+| `sticker` | `object \| null` | No | Sticker the message carried. |
+| `document` | `object \| null` | No | Document the message carried. |
+| `location` | `object \| null` | No | Location the message carried. |
+| `contact_cards` | `object[] \| null` | No | Contact cards on this message: cards the contact shared, either by tapping a button that asked for their number or by sending one from their address book, or the cards this workspace sent. |
+| `interactive` | `object \| null` | No | Interactive content the message carried. Outbound only: a contact cannot send one. A tap on a reply button or a list row reads back as `interactive_reply` on the contact's inbound message; a `cta_url` link sends nothing back, and the two request kinds are answered by an inbound `location` or `contact_cards` message. |
+| `in_reply_to_message_id` | `string \| null` | No | The message this one answers. On an inbound message it is what WhatsApp reports as the reply's target: a tap on a button or a list row, and equally a text or media message the contact sent as a quoted reply. An outbound message echoes the `in_reply_to_message_id` it was sent with. Absent when the message answers nothing, and absent on an inbound message whose target we cannot match to a message we hold, which is the case for one sent before this workspace started recording them or one already past the 15-day window we keep provider ids for. |
+| `referral` | `object \| null` | No | The Click-to-WhatsApp ad or post the contact tapped before sending this message. Present only on the inbound message sent from it. Later messages in the conversation have none, and another tap sends a new one. |
+| `interactive_reply` | `object \| null` | No | What the contact tapped, on a message answering an interactive message or a template's quick-reply button. Inbound only. |
+| `unsupported` | `object \| null` | No | Set when a message that did not come from a Bird send carries content we do not model, naming the WhatsApp content type so the message is not silently empty. Never on a message sent through Bird. |
+| `reactions` | `object[] \| null` | No | Emoji reactions standing on this message right now, one per sender. Absent when the message has none. A reaction that was replaced by a different emoji, or taken back, is not listed; the message's reaction log keeps that history. WhatsApp accepts a reaction on a message up to 30 days old, and we keep provider ids for 15, so a reaction placed on a message older than that cannot be matched to it and does not appear here. |
+| `status` | `string \| null` | No | Delivery status: - `accepted`: Accepted and queued for sending. - `sent`: Handed to the WhatsApp network. - `delivered`: Confirmed as delivered to the recipient's device. - `failed`: Permanently failed. - `rejected`: Refused before sending and not charged. - `received`: Received as an inbound message. - `scheduled`: Reserved and not returned. - `canceled`: Reserved and not returned. Read receipts appear in `read_at` and `whatsapp.read` events, in both directions: the recipient opening an outbound message, and the business acknowledging an inbound one. |
+| `origin` | `string \| null` | No | Where the message came from when it did not come through Bird live. Absent when your workspace sent the message through Bird, or the contact sent it to Bird. |
+| `recipient_count` | `number \| null` | No | How many recipients a group send was addressed to, taken when the send was accepted. It is the group's membership at that moment, not its membership now: someone joining through the invite link while the message is in flight does not receive it and does not change this count. Absent on a one-to-one message, along with `delivered_count` and `read_count`. A message with one recipient has no fan-out to report, and its delivery is what `status`, `delivered_at` and `read_at` already say. Absent for the same reason on a group message sent before Bird recorded the count, and on a send to a group nobody had joined yet: there is no denominator to report, and none can be recovered after the fact, since membership has moved on. `to.group_id` is what tells a group message from a one-to-one one in every case, including those two. With no denominator to resolve against, `status` is read as stored, the way a one-to-one message's is: it reaches `sent` when the message is handed to WhatsApp and stops there, because delivery is confirmed per participant and a send with no participants collects no confirmations. It is also the denominator `status` is resolved against: on a group message `status` reports the furthest point *every* recipient has reached, so it turns `delivered` only once `delivered_count` equals this number, and stays `sent` while some have confirmed and others have not. `failed` and `rejected` are never per recipient: there is one hand-off to the WhatsApp network and one way for that to be refused. `delivered_at` and `read_at` are the first recipient's, not the last. |
+| `delivered_count` | `number \| null` | No | How many of the `recipient_count` recipients WhatsApp has confirmed the message reached. A recipient who reported only a read counts here too: WhatsApp skips the delivery receipt when someone is already looking at the chat, so waiting for one would leave that person uncounted for ever. Absent on a one-to-one message, which has no fan-out to count, and on a group message with no `recipient_count` to count against. |
+| `read_count` | `number \| null` | No | How many of the `recipient_count` recipients have opened the message. Read receipts do not move `status`, which has no `read` value; they surface here and in `read_at`. Absent on a one-to-one message, which has no fan-out to count, and on a group message with no `recipient_count` to count against. |
+| `last_error` | `object \| null` | No | Failure detail for a message that could not be delivered or was rejected. |
+| `created_at` | `string \| null` | No | When the message was accepted for delivery. |
+| `sent_at` | `string \| null \| null` | No | When the message was handed to the WhatsApp network. Null until then. |
+| `delivered_at` | `string \| null \| null` | No | When delivery was confirmed. Null until then. |
+| `read_at` | `string \| null \| null` | No | When the message was read. On an outbound message this is the recipient opening it. On an inbound one it is when Bird acknowledged the message to WhatsApp for the business, which a read receipt sets. Null until then. |
+| `cost` | `object \| null` | No | Recorded charge breakdown for a message, split into its priced components. `null` when no recorded cost breakdown is available, such as before pricing completes, when nothing was billed, or when price detail is unavailable (including when a base charge currency is unavailable even if a third-party surcharge was charged separately). A `null` cost does not prove there was no wallet debit, and an amount may not appear later; organization billing users can check posted wallet debits in **Billing and payments** &gt; **Spend** (though that view does not recover a missing per-message price). |
+| `tags` | `object[] \| null` | No | Structured `{name, value}` filter labels applied to this message. |
+| `metadata` | `object \| null` | No | Arbitrary JSON metadata stored on the message. |
+| `reference` | `string \| null` | No | The `reference` from the send request. Absent when the send set none, and on inbound messages. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  phone_number?: string | null,
+  bsuid?: string | null,
+  group_id?: string | null,
+  username?: string | null,
+  display_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phone_number?: string | null,
+  bsuid?: string | null,
+  group_id?: string | null,
+  username?: string | null,
+  display_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  slug?: string | null,
+  category?: string | null,
+  language?: string | null,
+  bid_multiplier?: number | null,
+  parameters?: {
+  } | null,
+  components?: {
+    type?: string | null,
+    parameters?: {
+      type?: string | null,
+      text?: string | null,
+      url?: string | null,
+      file_id?: string | null,
+      filename?: string | null,
+      location?: {
+        latitude?: number | null,
+        longitude?: number | null,
+        name?: string | null,
+        address?: string | null
+      } | null,
+      name?: string | null
+    }[] | null,
+    cards?: {
+      components?: {
+        type?: string | null,
+        parameters?: {
+          type?: string | null,
+          text?: string | null,
+          url?: string | null,
+          file_id?: string | null,
+          filename?: string | null,
+          location?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            address?: string | null
+          } | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+  body?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  mime_type?: string | null,
+  caption?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="video full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  mime_type?: string | null,
+  caption?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="audio full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  mime_type?: string | null,
+  voice?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sticker full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  mime_type?: string | null,
+  animated?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  mime_type?: string | null,
+  caption?: string | null,
+  filename?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null,
+  name?: string | null,
+  address?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact_cards full type">
+
+```text
+{
+  origin?: string | null,
+  vcard?: string | null,
+  name?: {
+    formatted_name?: string | null,
+    first_name?: string | null,
+    middle_name?: string | null,
+    last_name?: string | null,
+    prefix?: string | null,
+    suffix?: string | null
+  } | null,
+  org?: {
+    company?: string | null,
+    department?: string | null,
+    title?: string | null
+  } | null,
+  birthday?: string | null,
+  phone_numbers?: {
+    phone_number?: string | null,
+    type?: string | null
+  }[] | null,
+  emails?: {
+    email?: string | null,
+    type?: string | null
+  }[] | null,
+  urls?: {
+    url?: string | null,
+    type?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    country_code?: string | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="interactive full type">
+
+```text
+{
+  type?: string | null,
+  header?: {
+    type?: string | null,
+    text?: string | null,
+    url?: string | null
+  } | null,
+  body_text?: string | null,
+  footer_text?: string | null,
+  buttons?: {
+    type?: string | null,
+    quick_reply?: {
+      slug?: string | null,
+      text?: string | null
+    } | null,
+    cta_url?: {
+      text?: string | null,
+      url?: string | null
+    } | null
+  }[] | null,
+  list?: {
+    button_text?: string | null,
+    sections?: {
+      title?: string | null,
+      rows?: {
+        slug?: string | null,
+        text?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  cta_url?: {
+    text?: string | null,
+    url?: string | null
+  } | null,
+  cards?: {
+    header?: {
+      type?: string | null,
+      text?: string | null,
+      url?: string | null
+    } | null,
+    body_text?: string | null,
+    buttons?: {
+      type?: string | null,
+      quick_reply?: {
+        slug?: string | null,
+        text?: string | null
+      } | null,
+      cta_url?: {
+        text?: string | null,
+        url?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="referral full type">
+
+```text
+{
+  source_type?: string | null,
+  source_id?: string | null,
+  source_url?: string | null,
+  ctwa_clid?: string | null,
+  headline?: string | null,
+  body?: string | null,
+  media?: {
+    type?: string | null,
+    url?: string | null,
+    thumbnail_url?: string | null
+  } | null,
+  welcome_message?: string | null,
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interactive_reply full type">
+
+```text
+{
+  type?: string | null,
+  button?: {
+    slug?: string | null,
+    text?: string | null
+  } | null,
+  list?: {
+    slug?: string | null,
+    text?: string | null,
+    description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unsupported full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  emoji?: string | null,
+  from?: {
+    phone_number?: string | null,
+    bsuid?: string | null,
+    group_id?: string | null,
+    username?: string | null,
+    display_name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_error full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null,
+  meta_error_code?: string | null | null,
+  occurred_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  amount?: string | null,
+  currency_code?: string | null,
+  transaction_amount?: string | null | null,
+  passthrough_amount?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFile
+
+`whatsappMessages.getFile`
+
+Get a WhatsApp file using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappMessages.getFile({ file_id: 'waf_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the stored file, which a free-form media send or a template's media header accepts as `file_id`. |
+| `from` | `string \| null` | No | The E.164 number the file was uploaded to WhatsApp with; only a message from this number can send it. |
+| `name` | `string \| null` | No | Display filename. |
+| `mime_type` | `string \| null` | No | Media type of the file. |
+| `size` | `number \| null` | No | File size in bytes. |
+| `created_at` | `string \| null` | No | When the file was stored. |
+| `expires_at` | `string \| null` | No | When the file is removed, 30 days after it was stored. A send within 24 hours of this time is refused. |
+
+
+
+---
+
+## getFileContent
+
+`whatsappMessages.getFileContent`
+
+Download a WhatsApp file.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappMessages.getFileContent({ file_id: 'waf_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getMedia
+
+`whatsappMessages.getMedia`
+
+Get a WhatsApp message's media.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappMessages.getMedia({ message_id: 'wam_01krdgeqcxet5s7t44vh8rt9mg', media_id: 'waf_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `media_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`whatsappMessages.list`
+
+List WhatsApp messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappMessages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `created_after` | `string` | No | Limits the response to resources created at or after this timestamp. Combine it with `created_before` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `created_before` | `string` | No | Limits the response to resources created before this timestamp. Combine it with `created_after` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `status` | `(scheduled \| accepted \| sent \| delivered \| failed \| rejected \| canceled \| received)[]` | No | Filter by status. Repeat the parameter to match any of several statuses. |
+| `direction` | `outbound \| inbound` | No | Whether a message was sent from the workspace (`outbound`) or received by it (`inbound`). |
+| `to` | `string` | No | Filter by recipient, exact match. The recipient is the contact on an outbound message and your business number on an inbound one, matching the `to` each message returns. Accepts an E.164 phone number, or a business-scoped user ID to name the contact. Only a contact is ever identified by a business-scoped user ID, so `to=<business-scoped user ID>` matches outbound messages only. |
+| `from` | `string` | No | Filter by sender, exact match. The sender is your business number on an outbound message and the contact on an inbound one, matching the `from` each message returns. Accepts an E.164 phone number, or a business-scoped user ID to name the contact. Only a contact is ever identified by a business-scoped user ID, so `from=<business-scoped user ID>` matches inbound messages only. |
+| `phone_number` | `string` | No | Deprecated: use `to` or `from` instead, which also match a business-scoped user ID. Filters by contact phone number (E.164 exact match), in either direction. |
+| `bsuid` | `string` | No | Filter by business-scoped user ID (Meta identifier), matching the contact in either direction. `to` and `from` also accept one, but each matches a single end of the message. |
+| `category` | `string` | No | Meta's content classification for a template. - `authentication`: delivers one-time passcodes. - `utility`: delivers transaction-triggered updates (receipts, order status). - `marketing`: carries promotional content. The category determines the sender number and price. This is an open enum. Accept unrecognized values. |
+| `group_id` | `string` | No | — |
+| `tag` | `string[]` | No | Filter by tag. Accepts `name` to match any record carrying that tag name, or `name:value` to match a specific tag pair (for example `category:welcome`). Repeat the parameter to add more tags. A record must match every tag listed to be returned. |
+| `reference` | `string` | No | Your own reference for a message, such as an order or ticket identifier. Several messages can share one. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of WhatsApp messages, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  direction?: string | null,
+  from?: {
+    phone_number?: string | null,
+    bsuid?: string | null,
+    group_id?: string | null,
+    username?: string | null,
+    display_name?: string | null
+  } | null,
+  to?: {
+    phone_number?: string | null,
+    bsuid?: string | null,
+    group_id?: string | null,
+    username?: string | null,
+    display_name?: string | null
+  } | null,
+  template?: {
+    slug?: string | null,
+    category?: string | null,
+    language?: string | null,
+    bid_multiplier?: number | null,
+    parameters?: {
+    } | null,
+    components?: {
+      type?: string | null,
+      parameters?: {
+        type?: string | null,
+        text?: string | null,
+        url?: string | null,
+        file_id?: string | null,
+        filename?: string | null,
+        location?: {
+          latitude?: number | null,
+          longitude?: number | null,
+          name?: string | null,
+          address?: string | null
+        } | null,
+        name?: string | null
+      }[] | null,
+      cards?: {
+        components?: {
+          type?: string | null,
+          parameters?: {
+            type?: string | null,
+            text?: string | null,
+            url?: string | null,
+            file_id?: string | null,
+            filename?: string | null,
+            location?: {
+              latitude?: number | null,
+              longitude?: number | null,
+              name?: string | null,
+              address?: string | null
+            } | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  text?: {
+    body?: string | null
+  } | null,
+  image?: {
+    id?: string | null,
+    url?: string | null,
+    mime_type?: string | null,
+    caption?: string | null
+  } | null,
+  video?: {
+    id?: string | null,
+    url?: string | null,
+    mime_type?: string | null,
+    caption?: string | null
+  } | null,
+  audio?: {
+    id?: string | null,
+    url?: string | null,
+    mime_type?: string | null,
+    voice?: boolean | null
+  } | null,
+  sticker?: {
+    id?: string | null,
+    url?: string | null,
+    mime_type?: string | null,
+    animated?: boolean | null
+  } | null,
+  document?: {
+    id?: string | null,
+    url?: string | null,
+    mime_type?: string | null,
+    caption?: string | null,
+    filename?: string | null
+  } | null,
+  location?: {
+    latitude?: number | null,
+    longitude?: number | null,
+    name?: string | null,
+    address?: string | null,
+    url?: string | null
+  } | null,
+  contact_cards?: {
+    origin?: string | null,
+    vcard?: string | null,
+    name?: {
+      formatted_name?: string | null,
+      first_name?: string | null,
+      middle_name?: string | null,
+      last_name?: string | null,
+      prefix?: string | null,
+      suffix?: string | null
+    } | null,
+    org?: {
+      company?: string | null,
+      department?: string | null,
+      title?: string | null
+    } | null,
+    birthday?: string | null,
+    phone_numbers?: {
+      phone_number?: string | null,
+      type?: string | null
+    }[] | null,
+    emails?: {
+      email?: string | null,
+      type?: string | null
+    }[] | null,
+    urls?: {
+      url?: string | null,
+      type?: string | null
+    }[] | null,
+    addresses?: {
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      country_code?: string | null,
+      type?: string | null
+    }[] | null
+  }[] | null,
+  interactive?: {
+    type?: string | null,
+    header?: {
+      type?: string | null,
+      text?: string | null,
+      url?: string | null
+    } | null,
+    body_text?: string | null,
+    footer_text?: string | null,
+    buttons?: {
+      type?: string | null,
+      quick_reply?: {
+        slug?: string | null,
+        text?: string | null
+      } | null,
+      cta_url?: {
+        text?: string | null,
+        url?: string | null
+      } | null
+    }[] | null,
+    list?: {
+      button_text?: string | null,
+      sections?: {
+        title?: string | null,
+        rows?: {
+          slug?: string | null,
+          text?: string | null,
+          description?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    cta_url?: {
+      text?: string | null,
+      url?: string | null
+    } | null,
+    cards?: {
+      header?: {
+        type?: string | null,
+        text?: string | null,
+        url?: string | null
+      } | null,
+      body_text?: string | null,
+      buttons?: {
+        type?: string | null,
+        quick_reply?: {
+          slug?: string | null,
+          text?: string | null
+        } | null,
+        cta_url?: {
+          text?: string | null,
+          url?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  in_reply_to_message_id?: string | null,
+  referral?: {
+    source_type?: string | null,
+    source_id?: string | null,
+    source_url?: string | null,
+    ctwa_clid?: string | null,
+    headline?: string | null,
+    body?: string | null,
+    media?: {
+      type?: string | null,
+      url?: string | null,
+      thumbnail_url?: string | null
+    } | null,
+    welcome_message?: string | null,
+    ref?: string | null
+  } | null,
+  interactive_reply?: {
+    type?: string | null,
+    button?: {
+      slug?: string | null,
+      text?: string | null
+    } | null,
+    list?: {
+      slug?: string | null,
+      text?: string | null,
+      description?: string | null
+    } | null
+  } | null,
+  unsupported?: {
+    type?: string | null
+  } | null,
+  reactions?: {
+    emoji?: string | null,
+    from?: {
+      phone_number?: string | null,
+      bsuid?: string | null,
+      group_id?: string | null,
+      username?: string | null,
+      display_name?: string | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  origin?: string | null,
+  recipient_count?: number | null,
+  delivered_count?: number | null,
+  read_count?: number | null,
+  last_error?: {
+    code?: string | null,
+    description?: string | null,
+    meta_error_code?: string | null | null,
+    occurred_at?: string | null
+  } | null | null,
+  created_at?: string | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  read_at?: string | null | null,
+  cost?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null | null,
+    passthrough_amount?: string | null | null
+  } | null | null,
+  tags?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  metadata?: {
+  } | null,
+  reference?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`whatsappMessages.listEvents`
+
+List events for a WhatsApp message.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappMessages.listEvents({ message_id: 'wam_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `type` | `string` | No | Message timeline event type: - `whatsapp.accepted`: The API accepted the request. - `whatsapp.sent`: The message reached the WhatsApp network. - `whatsapp.delivered`: Delivery to the recipient's device was confirmed. - `whatsapp.read`: The message was read. On an outbound message the recipient opened it; on an inbound one Bird acknowledged it to WhatsApp for the business, which is what a read receipt records. - `whatsapp.failed`: Delivery failed permanently. - `whatsapp.rejected`: The message was refused before sending and not charged. - `whatsapp.received`: An inbound message arrived from the contact. This is an open enum. Accept unrecognized values. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Timeline events for this WhatsApp message, in chronological order. The timeline is bounded and returned in full; this list is not paginated. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  occurred_at?: string | null,
+  recipient?: {
+    phone_number?: string | null,
+    bsuid?: string | null,
+    group_id?: string | null,
+    username?: string | null,
+    display_name?: string | null
+  } | null,
+  error?: {
+    code?: string | null,
+    description?: string | null,
+    meta_error_code?: string | null | null,
+    occurred_at?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReactionEvents
+
+`whatsappMessages.listReactionEvents`
+
+List reaction events for a WhatsApp message.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappMessages.listReactionEvents({ message_id: 'wam_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Changes to this message's reactions, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  emoji?: string | null | null,
+  status?: string | null,
+  from?: {
+    phone_number?: string | null,
+    bsuid?: string | null,
+    group_id?: string | null,
+    username?: string | null,
+    display_name?: string | null
+  } | null,
+  error?: {
+    code?: string | null,
+    description?: string | null,
+    meta_error_code?: string | null | null,
+    occurred_at?: string | null
+  } | null | null,
+  occurred_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`whatsappMessages.send`
+
+Send a WhatsApp message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.whatsappMessages.send({
+	from: '+14155550101',
+	to: '+14155550100',
+	text: { body: 'Your order is on the way.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `to` | `string` | Yes | Recipient E.164 number, business-scoped user ID (BSUID, such as `US.13491208655302741918`), or group ID (such as `wag_01krdgeqcxet5s7t44vh8rt9mg`). OTP templates require a phone number. For replies, use the inbound sender identity and receiving business number. |
+| `from` | `string` | No | Connected E.164 number owned by this workspace; for authored templates, use the same WhatsApp Business Account. Omit for Bird-managed templates and groups; required otherwise. |
+| `template` | `object` | No | Required outside the customer service window. Groups accept workspace-authored, non-authentication templates only. |
+| `text` | `object` | No | Free-form text; requires an open customer service window. |
+| `image` | `object` | No | Free-form image; requires an open customer service window. |
+| `video` | `object` | No | Free-form video; requires an open customer service window. |
+| `audio` | `object` | No | Free-form audio; requires an open customer service window. |
+| `sticker` | `object` | No | Free-form sticker; requires an open customer service window. |
+| `document` | `object` | No | Free-form document; requires an open customer service window. |
+| `location` | `object` | No | Free-form location; requires an open customer service window. |
+| `interactive` | `object` | No | Reply buttons, a list, a link button, media cards, or a location/contact request. Requires an open customer service window; unsupported for groups. |
+| `contact_cards` | `object[]` | No | Up to five cards. Each name needs `formatted_name` and another name part. Requires an open customer service window. |
+| `in_reply_to_message_id` | `string` | No | Message to quote, from this conversation (`to` and `from`) within the last 15 days. |
+| `tags` | `object[]` | No | Up to 20 `{name, value}` labels, filterable by name. Use for low-cardinality dimensions such as category; put other context in `metadata`. |
+| `metadata` | `object` | No | Per-message JSON context, such as internal IDs, returned on reads. Maximum 2 KB serialized. Use `tags` for filterable labels. |
+| `reference` | `string` | No | Identifier matched exactly by the message list's `reference` filter; returned on reads and webhooks. May be shared by multiple messages. Put non-searchable context in `metadata`. |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id?: string,
+  slug?: string,
+  language?: string,
+  bid_multiplier?: number,
+  parameters?: {
+  },
+  components?: {
+    type: string,
+    parameters?: {
+      type: string,
+      text?: string,
+      url?: string,
+      file_id?: string,
+      filename?: string,
+      location?: {
+        latitude: number,
+        longitude: number,
+        name?: string,
+        address?: string
+      },
+      name?: string
+    }[],
+    cards?: {
+      components: {
+        type: string,
+        parameters?: {
+          type: string,
+          text?: string,
+          url?: string,
+          file_id?: string,
+          filename?: string,
+          location?: {
+            latitude: number,
+            longitude: number,
+            name?: string,
+            address?: string
+          },
+          name?: string
+        }[]
+      }[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+  body: string,
+  preview_url?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  url?: string,
+  file_id?: string,
+  caption?: string
+}
+```
+</Accordion>
+
+<Accordion title="video full type">
+
+```text
+{
+  url?: string,
+  file_id?: string,
+  caption?: string
+}
+```
+</Accordion>
+
+<Accordion title="audio full type">
+
+```text
+{
+  url?: string,
+  file_id?: string,
+  voice?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sticker full type">
+
+```text
+{
+  url?: string,
+  file_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  url?: string,
+  file_id?: string,
+  caption?: string,
+  filename?: string
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  latitude: number,
+  longitude: number,
+  name?: string,
+  address?: string
+}
+```
+</Accordion>
+
+<Accordion title="interactive full type">
+
+```text
+{
+  type: button,
+  body_text?: any,
+  buttons: any,
+  list?: any,
+  cta_url?: any,
+  cards?: any
+} | {
+  type: list,
+  header?: {
+    type?: text,
+    url?: any
+  },
+  buttons?: any,
+  cta_url?: any,
+  cards?: any
+} | {
+  type: cta_url,
+  body_text?: any,
+  buttons?: any,
+  list?: any,
+  cards?: any
+} | {
+  type: carousel,
+  body_text?: any,
+  header?: any,
+  footer_text?: any,
+  buttons?: any,
+  list?: any,
+  cta_url?: any
+} | {
+  type: location_request_message,
+  body_text?: any,
+  header?: any,
+  footer_text?: any,
+  buttons?: any,
+  list?: any,
+  cta_url?: any,
+  cards?: any
+} | {
+  type: request_contact_info,
+  body_text?: any,
+  header?: any,
+  footer_text?: any,
+  buttons?: any,
+  list?: any,
+  cta_url?: any,
+  cards?: any
+}
+```
+</Accordion>
+
+<Accordion title="contact_cards full type">
+
+```text
+{
+  name: {
+    formatted_name: string,
+    first_name?: string,
+    middle_name?: string,
+    last_name?: string,
+    prefix?: string,
+    suffix?: string
+  },
+  org?: {
+    company?: string,
+    department?: string,
+    title?: string
+  },
+  birthday?: string,
+  phone_numbers?: {
+    phone_number: string,
+    type?: string
+  }[],
+  emails?: {
+    email: string,
+    type?: string
+  }[],
+  urls?: {
+    url: string,
+    type?: string
+  }[],
+  addresses?: {
+    street?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string,
+    country_code?: string,
+    type?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | Whether the message was sent by the business (`outbound`) or received from the contact (`inbound`). |
+| `from` | `object \| null` | No | Sender of the message. On outbound messages, the business number it was sent from; on inbound, the WhatsApp contact. |
+| `to` | `object \| null` | No | Recipient of the message. On outbound messages, the WhatsApp contact; on inbound, the business number. |
+| `template` | `object \| null` | No | The template the message was sent from. For authentication templates the filled-in values are not returned. |
+| `text` | `object \| null` | No | Text the message carried. |
+| `image` | `object \| null` | No | Image the message carried. |
+| `video` | `object \| null` | No | Video the message carried. |
+| `audio` | `object \| null` | No | Audio the message carried. |
+| `sticker` | `object \| null` | No | Sticker the message carried. |
+| `document` | `object \| null` | No | Document the message carried. |
+| `location` | `object \| null` | No | Location the message carried. |
+| `contact_cards` | `object[] \| null` | No | Contact cards on this message: cards the contact shared, either by tapping a button that asked for their number or by sending one from their address book, or the cards this workspace sent. |
+| `interactive` | `object \| null` | No | Interactive content the message carried. Outbound only: a contact cannot send one. A tap on a reply button or a list row reads back as `interactive_reply` on the contact's inbound message; a `cta_url` link sends nothing back, and the two request kinds are answered by an inbound `location` or `contact_cards` message. |
+| `in_reply_to_message_id` | `string \| null` | No | The message this one answers. On an inbound message it is what WhatsApp reports as the reply's target: a tap on a button or a list row, and equally a text or media message the contact sent as a quoted reply. An outbound message echoes the `in_reply_to_message_id` it was sent with. Absent when the message answers nothing, and absent on an inbound message whose target we cannot match to a message we hold, which is the case for one sent before this workspace started recording them or one already past the 15-day window we keep provider ids for. |
+| `referral` | `object \| null` | No | The Click-to-WhatsApp ad or post the contact tapped before sending this message. Present only on the inbound message sent from it. Later messages in the conversation have none, and another tap sends a new one. |
+| `interactive_reply` | `object \| null` | No | What the contact tapped, on a message answering an interactive message or a template's quick-reply button. Inbound only. |
+| `unsupported` | `object \| null` | No | Set when a message that did not come from a Bird send carries content we do not model, naming the WhatsApp content type so the message is not silently empty. Never on a message sent through Bird. |
+| `reactions` | `object[] \| null` | No | Emoji reactions standing on this message right now, one per sender. Absent when the message has none. A reaction that was replaced by a different emoji, or taken back, is not listed; the message's reaction log keeps that history. WhatsApp accepts a reaction on a message up to 30 days old, and we keep provider ids for 15, so a reaction placed on a message older than that cannot be matched to it and does not appear here. |
+| `status` | `string \| null` | No | Delivery status: - `accepted`: Accepted and queued for sending. - `sent`: Handed to the WhatsApp network. - `delivered`: Confirmed as delivered to the recipient's device. - `failed`: Permanently failed. - `rejected`: Refused before sending and not charged. - `received`: Received as an inbound message. - `scheduled`: Reserved and not returned. - `canceled`: Reserved and not returned. Read receipts appear in `read_at` and `whatsapp.read` events, in both directions: the recipient opening an outbound message, and the business acknowledging an inbound one. |
+| `origin` | `string \| null` | No | Where the message came from when it did not come through Bird live. Absent when your workspace sent the message through Bird, or the contact sent it to Bird. |
+| `recipient_count` | `number \| null` | No | How many recipients a group send was addressed to, taken when the send was accepted. It is the group's membership at that moment, not its membership now: someone joining through the invite link while the message is in flight does not receive it and does not change this count. Absent on a one-to-one message, along with `delivered_count` and `read_count`. A message with one recipient has no fan-out to report, and its delivery is what `status`, `delivered_at` and `read_at` already say. Absent for the same reason on a group message sent before Bird recorded the count, and on a send to a group nobody had joined yet: there is no denominator to report, and none can be recovered after the fact, since membership has moved on. `to.group_id` is what tells a group message from a one-to-one one in every case, including those two. With no denominator to resolve against, `status` is read as stored, the way a one-to-one message's is: it reaches `sent` when the message is handed to WhatsApp and stops there, because delivery is confirmed per participant and a send with no participants collects no confirmations. It is also the denominator `status` is resolved against: on a group message `status` reports the furthest point *every* recipient has reached, so it turns `delivered` only once `delivered_count` equals this number, and stays `sent` while some have confirmed and others have not. `failed` and `rejected` are never per recipient: there is one hand-off to the WhatsApp network and one way for that to be refused. `delivered_at` and `read_at` are the first recipient's, not the last. |
+| `delivered_count` | `number \| null` | No | How many of the `recipient_count` recipients WhatsApp has confirmed the message reached. A recipient who reported only a read counts here too: WhatsApp skips the delivery receipt when someone is already looking at the chat, so waiting for one would leave that person uncounted for ever. Absent on a one-to-one message, which has no fan-out to count, and on a group message with no `recipient_count` to count against. |
+| `read_count` | `number \| null` | No | How many of the `recipient_count` recipients have opened the message. Read receipts do not move `status`, which has no `read` value; they surface here and in `read_at`. Absent on a one-to-one message, which has no fan-out to count, and on a group message with no `recipient_count` to count against. |
+| `last_error` | `object \| null` | No | Failure detail for a message that could not be delivered or was rejected. |
+| `created_at` | `string \| null` | No | When the message was accepted for delivery. |
+| `sent_at` | `string \| null \| null` | No | When the message was handed to the WhatsApp network. Null until then. |
+| `delivered_at` | `string \| null \| null` | No | When delivery was confirmed. Null until then. |
+| `read_at` | `string \| null \| null` | No | When the message was read. On an outbound message this is the recipient opening it. On an inbound one it is when Bird acknowledged the message to WhatsApp for the business, which a read receipt sets. Null until then. |
+| `cost` | `object \| null` | No | Recorded charge breakdown for a message, split into its priced components. `null` when no recorded cost breakdown is available, such as before pricing completes, when nothing was billed, or when price detail is unavailable (including when a base charge currency is unavailable even if a third-party surcharge was charged separately). A `null` cost does not prove there was no wallet debit, and an amount may not appear later; organization billing users can check posted wallet debits in **Billing and payments** &gt; **Spend** (though that view does not recover a missing per-message price). |
+| `tags` | `object[] \| null` | No | Structured `{name, value}` filter labels applied to this message. |
+| `metadata` | `object \| null` | No | Arbitrary JSON metadata stored on the message. |
+| `reference` | `string \| null` | No | The `reference` from the send request. Absent when the send set none, and on inbound messages. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  phone_number?: string | null,
+  bsuid?: string | null,
+  group_id?: string | null,
+  username?: string | null,
+  display_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phone_number?: string | null,
+  bsuid?: string | null,
+  group_id?: string | null,
+  username?: string | null,
+  display_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  slug?: string | null,
+  category?: string | null,
+  language?: string | null,
+  bid_multiplier?: number | null,
+  parameters?: {
+  } | null,
+  components?: {
+    type?: string | null,
+    parameters?: {
+      type?: string | null,
+      text?: string | null,
+      url?: string | null,
+      file_id?: string | null,
+      filename?: string | null,
+      location?: {
+        latitude?: number | null,
+        longitude?: number | null,
+        name?: string | null,
+        address?: string | null
+      } | null,
+      name?: string | null
+    }[] | null,
+    cards?: {
+      components?: {
+        type?: string | null,
+        parameters?: {
+          type?: string | null,
+          text?: string | null,
+          url?: string | null,
+          file_id?: string | null,
+          filename?: string | null,
+          location?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            address?: string | null
+          } | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+  body?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  mime_type?: string | null,
+  caption?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="video full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  mime_type?: string | null,
+  caption?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="audio full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  mime_type?: string | null,
+  voice?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sticker full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  mime_type?: string | null,
+  animated?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  mime_type?: string | null,
+  caption?: string | null,
+  filename?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null,
+  name?: string | null,
+  address?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact_cards full type">
+
+```text
+{
+  origin?: string | null,
+  vcard?: string | null,
+  name?: {
+    formatted_name?: string | null,
+    first_name?: string | null,
+    middle_name?: string | null,
+    last_name?: string | null,
+    prefix?: string | null,
+    suffix?: string | null
+  } | null,
+  org?: {
+    company?: string | null,
+    department?: string | null,
+    title?: string | null
+  } | null,
+  birthday?: string | null,
+  phone_numbers?: {
+    phone_number?: string | null,
+    type?: string | null
+  }[] | null,
+  emails?: {
+    email?: string | null,
+    type?: string | null
+  }[] | null,
+  urls?: {
+    url?: string | null,
+    type?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    country_code?: string | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="interactive full type">
+
+```text
+{
+  type?: string | null,
+  header?: {
+    type?: string | null,
+    text?: string | null,
+    url?: string | null
+  } | null,
+  body_text?: string | null,
+  footer_text?: string | null,
+  buttons?: {
+    type?: string | null,
+    quick_reply?: {
+      slug?: string | null,
+      text?: string | null
+    } | null,
+    cta_url?: {
+      text?: string | null,
+      url?: string | null
+    } | null
+  }[] | null,
+  list?: {
+    button_text?: string | null,
+    sections?: {
+      title?: string | null,
+      rows?: {
+        slug?: string | null,
+        text?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  cta_url?: {
+    text?: string | null,
+    url?: string | null
+  } | null,
+  cards?: {
+    header?: {
+      type?: string | null,
+      text?: string | null,
+      url?: string | null
+    } | null,
+    body_text?: string | null,
+    buttons?: {
+      type?: string | null,
+      quick_reply?: {
+        slug?: string | null,
+        text?: string | null
+      } | null,
+      cta_url?: {
+        text?: string | null,
+        url?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="referral full type">
+
+```text
+{
+  source_type?: string | null,
+  source_id?: string | null,
+  source_url?: string | null,
+  ctwa_clid?: string | null,
+  headline?: string | null,
+  body?: string | null,
+  media?: {
+    type?: string | null,
+    url?: string | null,
+    thumbnail_url?: string | null
+  } | null,
+  welcome_message?: string | null,
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interactive_reply full type">
+
+```text
+{
+  type?: string | null,
+  button?: {
+    slug?: string | null,
+    text?: string | null
+  } | null,
+  list?: {
+    slug?: string | null,
+    text?: string | null,
+    description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unsupported full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  emoji?: string | null,
+  from?: {
+    phone_number?: string | null,
+    bsuid?: string | null,
+    group_id?: string | null,
+    username?: string | null,
+    display_name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_error full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null,
+  meta_error_code?: string | null | null,
+  occurred_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  amount?: string | null,
+  currency_code?: string | null,
+  transaction_amount?: string | null | null,
+  passthrough_amount?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendReadReceipt
+
+`whatsappMessages.sendReadReceipt`
+
+Mark a WhatsApp message as read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.whatsappMessages.sendReadReceipt({ message_id: 'wam_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `typing_indicator` | `boolean` | No | Show a typing indicator to the contact as well as marking the message read. WhatsApp clears it when you send your next message, or after 25 seconds, whichever comes first. Only ask for one if you are about to reply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `typing_indicator` | `boolean \| null` | No | Whether a typing indicator was requested alongside the read receipt. |
+
+
+
+---
+
+## upsertReaction
+
+`whatsappMessages.upsertReaction`
+
+React to a WhatsApp message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.whatsappMessages.upsertReaction({ message_id: 'wam_01krdgeqcxet5s7t44vh8rt9mg', emoji: '👍' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `emoji` | `string` | Yes | The emoji to place, as the character itself. Replaces your existing reaction on this message if you have one. To take a reaction back entirely, delete it rather than sending an empty value. WhatsApp takes exactly one emoji, so a value carrying more than one is refused with a `422` rather than sent. The length cap is generous because a single joined emoji is many code points: a couple-kissing one carrying two skin tones is ten, which is why the cap alone cannot express the limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `emoji` | `string \| null` | No | The emoji as accepted, echoing the one the request carried. |
+
+
+
+---
+

@@ -1,0 +1,2552 @@
+{
+  "id": "typefully",
+  "displayName": "Typefully",
+  "description": "Write, schedule and publish posts and threads to X, LinkedIn, Threads, Bluesky, Mastodon and Substack Notes from Typefully drafts, and manage social sets, tags, media uploads, the posting queue, draft comments and engagements through the Typefully API v2.",
+  "npmPackageName": "@corsair-dev/typefully",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 29,
+    "webhooks": 7,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "typefully.api.comments.add",
+      "shortPath": "comments.add",
+      "description": "Adds a comment to an existing comment thread on a draft and returns the whole thread. Needs WRITE access to the social set.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "comment_thread_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "Plain-text comment body. The server derives the stored rich_text from this."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the comment thread."
+          },
+          {
+            "key": "draft_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Identifier of the draft this comment thread belongs to."
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Platform the comment thread is anchored on."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Resolution status of the comment thread."
+          },
+          {
+            "key": "selected_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The text the comment thread was originally anchored to. Captured when the thread was created and not re-derived afterwards, so it may not match the current post text if the post has been edited. Null for threads that were created against a whole post rather than a specific span."
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ id?: string | null, text?: string | null, created_at?: string | null, user?: { id?: number | null, name?: string | null, profile_image_url?: string | null | null } | null }[] | null",
+            "description": "Comments in the thread, ordered by `created_at`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.comments.createThread",
+      "shortPath": "comments.createThread",
+      "description": "Create a new comment thread on a draft. A comment thread is the anchored discussion container; comments are the messages inside the thread. For post platforms (`x`, `linkedin`, `mastodon`, `threads`, `bluesky`, `substack`), provide `post_index` and anchor to a substring of that post's visible text using `selected_text`. Use `occurrence` to disambiguate when the same substring appears more than once; omit it to anchor on the first match.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "post_index",
+            "optional": true,
+            "type": "number | number | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "x | linkedin | mastodon | threads | bluesky | substack | null | x_article"
+          },
+          {
+            "key": "selected_text",
+            "optional": false,
+            "type": "string | string"
+          },
+          {
+            "key": "occurrence",
+            "optional": true,
+            "type": "number | number"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "Plain-text comment body. The server derives the stored rich_text from this."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the comment thread."
+          },
+          {
+            "key": "draft_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Identifier of the draft this comment thread belongs to."
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Platform the comment thread is anchored on."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Resolution status of the comment thread."
+          },
+          {
+            "key": "selected_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The text the comment thread was originally anchored to. Captured when the thread was created and not re-derived afterwards, so it may not match the current post text if the post has been edited. Null for threads that were created against a whole post rather than a specific span."
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ id?: string | null, text?: string | null, created_at?: string | null, user?: { id?: number | null, name?: string | null, profile_image_url?: string | null | null } | null }[] | null",
+            "description": "Comments in the thread, ordered by `created_at`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.comments.delete",
+      "shortPath": "comments.delete",
+      "description": "Deletes a comment from a comment thread. If `comment_id` identifies the *root* (oldest) comment, the entire thread is deleted and the corresponding comment markers are removed from the text. Required permission: Authorship of the comment or WRITE access on the social set.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "comment_thread_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "comment_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Typefully accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.comments.deleteThread",
+      "shortPath": "comments.deleteThread",
+      "description": "Deletes a comment thread with all its comments and removes its markers from the draft's text. Needs authorship of the thread or WRITE access to the social set.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "comment_thread_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Typefully accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.comments.listThreads",
+      "shortPath": "comments.listThreads",
+      "description": "Retrieve comment threads attached to a draft, ordered by creation time. Each thread includes the original `selected_text` snapshot and the full ordered list of comments. By default this endpoint returns only unresolved threads (`status=unresolved`). Use `status=resolved` to list resolved threads or `status=all` to list both unresolved and resolved threads.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "x | linkedin | mastodon | threads | bluesky | substack | x_article | null",
+            "description": "Optional platform filter."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "unresolved | resolved | all",
+            "description": "Resolution filter. Defaults to `unresolved`, so resolved threads are omitted unless you request `resolved` or `all`."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: string | null, draft_id?: number | null, platform?: string | null, status?: string | null, selected_text?: string | null | null, comments?: { id?: string | null, text?: string | null, created_at?: string | null, user?: { id?: number | null, name?: string | null, profile_image_url?: string | null | null } | null }[] | null }[] | null",
+            "description": "Comment threads in the current page."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of comment threads available."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Items per page used for this request."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null",
+            "description": "Current offset value."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL for the next page (null on last page)."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL for the previous page (null on first page)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.comments.resolveThread",
+      "shortPath": "comments.resolveThread",
+      "description": "Resolves a comment thread on a draft and removes its markers from the draft's text. Needs authorship of the thread or WRITE access to the social set.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "comment_thread_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the comment thread."
+          },
+          {
+            "key": "draft_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Identifier of the draft this comment thread belongs to."
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Platform the comment thread is anchored on."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Resolution status of the comment thread."
+          },
+          {
+            "key": "selected_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The text the comment thread was originally anchored to. Captured when the thread was created and not re-derived afterwards, so it may not match the current post text if the post has been edited. Null for threads that were created against a whole post rather than a specific span."
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ id?: string | null, text?: string | null, created_at?: string | null, user?: { id?: number | null, name?: string | null, profile_image_url?: string | null | null } | null }[] | null",
+            "description": "Comments in the thread, ordered by `created_at`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.comments.update",
+      "shortPath": "comments.update",
+      "description": "Changes the plain text of one of your comments and returns the whole thread. Only the comment's author can edit it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "comment_thread_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "comment_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "Plain-text comment body. The server derives the stored rich_text from this."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the comment thread."
+          },
+          {
+            "key": "draft_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Identifier of the draft this comment thread belongs to."
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Platform the comment thread is anchored on."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Resolution status of the comment thread."
+          },
+          {
+            "key": "selected_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The text the comment thread was originally anchored to. Captured when the thread was created and not re-derived afterwards, so it may not match the current post text if the post has been edited. Null for threads that were created against a whole post rather than a specific span."
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ id?: string | null, text?: string | null, created_at?: string | null, user?: { id?: number | null, name?: string | null, profile_image_url?: string | null | null } | null }[] | null",
+            "description": "Comments in the thread, ordered by `created_at`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.drafts.create",
+      "shortPath": "drafts.create",
+      "description": "Creates a draft for one or more platforms (X, LinkedIn, Mastodon, Threads, Bluesky, Substack Notes, or an X Article on its own). Without `publish_at` or `plan_at` it stays a draft; `plan_at` dates it without publishing; `publish_at` schedules it or, with \"now\", publishes it at once. `share: true` makes a public share URL. The account's Auto-Retweet, Auto-Plug and Natural Posting Time settings apply. Scheduling and publishing need PUBLISH access.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "platforms",
+            "optional": false,
+            "type": "{ x?: { enabled: boolean, posts?: { text: string, media_ids?: string[], hide_link_preview?: boolean | null, quote_post_url?: string | null, subscribers_only?: boolean, reply_settings?: following | mentionedUsers | subscribers | verified | null, paid_partnership?: boolean, made_with_ai?: boolean }[], settings?: { reply_to_url?: string | null, community_id?: string | null, share_with_followers?: boolean | null } | null } | null, linkedin?: { enabled: boolean, posts?: { text: string, media_ids?: string[], hide_link_preview?: boolean | null, linkedin_reshare_target?: string | null }[], settings?: { first_comment?: string | null } | null } | null, mastodon?: { enabled: boolean, posts?: { text: string, media_ids?: string[], hide_link_preview?: boolean | null, quote_post_url?: string | null }[], settings?: {} | null } | null, threads?: { enabled: boolean, posts?: { text: string, media_ids?: string[], hide_link_preview?: boolean | null, quote_post_url?: string | null }[], settings?: {} | null } | null, bluesky?: { enabled: boolean, posts?: { text: string, media_ids?: string[], hide_link_preview?: boolean | null, quote_post_url?: string | null }[], settings?: {} | null } | null, substack?: { enabled: boolean, posts?: { text: string, media_ids?: string[], hide_link_preview?: boolean | null, quote_post_url?: string | null }[], settings?: {} | null } | null, x_article?: { content_markdown?: string | null, cover_media_id?: string | null } | null }",
+            "description": "Schema for all platform configurations"
+          },
+          {
+            "key": "draft_title",
+            "optional": true,
+            "type": "string | null",
+            "description": "Draft title, for internal organization only; not posted to social media."
+          },
+          {
+            "key": "scratchpad_text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Plain text scratchpad notes for the draft. Formatting is stripped."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tag slugs (not names). Tags must already exist in the social set - list them via /tags."
+          },
+          {
+            "key": "share",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to generate a public share URL for this draft. When true, anyone with the URL can view the draft content."
+          },
+          {
+            "key": "publish_at",
+            "optional": true,
+            "type": "string | now | next-free-slot | null",
+            "description": "When to publish: \"now\" (immediate), \"next-free-slot\" (next available posting slot), or a future ISO 8601 datetime with timezone. Omit to save as a draft. Mutually exclusive with `plan_at`. \"now\" is asynchronous: the response returns `publish_state`=\"in_progress\" while `status` stays \"draft\" and published URLs are null - success, not failure; poll GET /drafts/{id} until `publish_state`=\"finished\", then read `status` and the published URLs."
+          },
+          {
+            "key": "plan_at",
+            "optional": true,
+            "type": "string | next-free-slot | null",
+            "description": "When to plan the draft. A planned draft is dated but inert: it shows on the queue and calendar at its date but never auto-publishes until confirmed by later setting `publish_at`. Accepts \"next-free-slot\" or a future ISO 8601 datetime with timezone (\"now\" is not valid). Mutually exclusive with `publish_at`. Omit to save as a plain draft."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique identifier for the draft"
+          },
+          {
+            "key": "social_set_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "ID of the social set (account) this draft belongs to"
+          },
+          {
+            "key": "draft_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Deprecated: Use 'id' instead. Unique identifier for the draft."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current status of the draft. 'draft' = saved but not scheduled. 'scheduled' = queued to auto-publish at its scheduled_date. 'planned' = dated but inert: it has a scheduled_date but will NOT auto-publish until confirmed (by setting publish_at). A planned draft whose scheduled_date has passed is NOT overdue and NOT a failure - it simply hasn't been confirmed; replan it or confirm it. 'publishing' = a publish is in flight (transient). 'published' = successfully posted. 'error' = publishing failed. This reflects the stored draft lifecycle; it does not flip to 'publishing' while an immediate publish is in flight - use `publish_state` to track that."
+          },
+          {
+            "key": "publish_state",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Async publish-progress signal, separate from `status`. null = no publish initiated; 'in_progress' = at least one platform is currently being posted; 'finished' = publishing has completed for all platforms. 'finished' means the job is done, not that it succeeded - read `status` and the per-platform published URLs (x_published_url, etc.) for the outcome. After publish_at=\"now\", poll GET /drafts/{id} until publish_state is 'finished'."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the draft was created (ISO 8601 format in UTC)"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the draft was last edited (ISO 8601 format in UTC). Null if never edited."
+          },
+          {
+            "key": "scheduled_date",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the draft is scheduled to publish - or, for planned drafts, the inert planned date (ISO 8601 in UTC). Null if the draft has no date."
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the draft was published on any enabled platform (ISO 8601 format in UTC). Null if not yet published."
+          },
+          {
+            "key": "draft_title",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Human-readable title for the draft. This is for internal organization only and is not posted to social media."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "List of tag slugs (not names) associated with this draft. Use the /tags endpoint to get available tags with their slugs."
+          },
+          {
+            "key": "preview",
+            "optional": true,
+            "type": "string | null",
+            "description": "Text preview of the draft, smart-trimmed with a 100-character limit"
+          },
+          {
+            "key": "share_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Public share URL for the draft. Null if the draft is not publicly shared."
+          },
+          {
+            "key": "private_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Private URL for accessing the draft in Typefully. Can be shared with team members without requiring public sharing."
+          },
+          {
+            "key": "platforms",
+            "optional": true,
+            "type": "{ x?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, quote_post_url?: string | null | null, subscribers_only?: boolean | null, reply_settings?: string | null | null, paid_partnership?: boolean | null, made_with_ai?: boolean | null, hide_link_preview?: boolean | null }[] | null, settings?: { reply_to_url?: string | null | null, community_id?: string | null | null, share_with_followers?: boolean | null | null } | null | null } | { enabled?: false | null } | null | null, linkedin?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, linkedin_reshare_urn?: string | null | null, hide_link_preview?: boolean | null }[] | null, settings?: { first_comment?: string | null | null } | null | null } | { enabled?: false | null } | null | null, mastodon?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, hide_link_preview?: boolean | null, quote_post_url?: string | null | null }[] | null, settings?: {} | null | null } | { enabled?: false | null } | null | null, threads?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, hide_link_preview?: boolean | null, quote_post_url?: string | null | null }[] | null, settings?: {} | null | null } | { enabled?: false | null } | null | null, bluesky?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, hide_link_preview?: boolean | null, quote_post_url?: string | null | null }[] | null, settings?: {} | null | null } | { enabled?: false | null } | null | null, substack?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, hide_link_preview?: boolean | null, quote_post_url?: string | null | null }[] | null, settings?: {} | null | null } | { enabled?: false | null } | null | null, x_article?: { content_markdown?: string | null, cover_media_id?: string | null | null } | null | null } | null",
+            "description": "Schema for platform configurations in responses (no validation limits)"
+          },
+          {
+            "key": "x_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on X (Twitter). Null if not published to X or URL not available."
+          },
+          {
+            "key": "linkedin_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on LinkedIn. Null if not published to LinkedIn or URL not available."
+          },
+          {
+            "key": "mastodon_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on Mastodon. Null if not published to Mastodon or URL not available."
+          },
+          {
+            "key": "threads_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on Threads. Null if not published to Threads or URL not available."
+          },
+          {
+            "key": "bluesky_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on Bluesky. Null if not published to Bluesky or URL not available."
+          },
+          {
+            "key": "substack_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published note on Substack. Null if not published to Substack or URL not available."
+          },
+          {
+            "key": "x_article_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published X Article. Null if not published or URL not available."
+          },
+          {
+            "key": "x_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to X (ISO 8601 format in UTC). Null if not published to X."
+          },
+          {
+            "key": "linkedin_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to LinkedIn (ISO 8601 format in UTC). Null if not published to LinkedIn."
+          },
+          {
+            "key": "mastodon_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to Mastodon (ISO 8601 format in UTC). Null if not published to Mastodon."
+          },
+          {
+            "key": "threads_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to Threads (ISO 8601 format in UTC). Null if not published to Threads."
+          },
+          {
+            "key": "bluesky_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to Bluesky (ISO 8601 format in UTC). Null if not published to Bluesky."
+          },
+          {
+            "key": "substack_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the note was published to Substack (ISO 8601 format in UTC). Null if not published to Substack."
+          },
+          {
+            "key": "x_article_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the X Article was published (ISO 8601 format in UTC). Null if not published."
+          },
+          {
+            "key": "scratchpad_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Plain text scratchpad notes for the draft. Formatting is stripped."
+          },
+          {
+            "key": "parent_draft_id",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Draft this engagement publishes after (its parent). Null if not an engagement."
+          },
+          {
+            "key": "parent_social_set_id",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Social set of the parent draft. Null if not an engagement."
+          },
+          {
+            "key": "parent_offset_seconds",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Seconds after the parent this engagement publishes. Null if not an engagement."
+          },
+          {
+            "key": "engagement_kind",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "'quote' = the first post quotes the parent's post. Null if not an engagement."
+          },
+          {
+            "key": "follows_parent",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True until the parent publishes: status and scheduled_date follow the parent (its date + offset), and schedule changes or publishing are rejected."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.drafts.delete",
+      "shortPath": "drafts.delete",
+      "description": "Deletes a draft in any status (draft, error, scheduled, published, publishing); deleting a scheduled draft cancels its post. Needs WRITE access to the social set.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Typefully accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.drafts.get",
+      "shortPath": "drafts.get",
+      "description": "Returns a draft with its content for every platform, status and dates. If it has comment threads, `posts[*].text` (and an X Article's `content_markdown`) carries Typefully's comment-thread markers: keep them exactly when sending the text back with drafts.update, or pass `exclude_comment_markers=true` for display only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "exclude_comment_markers",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, render `posts[*].text` as plain user-visible text without `<typ:comment-thread>` markers, and render X Article `content_markdown` without comment markers. Use only for read-only flows (LLM context windows, exports). The default (false) emits markers so a round-trip back to PATCH preserves comment anchors."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique identifier for the draft"
+          },
+          {
+            "key": "social_set_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "ID of the social set (account) this draft belongs to"
+          },
+          {
+            "key": "draft_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Deprecated: Use 'id' instead. Unique identifier for the draft."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current status of the draft. 'draft' = saved but not scheduled. 'scheduled' = queued to auto-publish at its scheduled_date. 'planned' = dated but inert: it has a scheduled_date but will NOT auto-publish until confirmed (by setting publish_at). A planned draft whose scheduled_date has passed is NOT overdue and NOT a failure - it simply hasn't been confirmed; replan it or confirm it. 'publishing' = a publish is in flight (transient). 'published' = successfully posted. 'error' = publishing failed. This reflects the stored draft lifecycle; it does not flip to 'publishing' while an immediate publish is in flight - use `publish_state` to track that."
+          },
+          {
+            "key": "publish_state",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Async publish-progress signal, separate from `status`. null = no publish initiated; 'in_progress' = at least one platform is currently being posted; 'finished' = publishing has completed for all platforms. 'finished' means the job is done, not that it succeeded - read `status` and the per-platform published URLs (x_published_url, etc.) for the outcome. After publish_at=\"now\", poll GET /drafts/{id} until publish_state is 'finished'."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the draft was created (ISO 8601 format in UTC)"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the draft was last edited (ISO 8601 format in UTC). Null if never edited."
+          },
+          {
+            "key": "scheduled_date",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the draft is scheduled to publish - or, for planned drafts, the inert planned date (ISO 8601 in UTC). Null if the draft has no date."
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the draft was published on any enabled platform (ISO 8601 format in UTC). Null if not yet published."
+          },
+          {
+            "key": "draft_title",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Human-readable title for the draft. This is for internal organization only and is not posted to social media."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "List of tag slugs (not names) associated with this draft. Use the /tags endpoint to get available tags with their slugs."
+          },
+          {
+            "key": "preview",
+            "optional": true,
+            "type": "string | null",
+            "description": "Text preview of the draft, smart-trimmed with a 100-character limit"
+          },
+          {
+            "key": "share_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Public share URL for the draft. Null if the draft is not publicly shared."
+          },
+          {
+            "key": "private_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Private URL for accessing the draft in Typefully. Can be shared with team members without requiring public sharing."
+          },
+          {
+            "key": "platforms",
+            "optional": true,
+            "type": "{ x?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, quote_post_url?: string | null | null, subscribers_only?: boolean | null, reply_settings?: string | null | null, paid_partnership?: boolean | null, made_with_ai?: boolean | null, hide_link_preview?: boolean | null }[] | null, settings?: { reply_to_url?: string | null | null, community_id?: string | null | null, share_with_followers?: boolean | null | null } | null | null } | { enabled?: false | null } | null | null, linkedin?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, linkedin_reshare_urn?: string | null | null, hide_link_preview?: boolean | null }[] | null, settings?: { first_comment?: string | null | null } | null | null } | { enabled?: false | null } | null | null, mastodon?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, hide_link_preview?: boolean | null, quote_post_url?: string | null | null }[] | null, settings?: {} | null | null } | { enabled?: false | null } | null | null, threads?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, hide_link_preview?: boolean | null, quote_post_url?: string | null | null }[] | null, settings?: {} | null | null } | { enabled?: false | null } | null | null, bluesky?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, hide_link_preview?: boolean | null, quote_post_url?: string | null | null }[] | null, settings?: {} | null | null } | { enabled?: false | null } | null | null, substack?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, hide_link_preview?: boolean | null, quote_post_url?: string | null | null }[] | null, settings?: {} | null | null } | { enabled?: false | null } | null | null, x_article?: { content_markdown?: string | null, cover_media_id?: string | null | null } | null | null } | null",
+            "description": "Schema for platform configurations in responses (no validation limits)"
+          },
+          {
+            "key": "x_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on X (Twitter). Null if not published to X or URL not available."
+          },
+          {
+            "key": "linkedin_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on LinkedIn. Null if not published to LinkedIn or URL not available."
+          },
+          {
+            "key": "mastodon_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on Mastodon. Null if not published to Mastodon or URL not available."
+          },
+          {
+            "key": "threads_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on Threads. Null if not published to Threads or URL not available."
+          },
+          {
+            "key": "bluesky_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on Bluesky. Null if not published to Bluesky or URL not available."
+          },
+          {
+            "key": "substack_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published note on Substack. Null if not published to Substack or URL not available."
+          },
+          {
+            "key": "x_article_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published X Article. Null if not published or URL not available."
+          },
+          {
+            "key": "x_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to X (ISO 8601 format in UTC). Null if not published to X."
+          },
+          {
+            "key": "linkedin_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to LinkedIn (ISO 8601 format in UTC). Null if not published to LinkedIn."
+          },
+          {
+            "key": "mastodon_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to Mastodon (ISO 8601 format in UTC). Null if not published to Mastodon."
+          },
+          {
+            "key": "threads_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to Threads (ISO 8601 format in UTC). Null if not published to Threads."
+          },
+          {
+            "key": "bluesky_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to Bluesky (ISO 8601 format in UTC). Null if not published to Bluesky."
+          },
+          {
+            "key": "substack_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the note was published to Substack (ISO 8601 format in UTC). Null if not published to Substack."
+          },
+          {
+            "key": "x_article_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the X Article was published (ISO 8601 format in UTC). Null if not published."
+          },
+          {
+            "key": "scratchpad_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Plain text scratchpad notes for the draft. Formatting is stripped."
+          },
+          {
+            "key": "parent_draft_id",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Draft this engagement publishes after (its parent). Null if not an engagement."
+          },
+          {
+            "key": "parent_social_set_id",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Social set of the parent draft. Null if not an engagement."
+          },
+          {
+            "key": "parent_offset_seconds",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Seconds after the parent this engagement publishes. Null if not an engagement."
+          },
+          {
+            "key": "engagement_kind",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "'quote' = the first post quotes the parent's post. Null if not an engagement."
+          },
+          {
+            "key": "follows_parent",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True until the parent publishes: status and scheduled_date follow the parent (its date + offset), and schedule changes or publishing are rejected."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.drafts.list",
+      "shortPath": "drafts.list",
+      "description": "Lists a social set's drafts, most recently edited first, filtered by `status` or `tag`. Statuses: 'draft' (saved), 'planned' (dated, never auto-publishes until confirmed), 'scheduled' (auto-publishes at its `scheduled_date`), 'publishing', 'published' and 'error' (publishing failed). One page per call: pass `limit` (up to 50, default 10) and `offset`, and fetch again with the next offset while the response's `next` is not null.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "draft | published | scheduled | planned | error | publishing | null",
+            "description": "Filter by draft status. 'draft' = saved but not scheduled. 'scheduled' = queued to auto-publish at its scheduled_date. 'planned' = dated but inert: it has a scheduled_date but will NOT auto-publish until confirmed (by setting publish_at). A planned draft whose scheduled_date has passed is NOT overdue and NOT a failure - it simply hasn't been confirmed; replan it or confirm it. 'publishing' = a publish is in flight (transient). 'published' = successfully posted. 'error' = publishing failed."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "created_at | -created_at | updated_at | -updated_at | scheduled_date | -scheduled_date | published_at | -published_at",
+            "description": "Allowed order_by fields for draft listing - prevents SQL injection"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum number of items to return per page"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items to skip from the beginning"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: number | null, preview?: string | null | null, scheduled_date?: string | null | null, draft_title?: string | null | null, mastodon_post_enabled?: boolean | null, social_set_id?: number | null, share_url?: string | null | null, private_url?: string | null, status?: string | null, tags?: string[] | null, created_at?: string | null, updated_at?: string | null | null, published_at?: string | null | null, mastodon_post_published_at?: string | null | null, linkedin_post_published_at?: string | null | null, threads_post_published_at?: string | null | null, bluesky_post_published_at?: string | null | null, substack_post_published_at?: string | null | null, x_post_published_at?: string | null | null, x_post_enabled?: boolean | null, linkedin_post_enabled?: boolean | null, threads_post_enabled?: boolean | null, bluesky_post_enabled?: boolean | null, substack_post_enabled?: boolean | null, x_published_url?: string | null | null, linkedin_published_url?: string | null | null, mastodon_published_url?: string | null | null, threads_published_url?: string | null | null, bluesky_published_url?: string | null | null, substack_published_url?: string | null | null, parent_draft_id?: number | null | null, parent_social_set_id?: number | null | null, parent_offset_seconds?: number | null | null, engagement_kind?: string | null | null, follows_parent?: boolean | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.drafts.update",
+      "shortPath": "drafts.update",
+      "description": "Updates a draft: only the fields sent change. `plan_at` plans it or turns a scheduled draft back into a plan, `publish_at` schedules it or, with \"now\", publishes it at once, and an explicit null clears the date. Text must keep the comment-thread markers from drafts.get (409 COMMENTS_MARKER_MISMATCH otherwise) unless `force_overwrite_comments` resolves those threads. Scheduled drafts, scheduling and publishing need PUBLISH access.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "exclude_comment_markers",
+            "optional": true,
+            "type": "boolean",
+            "description": "Render the response's `posts[*].text` as plain text without `<typ:comment-thread>` markers, and render X Article `content_markdown` without comment markers. Render-only — does not affect request-body validation."
+          },
+          {
+            "key": "platforms",
+            "optional": true,
+            "type": "{ x?: { enabled: boolean, posts?: { text: string, media_ids?: string[], hide_link_preview?: boolean | null, quote_post_url?: string | null, subscribers_only?: boolean, reply_settings?: following | mentionedUsers | subscribers | verified | null, paid_partnership?: boolean, made_with_ai?: boolean }[], settings?: { reply_to_url?: string | null, community_id?: string | null, share_with_followers?: boolean | null } | null } | null, linkedin?: { enabled: boolean, posts?: { text: string, media_ids?: string[], hide_link_preview?: boolean | null, linkedin_reshare_target?: string | null }[], settings?: { first_comment?: string | null } | null } | null, mastodon?: { enabled: boolean, posts?: { text: string, media_ids?: string[], hide_link_preview?: boolean | null, quote_post_url?: string | null }[], settings?: {} | null } | null, threads?: { enabled: boolean, posts?: { text: string, media_ids?: string[], hide_link_preview?: boolean | null, quote_post_url?: string | null }[], settings?: {} | null } | null, bluesky?: { enabled: boolean, posts?: { text: string, media_ids?: string[], hide_link_preview?: boolean | null, quote_post_url?: string | null }[], settings?: {} | null } | null, substack?: { enabled: boolean, posts?: { text: string, media_ids?: string[], hide_link_preview?: boolean | null, quote_post_url?: string | null }[], settings?: {} | null } | null, x_article?: { content_markdown?: string | null, cover_media_id?: string | null } | null } | null",
+            "description": "Platform configurations. Only provided platforms will be updated; omitted platforms remain unchanged."
+          },
+          {
+            "key": "draft_title",
+            "optional": true,
+            "type": "string | null",
+            "description": "Draft title, for internal organization only; not posted to social media. Omit to keep unchanged."
+          },
+          {
+            "key": "scratchpad_text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Plain text scratchpad notes for the draft. Formatting is stripped. Omit to keep unchanged."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Tag slugs (not names). Tags must already exist in the social set - list them via /tags. Omit to keep unchanged."
+          },
+          {
+            "key": "share",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether to generate a public share URL. Omit to keep unchanged."
+          },
+          {
+            "key": "publish_at",
+            "optional": true,
+            "type": "string | now | next-free-slot | null",
+            "description": "When to publish: \"now\" (immediate), \"next-free-slot\", or a future ISO 8601 datetime with timezone. On a planned draft, a datetime or \"next-free-slot\" confirms it into a real schedule (echo its `scheduled_date` to keep the date); \"now\" publishes it immediately. Explicit null returns it to plain draft status. Mutually exclusive with `plan_at`. Omit to keep unchanged. \"now\" is asynchronous: the response returns `publish_state`=\"in_progress\" (success, not failure); poll GET /drafts/{id} until \"finished\"."
+          },
+          {
+            "key": "plan_at",
+            "optional": true,
+            "type": "string | next-free-slot | null",
+            "description": "When to plan. A planned draft is dated but inert: on the queue and calendar but never auto-publishing until confirmed via `publish_at`. A future datetime with timezone or \"next-free-slot\" plans a plain draft, replans a planned one, or unschedules a scheduled one into a plan (requires publish access; \"now\" invalid). Explicit null returns a planned or scheduled draft to plain draft status. Mutually exclusive with `publish_at`. Omit to keep unchanged."
+          },
+          {
+            "key": "force_overwrite_comments",
+            "optional": true,
+            "type": "boolean",
+            "description": "Comment-thread anchor preservation toggle. When false (the default), submitting `posts[*].text` or X Article `content_markdown` whose `<typ:comment-thread>` markers don't match the draft's stored comment threads is rejected with `409 COMMENTS_MARKER_MISMATCH`; re-include the missing markers and retry. When true, missing markers are accepted: their comment threads are resolved server-side and their anchors stripped; submitted markers still validate normally. Only JSON `true`/`false` (not `\"true\"` strings)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique identifier for the draft"
+          },
+          {
+            "key": "social_set_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "ID of the social set (account) this draft belongs to"
+          },
+          {
+            "key": "draft_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Deprecated: Use 'id' instead. Unique identifier for the draft."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current status of the draft. 'draft' = saved but not scheduled. 'scheduled' = queued to auto-publish at its scheduled_date. 'planned' = dated but inert: it has a scheduled_date but will NOT auto-publish until confirmed (by setting publish_at). A planned draft whose scheduled_date has passed is NOT overdue and NOT a failure - it simply hasn't been confirmed; replan it or confirm it. 'publishing' = a publish is in flight (transient). 'published' = successfully posted. 'error' = publishing failed. This reflects the stored draft lifecycle; it does not flip to 'publishing' while an immediate publish is in flight - use `publish_state` to track that."
+          },
+          {
+            "key": "publish_state",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Async publish-progress signal, separate from `status`. null = no publish initiated; 'in_progress' = at least one platform is currently being posted; 'finished' = publishing has completed for all platforms. 'finished' means the job is done, not that it succeeded - read `status` and the per-platform published URLs (x_published_url, etc.) for the outcome. After publish_at=\"now\", poll GET /drafts/{id} until publish_state is 'finished'."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the draft was created (ISO 8601 format in UTC)"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the draft was last edited (ISO 8601 format in UTC). Null if never edited."
+          },
+          {
+            "key": "scheduled_date",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the draft is scheduled to publish - or, for planned drafts, the inert planned date (ISO 8601 in UTC). Null if the draft has no date."
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the draft was published on any enabled platform (ISO 8601 format in UTC). Null if not yet published."
+          },
+          {
+            "key": "draft_title",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Human-readable title for the draft. This is for internal organization only and is not posted to social media."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "List of tag slugs (not names) associated with this draft. Use the /tags endpoint to get available tags with their slugs."
+          },
+          {
+            "key": "preview",
+            "optional": true,
+            "type": "string | null",
+            "description": "Text preview of the draft, smart-trimmed with a 100-character limit"
+          },
+          {
+            "key": "share_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Public share URL for the draft. Null if the draft is not publicly shared."
+          },
+          {
+            "key": "private_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Private URL for accessing the draft in Typefully. Can be shared with team members without requiring public sharing."
+          },
+          {
+            "key": "platforms",
+            "optional": true,
+            "type": "{ x?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, quote_post_url?: string | null | null, subscribers_only?: boolean | null, reply_settings?: string | null | null, paid_partnership?: boolean | null, made_with_ai?: boolean | null, hide_link_preview?: boolean | null }[] | null, settings?: { reply_to_url?: string | null | null, community_id?: string | null | null, share_with_followers?: boolean | null | null } | null | null } | { enabled?: false | null } | null | null, linkedin?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, linkedin_reshare_urn?: string | null | null, hide_link_preview?: boolean | null }[] | null, settings?: { first_comment?: string | null | null } | null | null } | { enabled?: false | null } | null | null, mastodon?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, hide_link_preview?: boolean | null, quote_post_url?: string | null | null }[] | null, settings?: {} | null | null } | { enabled?: false | null } | null | null, threads?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, hide_link_preview?: boolean | null, quote_post_url?: string | null | null }[] | null, settings?: {} | null | null } | { enabled?: false | null } | null | null, bluesky?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, hide_link_preview?: boolean | null, quote_post_url?: string | null | null }[] | null, settings?: {} | null | null } | { enabled?: false | null } | null | null, substack?: { enabled?: true | null, posts?: { text?: string | null, media_ids?: string[] | null, hide_link_preview?: boolean | null, quote_post_url?: string | null | null }[] | null, settings?: {} | null | null } | { enabled?: false | null } | null | null, x_article?: { content_markdown?: string | null, cover_media_id?: string | null | null } | null | null } | null",
+            "description": "Schema for platform configurations in responses (no validation limits)"
+          },
+          {
+            "key": "x_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on X (Twitter). Null if not published to X or URL not available."
+          },
+          {
+            "key": "linkedin_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on LinkedIn. Null if not published to LinkedIn or URL not available."
+          },
+          {
+            "key": "mastodon_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on Mastodon. Null if not published to Mastodon or URL not available."
+          },
+          {
+            "key": "threads_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on Threads. Null if not published to Threads or URL not available."
+          },
+          {
+            "key": "bluesky_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published post on Bluesky. Null if not published to Bluesky or URL not available."
+          },
+          {
+            "key": "substack_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published note on Substack. Null if not published to Substack or URL not available."
+          },
+          {
+            "key": "x_article_published_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the published X Article. Null if not published or URL not available."
+          },
+          {
+            "key": "x_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to X (ISO 8601 format in UTC). Null if not published to X."
+          },
+          {
+            "key": "linkedin_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to LinkedIn (ISO 8601 format in UTC). Null if not published to LinkedIn."
+          },
+          {
+            "key": "mastodon_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to Mastodon (ISO 8601 format in UTC). Null if not published to Mastodon."
+          },
+          {
+            "key": "threads_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to Threads (ISO 8601 format in UTC). Null if not published to Threads."
+          },
+          {
+            "key": "bluesky_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the post was published to Bluesky (ISO 8601 format in UTC). Null if not published to Bluesky."
+          },
+          {
+            "key": "substack_post_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the note was published to Substack (ISO 8601 format in UTC). Null if not published to Substack."
+          },
+          {
+            "key": "x_article_published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Timestamp when the X Article was published (ISO 8601 format in UTC). Null if not published."
+          },
+          {
+            "key": "scratchpad_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Plain text scratchpad notes for the draft. Formatting is stripped."
+          },
+          {
+            "key": "parent_draft_id",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Draft this engagement publishes after (its parent). Null if not an engagement."
+          },
+          {
+            "key": "parent_social_set_id",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Social set of the parent draft. Null if not an engagement."
+          },
+          {
+            "key": "parent_offset_seconds",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Seconds after the parent this engagement publishes. Null if not an engagement."
+          },
+          {
+            "key": "engagement_kind",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "'quote' = the first post quotes the parent's post. Null if not an engagement."
+          },
+          {
+            "key": "follows_parent",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True until the parent publishes: status and scheduled_date follow the parent (its date + offset), and schedule changes or publishing are rejected."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.engagements.create",
+      "shortPath": "engagements.create",
+      "description": "Makes another unpublished draft (`engagement_draft_id`, in any social set you can publish to) publish `offset_seconds` after this one (`draft_id`, the parent) and quote its post (`engagement_kind: quote`). If this draft already published, the engagement is scheduled for now plus the offset. Needs PUBLISH access to the engagement draft's social set.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "engagement_draft_id",
+            "optional": false,
+            "type": "number",
+            "description": "Unpublished draft to publish after this one, in any social set where you have PUBLISH access. A draft following another parent moves to this one."
+          },
+          {
+            "key": "offset_seconds",
+            "optional": false,
+            "type": "number",
+            "description": "How long after this draft publishes the engagement publishes, in seconds (at most 365 days)."
+          },
+          {
+            "key": "engagement_kind",
+            "optional": false,
+            "type": "quote",
+            "description": "'quote' = the engagement's first post quotes this draft's post on each platform."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "draft_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "ID of the engagement draft (the child)."
+          },
+          {
+            "key": "social_set",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null | null } | null"
+          },
+          {
+            "key": "engagement_kind",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "'quote' = the engagement's first post quotes the parent's post."
+          },
+          {
+            "key": "offset_seconds",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "How long after the parent the engagement publishes, in seconds."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status of the engagement draft (same values as draft responses)."
+          },
+          {
+            "key": "scheduled_date",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the engagement publishes (UTC): the parent's date + offset until the parent publishes."
+          },
+          {
+            "key": "platform_previews",
+            "optional": true,
+            "type": "Record<string, { text?: string | null }> | null",
+            "description": "The engagement's first post on each platform it posts to."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.engagements.detach",
+      "shortPath": "engagements.detach",
+      "description": "Detaches an engagement so it no longer publishes after this draft. The engagement draft is kept: planned at its date if that is in the future, otherwise undated.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "engagement_id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the engagement: the engagement draft's own `draft_id`, as engagements.create and engagements.list return it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Typefully accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.engagements.getParent",
+      "shortPath": "engagements.getParent",
+      "description": "Returns the draft this engagement publishes after, with its first post per platform, even without access to the parent's social set.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "draft_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "ID of the parent draft."
+          },
+          {
+            "key": "social_set",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status of the parent draft (same values as draft responses)."
+          },
+          {
+            "key": "scheduled_date",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the parent publishes (ISO 8601, UTC); null if undated."
+          },
+          {
+            "key": "platform_previews",
+            "optional": true,
+            "type": "Record<string, { text?: string | null }> | null",
+            "description": "The parent's first post per platform (for a quote, where the engagement quotes it)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.engagements.list",
+      "shortPath": "engagements.list",
+      "description": "Lists a draft's engagements: the drafts, in any social set, that publish a set time after this one and quote its post.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ draft_id?: number | null, social_set?: { id?: number | null, name?: string | null | null } | null, engagement_kind?: string | null | null, offset_seconds?: number | null | null, status?: string | null, scheduled_date?: string | null | null, platform_previews?: Record<string, { text?: string | null }> | null }[] | null",
+            "description": "Every engagement of the draft, in offset order."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.engagements.update",
+      "shortPath": "engagements.update",
+      "description": "Changes how long after this draft an engagement publishes (`offset_seconds`). Refused once this draft has published. Needs PUBLISH access to the engagement draft's social set.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "engagement_id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the engagement: the engagement draft's own `draft_id`, as engagements.create and engagements.list return it."
+          },
+          {
+            "key": "offset_seconds",
+            "optional": false,
+            "type": "number",
+            "description": "New delay after the parent, in seconds (at most 365 days), while the parent hasn't published."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "draft_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "ID of the engagement draft (the child)."
+          },
+          {
+            "key": "social_set",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null | null } | null"
+          },
+          {
+            "key": "engagement_kind",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "'quote' = the engagement's first post quotes the parent's post."
+          },
+          {
+            "key": "offset_seconds",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "How long after the parent the engagement publishes, in seconds."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status of the engagement draft (same values as draft responses)."
+          },
+          {
+            "key": "scheduled_date",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the engagement publishes (UTC): the parent's date + offset until the parent publishes."
+          },
+          {
+            "key": "platform_previews",
+            "optional": true,
+            "type": "Record<string, { text?: string | null }> | null",
+            "description": "The engagement's first post on each platform it posts to."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.linkedin.resolveOrganization",
+      "shortPath": "linkedin.resolveOrganization",
+      "description": "Resolves a LinkedIn company or school page URL into the organization's name and URN, to mention it in a LinkedIn post as `@[Company Name](urn:li:organization:123456)`. It resolves one URL; it is not a search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "organization_url",
+            "optional": false,
+            "type": "string",
+            "description": "Public LinkedIn organization URL (company or school profile)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "LinkedIn organization ID"
+          },
+          {
+            "key": "urn",
+            "optional": true,
+            "type": "string | null",
+            "description": "LinkedIn organization URN, usable in mention syntax"
+          },
+          {
+            "key": "mention_text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Ready-to-use LinkedIn mention syntax to paste into post text."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Organization display name"
+          },
+          {
+            "key": "vanity_name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "LinkedIn vanity name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Organization description"
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Organization website"
+          },
+          {
+            "key": "logo_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Organization logo URL"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Public LinkedIn company URL"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.media.createUpload",
+      "shortPath": "media.createUpload",
+      "description": "Starts a media upload (jpg, jpeg, png, webp, gif, mp4, mov or pdf) and returns a `media_id` and a presigned `upload_url`. PUT the raw file bytes to that URL with no other headers (any header breaks the signature, 403 SignatureDoesNotMatch) within an hour, poll media.get until it is ready, then use the `media_id` in a draft.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string",
+            "description": "Original filename with extension (e.g., 'image.jpg', 'video.mp4'). Used for MIME type detection and display. Allowed characters: letters, numbers, hyphens, underscores, periods, parentheses. Allowed extensions: .jpg, .jpeg, .png, .webp, .gif, .mp4, .mov, .pdf"
+          },
+          {
+            "key": "alt_text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Accessibility description for the media, used as alt text when publishing. Can also be set later with PATCH /media/{media_id}. Platform-specific character limits are validated when the media is attached to a draft."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "media_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the uploaded media. Use this ID when attaching media to posts."
+          },
+          {
+            "key": "upload_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Presigned S3 URL for uploading the file. PUT the file content to this URL within 1 hour."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.media.get",
+      "shortPath": "media.get",
+      "description": "Returns an uploaded file's processing status. Poll it after the upload until the file is ready to use in drafts; media whose file never arrives within the upload URL's hour becomes 'failed'.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "media_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "media_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the media file"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Original filename"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "MIME type of the media file"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Processing status: 'processing' = file is being processed, 'ready' = file is ready to use in posts, 'failed' = processing failed"
+          },
+          {
+            "key": "error_reason",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Error message if status is 'failed'. Null otherwise."
+          },
+          {
+            "key": "alt_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Accessibility description for the media, used as alt text when publishing. Omitted when not set."
+          },
+          {
+            "key": "media_urls",
+            "optional": true,
+            "type": "Record<string, string> | null | null",
+            "description": "Dictionary of media URLs. For resizable images (PNG, JPG, WEBP): includes 'small' (600px), 'medium' (1200px), 'large' (3200px), and 'original'. For non-resizable media (GIF, video, PDF): includes only 'original'."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.media.update",
+      "shortPath": "media.update",
+      "description": "Sets or clears an uploaded file's `alt_text`. Alt text is copied into a draft when the media is attached, so set it before using the media; for media already in a draft, update it here and send the draft's content again with drafts.update.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "media_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "alt_text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Accessibility description for the media, used as alt text when publishing. Pass null to clear it. If omitted, the current value is kept."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "media_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the media file"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Original filename"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "MIME type of the media file"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Processing status: 'processing' = file is being processed, 'ready' = file is ready to use in posts, 'failed' = processing failed"
+          },
+          {
+            "key": "error_reason",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Error message if status is 'failed'. Null otherwise."
+          },
+          {
+            "key": "alt_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Accessibility description for the media, used as alt text when publishing. Omitted when not set."
+          },
+          {
+            "key": "media_urls",
+            "optional": true,
+            "type": "Record<string, string> | null | null",
+            "description": "Dictionary of media URLs. For resizable images (PNG, JPG, WEBP): includes 'small' (600px), 'medium' (1200px), 'large' (3200px), and 'original'. For non-resizable media (GIF, video, PDF): includes only 'original'."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.queue.get",
+      "shortPath": "queue.get",
+      "description": "Returns the queue's slots between `start_date` and `end_date` (inclusive, in the social set's timezone, at most 62 days) with the scheduled and planned drafts in them. 'scheduled' drafts auto-publish at their date; 'planned' ones don't until confirmed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "ID of the social set (account) this queue belongs to."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "YYYY-MM-DD in the social set timezone"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "YYYY-MM-DD in the social set timezone"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "{ date?: string | null, items?: { at?: string | null, kind?: string | null, draft?: { id?: number | null, preview?: string | null | null, scheduled_date?: string | null | null, draft_title?: string | null | null, mastodon_post_enabled?: boolean | null, social_set_id?: number | null, share_url?: string | null | null, private_url?: string | null, status?: string | null, tags?: string[] | null, created_at?: string | null, updated_at?: string | null | null, published_at?: string | null | null, mastodon_post_published_at?: string | null | null, linkedin_post_published_at?: string | null | null, threads_post_published_at?: string | null | null, bluesky_post_published_at?: string | null | null, substack_post_published_at?: string | null | null, x_post_published_at?: string | null | null, x_post_enabled?: boolean | null, linkedin_post_enabled?: boolean | null, threads_post_enabled?: boolean | null, bluesky_post_enabled?: boolean | null, substack_post_enabled?: boolean | null, x_published_url?: string | null | null, linkedin_published_url?: string | null | null, mastodon_published_url?: string | null | null, threads_published_url?: string | null | null, bluesky_published_url?: string | null | null, substack_published_url?: string | null | null, parent_draft_id?: number | null | null, parent_social_set_id?: number | null | null, parent_offset_seconds?: number | null | null, engagement_kind?: string | null | null, follows_parent?: boolean | null } | null | null }[] | null }[] | null",
+            "description": "Days in the requested date range (inclusive)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.queue.getSchedule",
+      "shortPath": "queue.getSchedule",
+      "description": "Returns a social set's queue schedule: the weekly posting slots (day, hour and minute rules) that `next-free-slot` uses. The schedule is created with defaults on first read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "ID of the social set (account) this schedule belongs to."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timezone name for this social set."
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "{ h?: number | null, m?: number | null, days?: string[] | null }[] | null",
+            "description": "Schedule rules in local time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.queue.replaceSchedule",
+      "shortPath": "queue.replaceSchedule",
+      "description": "Replaces all of a social set's queue slot rules at once (`h` 0-23, `m` 0-59, `days` mon-sun, no duplicate day and time); `rules=[]` empties the schedule. Needs ADMIN access to the social set.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "{ h: number, m: number, days: (mon | tue | wed | thu | fri | sat | sun)[] }[]",
+            "description": "New schedule rules (full replacement)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "ID of the social set (account) this schedule belongs to."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timezone name for this social set."
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "{ h?: number | null, m?: number | null, days?: string[] | null }[] | null",
+            "description": "Schedule rules in local time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.socialSets.get",
+      "shortPath": "socialSets.get",
+      "description": "Retrieve detailed information about a social set, including every configured social media platform (X, LinkedIn, Mastodon, Threads, Bluesky) with account details and profile information. Required permission: READ access to the social set.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique identifier for the social set"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null",
+            "description": "Username/handle for the social media account"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Display name of the social media account"
+          },
+          {
+            "key": "profile_image_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the profile image of the social media account. Null if not available."
+          },
+          {
+            "key": "team",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null } | null | null",
+            "description": "Team that owns this social set. Null if the social set is owned by an individual user."
+          },
+          {
+            "key": "platforms",
+            "optional": true,
+            "type": "{ x?: { platform?: string | null, username?: string | null, name?: string | null, profile_image_url?: string | null | null, profile_url?: string | null } | null | null, linkedin?: { platform?: string | null, username?: string | null, name?: string | null, profile_image_url?: string | null | null, profile_url?: string | null } | null | null, mastodon?: { platform?: string | null, username?: string | null, name?: string | null, profile_image_url?: string | null | null, profile_url?: string | null, followers_count?: number | null, server?: string | null } | null | null, threads?: { platform?: string | null, username?: string | null, name?: string | null | null, profile_image_url?: string | null | null, profile_url?: string | null } | null | null, bluesky?: { platform?: string | null, username?: string | null, name?: string | null | null, profile_image_url?: string | null | null, profile_url?: string | null } | null | null, substack?: { platform?: string | null, username?: string | null | null, name?: string | null | null, profile_image_url?: string | null | null, profile_url?: string | null | null } | null | null } | null",
+            "description": "Strictly typed dictionary for platform accounts"
+          },
+          {
+            "key": "publishing_quota",
+            "optional": true,
+            "type": "{ used?: number | null, remaining?: number | string | null, resets_at?: string | null | null } | null | null",
+            "description": "Shared publishing quota snapshot for this social set."
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.socialSets.list",
+      "shortPath": "socialSets.list",
+      "description": "Lists the social sets (accounts) you can access, one page per call: the ones you own and the ones of teams you belong to. Pass `limit` (up to 50, default 10) and `offset`, and fetch again with the next offset while the response's `next` is not null.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum number of items to return per page"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items to skip from the beginning"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: number | null, username?: string | null, name?: string | null, profile_image_url?: string | null | null, team?: { id?: string | null, name?: string | null } | null | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Create a new tag for a social set. The slug is automatically generated from the tag name, which must be unique per social set. Required permission: WRITE access to the social set.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Display name for the tag. The slug will be auto-generated from this name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null",
+            "description": "Auto-generated URL-safe identifier from the tag name"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Display name for the tag"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the tag was created (ISO 8601 format in UTC)"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "Lists a social set's tags, ordered by slug, one page per call. Pass `limit` (up to 50, default 10) and `offset`, and fetch again with the next offset while the response's `next` is not null. Required permission: READ access to the social set.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum number of items to return per page"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items to skip from the beginning"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ slug?: string | null, name?: string | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typefully.api.user.get",
+      "shortPath": "user.get",
+      "description": "Returns the Typefully user the API key belongs to: id, name, email, sign-up date and the key's label.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique identifier for the user"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the user"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Email address of the user"
+          },
+          {
+            "key": "profile_image_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the user's profile image. Null if not available."
+          },
+          {
+            "key": "signup_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the user signed up (ISO 8601 format in UTC)"
+          },
+          {
+            "key": "api_key_label",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Label of the API key used to authenticate this request. Null if no label was set."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "typefully.webhooks.draftCreated",
+      "shortPath": "draftCreated",
+      "description": "A new draft was created in a social set the user can access. `data` is the draft (drafts.get).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "draft.created"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: draft.created, data: { id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null } }",
+      "usageExample": "typefully({\n    webhookHooks: {\n        draftCreated: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "typefully.webhooks.draftDeleted",
+      "shortPath": "draftDeleted",
+      "description": "A draft was deleted. `data` is the draft as it was before deletion.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "draft.deleted"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: draft.deleted, data: { id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null } }",
+      "usageExample": "typefully({\n    webhookHooks: {\n        draftDeleted: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "typefully.webhooks.draftPlanned",
+      "shortPath": "draftPlanned",
+      "description": "A draft was planned: dated on the queue and calendar but inert until confirmed into a real schedule. `data` is the draft.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "draft.planned"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: draft.planned, data: { id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null } }",
+      "usageExample": "typefully({\n    webhookHooks: {\n        draftPlanned: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "typefully.webhooks.draftPublished",
+      "shortPath": "draftPublished",
+      "description": "A draft was published to one or more platforms; `data` has the published URLs.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "draft.published"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: draft.published, data: { id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null } }",
+      "usageExample": "typefully({\n    webhookHooks: {\n        draftPublished: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "typefully.webhooks.draftScheduled",
+      "shortPath": "draftScheduled",
+      "description": "A draft was scheduled to publish at its `scheduled_date`. `data` is the draft.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "draft.scheduled"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: draft.scheduled, data: { id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null } }",
+      "usageExample": "typefully({\n    webhookHooks: {\n        draftScheduled: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "typefully.webhooks.draftStatusChanged",
+      "shortPath": "draftStatusChanged",
+      "description": "A draft's status changed. It is sent alongside draft.planned, draft.scheduled and draft.published. `data` is the draft.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "draft.status_changed"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: draft.status_changed, data: { id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null } }",
+      "usageExample": "typefully({\n    webhookHooks: {\n        draftStatusChanged: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "typefully.webhooks.draftTagsChanged",
+      "shortPath": "draftTagsChanged",
+      "description": "Tags were added to or removed from a draft. `data` is the draft with its tag slugs.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "draft.tags_changed"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: draft.tags_changed, data: { id: number, social_set_id: number, status: string, created_at: string, preview: string, private_url: string, platforms: {}, tags?: string[], scheduled_date?: string | null, published_at?: string | null } }",
+      "usageExample": "typefully({\n    webhookHooks: {\n        draftTagsChanged: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "social"
+}

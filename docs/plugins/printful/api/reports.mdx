@@ -1,0 +1,117 @@
+---
+title: "Printful API: Reports"
+sidebarTitle: "Reports"
+description: "Printful API reference for Reports: 1 `printful.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Printful API reference](/plugins/printful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatistics
+
+`reports.getStatistics`
+
+Get statistics. Printful GET /reports/statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.reports.getStatistics({ date_from: '2022-08-01', date_to: '2022-08-31', report_types: 'sales_and_costs,profit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `date_from` | `string` | Yes | The beginning of the period to get the statistics from (date in `Y-m-d` format). |
+| `date_to` | `string` | Yes | The end of the period to get the statistics from (date in `Y-m-d` format). |
+| `currency` | `string` | No | The currency (3-letter code) to return the statistics in. You can also specify `display_currency` as the value to get the statistics in the account's display currency. The store currency will be used by default. |
+| `report_types` | `string` | Yes | A comma-separated list of report types to be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | Statistics |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  store_statistics?: {
+    store_id?: number | null,
+    currency?: string | null,
+    sales_and_costs?: {
+      date?: string | null,
+      sales?: number | null,
+      fulfillment?: number | null,
+      profit?: number | null,
+      sales_discount?: number | null,
+      fulfillment_discount?: number | null,
+      sales_shipping?: number | null,
+      fulfillment_shipping?: number | null
+    }[] | null,
+    sales_and_costs_summary?: {
+      date?: string | null,
+      order_count?: number | null,
+      costs?: number | null,
+      profit?: number | null
+    }[] | null,
+    printful_costs?: {
+      value?: number | null,
+      relative_difference?: number | null
+    } | null,
+    profit?: {
+      value?: number | null,
+      relative_difference?: number | null
+    } | null,
+    total_paid_orders?: {
+      value?: number | null,
+      relative_difference?: number | null
+    } | null,
+    costs_by_amount?: {
+      date?: string | null,
+      product_amount?: number | null,
+      digitization?: number | null,
+      branding?: number | null,
+      vat?: number | null,
+      sales_tax?: number | null,
+      shipping?: number | null,
+      discount?: number | null,
+      total?: number | null
+    }[] | null,
+    costs_by_product?: {
+      product_id?: number | null,
+      product_name?: string | null,
+      fulfillment?: number | null,
+      sales?: number | null,
+      quantity?: number | null
+    }[] | null,
+    costs_by_variant?: {
+      variant_id?: number | null,
+      variant_name?: string | null,
+      product_id?: number | null,
+      fulfillment?: number | null,
+      sales?: number | null,
+      quantity?: number | null
+    }[] | null,
+    average_fulfillment_time?: {
+      value?: number | null,
+      relative_difference?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

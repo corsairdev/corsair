@@ -1,0 +1,70 @@
+---
+title: "Plaid API: Beta"
+sidebarTitle: "Beta"
+description: "Plaid API reference for Beta: 1 `plaid.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## webhookEvents.list
+
+`beta.webhookEvents.list`
+
+List webhook events (POST /beta/webhook_events/list).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.beta.webhookEvents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The `next_cursor` from a previous `/beta/webhook_events/list` response. Omit on your first request. If provided, `start_time` is ignored. |
+| `start_time` | `string \| null` | No | Return events sent at or after this time, in ISO 8601 format. Must be within the last 7 days. Ignored if `cursor` is provided. If you omit both `cursor` and `start_time`, results start with the oldest retained event. |
+| `count` | `number \| null` | No | The maximum number of webhook events to return. Fewer events may be returned even when more are available; use `has_more` to determine whether to request another page. |
+| `webhook_types` | `string[]` | No | Return only events with these webhook types, for example `ITEM`. Case-sensitive. |
+| `webhook_codes` | `string[]` | No | Return only events with these webhook codes, for example `ERROR`. Case-sensitive. |
+| `item_ids` | `string[]` | No | Return only events for these Items. |
+| `delivery_statuses` | `(PENDING \| DELIVERED \| FAILED)[]` | No | Return only events with these delivery statuses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_events` | `object[] \| null` | No | Webhook events for your account. |
+| `has_more` | `boolean \| null` | No | Indicates whether another page of webhook events is available. |
+| `next_cursor` | `string \| null` | No | The cursor to send as `cursor` in your next request. Store it even when `has_more` is `false`. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="webhook_events full type">
+
+```text
+{
+  webhook_message_id?: string | null,
+  webhook_type?: string | null,
+  webhook_code?: string | null,
+  item_id?: string | null | null,
+  sent_time?: string | null,
+  payload?: Record<string, any> | null,
+  destination_url?: string | null,
+  delivery_status?: string | null,
+  last_http_status_code?: number | null | null,
+  attempt_count?: number | null,
+  last_attempt_time?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,525 @@
+---
+title: "PlanetScale API: Neki Shard Configuration Profiles"
+sidebarTitle: "Neki Shard Configuration Profiles"
+description: "PlanetScale API reference for Neki Shard Configuration Profiles: 8 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`nekiShardConfigurationProfiles.create`
+
+Create a configuration profile for a Neki branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.nekiShardConfigurationProfiles.create({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	name: 'feature-invoices',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `name` | `string` | Yes | The name of the configuration profile |
+| `cluster_size` | `string` | No | The cluster size for the configuration profile |
+| `replicas` | `number` | No | The number of replicas for the configuration profile |
+| `read_only_replicas` | `number` | No | The number of read-only replicas for the configuration profile |
+| `postgres_major_version` | `string` | No | The PostgreSQL major version for the configuration profile |
+| `postgres_minor_version` | `string` | No | The PostgreSQL minor version for the configuration profile. Requires postgres_major_version when specified. |
+| `storage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  minimum_storage_bytes?: number,
+  maximum_storage_bytes?: number,
+  storage_autoscaling?: boolean,
+  storage_iops?: number,
+  storage_throughput_mibs?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the configuration profile |
+| `name` | `string \| null` | No | The name of the configuration profile |
+| `architecture` | `string \| null` | No | The architecture of the cluster size SKU |
+| `cluster_size` | `string \| null` | No | The name of the cluster size SKU |
+| `cluster_display_name` | `string \| null` | No | The display name of the cluster size SKU |
+| `default` | `boolean \| null` | No | Whether this is the default configuration profile |
+| `metal` | `boolean \| null` | No | Whether shards using this configuration profile use metal instances |
+| `replicas` | `number \| null` | No | The number of replicas for shards using this configuration profile |
+| `read_only_replicas` | `number \| null` | No | The number of read-only replicas for shards using this configuration profile |
+| `postgres_image_version` | `string \| null` | No | The PostgreSQL image used by the configuration profile |
+| `latest_postgres_image_version` | `string \| null` | No | The latest PostgreSQL image available to the configuration profile |
+| `postgres_major_version` | `number \| null` | No | The PostgreSQL major version used by the configuration profile |
+| `postgres_minor_version` | `number \| null` | No | The PostgreSQL minor version used by the configuration profile |
+| `latest_postgres_minor_version` | `number \| null` | No | The latest PostgreSQL minor version available to the configuration profile |
+| `shards` | `number \| null` | No | The number of shards using this configuration profile |
+| `storage` | `object \| null` | No | — |
+| `state` | `string \| null` | No | The current state of the configuration profile |
+| `created_at` | `string \| null` | No | When the configuration profile was created |
+| `updated_at` | `string \| null` | No | When the configuration profile was last updated |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  minimum_storage_bytes?: number | null | null,
+  maximum_storage_bytes?: number | null | null,
+  storage_autoscaling?: boolean | null | null,
+  storage_iops?: number | null | null,
+  storage_throughput_mibs?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`nekiShardConfigurationProfiles.delete`
+
+Delete a configuration profile for a Neki branch.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planetscale.api.nekiShardConfigurationProfiles.delete({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	configuration_profile: 'default',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `configuration_profile` | `string` | Yes | Name from `list_shard_configuration_profiles`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## duplicateShardConfigurationProfile
+
+`nekiShardConfigurationProfiles.duplicateShardConfigurationProfile`
+
+Duplicate a configuration profile for a Neki branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.nekiShardConfigurationProfiles.duplicateShardConfigurationProfile({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	configuration_profile: 'default',
+	name: 'feature-invoices',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `configuration_profile` | `string` | Yes | Name from `list_shard_configuration_profiles`. |
+| `name` | `string` | Yes | The name of the new configuration profile |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the configuration profile |
+| `name` | `string \| null` | No | The name of the configuration profile |
+| `architecture` | `string \| null` | No | The architecture of the cluster size SKU |
+| `cluster_size` | `string \| null` | No | The name of the cluster size SKU |
+| `cluster_display_name` | `string \| null` | No | The display name of the cluster size SKU |
+| `default` | `boolean \| null` | No | Whether this is the default configuration profile |
+| `metal` | `boolean \| null` | No | Whether shards using this configuration profile use metal instances |
+| `replicas` | `number \| null` | No | The number of replicas for shards using this configuration profile |
+| `read_only_replicas` | `number \| null` | No | The number of read-only replicas for shards using this configuration profile |
+| `postgres_image_version` | `string \| null` | No | The PostgreSQL image used by the configuration profile |
+| `latest_postgres_image_version` | `string \| null` | No | The latest PostgreSQL image available to the configuration profile |
+| `postgres_major_version` | `number \| null` | No | The PostgreSQL major version used by the configuration profile |
+| `postgres_minor_version` | `number \| null` | No | The PostgreSQL minor version used by the configuration profile |
+| `latest_postgres_minor_version` | `number \| null` | No | The latest PostgreSQL minor version available to the configuration profile |
+| `shards` | `number \| null` | No | The number of shards using this configuration profile |
+| `storage` | `object \| null` | No | — |
+| `state` | `string \| null` | No | The current state of the configuration profile |
+| `created_at` | `string \| null` | No | When the configuration profile was created |
+| `updated_at` | `string \| null` | No | When the configuration profile was last updated |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  minimum_storage_bytes?: number | null | null,
+  maximum_storage_bytes?: number | null | null,
+  storage_autoscaling?: boolean | null | null,
+  storage_iops?: number | null | null,
+  storage_throughput_mibs?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`nekiShardConfigurationProfiles.get`
+
+Get a configuration profile for a Neki branch.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.nekiShardConfigurationProfiles.get({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	configuration_profile: 'default',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `configuration_profile` | `string` | Yes | Name from `list_shard_configuration_profiles`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the configuration profile |
+| `name` | `string \| null` | No | The name of the configuration profile |
+| `architecture` | `string \| null` | No | The architecture of the cluster size SKU |
+| `cluster_size` | `string \| null` | No | The name of the cluster size SKU |
+| `cluster_display_name` | `string \| null` | No | The display name of the cluster size SKU |
+| `default` | `boolean \| null` | No | Whether this is the default configuration profile |
+| `metal` | `boolean \| null` | No | Whether shards using this configuration profile use metal instances |
+| `replicas` | `number \| null` | No | The number of replicas for shards using this configuration profile |
+| `read_only_replicas` | `number \| null` | No | The number of read-only replicas for shards using this configuration profile |
+| `postgres_image_version` | `string \| null` | No | The PostgreSQL image used by the configuration profile |
+| `latest_postgres_image_version` | `string \| null` | No | The latest PostgreSQL image available to the configuration profile |
+| `postgres_major_version` | `number \| null` | No | The PostgreSQL major version used by the configuration profile |
+| `postgres_minor_version` | `number \| null` | No | The PostgreSQL minor version used by the configuration profile |
+| `latest_postgres_minor_version` | `number \| null` | No | The latest PostgreSQL minor version available to the configuration profile |
+| `shards` | `number \| null` | No | The number of shards using this configuration profile |
+| `storage` | `object \| null` | No | — |
+| `state` | `string \| null` | No | The current state of the configuration profile |
+| `created_at` | `string \| null` | No | When the configuration profile was created |
+| `updated_at` | `string \| null` | No | When the configuration profile was last updated |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  minimum_storage_bytes?: number | null | null,
+  maximum_storage_bytes?: number | null | null,
+  storage_autoscaling?: boolean | null | null,
+  storage_iops?: number | null | null,
+  storage_throughput_mibs?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`nekiShardConfigurationProfiles.list`
+
+List configuration profiles for a Neki branch.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.nekiShardConfigurationProfiles.list({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  architecture?: string | null,
+  cluster_size?: string | null,
+  cluster_display_name?: string | null,
+  default?: boolean | null,
+  metal?: boolean | null,
+  replicas?: number | null,
+  read_only_replicas?: number | null,
+  postgres_image_version?: string | null,
+  latest_postgres_image_version?: string | null,
+  postgres_major_version?: number | null,
+  postgres_minor_version?: number | null,
+  latest_postgres_minor_version?: number | null,
+  shards?: number | null,
+  storage?: {
+    minimum_storage_bytes?: number | null | null,
+    maximum_storage_bytes?: number | null | null,
+    storage_autoscaling?: boolean | null | null,
+    storage_iops?: number | null | null,
+    storage_throughput_mibs?: number | null | null
+  } | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## runShardConfigurationProfileMaintenance
+
+`nekiShardConfigurationProfiles.runShardConfigurationProfileMaintenance`
+
+Run maintenance for a Neki configuration profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.nekiShardConfigurationProfiles.runShardConfigurationProfileMaintenance({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	configuration_profile: 'default',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `configuration_profile` | `string` | Yes | Name from `list_shard_configuration_profiles`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## runShardConfigurationProfilesMaintenance
+
+`nekiShardConfigurationProfiles.runShardConfigurationProfilesMaintenance`
+
+Run maintenance for selected Neki configuration profiles.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.nekiShardConfigurationProfiles.runShardConfigurationProfilesMaintenance({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	configuration_profile_names: ['default'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `configuration_profile_names` | `string[]` | Yes | The names of the configuration profiles to maintain |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`nekiShardConfigurationProfiles.update`
+
+Update a configuration profile for a Neki branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.nekiShardConfigurationProfiles.update({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	configuration_profile: 'default',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `configuration_profile` | `string` | Yes | Name from `list_shard_configuration_profiles`. |
+| `name` | `string` | No | The new name for the configuration profile |
+| `cluster_size` | `string` | No | The new cluster size for the configuration profile |
+| `extensions` | `string[]` | No | Extensions to enable. This replaces the current set; omit it to leave them unchanged. |
+| `replicas` | `number` | No | The new number of replicas for the configuration profile |
+| `read_only_replicas` | `number` | No | The new number of read-only replicas for the configuration profile |
+| `parameters` | `object` | No | Configuration profile parameters nested by namespace (e.g., &#123;"pgconf": &#123;"max_connections": "200"&#125;&#125;). |
+| `postgres_major_version` | `string` | No | The PostgreSQL major version for the configuration profile |
+| `postgres_minor_version` | `string` | No | The PostgreSQL minor version for the configuration profile. Requires postgres_major_version when specified. |
+| `storage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="storage full type">
+
+```text
+{
+  minimum_storage_bytes?: number,
+  maximum_storage_bytes?: number,
+  storage_autoscaling?: boolean,
+  storage_iops?: number,
+  storage_throughput_mibs?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the configuration profile |
+| `name` | `string \| null` | No | The name of the configuration profile |
+| `architecture` | `string \| null` | No | The architecture of the cluster size SKU |
+| `cluster_size` | `string \| null` | No | The name of the cluster size SKU |
+| `cluster_display_name` | `string \| null` | No | The display name of the cluster size SKU |
+| `default` | `boolean \| null` | No | Whether this is the default configuration profile |
+| `metal` | `boolean \| null` | No | Whether shards using this configuration profile use metal instances |
+| `replicas` | `number \| null` | No | The number of replicas for shards using this configuration profile |
+| `read_only_replicas` | `number \| null` | No | The number of read-only replicas for shards using this configuration profile |
+| `postgres_image_version` | `string \| null` | No | The PostgreSQL image used by the configuration profile |
+| `latest_postgres_image_version` | `string \| null` | No | The latest PostgreSQL image available to the configuration profile |
+| `postgres_major_version` | `number \| null` | No | The PostgreSQL major version used by the configuration profile |
+| `postgres_minor_version` | `number \| null` | No | The PostgreSQL minor version used by the configuration profile |
+| `latest_postgres_minor_version` | `number \| null` | No | The latest PostgreSQL minor version available to the configuration profile |
+| `shards` | `number \| null` | No | The number of shards using this configuration profile |
+| `storage` | `object \| null` | No | — |
+| `state` | `string \| null` | No | The current state of the configuration profile |
+| `created_at` | `string \| null` | No | When the configuration profile was created |
+| `updated_at` | `string \| null` | No | When the configuration profile was last updated |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  minimum_storage_bytes?: number | null | null,
+  maximum_storage_bytes?: number | null | null,
+  storage_autoscaling?: boolean | null | null,
+  storage_iops?: number | null | null,
+  storage_throughput_mibs?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

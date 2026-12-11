@@ -1,0 +1,577 @@
+---
+title: "Okta API: Telephony Providers"
+sidebarTitle: "Telephony Providers"
+description: "Okta API reference for Telephony Providers: 9 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`telephonyProviders.activate`
+
+Activate a custom telephony provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.telephonyProviders.activate({ customTelephonyProviderId: 'ctp1f4zrZbs8nUa7p0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customTelephonyProviderId` | `string` | Yes | The ID of the custom telephony provider |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Indicates whether the provider is enabled and can be used |
+| `id` | `string \| null` | No | ID of the custom telephony provider |
+| `isPrimaryProvider` | `boolean \| null` | No | Indicates whether the provider is the primary telephony provider |
+| `providerCapability` | `string \| null` | No | The types of telephony operations (SMS or Voice) that you use with your telephony provider. `ALL` is the only valid value. It indicates that your provider can handle both SMS messages and voice calls. You're not required to use both types of telephony operations, but your provider can support both. |
+| `providerName` | `string \| null` | No | Name of the telephony provider |
+| `providerSettings` | `object \| null` | No | Settings for custom telephony provider. These settings vary based on the telephony provider and the type of telephony operation (SMS or Voice). For `sms` and `call`, you can select one method per telephony operation (`sms` and `call`) for sending messages or voice calls. &gt; **Note:** Configure your telephony provider settings before selecting the methods for sending SMS messages or making voice calls. For example, if you select Twilio as your telephony provider, and you want to send SMS messages using Twilio's Verify Service, ensure that you have the Verify Service set up in your Twilio account. You can then use the `twilioVerifySid` field under `sms` to provide the necessary SID. |
+| `providerSid` | `string \| null` | No | The account string identifier (SID) for your telephony provider account. Your telephony provider gives you this SID. |
+
+<AccordionGroup>
+<Accordion title="providerSettings full type">
+
+```text
+{
+  call?: {
+    twilioVerifySid?: string | null
+  } | {
+    twilioPhoneNumber?: string | null
+  } | {
+    twilioCallerId?: string | null
+  } | {
+    telesignService?: string | null
+  } | null,
+  sms?: {
+    twilioVerifySid?: string | null
+  } | {
+    twilioPhoneNumber?: string | null
+  } | {
+    twilioMessageSid?: string | null
+  } | {
+    telesignService?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`telephonyProviders.create`
+
+Create a custom telephony provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.telephonyProviders.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerAuthToken` | `string` | No | The authentication token that's used to authenticate requests to the telephony provider. Your telephony provider gives you this token. |
+| `providerCapability` | `ALL` | No | The types of telephony operations (SMS or Voice) that you use with your telephony provider. `ALL` is the only valid value. It indicates that your provider can handle both SMS messages and voice calls. You're not required to use both types of telephony operations, but your provider can support both. |
+| `providerName` | `TWILIO \| TELESIGN` | No | The name of the telephony provider |
+| `providerSettings` | `object` | No | Settings for custom telephony provider. These settings vary based on the telephony provider and the type of telephony operation (SMS or Voice). For `sms` and `call`, you can select one method per telephony operation (`sms` and `call`) for sending messages or voice calls. &gt; **Note:** Configure your telephony provider settings before selecting the methods for sending SMS messages or making voice calls. For example, if you select Twilio as your telephony provider, and you want to send SMS messages using Twilio's Verify Service, ensure that you have the Verify Service set up in your Twilio account. You can then use the `twilioVerifySid` field under `sms` to provide the necessary SID. |
+| `providerSid` | `string` | No | The account string identifier (SID) for your telephony provider account. Your telephony provider gives you this SID. |
+
+<AccordionGroup>
+<Accordion title="providerSettings full type">
+
+```text
+{
+  call?: {
+    twilioVerifySid?: string
+  } | {
+    twilioPhoneNumber?: string
+  } | {
+    twilioCallerId?: string
+  } | {
+    telesignService?: telesignVoiceService | telesignVerifyService
+  },
+  sms?: {
+    twilioVerifySid?: string
+  } | {
+    twilioPhoneNumber?: string
+  } | {
+    twilioMessageSid?: string
+  } | {
+    telesignService?: telesignMessagingService | telesignVerifyService
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Indicates whether the provider is enabled and can be used |
+| `id` | `string \| null` | No | ID of the custom telephony provider |
+| `isPrimaryProvider` | `boolean \| null` | No | Indicates whether the provider is the primary telephony provider |
+| `providerCapability` | `string \| null` | No | The types of telephony operations (SMS or Voice) that you use with your telephony provider. `ALL` is the only valid value. It indicates that your provider can handle both SMS messages and voice calls. You're not required to use both types of telephony operations, but your provider can support both. |
+| `providerName` | `string \| null` | No | Name of the telephony provider |
+| `providerSettings` | `object \| null` | No | Settings for custom telephony provider. These settings vary based on the telephony provider and the type of telephony operation (SMS or Voice). For `sms` and `call`, you can select one method per telephony operation (`sms` and `call`) for sending messages or voice calls. &gt; **Note:** Configure your telephony provider settings before selecting the methods for sending SMS messages or making voice calls. For example, if you select Twilio as your telephony provider, and you want to send SMS messages using Twilio's Verify Service, ensure that you have the Verify Service set up in your Twilio account. You can then use the `twilioVerifySid` field under `sms` to provide the necessary SID. |
+| `providerSid` | `string \| null` | No | The account string identifier (SID) for your telephony provider account. Your telephony provider gives you this SID. |
+
+<AccordionGroup>
+<Accordion title="providerSettings full type">
+
+```text
+{
+  call?: {
+    twilioVerifySid?: string | null
+  } | {
+    twilioPhoneNumber?: string | null
+  } | {
+    twilioCallerId?: string | null
+  } | {
+    telesignService?: string | null
+  } | null,
+  sms?: {
+    twilioVerifySid?: string | null
+  } | {
+    twilioPhoneNumber?: string | null
+  } | {
+    twilioMessageSid?: string | null
+  } | {
+    telesignService?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`telephonyProviders.deactivate`
+
+Deactivate a custom telephony provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.telephonyProviders.deactivate({ customTelephonyProviderId: 'ctp1f4zrZbs8nUa7p0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customTelephonyProviderId` | `string` | Yes | The ID of the custom telephony provider |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Indicates whether the provider is enabled and can be used |
+| `id` | `string \| null` | No | ID of the custom telephony provider |
+| `isPrimaryProvider` | `boolean \| null` | No | Indicates whether the provider is the primary telephony provider |
+| `providerCapability` | `string \| null` | No | The types of telephony operations (SMS or Voice) that you use with your telephony provider. `ALL` is the only valid value. It indicates that your provider can handle both SMS messages and voice calls. You're not required to use both types of telephony operations, but your provider can support both. |
+| `providerName` | `string \| null` | No | Name of the telephony provider |
+| `providerSettings` | `object \| null` | No | Settings for custom telephony provider. These settings vary based on the telephony provider and the type of telephony operation (SMS or Voice). For `sms` and `call`, you can select one method per telephony operation (`sms` and `call`) for sending messages or voice calls. &gt; **Note:** Configure your telephony provider settings before selecting the methods for sending SMS messages or making voice calls. For example, if you select Twilio as your telephony provider, and you want to send SMS messages using Twilio's Verify Service, ensure that you have the Verify Service set up in your Twilio account. You can then use the `twilioVerifySid` field under `sms` to provide the necessary SID. |
+| `providerSid` | `string \| null` | No | The account string identifier (SID) for your telephony provider account. Your telephony provider gives you this SID. |
+
+<AccordionGroup>
+<Accordion title="providerSettings full type">
+
+```text
+{
+  call?: {
+    twilioVerifySid?: string | null
+  } | {
+    twilioPhoneNumber?: string | null
+  } | {
+    twilioCallerId?: string | null
+  } | {
+    telesignService?: string | null
+  } | null,
+  sms?: {
+    twilioVerifySid?: string | null
+  } | {
+    twilioPhoneNumber?: string | null
+  } | {
+    twilioMessageSid?: string | null
+  } | {
+    telesignService?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`telephonyProviders.delete`
+
+Delete a custom telephony provider.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.telephonyProviders.delete({ customTelephonyProviderId: 'ctp1f4zrZbs8nUa7p0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customTelephonyProviderId` | `string` | Yes | The ID of the custom telephony provider |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`telephonyProviders.get`
+
+Retrieve a custom telephony provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.telephonyProviders.get({ customTelephonyProviderId: 'ctp1f4zrZbs8nUa7p0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customTelephonyProviderId` | `string` | Yes | The ID of the custom telephony provider |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Indicates whether the provider is enabled and can be used |
+| `id` | `string \| null` | No | ID of the custom telephony provider |
+| `isPrimaryProvider` | `boolean \| null` | No | Indicates whether the provider is the primary telephony provider |
+| `providerCapability` | `string \| null` | No | The types of telephony operations (SMS or Voice) that you use with your telephony provider. `ALL` is the only valid value. It indicates that your provider can handle both SMS messages and voice calls. You're not required to use both types of telephony operations, but your provider can support both. |
+| `providerName` | `string \| null` | No | Name of the telephony provider |
+| `providerSettings` | `object \| null` | No | Settings for custom telephony provider. These settings vary based on the telephony provider and the type of telephony operation (SMS or Voice). For `sms` and `call`, you can select one method per telephony operation (`sms` and `call`) for sending messages or voice calls. &gt; **Note:** Configure your telephony provider settings before selecting the methods for sending SMS messages or making voice calls. For example, if you select Twilio as your telephony provider, and you want to send SMS messages using Twilio's Verify Service, ensure that you have the Verify Service set up in your Twilio account. You can then use the `twilioVerifySid` field under `sms` to provide the necessary SID. |
+| `providerSid` | `string \| null` | No | The account string identifier (SID) for your telephony provider account. Your telephony provider gives you this SID. |
+
+<AccordionGroup>
+<Accordion title="providerSettings full type">
+
+```text
+{
+  call?: {
+    twilioVerifySid?: string | null
+  } | {
+    twilioPhoneNumber?: string | null
+  } | {
+    twilioCallerId?: string | null
+  } | {
+    telesignService?: string | null
+  } | null,
+  sms?: {
+    twilioVerifySid?: string | null
+  } | {
+    twilioPhoneNumber?: string | null
+  } | {
+    twilioMessageSid?: string | null
+  } | {
+    telesignService?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`telephonyProviders.list`
+
+List all custom telephony providers.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.telephonyProviders.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  enabled?: boolean | null,
+  id?: string | null,
+  isPrimaryProvider?: boolean | null,
+  providerCapability?: string | null,
+  providerName?: string | null,
+  providerSettings?: {
+    call?: {
+      twilioVerifySid?: string | null
+    } | {
+      twilioPhoneNumber?: string | null
+    } | {
+      twilioCallerId?: string | null
+    } | {
+      telesignService?: string | null
+    } | null,
+    sms?: {
+      twilioVerifySid?: string | null
+    } | {
+      twilioPhoneNumber?: string | null
+    } | {
+      twilioMessageSid?: string | null
+    } | {
+      telesignService?: string | null
+    } | null
+  } | null,
+  providerSid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setAsPrimary
+
+`telephonyProviders.setAsPrimary`
+
+Set a custom telephony provider as a primary telephony provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.telephonyProviders.setAsPrimary({ customTelephonyProviderId: 'ctp1f4zrZbs8nUa7p0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customTelephonyProviderId` | `string` | Yes | The ID of the custom telephony provider |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Indicates whether the provider is enabled and can be used |
+| `id` | `string \| null` | No | ID of the custom telephony provider |
+| `isPrimaryProvider` | `boolean \| null` | No | Indicates whether the provider is the primary telephony provider |
+| `providerCapability` | `string \| null` | No | The types of telephony operations (SMS or Voice) that you use with your telephony provider. `ALL` is the only valid value. It indicates that your provider can handle both SMS messages and voice calls. You're not required to use both types of telephony operations, but your provider can support both. |
+| `providerName` | `string \| null` | No | Name of the telephony provider |
+| `providerSettings` | `object \| null` | No | Settings for custom telephony provider. These settings vary based on the telephony provider and the type of telephony operation (SMS or Voice). For `sms` and `call`, you can select one method per telephony operation (`sms` and `call`) for sending messages or voice calls. &gt; **Note:** Configure your telephony provider settings before selecting the methods for sending SMS messages or making voice calls. For example, if you select Twilio as your telephony provider, and you want to send SMS messages using Twilio's Verify Service, ensure that you have the Verify Service set up in your Twilio account. You can then use the `twilioVerifySid` field under `sms` to provide the necessary SID. |
+| `providerSid` | `string \| null` | No | The account string identifier (SID) for your telephony provider account. Your telephony provider gives you this SID. |
+
+<AccordionGroup>
+<Accordion title="providerSettings full type">
+
+```text
+{
+  call?: {
+    twilioVerifySid?: string | null
+  } | {
+    twilioPhoneNumber?: string | null
+  } | {
+    twilioCallerId?: string | null
+  } | {
+    telesignService?: string | null
+  } | null,
+  sms?: {
+    twilioVerifySid?: string | null
+  } | {
+    twilioPhoneNumber?: string | null
+  } | {
+    twilioMessageSid?: string | null
+  } | {
+    telesignService?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test.send
+
+`telephonyProviders.test.send`
+
+Send a test message from a custom telephony provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.telephonyProviders.test.send({ customTelephonyProviderId: 'ctp1f4zrZbs8nUa7p0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customTelephonyProviderId` | `string` | Yes | The ID of the custom telephony provider |
+| `countryCodeIso2` | `string` | No | The country code for the phone number. Use the [Alpha-2 code from ISO 3166-1](https://www.iso.org/obp/ui/#search) for country codes. |
+| `factor` | `SMS \| CALL` | No | The type of test message to send |
+| `phoneNumber` | `string` | No | The phone number to which the test message or call is sent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`telephonyProviders.update`
+
+Update a custom telephony provider credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.telephonyProviders.update({ customTelephonyProviderId: 'ctp1f4zrZbs8nUa7p0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customTelephonyProviderId` | `string` | Yes | The ID of the custom telephony provider |
+| `id` | `string` | No | ID of the custom telephony provider |
+| `providerAuthToken` | `string` | No | The authentication token that's used to authenticate requests to the telephony provider. Your telephony provider gives you this token. |
+| `providerSettings` | `object` | No | Settings for custom telephony provider. These settings vary based on the telephony provider and the type of telephony operation (SMS or Voice). For `sms` and `call`, you can select one method per telephony operation (`sms` and `call`) for sending messages or voice calls. &gt; **Note:** Configure your telephony provider settings before selecting the methods for sending SMS messages or making voice calls. For example, if you select Twilio as your telephony provider, and you want to send SMS messages using Twilio's Verify Service, ensure that you have the Verify Service set up in your Twilio account. You can then use the `twilioVerifySid` field under `sms` to provide the necessary SID. |
+| `providerSid` | `string` | No | The account string identifier (SID) for your telephony provider account. Your telephony provider gives you this SID. |
+
+<AccordionGroup>
+<Accordion title="providerSettings full type">
+
+```text
+{
+  call?: {
+    twilioVerifySid?: string
+  } | {
+    twilioPhoneNumber?: string
+  } | {
+    twilioCallerId?: string
+  } | {
+    telesignService?: telesignVoiceService | telesignVerifyService
+  },
+  sms?: {
+    twilioVerifySid?: string
+  } | {
+    twilioPhoneNumber?: string
+  } | {
+    twilioMessageSid?: string
+  } | {
+    telesignService?: telesignMessagingService | telesignVerifyService
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Indicates whether the provider is enabled and can be used |
+| `id` | `string \| null` | No | ID of the custom telephony provider |
+| `isPrimaryProvider` | `boolean \| null` | No | Indicates whether the provider is the primary telephony provider |
+| `providerCapability` | `string \| null` | No | The types of telephony operations (SMS or Voice) that you use with your telephony provider. `ALL` is the only valid value. It indicates that your provider can handle both SMS messages and voice calls. You're not required to use both types of telephony operations, but your provider can support both. |
+| `providerName` | `string \| null` | No | Name of the telephony provider |
+| `providerSettings` | `object \| null` | No | Settings for custom telephony provider. These settings vary based on the telephony provider and the type of telephony operation (SMS or Voice). For `sms` and `call`, you can select one method per telephony operation (`sms` and `call`) for sending messages or voice calls. &gt; **Note:** Configure your telephony provider settings before selecting the methods for sending SMS messages or making voice calls. For example, if you select Twilio as your telephony provider, and you want to send SMS messages using Twilio's Verify Service, ensure that you have the Verify Service set up in your Twilio account. You can then use the `twilioVerifySid` field under `sms` to provide the necessary SID. |
+| `providerSid` | `string \| null` | No | The account string identifier (SID) for your telephony provider account. Your telephony provider gives you this SID. |
+
+<AccordionGroup>
+<Accordion title="providerSettings full type">
+
+```text
+{
+  call?: {
+    twilioVerifySid?: string | null
+  } | {
+    twilioPhoneNumber?: string | null
+  } | {
+    twilioCallerId?: string | null
+  } | {
+    telesignService?: string | null
+  } | null,
+  sms?: {
+    twilioVerifySid?: string | null
+  } | {
+    twilioPhoneNumber?: string | null
+  } | {
+    twilioMessageSid?: string | null
+  } | {
+    telesignService?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

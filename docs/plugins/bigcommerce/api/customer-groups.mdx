@@ -1,0 +1,471 @@
+---
+title: "BigCommerce API: Customer Groups"
+sidebarTitle: "Customer Groups"
+description: "BigCommerce API reference for Customer Groups: 6 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`customerGroups.count`
+
+Get Count of Customer Groups. BigCommerce GET /v2/customer_groups/count.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.customerGroups.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`customerGroups.create`
+
+Create Customer Group. BigCommerce POST /v2/customer_groups.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.customerGroups.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the group. |
+| `is_default` | `boolean` | No | Determines whether new customers are assigned to this group by default. |
+| `category_access` | `object` | No | — |
+| `discount_rules` | `object[]` | No | — |
+| `is_group_for_guests` | `boolean` | No | Describes whether the group is for guests. There can only be one customer group for guests at a time. |
+
+<AccordionGroup>
+<Accordion title="category_access full type">
+
+```text
+{
+  type?: all | specific | none,
+  categories?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="discount_rules full type">
+
+```text
+{
+  type: price_list,
+  price_list_id?: number
+}[] | (
+  {
+    type: category,
+    method: percent | fixed | price,
+    amount: string,
+    category_id: number
+  } | {
+    type: product,
+    method: percent | fixed | price,
+    amount: string,
+    product_id: number
+  } | {
+    type: all,
+    method?: percent | fixed | price,
+    amount?: string
+  }
+)[] | {
+  type: markup,
+  method: percent | price,
+  amount: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  is_default?: boolean | null,
+  category_access?: {
+    type?: string | null,
+    categories?: number[] | null
+  } | null,
+  discount_rules?: {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null,
+    price_list_id?: number | null
+  }[] | {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null,
+    category_id?: number | null
+  }[] | {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null,
+    product_id?: number | null
+  }[] | {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null
+  }[] | {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null
+  }[] | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  is_group_for_guests?: boolean | null
+} | {
+  status?: number | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`customerGroups.delete`
+
+Delete Customer Group. BigCommerce DELETE /v2/customer_groups/&#123;customer_group_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.customerGroups.delete({ customer_group_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_group_id` | `number` | Yes | The ID of the customer group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customerGroups.get`
+
+Get Customer Group. BigCommerce GET /v2/customer_groups/&#123;customer_group_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.customerGroups.get({ customer_group_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_group_id` | `number` | Yes | The ID of the customer group. |
+| `page` | `number` | No | Number of pages. |
+| `limit` | `number` | No | Count per page. |
+| `name` | `string` | No | Name of the customer groups. |
+| `date_created` | `string` | No | Filter items by date_created. `date_created=2018-09-05T13:43:54` |
+| `date_created:max` | `string` | No | Filter items by maximum date_created. `date_created:max=2018-09-10` |
+| `date_created:min` | `string` | No | Filter items by date_created. `date_created:min=2018-09-05` |
+| `date_modified` | `string` | No | Filter items by date_modified. `date_modified=2018-09-05T13:45:03` |
+| `date_modified:min` | `string` | No | Filter items by minimum date_modified. `date_modified:min=2019-09-04T:00:00:00` or `date_modified:min=2019-09-04` |
+| `date_modified:max` | `string` | No | Filter items by maximum date_modified. `date_modified:max=2018-09-05T13:45:03` or `date_modified:max=2019-09-04` |
+| `is_default` | `boolean` | No | Whether customers who sign up are added to this group by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the customer group. |
+| `name` | `string \| null` | No | Name of the group. |
+| `is_default` | `boolean \| null` | No | Determines whether new customers are assigned to this group by default. |
+| `category_access` | `object \| null` | No | — |
+| `discount_rules` | `object[] \| null` | No | — |
+| `date_created` | `string \| null` | No | Date on which the customer group was created. |
+| `date_modified` | `string \| null` | No | Date on which the customer group was last modified. |
+| `is_group_for_guests` | `boolean \| null` | No | Describes whether the group is for guests. There can only be one customer group for guests at a time. |
+
+<AccordionGroup>
+<Accordion title="category_access full type">
+
+```text
+{
+  type?: string | null,
+  categories?: number[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discount_rules full type">
+
+```text
+{
+  type?: string | null,
+  method?: string | null,
+  amount?: string | null,
+  price_list_id?: number | null
+}[] | {
+  type?: string | null,
+  method?: string | null,
+  amount?: string | null,
+  category_id?: number | null
+}[] | {
+  type?: string | null,
+  method?: string | null,
+  amount?: string | null,
+  product_id?: number | null
+}[] | {
+  type?: string | null,
+  method?: string | null,
+  amount?: string | null
+}[] | {
+  type?: string | null,
+  method?: string | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customerGroups.list`
+
+List Customer Groups. BigCommerce GET /v2/customer_groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.customerGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Number of pages. |
+| `limit` | `number` | No | Count per page. |
+| `name` | `string` | No | Filter customer groups by exact name match. |
+| `name:like` | `string` | No | Filter customer groups by name, using a fuzzy matching method. |
+| `is_default` | `boolean` | No | Filter by customers who sign up are added to this group by default. |
+| `date_created` | `string` | No | Filter customer groups by date_created. `date_created=2018-09-05T13:43:54` |
+| `date_created:max` | `string` | No | Filter customer groups by maximum date_created. `date_created:max=2018-09-10` |
+| `date_created:min` | `string` | No | Filter customer groups by date_created. `date_created:min=2018-09-05` |
+| `date_modified` | `string` | No | Filter customer groups by date_modified. `date_modified=2018-09-05T13:45:03` |
+| `date_modified:min` | `string` | No | Filter customer groups by minimum date_modified. `date_modified:min=2019-09-04T:00:00:00` or `date_modified:min=2019-09-04` |
+| `date_modified:max` | `string` | No | Filter customer groups by maximum date_modified. `date_modified:max=2018-09-05T13:45:03` or `date_modified:max=2019-09-04` |
+| `is_group_for_guests` | `boolean` | No | Filter whether the group is for guests. There can only be one customer group for guests at a time. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  is_default?: boolean | null,
+  category_access?: {
+    type?: string | null,
+    categories?: number[] | null
+  } | null,
+  discount_rules?: {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null,
+    price_list_id?: number | null
+  }[] | {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null,
+    category_id?: number | null
+  }[] | {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null,
+    product_id?: number | null
+  }[] | {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null
+  }[] | {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null
+  }[] | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  is_group_for_guests?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customerGroups.update`
+
+Update Customer Group. BigCommerce PUT /v2/customer_groups/&#123;customer_group_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.customerGroups.update({ customer_group_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_group_id` | `number` | Yes | The ID of the customer group. |
+| `name` | `string` | No | Name of the group. |
+| `is_default` | `boolean` | No | Determines whether new customers are assigned to this group by default. |
+| `category_access` | `object` | No | — |
+| `discount_rules` | `object[]` | No | — |
+| `is_group_for_guests` | `boolean` | No | Describes whether the group is for guests. There can only be one customer group for guests at a time. |
+
+<AccordionGroup>
+<Accordion title="category_access full type">
+
+```text
+{
+  type?: all | specific | none,
+  categories?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="discount_rules full type">
+
+```text
+{
+  type: price_list,
+  price_list_id?: number
+}[] | (
+  {
+    type: category,
+    method: percent | fixed | price,
+    amount: string,
+    category_id: number
+  } | {
+    type: product,
+    method: percent | fixed | price,
+    amount: string,
+    product_id: number
+  } | {
+    type: all,
+    method?: percent | fixed | price,
+    amount?: string
+  }
+)[] | {
+  type: markup,
+  method: percent | price,
+  amount: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  is_default?: boolean | null,
+  category_access?: {
+    type?: string | null,
+    categories?: number[] | null
+  } | null,
+  discount_rules?: {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null,
+    price_list_id?: number | null
+  }[] | {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null,
+    category_id?: number | null
+  }[] | {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null,
+    product_id?: number | null
+  }[] | {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null
+  }[] | {
+    type?: string | null,
+    method?: string | null,
+    amount?: string | null
+  }[] | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  is_group_for_guests?: boolean | null
+} | {
+  status?: number | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

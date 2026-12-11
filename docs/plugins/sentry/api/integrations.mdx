@@ -1,0 +1,433 @@
+---
+title: "Sentry API: Integrations"
+sidebarTitle: "Integrations"
+description: "Sentry API reference for Integrations: 7 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`integrations.delete`
+
+Delete an Integration for an Organization. OrganizationIntegrationBaseEndpoints expect both Integration and OrganizationIntegration DB entries to exist for a given organization and integration_id. Token scopes (any one): org:admin, org:integrations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.integrations.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `integration_id` | `string` | Yes | The ID of the integration installed on the organization. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`integrations.get`
+
+Retrieve an Integration for an Organization. OrganizationIntegrationBaseEndpoints expect both Integration and OrganizationIntegration DB entries to exist for a given organization and integration_id. Token scopes (any one): org:admin, org:integrations, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.integrations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `integration_id` | `string` | Yes | The ID of the integration installed on the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the integration |
+| `name` | `string \| null` | No | Name of the integration, usually the connected account or workspace |
+| `icon` | `string \| null \| null` | No | URL of the connected account's icon |
+| `domainName` | `string \| null \| null` | No | Domain of the connected account, such as github.com/example-org |
+| `accountType` | `string \| null \| null` | No | Type of the connected account, such as Organization or User |
+| `scopes` | `(string \| null)[] \| null \| null` | No | Permission scopes granted to the integration |
+| `outOfDate` | `boolean \| null \| null` | No | Whether the installation lacks permissions the latest version of the integration needs. Null for providers without a permissions model |
+| `missingFeatures` | `object[] \| null` | No | Features the installation can't support because of missing permissions. Null for providers without a permissions model |
+| `status` | `active \| disabled \| pending_deletion \| deletion_in_progress \| string \| null` | No | Status of the integration |
+| `provider` | `object \| null` | No | Integration provider details |
+| `configOrganization` | `any \| null` | No | Organization-level configuration fields of the integration |
+| `configData` | `any \| null` | No | Configuration values the organization set for the integration |
+| `externalId` | `string \| null` | No | ID of the connected account in the provider |
+| `organizationId` | `number \| null` | No | ID of the organization the integration is installed in |
+| `organizationIntegrationStatus` | `active \| disabled \| pending_deletion \| deletion_in_progress \| string \| null` | No | Status of the integration in this organization |
+| `gracePeriodEnd` | `string \| null \| null` | No | When the integration's grace period ends (ISO 8601). Null when there's no grace period |
+
+<AccordionGroup>
+<Accordion title="missingFeatures full type">
+
+```text
+(
+  {
+    key?: string | null,
+    description?: string | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="provider full type">
+
+```text
+{
+  key?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  canAdd?: boolean | null,
+  canDisable?: boolean | null,
+  features?: (string | null)[] | null,
+  aspects?: {
+    alerts?: (
+      {
+        type?: string | null,
+        icon?: string | null,
+        text?: string | null
+      } | null
+    )[] | null,
+    configure_integration?: {
+      title?: string | null
+    } | null,
+    directEnable?: boolean | null,
+    disable_dialog?: {
+      actionText?: string | null,
+      body?: string | null
+    } | null,
+    externalInstall?: {
+    } | null,
+    removal_dialog?: {
+      actionText?: string | null,
+      body?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`integrations.list`
+
+List an Organization's Available Integrations. Lists all the available Integrations for an Organization. Token scopes (any one): org:admin, org:integrations, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.integrations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `providerKey` | `string` | No | Specific integration provider to filter by such as `slack`. See our [Integrations Documentation](/product/integrations/) for an updated list of providers. |
+| `features` | `string[] \| string` | No | Integration features to filter by. See our [Integrations Documentation](/product/integrations/) for an updated list of features. Current available ones are: - `alert-rule` - `chat-unfurl` - `codeowners` - `commits` - `data-forwarding` - `deployment` - `enterprise-alert-rule` - `enterprise-incident-management` - `incident-management` - `issue-basic` - `issue-sync` - `mobile` - `serverless` -... |
+| `includeConfig` | `boolean` | No | Specify `True` to fetch third-party integration configurations. Note that this can add several seconds to the response time. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    icon?: string | null | null,
+    domainName?: string | null | null,
+    accountType?: string | null | null,
+    scopes?: (string | null)[] | null | null,
+    outOfDate?: boolean | null | null,
+    missingFeatures?: (
+      {
+        key?: string | null,
+        description?: string | null
+      } | null
+    )[] | null | null,
+    status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+    provider?: {
+      key?: string | null,
+      slug?: string | null,
+      name?: string | null,
+      canAdd?: boolean | null,
+      canDisable?: boolean | null,
+      features?: (string | null)[] | null,
+      aspects?: {
+      } | null
+    } | null,
+    configOrganization?: any | null,
+    configData?: any | null,
+    externalId?: string | null,
+    organizationId?: number | null,
+    organizationIntegrationStatus?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+    gracePeriodEnd?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChannels
+
+`integrations.listChannels`
+
+List Messaging Channels for an Integration. List all messaging channels for an integration. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:integrations, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.integrations.listChannels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `integration_id` | `string` | Yes | The ID of the integration installed on the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warning` | `string \| null` | No | Why the channels couldn't be listed, such as an unsupported provider |
+| `results` | `object[] \| null` | No | Channels of the integration's workspace |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    display?: string | null,
+    type?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProviders
+
+`integrations.listProviders`
+
+Get Integration Provider Information. Get integration provider information about all available integrations for an organization. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.integrations.listProviders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `providerKey` | `string` | No | Specific integration provider to filter by such as `slack`. See our [Integrations Documentation](/product/integrations/) for an updated list of providers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `object[] \| null` | No | Integration providers available to the organization |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+(
+  {
+    key?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    metadata?: {
+      description?: string | null,
+      features?: (
+        {
+          description?: string | null,
+          featureGate?: string | null | null
+        } | null
+      )[] | null,
+      author?: string | null,
+      noun?: string | null,
+      issue_url?: string | null,
+      source_url?: string | null,
+      aspects?: {
+        alerts?: (
+          {
+            type?: string | null,
+            icon?: string | null,
+            text?: string | null
+          } | null
+        )[] | null,
+        configure_integration?: {
+          title?: string | null
+        } | null,
+        directEnable?: boolean | null,
+        disable_dialog?: {
+          actionText?: string | null,
+          body?: string | null
+        } | null,
+        externalInstall?: {
+          url?: string | null,
+          buttonText?: string | null,
+          noticeText?: string | null
+        } | null,
+        removal_dialog?: {
+          actionText?: string | null,
+          body?: string | null
+        } | null
+      } | null
+    } | null | null,
+    canAdd?: boolean | null,
+    canDisable?: boolean | null,
+    features?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepositories
+
+`integrations.listRepositories`
+
+List Repositories Available to an Integration. Get the list of repositories available in an integration ```````````````````````````````````````````````````````` Gets all repositories that an integration makes available, and indicates whether or not you can search repositories by name. :qparam string search: Name fragment to search repositories by. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:integrations, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.integrations.listRepositories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `integration_id` | `string` | Yes | The ID of the integration installed on the organization. |
+| `search` | `string` | No | Repository name to search for. |
+| `installableOnly` | `boolean` | No | Only return repositories that are not already installed in Sentry. |
+| `accessibleOnly` | `boolean` | No | Only search repositories accessible to the integration installation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repos` | `object[] \| null` | No | Repositories the integration can access |
+| `searchable` | `boolean \| null` | No | Whether the provider supports searching repositories with the search query parameter |
+
+<AccordionGroup>
+<Accordion title="repos full type">
+
+```text
+(
+  {
+    name?: string | null,
+    identifier?: string | null,
+    isInstalled?: boolean | null,
+    defaultBranch?: string | null | null,
+    externalId?: string | null,
+    url?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateChannel
+
+`integrations.validateChannel`
+
+Validate a Messaging Channel for an Integration. Validate whether a channel exists for the given integration. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:integrations, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.integrations.validateChannel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `integration_id` | `string` | Yes | The ID of the integration installed on the organization. |
+| `channel` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `detail` | `string \| null` | No | Why the channel couldn't be validated, such as an unsupported provider |
+| `valid` | `boolean \| null` | No | Whether the channel exists in the integration's workspace |
+
+
+
+---
+

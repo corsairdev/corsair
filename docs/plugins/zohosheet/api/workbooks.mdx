@@ -1,0 +1,805 @@
+---
+title: "Zoho Sheet API: Workbooks"
+sidebarTitle: "Workbooks"
+description: "Zoho Sheet API reference for Workbooks: 19 `zohosheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Sheet API reference](/plugins/zohosheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`workbooks.copy`
+
+Make a copy of a workbook.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.workbooks.copy({ resource_id: 'aaaaabbbbbccccdddddeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook that needs to be copied |
+| `workbook_name` | `string` | No | Optional parameter. Name of the copied workbook |
+| `parent_id` | `string` | No | Optional parameter. The unique ID of the destination folder. By default My Folder of Zoho Workdrive is the destination folder. |
+| `copy_lock_settings` | `boolean` | No | Optional parameter. Default value is true. If set to false the range/worksheet lock settings from the parent document will not be copied. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbook_name` | `string \| null` | No | — |
+| `resource_id` | `string \| null` | No | — |
+| `workbook_url` | `string \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`workbooks.create`
+
+Create a new workbook.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.workbooks.create({ workbook_name: 'Quarterly budget' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbook_name` | `string` | Yes | — |
+| `parent_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbook_name` | `string \| null` | No | — |
+| `resource_id` | `string \| null` | No | — |
+| `workbook_url` | `string \| null` | No | — |
+| `worksheet_name` | `string \| null` | No | — |
+| `worksheet_id` | `string \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## createFromTemplate
+
+`workbooks.createFromTemplate`
+
+Create a new workbook from a template.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.workbooks.createFromTemplate({ resource_id: 'aaaaabbbbbccccdddddeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the template |
+| `workbook_name` | `string` | No | Optional parameter. Name of the new workbook. By default it will be same as name of the template. |
+| `parent_id` | `string` | No | Optional parameter. The unique ID of the destination folder. By default My Folder of Zoho Workdrive is the destination folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbook_name` | `string \| null` | No | — |
+| `resource_id` | `string \| null` | No | — |
+| `workbook_url` | `string \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteMany
+
+`workbooks.deleteMany`
+
+Permanently delete workbooks from trash.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohosheet.api.workbooks.deleteMany({
+	resource_ids: ['aaaaabbbbbccccdddddeeeee'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_ids` | `string[]` | Yes | Resource_ids of the workbooks which have to be deleted. Example: ["aaaaabbbbbccccdddddeeee", "bbbbbccccdddddeeeeaaaaa"]. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## download
+
+`workbooks.download`
+
+Download a workbook.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosheet.api.workbooks.download({ resource_id: 'aaaaabbbbbccccdddddeeeee', format: 'xlsx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `format` | `xlsx \| xlsb \| xltx \| csv \| tsv \| ods \| pdf` | Yes | Supported formats are xlsx, csv, tsv, ods and pdf |
+| `worksheet_name` | `string` | No | Name of the worksheet when a particular sheet needs to be downloaded. This is an optional parameter and it can be used only with xlsx, csv, tsv and pdf file. |
+| `range` | `string` | No | A particular range can also be downloaded in CSV, TSV and PDF file format. Example : A1:E8 |
+| `page_settings` | `object` | No | This is an optional parameter and can be used only with PDF file. JSONObject that contains the page settings/options. The supported keys are derived from DownloadAPIHandler.getPDFOptions() and PDFController.setPDFOptions(), and both snake_case and camelCase variants are accepted for the mapped fields. |
+| `password` | `string` | No | Optional parameter. This parameter can be used to protect XLSX and PDF files with a password and is ignored for other formats. |
+
+<AccordionGroup>
+<Accordion title="page_settings full type">
+
+```text
+{
+  print_type?: SHEET | WORKBOOK | RANGE,
+  page_order?: overDown | downOver,
+  page_width?: number,
+  page_height?: number,
+  orientation?: 0 | 1,
+  scale?: string,
+  margin_left?: number,
+  margin_right?: number,
+  margin_top?: number,
+  margin_bottom?: number,
+  add_gridlines?: boolean,
+  add_image?: boolean,
+  add_shape?: boolean,
+  add_button?: boolean,
+  add_chart?: boolean,
+  align_vcenter?: boolean,
+  align_hcenter?: boolean,
+  header_content?: string[],
+  footer_content?: string[],
+  repeatFrozenRows?: boolean,
+  repeatFrozenCols?: boolean,
+  use_print_area?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getDetailsMergeJob
+
+`workbooks.getDetailsMergeJob`
+
+Get details of a merge job.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosheet.api.workbooks.getDetailsMergeJob({ resource_id: 'aaaaabbbbbccccdddddeeeee', mergejob_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `mergejob_id` | `string` | Yes | The merge job id that you receive when you initiate a merge job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_time` | `string \| null` | No | — |
+| `records_count` | `string \| null` | No | — |
+| `merge_type` | `string \| null` | No | — |
+| `mergejob_id` | `string \| null` | No | — |
+| `resource_id` | `string \| null` | No | — |
+| `mergejob_details` | `any[] \| null` | No | — |
+| `assigned_by` | `string \| null` | No | — |
+| `merge_action` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## images.insert
+
+`workbooks.images.insert`
+
+Insert images into a workbook.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.workbooks.images.insert({
+	resource_id: 'aaaaabbbbbccccdddddeeeee',
+	image_json: [{
+		row: 1,
+		column: 1,
+		worksheet_name: 'Expenses',
+		image_id: 'saved-image-id',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook where the images needs to be inserted |
+| `image_json` | `object[]` | Yes | Array of image JSON objects. Each JSON object should have these keys- row, column, worksheet_name, insert_in_cell, image_fit_option, image_file_name or image_id. |
+| `imagefiles` | `object[]` | No | Array of image files. The parameter is used when the image_json contains image_file_name key. |
+
+<AccordionGroup>
+<Accordion title="image_json full type">
+
+```text
+{
+  row?: number | string,
+  column?: number | string,
+  worksheet_name?: string,
+  worksheet_id?: string,
+  insert_in_cell?: boolean,
+  image_fit_option?: fit | stretch | cover,
+  image_file_name?: string,
+  image_id?: string,
+  add_to_library?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="imagefiles full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `any[] \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`workbooks.list`
+
+List workbooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosheet.api.workbooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_index` | `number \| string` | No | Optional Parameter. This parameter can be used to get a few resources if there are too many. |
+| `count` | `number \| string` | No | Optional Parameter. It denotes the number of resources in response. |
+| `sort_option` | `string` | No | Optional Parameter. Supported options are 'recently_opened', 'recently_modified', 'recently_created', 'ascending', and 'descending'. Default option is 'recently_created'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbooks` | `any[] \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `resource_start_index` | `number \| null` | No | — |
+| `resource_end_index` | `number \| null` | No | — |
+| `resource_count` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## mergeFields.list
+
+`workbooks.mergeFields.list`
+
+List merge fields of a merge template.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosheet.api.workbooks.mergeFields.list({ resource_id: 'aaaaabbbbbccccdddddeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merge_fields` | `any[] \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## mergeJobs.list
+
+`workbooks.mergeJobs.list`
+
+List merge jobs of a merge template.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosheet.api.workbooks.mergeJobs.list({ resource_id: 'aaaaabbbbbccccdddddeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merge_jobs` | `any[] \| null` | No | — |
+
+
+
+---
+
+## publish
+
+`workbooks.publish`
+
+Publish a workbook, worksheet, or a range of a worksheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohosheet.api.workbooks.publish({ resource_id: 'aaaaabbbbbccccdddddeeeee', publish_type: 'workbook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook which needs to be published |
+| `publish_type` | `workbook \| worksheet \| range` | Yes | workbook \| worksheet \| range |
+| `worksheet_name` | `string` | No | Name of the worksheet if publish_type is either worksheet, or range |
+| `worksheet_id` | `string` | No | Alternatively worksheet_id can be used instead of worksheet_name |
+| `start_row` | `number \| string` | No | Required if the publish_type is range. Start row index of the range which needs to be published |
+| `start_column` | `number \| string` | No | Required if the publish_type is range. Start column index of the range which needs to be published |
+| `end_row` | `number \| string` | No | Required if the publish_type is range. End row index of the range which needs to be published |
+| `end_column` | `number \| string` | No | Required if the publish_type is range. End column index of the range which needs to be published |
+| `publish_options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="publish_options full type">
+
+```text
+{
+  interaction?: boolean,
+  download?: boolean,
+  print?: boolean,
+  hide_formulas?: boolean,
+  hide_gridlines?: boolean,
+  hide_headers?: boolean,
+  hide_formulabar?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `published link` | `string \| null` | No | — |
+| `embed link` | `string \| null` | No | — |
+| `downloadable link` | `string \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## removePublishFromWorksheetOrRangeWorksheet
+
+`workbooks.removePublishFromWorksheetOrRangeWorksheet`
+
+Remove publish from a workbook, worksheet, or a range of a worksheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohosheet.api.workbooks.removePublishFromWorksheetOrRangeWorksheet({ resource_id: 'aaaaabbbbbccccdddddeeeee', publish_type: 'workbook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook which needs to be unpublished |
+| `publish_type` | `workbook \| worksheet \| range` | Yes | workbook \| worksheet \| range |
+| `worksheet_name` | `string` | No | Name of the worksheet if publish_type is either worksheet, or range |
+| `worksheet_id` | `string` | No | Alternatively worksheet_id can be used instead of worksheet_name |
+| `start_row` | `number \| string` | No | Required if the publish_type is range. Start row index of the range which needs to be unpublished |
+| `start_column` | `number \| string` | No | Required if the publish_type is range. Start column index of the range which needs to be unpublished |
+| `end_row` | `number \| string` | No | Required if the publish_type is range. End row index of the range which needs to be unpublished |
+| `end_column` | `number \| string` | No | Required if the publish_type is range. End column index of the range which needs to be unpublished |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## restore
+
+`workbooks.restore`
+
+Restore workbooks from trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.workbooks.restore({
+	resource_ids: ['aaaaabbbbbccccdddddeeeee'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_ids` | `string[]` | Yes | Resource_ids of the workbooks which have to be restored. Example: ["aaaaabbbbbccccdddddeeee", "bbbbbccccdddddeeeeaaaaa"]. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## share
+
+`workbooks.share`
+
+Share a workbook with a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohosheet.api.workbooks.share({
+	resource_id: 'aaaaabbbbbccccdddddeeeee',
+	share_json: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook that needs to be shared. |
+| `share_json` | `object[]` | Yes | JSON Array of objects consisting of the user_email and the access_level with which the user will be able to view the shared workbook. |
+
+<AccordionGroup>
+<Accordion title="share_json full type">
+
+```text
+{
+  user_email?: string,
+  access_level?: share | edit | view_and_comment | view | remove_share
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## trash
+
+`workbooks.trash`
+
+Trash workbooks.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.workbooks.trash({
+	resource_ids: ['aaaaabbbbbccccdddddeeeee'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_ids` | `string[]` | Yes | Resource_ids of the workbooks which have to be trashed. Example: ["aaaaabbbbbccccdddddeeee", "bbbbbccccdddddeeeeaaaaa"]. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## upload
+
+`workbooks.upload`
+
+Upload a workbook.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.workbooks.upload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_url` | `string` | No | If the user wants to upload file from a url this parameter can be used instead of file parameter (allowed extensions: .xlsx, .xlsb, .xltx, .csv, .tsv, .sxc, .ods). Maximum file size is 50 MB for all formats except .xlsb, which is limited to 15 MB. |
+| `workbook_name` | `string` | No | Name of the new workbook |
+| `delimiter` | `string` | No | Optional parameter and it is used only for CSV file type. |
+| `date_format` | `string` | No | Optional parameter and it is used only for CSV file type. |
+| `import_option` | `string` | No | Optional parameter. By default it creates new workbook. Possible import options are import_as_new_workbook, insert_as_worksheets |
+| `resource_id` | `string` | No | The parameter is equired when import_option is insert_as_worksheets. |
+| `file` | `string \| object \| custom` | No | The file object that needs to be uploaded (allowed extensions: .xlsx, .xlsb, .xltx, .csv, .tsv, .sxc, .ods). Maximum file size is 50 MB for all formats except .xlsb, which is limited to 15 MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbook_name` | `string \| null` | No | — |
+| `resource_id` | `string \| null` | No | — |
+| `workbook_url` | `string \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## versions.create
+
+`workbooks.versions.create`
+
+Create a new version of the workbook.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.workbooks.versions.create({ resource_id: 'aaaaabbbbbccccdddddeeeee', version_description: 'Zylker Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `version_description` | `string` | Yes | Name of the new version |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version_description` | `string \| null` | No | — |
+| `version_number` | `string \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## versions.list
+
+`workbooks.versions.list`
+
+List all versions of a workbook.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosheet.api.workbooks.versions.list({ resource_id: 'aaaaabbbbbccccdddddeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `any[] \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## versions.revert
+
+`workbooks.versions.revert`
+
+Revert to an older version of the workbook.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.workbooks.versions.revert({ resource_id: 'aaaaabbbbbccccdddddeeeee', version_number: 'Zylker Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `version_number` | `string` | Yes | Version_number of the version to be reverted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

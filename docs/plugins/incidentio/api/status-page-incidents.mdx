@@ -1,0 +1,302 @@
+---
+title: "incident.io API: Status Page Incidents"
+sidebarTitle: "Status Page Incidents"
+description: "incident.io API reference for Status Page Incidents: 4 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`statusPageIncidents.create`
+
+CreateStatusPageIncident Status Pages V2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.statusPageIncidents.create({
+	idempotency_key: 'alert-12345-abcde',
+	incident_status: 'investigating',
+	message: 'We are currently investigating reports of elevated error rates affecting our API.',
+	name: 'Checkout API',
+	notify_subscribers: true,
+	status_page_id: '01FCNDV6P870EA6S7TK1DSYDG0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `component_statuses` | `object[]` | No | An array of mappings from component ID to current component status |
+| `idempotency_key` | `string` | Yes | A unique key to de-duplicate requests. If you send a request with an idempotency_key that was already used, the original response will be returned. |
+| `incident_status` | `investigating \| identified \| monitoring \| resolved` | Yes | Current status for this status page incident |
+| `message` | `string` | Yes | Markdown initial update on this status page incident |
+| `name` | `string` | Yes | A title for the incident |
+| `notify_subscribers` | `boolean` | Yes | Whether to notify subscribers about this status page incident. If your status page has more than 1000 subscribers, requests that set this to true are rejected. This limit applies only to the public API: publishing from the incident.io dashboard or Slack always notifies every subscriber. |
+| `status_page_id` | `string` | Yes | ID of the status page. You can find this by calling the ListStatusPages endpoint. |
+
+<AccordionGroup>
+<Accordion title="component_statuses full type">
+
+```text
+{
+  component_id: string,
+  component_status: operational | degraded_performance | partial_outage | full_outage
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_incident` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_page_incident full type">
+
+```text
+{
+  component_impacts?: {
+    component_id?: string | null,
+    component_status?: string | null,
+    end_at?: string | null,
+    start_at?: string | null
+  }[] | null,
+  id?: string | null,
+  incident_status?: string | null,
+  name?: string | null,
+  published_at?: string | null,
+  status_page_id?: string | null,
+  updates?: {
+    component_statuses?: {
+      component_id?: string | null,
+      component_status?: string | null
+    }[] | null,
+    id?: string | null,
+    incident_status?: string | null,
+    message?: string | null,
+    published_at?: string | null,
+    status_page_incident_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`statusPageIncidents.get`
+
+ShowStatusPageIncident Status Pages V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.statusPageIncidents.get({ status_page_incident_id: '01FCNDV6P870EA6S7TK1DSYDG1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_incident_id` | `string` | Yes | ID of the status page incident |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_incident` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_page_incident full type">
+
+```text
+{
+  component_impacts?: {
+    component_id?: string | null,
+    component_status?: string | null,
+    end_at?: string | null,
+    start_at?: string | null
+  }[] | null,
+  id?: string | null,
+  incident_status?: string | null,
+  name?: string | null,
+  published_at?: string | null,
+  status_page_id?: string | null,
+  updates?: {
+    component_statuses?: {
+      component_id?: string | null,
+      component_status?: string | null
+    }[] | null,
+    id?: string | null,
+    incident_status?: string | null,
+    message?: string | null,
+    published_at?: string | null,
+    status_page_incident_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`statusPageIncidents.list`
+
+ListStatusPageIncidents Status Pages V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.statusPageIncidents.list({ status_page_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_id` | `string` | Yes | ID of the status page. You can find this by calling the ListStatusPages endpoint. |
+| `component_id` | `string` | No | Filter status page incidents to only those that impacted the specified component. This ID may be found by calling the ShowStatusPageStructure endpoint. |
+| `group_id` | `string` | No | Filter status page incidents to only those that impacted components in the specified group. This ID may be found by calling the ShowStatusPageStructure endpoint. |
+| `sub_page_id` | `string` | No | Filter status page incidents to only those that impacted the specified sub-page. This ID may be found by calling the ShowStatusPageStructure endpoint. |
+| `start_at` | `string` | No | Filter status page incidents to only those that had impacts during or after this time. |
+| `end_at` | `string` | No | Filter status page incidents to only those that had impacts during or before this time. |
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | An record's ID. This endpoint will return a list of records after this ID in relation to the API response order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination_meta` | `object \| null` | No | — |
+| `status_page_incidents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_page_incidents full type">
+
+```text
+{
+  component_impacts?: {
+    component_id?: string | null,
+    component_status?: string | null,
+    end_at?: string | null,
+    start_at?: string | null
+  }[] | null,
+  id?: string | null,
+  incident_status?: string | null,
+  name?: string | null,
+  published_at?: string | null,
+  status_page_id?: string | null,
+  updates?: {
+    component_statuses?: {
+      component_id?: string | null,
+      component_status?: string | null
+    }[] | null,
+    id?: string | null,
+    incident_status?: string | null,
+    message?: string | null,
+    published_at?: string | null,
+    status_page_incident_id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`statusPageIncidents.replace`
+
+UpdateStatusPageIncident Status Pages V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.statusPageIncidents.replace({ status_page_incident_id: '01FCNDV6P870EA6S7TK1DSYDG1', name: 'Checkout API' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_incident_id` | `string` | Yes | ID of the status page incident |
+| `name` | `string` | Yes | A title for the incident |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_incident` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_page_incident full type">
+
+```text
+{
+  component_impacts?: {
+    component_id?: string | null,
+    component_status?: string | null,
+    end_at?: string | null,
+    start_at?: string | null
+  }[] | null,
+  id?: string | null,
+  incident_status?: string | null,
+  name?: string | null,
+  published_at?: string | null,
+  status_page_id?: string | null,
+  updates?: {
+    component_statuses?: {
+      component_id?: string | null,
+      component_status?: string | null
+    }[] | null,
+    id?: string | null,
+    incident_status?: string | null,
+    message?: string | null,
+    published_at?: string | null,
+    status_page_incident_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

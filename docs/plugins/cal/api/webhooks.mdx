@@ -1,0 +1,339 @@
+---
+title: "Cal.com API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Cal.com API reference for Webhooks: 5 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a webhook.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.webhooks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payloadTemplate` | `string` | No | The template of the payload that will be sent to the subscriberUrl, check cal.com/help/webhooks for more information |
+| `active` | `boolean` | Yes | — |
+| `subscriberUrl` | `string` | Yes | — |
+| `triggers` | `(BOOKING_CREATED \| BOOKING_PAYMENT_INITIATED \| BOOKING_PAID \| BOOKING_RESCHEDULED \| BOOKING_REQUESTED \| BOOKING_CANCELLED \| BOOKING_REJECTED \| BOOKING_SEAT_REJECTED \| BOOKING_NO_SHOW_UPDATED \| BOOKING_LOCATION_UPDATED \| BOOKING_TITLE_UPDATED \| BOOKING_REASSIGNED \| BOOKING_SEAT_ACCEPTED \| FORM_SUBMITTED \| MEETING_ENDED \| MEETING_STARTED \| RECORDING_READY \| INSTANT_MEETING \| INSTANT_MEETING_ACCEPTED \| RECORDING_TRANSCRIPTION_GENERATED \| OOO_CREATED \| AFTER_HOSTS_CAL_VIDEO_NO_SHOW \| AFTER_GUESTS_CAL_VIDEO_NO_SHOW \| FORM_SUBMITTED_NO_EVENT \| ROUTING_FORM_FALLBACK_HIT \| DELEGATION_CREDENTIAL_ERROR \| WRONG_ASSIGNMENT_REPORT \| DELEGATION_CREDENTIAL_SECRET_ROTATION_FAILED \| DELEGATION_CREDENTIAL_ROTATION_REQUIRED \| DELEGATION_CREDENTIAL_SECRET_ROTATED \| CALENDAR_ENTRY_REJECTED \| CAL_EVENT_REGISTRATION_REQUESTED \| CAL_EVENT_REGISTRATION_CONFIRMED \| CAL_EVENT_REGISTRATION_WAITLISTED \| CAL_EVENT_REGISTRATION_DECLINED \| CAL_EVENT_REGISTRATION_CANCELLED \| SEQUENCE_BOOKING_CREATED)[]` | Yes | — |
+| `secret` | `string` | No | — |
+| `customHeaders` | `object[]` | No | Static HTTP headers sent on every webhook delivery (e.g. Authorization). Max 10 headers, values up to 4 KiB, stored encrypted and redacted on read. Changing `subscriberUrl` drops the stored values unless you send them again. An instance without the webhook header keyring (`CALCOM_KEYRING_WEBHOOK_HEADERS`) answers 400 to any request that sends headers. |
+| `version` | `2021-10-20 \| 2026-07-27` | No | The payload format version of the webhook. Version 2026-07-27 adds generated ICS calendar content (`attendeeIcsContent`, `organizerIcsContent`) to BOOKING_CREATED, BOOKING_RESCHEDULED, BOOKING_CANCELLED, BOOKING_SEAT_ACCEPTED, and BOOKING_PAID (when the payment accepted the booking) payloads. Every version's builder-produced payload carries a `payload.platformOAuthClientId` field naming the owning platform OAuth client (`null` for non-platform events; for the flat-delivered MEETING_STARTED/MEETING_ENDED bodies the field appears at the top level of the body). Zapier deliveries, custom payload templates that do not reference the field, the `AFTER_HOSTS_CAL_VIDEO_NO_SHOW` / `AFTER_GUESTS_CAL_VIDEO_NO_SHOW` bodies (delivered verbatim from the fire-time blob, never built) and the legacy `FORM_SUBMITTED_NO_EVENT` fallback delivery omit it. |
+| `time` | `number` | No | How long after the booking start time the no-show triggers are evaluated. Required, together with timeUnit, when subscribing to AFTER_HOSTS_CAL_VIDEO_NO_SHOW or AFTER_GUESTS_CAL_VIDEO_NO_SHOW |
+| `timeUnit` | `DAY \| HOUR \| MINUTE` | No | The unit of the no-show time value |
+
+<AccordionGroup>
+<Accordion title="customHeaders full type">
+
+```text
+{
+  name: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payloadTemplate?: string | null,
+  triggers?: (BOOKING_CREATED | BOOKING_PAYMENT_INITIATED | BOOKING_PAID | BOOKING_RESCHEDULED | BOOKING_REQUESTED | BOOKING_CANCELLED | BOOKING_REJECTED | BOOKING_SEAT_REJECTED | BOOKING_NO_SHOW_UPDATED | BOOKING_LOCATION_UPDATED | BOOKING_TITLE_UPDATED | BOOKING_REASSIGNED | BOOKING_SEAT_ACCEPTED | FORM_SUBMITTED | MEETING_ENDED | MEETING_STARTED | RECORDING_READY | INSTANT_MEETING | INSTANT_MEETING_ACCEPTED | RECORDING_TRANSCRIPTION_GENERATED | OOO_CREATED | AFTER_HOSTS_CAL_VIDEO_NO_SHOW | AFTER_GUESTS_CAL_VIDEO_NO_SHOW | FORM_SUBMITTED_NO_EVENT | ROUTING_FORM_FALLBACK_HIT | DELEGATION_CREDENTIAL_ERROR | WRONG_ASSIGNMENT_REPORT | DELEGATION_CREDENTIAL_SECRET_ROTATION_FAILED | DELEGATION_CREDENTIAL_ROTATION_REQUIRED | DELEGATION_CREDENTIAL_SECRET_ROTATED | CALENDAR_ENTRY_REJECTED | CAL_EVENT_REGISTRATION_REQUESTED | CAL_EVENT_REGISTRATION_CONFIRMED | CAL_EVENT_REGISTRATION_WAITLISTED | CAL_EVENT_REGISTRATION_DECLINED | CAL_EVENT_REGISTRATION_CANCELLED | SEQUENCE_BOOKING_CREATED | string | null)[] | null,
+  customHeaders?: (
+    {
+      name?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  time?: number | null,
+  timeUnit?: DAY | HOUR | MINUTE | string | null,
+  version?: 2021-10-20 | 2026-07-27 | string | null,
+  userId?: number | null,
+  id?: string | number | null,
+  subscriberUrl?: string | null,
+  active?: boolean | null,
+  secret?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.webhooks.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payloadTemplate?: string | null,
+  triggers?: (BOOKING_CREATED | BOOKING_PAYMENT_INITIATED | BOOKING_PAID | BOOKING_RESCHEDULED | BOOKING_REQUESTED | BOOKING_CANCELLED | BOOKING_REJECTED | BOOKING_SEAT_REJECTED | BOOKING_NO_SHOW_UPDATED | BOOKING_LOCATION_UPDATED | BOOKING_TITLE_UPDATED | BOOKING_REASSIGNED | BOOKING_SEAT_ACCEPTED | FORM_SUBMITTED | MEETING_ENDED | MEETING_STARTED | RECORDING_READY | INSTANT_MEETING | INSTANT_MEETING_ACCEPTED | RECORDING_TRANSCRIPTION_GENERATED | OOO_CREATED | AFTER_HOSTS_CAL_VIDEO_NO_SHOW | AFTER_GUESTS_CAL_VIDEO_NO_SHOW | FORM_SUBMITTED_NO_EVENT | ROUTING_FORM_FALLBACK_HIT | DELEGATION_CREDENTIAL_ERROR | WRONG_ASSIGNMENT_REPORT | DELEGATION_CREDENTIAL_SECRET_ROTATION_FAILED | DELEGATION_CREDENTIAL_ROTATION_REQUIRED | DELEGATION_CREDENTIAL_SECRET_ROTATED | CALENDAR_ENTRY_REJECTED | CAL_EVENT_REGISTRATION_REQUESTED | CAL_EVENT_REGISTRATION_CONFIRMED | CAL_EVENT_REGISTRATION_WAITLISTED | CAL_EVENT_REGISTRATION_DECLINED | CAL_EVENT_REGISTRATION_CANCELLED | SEQUENCE_BOOKING_CREATED | string | null)[] | null,
+  customHeaders?: (
+    {
+      name?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  time?: number | null,
+  timeUnit?: DAY | HOUR | MINUTE | string | null,
+  version?: 2021-10-20 | 2026-07-27 | string | null,
+  userId?: number | null,
+  id?: string | number | null,
+  subscriberUrl?: string | null,
+  active?: boolean | null,
+  secret?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.webhooks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payloadTemplate?: string | null,
+  triggers?: (BOOKING_CREATED | BOOKING_PAYMENT_INITIATED | BOOKING_PAID | BOOKING_RESCHEDULED | BOOKING_REQUESTED | BOOKING_CANCELLED | BOOKING_REJECTED | BOOKING_SEAT_REJECTED | BOOKING_NO_SHOW_UPDATED | BOOKING_LOCATION_UPDATED | BOOKING_TITLE_UPDATED | BOOKING_REASSIGNED | BOOKING_SEAT_ACCEPTED | FORM_SUBMITTED | MEETING_ENDED | MEETING_STARTED | RECORDING_READY | INSTANT_MEETING | INSTANT_MEETING_ACCEPTED | RECORDING_TRANSCRIPTION_GENERATED | OOO_CREATED | AFTER_HOSTS_CAL_VIDEO_NO_SHOW | AFTER_GUESTS_CAL_VIDEO_NO_SHOW | FORM_SUBMITTED_NO_EVENT | ROUTING_FORM_FALLBACK_HIT | DELEGATION_CREDENTIAL_ERROR | WRONG_ASSIGNMENT_REPORT | DELEGATION_CREDENTIAL_SECRET_ROTATION_FAILED | DELEGATION_CREDENTIAL_ROTATION_REQUIRED | DELEGATION_CREDENTIAL_SECRET_ROTATED | CALENDAR_ENTRY_REJECTED | CAL_EVENT_REGISTRATION_REQUESTED | CAL_EVENT_REGISTRATION_CONFIRMED | CAL_EVENT_REGISTRATION_WAITLISTED | CAL_EVENT_REGISTRATION_DECLINED | CAL_EVENT_REGISTRATION_CANCELLED | SEQUENCE_BOOKING_CREATED | string | null)[] | null,
+  customHeaders?: (
+    {
+      name?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  time?: number | null,
+  timeUnit?: DAY | HOUR | MINUTE | string | null,
+  version?: 2021-10-20 | 2026-07-27 | string | null,
+  userId?: number | null,
+  id?: string | number | null,
+  subscriberUrl?: string | null,
+  active?: boolean | null,
+  secret?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Get all webhooks. Gets a paginated list of webhooks for the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `take` | `number` | No | Maximum number of items to return |
+| `skip` | `number` | No | Number of items to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    payloadTemplate?: string | null,
+    triggers?: (BOOKING_CREATED | BOOKING_PAYMENT_INITIATED | BOOKING_PAID | BOOKING_RESCHEDULED | BOOKING_REQUESTED | BOOKING_CANCELLED | BOOKING_REJECTED | BOOKING_SEAT_REJECTED | BOOKING_NO_SHOW_UPDATED | BOOKING_LOCATION_UPDATED | BOOKING_TITLE_UPDATED | BOOKING_REASSIGNED | BOOKING_SEAT_ACCEPTED | FORM_SUBMITTED | MEETING_ENDED | MEETING_STARTED | RECORDING_READY | INSTANT_MEETING | INSTANT_MEETING_ACCEPTED | RECORDING_TRANSCRIPTION_GENERATED | OOO_CREATED | AFTER_HOSTS_CAL_VIDEO_NO_SHOW | AFTER_GUESTS_CAL_VIDEO_NO_SHOW | FORM_SUBMITTED_NO_EVENT | ROUTING_FORM_FALLBACK_HIT | DELEGATION_CREDENTIAL_ERROR | WRONG_ASSIGNMENT_REPORT | DELEGATION_CREDENTIAL_SECRET_ROTATION_FAILED | DELEGATION_CREDENTIAL_ROTATION_REQUIRED | DELEGATION_CREDENTIAL_SECRET_ROTATED | CALENDAR_ENTRY_REJECTED | CAL_EVENT_REGISTRATION_REQUESTED | CAL_EVENT_REGISTRATION_CONFIRMED | CAL_EVENT_REGISTRATION_WAITLISTED | CAL_EVENT_REGISTRATION_DECLINED | CAL_EVENT_REGISTRATION_CANCELLED | SEQUENCE_BOOKING_CREATED | string | null)[] | null,
+    customHeaders?: (
+      {
+        name?: string | null,
+        value?: string | null
+      } | null
+    )[] | null,
+    time?: number | null,
+    timeUnit?: DAY | HOUR | MINUTE | string | null,
+    version?: 2021-10-20 | 2026-07-27 | string | null,
+    userId?: number | null,
+    id?: string | number | null,
+    subscriberUrl?: string | null,
+    active?: boolean | null,
+    secret?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update a webhook.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.webhooks.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| string` | Yes | — |
+| `payloadTemplate` | `string` | No | The template of the payload that will be sent to the subscriberUrl, check cal.com/help/webhooks for more information |
+| `active` | `boolean` | No | — |
+| `subscriberUrl` | `string` | No | — |
+| `triggers` | `(BOOKING_CREATED \| BOOKING_PAYMENT_INITIATED \| BOOKING_PAID \| BOOKING_RESCHEDULED \| BOOKING_REQUESTED \| BOOKING_CANCELLED \| BOOKING_REJECTED \| BOOKING_SEAT_REJECTED \| BOOKING_NO_SHOW_UPDATED \| BOOKING_LOCATION_UPDATED \| BOOKING_TITLE_UPDATED \| BOOKING_REASSIGNED \| BOOKING_SEAT_ACCEPTED \| FORM_SUBMITTED \| MEETING_ENDED \| MEETING_STARTED \| RECORDING_READY \| INSTANT_MEETING \| INSTANT_MEETING_ACCEPTED \| RECORDING_TRANSCRIPTION_GENERATED \| OOO_CREATED \| AFTER_HOSTS_CAL_VIDEO_NO_SHOW \| AFTER_GUESTS_CAL_VIDEO_NO_SHOW \| FORM_SUBMITTED_NO_EVENT \| ROUTING_FORM_FALLBACK_HIT \| DELEGATION_CREDENTIAL_ERROR \| WRONG_ASSIGNMENT_REPORT \| DELEGATION_CREDENTIAL_SECRET_ROTATION_FAILED \| DELEGATION_CREDENTIAL_ROTATION_REQUIRED \| DELEGATION_CREDENTIAL_SECRET_ROTATED \| CALENDAR_ENTRY_REJECTED \| CAL_EVENT_REGISTRATION_REQUESTED \| CAL_EVENT_REGISTRATION_CONFIRMED \| CAL_EVENT_REGISTRATION_WAITLISTED \| CAL_EVENT_REGISTRATION_DECLINED \| CAL_EVENT_REGISTRATION_CANCELLED \| SEQUENCE_BOOKING_CREATED)[]` | No | — |
+| `secret` | `string` | No | — |
+| `customHeaders` | `object[]` | No | Static HTTP headers sent on every webhook delivery (e.g. Authorization). Max 10 headers, values up to 4 KiB, stored encrypted and redacted on read. Changing `subscriberUrl` drops the stored values unless you send them again. An instance without the webhook header keyring (`CALCOM_KEYRING_WEBHOOK_HEADERS`) answers 400 to any request that sends headers. |
+| `version` | `2021-10-20 \| 2026-07-27` | No | The payload format version of the webhook. Version 2026-07-27 adds generated ICS calendar content (`attendeeIcsContent`, `organizerIcsContent`) to BOOKING_CREATED, BOOKING_RESCHEDULED, BOOKING_CANCELLED, BOOKING_SEAT_ACCEPTED, and BOOKING_PAID (when the payment accepted the booking) payloads. Every version's builder-produced payload carries a `payload.platformOAuthClientId` field naming the owning platform OAuth client (`null` for non-platform events; for the flat-delivered MEETING_STARTED/MEETING_ENDED bodies the field appears at the top level of the body). Zapier deliveries, custom payload templates that do not reference the field, the `AFTER_HOSTS_CAL_VIDEO_NO_SHOW` / `AFTER_GUESTS_CAL_VIDEO_NO_SHOW` bodies (delivered verbatim from the fire-time blob, never built) and the legacy `FORM_SUBMITTED_NO_EVENT` fallback delivery omit it. |
+| `time` | `number` | No | How long after the booking start time the no-show triggers are evaluated. Required, together with timeUnit, when subscribing to AFTER_HOSTS_CAL_VIDEO_NO_SHOW or AFTER_GUESTS_CAL_VIDEO_NO_SHOW |
+| `timeUnit` | `DAY \| HOUR \| MINUTE` | No | The unit of the no-show time value |
+
+<AccordionGroup>
+<Accordion title="customHeaders full type">
+
+```text
+{
+  name: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payloadTemplate?: string | null,
+  triggers?: (BOOKING_CREATED | BOOKING_PAYMENT_INITIATED | BOOKING_PAID | BOOKING_RESCHEDULED | BOOKING_REQUESTED | BOOKING_CANCELLED | BOOKING_REJECTED | BOOKING_SEAT_REJECTED | BOOKING_NO_SHOW_UPDATED | BOOKING_LOCATION_UPDATED | BOOKING_TITLE_UPDATED | BOOKING_REASSIGNED | BOOKING_SEAT_ACCEPTED | FORM_SUBMITTED | MEETING_ENDED | MEETING_STARTED | RECORDING_READY | INSTANT_MEETING | INSTANT_MEETING_ACCEPTED | RECORDING_TRANSCRIPTION_GENERATED | OOO_CREATED | AFTER_HOSTS_CAL_VIDEO_NO_SHOW | AFTER_GUESTS_CAL_VIDEO_NO_SHOW | FORM_SUBMITTED_NO_EVENT | ROUTING_FORM_FALLBACK_HIT | DELEGATION_CREDENTIAL_ERROR | WRONG_ASSIGNMENT_REPORT | DELEGATION_CREDENTIAL_SECRET_ROTATION_FAILED | DELEGATION_CREDENTIAL_ROTATION_REQUIRED | DELEGATION_CREDENTIAL_SECRET_ROTATED | CALENDAR_ENTRY_REJECTED | CAL_EVENT_REGISTRATION_REQUESTED | CAL_EVENT_REGISTRATION_CONFIRMED | CAL_EVENT_REGISTRATION_WAITLISTED | CAL_EVENT_REGISTRATION_DECLINED | CAL_EVENT_REGISTRATION_CANCELLED | SEQUENCE_BOOKING_CREATED | string | null)[] | null,
+  customHeaders?: (
+    {
+      name?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  time?: number | null,
+  timeUnit?: DAY | HOUR | MINUTE | string | null,
+  version?: 2021-10-20 | 2026-07-27 | string | null,
+  userId?: number | null,
+  id?: string | number | null,
+  subscriberUrl?: string | null,
+  active?: boolean | null,
+  secret?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

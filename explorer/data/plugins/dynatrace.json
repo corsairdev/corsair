@@ -1,0 +1,3217 @@
+{
+  "id": "dynatrace",
+  "displayName": "Dynatrace",
+  "description": "Investigate Dynatrace problems and query logs, metrics, events, and monitored entities. Manage settings, tags, and network zones.",
+  "npmPackageName": "@corsair-dev/dynatrace",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 47,
+    "webhooks": 1,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "instance_url"]
+    }
+  ],
+  "api": [
+    {
+      "path": "dynatrace.api.entities.createCustom",
+      "shortPath": "entities.createCustom",
+      "description": "A custom device (POST /api/v2/entities/custom).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uiBased",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, it will be handled as if it was created via UI. It will be refreshed automatically and won't age out."
+          },
+          {
+            "key": "configUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The URL of a configuration web page for the custom device, such as a login page for a firewall or router."
+          },
+          {
+            "key": "customDeviceId",
+            "optional": false,
+            "type": "string",
+            "description": "The internal ID of the custom device. If you use the ID of an existing device, the respective parameters will be updated."
+          },
+          {
+            "key": "displayName",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the custom device to be displayed in the user interface."
+          },
+          {
+            "key": "dnsNames",
+            "optional": true,
+            "type": "string[]",
+            "description": "The list of DNS names related to the custom device. These names are used to automatically discover the horizontal communication relationship between this component and all other observed components within Smartscape. Once a connection is discovered, it is automatically mapped and shown within Smartscape. Non-public DNS addresses can also be mapped internally. This is applicable only if the domain name consists of at least two parts, for example hostname.xyz. If you send a value, the existing values will be overwritten. If you send null or an empty value; or omit this field, the existing values will be kept."
+          },
+          {
+            "key": "faviconUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The icon to be displayed for your custom component within Smartscape. Provide the full URL of the icon file."
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string",
+            "description": "User defined group ID of entity. The group ID helps to keep a consistent picture of device-group relations. One of many cases where a proper group is important is service detection: you can define which custom devices should lead to the same service by defining the same group ID for them. If you set a group ID, it will be hashed into the Dynatrace entity ID of the custom device. In that case the custom device can only be part of one custom device group. If you don't set the group ID, Dynatrace will create it based on the ID or type of the custom device. Also, the group will not be hashed into the device ID which means the device may switch groups."
+          },
+          {
+            "key": "ipAddresses",
+            "optional": true,
+            "type": "string[]",
+            "description": "The list of IP addresses that belong to the custom device. These addresses are used to automatically discover the horizontal communication relationship between this component and all other observed components within Smartscape. Once a connection is discovered, it is automatically mapped and shown within Smartscape. If you send a value (including an empty value), the existing values will be overwritten. If you send null or omit this field, the existing values will be kept."
+          },
+          {
+            "key": "listenPorts",
+            "optional": true,
+            "type": "number[]",
+            "description": "The list of ports the custom devices listens to. These ports are used to discover the horizontal communication relationship between this component and all other observed components within Smartscape. Once a connection is discovered, it is automatically mapped and shown within Smartscape. If ports are specified, you should also add at least one IP address or a DNS name for the custom device. If you send a value, the existing values will be overwritten. If you send null, or an empty value, or omit this field, the existing values will be kept."
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{}",
+            "description": "The list of key-value pair properties that will be shown beneath the infographics of your custom device."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "The technology type definition of the custom device. It must be the same technology type of the metric you're reporting. If you send a value, the existing value will be overwritten. If you send null, empty or omit this field, the existing value will be kept."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entityId?: string | null, groupId?: string | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dynatrace.api.entities.get",
+      "shortPath": "entities.get",
+      "description": "An entity (GET /api/v2/entities/{entityId}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entityId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required entity."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of three days is used (now-3d)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Defines the list of entity properties included in the response. The ID and the name of an entity are always included to the response. To add properties, list them with leading plus +. You can specify several properties, separated by a comma (for example fields=+lastSeenTms,+properties.BITNESS). Use the GET entity type﻿ request to fetch the list of properties available for your entity type. Fields from the properties object must be specified in the properties.FIELD format (for example, properties.BITNESS). When requesting large amounts of relationship fields, throttling can apply."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the entity, displayed in the UI."
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the entity."
+          },
+          {
+            "key": "firstSeenTms",
+            "optional": true,
+            "type": "number | null",
+            "description": "The timestamp at which the entity was first seen, in UTC milliseconds."
+          },
+          {
+            "key": "fromRelationships",
+            "optional": true,
+            "type": "{} | null",
+            "description": "A list of relationships where the entity occupies the FROM position."
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "{ customIconPath?: string | null, primaryIconType?: string | null, secondaryIconType?: string | null } | null"
+          },
+          {
+            "key": "lastSeenTms",
+            "optional": true,
+            "type": "number | null",
+            "description": "The timestamp at which the entity was last seen, in UTC milliseconds."
+          },
+          {
+            "key": "managementZones",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, sourceSetting?: string | null }[] | null",
+            "description": "A set of management zones to which the entity belongs."
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{} | null",
+            "description": "A list of additional properties of the entity."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ context?: string | null, key?: string | null, source?: string | null, sourceSetting?: string | null, stringRepresentation?: string | null, value?: string | null }[] | null",
+            "description": "A set of tags assigned to the entity."
+          },
+          {
+            "key": "toRelationships",
+            "optional": true,
+            "type": "{} | null",
+            "description": "A list of relationships where the entity occupies the TO position."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "The type of the entity."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.entities.list",
+      "shortPath": "entities.list",
+      "description": "Entities list (GET /api/v2/entities).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor from the previous response. Omit all other query parameters, including pageSize, when setting nextPageKey."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The amount of entities. If not set, 50 is used."
+          },
+          {
+            "key": "entitySelector",
+            "optional": true,
+            "type": "string",
+            "description": "Defines the scope of the query. Only entities matching the specified criteria are included into response. You must set one of these criteria: Entity type: type(\"TYPE\")Dynatrace entity ID: entityId(\"id\"). You can specify several IDs, separated by a comma (entityId(\"id-1\",\"id-2\")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag(\"value\"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName(\"value\")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals(\"value\")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState(\"HEALTHY\")First seen timestamp: firstSeenTms.<operator>(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: <attribute>(\"value1\",\"value2\") and <attribute>.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.<relationshipName>() and toRelationships.<relationshipName>(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(<criterion>). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type(\"HOST\"),healthState(\"HEALTHY\"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters. The field is required when you're querying the first page of results."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of three days is used (now-3d)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Defines the list of entity properties included in the response. The ID and the name of an entity are always included to the response. To add properties, list them with leading plus +. You can specify several properties, separated by a comma (for example fields=+lastSeenTms,+properties.BITNESS). Use the GET entity type﻿ request to fetch the list of properties available for your entity type. Fields from the properties object must be specified in the properties.FIELD format (for example, properties.BITNESS). When requesting large amounts of relationship fields, throttling can apply."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Defines the ordering of the entities returned. This field is optional, each field has a sign prefix (+/-), which corresponds to sorting order ( + for ascending and - for descending). If no sign prefix is set, then default ascending sorting order will be applied. Currently ordering is only available for the display name (for example sort=name or sort =+name for ascending, sort=-name for descending)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entities",
+            "optional": true,
+            "type": "{ displayName?: string | null, entityId?: string | null, firstSeenTms?: number | null, fromRelationships?: {} | null, icon?: { customIconPath?: string | null, primaryIconType?: string | null, secondaryIconType?: string | null } | null, lastSeenTms?: number | null, managementZones?: { id?: string | null, name?: string | null, sourceSetting?: string | null }[] | null, properties?: {} | null, tags?: { context?: string | null, key?: string | null, source?: string | null, sourceSetting?: string | null, stringRepresentation?: string | null, value?: string | null }[] | null, toRelationships?: {} | null, type?: string | null }[] | null",
+            "description": "A list of monitored entities."
+          },
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of entries per page."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of entries in the result."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.entityTypes.get",
+      "shortPath": "entityTypes.get",
+      "description": "Entity type (GET /api/v2/entityTypes/{type}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "The required entity type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dimensionKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "The dimension key used within metrics for this monitored entity."
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The display name of the monitored entity."
+          },
+          {
+            "key": "entityLimitExceeded",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether the entity creation limit for this type has been exceeded. When true, Dynatrace automatically triggers a cleanup process for this entity type. New entities will still be created, and no action is required. This applies only for builtin-types. For generic types creation and update gets blocked. You can recognize a generic type by containing ':' in the name for example my:type."
+          },
+          {
+            "key": "fromRelationships",
+            "optional": true,
+            "type": "{ id?: string | null, toTypes?: string[] | null }[] | null",
+            "description": "A list of possible relationships where the monitored entity type occupies the FROM position"
+          },
+          {
+            "key": "managementZones",
+            "optional": true,
+            "type": "string | null",
+            "description": "The placeholder for the list of management zones of an actual entity."
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ displayName?: string | null, id?: string | null, type?: string | null }[] | null",
+            "description": "A list of additional properties of the monitored entity type."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string | null",
+            "description": "The placeholder for the list of tags of an actual entity."
+          },
+          {
+            "key": "toRelationships",
+            "optional": true,
+            "type": "{ fromTypes?: string[] | null, id?: string | null }[] | null",
+            "description": "A list of possible relationships where the monitored entity type occupies the TO position."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "The type of the monitored entity."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.entityTypes.list",
+      "shortPath": "entityTypes.list",
+      "description": "All entity types (GET /api/v2/entityTypes).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The amount of entity types in a single response payload. The maximal allowed page size is 500. If not set, 50 is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of entries per page."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of entries in the result."
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "{ dimensionKey?: string | null, displayName?: string | null, entityLimitExceeded?: boolean | null, fromRelationships?: { id?: string | null, toTypes?: string[] | null }[] | null, managementZones?: string | null, properties?: { displayName?: string | null, id?: string | null, type?: string | null }[] | null, tags?: string | null, toRelationships?: { fromTypes?: string[] | null, id?: string | null }[] | null, type?: string | null }[] | null",
+            "description": "The list of meta information for all available entity-types"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.eventProperties.get",
+      "shortPath": "eventProperties.get",
+      "description": "A event property (GET /api/v2/eventProperties/{propertyKey}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyKey",
+            "optional": false,
+            "type": "string",
+            "description": "The event property key you're inquiring."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "A short description of the event property."
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The display name of the event property."
+          },
+          {
+            "key": "filterable",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The property can (true) or cannot (false) be used for filtering in the event selector. Usage in event selector: property.<key>(\"value-1\", \"value-2\")"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null",
+            "description": "The key of the event property."
+          },
+          {
+            "key": "writable",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The property can (true) or cannot (false) be set during event ingestion."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.eventProperties.list",
+      "shortPath": "eventProperties.list",
+      "description": "All event properties.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The amount of event properties in a single response payload. The maximal allowed page size is 500. If not set, 100 is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventProperties",
+            "optional": true,
+            "type": "{ description?: string | null, displayName?: string | null, filterable?: boolean | null, key?: string | null, writable?: boolean | null }[] | null",
+            "description": "A list of event properties."
+          },
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of entries per page."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of entries in the result."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.events.get",
+      "shortPath": "events.get",
+      "description": "An event (GET /api/v2/events/{eventId}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required event."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The correlation ID of the event."
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "number | null",
+            "description": "The timestamp when the event was closed, in UTC milliseconds. Has the value of null if the event is still active."
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "{ entityId?: { id?: string | null, type?: string | null } | null, name?: string | null } | null"
+          },
+          {
+            "key": "entityTags",
+            "optional": true,
+            "type": "{ context?: string | null, key?: string | null, stringRepresentation?: string | null, value?: string | null }[] | null",
+            "description": "A list of tags of the related entity."
+          },
+          {
+            "key": "eventId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the event."
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string | null",
+            "description": "The type of the event."
+          },
+          {
+            "key": "frequentEvent",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true, the event happens frequently﻿. A frequent event doesn't raise a problem."
+          },
+          {
+            "key": "managementZones",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null",
+            "description": "A list of all management zones that the event belongs to."
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ key?: string | null, value?: string | null }[] | null",
+            "description": "A list of event properties."
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "number | null",
+            "description": "The timestamp when the event was raised, in UTC milliseconds."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of the event.The element can hold these valuesCLOSEDOPEN"
+          },
+          {
+            "key": "suppressAlert",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The alerting status during a maintenance﻿: false: Alerting works as usual.true: Alerting is disabled."
+          },
+          {
+            "key": "suppressProblem",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The problem detection status during a maintenance﻿: false: Problem detection works as usual.true: Problem detection is disabled."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null",
+            "description": "The title of the event."
+          },
+          {
+            "key": "underMaintenance",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true, the event happened while the monitored system was under maintenance."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.events.ingest",
+      "shortPath": "events.ingest",
+      "description": "An event (POST /api/v2/events/ingest).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "number",
+            "description": "The end time of the event, in UTC milliseconds. If not set, the start time plus timeout is used."
+          },
+          {
+            "key": "entitySelector",
+            "optional": true,
+            "type": "string",
+            "description": "The entity selector﻿, defining a set of Dynatrace entities to be associated with the event. Only entities that have been active within the last 24 hours can be selected. Note that the entityId filter bypasses this time constraint, allowing events to be ingested for entities that have been inactive for more than 24 hours. If not set, the event is associated with the environment (dt.entity.environment) entity."
+          },
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "string",
+            "description": "The type of the event.The element can hold these valuesAVAILABILITY_EVENTCUSTOM_ALERTCUSTOM_ANNOTATIONCUSTOM_CONFIGURATIONCUSTOM_DEPLOYMENTCUSTOM_INFOERROR_EVENTMARKED_FOR_TERMINATIONPERFORMANCE_EVENTRESOURCE_CONTENTION_EVENTWARNING"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{}",
+            "description": "A map of event properties. To set event properties with predefined behavior, use classic dt.event.* and dt.davis.* properties. To check which properties belong to classic API, see Events API v2 - GET all event properties﻿.To attach entity information to an event, use dt.entity.* keys.To provide additional info, you can use any key outside of the dt.* namespace. Values of event properties with predefined behavior must fulfill the requirements of the respective property. A maximum of 100 properties can be specified. A property key is allowed to contain up to 100 characters. A property value is allowed to contain up to 4096 characters."
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "number",
+            "description": "The start time of the event, in UTC milliseconds. If not set, the current timestamp is used. Depending on the event type, the start time must not lie in the past more than 6 hours for problem-opening events and 30 days for info events. Depending on the event type, the start time must not lie in the future more than 5 minutes for problem-opening events and 7 days for info events. Events that can be sent up to 7 days in the future: CUSTOM_ANNOTATIONCUSTOM_CONFIGURATIONCUSTOM_DEPLOYMENTCUSTOM_INFOMARKED_FOR_TERMINATION"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number",
+            "description": "The timeout of the event, in minutes. If not set, 15 is used. The timeout will automatically be capped to a maximum of 360 minutes (6 hours). Problem-opening events can be refreshed and therefore kept open by sending the same payload again."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "The title of the event."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventIngestResults",
+            "optional": true,
+            "type": "{ correlationId?: string | null, status?: string | null }[] | null",
+            "description": "The result of each created event report."
+          },
+          {
+            "key": "reportCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of created event reports."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.events.list",
+      "shortPath": "events.list",
+      "description": "List events (GET /api/v2/events).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The amount of events in a single response payload. The maximal allowed page size is 1000. If not set, 100 is used."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of two hours is used (now-2h)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used."
+          },
+          {
+            "key": "eventSelector",
+            "optional": true,
+            "type": "string",
+            "description": "Defines the scope of the query. Only events matching the specified criteria are included in the response. You can add one or several of the criteria listed below. For each criterion you can specify multiple comma-separated values, unless stated otherwise. If several values are specified, the OR logic applies. Event ID: eventId(\"id-1\", \"id-2\").ID of related entity: entityId(\"id-1\", \"id-2\").Event status: status(\"OPEN\") or status(\"CLOSED\"). You can specify only one status.Management zone ID: managementZoneId(\"123\", \"321\").Event type: eventType(\"event-type\"). You can specify only one event type. You can fetch the list of possible event types with the GET event types﻿ call.Correlation ID: correlationId(\"id-1\", \"id-2\").Happened during maintenance (true, false): underMaintenance(true).Notifications are suppressed (true, false): suppressAlert(true).Problem creation is suppressed (true, false): suppressProblem(true).Frequent event (true, false): frequentEvent(true).Event property: property.<key>(\"value-1\", \"value-2\"). Only properties with the filterable property set to true can be used. You can check event properties via the GET event properties﻿ call. To set several criteria, separate them with commas (,). Only results matching all criteria are included in the response."
+          },
+          {
+            "key": "entitySelector",
+            "optional": true,
+            "type": "string",
+            "description": "The entity scope of the query. You must set one of these criteria: Entity type: type(\"TYPE\")Dynatrace entity ID: entityId(\"id\"). You can specify several IDs, separated by a comma (entityId(\"id-1\",\"id-2\")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag(\"value\"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName(\"value\")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals(\"value\")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState(\"HEALTHY\")First seen timestamp: firstSeenTms.<operator>(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: <attribute>(\"value1\",\"value2\") and <attribute>.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.<relationshipName>() and toRelationships.<relationshipName>(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(<criterion>). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type(\"HOST\"),healthState(\"HEALTHY\"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters. The number of entities that can be selected is limited to 10000."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ correlationId?: string | null, endTime?: number | null, entityId?: { entityId?: { id?: string | null, type?: string | null } | null, name?: string | null } | null, entityTags?: { context?: string | null, key?: string | null, stringRepresentation?: string | null, value?: string | null }[] | null, eventId?: string | null, eventType?: string | null, frequentEvent?: boolean | null, managementZones?: { id?: string | null, name?: string | null }[] | null, properties?: { key?: string | null, value?: string | null }[] | null, startTime?: number | null, status?: string | null, suppressAlert?: boolean | null, suppressProblem?: boolean | null, title?: string | null, underMaintenance?: boolean | null }[] | null",
+            "description": "A list of events."
+          },
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of entries per page."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of entries in the result."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "A list of warnings."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.eventTypes.get",
+      "shortPath": "eventTypes.get",
+      "description": "An event type (GET /api/v2/eventTypes/{eventType}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "string",
+            "description": "The event type you're inquiring."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "A short description of the event type."
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The display name of the event type."
+          },
+          {
+            "key": "severityLevel",
+            "optional": true,
+            "type": "string | null",
+            "description": "The severity level associated with the event type.The element can hold these valuesAVAILABILITYCUSTOM_ALERTERRORINFOMONITORING_UNAVAILABLEPERFORMANCERESOURCE_CONTENTION"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "The event type."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.eventTypes.list",
+      "shortPath": "eventTypes.list",
+      "description": "All event types (GET /api/v2/eventTypes).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The amount of event types in a single response payload. The maximal allowed page size is 500. If not set, 100 is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventTypeInfos",
+            "optional": true,
+            "type": "{ description?: string | null, displayName?: string | null, severityLevel?: string | null, type?: string | null }[] | null",
+            "description": "A list of event types."
+          },
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of entries per page."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of entries in the result."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.logs.aggregate",
+      "shortPath": "logs.aggregate",
+      "description": "Aggregate logs (GET /api/v2/logs/aggregate).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of two weeks is used (now-2w)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "The log search query. The query must use the Dynatrace search query language﻿."
+          },
+          {
+            "key": "timeBuckets",
+            "optional": true,
+            "type": "number",
+            "description": "The number of time slots in the result. The query timeframe is divided equally into the specified number of slots. The minimum length of a slot is 1 ms. If not set, 1 is used."
+          },
+          {
+            "key": "maxGroupValues",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of values in each group. You can get up to 100 values per group. If not set, 10 is used."
+          },
+          {
+            "key": "groupBy",
+            "optional": true,
+            "type": "string[]",
+            "description": "The groupings to be included in the response. You can specify several groups in the following format: groupBy=status&groupBy=log.source. If not set, all possible groups are returned. You can use this option to check for possible grouping values. Unique log data attributes (high-cardinality attributes) for example, span_id or trace_id cannot be used for grouping."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aggregationResult",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Aggregated log records."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional warning messages."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.logs.export",
+      "shortPath": "logs.export",
+      "description": "Export logs (GET /api/v2/logs/export).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of two weeks is used (now-2w)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used."
+          },
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The number of results per result page."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "The log search query. The query must use the Dynatrace search query language﻿."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Defines the ordering of the log records. Each field has a sign prefix (+/-) for sorting order. If no sign prefix is set, then the + option will be applied. Currently, ordering is available only for the timestamp (+timestamp for the oldest records first, or -timestamp for the newest records first). When millisecond resolution provided by the timestamp is not enough, log records are sorted based on the order in which they appear in the log source (remote process writing to REST API endpoint or remote process from which logs are collected)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of entries per page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ additionalColumns?: {} | null, content?: string | null, eventType?: string | null, status?: string | null, timestamp?: number | null }[] | null",
+            "description": "A list of retrieved log records."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of entries in the result."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional warning messages."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.logs.ingest",
+      "shortPath": "logs.ingest",
+      "description": "Ingest logs (POST /api/v2/logs/ingest).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content-type",
+            "optional": true,
+            "type": "application/json",
+            "description": "(Optional) Allows to provide content type with query parameter. Has priority over value provided in Content-Type header."
+          },
+          {
+            "key": "structure",
+            "optional": true,
+            "type": "string",
+            "description": "(Optional) Data model used for structuring the input into log records. Allowed values: raw, flattened. For more details, refer to the documentation﻿.The element can hold these valuesrawflattened"
+          },
+          {
+            "key": "dynatraceAttributes",
+            "optional": true,
+            "type": "string",
+            "description": "(Optional) Contains ampersand‑separated key–value pairs representing additional log attributes to be added to each ingested log record. If the same key appears multiple times, all values are captured as a multi‑value attribute. Query parameters take precedence over values provided in this header. For more details, refer to the documentation﻿."
+          },
+          {
+            "key": "dynatraceOptions",
+            "optional": true,
+            "type": "string",
+            "description": "(Optional) Contains ampersand-separated Dynatrace-specific parameters. Supported options: (SaaS only) structure (values: raw, flattened) defines how input data is structured into log records. Query parameters take precedence over header values. For more details, refer to the documentation﻿."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ content?: string, timestamp?: number | string, loglevel?: string, message?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ details?: { code?: number | null, message?: string | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dynatrace.api.logs.search",
+      "shortPath": "logs.search",
+      "description": "Search logs (GET /api/v2/logs/search).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of two weeks is used (now-2w)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The desired amount of log records. The maximal allowed limit is 1000. If not set, 1000 is used."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "The log search query. The query must use the Dynatrace search query language﻿."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Defines the ordering of the log records. Each field has a sign prefix (+/-) for sorting order. If no sign prefix is set, then the + option will be applied. Currently, ordering is available only for the timestamp (+timestamp for the oldest records first, or -timestamp for the newest records first). When millisecond resolution provided by the timestamp is not enough, log records are sorted based on the order in which they appear in the log source (remote process writing to REST API endpoint or remote process from which logs are collected)."
+          },
+          {
+            "key": "nextSliceKey",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor for the next slice of results. You can find it in the nextSliceKey field of the previous response. The first slice is always returned if you don't specify this parameter. If this parameter is set, all other query parameters are ignored. Unsupported on Log Management and Analytics, powered by Grail."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextSliceKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "The cursor for the next slice of log records. Always null on Log Management and Analytics, powered by Grail."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ additionalColumns?: {} | null, content?: string | null, eventType?: string | null, status?: string | null, timestamp?: number | null }[] | null",
+            "description": "A list of retrieved log records."
+          },
+          {
+            "key": "sliceSize",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of records in a slice."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional warning messages."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.metrics.delete",
+      "shortPath": "metrics.delete",
+      "description": "An ingested metric (DELETE /api/v2/metrics/{metricKey}).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metricKey",
+            "optional": false,
+            "type": "string",
+            "description": "The key of the required metric."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dynatrace accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.metrics.deleteMany",
+      "shortPath": "metrics.deleteMany",
+      "description": "Ingested metrics (DELETE /api/v2/metrics).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metricSelector",
+            "optional": false,
+            "type": "string",
+            "description": "Selects metrics to be considered for deletion. You can select a full set of related metrics by using a trailing asterisk (*) wildcard. For example, airflow_* selects all custom airflow metrics, * selects all custom metrics."
+          },
+          {
+            "key": "minUnusedDays",
+            "optional": false,
+            "type": "number",
+            "description": "The number of days since the metric was last used. Must be between 30 and 1825 (5 years)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dynatrace accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.metrics.get",
+      "shortPath": "metrics.get",
+      "description": "Metric descriptor (GET /api/v2/metrics/{metricKey}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metricKey",
+            "optional": false,
+            "type": "string",
+            "description": "The key of the required metric. You can set additional transformation operators, separated by a colon (:). See Metrics selector transformations﻿ in Dynatrace Documentation for additional information on available result transformations and syntax."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aggregationTypes",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The list of allowed aggregations for this metric.The element can hold these valuesautoavgcountmaxmedianminpercentilesumvalue"
+          },
+          {
+            "key": "billable",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If truethe usage of metric is billable. Metric expressions﻿ don't return this field."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "The timestamp of metric creation. Built-in metrics and metric expressions have the value of null."
+          },
+          {
+            "key": "dduBillable",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true the usage of metric consumes Davis data units﻿. Deprecated and always false for Dynatrace Platform Subscription. Superseded by isBillable. Metric expressions﻿ don't return this field."
+          },
+          {
+            "key": "defaultAggregation",
+            "optional": true,
+            "type": "{ parameter?: number | null, type?: string | null } | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "A short description of the metric."
+          },
+          {
+            "key": "dimensionCardinalities",
+            "optional": true,
+            "type": "{ estimate?: number | null, key?: string | null, relative?: number | null }[] | null",
+            "description": "The cardinalities of MINT metric dimensions."
+          },
+          {
+            "key": "dimensionDefinitions",
+            "optional": true,
+            "type": "{ displayName?: string | null, index?: number | null, key?: string | null, name?: string | null, type?: string | null }[] | null",
+            "description": "The fine metric division (for example, process group and process ID for some process-related metric). For ingested metrics﻿, dimensions that doesn't have have any data within the last 15 days are omitted."
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the metric in the user interface."
+          },
+          {
+            "key": "entityType",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "List of admissible primary entity types for this metric. Can be used for the type predicate in the entitySelector."
+          },
+          {
+            "key": "impactRelevant",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The metric is (true) or is not (false) impact relevant. An impact-relevant metric is highly dependent on other metrics and changes because an underlying root-cause metric has changed. Metric expressions﻿ don't return this field."
+          },
+          {
+            "key": "lastWritten",
+            "optional": true,
+            "type": "number | null",
+            "description": "The timestamp when the metric was last written. Has the value of null for metric expressions or if the data has never been written."
+          },
+          {
+            "key": "latency",
+            "optional": true,
+            "type": "number | null",
+            "description": "The latency of the metric, in minutes. The latency is the expected reporting delay (for example, caused by constraints of cloud vendors or other third-party data sources) between the observation of a metric data point and its availability in Dynatrace. The allowed value range is from 1 to 60 minutes. Metric expressions﻿ don't return this field."
+          },
+          {
+            "key": "maximumValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "The maximum allowed value of the metric. Metric expressions﻿ don't return this field."
+          },
+          {
+            "key": "metricId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The fully qualified key of the metric. If a transformation has been used it is reflected in the metric key."
+          },
+          {
+            "key": "metricSelector",
+            "optional": true,
+            "type": "string | null",
+            "description": "The metric selector that is used when querying a func: metric."
+          },
+          {
+            "key": "metricValueType",
+            "optional": true,
+            "type": "{ type?: string | null } | null"
+          },
+          {
+            "key": "minimumValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "The minimum allowed value of the metric. Metric expressions﻿ don't return this field."
+          },
+          {
+            "key": "resolutionInfSupported",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If 'true', resolution=Inf can be applied to the metric query."
+          },
+          {
+            "key": "rootCauseRelevant",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The metric is (true) or is not (false) root cause relevant. A root-cause relevant metric represents a strong indicator for a faulty component. Metric expressions﻿ don't return this field."
+          },
+          {
+            "key": "scalar",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether the metric expression resolves to a scalar (true) or to a series (false). A scalar result always contains one data point. The amount of data points in a series result depends on the resolution you're using."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The tags applied to the metric. Metric expressions﻿ don't return this field."
+          },
+          {
+            "key": "transformations",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Transform operators that could be appended to the current transformation list.The element can hold these valuesasGaugeasHistogramdefaultdeltaevaluateModelfilterfoldhistogramlastlastReallimitmergenamesparentspartitionraterollupsetUnitsmoothsortsplitBytimeshifttoUnit"
+          },
+          {
+            "key": "unit",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unit of the metric."
+          },
+          {
+            "key": "unitDisplayFormat",
+            "optional": true,
+            "type": "string | null",
+            "description": "The raw value is stored in bits or bytes. The user interface can display it in these numeral systems: Binary: 1 MiB = 1024 KiB = 1,048,576 bytes Decimal: 1 MB = 1000 kB = 1,000,000 bytes If not set, the decimal system is used. Metric expressions﻿ don't return this field.The element can hold these valuesbinarydecimal"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "A list of potential warnings that affect this ID. For example deprecated feature usage etc."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.metrics.ingest",
+      "shortPath": "metrics.ingest",
+      "description": "Ingest data points (POST /api/v2/metrics/ingest).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: number | null, invalidLines?: { error?: string | null, line?: number | null }[] | null, message?: string | null } | null"
+          },
+          {
+            "key": "linesInvalid",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "linesOk",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ changedMetricKeys?: { line?: number | null, warning?: string | null }[] | null, message?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.metrics.list",
+      "shortPath": "metrics.list",
+      "description": "Metrics (GET /api/v2/metrics).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The amount of metric schemata in a single response payload. The maximal allowed page size is 500. If not set, 100 is used. If a value higher than 500 is used, only 500 results per page are returned."
+          },
+          {
+            "key": "metricSelector",
+            "optional": true,
+            "type": "string",
+            "description": "Selects metrics for the query by their keys. You can specify multiple metric keys separated by commas (for example, metrickey1,metrickey2). To select multiple metrics belonging to the same parent, list the last part of the required metric keys in parentheses, separated by commas, while keeping the common part untouched. For example, to list the builtin:host.cpu.idle and builtin:host.cpu.user metric, write: builtin:host.cpu.(idle,user). You can select a full set of related metrics by using a trailing asterisk (*) wildcard. For example, builtin:host.* selects all host-based metrics and builtin:* selects all Dynatrace-provided metrics. You can set additional transformation operators, separated by a colon (:). See Metrics selector transformations﻿ in Dynatrace Documentation for additional information on available result transformations and syntax. Only aggregation, merge, parents, and splitBy transformations are supported by this endpoint. If the metric key contains any symbols you must quote (\") the key. The following characters inside of a quoted metric key must be escaped with a tilde (~): Quotes (\")Tildes (~) For example, to query the metric with the key of ext:selfmonitoring.jmx.Agents: Type \"APACHE\" you must specify this selector: \"ext:selfmonitoring.jmx.Agents: Type ~\"APACHE~\"\" To find metrics based on a search term, rather than metricId, use the text query parameter instead of this one."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Metric registry search term. Only show metrics that contain the term in their key, display name, or description. Use the metricSelector parameter instead of this one to select a complete metric hierarchy instead of doing a text-based search."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Defines the list of metric properties included in the response. metricId is always included in the result. The following additional properties are available: displayName: The name of the metric in the user interface. Enabled by default.description: A short description of the metric. Enabled by default.unit: The unit of the metric. Enabled by default.tags: The tags of the metric. dduBillable: An indicator whether the usage of metric consumes Davis data units﻿. Deprecated and always false for Dynatrace Platform Subscription. Superseded by billable.billable: An indicator whether the usage of metric is billable. created: The timestamp (UTC milliseconds) when the metrics has been created.lastWritten: The timestamp (UTC milliseconds) when metric data points have been written for the last time.aggregationTypes: The list of allowed aggregations for the metric. Note that it may be different after a transformation﻿ is applied.defaultAggregation: The default aggregation of the metric. It is used when no aggregation is specified or the :auto transformation is set.dimensionDefinitions: The fine metric division (for example, process group and process ID for some process-related metric).transformations: A list of transformations﻿ that can be applied to the metric.entityType: A list of entity types supported by the metric.minimumValue: The minimum allowed value of the metric.maximumValue: The maximum allowed value of the metric.rootCauseRelevant: Whether (true or false) the metric is related to a root cause of a problem. A root-cause relevant metric represents a strong indicator for a faulty component.impactRelevant: Whether (true or false) the metric is relevant to a problem's impact. An impact-relevant metric is highly dependent on other metrics and changes because an underlying root-cause metric has changed.metricValueType: The type of the metric's value. You have these options: score: A score metric is a metric where high values indicate a good situation, while low values indicate trouble. An example of such a metric is a success rate.error: An error metric is a metric where high values indicate trouble, while low values indicate a good situation. An example of such a metric is an error count. latency: The latency of the metric, in minutes. The latency is the expected reporting delay (for example, caused by constraints of cloud vendors or other third-party data sources) between the observation of a metric data point and its availability in Dynatrace. The allowed value range is from 1 to 60 minutes.metricSelector: The underlying metric selector used by a func: metric.scalar: Indicates whether the metric expression resolves to a scalar (true) or to a series (false). A scalar result always contains one data point. The amount of data points in a series result depends on the resolution you're using.resolutionInfSupported: If true, resolution=Inf can be applied to the metric query.unitDisplayFormat: The numeral system used to display byte/bit values. Can be binary (1 MiB = 1024 KiB) or decimal (1 MB = 1000 kB).exported: Indicates whether the metric has been exported to Grail.dimensionCardinalities: Cardinality statistics for each dimension of a MINT metric, including the estimated number of unique values and relative percentage. To add properties, list them with leading plus +. To exclude default properties, list them with leading minus -. To specify several properties, join them with a comma (for example fields=+aggregationTypes,-description). If you specify just one property, the response contains the metric key and the specified property. To return metric keys only, specify metricId here."
+          },
+          {
+            "key": "writtenSince",
+            "optional": true,
+            "type": "string",
+            "description": "Filters the resulted set of metrics to those that have data points within the specified timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years"
+          },
+          {
+            "key": "writtenSinceMode",
+            "optional": true,
+            "type": "string",
+            "description": "Controls how the writtenSince filter is applied. INCLUDE: Includes only metrics that have been written since the specified writtenSince timestamp (filters out metrics not written since then).EXCLUDE: Excludes metrics that have been written since the specified writtenSince timestamp (only returns metrics not written since then). If not specified, the default is INCLUDE."
+          },
+          {
+            "key": "metadataSelector",
+            "optional": true,
+            "type": "string",
+            "description": "The metadata scope of the query. Only metrics with specified properties are included to the response. You can set one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used. If several values are specified, the OR logic applies. unit(\"unit-1\",\"unit-2\") tags(\"tag-1\",\"tag-2\") dimensionKey(\"dimkey-1\",\"dimkey-2\"). The filtering applies only to dimensions that were written within the last 14 days. custom(\"true\"). \"true\" to include only user-defined metrics metrics (without namespace or with ext:, calc:, func:, appmon:), \"false\" to filter them out. exported(\"true\"). \"true\" to include only exported metrics, \"false\" to filter them out. To set several criteria, separate them with a comma (,). For example, tags(\"feature\",\"cloud\"),unit(\"Percent\"),dimensionKey(\"location\"),custom(\"true\"). Only results matching all criteria are included in response. For example, to list metrics that have the tags feature AND cloud with a unit of Percent OR MegaByte AND a dimension with a dimension key location, use this metadataSelector: tags(\"feature\"),unit(\"Percent\",\"MegaByte\"),tags(\"cloud\"),dimensionKey(\"location\")."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "{ aggregationTypes?: string[] | null, billable?: boolean | null, created?: number | null, dduBillable?: boolean | null, defaultAggregation?: { parameter?: number | null, type?: string | null } | null, description?: string | null, dimensionCardinalities?: { estimate?: number | null, key?: string | null, relative?: number | null }[] | null, dimensionDefinitions?: { displayName?: string | null, index?: number | null, key?: string | null, name?: string | null, type?: string | null }[] | null, displayName?: string | null, entityType?: string[] | null, impactRelevant?: boolean | null, lastWritten?: number | null, latency?: number | null, maximumValue?: number | null, metricId?: string | null, metricSelector?: string | null, metricValueType?: { type?: string | null } | null, minimumValue?: number | null, resolutionInfSupported?: boolean | null, rootCauseRelevant?: boolean | null, scalar?: boolean | null, tags?: string[] | null, transformations?: string[] | null, unit?: string | null, unitDisplayFormat?: string | null, warnings?: string[] | null }[] | null",
+            "description": "A list of metric along with their descriptors"
+          },
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The estimated number of metrics in the result."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "A list of potential warnings about the query. For example deprecated feature usage etc."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.metrics.query",
+      "shortPath": "metrics.query",
+      "description": "Metric data points (GET /api/v2/metrics/query).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metricSelector",
+            "optional": true,
+            "type": "string",
+            "description": "Selects metrics for the query by their keys. You can select up to 10 metrics for one query. You can specify multiple metric keys separated by commas (for example, metrickey1,metrickey2). To select multiple metrics belonging to the same parent, list the last part of the required metric keys in parentheses, separated by commas, while keeping the common part untouched. For example, to list the builtin:host.cpu.idle and builtin:host.cpu.user metric, write: builtin:host.cpu.(idle,user). If the metric key contains any symbols you must quote (\") the key. The following characters inside of a quoted metric key must be escaped with a tilde (~): Quotes (\")Tildes (~) For example, to query the metric with the key of ext:selfmonitoring.jmx.Agents: Type \"APACHE\" you must specify this selector: \"ext:selfmonitoring.jmx.Agents: Type ~\"APACHE~\"\" You can set additional transformation operators, separated by a colon (:). See Metrics selector transformations﻿ in Dynatrace Documentation for additional information on available result transformations and syntax."
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "string",
+            "description": "The desired resolution of data points. You can use one of the following options: The desired amount of data points. This is the default option. This is a reference number of points, which is not necessarily equal to the number of the returned data points.The desired timespan between data points. This is a reference timespan, which is not necessarily equal to the returned timespan. To use this option, specify the unit of the timespan. Valid units for the timespan are: m: minutesh: hoursd: daysw: weeksM: monthsq: quartersy: years If not set, the default is 120 data points. For example: Get data points which are 10 minutes apart: resolution=10mGet data points which are 3 weeks apart: resolution=3w You can also specify multiple resolutions for a single query using index-based formatting. This allows each metric expression in a multi-expression selector to have its own resolution. Use the format: <index>:<resolution>(,<index>:<resolution>)* Where: index is the zero-based position of the metric expression in the metricSelector list.resolution is either a number of data points (e.g., 120) or a timespan with a unit (e.g., 10m, 3w). If a resolution is not specified for a given index, the default of 120 data points is applied. Examples: resolution=0:Inf → First metric uses resolution Inf, second metric uses default (120 data points).resolution=0:Inf,1:10 → First metric uses Inf, second metric uses 10 data points.resolution=Inf → All metrics use resolution Inf. Note: If multiple resolutions are used, the resolution field in the response is the smallest resolution."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of two hours is used (now-2h)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used."
+          },
+          {
+            "key": "entitySelector",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies the entity scope of the query. Only data points delivered by matched entities are included in response. You must set one of these criteria: Entity type: type(\"TYPE\")Dynatrace entity ID: entityId(\"id\"). You can specify several IDs, separated by a comma (entityId(\"id-1\",\"id-2\")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag(\"value\"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName(\"value\")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals(\"value\")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState(\"HEALTHY\")First seen timestamp: firstSeenTms.<operator>(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: <attribute>(\"value1\",\"value2\") and <attribute>.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.<relationshipName>() and toRelationships.<relationshipName>(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(<criterion>). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type(\"HOST\"),healthState(\"HEALTHY\"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters. Use the GET /metrics/{metricId}﻿ call to fetch the list of possible entity types for your metric. To set a universal scope matching all entities, omit this parameter."
+          },
+          {
+            "key": "mzSelector",
+            "optional": true,
+            "type": "string",
+            "description": "The management zone scope of the query. Only metrics data relating to the specified management zones are included to the response. You can set one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used. If several values are specified, the OR logic applies. mzId(123,456)mzName(\"name-1\",\"name-2\") To set several criteria, separate them with a comma (,). For example, mzName(\"name-1\",\"name-2\"),mzId(1234). Only results matching all of the criteria are included in the response.For example, to list metrics that have the id 123 OR 234 AND the name name-1 OR name-2, use this mzSelector: `mzId(123,234),mzName(\"name-1\",\"name-2\")."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deprecated. This field is returned for compatibility reasons. It always has the value of null."
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "string | null",
+            "description": "The timeslot resolution in the result."
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ appliedOptionalFilters?: { appliedTo?: string[] | null, filter?: { operands?: { operands?: (recursive)[] | null, referenceInvocation?: { args?: string[] | null, function?: string | null } | null, referenceString?: string | null, referenceValue?: number | null, rollup?: { parameter?: number | null, type?: string | null } | null, targetDimension?: string | null, targetDimensions?: string[] | null, type?: string | null }[] | null, referenceInvocation?: { args?: string[] | null, function?: string | null } | null, referenceString?: string | null, referenceValue?: number | null, rollup?: { parameter?: number | null, type?: string | null } | null, targetDimension?: string | null, targetDimensions?: string[] | null, type?: string | null } | null }[] | null, data?: { dimensionMap?: {} | null, dimensions?: (string | null)[] | null, timestamps?: number[] | null, values?: (number | null)[] | null }[] | null, dataPointCountRatio?: number | null, dimensionCountRatio?: number | null, dql?: { message?: string | null, query?: string | null, status?: string | null } | null, metricId?: string | null, warnings?: string[] | null }[] | null",
+            "description": "A list of metrics and their data points."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of primary entities in the result. Has the 0 value if none of the requested metrics is suitable for pagination."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "A list of warnings"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.networkZones.delete",
+      "shortPath": "networkZones.delete",
+      "description": "A network zone (DELETE /api/v2/networkZones/{id}).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the network zone to be deleted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dynatrace accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.networkZones.get",
+      "shortPath": "networkZones.get",
+      "description": "A network zone (GET /api/v2/networkZones/{id}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required network zone."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alternativeZones",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "A list of alternative network zones."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "A short description of the network zone."
+          },
+          {
+            "key": "fallbackMode",
+            "optional": true,
+            "type": "string | null",
+            "description": "The fallback mode of the network zone.The element can hold these valuesANY_ACTIVE_GATENONEONLY_DEFAULT_ZONE"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the network zone."
+          },
+          {
+            "key": "numOfConfiguredActiveGates",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of ActiveGates in the network zone."
+          },
+          {
+            "key": "numOfConfiguredOneAgents",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of OneAgents that are configured to use the network zone as primary."
+          },
+          {
+            "key": "numOfOneAgentsFromOtherZones",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of OneAgents from other network zones that are using ActiveGates in the network zone. This is a fraction of numOfOneAgentsUsing. One possible reason for switching to another zone is that a firewall is preventing a OneAgent from connecting to any ActiveGate in the preferred network zone."
+          },
+          {
+            "key": "numOfOneAgentsUsing",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of OneAgents that are using ActiveGates in the network zone."
+          },
+          {
+            "key": "overridesGlobal",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if a global network zone is overridden (managed only)."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null",
+            "description": "Specifies the scope of the network zone (managed only)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.networkZones.getSettings",
+      "shortPath": "networkZones.getSettings",
+      "description": "Global configuration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "networkZonesEnabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Network zones feature is enabled (true) or disabled (false)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.networkZones.list",
+      "shortPath": "networkZones.list",
+      "description": "All network zones (GET /api/v2/networkZones).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "networkZones",
+            "optional": true,
+            "type": "{ alternativeZones?: string[] | null, description?: string | null, fallbackMode?: string | null, id?: string | null, numOfConfiguredActiveGates?: number | null, numOfConfiguredOneAgents?: number | null, numOfOneAgentsFromOtherZones?: number | null, numOfOneAgentsUsing?: number | null, overridesGlobal?: boolean | null, scope?: string | null }[] | null",
+            "description": "A list of network zones."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.networkZones.replace",
+      "shortPath": "networkZones.replace",
+      "description": "A network zone (PUT /api/v2/networkZones/{id}).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the network zone to be updated. If you set the ID in the body as well, it must match this ID. The ID is not case sensitive. Dynatrace stores the ID in lowercase."
+          },
+          {
+            "key": "alternativeZones",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of alternative network zones."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "A short description of the network zone."
+          },
+          {
+            "key": "fallbackMode",
+            "optional": true,
+            "type": "string",
+            "description": "The fallback mode of the network zone.The element can hold these valuesANY_ACTIVE_GATENONEONLY_DEFAULT_ZONE"
+          },
+          {
+            "key": "numOfConfiguredActiveGates",
+            "optional": true,
+            "type": "number",
+            "description": "The number of ActiveGates in the network zone."
+          },
+          {
+            "key": "numOfConfiguredOneAgents",
+            "optional": true,
+            "type": "number",
+            "description": "The number of OneAgents that are configured to use the network zone as primary."
+          },
+          {
+            "key": "numOfOneAgentsFromOtherZones",
+            "optional": true,
+            "type": "number",
+            "description": "The number of OneAgents from other network zones that are using ActiveGates in the network zone. This is a fraction of numOfOneAgentsUsing. One possible reason for switching to another zone is that a firewall is preventing a OneAgent from connecting to any ActiveGate in the preferred network zone."
+          },
+          {
+            "key": "numOfOneAgentsUsing",
+            "optional": true,
+            "type": "number",
+            "description": "The number of OneAgents that are using ActiveGates in the network zone."
+          },
+          {
+            "key": "overridesGlobal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if a global network zone is overridden (managed only)."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies the scope of the network zone (managed only)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ description?: string | null, id?: string | null, name?: string | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dynatrace.api.networkZones.updateSettings",
+      "shortPath": "networkZones.updateSettings",
+      "description": "Global configuration.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "networkZonesEnabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Network zones feature is enabled (true) or disabled (false)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dynatrace accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.problems.close",
+      "shortPath": "problems.close",
+      "description": "Close a problem (POST /api/v2/problems/{problemId}/close).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "problemId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required problem."
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "The text of the closing comment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ closeTimestamp?: number | null, closing?: boolean | null, comment?: { authorName?: string | null, content?: string | null, context?: string | null, createdAtTimestamp?: number | null, id?: string | null } | null, problemId?: string | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dynatrace.api.problems.comments.create",
+      "shortPath": "problems.comments.create",
+      "description": "A comment (POST /api/v2/problems/{problemId}/comments).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "problemId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required problem."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "string",
+            "description": "The context of the comment."
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "The text of the comment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dynatrace accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.problems.comments.delete",
+      "shortPath": "problems.comments.delete",
+      "description": "A comment (DELETE /api/v2/problems/{problemId}/comments/{commentId}).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "problemId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required problem."
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required comment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dynatrace accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.problems.comments.get",
+      "shortPath": "problems.comments.get",
+      "description": "A comment (GET /api/v2/problems/{problemId}/comments/{commentId}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "problemId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required problem."
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required comment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "authorName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user who wrote the comment."
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null",
+            "description": "The text of the comment."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "string | null",
+            "description": "The context of the comment."
+          },
+          {
+            "key": "createdAtTimestamp",
+            "optional": true,
+            "type": "number | null",
+            "description": "The timestamp of comment creation, in UTC milliseconds."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the comment."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.problems.comments.list",
+      "shortPath": "problems.comments.list",
+      "description": "All comments (GET /api/v2/problems/{problemId}/comments).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "problemId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required problem."
+          },
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor returned in nextPageKey from the preceding response. Pass it without first-page filters."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The amount of comments in a single response payload. The maximal allowed page size is 500. If not set, 10 is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ authorName?: string | null, content?: string | null, context?: string | null, createdAtTimestamp?: number | null, id?: string | null }[] | null",
+            "description": "The result entries."
+          },
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of entries per page."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of entries in the result."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.problems.comments.replace",
+      "shortPath": "problems.comments.replace",
+      "description": "A comment (PUT /api/v2/problems/{problemId}/comments/{commentId}).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "problemId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required problem."
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required comment."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "string",
+            "description": "The context of the comment."
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "The text of the comment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dynatrace accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.problems.get",
+      "shortPath": "problems.get",
+      "description": "Problems details (GET /api/v2/problems/{problemId}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "problemId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required problem."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "A list of additional problem properties you can add to the response. The following properties are available (all other properties are always included and you can't remove them from the response): evidenceDetails: The details of the root cause.impactAnalysis: The impact analysis of the problem on other entities/users.recentComments: A list of the most recent comments to the problem. To add properties, specify them as a comma-separated list (for example, evidenceDetails,impactAnalysis)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "affectedEntities",
+            "optional": true,
+            "type": "{ entityId?: { id?: string | null, type?: string | null } | null, name?: string | null }[] | null",
+            "description": "A list of all entities that are affected by the problem."
+          },
+          {
+            "key": "displayId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The display ID of the problem."
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "number | null",
+            "description": "The end timestamp of the problem, in UTC milliseconds. Has -1 value, if the problem is still open."
+          },
+          {
+            "key": "entityTags",
+            "optional": true,
+            "type": "{ context?: string | null, key?: string | null, stringRepresentation?: string | null, value?: string | null }[] | null",
+            "description": "A list of all entity tags of the problem."
+          },
+          {
+            "key": "evidenceDetails",
+            "optional": true,
+            "type": "{ details?: { displayName?: string | null, entity?: { entityId?: { id?: string | null, type?: string | null } | null, name?: string | null } | null, evidenceType?: string | null, groupingEntity?: { entityId?: { id?: string | null, type?: string | null } | null, name?: string | null } | null, rootCauseRelevant?: boolean | null, startTime?: number | null }[] | null, totalCount?: number | null } | null"
+          },
+          {
+            "key": "impactAnalysis",
+            "optional": true,
+            "type": "{ impacts?: { estimatedAffectedUsers?: number | null, impactType?: string | null, impactedEntity?: { entityId?: { id?: string | null, type?: string | null } | null, name?: string | null } | null }[] | null } | null"
+          },
+          {
+            "key": "impactLevel",
+            "optional": true,
+            "type": "string | null",
+            "description": "The impact level of the problem. It shows what is affected by the problem.The element can hold these valuesAPPLICATIONENVIRONMENTINFRASTRUCTURESERVICES"
+          },
+          {
+            "key": "impactedEntities",
+            "optional": true,
+            "type": "{ entityId?: { id?: string | null, type?: string | null } | null, name?: string | null }[] | null",
+            "description": "A list of all entities that are impacted by the problem."
+          },
+          {
+            "key": "k8s.cluster.name",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The related Kubernetes cluster names."
+          },
+          {
+            "key": "k8s.cluster.uid",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The related Kubernetes cluster UIDs."
+          },
+          {
+            "key": "k8s.namespace.name",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The related Kubernetes namespace names."
+          },
+          {
+            "key": "linkedProblemInfo",
+            "optional": true,
+            "type": "{ displayId?: string | null, problemId?: string | null } | null"
+          },
+          {
+            "key": "managementZones",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null",
+            "description": "A list of all management zones that the problem belongs to."
+          },
+          {
+            "key": "problemFilters",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null",
+            "description": "A list of alerting profiles that match the problem."
+          },
+          {
+            "key": "problemId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the problem."
+          },
+          {
+            "key": "recentComments",
+            "optional": true,
+            "type": "{ comments?: { authorName?: string | null, content?: string | null, context?: string | null, createdAtTimestamp?: number | null, id?: string | null }[] | null, nextPageKey?: string | null, pageSize?: number | null, totalCount?: number | null } | null"
+          },
+          {
+            "key": "rootCauseEntity",
+            "optional": true,
+            "type": "{ entityId?: { id?: string | null, type?: string | null } | null, name?: string | null } | null"
+          },
+          {
+            "key": "severityLevel",
+            "optional": true,
+            "type": "string | null",
+            "description": "The severity of the problem.The element can hold these valuesAVAILABILITYCUSTOM_ALERTERRORINFOMONITORING_UNAVAILABLEPERFORMANCERESOURCE_CONTENTION"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "number | null",
+            "description": "The start timestamp of the problem, in UTC milliseconds."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of the problem.The element can hold these valuesCLOSEDOPEN"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the problem, displayed in the UI."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.problems.list",
+      "shortPath": "problems.list",
+      "description": "Problems list (GET /api/v2/problems).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "A list of additional problem properties you can add to the response. The following properties are available (all other properties are always included and you can't remove them from the response): evidenceDetails: The details of the root cause.impactAnalysis: The impact analysis of the problem on other entities/users.recentComments: A list of the most recent comments to the problem. To add properties, specify them as a comma-separated list (for example, evidenceDetails,impactAnalysis). The field is valid only for the current page of results. You must set it for each page you're requesting."
+          },
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters except the optional fields parameter."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The amount of problems in a single response payload. The maximal allowed page size is 500. If not set, 50 is used."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of two hours is used (now-2h)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used."
+          },
+          {
+            "key": "problemSelector",
+            "optional": true,
+            "type": "string",
+            "description": "Defines the scope of the query. Only problems matching the specified criteria are included into response. You can add one or several of the criteria listed below. For each criterion you can specify multiple comma-separated values, unless stated otherwise. If several values are specified, the OR logic applies. All values must be quoted. Status: status(\"open\") or status(\"closed\"). You can specify only one status.Severity level: severityLevel(\"level-1\",\"level-2\"). Find the possible values in the description of the severityLevel field of the response.Impact level: impactLevel(\"level-11\",\"level-2\") Find the possible values in the description of the impactLevel field of the response.Root cause entity: rootCauseEntity(\"id-1\", \"id-2\").Management zone ID: managementZoneIds(\"mZId-1\", \"mzId-2\").Management zone name (contains, case-insensitive): managementZones(\"value-1\",\"value-2\").Impacted entities: impactedEntities(\"id-1\", \"id-2\").Affected entities: affectedEntities(\"id-1\", \"id-2\").Type of affected entities: affectedEntityTypes(\"value-1\",\"value-2\").Problem ID: problemId(\"id-1\", \"id-2\").Alerting profile ID: problemFilterIds(\"id-1\", \"id-2\").Alerting profile name (contains, case-insensitive): problemFilterNames(\"value-1\",\"value-2\").Alerting profile name (exact match, case-insensitive): problemFilterNames.equals(\"value-1\",\"value-2\").Entity tags: entityTags(\"[context]key:value\",\"key:value\"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. If a value-only tag has a colon (:) in it, you must escape the colon with a backslash(\\). Otherwise, the tag will be parsed as a key:value tag. All tag values are case-sensitive.Display ID of the problem: displayId(\"id-1\", \"id-2\").Under maintenance: underMaintenance(true|false). Shows (true) or hides (false) all problems created during maintenance mode.Text search: text(\"value\"). Text search on the following fields: problem title, event titles, displayId and the id of affected and impacted entities. The text search is case insensitive, partial matching and based on a relevance score. Therefore the relevance sort option should be used to get the most relevant problems first. The special characters ~ and \" need to be escaped using a ~ (e.g. double quote search text(\"~\"\")). The search value is limited to 30 characters. To set several criteria, separate them with a comma (,). Only results matching all criteria are included in the response."
+          },
+          {
+            "key": "entitySelector",
+            "optional": true,
+            "type": "string",
+            "description": "The entity scope of the query. You must set one of these criteria: Entity type: type(\"TYPE\")Dynatrace entity ID: entityId(\"id\"). You can specify several IDs, separated by a comma (entityId(\"id-1\",\"id-2\")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag(\"value\"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName(\"value\")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals(\"value\")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState(\"HEALTHY\")First seen timestamp: firstSeenTms.<operator>(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: <attribute>(\"value1\",\"value2\") and <attribute>.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.<relationshipName>() and toRelationships.<relationshipName>(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(<criterion>). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type(\"HOST\"),healthState(\"HEALTHY\"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters. The maximum number of entities that may be selected is limited to 10000."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies a set of comma-separated (,) fields for sorting in the problem list. You can sort by the following properties with a sign prefix for the sorting order. status: problem status (+ open problems first or - closed problems first)startTime: problem start time (+ old problems first or - new problems first)relevance: problem relevance (+ least relevant problems first or - most relevant problems first) - can be used only in combination with text search If no prefix is set, + is used. You can specify several levels of sorting. For example, +status,-startTime sorts problems by status, open problems first. Within the status, problems are sorted by start time, oldest first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of entries per page."
+          },
+          {
+            "key": "problems",
+            "optional": true,
+            "type": "{ affectedEntities?: { entityId?: { id?: string | null, type?: string | null } | null, name?: string | null }[] | null, displayId?: string | null, endTime?: number | null, entityTags?: { context?: string | null, key?: string | null, stringRepresentation?: string | null, value?: string | null }[] | null, evidenceDetails?: { details?: { displayName?: string | null, entity?: { entityId?: { id?: string | null, type?: string | null } | null, name?: string | null } | null, evidenceType?: string | null, groupingEntity?: { entityId?: { id?: string | null, type?: string | null } | null, name?: string | null } | null, rootCauseRelevant?: boolean | null, startTime?: number | null }[] | null, totalCount?: number | null } | null, impactAnalysis?: { impacts?: { estimatedAffectedUsers?: number | null, impactType?: string | null, impactedEntity?: { entityId?: { id?: string | null, type?: string | null } | null, name?: string | null } | null }[] | null } | null, impactLevel?: string | null, impactedEntities?: { entityId?: { id?: string | null, type?: string | null } | null, name?: string | null }[] | null, k8s.cluster.name?: string[] | null, k8s.cluster.uid?: string[] | null, k8s.namespace.name?: string[] | null, linkedProblemInfo?: { displayId?: string | null, problemId?: string | null } | null, managementZones?: { id?: string | null, name?: string | null }[] | null, problemFilters?: { id?: string | null, name?: string | null }[] | null, problemId?: string | null, recentComments?: { comments?: { authorName?: string | null, content?: string | null, context?: string | null, createdAtTimestamp?: number | null, id?: string | null }[] | null, nextPageKey?: string | null, pageSize?: number | null, totalCount?: number | null } | null, rootCauseEntity?: { entityId?: { id?: string | null, type?: string | null } | null, name?: string | null } | null, severityLevel?: string | null, startTime?: number | null, status?: string | null, title?: string | null }[] | null",
+            "description": "The result entries."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of entries in the result."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "A list of warnings"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.settings.listEffectiveValues",
+      "shortPath": "settings.listEffectiveValues",
+      "description": "Effective values (GET /api/v2/settings/effectiveValues).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemaIds",
+            "optional": true,
+            "type": "string",
+            "description": "A list of comma-separated schema IDs to which the requested objects belong. Only considered on load of the first page, when the nextPageKey is not set."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string",
+            "description": "The scope that the requested objects target. The selection only matches objects directly targeting the specified scope. For example, environment will not match objects that target a host within environment. For more details, please see Dynatrace Documentation﻿. To load the first page, when the nextPageKey is not set, this parameter is required."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "A list of fields to be included to the response. The provided set of fields replaces the default set. Specify the required top-level fields, separated by commas (for example, origin,value). Supported fields: summary, searchSummary, created, modified, createdBy, modifiedBy, author, origin, schemaId, schemaVersion, value, externalId."
+          },
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor from the previous response. Omit all other query parameters, including pageSize, when setting nextPageKey."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The amount of settings objects in a single response payload. The maximal allowed page size is 500. If not set, 100 is used."
+          },
+          {
+            "key": "adminAccess",
+            "optional": true,
+            "type": "boolean",
+            "description": "If set to true and user has settings:objects:admin permission, the endpoint will act as if the user is the owner of all objects"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ author?: string | null, created?: number | null, externalId?: string | null, modified?: number | null, origin?: string | null, schemaId?: string | null, schemaVersion?: string | null, searchSummary?: string | null, summary?: string | null, value?: any | null, createdBy?: string | null, modifiedBy?: string | null }[] | null",
+            "description": "A list of effective settings values."
+          },
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of entries per page."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of entries in the result."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.settings.objects.create",
+      "shortPath": "settings.objects.create",
+      "description": "An object (POST /api/v2/settings/objects).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "validateOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, the request runs only validation of the submitted settings objects, without saving them."
+          },
+          {
+            "key": "adminAccess",
+            "optional": true,
+            "type": "boolean",
+            "description": "If set to true and user has settings:objects:admin permission, the endpoint will act as if the user is the owner of all objects"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ externalId?: string, insertAfter?: string, objectId?: string, schemaId: string, schemaVersion?: string, scope: string, value: any }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ code?: number | null, error?: { code?: number | null, constraintViolations?: { location?: string | null, message?: string | null, parameterLocation?: string | null, path?: string | null }[] | null, message?: string | null } | null, invalidValue?: any | null, objectId?: string | null }[]"
+      }
+    },
+    {
+      "path": "dynatrace.api.settings.objects.delete",
+      "shortPath": "settings.objects.delete",
+      "description": "An object (DELETE /api/v2/settings/objects/{objectId}).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "objectId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required settings object."
+          },
+          {
+            "key": "updateToken",
+            "optional": true,
+            "type": "string",
+            "description": "The update token of the object. You can use it to detect simultaneous modifications by different users. It is generated upon retrieval (GET requests). If set on update (PUT request) or deletion, the update/deletion will be allowed only if there wasn't any change between the retrieval and the update. If omitted on update/deletion, the operation overrides the current value or deletes it without any checks."
+          },
+          {
+            "key": "adminAccess",
+            "optional": true,
+            "type": "boolean",
+            "description": "If set to true and user has settings:objects:admin permission, the endpoint will act as if the user is the owner of all objects"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dynatrace accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.settings.objects.get",
+      "shortPath": "settings.objects.get",
+      "description": "An object (GET /api/v2/settings/objects/{objectId}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "objectId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required settings object."
+          },
+          {
+            "key": "adminAccess",
+            "optional": true,
+            "type": "boolean",
+            "description": "If set to true and user has settings:objects:admin permission, the endpoint will act as if the user is the owner of all objects"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user (identified by a user ID or a public token ID) who performed that most recent modification."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "The timestamp of the creation."
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of the user who created the settings object."
+          },
+          {
+            "key": "externalId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The external identifier of the settings object."
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "number | null",
+            "description": "The timestamp of the last modification."
+          },
+          {
+            "key": "modifiedBy",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of the user who performed the most recent modification."
+          },
+          {
+            "key": "objectId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the settings object."
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null } | null"
+          },
+          {
+            "key": "resourceContext",
+            "optional": true,
+            "type": "{ modifications?: { first?: boolean | null, modifiablePaths?: string[] | null, movable?: boolean | null, nonModifiablePaths?: string[] | null } | null, operations?: string[] | null } | null"
+          },
+          {
+            "key": "schemaId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The schema on which the object is based."
+          },
+          {
+            "key": "schemaVersion",
+            "optional": true,
+            "type": "string | null",
+            "description": "The version of the schema on which the object is based."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null",
+            "description": "The scope that the object targets. For more details, please see Dynatrace Documentation﻿."
+          },
+          {
+            "key": "searchSummary",
+            "optional": true,
+            "type": "string | null",
+            "description": "A searchable summary string of the setting value. Plain text without Markdown."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null",
+            "description": "A short summary of settings. This can contain Markdown and will be escaped accordingly."
+          },
+          {
+            "key": "updateToken",
+            "optional": true,
+            "type": "string | null",
+            "description": "The update token of the object. You can use it to detect simultaneous modifications by different users. It is generated upon retrieval (GET requests). If set on update (PUT request) or deletion, the update/deletion will be allowed only if there wasn't any change between the retrieval and the update. If omitted on update/deletion, the operation overrides the current value or deletes it without any checks."
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "any | null",
+            "description": "The value of the setting. It defines the actual values of settings' parameters. The actual content depends on the object's schema."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.settings.objects.list",
+      "shortPath": "settings.objects.list",
+      "description": "Objects (GET /api/v2/settings/objects).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemaIds",
+            "optional": true,
+            "type": "string",
+            "description": "A list of comma-separated schema IDs to which the requested objects belong. To load the first page, when the nextPageKey is not set, either this parameter or scopes is required. To load all objects belonging to the given schema IDs leave the scopes parameter empty."
+          },
+          {
+            "key": "scopes",
+            "optional": true,
+            "type": "string",
+            "description": "A list of comma-separated scopes, that the requested objects target. The selection only matches objects directly targeting the specified scopes. For example, environment will not match objects that target a host within environment. For more details, please see Dynatrace Documentation﻿. To load the first page, when the nextPageKey is not set, either this parameter or schemaIds is required. To load all objects belonging to the given scopes leave the schemaIds parameter empty."
+          },
+          {
+            "key": "externalIds",
+            "optional": true,
+            "type": "string",
+            "description": "A list of comma-separated external IDs that the requested objects have. Each external ID has a maximum length of 500 characters. Only considered on load of the first page, when the nextPageKey is not set."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "A list of fields to be included to the response. The provided set of fields replaces the default set. Specify the required top-level fields, separated by commas (for example, objectId,value). Supported fields: objectId, summary, searchSummary, created, modified, createdBy, modifiedBy, author, updateToken, scope, modificationInfo (deprecated), resourceContext, owner, schemaId, schemaVersion, value, externalId."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "The filter parameter, as explained here﻿. Filtering is supported on the following fields: createdmodifiedcreatedBymodifiedByauthor (deprecated, will not work for future schemas)value with properties and sub-properties separated by dot (for example, value.owningApp = 'Notebooks') If this parameter is omitted, all settings objects will be returned. The maximum nesting depth (via parentheses) is 5. The maximum expression length is 1024 characters. Note that only fields included to the response via fields can be used for filtering."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "The sort parameter, as explained here﻿. Sorting is supported on the following fields: createdmodifiedcreatedBymodifiedByauthor (deprecated, will not work for future schemas)value with properties and sub-properties separated by dot (for example, value.owningApp) Note that only fields included to the response via fields can be used for sorting."
+          },
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor from the previous response. Omit all other query parameters, including pageSize, when setting nextPageKey."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The amount of settings objects in a single response payload. The maximal allowed page size is 500. If not set, 100 is used."
+          },
+          {
+            "key": "adminAccess",
+            "optional": true,
+            "type": "boolean",
+            "description": "If set to true and user has settings:objects:admin permission, the endpoint will act as if the user is the owner of all objects"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ author?: string | null, created?: number | null, createdBy?: string | null, externalId?: string | null, modificationInfo?: { deletable?: boolean | null, first?: boolean | null, modifiable?: boolean | null, modifiablePaths?: string[] | null, movable?: boolean | null, nonModifiablePaths?: string[] | null } | null, modified?: number | null, modifiedBy?: string | null, objectId?: string | null, owner?: { id?: string | null, type?: string | null } | null, resourceContext?: { modifications?: { first?: boolean | null, modifiablePaths?: string[] | null, movable?: boolean | null, nonModifiablePaths?: string[] | null } | null, operations?: string[] | null } | null, schemaId?: string | null, schemaVersion?: string | null, scope?: string | null, searchSummary?: string | null, summary?: string | null, updateToken?: string | null, value?: any | null }[] | null",
+            "description": "A list of settings objects."
+          },
+          {
+            "key": "nextPageKey",
+            "optional": true,
+            "type": "string | null",
+            "description": "The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of entries per page."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of entries in the result."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.settings.objects.replace",
+      "shortPath": "settings.objects.replace",
+      "description": "An object (PUT /api/v2/settings/objects/{objectId}).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "objectId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required settings object."
+          },
+          {
+            "key": "validateOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, the request runs only validation of the submitted settings object, without saving it."
+          },
+          {
+            "key": "adminAccess",
+            "optional": true,
+            "type": "boolean",
+            "description": "If set to true and user has settings:objects:admin permission, the endpoint will act as if the user is the owner of all objects"
+          },
+          {
+            "key": "insertAfter",
+            "optional": true,
+            "type": "string",
+            "description": "The position of the updated object. The new object will be moved behind the specified one. insertAfter and insertBefore are evaluated together and only one of both can be set (and be non null). If null (or unset) and insertBefore is null (or unset), the existing object keeps the current position. If set to an empty string, the updated object will be placed in the first position. Only applicable for objects based on schemas with ordered objects (schema's ordered parameter is set to true)."
+          },
+          {
+            "key": "insertBefore",
+            "optional": true,
+            "type": "string",
+            "description": "The position of the updated object. The new object will be moved in front of the specified one. insertAfter and insertBefore are evaluated together and only one of both can be set (and be non null). If null (or unset) and insertAfter is null (or unset), the existing object keeps the current position. If set to an empty string, the updated object will be placed in the last position. Only applicable for objects based on schemas with ordered objects (schema's ordered parameter is set to true)."
+          },
+          {
+            "key": "schemaVersion",
+            "optional": true,
+            "type": "string",
+            "description": "The version of the schema on which the object is based."
+          },
+          {
+            "key": "updateToken",
+            "optional": true,
+            "type": "string",
+            "description": "The update token of the object. You can use it to detect simultaneous modifications by different users. It is generated upon retrieval (GET requests). If set on update (PUT request) or deletion, the update/deletion will be allowed only if there wasn't any change between the retrieval and the update. If omitted on update/deletion, the operation overrides the current value or deletes it without any checks."
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "any",
+            "description": "The value of the setting. It defines the actual values of settings' parameters. The actual content depends on the object's schema."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null",
+            "description": "The HTTP status code for the object."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: number | null, constraintViolations?: { location?: string | null, message?: string | null, parameterLocation?: string | null, path?: string | null }[] | null, message?: string | null } | null"
+          },
+          {
+            "key": "invalidValue",
+            "optional": true,
+            "type": "any | null",
+            "description": "The value of the setting. It defines the actual values of settings' parameters. The actual content depends on the object's schema."
+          },
+          {
+            "key": "objectId",
+            "optional": true,
+            "type": "string | null",
+            "description": "For a successful request, the ID of the created or modified settings object."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.settings.schemas.get",
+      "shortPath": "settings.schemas.get",
+      "description": "A schema (GET /api/v2/settings/schemas/{schemaId}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemaId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the required schema."
+          },
+          {
+            "key": "schemaVersion",
+            "optional": true,
+            "type": "string",
+            "description": "The version of the required schema. If not set, the most recent version is returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allowedScopes",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "A list of scopes where the schema can be used."
+          },
+          {
+            "key": "constraints",
+            "optional": true,
+            "type": "{ checkAllProperties?: boolean | null, customMessage?: string | null, customValidatorId?: string | null, maximumPropertyCount?: number | null, minimumPropertyCount?: number | null, properties?: string[] | null, skipAsyncValidation?: boolean | null, timeout?: number | null, type?: string | null }[] | null",
+            "description": "A list of constrains limiting the values to be accepted by the schema."
+          },
+          {
+            "key": "deletionConstraints",
+            "optional": true,
+            "type": "{ customMessage?: string | null, customValidatorId?: string | null, schemaIds?: string[] | null, timeout?: number | null, type?: string | null }[] | null",
+            "description": "Constraints limiting the values to be deleted."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "A short description of the schema."
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The display name of the schema."
+          },
+          {
+            "key": "documentation",
+            "optional": true,
+            "type": "string | null",
+            "description": "An extended description of the schema and/or links to documentation."
+          },
+          {
+            "key": "dynatrace",
+            "optional": true,
+            "type": "string | null",
+            "description": "The version of the data format."
+          },
+          {
+            "key": "enums",
+            "optional": true,
+            "type": "{} | null",
+            "description": "A list of definitions of enum properties."
+          },
+          {
+            "key": "keyProperty",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the key property in this schema."
+          },
+          {
+            "key": "maturity",
+            "optional": true,
+            "type": "string | null",
+            "description": "The maturity of the schema. Possible values: PREVIEW: Preview features are not generally available, but might be available in specific environments as part of early-access programs. These are the most likely to change in incompatible ways.EARLY_ADOPTER: Features marked \"early adopter\" are available in all environments, but are not mature enough to warrant the \"general availability\" designation. We don't expect incompatible changes for these, but please be aware, that these are not fully stable yet and incompatible changes may be necessary in rare cases.GENERAL_AVAILABILITY: Features marked \"general availability\" are the most stable. While the schemas will still evolve over time, care will be taken to only do so in a backward-compatible manner. In any case, automations should make use of the schemaVersion field when writing settings objects.The element can hold these valuesEARLY_ADOPTERGENERAL_AVAILABILITYPREVIEW"
+          },
+          {
+            "key": "maxObjects",
+            "optional": true,
+            "type": "number | null",
+            "description": "The maximum amount of objects per scope. Only applicable when multiObject is set to true."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Metadata of the setting."
+          },
+          {
+            "key": "multiObject",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Multiple (true) objects per scope are permitted or a single (false) object per scope is permitted."
+          },
+          {
+            "key": "ordered",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true the order of objects has semantic significance. Only applicable when multiObject is set to true."
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{} | null",
+            "description": "A list of schema's properties."
+          },
+          {
+            "key": "schemaConstraints",
+            "optional": true,
+            "type": "{ byteLimit?: number | null, customMessage?: string | null, customValidatorId?: string | null, flattenCollections?: boolean | null, maxObjectCount?: number | null, skipAsyncValidation?: boolean | null, type?: string | null, uniqueProperties?: string[] | null }[] | null",
+            "description": "Constraints limiting the values as a whole to be accepted in this configuration element."
+          },
+          {
+            "key": "schemaGroups",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Names of the groups, which the schema belongs to."
+          },
+          {
+            "key": "schemaId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the schema."
+          },
+          {
+            "key": "spaceAware",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true space-based access control is enabled for this schema. Only applicable when multiObject is set to true and ordered to false."
+          },
+          {
+            "key": "tableColumns",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Table column definitions for use in the ui."
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "{} | null",
+            "description": "A list of definitions of types. A type is a complex property that contains its own set of subproperties."
+          },
+          {
+            "key": "uiCustomization",
+            "optional": true,
+            "type": "{ callback?: { buttons?: { description?: string | null, displayName?: string | null, identifier?: string | null, insert?: any | null }[] | null } | null, expandable?: { displayName?: string | null, expanded?: boolean | null, sections?: { description?: string | null, displayName?: string | null, expanded?: boolean | null, properties?: string[] | null }[] | null } | null, table?: { columns?: { builtinColumnRef?: string | null, columnRef?: string | null, displayName?: string | null, id?: string | null, items?: { displayName?: string | null, icon?: string | null, value?: string | null }[] | null, propertyRef?: string | null, type?: string | null, width?: string | null }[] | null, emptyState?: { text?: string | null } | null } | null, tabs?: { groups?: { description?: string | null, displayName?: string | null, properties?: string[] | null }[] | null } | null } | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null",
+            "description": "The version of the schema."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.settings.schemas.list",
+      "shortPath": "settings.schemas.list",
+      "description": "All schemas (GET /api/v2/settings/schemas).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "A list of fields to be included to the response. The provided set of fields replaces the default set. Specify the required top-level fields, separated by commas (for example, schemaId,displayName). Supported fields: schemaId, displayName, maturity, latestSchemaVersion, multiObject, ordered, ownerBasedAccessControl."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ displayName?: string | null, latestSchemaVersion?: string | null, maturity?: string | null, multiObject?: boolean | null, ordered?: boolean | null, ownerBasedAccessControl?: boolean | null, schemaId?: string | null }[] | null",
+            "description": "A list of settings schemas."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of schemas in the list."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Tags (POST /api/v2/tags).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entitySelector",
+            "optional": false,
+            "type": "string",
+            "description": "Specifies the entities where you want to update tags. You must set one of these criteria: Entity type: type(\"TYPE\")Dynatrace entity ID: entityId(\"id\"). You can specify several IDs, separated by a comma (entityId(\"id-1\",\"id-2\")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag(\"value\"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName(\"value\")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals(\"value\")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState(\"HEALTHY\")First seen timestamp: firstSeenTms.<operator>(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: <attribute>(\"value1\",\"value2\") and <attribute>.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.<relationshipName>() and toRelationships.<relationshipName>(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(<criterion>). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type(\"HOST\"),healthState(\"HEALTHY\"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of 24 hours is used (now-24h)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used."
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ key: string, value?: string | null }[]",
+            "description": "A list of tags to be added to monitored entities."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appliedTags",
+            "optional": true,
+            "type": "{ context?: string | null, key?: string | null, stringRepresentation?: string | null, value?: string | null }[] | null",
+            "description": "A list of added custom tags."
+          },
+          {
+            "key": "matchedEntitiesCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of monitored entities where the tags have been added."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.tags.deleteMany",
+      "shortPath": "tags.deleteMany",
+      "description": "Tags (DELETE /api/v2/tags).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "The key of the tag to be deleted. If deleteAllWithKey is true, then all tags with this key are deleted. Otherwise, only tags with exact match of key and value are deleted. For value-only tags, specify the value here."
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string",
+            "description": "The value of the tag to be deleted. The value is ignored if deleteAllWithKey is true. For value-only tags, specify the value in the key parameter."
+          },
+          {
+            "key": "deleteAllWithKey",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, all tags with the specified key are deleted, regardless of the value.If false, only tags with exact match of key and value are deleted. If not set, false is used."
+          },
+          {
+            "key": "entitySelector",
+            "optional": false,
+            "type": "string",
+            "description": "Specifies the entities where you want to delete tags. You must set one of these criteria: Entity type: type(\"TYPE\")Dynatrace entity ID: entityId(\"id\"). You can specify several IDs, separated by a comma (entityId(\"id-1\",\"id-2\")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag(\"value\"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName(\"value\")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals(\"value\")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState(\"HEALTHY\")First seen timestamp: firstSeenTms.<operator>(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: <attribute>(\"value1\",\"value2\") and <attribute>.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.<relationshipName>() and toRelationships.<relationshipName>(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(<criterion>). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type(\"HOST\"),healthState(\"HEALTHY\"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of 24 hours is used (now-24h)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matchedEntitiesCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of monitored entities where the tag has been deleted."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dynatrace.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "Tags (GET /api/v2/tags).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entitySelector",
+            "optional": false,
+            "type": "string",
+            "description": "Specifies the entities where you want to read tags. You must set one of these criteria: Entity type: type(\"TYPE\")Dynatrace entity ID: entityId(\"id\"). You can specify several IDs, separated by a comma (entityId(\"id-1\",\"id-2\")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag(\"value\"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName(\"value\")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals(\"value\")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState(\"HEALTHY\")First seen timestamp: firstSeenTms.<operator>(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: <attribute>(\"value1\",\"value2\") and <attribute>.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.<relationshipName>() and toRelationships.<relationshipName>(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(<criterion>). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type(\"HOST\"),healthState(\"HEALTHY\"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of 24 hours is used (now-24h)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ context?: string | null, key?: string | null, stringRepresentation?: string | null, value?: string | null }[] | null",
+            "description": "A list of custom tags."
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of tags in the response."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "dynatrace.webhooks.problems.changed",
+      "shortPath": "problems.changed",
+      "description": "Dynatrace problem opened, resolved, or updated.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "PID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ProblemID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "State",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ProblemTitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ProblemDetailsJSON",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "ImpactedEntities",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      },
+      "responseType": "{ PID: string, ProblemID: string, State: string, ProblemTitle?: string, ProblemDetailsJSON?: {} | null, ImpactedEntities?: {}[] | null }",
+      "usageExample": "dynatrace({\n    webhookHooks: {\n        problems: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "developer"
+}

@@ -1,0 +1,219 @@
+displayName: HydraDB
+description: 'HydraDB context layer for AI agents: manage databases, ingest context, run unified graph queries, and manage indexing webhook registrations.'
+domain: hydradb.com
+recommendedAuth: api_key
+overviewNote: >-
+  HydraDB is a knowledge-graph context layer for AI agents: you ingest text and
+  conversations, it extracts entities and relations into a graph, and
+  `query.search` answers over that graph. Every request this plugin sends
+  carries the `API-Version: 2` header, and the deprecated v1 tenant fields such
+  as `tenant_id` and `sub_tenant_id` are not exposed. Most routes answer the
+  `{success, data, error, meta}` envelope, which the plugin unwraps for you;
+  the connectors routes and the database metadata-schema update answer bare
+  bodies instead. Ingestion is asynchronous: `context.ingest` returns with the
+  ids it accepted, and `context.status` reports each one until it completes.
+  Indexing webhooks are one registration per organization, addressed at
+  `/webhooks/indexing` with no id; this plugin manages that registration over
+  REST and receives no inbound webhooks.
+examples:
+  read:
+    path: query.search
+    title: Search a database
+    args:
+      query: What changed in our refund policy this year?
+      database: support_kb
+      max_results: 10
+  write:
+    path: context.ingest
+    title: Ingest a context into a database
+    args:
+      database: support_kb
+      context:
+        - text: Customers can return any unused item within 30 days of delivery for a full refund.
+          title: Refund policy
+apiExamples:
+  databases.create:
+    args:
+      database: support_kb
+      type: unified
+  databases.delete:
+    args:
+      database: legacy_kb
+  databases.deleteCollection:
+    args:
+      database: support_kb
+      collection: outdated_docs
+  databases.getMetadataSchema:
+    args:
+      database: support_kb
+  databases.listCollections:
+    args:
+      database: support_kb
+  databases.stats:
+    args:
+      database: support_kb
+  databases.status:
+    args:
+      database: support_kb
+  databases.updateMetadataSchema:
+    args:
+      database: support_kb
+      add_fields:
+        - name: region
+          data_type: VARCHAR
+          max_length: 64
+  context.delete:
+    args:
+      database: support_kb
+      ids:
+        - ctx_01h8x2m4
+      delete_status: strict
+  context.get:
+    args:
+      id: ctx_01h8x2m4
+      database: support_kb
+  context.getSubgraph:
+    args:
+      id: ctx_01h8x2m4
+      database: support_kb
+  context.ingest:
+    args:
+      database: support_kb
+      enrich: true
+      context:
+        - text: Agents escalate billing disputes over 500 dollars to the revenue team.
+          context_id: billing_escalation_rule
+  context.list:
+    args:
+      database: support_kb
+      page_size: 50
+  context.relations:
+    args:
+      database: support_kb
+  context.status:
+    args:
+      database: support_kb
+      ids:
+        - ctx_01h8x2m4
+        - ctx_01h8x5p9
+  context.subgraph:
+    args:
+      id: ctx_01h8x2m4
+      database: support_kb
+  context.updateMetadata:
+    args:
+      id: ctx_01h8x2m4
+      database: support_kb
+      collection: default
+      additional_metadata:
+        owner: support-team
+  query.search:
+    args:
+      query: How do customers reset their API keys?
+      database: support_kb
+      mode: auto
+      max_results: 10
+  byog.createDatabase:
+    args:
+      database: graph_kb
+  byog.deleteCollection:
+    args:
+      database: graph_kb
+      collection: default
+  byog.deleteDatabase:
+    args:
+      database: graph_kb
+  byog.listCollections:
+    args:
+      database: graph_kb
+  byog.query:
+    args:
+      database: graph_kb
+      query: 'MATCH (p:PERSON) RETURN p.name LIMIT 10'
+  byog.queryManaged:
+    args:
+      database: support_kb
+      type: knowledge
+      query: 'MATCH (p:PERSON)-[r]->(o:ORG) RETURN p.name, r, o.name LIMIT 10'
+  connectors.configure:
+    args:
+      id: con_01h8x2m4
+      resources:
+        - resource_id: 'C01234567'
+          acl:
+            - group:support
+      lookback_days: 30
+  connectors.create:
+    args:
+      provider: slack
+      name: Support Slack
+      database: support_kb
+  connectors.createResource:
+    args:
+      id: con_01h8x2m4
+      resource_id: 'C01234567'
+      display_name: Support channel
+  connectors.delete:
+    args:
+      id: con_01h8x2m4
+  connectors.deleteResource:
+    args:
+      id: con_01h8x2m4
+      resource_id: 'C01234567'
+  connectors.discover:
+    args:
+      id: con_01h8x2m4
+      limit: 100
+  connectors.get:
+    args:
+      id: con_01h8x2m4
+  connectors.list:
+    args:
+      include: health
+  connectors.listResources:
+    args:
+      id: con_01h8x2m4
+  connectors.pause:
+    args:
+      id: con_01h8x2m4
+  connectors.resume:
+    args:
+      id: con_01h8x2m4
+  connectors.status:
+    args:
+      id: con_01h8x2m4
+  connectors.sync:
+    args:
+      id: con_01h8x2m4
+  connectors.update:
+    args:
+      id: con_01h8x2m4
+      custom_instructions: Skip threads older than one year.
+  connectors.updateResource:
+    args:
+      id: con_01h8x2m4
+      resource_id: 'C01234567'
+      custom_instructions: Index only announcement posts.
+  feedback.create:
+    args:
+      request_id: 3f9d4a5e-8c1b-4e7f-9a2d-6b0c8e5f1a3b
+      rating: positive
+      feedback: Answer used the right refund policy document.
+      source: user
+  webhooks.register:
+    args:
+      url: https://example.com/hooks/hydradb
+      event_types:
+        - indexing.status_changed
+      generate_signing_secret: true
+  webhooks.getDelivery:
+    args:
+      delivery_id: whd_01h8x2m4
+  webhooks.retryDelivery:
+    args:
+      delivery_id: whd_01h8x2m4
+apiNotes:
+  query.search: 'Only `query` and `database` are required; the other 23 fields of the request narrow or reshape the search, and `max_results` caps the chunks returned. This is a POST read HydraDB treats as idempotent, so the plugin replays it after HTTP 500, 502, 503 or a network failure.'
+  context.ingest: 'Send at most 100 contexts per call, 1 MiB of text per context and 8 MiB per request, as the JSON body for text and conversations or as a multipart form for document files.'
+  databases.delete: '`database` is the only field, passed as a query parameter on the DELETE. This removes the database and every collection and context in it, and it cannot be undone.'
+  databases.list: 'HydraDB rate limits answer 429 with a `Retry-After` header, and the HTTP layer waits for that delay and retries up to three times before the call fails with a `HydraDbApiError`. After 500, 502, 503 or a network failure, the plugin retries safe reads. It does not replay writes, connector discovery or BYOG read/write queries after these failures.'
