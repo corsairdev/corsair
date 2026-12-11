@@ -455,7 +455,7 @@ it('uses configured credentials with an empty database and prefers saved credent
 	try {
 		await createIntegrationAndAccount(db.db, 'paylocity');
 		const account = createCorsair({
-			plugins: [paylocity({ key: TOKEN })],
+			plugins: [paylocity({ key: TOKEN, environment: 'sandbox' })],
 			database: db.db,
 			kek: '0123456789abcdef0123456789abcdef',
 		}).paylocity;
@@ -483,6 +483,10 @@ it('uses configured credentials with an empty database and prefers saved credent
 			employeeId: EMPLOYEE,
 		});
 		expect(fetch).toHaveBeenCalledTimes(4);
+		const origins = fetch.mock.calls.map(
+			([url]) => new URL(String(url)).origin,
+		);
+		expect(origins).toEqual(Array(4).fill('https://dc1demogw.paylocity.com'));
 		const [uninitialized, fallback, blank, saved] = fetch.mock.calls.map(
 			([, init]) => new Headers(init?.headers),
 		);
