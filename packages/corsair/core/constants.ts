@@ -289,6 +289,7 @@ export const BaseProviders = [
 	'dataforseo',
 	'datagma',
 	'datarobot',
+	'dattormm',
 	'daytona',
 	'dbtcloud',
 	'deel',
@@ -1463,6 +1464,7 @@ export const ProviderDisplayNames = {
 	dataforseo: 'DataForSEO',
 	datagma: 'Datagma',
 	datarobot: 'DataRobot',
+	dattormm: 'Datto RMM',
 	daytona: 'Daytona',
 	dbtcloud: 'dbt Cloud',
 	deel: 'Deel',
@@ -2644,6 +2646,7 @@ export type AllProviders =
 	| 'dataforseo'
 	| 'datagma'
 	| 'datarobot'
+	| 'dattormm'
 	| 'daytona'
 	| 'dbtcloud'
 	| 'deel'

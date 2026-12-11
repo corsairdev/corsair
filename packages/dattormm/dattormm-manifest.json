@@ -1,0 +1,2067 @@
+{
+  "source": "https://merlot-api.centrastage.net/api/v3/api-docs/Datto-RMM",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "account.get",
+      "method": "GET",
+      "path": "/api/v2/account",
+      "tag": "/v2/account",
+      "summary": "Fetches the authenticated user's account data",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "devicesStatus": {
+            "type": "object",
+            "properties": {
+              "numberOfDevices": {
+                "type": "integer"
+              },
+              "numberOfOnlineDevices": {
+                "type": "integer"
+              },
+              "numberOfOfflineDevices": {
+                "type": "integer"
+              },
+              "numberOfOnDemandDevices": {
+                "type": "integer"
+              },
+              "numberOfManagedDevices": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          }
+        },
+        "required": ["uid"]
+      }
+    },
+    {
+      "id": "alerts.get",
+      "method": "GET",
+      "path": "/api/v2/alert/{alertUid}",
+      "tag": "/v2/alert",
+      "summary": "Fetches data of the alert identified by the given alert Uid",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "alertUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["alertUid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "alertUid": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "Critical",
+              "High",
+              "Moderate",
+              "Low",
+              "Information",
+              "Unknown"
+            ]
+          },
+          "resolved": {
+            "type": "boolean"
+          },
+          "resolvedOn": {
+            "type": "string"
+          },
+          "muted": {
+            "type": "boolean"
+          },
+          "ticketNumber": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          },
+          "alertSourceInfo": {
+            "type": "object",
+            "properties": {
+              "deviceUid": {
+                "type": "string"
+              },
+              "deviceName": {
+                "type": "string"
+              },
+              "siteUid": {
+                "type": "string"
+              },
+              "siteName": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "autoresolveMins": {
+            "type": "integer"
+          }
+        },
+        "required": ["alertUid"]
+      }
+    },
+    {
+      "id": "alerts.listOpenForAccount",
+      "method": "GET",
+      "path": "/api/v2/account/alerts/open",
+      "tag": "/v2/account",
+      "summary": "Fetches open alerts of the authenticated user's account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "muted": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pageDetails": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "totalCount": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "alertUid": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "Critical",
+                    "High",
+                    "Moderate",
+                    "Low",
+                    "Information",
+                    "Unknown"
+                  ]
+                },
+                "resolved": {
+                  "type": "boolean"
+                },
+                "resolvedOn": {
+                  "type": "string"
+                },
+                "muted": {
+                  "type": "boolean"
+                },
+                "ticketNumber": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                },
+                "alertSourceInfo": {
+                  "type": "object",
+                  "properties": {
+                    "deviceUid": {
+                      "type": "string"
+                    },
+                    "deviceName": {
+                      "type": "string"
+                    },
+                    "siteUid": {
+                      "type": "string"
+                    },
+                    "siteName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                },
+                "autoresolveMins": {
+                  "type": "integer"
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": ["alerts"]
+      }
+    },
+    {
+      "id": "alerts.listOpenForDevice",
+      "method": "GET",
+      "path": "/api/v2/device/{deviceUid}/alerts/open",
+      "tag": "/v2/device",
+      "summary": "Fetches the open alerts of the device identified by the given device Uid",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "deviceUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "muted": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["deviceUid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pageDetails": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "totalCount": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "alertUid": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "Critical",
+                    "High",
+                    "Moderate",
+                    "Low",
+                    "Information",
+                    "Unknown"
+                  ]
+                },
+                "resolved": {
+                  "type": "boolean"
+                },
+                "resolvedOn": {
+                  "type": "string"
+                },
+                "muted": {
+                  "type": "boolean"
+                },
+                "ticketNumber": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                },
+                "alertSourceInfo": {
+                  "type": "object",
+                  "properties": {
+                    "deviceUid": {
+                      "type": "string"
+                    },
+                    "deviceName": {
+                      "type": "string"
+                    },
+                    "siteUid": {
+                      "type": "string"
+                    },
+                    "siteName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                },
+                "autoresolveMins": {
+                  "type": "integer"
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": ["alerts"]
+      }
+    },
+    {
+      "id": "alerts.listOpenForSite",
+      "method": "GET",
+      "path": "/api/v2/site/{siteUid}/alerts/open",
+      "tag": "/v2/site",
+      "summary": "Fetches the open alerts of the site identified by the given site Uid",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "siteUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "muted": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["siteUid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pageDetails": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "totalCount": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "alertUid": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "Critical",
+                    "High",
+                    "Moderate",
+                    "Low",
+                    "Information",
+                    "Unknown"
+                  ]
+                },
+                "resolved": {
+                  "type": "boolean"
+                },
+                "resolvedOn": {
+                  "type": "string"
+                },
+                "muted": {
+                  "type": "boolean"
+                },
+                "ticketNumber": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                },
+                "alertSourceInfo": {
+                  "type": "object",
+                  "properties": {
+                    "deviceUid": {
+                      "type": "string"
+                    },
+                    "deviceName": {
+                      "type": "string"
+                    },
+                    "siteUid": {
+                      "type": "string"
+                    },
+                    "siteName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                },
+                "autoresolveMins": {
+                  "type": "integer"
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": ["alerts"]
+      }
+    },
+    {
+      "id": "alerts.listResolvedForAccount",
+      "method": "GET",
+      "path": "/api/v2/account/alerts/resolved",
+      "tag": "/v2/account",
+      "summary": "Fetches resolved alerts of the authenticated user's account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "muted": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pageDetails": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "totalCount": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "alertUid": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "Critical",
+                    "High",
+                    "Moderate",
+                    "Low",
+                    "Information",
+                    "Unknown"
+                  ]
+                },
+                "resolved": {
+                  "type": "boolean"
+                },
+                "resolvedOn": {
+                  "type": "string"
+                },
+                "muted": {
+                  "type": "boolean"
+                },
+                "ticketNumber": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                },
+                "alertSourceInfo": {
+                  "type": "object",
+                  "properties": {
+                    "deviceUid": {
+                      "type": "string"
+                    },
+                    "deviceName": {
+                      "type": "string"
+                    },
+                    "siteUid": {
+                      "type": "string"
+                    },
+                    "siteName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                },
+                "autoresolveMins": {
+                  "type": "integer"
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": ["alerts"]
+      }
+    },
+    {
+      "id": "alerts.listResolvedForDevice",
+      "method": "GET",
+      "path": "/api/v2/device/{deviceUid}/alerts/resolved",
+      "tag": "/v2/device",
+      "summary": "Fetches the resolved alerts of the device identified by the given device Uid",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "deviceUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "muted": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["deviceUid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pageDetails": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "totalCount": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "alertUid": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "Critical",
+                    "High",
+                    "Moderate",
+                    "Low",
+                    "Information",
+                    "Unknown"
+                  ]
+                },
+                "resolved": {
+                  "type": "boolean"
+                },
+                "resolvedOn": {
+                  "type": "string"
+                },
+                "muted": {
+                  "type": "boolean"
+                },
+                "ticketNumber": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                },
+                "alertSourceInfo": {
+                  "type": "object",
+                  "properties": {
+                    "deviceUid": {
+                      "type": "string"
+                    },
+                    "deviceName": {
+                      "type": "string"
+                    },
+                    "siteUid": {
+                      "type": "string"
+                    },
+                    "siteName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                },
+                "autoresolveMins": {
+                  "type": "integer"
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": ["alerts"]
+      }
+    },
+    {
+      "id": "alerts.listResolvedForSite",
+      "method": "GET",
+      "path": "/api/v2/site/{siteUid}/alerts/resolved",
+      "tag": "/v2/site",
+      "summary": "Fetches the resolved alerts of the site identified by the given site Uid",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "siteUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "muted": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["siteUid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pageDetails": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "totalCount": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "alertUid": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "Critical",
+                    "High",
+                    "Moderate",
+                    "Low",
+                    "Information",
+                    "Unknown"
+                  ]
+                },
+                "resolved": {
+                  "type": "boolean"
+                },
+                "resolvedOn": {
+                  "type": "string"
+                },
+                "muted": {
+                  "type": "boolean"
+                },
+                "ticketNumber": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                },
+                "alertSourceInfo": {
+                  "type": "object",
+                  "properties": {
+                    "deviceUid": {
+                      "type": "string"
+                    },
+                    "deviceName": {
+                      "type": "string"
+                    },
+                    "siteUid": {
+                      "type": "string"
+                    },
+                    "siteName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                },
+                "autoresolveMins": {
+                  "type": "integer"
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": ["alerts"]
+      }
+    },
+    {
+      "id": "audits.getHardware",
+      "method": "GET",
+      "path": "/api/v2/audit/device/{deviceUid}",
+      "tag": "/v2/audit",
+      "summary": "Fetches audit data of the generic device identified the given device Uid",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "deviceUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["deviceUid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "systemInfo": {
+            "type": "object",
+            "properties": {
+              "manufacturer": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "totalPhysicalMemory": {
+                "type": "integer"
+              },
+              "dotNetVersion": {
+                "type": "string"
+              },
+              "totalCpuCores": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "bios": {
+            "type": "object",
+            "properties": {
+              "releaseDate": {
+                "type": "string"
+              },
+              "smBiosVersion": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "baseBoard": {
+            "type": "object",
+            "properties": {
+              "manufacturer": {
+                "type": "string"
+              },
+              "product": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "logicalDisks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "freespace": {
+                  "type": "integer"
+                },
+                "size": {
+                  "type": "integer"
+                }
+              },
+              "required": []
+            }
+          },
+          "processors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": []
+            }
+          },
+          "physicalMemory": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "module": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "integer"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "speed": {
+                  "type": "string"
+                }
+              },
+              "required": []
+            }
+          },
+          "osInfo": {
+            "type": "object",
+            "properties": {
+              "osName": {
+                "type": "string"
+              },
+              "osVersion": {
+                "type": "string"
+              },
+              "osArchitecture": {
+                "type": "string"
+              },
+              "osDisplayVersion": {
+                "type": "string"
+              },
+              "osInstallationType": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "audits.getPrinter",
+      "method": "GET",
+      "path": "/api/v2/audit/printer/{deviceUid}",
+      "tag": "/v2/audit",
+      "summary": "Fetches audit data of the printer identified the given device Uid",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "deviceUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["deviceUid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "printerMarkerSupplies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "maxCapacity": {
+                  "type": "string"
+                },
+                "suppliesLevel": {
+                  "type": "string"
+                }
+              },
+              "required": []
+            }
+          },
+          "printer": {
+            "type": "object",
+            "properties": {
+              "printedPageCount": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "systemInfo": {
+            "type": "object",
+            "properties": {
+              "manufacturer": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "audits.listSoftware",
+      "method": "GET",
+      "path": "/api/v2/audit/device/{deviceUid}/software",
+      "tag": "/v2/audit",
+      "summary": "Fetches audited software of the generic device identified the given device Uid",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "deviceUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["deviceUid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pageDetails": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "totalCount": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "software": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": ["software"]
+      }
+    },
+    {
+      "id": "devices.get",
+      "method": "GET",
+      "path": "/api/v2/device/{deviceUid}",
+      "tag": "/v2/device",
+      "summary": "Fetches data of the device identified by the given device Uid",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "deviceUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["deviceUid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "siteId": {
+            "type": "integer"
+          },
+          "siteUid": {
+            "type": "string"
+          },
+          "siteName": {
+            "type": "string"
+          },
+          "deviceType": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "operatingSystem": {
+            "type": "string"
+          },
+          "cagVersion": {
+            "type": "string"
+          },
+          "displayVersion": {
+            "type": "string"
+          },
+          "rebootRequired": {
+            "type": "boolean"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "suspended": {
+            "type": "boolean"
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "lastSeen": {
+            "type": "string"
+          },
+          "lastReboot": {
+            "type": "string"
+          },
+          "lastAuditDate": {
+            "type": "string"
+          },
+          "creationDate": {
+            "type": "string"
+          },
+          "snmpEnabled": {
+            "type": "boolean"
+          },
+          "deviceClass": {
+            "type": "string",
+            "enum": [
+              "device",
+              "printer",
+              "esxihost",
+              "rmmnetworkdevice",
+              "unknown"
+            ]
+          },
+          "warrantyDate": {
+            "type": "string"
+          },
+          "antivirus": {
+            "type": "object",
+            "properties": {
+              "antivirusProduct": {
+                "type": "string"
+              },
+              "antivirusStatus": {
+                "type": "string",
+                "enum": [
+                  "RunningAndUpToDate",
+                  "RunningAndNotUpToDate",
+                  "NotRunning",
+                  "NotDetected"
+                ]
+              }
+            },
+            "required": []
+          },
+          "patchManagement": {
+            "type": "object",
+            "properties": {
+              "patchStatus": {
+                "type": "string",
+                "enum": [
+                  "NoPolicy",
+                  "NoData",
+                  "RebootRequired",
+                  "InstallError",
+                  "ApprovedPending",
+                  "FullyPatched"
+                ]
+              },
+              "patchesApprovedPending": {
+                "type": "integer"
+              },
+              "patchesNotApproved": {
+                "type": "integer"
+              },
+              "patchesInstalled": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "softwareStatus": {
+            "type": "string"
+          },
+          "onboardedViaNetworkMonitor": {
+            "type": "boolean"
+          }
+        },
+        "required": ["uid"]
+      }
+    },
+    {
+      "id": "devices.list",
+      "method": "GET",
+      "path": "/api/v2/account/devices",
+      "tag": "/v2/account",
+      "summary": "Fetches the devices of the authenticated user's account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "deviceType": {
+            "type": "string",
+            "description": "Optional. Filters results based on the provided value using the LIKE operator. Partial matches are allowed.",
+            "x-corsair-in": "query"
+          },
+          "operatingSystem": {
+            "type": "string",
+            "description": "Optional. Filters results based on the provided value using the LIKE operator. Partial matches are allowed.",
+            "x-corsair-in": "query"
+          },
+          "siteName": {
+            "type": "string",
+            "description": "Optional. Filters results based on the provided value using the LIKE operator. Partial matches are allowed.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pageDetails": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "totalCount": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "uid": {
+                  "type": "string"
+                },
+                "siteId": {
+                  "type": "integer"
+                },
+                "siteUid": {
+                  "type": "string"
+                },
+                "siteName": {
+                  "type": "string"
+                },
+                "deviceType": {
+                  "type": "object",
+                  "properties": {
+                    "category": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                },
+                "hostname": {
+                  "type": "string"
+                },
+                "operatingSystem": {
+                  "type": "string"
+                },
+                "cagVersion": {
+                  "type": "string"
+                },
+                "displayVersion": {
+                  "type": "string"
+                },
+                "rebootRequired": {
+                  "type": "boolean"
+                },
+                "online": {
+                  "type": "boolean"
+                },
+                "suspended": {
+                  "type": "boolean"
+                },
+                "deleted": {
+                  "type": "boolean"
+                },
+                "lastSeen": {
+                  "type": "string"
+                },
+                "lastReboot": {
+                  "type": "string"
+                },
+                "lastAuditDate": {
+                  "type": "string"
+                },
+                "creationDate": {
+                  "type": "string"
+                },
+                "snmpEnabled": {
+                  "type": "boolean"
+                },
+                "deviceClass": {
+                  "type": "string",
+                  "enum": [
+                    "device",
+                    "printer",
+                    "esxihost",
+                    "rmmnetworkdevice",
+                    "unknown"
+                  ]
+                },
+                "warrantyDate": {
+                  "type": "string"
+                },
+                "antivirus": {
+                  "type": "object",
+                  "properties": {
+                    "antivirusProduct": {
+                      "type": "string"
+                    },
+                    "antivirusStatus": {
+                      "type": "string",
+                      "enum": [
+                        "RunningAndUpToDate",
+                        "RunningAndNotUpToDate",
+                        "NotRunning",
+                        "NotDetected"
+                      ]
+                    }
+                  },
+                  "required": []
+                },
+                "patchManagement": {
+                  "type": "object",
+                  "properties": {
+                    "patchStatus": {
+                      "type": "string",
+                      "enum": [
+                        "NoPolicy",
+                        "NoData",
+                        "RebootRequired",
+                        "InstallError",
+                        "ApprovedPending",
+                        "FullyPatched"
+                      ]
+                    },
+                    "patchesApprovedPending": {
+                      "type": "integer"
+                    },
+                    "patchesNotApproved": {
+                      "type": "integer"
+                    },
+                    "patchesInstalled": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": []
+                },
+                "softwareStatus": {
+                  "type": "string"
+                },
+                "onboardedViaNetworkMonitor": {
+                  "type": "boolean"
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": ["devices"]
+      }
+    },
+    {
+      "id": "devices.listForSite",
+      "method": "GET",
+      "path": "/api/v2/site/{siteUid}/devices",
+      "tag": "/v2/site",
+      "summary": "Fetches the devices records of the site identified by the given site Uid",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "siteUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["siteUid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pageDetails": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "totalCount": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "uid": {
+                  "type": "string"
+                },
+                "siteId": {
+                  "type": "integer"
+                },
+                "siteUid": {
+                  "type": "string"
+                },
+                "siteName": {
+                  "type": "string"
+                },
+                "deviceType": {
+                  "type": "object",
+                  "properties": {
+                    "category": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                },
+                "hostname": {
+                  "type": "string"
+                },
+                "operatingSystem": {
+                  "type": "string"
+                },
+                "cagVersion": {
+                  "type": "string"
+                },
+                "displayVersion": {
+                  "type": "string"
+                },
+                "rebootRequired": {
+                  "type": "boolean"
+                },
+                "online": {
+                  "type": "boolean"
+                },
+                "suspended": {
+                  "type": "boolean"
+                },
+                "deleted": {
+                  "type": "boolean"
+                },
+                "lastSeen": {
+                  "type": "string"
+                },
+                "lastReboot": {
+                  "type": "string"
+                },
+                "lastAuditDate": {
+                  "type": "string"
+                },
+                "creationDate": {
+                  "type": "string"
+                },
+                "snmpEnabled": {
+                  "type": "boolean"
+                },
+                "deviceClass": {
+                  "type": "string",
+                  "enum": [
+                    "device",
+                    "printer",
+                    "esxihost",
+                    "rmmnetworkdevice",
+                    "unknown"
+                  ]
+                },
+                "warrantyDate": {
+                  "type": "string"
+                },
+                "antivirus": {
+                  "type": "object",
+                  "properties": {
+                    "antivirusProduct": {
+                      "type": "string"
+                    },
+                    "antivirusStatus": {
+                      "type": "string",
+                      "enum": [
+                        "RunningAndUpToDate",
+                        "RunningAndNotUpToDate",
+                        "NotRunning",
+                        "NotDetected"
+                      ]
+                    }
+                  },
+                  "required": []
+                },
+                "patchManagement": {
+                  "type": "object",
+                  "properties": {
+                    "patchStatus": {
+                      "type": "string",
+                      "enum": [
+                        "NoPolicy",
+                        "NoData",
+                        "RebootRequired",
+                        "InstallError",
+                        "ApprovedPending",
+                        "FullyPatched"
+                      ]
+                    },
+                    "patchesApprovedPending": {
+                      "type": "integer"
+                    },
+                    "patchesNotApproved": {
+                      "type": "integer"
+                    },
+                    "patchesInstalled": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": []
+                },
+                "softwareStatus": {
+                  "type": "string"
+                },
+                "onboardedViaNetworkMonitor": {
+                  "type": "boolean"
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": ["devices"]
+      }
+    },
+    {
+      "id": "devices.setWarranty",
+      "method": "POST",
+      "path": "/api/v2/device/{deviceUid}/warranty",
+      "tag": "/v2/device",
+      "summary": "Sets the warranty of a device identified by the given device Uid",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "deviceUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "warrantyDate": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["deviceUid", "warrantyDate"]
+      }
+    },
+    {
+      "id": "patches.listForDevice",
+      "method": "GET",
+      "path": "/api/v2/device/{deviceUid}/patches",
+      "tag": "/v2/device",
+      "summary": "Fetches the patches of the device identified by the given device Uid",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "deviceUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "installStatus": {
+            "type": "string",
+            "enum": ["INSTALLED", "APPROVED_PENDING", "NOT_APPROVED"],
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["deviceUid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pageDetails": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "totalCount": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "patches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "patchId": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["SOFTWARE", "DRIVER"]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "releaseDate": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "CRITICAL",
+                    "IMPORTANT",
+                    "MODERATE",
+                    "LOW",
+                    "UNSPECIFIED"
+                  ]
+                },
+                "maxSize": {
+                  "type": "integer"
+                },
+                "rebootRequired": {
+                  "type": "boolean"
+                },
+                "requireUserInput": {
+                  "type": "boolean"
+                },
+                "kbArticleId": {
+                  "type": "string"
+                },
+                "installStatus": {
+                  "type": "string",
+                  "enum": ["INSTALLED", "APPROVED_PENDING", "NOT_APPROVED"]
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": ["patches"]
+      }
+    },
+    {
+      "id": "patches.listForSite",
+      "method": "GET",
+      "path": "/api/v2/site/{siteUid}/patches",
+      "tag": "/v2/site",
+      "summary": "Fetches the patches of all devices in the site identified by the given site Uid",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "siteUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "installStatus": {
+            "type": "string",
+            "enum": ["INSTALLED", "APPROVED_PENDING", "NOT_APPROVED"],
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["siteUid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pageDetails": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "totalCount": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "patches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "patchId": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["SOFTWARE", "DRIVER"]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "releaseDate": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "CRITICAL",
+                    "IMPORTANT",
+                    "MODERATE",
+                    "LOW",
+                    "UNSPECIFIED"
+                  ]
+                },
+                "maxSize": {
+                  "type": "integer"
+                },
+                "rebootRequired": {
+                  "type": "boolean"
+                },
+                "requireUserInput": {
+                  "type": "boolean"
+                },
+                "kbArticleId": {
+                  "type": "string"
+                },
+                "installStatus": {
+                  "type": "string",
+                  "enum": ["INSTALLED", "APPROVED_PENDING", "NOT_APPROVED"]
+                },
+                "totalDevices": {
+                  "type": "integer"
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": ["patches"]
+      }
+    },
+    {
+      "id": "sites.get",
+      "method": "GET",
+      "path": "/api/v2/site/{siteUid}",
+      "tag": "/v2/site",
+      "summary": "Fetches data of the site (including total number of devices) identified by the given site Uid",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "siteUid": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["siteUid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "uid": {
+            "type": "string",
+            "description": "Unique alphanumeric UID of this site"
+          },
+          "accountUid": {
+            "type": "string",
+            "description": "Unique alphanumeric UID of the account to which this site belongs"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "onDemand": {
+            "type": "boolean"
+          },
+          "devicesStatus": {
+            "type": "object",
+            "properties": {
+              "numberOfDevices": {
+                "type": "integer"
+              },
+              "numberOfOnlineDevices": {
+                "type": "integer"
+              },
+              "numberOfOfflineDevices": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          }
+        },
+        "required": ["uid"]
+      }
+    },
+    {
+      "id": "sites.list",
+      "method": "GET",
+      "path": "/api/v2/account/sites",
+      "tag": "/v2/account",
+      "summary": "Fetches the site records of the authenticated user's account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "siteName": {
+            "type": "string",
+            "description": "Optional. Filters results based on the provided value using the LIKE operator. Partial matches are allowed.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pageDetails": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "totalCount": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "uid": {
+                  "type": "string",
+                  "description": "Unique alphanumeric UID of this site"
+                },
+                "accountUid": {
+                  "type": "string",
+                  "description": "Unique alphanumeric UID of the account to which this site belongs"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "onDemand": {
+                  "type": "boolean"
+                },
+                "devicesStatus": {
+                  "type": "object",
+                  "properties": {
+                    "numberOfDevices": {
+                      "type": "integer"
+                    },
+                    "numberOfOnlineDevices": {
+                      "type": "integer"
+                    },
+                    "numberOfOfflineDevices": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": []
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": ["sites"]
+      }
+    },
+    {
+      "id": "system.getPagination",
+      "method": "GET",
+      "path": "/api/v2/system/pagination",
+      "tag": "/v2/system",
+      "summary": "Fetches the pagination configurations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "max": {
+            "type": "integer",
+            "description": "Default and maximum number of elements per AEM page (except alerts pagination)"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "system.getRequestRate",
+      "method": "GET",
+      "path": "/api/v2/system/request_rate",
+      "tag": "/v2/system",
+      "summary": "Fetches the request rate status for the authenticated user's account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "slidingTimeWindowSizeSeconds": {
+            "type": "integer"
+          },
+          "accountCount": {
+            "type": "integer"
+          },
+          "accountRateLimit": {
+            "type": "integer"
+          },
+          "accountCutOffRatio": {
+            "type": "number"
+          },
+          "accountWriteRateLimit": {
+            "type": "integer"
+          },
+          "accountWriteCount": {
+            "type": "integer"
+          },
+          "operationWriteStatus": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "system.getStatus",
+      "method": "GET",
+      "path": "/api/v2/system/status",
+      "tag": "/v2/system",
+      "summary": "Fetches the system status (start date, status and version)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "started": {
+            "type": "string"
+          }
+        },
+        "required": ["status"]
+      }
+    }
+  ],
+  "definitions": {}
+}

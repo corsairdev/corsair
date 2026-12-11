@@ -1,0 +1,134 @@
+---
+title: "Datto RMM plugin"
+sidebarTitle: "Overview"
+description: "Inspect Datto RMM account, site, device, audit, patch and alert inventory. Record a device warranty date."
+---
+
+Use **Datto RMM** through Corsair: one client, typed API calls.
+
+Enable API Access in the Datto RMM account. Generate an API access and secret key for a user with the needed permissions, then configure the same Datto platform as the account.
+The supported platform names are pinotage, merlot, concord, vidal, zinfandel and syrah. The plugin exchanges the user-specific keys for a platform bearer token and renews it before expiration.
+
+List operations accept page and max, returning a page count and total. The device and site projections include operating status and exclude remote access URLs, user identity and proxy settings.
+
+**What you get:**
+
+- 22 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/dattormm better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/dattormm better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/dattormm better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/dattormm better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { dattormm } from '@corsair-dev/dattormm';
+
+export const corsair = createCorsair({
+	plugins: [
+		dattormm(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Datto RMM API key before the first call: `pnpm corsair setup --plugin=dattormm --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+Supply apiAccessKey, apiSecretKey and platform to the default factory, or store api_access_key, api_secret_key and platform on a named Corsair account.
+
+```ts
+dattormm()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'dattormm',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List managed sites**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dattormm.api.sites.list({ page: 1, max: 10 });
+```
+
+
+**Set a device warranty expiration date**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dattormm.api.devices.setWarranty({ deviceUid: 'a619c5fd-1acc-4d61-a8fa-355fe2eb722e', warrantyDate: '2026-12-01' });
+```
+
+
+See the full list on the [API](/plugins/dattormm/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/dattormm/api">
+    Every `dattormm.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
