@@ -148,25 +148,34 @@ export function workdayadaptiveplanning<
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			if (ctx.tenantId === 'default') {
-				const { key: token, login, password, instanceCode, baseUrl } = options;
-				if (token) return JSON.stringify({ token, instanceCode, baseUrl });
-				if (login && password)
-					return JSON.stringify({ login, password, instanceCode, baseUrl });
-			}
 			const [token, instanceCode, baseUrl] = await Promise.all([
-				tryGetStoredKey(() => ctx.keys.get_api_key()),
-				tryGetStoredKey(() => ctx.keys.get_instance_code()),
-				tryGetStoredKey(() => ctx.keys.get_api_base_url()),
+				tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
+				tryGetStoredKey(() => ctx.keys?.get_instance_code?.()),
+				tryGetStoredKey(() => ctx.keys?.get_api_base_url?.()),
 			]);
-			if (token) return JSON.stringify({ token, instanceCode, baseUrl });
+			const useOptions = (ctx.tenantId ?? 'default') === 'default';
+			const settings = {
+				instanceCode:
+					instanceCode || (useOptions ? options.instanceCode : undefined),
+				baseUrl: baseUrl || (useOptions ? options.baseUrl : undefined),
+			};
+			if (token) return JSON.stringify({ token, ...settings });
 			const [login, password] = await Promise.all([
-				tryGetStoredKey(() => ctx.keys.get_login()),
-				tryGetStoredKey(() => ctx.keys.get_password()),
+				tryGetStoredKey(() => ctx.keys?.get_login?.()),
+				tryGetStoredKey(() => ctx.keys?.get_password?.()),
 			]);
-			if (!login || !password)
-				throw new AuthMissingError('workdayadaptiveplanning', 'api_key');
-			return JSON.stringify({ login, password, instanceCode, baseUrl });
+			if (login && password)
+				return JSON.stringify({ login, password, ...settings });
+			if (useOptions && options.key)
+				return JSON.stringify({ token: options.key, ...settings });
+			if (useOptions && options.login && options.password) {
+				return JSON.stringify({
+					login: options.login,
+					password: options.password,
+					...settings,
+				});
+			}
+			throw new AuthMissingError('workdayadaptiveplanning', 'api_key');
 		},
 	} satisfies InternalWorkdayAdaptivePlanningPlugin;
 }

@@ -26,7 +26,7 @@ type Credentials = {
 };
 
 export async function tryGetStoredKey(
-	getter: () => Promise<string | null | undefined>,
+	getter: () => Promise<string | null | undefined> | undefined,
 ): Promise<string | undefined> {
 	try {
 		return (await getter()) ?? undefined;

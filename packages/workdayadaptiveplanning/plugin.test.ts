@@ -1,4 +1,8 @@
-import { AuthMissingError } from 'corsair/core';
+import {
+	AuthMissingError,
+	createCorsair as createCredentialTestClient,
+} from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import type {
 	WorkdayAdaptivePlanningKeyBuilderContext,
 	WorkdayAdaptivePlanningPluginOptions,
@@ -50,4 +54,81 @@ describe('Workday Adaptive Planning key resolution', () => {
 			plugin.keyBuilder?.(context, 'endpoint'),
 		).rejects.toBeInstanceOf(AuthMissingError);
 	});
+});
+
+it('falls back to option credentials with a database and prefers stored credentials when present', async () => {
+	const db = createTestDatabase();
+	const optionKey = 'mock-option-credential';
+	const storedKey = 'mock-stored-credential';
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(
+			async () => new Response('<response success="true"><output/></response>'),
+		);
+	try {
+		await createIntegrationAndAccount(db.db, 'workdayadaptiveplanning');
+		const c = createCredentialTestClient({
+			plugins: [workdayadaptiveplanning({ key: optionKey })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const { keys } = c.workdayadaptiveplanning;
+		await keys.issue_new_dek();
+		expect(await keys.get_api_key()).toBeNull();
+		await c.workdayadaptiveplanning.api.versions.list({});
+		await keys.set_api_key(storedKey);
+
+		await c.workdayadaptiveplanning.api.versions.list({});
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		for (const [i, key] of [optionKey, storedKey].entries()) {
+			const init = fetchMock.mock.calls[i]?.[1];
+			expect(String(init?.body)).toEqual(
+				expect.stringContaining('token="' + key + '"'),
+			);
+		}
+	} finally {
+		fetchMock.mockRestore();
+		db.cleanup();
+	}
+});
+
+it('uses the option login pair until a stored login pair is configured', async () => {
+	const db = createTestDatabase();
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(
+			async () => new Response('<response success="true"><output/></response>'),
+		);
+	try {
+		await createIntegrationAndAccount(db.db, 'workdayadaptiveplanning');
+		const c = createCredentialTestClient({
+			plugins: [
+				workdayadaptiveplanning({
+					login: 'mock-option-login',
+					password: 'mock-option-password',
+				}),
+			],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const { keys } = c.workdayadaptiveplanning;
+		await keys.issue_new_dek();
+		await c.workdayadaptiveplanning.api.versions.list({});
+		await keys.set_login('mock-stored-login');
+		await keys.set_password('mock-stored-password');
+		await c.workdayadaptiveplanning.api.versions.list({});
+		expect(fetchMock.mock.calls[0]?.[1]?.body).toEqual(
+			expect.stringContaining(
+				'login="mock-option-login" password="mock-option-password"',
+			),
+		);
+		expect(fetchMock.mock.calls[1]?.[1]?.body).toEqual(
+			expect.stringContaining(
+				'login="mock-stored-login" password="mock-stored-password"',
+			),
+		);
+	} finally {
+		fetchMock.mockRestore();
+		db.cleanup();
+	}
 });
