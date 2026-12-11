@@ -1,0 +1,115 @@
+displayName: "Qualtrics"
+description: "Create and maintain surveys, inspect responses, and export survey data."
+category: analytics
+docsUrl: https://developer-docs.qualtrics.com/docs/public-api/intro/
+recommendedAuth: api_key
+overviewNote: |
+  Qualtrics provides API access with a licensed API feature and the Access API permission. Generate a token and find your datacenter ID in Account Settings, under Qualtrics IDs.
+  Store the token in api_key and the datacenter in datacenter for each named tenant. For a single account, pass key and datacenter to qualtrics.
+  Survey lists and subscription lists use an offset. Quota lists use pageSize and skipToken. Use the nextPage value to find the next offset or skip token.
+  Start response exports, poll until the job is complete, then use the returned file ID to download the result.
+  For an event subscription created by a Qualtrics brand administrator with encrypt disabled and a shared key, store qualtrics_brand_id and qualtrics_shared_key for that tenant. For the default tenant use brandId and webhookSecret. Parse the URL-encoded form to an object and pass that object to processWebhook. Preserve the decoded MSG string exactly so the signature check sees the original message.
+exampleWebhook:
+  path: responses.completed
+examples:
+  read:
+    path: surveys.list
+    title: List surveys
+    args: {"offset": 0}
+  write:
+    path: surveys.create
+    title: Create a customer satisfaction survey
+    args: {"SurveyName": "Customer Satisfaction Survey", "Language": "EN", "ProjectCategory": "CORE"}
+apiExamples:
+  surveys.list:
+    args: {"offset": 0}
+  surveys.get:
+    args: {"surveyId": "SV_AC9djukXwTm"}
+  surveys.update:
+    args: {"surveyId": "SV_AC9djukXwTm", "name": "Customer Satisfaction Survey", "isActive": false}
+  surveys.delete:
+    args: {"surveyId": "SV_AC9djukXwTm"}
+  definitions.get:
+    args: {"surveyId": "SV_AC9djukXwTm", "format": "qsf"}
+  surveys.create:
+    args: {"SurveyName": "Customer Satisfaction Survey", "Language": "EN", "ProjectCategory": "CORE"}
+  metadata.get:
+    args: {"surveyId": "SV_AC9djukXwTm"}
+  metadata.update:
+    args: {"surveyId": "SV_AC9djukXwTm", "SurveyName": "Customer Satisfaction Survey", "SurveyStatus": "Inactive"}
+  blocks.get:
+    args: {"surveyId": "SV_AC9djukXwTm", "blockId": "BL_LGLfV7cMxlfjM"}
+  blocks.create:
+    args: {"surveyId": "SV_AC9djukXwTm", "block": {"Description": "Customer satisfaction", "Type": "Standard", "BlockElements": [{"Type": "Question", "QuestionID": "QID1"}]}}
+  blocks.update:
+    args: {"surveyId": "SV_AC9djukXwTm", "blockId": "BL_LGLfV7cMxlfjM", "block": {"Description": "Customer satisfaction", "Type": "Standard", "BlockElements": [{"Type": "Question", "QuestionID": "QID1"}]}}
+  blocks.delete:
+    args: {"surveyId": "SV_AC9djukXwTm", "blockId": "BL_LGLfV7cMxlfjM"}
+  questions.get:
+    args: {"surveyId": "SV_AC9djukXwTm", "questionId": "QID1"}
+  questions.list:
+    args: {"surveyId": "SV_AC9djukXwTm"}
+  questions.create:
+    args: {"surveyId": "SV_AC9djukXwTm", "question": {"QuestionText": "How satisfied are you?", "QuestionType": "MC", "Selector": "SACOL", "Choices": {"1": {"Display": "Satisfied"}, "2": {"Display": "Dissatisfied"}}, "ChoiceOrder": ["1", "2"]}}
+  questions.update:
+    args: {"surveyId": "SV_AC9djukXwTm", "questionId": "QID1", "question": {"QuestionText": "How satisfied are you?", "QuestionType": "MC", "Selector": "SACOL", "Choices": {"1": {"Display": "Satisfied"}, "2": {"Display": "Dissatisfied"}}, "ChoiceOrder": ["1", "2"]}}
+  questions.delete:
+    args: {"surveyId": "SV_AC9djukXwTm", "questionId": "QID1"}
+  flows.get:
+    args: {"surveyId": "SV_AC9djukXwTm"}
+  options.get:
+    args: {"surveyId": "SV_AC9djukXwTm"}
+  versions.get:
+    args: {"surveyId": "SV_AC9djukXwTm", "versionId": "1", "format": "qsf"}
+  versions.list:
+    args: {"surveyId": "SV_AC9djukXwTm"}
+  versions.create:
+    args: {"surveyId": "SV_AC9djukXwTm", "Description": "Customer Satisfaction Survey", "Published": false}
+  quotas.get:
+    args: {"surveyId": "SV_AC9djukXwTm", "quotaId": "QO_Upm2VICehtw"}
+  quotas.list:
+    args: {"surveyId": "SV_AC9djukXwTm", "pageSize": 20}
+  quotas.delete:
+    args: {"surveyId": "SV_AC9djukXwTm", "quotaId": "QO_Upm2VICehtw"}
+  quotaGroups.get:
+    args: {"surveyId": "SV_AC9djukXwTm", "quotaGroupId": "QG_yg4QmOvhWMd8B"}
+  quotaGroups.list:
+    args: {"surveyId": "SV_AC9djukXwTm", "pageSize": 20}
+  quotaGroups.delete:
+    args: {"surveyId": "SV_AC9djukXwTm", "quotaGroupId": "QG_yg4QmOvhWMd8B"}
+  languages.get:
+    args: {"surveyId": "SV_AC9djukXwTm"}
+  languages.update:
+    args: {"surveyId": "SV_AC9djukXwTm", "AvailableLanguages": ["EN", "FR"]}
+  translations.get:
+    args: {"surveyId": "SV_AC9djukXwTm", "languageCode": "EN"}
+  responses.get:
+    args: {"surveyId": "SV_AC9djukXwTm", "responseId": "R_2wi681bbsyaTItU"}
+  responses.delete:
+    args: {"surveyId": "SV_AC9djukXwTm", "responseId": "R_2wi681bbsyaTItU", "decrementQuotas": false}
+  responses.getSchema:
+    args: {"surveyId": "SV_AC9djukXwTm"}
+  responseFiles.delete:
+    args: {"surveyId": "SV_AC9djukXwTm", "responseId": "R_2wi681bbsyaTItU", "fileId": "c3VyFpbmdfaW5mbw"}
+  responseFiles.download:
+    args: {"surveyId": "SV_AC9djukXwTm", "responseId": "R_2wi681bbsyaTItU", "fileId": "c3VyFpbmdfaW5mbw"}
+  responses.update:
+    args: {"responseId": "R_2wi681bbsyaTItU", "surveyId": "SV_AC9djukXwTm", "embeddedData": {"ExternalReference": "Customer Satisfaction Survey"}}
+  responseExports.start:
+    args: {"surveyId": "SV_AC9djukXwTm", "format": "csv", "compress": true}
+  responseExports.getProgress:
+    args: {"surveyId": "SV_AC9djukXwTm", "exportProgressId": "ES_3zD4JmsKSo0S2nD"}
+  responseExports.download:
+    args: {"surveyId": "SV_AC9djukXwTm", "fileId": "c3VyFpbmdfaW5mbw"}
+  responseExports.listFilters:
+    args: {"surveyId": "SV_AC9djukXwTm"}
+  responseImports.start:
+    args: {"surveyId": "SV_AC9djukXwTm", "format": "csv", "fileUrl": "https://www.qualtrics.com/survey-responses.csv", "charset": "UTF-8"}
+  responseImports.getProgress:
+    args: {"surveyId": "SV_AC9djukXwTm", "importProgressId": "IP_0OB7U1a9ZkfMLhB"}
+  subscriptions.list:
+    args: {"offset": 0}
+  subscriptions.get:
+    args: {"subscriptionId": "ES_0OB7U1a9ZkfMLhB"}
+  subscriptions.delete:
+    args: {"subscriptionId": "ES_0OB7U1a9ZkfMLhB"}
