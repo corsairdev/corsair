@@ -1,0 +1,103 @@
+---
+title: "Pendo API: Guide Translations"
+sidebarTitle: "Guide Translations"
+description: "Pendo API reference for Guide Translations: 2 `pendo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pendo API reference](/plugins/pendo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportXliff
+
+`guideTranslations.exportXliff`
+
+Export XLIFF XML for up to 15 guides per request. Guides are selected by guideId. Response contains XML with each guide XLIFF contained in a file tag. The Resource Center and P1/Classic guides are not supported Any incorrect guideIds will cause the request to fail The subscription must have localization enabled in Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.guideTranslations.exportXliff({
+	guideIds: ['mock-guide'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guideIds` | `string[]` | Yes | Guide IDs sent as a comma-separated list. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## importXliff
+
+`guideTranslations.importXliff`
+
+Import up to 15 XLIFF 1.2 files per request. Each file is one guideId/target language combination, delineated by ... contained in the parent .... Import validates each file and will continue to the next file if an import fails. XLIFF files must be formatted correctly with all target elements complete Only P2/Visual Design Studio guides are supported The subscription must have localization and target language enabled in Settings Integration key requires Read/Write access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pendo.api.guideTranslations.importXliff({ xliff: '<?xml version="1.0" encoding="UTF-8"?><xliff version="1.2"><file original="mock-guide" source-language="en" target-language="fr"><body><trans-unit id="title"><source>Welcome</source><target>Bienvenue</target></trans-unit></body></file></xliff>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xliff` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

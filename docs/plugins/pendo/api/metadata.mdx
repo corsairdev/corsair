@@ -1,0 +1,741 @@
+---
+title: "Pendo API: Metadata"
+sidebarTitle: "Metadata"
+description: "Pendo API reference for Metadata: 10 `pendo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pendo API reference](/plugins/pendo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFields
+
+`metadata.createFields`
+
+Creates or undeletes up to 24 agent or custom metadata fields. When undeleting, any data for that field that was in Pendo prior to its deletion will be restored within a few hours. However, any values associated with a data scrub or received for the field(s) while it was deleted will not appear.
+
+**Risk:** `write`
+
+```ts
+await corsair.pendo.api.metadata.createFields({
+	kind: 'visitor',
+	group: 'agent',
+	entries: [{ name: 'Trial users', displayname: 'Plan label', type: 'string' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `visitor \| account` | Yes | — |
+| `group` | `agent \| custom` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  name: string,
+  displayname: string,
+  type: string | number | time | boolean | list
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    schema?: {
+      name?: string | null,
+      displayName?: string | null,
+      type?: string | null
+    } | null,
+    status?: string | null,
+    error?: {
+      message?: string | null
+    } | null
+  }[] | null,
+  summary?: {
+    created?: number | null,
+    failed?: number | null,
+    total?: number | null,
+    undeleted?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteField
+
+`metadata.deleteField`
+
+Deletes an exisiting metadata field.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pendo.api.metadata.deleteField({ kind: 'visitor', group: 'agent', field: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `visitor \| account` | Yes | — |
+| `group` | `agent \| custom` | Yes | — |
+| `field` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pendo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getDependencies
+
+`metadata.getDependencies`
+
+Returns objects that a metadata field is tied to. This includes: lists of all guides and reports using a draft/custom segment referencing the field lists of all shared segments and reports referencing the field a boolean true/false if the field is used in a report or segment set to "Only Me" visibility.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.metadata.getDependencies({ kind: 'visitor', group: 'agent', fieldName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `visitor \| account` | Yes | — |
+| `group` | `agent \| auto \| custom \| salesforce \| hubspot \| segmentio \| pendo` | Yes | — |
+| `fieldName` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  guides?: {
+    name?: string | null,
+    id?: string | null
+  }[] | null,
+  reports?: {
+    name?: string | null,
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  segments?: {
+    name?: string | null,
+    id?: string | null
+  }[] | null,
+  usedByUnsharedReports?: boolean | null,
+  usedByUnsharedSegments?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSchema
+
+`metadata.getSchema`
+
+Gets the metadata schema for a single kind of metadata (visitor or account).
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.metadata.getSchema({ kind: 'visitor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `visitor \| account` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    contractDate?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      sample?: string | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null,
+    email?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      sample?: string | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null
+  } | null,
+  auto?: {
+    accountid?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null,
+    accountids?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null,
+    firstvisit?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null,
+    id?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null,
+    lastbrowsername?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null,
+    lastbrowserversion?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null,
+    lastoperatingsystem?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null,
+    lastservername?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null,
+    lastvisit?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null
+  } | null,
+  custom?: {
+    epochdate?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      sample?: string | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null
+  } | null,
+  pendo?: {
+    blacklistguides?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null,
+    designerenabled?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null,
+    donotprocess?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null
+  } | null,
+  segmentio?: {
+    admin?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      sample?: boolean | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null
+  } | null,
+  salesforce?: {
+    userid?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      sample?: number | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null
+  } | null,
+  hubspot?: {
+    list?: {
+      Type?: string | null,
+      DisplayName?: string | null,
+      ElementType?: string | null,
+      ElementFormat?: string | null,
+      Dirty?: boolean | null,
+      sample?: string[] | null,
+      isHidden?: boolean | null,
+      isDeleted?: boolean | null,
+      isCalculated?: boolean | null,
+      isPerApp?: boolean | null,
+      neverIndex?: boolean | null,
+      isPromoted?: boolean | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getValue
+
+`metadata.getValue`
+
+Gets the value of metadata field for an individual account or visitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.metadata.getValue({
+	kind: 'visitor',
+	group: 'agent',
+	id: 'mock-id',
+	fieldName: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `visitor \| account` | Yes | — |
+| `group` | `agent \| auto \| custom \| salesforce \| hubspot \| segmentio \| pendo` | Yes | — |
+| `id` | `string` | Yes | — |
+| `fieldName` | `string` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDependencies
+
+`metadata.listDependencies`
+
+Returns objects that all metadata fields are tied to. This includes: lists of all guides and reports using a draft/custom segment referencing the field lists of all shared segments and reports referencing the field a boolean true/false if the field is used in a report or segment set to "Only Me" visibility.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.metadata.listDependencies({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setDoNotProcess
+
+`metadata.setDoNotProcess`
+
+Use this flag to opt-out a visitors from all Pendo analytics and Guides. This flag is typically used to help companies align to GDPR requirements where a user can invoke their data right(s). Learn more about GDPR at Pendo. How does Pendo use this flag? If you select "do not process" for a visitor, the agent will recognize that it's a "do not process" visitor on the first hit of a visitor and immediately discard the data. For subsequent visits, Pendo already knows the visitor is DNP and does not even collect any data. For agent versions lower than 2.15.6, Pendo will immediately discard the data. Note: Data for "Do Not Process" Visitors is unrecoverable, regardless of agent version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pendo.api.metadata.setDoNotProcess({ kind: 'visitor', id: 'mock-id', value: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `visitor \| account` | Yes | — |
+| `id` | `string` | Yes | — |
+| `value` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pendo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## setGuideOptOut
+
+`metadata.setGuideOptOut`
+
+This provides an opt-out capability for visitors and accounts to prevent them from receiving guides. To use this feature, contact support to enable the setting "Enable guide exclude list per visitor and account". Without this setting, attempts to set blacklistguides metadata will fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pendo.api.metadata.setGuideOptOut({ kind: 'visitor', id: 'mock-id', value: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `visitor \| account` | Yes | — |
+| `id` | `string` | Yes | — |
+| `value` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pendo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## setValue
+
+`metadata.setValue`
+
+Sets the value of an agent or custom metadata field on a single account or visitor. When setting custom metadata fields, a new field will be created if the provided name does not match an existing custom field. When creating fields in this manner, please go to the Data Mappings page to set the data type. Set base64Encoded for an already URL-safe base64 identifier prefixed with b64_.
+
+**Risk:** `write`
+
+```ts
+await corsair.pendo.api.metadata.setValue({
+	kind: 'visitor',
+	group: 'agent',
+	id: 'mock-id',
+	fieldName: 'example',
+	value: 'trial',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `visitor \| account` | Yes | — |
+| `group` | `agent \| custom` | Yes | — |
+| `id` | `string` | Yes | — |
+| `fieldName` | `string` | Yes | — |
+| `base64Encoded` | `boolean` | No | Send true when the path identifier is already encoded as b64_ followed by a URL-safe base64 value. |
+| `value` | `string \| number \| boolean \| object \| any[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+string | number | boolean | {
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pendo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## setValues
+
+`metadata.setValues`
+
+Sets the value of multiple metadata fields on set of accounts or visitors. When setting custom metadata fields, a new field will be created if the provided name does not match an existing custom field. When creating fields in this manner, please go to the Data Mappings page to set the data type. Any number of records may be submitted for update, but the call is limited to five (5) minutes. Any calls that takes longer will timeout with a 408 Request Timeout.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pendo.api.metadata.setValues({
+	kind: 'visitor',
+	group: 'agent',
+	entries: [{
+		visitorId: 'mock-visitor',
+		values: { plan: 'trial' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `visitor \| account` | Yes | — |
+| `group` | `agent \| custom` | Yes | — |
+| `create` | `boolean` | No | Create missing visitors or accounts before setting the fields. |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+(
+  {
+    visitorId: string,
+    values: {
+    }
+  } | {
+    accountId: string,
+    values: {
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total?: number | null,
+  updated?: number | null,
+  failed?: number | null,
+  missing?: string[] | null,
+  kind?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

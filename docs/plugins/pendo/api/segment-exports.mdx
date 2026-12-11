@@ -1,0 +1,137 @@
+---
+title: "Pendo API: Segment Exports"
+sidebarTitle: "Segment Exports"
+description: "Pendo API reference for Segment Exports: 3 `pendo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pendo API reference](/plugins/pendo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`segmentExports.download`
+
+Get the segment export results in CSV format once it has completed processing.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.segmentExports.download({ segmentId: 'mock-segmentId', jobId: 'mock-jobId', contentType: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `jobId` | `string` | Yes | — |
+| `contentType` | `csv` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStatus
+
+`segmentExports.getStatus`
+
+Retrieve the status of a segment export. The jobId is returned in the response of the "Start export of segment visitors" request above.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.segmentExports.getStatus({ segmentId: 'mock-segmentId', jobId: 'mock-jobId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## start
+
+`segmentExports.start`
+
+Start an asynchronous export of the visitors in a Segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.pendo.api.segmentExports.start({ segmentId: 'mock-segmentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  statusUrl?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
