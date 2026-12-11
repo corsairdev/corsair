@@ -1,0 +1,76 @@
+import { createHmac } from 'node:crypto';
+import { processWebhook } from 'corsair';
+import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { exactonline } from './index';
+
+const secret = 'mock-exact-app-signing';
+function envelope(division: number, key = secret) {
+	const content = `{ "Topic": "Accounts", "Action": "Update", "Key": "5b3debef-9b1c-4bcd-b7ae-003e8d4139df", "Division": ${division}, "ClientId": "mock-app" }`;
+	const signature = createHmac('sha256', key)
+		.update(content)
+		.digest('hex')
+		.toUpperCase();
+	return `{"Content":${content},"HashCode":"${signature}"}`;
+}
+
+it('verifies the raw Content node and routes it to the division matching a stored account', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'exactonline', 'ledger-a');
+		const now = new Date();
+		await db.db
+			.insertInto('corsair_accounts')
+			.values({
+				id: 'exactonline-account-b',
+				tenant_id: 'ledger-b',
+				integration_id: 'exactonline-integration',
+				created_at: now,
+				updated_at: now,
+				config: {},
+				dek: undefined,
+			} as never)
+			.execute();
+		const corsair = createCorsair({
+			plugins: [exactonline({ webhookSecret: secret })],
+			database: db.db,
+			multiTenancy: true,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		for (const [tenant, division] of [
+			['ledger-a', 123456],
+			['ledger-b', 123457],
+		] as const) {
+			const { keys } = corsair.withTenant(tenant).exactonline;
+			await keys.issue_new_dek();
+			await keys.set_webhook_division(String(division));
+			await expect(
+				processWebhook(corsair, {}, envelope(division)),
+			).resolves.toMatchObject({
+				action: 'accounts.changed',
+				response: { success: true },
+			});
+		}
+		await expect(
+			processWebhook(corsair, {}, envelope(123457, 'other-app')),
+		).resolves.toMatchObject({ response: { statusCode: 401 } });
+		await expect(
+			processWebhook(corsair, {}, envelope(123456).replace('123456', '123457')),
+		).resolves.toMatchObject({ response: { statusCode: 401 } });
+	} finally {
+		db.cleanup();
+	}
+});
+
+it('matches a Hub-verified event by its Content topic', async () => {
+	const corsair = createCorsair({ plugins: [exactonline()] });
+	await expect(
+		processWebhook(corsair, {}, envelope(123456), undefined, {
+			plugin: 'exactonline',
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({
+		action: 'accounts.changed',
+		response: { success: true },
+	});
+});
