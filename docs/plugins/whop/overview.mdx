@@ -1,0 +1,161 @@
+---
+title: "Whop plugin"
+sidebarTitle: "Overview"
+description: "Manage Whop products, memberships, payments, invoices, shipping, and webhook subscriptions."
+---
+
+Use **Whop** through Corsair: one client, typed API calls, and incoming webhooks.
+
+The plugin pins the Whop Current API to 2026-12-09-3 and uses event envelope v1. Set environment to sandbox and use sandbox credentials for testing. Account API keys have granular permissions, and responses preserve cursor information. Credential fields and signed links are masked.
+
+Use the signing secret and account ID for the configured webhook. For named tenants, set whop_account_id and whop_webhook_secret as account credential fields. The plugin routes deliveries by the signed account identifier, verifies the exact raw body, and rejects timestamps outside the five-minute verification window.
+
+**What you get:**
+
+- 80 typed API operations
+- 29 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/whop better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/whop better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/whop better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/whop better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { whop } from '@corsair-dev/whop';
+
+export const corsair = createCorsair({
+	plugins: [
+		whop({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Whop API key before the first call: `pnpm corsair setup --plugin=whop --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+whop({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'whop',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List products**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.whop.api.products.list({ account_id: 'biz_xxxxxxxxxxxxxx', first: 10 });
+```
+
+
+**Create a product**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.whop.api.products.create({
+	body: { account_id: 'biz_xxxxxxxxxxxxxx', title: 'Sample membership' },
+});
+```
+
+
+See the full list on the [API](/plugins/whop/api) page.
+
+## Webhooks
+
+This plugin registers **29** webhook event types. Example: `payments.succeeded`.
+
+```ts
+whop({
+    webhookHooks: {
+        payments: {
+            succeeded: {
+                after: async (ctx, result) => {
+                    // handle payments.succeeded
+                }
+            },
+        },
+    },
+})
+```
+
+Mount your framework handler once (see [Frameworks](/frameworks/next)), then point the provider at that URL. Full event list: [Webhooks](/plugins/whop/webhooks). Concepts: [Webhooks](/concepts/webhooks), [Hooks](/concepts/hooks).
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/whop/api">
+    Every `whop.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/whop/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,174 @@
+import { createCorsair } from 'corsair/core';
+import type { WhopOperationId } from './index';
+import { whop, whopEndpointSchemas } from './index';
+import cases from './wire-cases.json';
+
+const key = 'whop-test-credential';
+const account_id = 'biz_xxxxxxxxxxxxxx';
+const api = () =>
+	createCorsair({ plugins: [whop({ key, environment: 'sandbox' })] }).whop.api;
+function reply(v: unknown, status = 200, headers?: Record<string, string>) {
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(Response.json(v, { status, headers }));
+}
+function request(method: string, path: string) {
+	const [url, init] = jest.mocked(fetch).mock.lastCall ?? [];
+	expect(String(url)).toBe('https://sandbox-api.whop.com/api/v1' + path);
+	expect(init?.method).toBe(method);
+	const headers = new Headers(init?.headers);
+	expect(headers.get('Authorization')).toBe(`Bearer ${key}`);
+	expect(headers.get('Api-Version-Date')).toBe('2026-12-09-3');
+	return init;
+}
+it('pins the current version and keeps the Whop page cursor', async () => {
+	reply({
+		data: [{ id: 'prod_1', title: 'Example' }],
+		page_info: { has_next_page: true, end_cursor: 'abcd+/' },
+	});
+	await expect(api().products.list({ account_id, first: 3 })).resolves.toEqual({
+		data: [{ id: 'prod_1', title: 'Example' }],
+		page_info: { has_next_page: true, end_cursor: 'abcd+/' },
+	});
+	request('GET', '/products?account_id=biz_xxxxxxxxxxxxxx&first=3');
+	reply({ data: [], page_info: { has_next_page: false } });
+	await api().products.list({ account_id, first: 3, after: 'abcd+/' });
+	request(
+		'GET',
+		'/products?account_id=biz_xxxxxxxxxxxxxx&first=3&after=abcd%2B%2F',
+	);
+});
+it('sends repeated billing_types query parameters like the official SDK', async () => {
+	reply({ data: [], page_info: { has_next_page: false } });
+	await api().products.list({
+		account_id,
+		billing_types: ['one_time', 'renewal'],
+	});
+	request(
+		'GET',
+		'/products?account_id=biz_xxxxxxxxxxxxxx&billing_types=one_time&billing_types=renewal',
+	);
+});
+it('sends an idempotency key as a header for partial refunds', async () => {
+	const body = { partial_amount: 5 };
+	reply({ id: 'refund_1', status: 'succeeded' }, 201);
+	await expect(
+		api().payments.refund({
+			id: 'pay_1',
+			'Idempotency-Key': 'refund-request-1',
+			body,
+		}),
+	).resolves.toHaveProperty('id', 'refund_1');
+	const init = request('POST', '/payments/pay_1/refund');
+	expect(new Headers(init?.headers).get('Idempotency-Key')).toBe(
+		'refund-request-1',
+	);
+	expect(JSON.parse(String(init?.body))).toEqual(body);
+});
+it('creates a scoped webhook and does not return the signing secret', async () => {
+	const body = {
+		resource_id: account_id,
+		url: 'https://example.com/receive',
+		events: ['payment.succeeded' as const],
+		api_version_date: '2026-12-09-3',
+	};
+	reply(
+		{ id: 'hook_1', url: body.url, webhook_secret: 'ws_mock_signing_key' },
+		201,
+	);
+	await expect(api().subscriptions.create({ body })).resolves.toEqual({
+		id: 'hook_1',
+		url: body.url,
+	});
+	expect(JSON.parse(String(request('POST', '/webhooks')?.body))).toEqual(body);
+});
+it('masks payment-scoped credentials and recovery links in nested unexpected response bodies', async () => {
+	reply(
+		[
+			{
+				client_secret: 'pay_client_secret',
+				recovery_url: 'https://whop.com/recovery/pay_client_secret',
+				metadata: '{"payment_token":"mock-token","label":"retained"}',
+			},
+		],
+		202,
+	);
+	await expect(
+		api().payments.create({
+			body: { account_id, variant_id: 'plan_1', member_id: 'mber_1' },
+		}),
+	).resolves.toEqual({
+		ok: true,
+		status: 202,
+		body: [{ metadata: '{"label":"retained"}' }],
+	});
+});
+it.each(['', ' ', '-'])(
+	'keeps the vendor message for an idempotency key and title of %j',
+	async (value) => {
+		reply(
+			{
+				error: {
+					code: 'validation_error',
+					message:
+						'Title is invalid. Visit https://docs.whop.com or contact support@whop.com.',
+				},
+			},
+			422,
+		);
+		await expect(
+			api().products.create({
+				body: { account_id, title: value },
+				'Idempotency-Key': value,
+			}),
+		).rejects.toThrow(
+			'Whop HTTP 422: validation_error Title is invalid. Visit https://docs.whop.com or contact support@whop.com.',
+		);
+		expect(JSON.parse(String(request('POST', '/products')?.body))).toEqual({
+			account_id,
+			title: value,
+		});
+	},
+);
+it('does not retry a mutation when the outcome is unknown', async () => {
+	reply({ message: 'Service unavailable' }, 503);
+	await expect(
+		api().payments.refund({ id: 'pay_1', body: { partial_amount: 5 } }),
+	).rejects.toThrow('Whop HTTP 503: Service unavailable');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+it('returns a long rate limit wait immediately', async () => {
+	reply({ message: 'Slow down' }, 429, { 'Retry-After': '180' });
+	await expect(api().payments.list({ account_id })).rejects.toMatchObject({
+		status: 429,
+		message: 'Whop HTTP 429: Slow down',
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+it.each(cases)(
+	'$method $path maps to $name',
+	async ({ name, method, path, args }) => {
+		const status = method === 'GET' ? 200 : 204;
+		jest.mocked(fetch).mockResolvedValueOnce(new Response(null, { status }));
+		const a = api() as unknown as Record<
+			string,
+			Record<string, (args: unknown) => Promise<unknown>>
+		>;
+		const [group, action] = name.split('.') as [string, string];
+		const parsed =
+			whopEndpointSchemas[name as WhopOperationId].input.safeParse(args);
+		if (!parsed.success)
+			throw new Error(`${name} example is invalid: ${parsed.error.message}`);
+		await expect(a[group]?.[action]?.(args)).resolves.toEqual({
+			ok: true,
+			status,
+		});
+		const [url, init] = jest.mocked(fetch).mock.lastCall ?? [];
+		expect(new URL(String(url)).pathname).toBe(
+			path.replace(/\{(\w+)\}/g, (_, k: string) =>
+				String((args as Record<string, unknown>)[k]),
+			),
+		);
+		expect(init?.method).toBe(method);
+	},
+);
