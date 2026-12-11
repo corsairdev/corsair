@@ -1,0 +1,309 @@
+---
+title: "Holded API: Project Time Tracking"
+sidebarTitle: "Project Time Tracking"
+description: "Holded API reference for Project Time Tracking: 6 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createProjectTime
+
+`projectTimeTracking.createProjectTime`
+
+Required permission: `projects:projects.write` Creates a new project time tracking entry. The response returns the new time entry `id`. The cost is not part of the request: it is taken from the project's cost configuration for the member (or category).
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.projectTimeTracking.createProjectTime({ projectId: '507f1f77bcf86cd799439011', duration: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID |
+| `duration` | `number` | Yes | Duration in seconds |
+| `user_id` | `string` | No | User id of the person whose time this is. Required on direct API calls; when omitted, the assistant resolves the acting user automatically. Set it explicitly to log time for another account team member. |
+| `description` | `string \| null` | No | Description |
+| `date` | `string \| null` | No | Date in ISO 8601 |
+| `task_id` | `string \| null` | No | Task ID |
+| `category` | `string \| null` | No | Category |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteProjectTime
+
+`projectTimeTracking.deleteProjectTime`
+
+Required permission: `projects:projects.write` Deletes an existing project time tracking entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.projectTimeTracking.deleteProjectTime({ timeId: '507f1f77bcf86cd799439011', projectId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeId` | `string` | Yes | Project time entry ID |
+| `projectId` | `string` | Yes | Project ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getProjectTime
+
+`projectTimeTracking.getProjectTime`
+
+Required permission: `projects:projects.read` Returns a single project time tracking entry by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.projectTimeTracking.getProjectTime({ timeId: '507f1f77bcf86cd799439011', projectId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeId` | `string` | Yes | Project time entry ID |
+| `projectId` | `string` | Yes | Project ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  duration?: number | null,
+  user_name?: string | null,
+  description?: string | null,
+  cost_per_hour?: string | null,
+  user_id?: string | null,
+  task_id?: string | null | null,
+  date?: string | null | null,
+  approved?: boolean | null,
+  total_cost?: string | null,
+  category?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAllProjectTimes
+
+`projectTimeTracking.listAllProjectTimes`
+
+Required permission: `projects:projects.read` Returns a paginated list of the project time tracking entries of the account, across every project the caller can see. Without `startDate`, only entries from the 18 months before `endDate` (or before today) are returned; without `endDate`, entries dated after now are left out. Results are paginated with `limit` and `cursor` parameters. Default page size is 50, configurable up to 200.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.projectTimeTracking.listAllProjectTimes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `limit` | `number` | No | Maximum number of items to return |
+| `startDate` | `string` | No | Filter entries on or after this date (ISO 8601, YYYY-MM-DD) |
+| `endDate` | `string` | No | Filter entries on or before this date (ISO 8601, YYYY-MM-DD) |
+| `employee_id` | `string` | No | Filter by employee: only the entries logged by the employee's linked user are returned, and an employee with no linked user has none. Takes an employee id, not a user id (neither an entry's `user_id` nor an employee's `holded_user_id`). An id that is not an employee of the account returns 404. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    project_id?: string | null,
+    project_name?: string | null,
+    duration?: number | null,
+    user_name?: string | null,
+    description?: string | null,
+    cost_per_hour?: string | null,
+    user_id?: string | null,
+    task_id?: string | null | null,
+    date?: string | null | null,
+    approved?: boolean | null,
+    total_cost?: string | null,
+    category?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProjectTimes
+
+`projectTimeTracking.listProjectTimes`
+
+Required permission: `projects:projects.read` Returns a paginated list of time tracking entries for a specific project. Results are paginated with `limit` and `cursor` parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.projectTimeTracking.listProjectTimes({ projectId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `limit` | `number` | No | Maximum number of items to return |
+| `startDate` | `string` | No | Filter entries on or after this date (ISO 8601, YYYY-MM-DD) |
+| `endDate` | `string` | No | Filter entries on or before this date (ISO 8601, YYYY-MM-DD) |
+| `employee_id` | `string` | No | Filter by employee: only the entries logged by the employee's linked user are returned, and an employee with no linked user has none. Takes an employee id, not a user id (neither an entry's `user_id` nor an employee's `holded_user_id`). An id that is not an employee of the account returns 404. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    project_id?: string | null,
+    project_name?: string | null,
+    duration?: number | null,
+    user_name?: string | null,
+    description?: string | null,
+    cost_per_hour?: string | null,
+    user_id?: string | null,
+    task_id?: string | null | null,
+    date?: string | null | null,
+    approved?: boolean | null,
+    total_cost?: string | null,
+    category?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateProjectTime
+
+`projectTimeTracking.updateProjectTime`
+
+Required permission: `projects:projects.write` Updates an existing project time tracking entry. The cost cannot be set here: it is taken from the project's cost configuration for the member (or category).
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.projectTimeTracking.updateProjectTime({ timeId: '507f1f77bcf86cd799439011', projectId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeId` | `string` | Yes | Project time entry ID |
+| `projectId` | `string` | Yes | Project ID |
+| `duration` | `number` | No | Duration in seconds |
+| `user_id` | `string` | No | User id of the person whose time this is. Required on direct API calls; when omitted, the assistant resolves the acting user automatically. Set it explicitly to log time for another account team member. |
+| `description` | `string \| null` | No | Description |
+| `date` | `string \| null` | No | Date in ISO 8601 |
+| `task_id` | `string \| null` | No | Task ID |
+| `category` | `string \| null` | No | Category |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

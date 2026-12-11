@@ -1,0 +1,482 @@
+---
+title: "Holded API: Employee Time Tracking"
+sidebarTitle: "Employee Time Tracking"
+description: "Holded API reference for Employee Time Tracking: 10 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clockIn
+
+`employeeTimeTracking.clockIn`
+
+Required permission: `team:time-tracking.write` Starts a new time tracking session for the employee. Fails if a session is already running.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.employeeTimeTracking.clockIn({ employeeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID |
+| `latitude` | `number \| null` | No | Latitude coordinate |
+| `longitude` | `number \| null` | No | Longitude coordinate |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clockOut
+
+`employeeTimeTracking.clockOut`
+
+Required permission: `team:time-tracking.write` Stops the current running time tracking session for the employee.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.employeeTimeTracking.clockOut({ employeeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID |
+| `latitude` | `number \| null` | No | Latitude coordinate |
+| `longitude` | `number \| null` | No | Longitude coordinate |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createEmployeeTime
+
+`employeeTimeTracking.createEmployeeTime`
+
+Required permission: `team:time-tracking.write` Creates a completed time tracking entry with start and end times. The response returns the new time entry `id`. ## Error handling When this tool returns a 422 error, the error message contains the reason. Surface it verbatim to the user and stop — do NOT offer to retry with different parameters. Common errors: - "start_at cannot be a future date": future time entries are not allowed — inform the user and stop. - "overlaps with an existing time entry": there is already an entry for that period — inform the user and stop.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.employeeTimeTracking.createEmployeeTime({ employeeId: '507f1f77bcf86cd799439011', start_at: '2026-04-09T10:00:00Z', end_at: '2026-04-09T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID |
+| `start_at` | `string` | Yes | Start time in the user's local timezone. Use ISO 8601 format without UTC offset (e.g. 2026-03-01T09:00:00) so the API interprets it in the account timezone. Do not use +00:00 — it will shift the stored time by the account's UTC offset. Date-only (e.g. 2026-03-01) is also accepted. |
+| `end_at` | `string` | Yes | End time in the user's local timezone. Use ISO 8601 format without UTC offset (e.g. 2026-03-01T17:00:00) so the API interprets it in the account timezone. Do not use +00:00 — it will shift the stored time by the account's UTC offset. Date-only (e.g. 2026-03-01) is also accepted. |
+| `pauses` | `object[]` | No | Optional list of pauses within the time entry. Each pause must be within the start/end range. |
+
+<AccordionGroup>
+<Accordion title="pauses full type">
+
+```text
+{
+  start_at: string,
+  end_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteEmployeeTime
+
+`employeeTimeTracking.deleteEmployeeTime`
+
+Required permission: `team:time-tracking.write` Deletes an existing employee time tracking entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.employeeTimeTracking.deleteEmployeeTime({ timeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeId` | `string` | Yes | Employee time entry ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getEmployeeTime
+
+`employeeTimeTracking.getEmployeeTime`
+
+Required permission: `team:time-tracking.read` Returns a single employee time tracking entry by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.employeeTimeTracking.getEmployeeTime({ timeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeId` | `string` | Yes | Employee time entry ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  employee_id?: string | null,
+  employee_name?: string | null | null,
+  date?: string | null | null,
+  start_at?: string | null,
+  end_at?: string | null | null,
+  duration?: number | null,
+  status?: string | null,
+  approved?: boolean | null,
+  approved_by?: string | null | null,
+  approved_at?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAllEmployeeTimes
+
+`employeeTimeTracking.listAllEmployeeTimes`
+
+Required permission: `team:time-tracking.read` Returns a paginated list of all employee time tracking entries for the account. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page. Default page size is 50, configurable up to 200.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.employeeTimeTracking.listAllEmployeeTimes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Opaque cursor for pagination. Use the value returned in the previous response to fetch the next page. |
+| `limit` | `number` | No | Maximum number of items to return |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    employee_id?: string | null,
+    employee_name?: string | null | null,
+    date?: string | null | null,
+    start_at?: string | null,
+    end_at?: string | null | null,
+    duration?: number | null,
+    status?: string | null,
+    approved?: boolean | null,
+    approved_by?: string | null | null,
+    approved_at?: string | null | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmployeeTimes
+
+`employeeTimeTracking.listEmployeeTimes`
+
+Required permission: `team:time-tracking.read` Returns a paginated list of time tracking entries for a specific employee. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.employeeTimeTracking.listEmployeeTimes({ employeeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID |
+| `cursor` | `string` | No | Opaque cursor for pagination. Use the value returned in the previous response to fetch the next page. |
+| `limit` | `number` | No | Maximum number of items to return |
+| `startDate` | `string` | No | Filter entries starting on or after this date (ISO 8601, YYYY-MM-DD) |
+| `endDate` | `string` | No | Filter entries starting on or before this date (ISO 8601, YYYY-MM-DD) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    employee_id?: string | null,
+    employee_name?: string | null | null,
+    date?: string | null | null,
+    start_at?: string | null,
+    end_at?: string | null | null,
+    duration?: number | null,
+    status?: string | null,
+    approved?: boolean | null,
+    approved_by?: string | null | null,
+    approved_at?: string | null | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pause
+
+`employeeTimeTracking.pause`
+
+Required permission: `team:time-tracking.write` Pauses the current running time tracking session for the employee.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.employeeTimeTracking.pause({ employeeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID |
+| `latitude` | `number \| null` | No | Latitude coordinate |
+| `longitude` | `number \| null` | No | Longitude coordinate |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unpause
+
+`employeeTimeTracking.unpause`
+
+Required permission: `team:time-tracking.write` Resumes a paused time tracking session for the employee.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.employeeTimeTracking.unpause({ employeeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID |
+| `latitude` | `number \| null` | No | Latitude coordinate |
+| `longitude` | `number \| null` | No | Longitude coordinate |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEmployeeTime
+
+`employeeTimeTracking.updateEmployeeTime`
+
+Required permission: `team:time-tracking.write` Updates the start and end times of an existing time tracking entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.employeeTimeTracking.updateEmployeeTime({ timeId: '507f1f77bcf86cd799439011', start_at: '2026-04-09T10:00:00Z', end_at: '2026-04-09T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeId` | `string` | Yes | Employee time entry ID |
+| `start_at` | `string` | Yes | Start time in the user's local timezone. Use ISO 8601 format without UTC offset (e.g. 2026-03-01T09:00:00) so the API interprets it in the account timezone. Do not use +00:00 — it will shift the stored time by the account's UTC offset. Date-only (e.g. 2026-03-01) is also accepted. |
+| `end_at` | `string` | Yes | End time in the user's local timezone. Use ISO 8601 format without UTC offset (e.g. 2026-03-01T17:00:00) so the API interprets it in the account timezone. Do not use +00:00 — it will shift the stored time by the account's UTC offset. Date-only (e.g. 2026-03-01) is also accepted. |
+| `pauses` | `object[]` | No | Optional list of pauses within the time entry. Each pause must be within the start/end range. |
+
+<AccordionGroup>
+<Accordion title="pauses full type">
+
+```text
+{
+  start_at: string,
+  end_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

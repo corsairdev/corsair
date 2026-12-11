@@ -1,0 +1,304 @@
+---
+title: "CentralStationCRM API: Filter Groups"
+sidebarTitle: "Filter Groups"
+description: "CentralStationCRM API reference for Filter Groups: 4 `centralstationcrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CentralStationCRM API reference](/plugins/centralstationcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`filterGroups.count`
+
+Retrieves count of filter_groups matching records in the connected CentralStationCRM account.
+
+**Risk:** `read`
+
+```ts
+await corsair.centralstationcrm.api.filterGroups.count({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_entries` | `number \| null` | No | — |
+| `total_size` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`filterGroups.get`
+
+Retrieves records matching the filter group in the connected CentralStationCRM account.
+
+**Risk:** `read`
+
+```ts
+await corsair.centralstationcrm.api.filterGroups.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `includes` | `string` | No | available includes depend on the model_type of the FilterGroup and can be found in the APIdocs of the object (e.g. `Person`, `Company`, `Deal` or `Project`. Includes may be separated by space. Receive all includes using the `all` value. |
+| `methods` | `string` | No | available methods depend on the model_type of the FilterGroup and can be found in the APIdocs of the object (e.g. `Person`, `Company`, `Deal` or `Project`. Methods may be separated by space. Receive all methods using the `all` value. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    person?: {
+      user_id?: number | null | null,
+      group_id?: number | null | null,
+      country_code?: string | null | null,
+      salutation?: string | null | null,
+      title?: string | null | null,
+      gender?: string | null | null,
+      gender_identity?: string | null | null,
+      first_name?: string | null | null,
+      name?: string | null,
+      background?: string | null | null,
+      id?: number | null,
+      account_id?: number | null,
+      created_by_user_id?: number | null | null,
+      updated_by_user_id?: number | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  } | {
+    company?: {
+      group_id?: number | null | null,
+      user_id?: (number | null)& (number | null) | null,
+      name?: string | null,
+      background?: string | null | null,
+      id?: number | null,
+      account_id?: number | null,
+      created_by_user_id?: number | null | null,
+      updated_by_user_id?: number | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  } | {
+    deal?: {
+      id?: number | null,
+      group_id?: number | null | null,
+      company_id?: number | null | null,
+      user_id?: number | null | null,
+      name?: string | null,
+      value?: string | null | null,
+      value_type?: string | null | null,
+      value_sum?: string | null | null,
+      value_count?: string | null | null,
+      current_state?: string | null,
+      deal_type_id?: number | null,
+      deal_type_stage_id?: number | null | null,
+      probability?: number | null | null,
+      target_date?: string | null | null,
+      finished_at?: string | null | null,
+      currency?: string | null,
+      background?: string | null | null,
+      account_id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  } | {
+    project?: {
+      group_id?: number | null | null,
+      company_id?: number | null | null,
+      user_id?: number | null | null,
+      deal_id?: number | null | null,
+      name?: string | null,
+      current_state?: string | null,
+      target_date?: string | null | null,
+      finished_at?: string | null | null,
+      background?: string | null | null,
+      id?: number | null,
+      account_id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## ids.list
+
+`filterGroups.ids.list`
+
+Retrieve ids of records matching the filter group in the connected CentralStationCRM account.
+
+**Risk:** `read`
+
+```ts
+await corsair.centralstationcrm.api.filterGroups.ids.list({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `record_type` | `string \| null` | No | — |
+| `ids` | `number[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`filterGroups.list`
+
+Retrieves all filter_groups of the account with the specified pagination and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.centralstationcrm.api.filterGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `string` | No | Ordering of records using one of the following order options: `abc-asc`, `abc-desc`, `new-asc`, `new-desc`, `update-asc`, `update-desc`, `activity-asc`, `activity-desc` |
+| `perpage` | `number` | No | Elements per page, maximum of 250 |
+| `page` | `number` | No | Retrieve records of the given page |
+| `filter[id]` | `object` | No | Allowed modifiers are `smaller_than`, `larger_than`, `equal` and `between`. Whereas smaller_than, larger_than and equal expect one value, between expects exactly two values comma separated (e.g. `{ 'between': '2023-05-01,2023-05-05' }`). |
+| `filter[account_id]` | `object` | No | Allowed modifiers are `smaller_than`, `larger_than`, `equal` and `between`. Whereas smaller_than, larger_than and equal expect one value, between expects exactly two values comma separated (e.g. `{ 'between': '2023-05-01,2023-05-05' }`). |
+| `filter[model_type]` | `object` | No | Allowed modifieres are `equal`, `like` and `in`. `equal` expects one value, `like` allows partial matching and `in` allows a list of comma separated options (e.g. `{ 'in': 'option1,option2,option3' }`). |
+| `filter[name]` | `object` | No | Allowed modifieres are `equal`, `like` and `in`. `equal` expects one value, `like` allows partial matching and `in` allows a list of comma separated options (e.g. `{ 'in': 'option1,option2,option3' }`). |
+| `filter[created_at]` | `object` | No | Allowed modifiers are `smaller_than`, `larger_than`, `equal` and `between`. Whereas smaller_than, larger_than and equal expect one value, between expects exactly two values comma separated (e.g. `{ 'between': '2023-05-01,2023-05-05' }`). |
+| `filter[updated_at]` | `object` | No | Allowed modifiers are `smaller_than`, `larger_than`, `equal` and `between`. Whereas smaller_than, larger_than and equal expect one value, between expects exactly two values comma separated (e.g. `{ 'between': '2023-05-01,2023-05-05' }`). |
+
+<AccordionGroup>
+<Accordion title="filter[id] full type">
+
+```text
+{
+  equal?: number,
+  smaller_than?: number,
+  larger_than?: number,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter[account_id] full type">
+
+```text
+{
+  equal?: number,
+  smaller_than?: number,
+  larger_than?: number,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter[model_type] full type">
+
+```text
+{
+  equal?: string,
+  like?: string,
+  in?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter[name] full type">
+
+```text
+{
+  equal?: string,
+  like?: string,
+  in?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter[created_at] full type">
+
+```text
+{
+  equal?: string,
+  smaller_than?: string,
+  larger_than?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter[updated_at] full type">
+
+```text
+{
+  equal?: string,
+  smaller_than?: string,
+  larger_than?: string,
+  between?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  filter_group?: {
+    account_id?: number | null,
+    model_type?: string | null,
+    name?: string | null,
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
