@@ -123,6 +123,13 @@ it('falls back to option credentials with a database and prefers stored credenti
 			division: 123456,
 			filter: "Code eq '1000'",
 		});
+		await keys.set_expires_at('1');
+		await expect(
+			c.exactonline.api.accounts.list({
+				division: 123456,
+				filter: "Code eq '1000'",
+			}),
+		).rejects.toThrow();
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 		for (const [i, key] of [optionKey, storedKey].entries()) {
 			const init = fetchMock.mock.calls[i]?.[1];

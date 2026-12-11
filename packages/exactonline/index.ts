@@ -170,9 +170,16 @@ export function exactonline<const T extends ExactOnlinePluginOptions>(
 				ctx.keys?.get_refresh_token?.(),
 			);
 			if (!refreshToken) {
+				if (storedToken) {
+					const expiresAt = await tryGetStoredKey(() =>
+						ctx.keys?.get_expires_at?.(),
+					);
+					if (!expiresAt || Number(expiresAt) > Date.now() / 1000)
+						return storedToken;
+					throw new AuthMissingError('exactonline', 'oauth_2');
+				}
 				const key =
-					storedToken ||
-					((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+					(ctx.tenantId ?? 'default') === 'default' ? options.key : undefined;
 				if (key) return key;
 				throw new AuthMissingError('exactonline', 'oauth_2');
 			}
