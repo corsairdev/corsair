@@ -199,6 +199,7 @@ export const BaseProviders = [
 	'censusbureau',
 	'centralstationcrm',
 	'certifier',
+	'certn',
 	'certspotter',
 	'chargebee',
 	'chartmogul',
@@ -1458,6 +1459,7 @@ export const ProviderDisplayNames = {
 	censusbureau: 'US Census Bureau',
 	centralstationcrm: 'CentralStationCRM',
 	certifier: 'Certifier',
+	certn: 'Certn',
 	certspotter: 'SSLMate Cert Spotter',
 	chargebee: 'Chargebee',
 	chartmogul: 'ChartMogul',
@@ -2724,6 +2726,7 @@ export type AllProviders =
 	| 'censusbureau'
 	| 'centralstationcrm'
 	| 'certifier'
+	| 'certn'
 	| 'certspotter'
 	| 'chargebee'
 	| 'chartmogul'
