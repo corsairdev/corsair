@@ -540,6 +540,7 @@ export const BaseProviders = [
 	'hubplanner',
 	'hubrise',
 	'hubspot',
+	'hubstaff',
 	'huggingface',
 	'humanitix',
 	'hunterio',
@@ -1760,6 +1761,7 @@ export const ProviderDisplayNames = {
 	hubplanner: 'Hub Planner',
 	hubrise: 'HubRise',
 	hubspot: 'HubSpot',
+	hubstaff: 'Hubstaff',
 	huggingface: 'Hugging Face',
 	humanitix: 'Humanitix',
 	hunterio: 'Hunter.io',
@@ -2987,6 +2989,7 @@ export type AllProviders =
 	| 'hubplanner'
 	| 'hubrise'
 	| 'hubspot'
+	| 'hubstaff'
 	| 'huggingface'
 	| 'humanitix'
 	| 'hunterio'
