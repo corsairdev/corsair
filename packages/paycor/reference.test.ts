@@ -363,3 +363,38 @@ it('keeps structured Paycor validation messages and omits provider-echoed source
 	expect(error.message).toContain('date: A date is required.');
 	expect(error.message).not.toContain('Example Private Person');
 });
+
+it('uses configured credentials with an empty database and prefers saved credentials', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'paycor');
+		const account = createCorsair({
+			plugins: [paycor({ key: TOKEN, subscriptionKey: SUBSCRIPTION })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		}).paycor;
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => new Response(null, { status: 204 }));
+		await account.api.employees.get({ employeeId: EMPLOYEE });
+		await account.keys.issue_new_dek();
+		await expect(account.keys.get_api_key()).resolves.toBeNull();
+		await account.api.employees.get({ employeeId: EMPLOYEE });
+		await account.keys.set_api_key('mock-stored-credential');
+		await account.keys.set_subscription_key('mock-stored-secondary-credential');
+		await account.api.employees.get({ employeeId: EMPLOYEE });
+		expect(fetch).toHaveBeenCalledTimes(3);
+		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+			([, init]) => new Headers(init?.headers),
+		);
+		expect(uninitialized?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(fallback?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(saved?.get('Authorization')).toBe('Bearer mock-stored-credential');
+		expect(fallback?.get('Ocp-Apim-Subscription-Key')).toBe(SUBSCRIPTION);
+		expect(saved?.get('Ocp-Apim-Subscription-Key')).toBe(
+			'mock-stored-secondary-credential',
+		);
+	} finally {
+		db.cleanup();
+	}
+});

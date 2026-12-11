@@ -161,19 +161,23 @@ export function paycor<const T extends PaycorPluginOptions>(
 			const environment = environmentSchema.parse(
 				options.environment ?? 'production',
 			);
-			const subscriptionKey =
-				local?.subscriptionKey ??
-				(await storedKey(() => ctx.keys.get_subscription_key()));
+			const [
+				storedSubscriptionKey,
+				refreshToken,
+				clientId,
+				clientSecret,
+				accessToken,
+			] = ctx.keys
+				? await Promise.all([
+						storedKey(() => ctx.keys.get_subscription_key()),
+						storedKey(() => ctx.keys.get_refresh_token()),
+						storedKey(() => ctx.keys.get_client_id()),
+						storedKey(() => ctx.keys.get_client_secret()),
+						storedKey(() => ctx.keys.get_api_key()),
+					])
+				: [];
+			const subscriptionKey = storedSubscriptionKey || local?.subscriptionKey;
 			if (!subscriptionKey) throw new AuthMissingError('paycor', 'api_key');
-			if (local?.key)
-				return JSON.stringify([environment, local.key, subscriptionKey]);
-			const [refreshToken, clientId, clientSecret, accessToken] =
-				await Promise.all([
-					storedKey(() => ctx.keys.get_refresh_token()),
-					storedKey(() => ctx.keys.get_client_id()),
-					storedKey(() => ctx.keys.get_client_secret()),
-					storedKey(() => ctx.keys.get_api_key()),
-				]);
 			const token =
 				refreshToken && clientId && clientSecret
 					? await resolveToken(
@@ -194,7 +198,7 @@ export function paycor<const T extends PaycorPluginOptions>(
 								if (current !== next) await ctx.keys.set_refresh_token(next);
 							},
 						)
-					: accessToken;
+					: accessToken || local?.key;
 			if (!token) throw new AuthMissingError('paycor', 'api_key');
 			return JSON.stringify([environment, token, subscriptionKey]);
 		},
