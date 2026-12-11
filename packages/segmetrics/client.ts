@@ -79,9 +79,10 @@ export async function segmetricsRequest<T>(args: {
 }
 
 function withoutSecrets(error: ApiError): ApiError {
-	// The contact segment can be an email address, so it is replaced too.
+	// The last segment of a contact path can be an email address, so it is
+	// replaced too (the account id itself may be `contact`).
 	const url = (error.request.url.split('?')[0] ?? '').replace(
-		/\/contact\/[^/]+/,
+		/\/contact\/[^/]+$/,
 		'/contact/{contact}',
 	);
 	return new ApiError(

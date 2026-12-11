@@ -147,7 +147,7 @@ describe('formsite endpoints', () => {
 							position: 1,
 							values: [
 								{ position: 0, value: 'Red' },
-								{ position: 2, value: 'Blue' },
+								{ position: 2, value: 'Other', other: 'Teal' },
 							],
 						},
 					],
@@ -160,7 +160,7 @@ describe('formsite endpoints', () => {
 				{
 					id: '123000',
 					date: '2019-06-01T17:13:50Z',
-					values: { '100': 'text answer', '200': 'Red, Blue' },
+					values: { '100': 'text answer', '200': 'Red, Other (Teal)' },
 				},
 			],
 		});

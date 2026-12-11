@@ -212,9 +212,16 @@ function itemText(
 ): string | undefined {
 	if (typeof item?.value === 'string') return item.value;
 	if (!Array.isArray(item?.values)) return undefined;
+	// A choice can carry `other`, the free text typed next to an "Other" option.
 	const chosen = item.values
-		.map((choice) => record(choice)?.value)
-		.filter((value): value is string => typeof value === 'string');
+		.map((choice) => {
+			const row = record(choice);
+			const value = typeof row?.value === 'string' ? row.value : undefined;
+			const other = typeof row?.other === 'string' ? row.other : undefined;
+			if (value && other) return `${value} (${other})`;
+			return value ?? other;
+		})
+		.filter((value): value is string => value !== undefined);
 	return chosen.length ? chosen.join(', ') : undefined;
 }
 

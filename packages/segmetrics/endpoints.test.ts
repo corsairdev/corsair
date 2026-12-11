@@ -189,4 +189,33 @@ describe('segmetrics endpoints', () => {
 		).rejects.toThrow('invalid contact');
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
+	it('redacts the contact even when the account id is contact', async () => {
+		const url =
+			'https://import.segmetrics.io/api/v1/contact/99/contact/ada%40example.com';
+		mockRequest.mockRejectedValue(
+			new ApiError(
+				{ method: 'DELETE', url },
+				{
+					url,
+					ok: false,
+					status: 404,
+					statusText: 'Not Found',
+					body: undefined,
+				},
+				'nope',
+			),
+		);
+		const error = (await calls()
+			.contacts.delete(
+				{
+					key: 'test-key',
+					options: { accountId: 'contact', integrationId: '99' },
+				} as never,
+				{ contact: 'ada@example.com' },
+			)
+			.catch((caught: unknown) => caught)) as ApiError;
+		expect(error.request.url).toBe(
+			'https://import.segmetrics.io/api/v1/contact/99/contact/{contact}',
+		);
+	});
 });
