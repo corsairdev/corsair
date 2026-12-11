@@ -66,6 +66,31 @@ test('passes a Graph continuation through only when it matches the current resou
 	).rejects.toThrow('nextLink must be a Microsoft Graph continuation');
 });
 
+test('removes continuation parameters echoed by Graph without rewriting the request', async () => {
+	const encoded = 'opaque%2Bvalue%2Fwith%3Dpadding';
+	const decoded = 'opaque+value/with=padding';
+	const nextLink =
+		origin + audit + '/' + queryId + '/records?%24skiptoken=' + encoded;
+	const fetcher = reply(
+		{
+			error: {
+				code: 'BadRequest',
+				message: 'Invalid cursor ' + decoded,
+				[encoded]: 'detail',
+			},
+		},
+		400,
+	);
+	const error = await api.auditRecords
+		.list(context, { auditLogQueryId: queryId, nextLink })
+		.catch((reason: unknown) => reason);
+	expect(error).toBeInstanceOf(ApiError);
+	const serialized = String(error) + JSON.stringify(error);
+	expect(serialized).not.toContain(encoded);
+	expect(serialized).not.toContain(decoded);
+	expect(fetcher.mock.calls[0]?.[0]).toBe(nextLink);
+});
+
 test('submits the documented audit query fields', async () => {
 	const body = {
 		displayName: 'SharePoint audit search',
@@ -172,6 +197,14 @@ test('binds an event-based label to a validated Graph event type and acknowledge
 	await expect(api.retentionLabels.create(context, fields)).rejects.toThrow(
 		'requires retentionEventTypeId',
 	);
+	for (const invalidId of ['', "fake')/invalid"]) {
+		await expect(
+			api.retentionLabels.create(context, {
+				...fields,
+				retentionEventTypeId: invalidId,
+			}),
+		).rejects.toThrow();
+	}
 	expect(fetcher).not.toHaveBeenCalled();
 	await api.retentionLabels.create(context, {
 		...fields,

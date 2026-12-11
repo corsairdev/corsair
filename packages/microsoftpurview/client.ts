@@ -100,7 +100,8 @@ export async function makeMicrosoftPurviewRequest(
 	ctx: MicrosoftPurviewCallContext,
 	options: MicrosoftPurviewRequest,
 ) {
-	if (!ctx.key) throw new AuthMissingError('microsoftpurview', 'api_key');
+	if (!ctx.key || /[^\x21-\x7e]/.test(ctx.key))
+		throw new AuthMissingError('microsoftpurview', 'api_key');
 	const key = ctx.key;
 	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
 		encodeMicrosoftPurviewPathValue(options.pathParameters?.[name] ?? ''),
@@ -117,6 +118,9 @@ export async function makeMicrosoftPurviewRequest(
 	const body =
 		options.body === undefined ? undefined : JSON.stringify(options.body);
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
+	const continuationQuery = options.continuation
+		? new URL(options.continuation).search
+		: '';
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -156,7 +160,10 @@ export async function makeMicrosoftPurviewRequest(
 				const error = new ApiError(
 					requestOptions,
 					{
-						url: MICROSOFTPURVIEW_API_BASE + options.path,
+						url:
+							MICROSOFTPURVIEW_API_BASE +
+							options.path +
+							(continuationQuery ? '?[REDACTED]' : ''),
 						status: result.status,
 						statusText: result.statusText,
 						ok: false,
@@ -165,7 +172,12 @@ export async function makeMicrosoftPurviewRequest(
 					'MicrosoftPurview request failed',
 					{ retryAfter: retryAfter(result) },
 				);
-				throw withoutRequestData(error, key);
+				throw withoutRequestData(
+					error,
+					key,
+					MICROSOFTPURVIEW_API_BASE,
+					continuationQuery,
+				);
 			}
 			return {
 				data,
@@ -331,10 +343,27 @@ export function withoutRequestData(
 	error: ApiError,
 	key?: string,
 	base: string = MICROSOFTPURVIEW_API_BASE,
+	continuationQuery = '',
 ): ApiError {
+	const queryTokens = [
+		...continuationQuery
+			.slice(1)
+			.split('&')
+			.flatMap((segment) => {
+				const separator = segment.indexOf('=');
+				return separator < 0
+					? [segment]
+					: [segment.slice(0, separator), segment.slice(separator + 1)];
+			}),
+		...[...new URLSearchParams(continuationQuery)].flat(),
+	];
+
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sentStrings(error.request),
+		...[...new Set(queryTokens)]
+			.filter(Boolean)
+			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
@@ -620,12 +649,15 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result: Record<string, unknown> = Object.create(null);
+		let renamed = 0;
+		for (const [field, child] of Object.entries(value)) {
+			const name = scrubSent(field, sent, depth + 1);
+			const safeName =
+				name === field ? field : replacementKey(result, value, () => renamed++);
+			result[safeName] = scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }
