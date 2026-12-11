@@ -11,7 +11,8 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { tryGetStoredKey } from './client';
+import type { GuruBoundKeySnapshot } from './client';
+import { guruBoundKeyMatches, tryGetStoredKey } from './client';
 import {
 	guruEndpointMeta as generatedEndpointMeta,
 	guruEndpointSchemas,
@@ -45,7 +46,8 @@ export type GuruContext = CorsairPluginContext<
 	GuruPluginOptions,
 	undefined,
 	typeof guruAuthConfig
->;
+> &
+	GuruBoundKeySnapshot;
 
 export type GuruKeyBuilderContext = KeyBuilderContext<
 	GuruPluginOptions,
@@ -125,10 +127,15 @@ export function guru<const T extends GuruPluginOptions>(
 		keyBuilder: async (ctx: GuruKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
-			if (storedKey) return storedKey;
-			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
-				return options.key;
-			throw new AuthMissingError('guru', 'api_key');
+			const selectedKey =
+				storedKey ||
+				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+			if (!selectedKey) throw new AuthMissingError('guru', 'api_key');
+			Object.assign(ctx, {
+				[guruBoundKeyMatches]: (current: string | undefined) =>
+					current === selectedKey,
+			});
+			return selectedKey;
 		},
 	} satisfies InternalGuruPlugin;
 }

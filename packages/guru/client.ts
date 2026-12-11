@@ -4,6 +4,12 @@ import { ApiError } from 'corsair/http';
 import { guruDefinitions, guruOperations } from './endpoints/manifest';
 import type { GuruContext } from './index';
 
+// The binder copies this request-local snapshot to the context passed to hooks.
+export const guruBoundKeyMatches = Symbol('guruBoundKeyMatches');
+export type GuruBoundKeySnapshot = {
+	[guruBoundKeyMatches]?: (current: string | undefined) => boolean;
+};
+
 export const GURU_DEFAULT_TIMEOUT_MS = 60_000;
 
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
@@ -70,7 +76,11 @@ async function resolveUsername(ctx: GuruContext): Promise<string> {
 	const selectedKey =
 		storedKey ||
 		((ctx.tenantId ?? 'default') === 'default' ? ctx.options.key : undefined);
-	if (ctx.database && selectedKey !== ctx.key) {
+	const matchesBoundKey = ctx[guruBoundKeyMatches];
+	if (
+		ctx.database &&
+		!(matchesBoundKey?.(selectedKey) ?? selectedKey === ctx.key)
+	) {
 		throw new Error('The Guru account credential changed during request setup');
 	}
 	const supplied =

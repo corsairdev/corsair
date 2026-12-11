@@ -317,6 +317,8 @@ it('resolves the stored credential and username independently', async () => {
 	);
 	const { guru } = await import('./index');
 	const testDb = createTestDatabase();
+	let rotateKey = false;
+	let hookKey: string | undefined;
 	try {
 		await createIntegrationAndAccount(testDb.db, 'guru', 'default');
 		const corsair = createCorsair({
@@ -324,6 +326,21 @@ it('resolves the stored credential and username independently', async () => {
 				guru({
 					username: 'me@x.com',
 					key: 'mock-options-credential',
+					hooks: {
+						teams: {
+							list: {
+								before: async (ctx, args) => {
+									if (rotateKey)
+										await ctx.keys?.set_api_key('mock-rotated-credential');
+									return {
+										ctx: { ...ctx, key: hookKey ?? ctx.key },
+										args,
+										continue: true,
+									};
+								},
+							},
+						},
+					},
 				}),
 			],
 			database: testDb.db,
@@ -337,14 +354,22 @@ it('resolves the stored credential and username independently', async () => {
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(response())
 			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response())
 			.mockResolvedValueOnce(response());
 		await corsair.guru.api.teams.list({});
+		hookKey = 'mock-hook-credential';
+		await corsair.guru.api.teams.list({});
+		hookKey = undefined;
 		const keys = corsair.guru.keys;
 		await keys.issue_new_dek();
 		await keys.set_api_key('mock-stored-credential');
 		await corsair.guru.api.teams.list({});
 		await keys.set_username('stored@example.com');
 		await corsair.guru.api.teams.list({});
+		rotateKey = true;
+		await expect(corsair.guru.api.teams.list({})).rejects.toThrow(
+			/credential changed/,
+		);
 		const expected = (username: string, key: string) =>
 			'Basic ' + Buffer.from(`${username}:${key}`).toString('base64');
 		expect(
@@ -353,6 +378,7 @@ it('resolves the stored credential and username independently', async () => {
 			),
 		).toEqual([
 			expected('me@x.com', 'mock-options-credential'),
+			expected('me@x.com', 'mock-hook-credential'),
 			expected('me@x.com', 'mock-stored-credential'),
 			expected('stored@example.com', 'mock-stored-credential'),
 		]);
