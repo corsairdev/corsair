@@ -1,0 +1,1620 @@
+---
+title: "Paycor API: Legal Entity Time Data"
+sidebarTitle: "Legal Entity Time Data"
+description: "Paycor API reference for Legal Entity Time Data: 26 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approveTimeCards
+
+`legalEntityTimeData.approveTimeCards`
+
+Approve Time Cards for Employee(s) Tip: * Maximum allowed number of records per request: 100 * Use the Tracking ID (CorrelationId) returned to track processing status * Date range must not exceed 31 days for each employee * StartDate must be less than or equal to EndDate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.approveTimeCards({
+	legalEntityId: 501123,
+	body: [{ employeeId: '89610735-e570-0000-0000-000066000000', startDate: '2026-06-01', endDate: '2026-06-07' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for whose employees you want to approve time cards |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  employeeId: string,
+  startDate: string,
+  endDate: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createHours
+
+`legalEntityTimeData.createHours`
+
+Create Hours for Employee(s) Tip: * Use the Tracking ID for the hours being created to check if there are any errors with the hours. * To check Hour error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Employee Hour error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.createHours({
+	legalEntityId: 501123,
+	body: [{
+		employeeId: '89610735-e570-0000-0000-000066000000',
+		departmentId: 'cb4a1b67-000c-0000-0000-000066000000',
+		legalEntityEarningId: 'f3f4eee9-c7a3-ed11-912f-0050569f27b8',
+		startDateTime: '2019-11-01T00:00:00Z',
+		total: 8,
+		activityTypeId: '89610735-e570-0000-0000-000066000000',
+		applyAllPolicies: false,
+		note: 'Employee Hour missed',
+		workLocationId: '10b57795-034e-0000-0000-0000ea040000',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for whose employees you want to create hours |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  employeeId: string,
+  departmentId: string,
+  legalEntityEarningId: string,
+  startDateTime: string,
+  total: number,
+  activityTypeId: string,
+  applyAllPolicies?: boolean,
+  note?: string | null,
+  laborCodes?: {
+    laborCategoryId?: string,
+    laborCodeId?: string
+  }[] | null,
+  workLocationId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMissedPunchRequests
+
+`legalEntityTimeData.createMissedPunchRequests`
+
+Create Missed Punch Requests for Employee(s) Tip: * Maximum allowed number of records per request: 100 * Use the Tracking ID for the missedPunchRequestsforEmployees being created to check if there are any errors with the missedpunches. * To check MissedPunchRequestsforEmployee error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Punch error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.createMissedPunchRequests({
+	legalEntityId: 501123,
+	body: [{
+		employeeId: '89610735-e570-0000-0000-000066000000',
+		departmentId: 'cb4a1b67-000c-0000-0000-000066000000',
+		punchDateTime: '2019-11-01T00:00:00Z',
+		punchStatusType: 'In',
+		activityTypeId: '89610735-e570-0000-0000-000066000000',
+		isTransfer: false,
+		note: 'Missed a punch',
+		workLocationId: '10b57795-034e-0000-0000-0000ea040000',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for whose employees you want to create missed punch requests |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  employeeId: string,
+  departmentId: string,
+  punchDateTime: string,
+  punchStatusType: Auto | In | Out | Transfer,
+  activityTypeId?: string | null,
+  isTransfer: boolean,
+  note?: string | null,
+  laborCodes?: {
+    laborCategoryId?: string,
+    laborCodeId?: string
+  }[] | null,
+  workLocationId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPayItems
+
+`legalEntityTimeData.createPayItems`
+
+Tip: * It can take up to 5 minutes for a created Pay Item to return from the API. * Maximum allowed number of records per request: 100 Data Access: Create Pay Items for Employee(s) Tip: * Use the Tracking ID for the payitem being created to check if there are any errors with the payitems. * To check PayItem error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Employee PayItem Request error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.createPayItems({
+	legalEntityId: 501123,
+	body: [{
+		employeeId: '89610735-e570-0000-0000-000066000000',
+		legalEntityEarningId: '89610735-e570-0000-0000-000066000000',
+		amount: 50,
+		departmentId: '89610735-e570-0000-0000-000066000000',
+		note: 'Tip Amount',
+		date: '2019-11-01',
+		workLocationId: '10b57795-034e-0000-0000-0000ea040000',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to create the PayItems. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  employeeId: string,
+  legalEntityEarningId: string,
+  amount: number,
+  departmentId?: string | null,
+  note?: string | null,
+  laborCodes?: {
+    laborCategoryId?: string,
+    laborCodeId?: string
+  }[] | null,
+  date: string,
+  workLocationId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPunches
+
+`legalEntityTimeData.createPunches`
+
+Create Punches for Employee(s) Tip: * Use the Tracking ID for the punches being created to check if there are any errors with the punches. * To check Punch error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Punch error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.createPunches({
+	legalEntityId: 501123,
+	body: [{
+		employeeId: '89610735-e570-0000-0000-000066000000',
+		departmentId: 'cb4a1b67-000c-0000-0000-000066000000',
+		punchDateTime: '2019-11-01T00:00:00Z',
+		punchStatusType: 'In',
+		activityTypeId: '89610735-e570-0000-0000-000066000000',
+		isTransfer: false,
+		note: 'Punch during break',
+		workLocationId: '10b57795-034e-0000-0000-0000ea040000',
+		correlationId: '41be1a48-6c30-46ad-a27d-59dff4f200c9',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for whose employees you want to create punches |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  employeeId: string,
+  departmentId: string,
+  punchDateTime: string,
+  punchStatusType: Auto | In | Out | Transfer,
+  activityTypeId: string,
+  isTransfer: boolean,
+  note?: string | null,
+  laborCodes?: {
+    laborCategoryId?: string,
+    laborCodeId?: string
+  }[] | null,
+  workLocationId?: string | null,
+  correlationId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteHours
+
+`legalEntityTimeData.deleteHours`
+
+Tip: * Ensure that the HourId provided is valid and exists in the system. * Maximum allowed number of records per request: 100 Data Access: Delete Employee Hours By Hour Id Tip: * Use the Tracking ID for the hours being deleted to check if there are any errors with the hours. * To check Hour error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Employee hour error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.deleteHours({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	body: [{ hourId: '5BA06A52-3071-EF11-9145-0050569F27B8', hourRefId: '3386FC97-8024-489C-BF8C-24AACF4B7C30' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the employee for which you want to delete the hours. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hourId: string,
+  hourRefId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deletePayItems
+
+`legalEntityTimeData.deletePayItems`
+
+Tip: * Ensure that the PayItemId provided is valid and exists in the system. * Maximum allowed number of records per request: 100 Data Access: Delete Employee PayItems by PayItemId Tip: * Use the Tracking ID for the payitems being deleted to check if there are any errors with the payitems. * To check PayItem error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Employee PayItem Request error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.deletePayItems({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	body: [{ payItemId: 'C28E9BE4-524B-EF11-9142-0050569F27B8', payItemRefId: '8548D39B-C53A-4712-B232-C15B45AFFC27' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the employee for which you want to delete the PayItem. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payItemId: string,
+  payItemRefId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deletePunches
+
+`legalEntityTimeData.deletePunches`
+
+Tip: * Ensure that the PunchId provided is valid and exists in the system. * Maximum allowed number of records per request: 100 Data Access: Delete Employee Punches by Punch Id Tip: * Use the Tracking ID for the punches being deleted to check if there are any errors with the punches. * To check Punch error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Punches error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.deletePunches({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	body: [{ punchId: 'C28E9BE4-524B-EF11-9142-0050569F27B8', punchRefId: '8548D39B-C53A-4712-B232-C15B45AFFC27' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the employee for which you want to delete the punches. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  punchId: string,
+  punchRefId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEmployeePolicyGroupData
+
+`legalEntityTimeData.getEmployeePolicyGroupData`
+
+Tip: * It can take up to 5 minutes for a employee policy group data to return from the API. Data Access: View Employee Policy Group Data by EmployeeId.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.getEmployeePolicyGroupData({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the Employee for which you want to get the employee policy group data. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  policyGroupId?: string | null,
+  policyGroupName?: string | null | null,
+  policies?: {
+    policyName?: string | null | null,
+    policyType?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEmployeePunchProfileData
+
+`legalEntityTimeData.getEmployeePunchProfileData`
+
+Tip: * It can take up to 5 minutes for a employee punch profile data to return from the API. Data Access: View Employee Punch Profile Data by EmployeeId.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.getEmployeePunchProfileData({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the Employee for which you want to get the employee punch profile data. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  punchProfileId?: string | null,
+  hasAllDeparmentsSelected?: boolean | null,
+  hasAllWorkLocationsSelected?: boolean | null,
+  hasAllActivityTypesSelected?: boolean | null,
+  hasDetailPunch?: boolean | null,
+  departments?: {
+    departmentId?: string | null,
+    departmentName?: string | null | null
+  }[] | null | null,
+  workLocations?: {
+    workLocationId?: string | null | null,
+    workLocationName?: string | null | null
+  }[] | null | null,
+  laborProfile?: {
+    laborProfileId?: string | null,
+    laborProfileName?: string | null | null,
+    laborCategories?: {
+      laborCategoryId?: string | null,
+      laborCategoryName?: string | null | null,
+      laborCodes?: {
+        laborCodeId?: string | null,
+        laborCodeName?: string | null | null
+      }[] | null | null
+    }[] | null | null
+  } | null | null,
+  activityTypes?: {
+    activityTypeId?: string | null,
+    activityName?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmployeeHours
+
+`legalEntityTimeData.listEmployeeHours`
+
+Tip: * It can take up to 5 minutes for a created Hours to return from the API. Date requirements: * Start date and end date range can be no greater than 31 days Data Access: View Employee Hours by EmployeeId. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.listEmployeeHours({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300', startDate: '2024-01-01T00:00:00Z', endDate: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the Employee for which you want to get the hours. |
+| `startDate` | `string` | Yes | Date that is earlier or equal to get hour data.No timestamp is needed, FORMAT: 2020-09-13 |
+| `endDate` | `string` | Yes | Date that is after or equal to get hour data.No timestamp is needed, FORMAT: 2020-09-13 |
+| `continuationToken` | `string \| null` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hourId?: string | null,
+  legalEntityEarningId?: string | null | null,
+  departmentId?: string | null | null,
+  startDateTime?: string | null | null,
+  total?: number | null | null,
+  note?: string | null | null,
+  activityTypeId?: string | null | null,
+  hourRefId?: string | null | null,
+  laborCodes?: {
+    laborCategoryId?: string | null,
+    laborCodeId?: string | null
+  }[] | null | null,
+  workLocationId?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmployeePunches
+
+`legalEntityTimeData.listEmployeePunches`
+
+Tip: * It can take up to 5 minutes for a created Punches to return from the API. Date requirements: * Start date and end date range can be no greater than 31 days Data Access: View Employee Punches by EmployeeId. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.listEmployeePunches({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300', startDate: '2024-01-01T00:00:00Z', endDate: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the Employee for which you want to get the punches. |
+| `startDate` | `string` | Yes | Date that is earlier or equal to get punch data.No timestamp is needed, FORMAT: 2020-09-13 |
+| `endDate` | `string` | Yes | Date that is after or equal to get punch data.No timestamp is needed, FORMAT: 2020-09-13 |
+| `continuationToken` | `string \| null` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  punchId?: string | null,
+  punchRefId?: string | null | null,
+  punchDateTime?: string | null | null,
+  punchStatusType?: string | null | null,
+  isTransfer?: boolean | null | null,
+  activityTypeId?: string | null | null,
+  departmentId?: string | null | null,
+  note?: string | null | null,
+  laborCodes?: {
+    laborCategoryId?: string | null,
+    laborCodeId?: string | null
+  }[] | null | null,
+  workLocationId?: string | null | null,
+  correlationId?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHourErrorLog
+
+`legalEntityTimeData.listHourErrorLog`
+
+View Hour Error Log. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.listHourErrorLog({ legalEntityId: 501123, trackingId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the Hour Error log. |
+| `trackingId` | `string` | Yes | ID of the Hour Request Create api failure result. |
+| `continuationToken` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    trackingId?: string | null,
+    errorDetail?: string | null | null,
+    hourDetail?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMissedPunchRequests
+
+`legalEntityTimeData.listMissedPunchRequests`
+
+Tip: * It can take up to 5 minutes for Missed Punch requests to return from the API. Date requirements: * Start date and end date range can be upto 31 days Data Access: Get Missed Punch Requests by Legal Entity Id. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.listMissedPunchRequests({ legalEntityId: 501123, startDate: '2024-01-01T00:00:00Z', endDate: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Client for which you want to get the missed punches. |
+| `startDate` | `string` | Yes | Date that is earlier or equal to get punch data.No timestamp is needed, FORMAT: 2020-09-13 |
+| `endDate` | `string` | Yes | Date that is after or equal to get punch data.No timestamp is needed, FORMAT: 2020-09-13 |
+| `continuationToken` | `string \| null` | No | Token to get the next set of missed custom punches |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    employeeId?: string | null,
+    punchId?: string | null,
+    punchRefId?: string | null | null,
+    punchDateTime?: string | null | null,
+    punchStatusType?: string | null | null,
+    isTransfer?: boolean | null | null,
+    activityTypeId?: string | null | null,
+    departmentId?: string | null | null,
+    note?: string | null | null,
+    laborCodes?: {
+      laborCategoryId?: string | null,
+      laborCodeId?: string | null
+    }[] | null | null,
+    workLocationId?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPayItemErrorLog
+
+`legalEntityTimeData.listPayItemErrorLog`
+
+View Pay Item Error Log. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.listPayItemErrorLog({ legalEntityId: 501123, trackingId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the PayItem error logs. |
+| `trackingId` | `string` | Yes | ID of the Employee PayItem Failure result. |
+| `continuationToken` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    trackingId?: string | null,
+    errorDetail?: string | null | null,
+    payItemDetail?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPayItems
+
+`legalEntityTimeData.listPayItems`
+
+Tip: * It can take up to 5 minutes for a created Pay Item to return from the API. Date requirements: * Start date and end date range can be no greater than 30 days Data Access: View Employee Pay Items by Legal Entity ID. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.listPayItems({ legalEntityId: 501123, startDate: '2024-01-01T00:00:00Z', endDate: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the PayItems. |
+| `startDate` | `string` | Yes | Date that is earlier or equal to get PayItems data. No timestamp is needed, FORMAT: 2020-09-13 |
+| `endDate` | `string` | Yes | Date that is after or equal to get PayItems data. No timestamp is needed, FORMAT: 2020-09-13 |
+| `continuationToken` | `string \| null` | No | Token to get next set of Employee PayItems |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    payItemId?: string | null,
+    payItemRefId?: string | null | null,
+    employeeId?: string | null,
+    legalEntityEarningId?: string | null | null,
+    amount?: number | null,
+    departmentId?: string | null | null,
+    note?: string | null | null,
+    laborCodes?: {
+      laborCategoryId?: string | null,
+      laborCodeId?: string | null
+    }[] | null | null,
+    date?: string | null | null,
+    workLocationId?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPunchErrorLog
+
+`legalEntityTimeData.listPunchErrorLog`
+
+View Punch Error Log. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.listPunchErrorLog({ legalEntityId: 501123, trackingId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the Punch Error log. |
+| `trackingId` | `string` | Yes | ID of the Punch Create api failure result. |
+| `continuationToken` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    trackingId?: string | null,
+    errorDetail?: string | null | null,
+    punchDetail?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReasonCodes
+
+`legalEntityTimeData.listReasonCodes`
+
+Get Reason Codes by Legal Entity ID. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.listReasonCodes({ legalEntityId: 501123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the Reason Codes. |
+| `continuationToken` | `string \| null` | No | Token to get next set of Reason Codes. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    reasonCodeId?: string | null,
+    reasonCodeName?: string | null | null,
+    effectiveStartDate?: string | null,
+    effectiveEndDate?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTimeCardApprovalErrorLog
+
+`legalEntityTimeData.listTimeCardApprovalErrorLog`
+
+View Approval/Unapproval Error log. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.listTimeCardApprovalErrorLog({ legalEntityId: 501123, trackingId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | — |
+| `trackingId` | `string` | Yes | — |
+| `continuationToken` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    trackingId?: string | null,
+    errorDetail?: string | null | null,
+    timeCardApprovalDetail?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUnassignedpunches
+
+`legalEntityTimeData.listUnassignedpunches`
+
+This pulls Punches data from Paycor's Perform Time system for one employee. * Clients *do not* need to run payroll before hours are returned by this endpoint. * Our Public API currently does not include whether the hours have already been Approved or not. * Time Card punches may be delayed by 20 minutes. Date requirements: * Start Date and End Date must not be more than one year ago * Start Date must not be in future * Start date and end date range can be no greater than 90 days Data Access: View Legal Entity Unassigned Punches Endpoint can only be used if the Client has the Perform Time Service. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.listUnassignedpunches({ legalEntityId: 501123, startDate: '2024-01-01T00:00:00Z', endDate: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of legal entity for which you want to get unassigned punches |
+| `startDate` | `string` | Yes | Date range filter, showing which records to return |
+| `endDate` | `string` | Yes | Date range filter, showing which records to return |
+| `continuationToken` | `string \| null` | No | Token to get next set of Employee Time Cards. ContinuationToken would be valid only for 24 hours. If a call is made after 24 hours with old continuationToken, no data will be retrieved. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    punchId?: string | null,
+    badgeNumber?: number | null | null,
+    employeeId?: string | null,
+    punchDateTime?: string | null | null,
+    departmentId?: string | null,
+    reason?: string | null | null,
+    activityTypeName?: string | null | null,
+    activityTypeId?: string | null | null,
+    workLocationId?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resolveMissedPunchRequests
+
+`legalEntityTimeData.resolveMissedPunchRequests`
+
+Tip: * Maximum allowed number of records per request: 100 * Missed Punch Request can be either Approve or Deny. Data Access: Approve or Deny Missed Punch Requests by Legal Entity Id Tip: * Use the Tracking ID for the approveOrDenyMissedPunchRequests being updated to check if there are any errors with the missedpunches. * To check ApproveOrDenyMissedPunchRequests error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Punch error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.resolveMissedPunchRequests({
+	legalEntityId: 501123,
+	body: [{
+		employeeId: '89610735-e570-0000-0000-000066000000',
+		punchId: '89610735-e570-0000-0000-000066000000',
+		punchRefId: '89610735-e570-0000-0000-000066000000',
+		status: 'Approve',
+		note: 'Missed to punch',
+		reasonCodeId: '89610735-e570-0000-0000-000066000000',
+		workLocationId: '10b57795-034e-0000-0000-0000ea040000',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Client for which you want to approve or deny missed punch requests. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  employeeId: string,
+  punchId: string,
+  punchRefId?: string | null,
+  status: Approve | Deny,
+  note?: string | null,
+  reasonCodeId?: string | null,
+  workLocationId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unapproveTimeCards
+
+`legalEntityTimeData.unapproveTimeCards`
+
+Unapprove Time Cards for Employee(s) Tip: * Maximum allowed number of records per request: 100 * Use the Tracking ID (CorrelationId) returned to track processing status * Date range must not exceed 31 days for each employee * StartDate must be less than or equal to EndDate * Only previously approved time cards can be unapproved.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.unapproveTimeCards({
+	legalEntityId: 501123,
+	body: [{ employeeId: '89610735-e570-0000-0000-000066000000', startDate: '2026-06-01', endDate: '2026-06-07' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for whose employees you want to unapprove time cards |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  employeeId: string,
+  startDate: string,
+  endDate: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unlockPayPeriod
+
+`legalEntityTimeData.unlockPayPeriod`
+
+Unlocks a specific employee's pay period to allow retro pay processing. Data Access: Add Unlock Employee Pay Period for Retro Pay Requirements: * The legal entity must have the Perform Time service enabled. * startDate must be earlier than or equal to endDate. Tip: * Use this endpoint to unlock a pay period before submitting retro pay adjustments. * The employeeId is the Paycor employee GUID available from the Get Employee endpoints.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.unlockPayPeriod({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300', startDate: '2024-01-01T00:00:00Z', endDate: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The unique Paycor employee identifier (GUID) of the employee whose pay period should be unlocked. |
+| `startDate` | `string` | Yes | Date that is earlier or equal to get pay period data.No timestamp is needed, FORMAT: 2020-09-13 |
+| `endDate` | `string` | Yes | Date that is after or equal to get pay period data.No timestamp is needed, FORMAT: 2020-09-13 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  legalEntityId?: number | null,
+  employeeId?: string | null,
+  success?: boolean | null,
+  message?: string | null | null,
+  errorDetails?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateHours
+
+`legalEntityTimeData.updateHours`
+
+Tip: * Ensure that the HourId provided is valid and exists in the system. * Maximum allowed number of records per request: 100 * StartDateTime of the Hour cannot be edited. Data Access: Update Employee Hours by Hour Id Tip: * Use the Tracking ID for the hours being updated to check if there are any errors with the hours. * To check Hour error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Employee Hour error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.updateHours({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	body: [{
+		hourId: '89610735-e570-0000-0000-000066000000',
+		legalEntityEarningId: 'f3f4eee9-c7a3-ed11-912f-0050569f27b8',
+		departmentId: 'cb4a1b67-000c-0000-0000-000066000000',
+		total: 8,
+		note: 'Employee Hour missed',
+		activityTypeId: '89610735-e570-0000-0000-000066000000',
+		hourRefId: '89610735-e570-0000-0000-000066000000',
+		workLocationId: '10b57795-034e-0000-0000-0000ea040000',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the employee for which you want to update the hours. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hourId: string,
+  legalEntityEarningId?: string | null,
+  departmentId?: string | null,
+  total?: number | null,
+  note?: string | null,
+  activityTypeId?: string | null,
+  hourRefId?: string | null,
+  laborCodes?: {
+    laborCategoryId?: string,
+    laborCodeId?: string
+  }[] | null,
+  workLocationId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePayItems
+
+`legalEntityTimeData.updatePayItems`
+
+Tip: * Ensure that the PayItemId provided is valid and exists in the system. * Maximum allowed number of records per request: 100 * DateTime of the PayItem cannot be edited. Data Access: Update Employee PayItems by PayItemId Tip: * Use the Tracking ID for the payitems being updated to check if there are any errors with the payitems. * To check PayItem error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Employee PayItem Request error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.updatePayItems({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	body: [{
+		payItemId: '89610735-e570-0000-0000-000066000000',
+		payItemRefId: '89610735-e570-0000-0000-000066000000',
+		legalEntityEarningId: '89610735-e570-0000-0000-000066000000',
+		amount: 50,
+		departmentId: '89610735-e570-0000-0000-000066000000',
+		note: 'Tip Amount',
+		workLocationId: '10b57795-034e-0000-0000-0000ea040000',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the employee for which you want to update the payItems. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payItemId: string,
+  payItemRefId?: string | null,
+  legalEntityEarningId?: string | null,
+  amount?: number | null,
+  departmentId?: string | null,
+  note?: string | null,
+  laborCodes?: {
+    laborCategoryId?: string,
+    laborCodeId?: string
+  }[] | null,
+  workLocationId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePunches
+
+`legalEntityTimeData.updatePunches`
+
+Tip: * Ensure that the PunchId provided is valid and exists in the system. * Maximum allowed number of records per request: 100 Data Access: Update Employee Punches by Punch Id Tip: * Use the Tracking ID for the punches being updated to check if there are any errors with the punches. * To check Punch error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Punches error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.legalEntityTimeData.updatePunches({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	body: [{
+		punchId: '89610735-e570-0000-0000-000066000000',
+		punchRefId: '89610735-e570-0000-0000-000066000000',
+		punchDateTime: '2024-09-01T00:00:00Z',
+		punchStatusType: 'Auto',
+		isTransfer: false,
+		activityTypeId: '89610735-e570-0000-0000-000066000000',
+		departmentId: '89610735-e570-0000-0000-000066000000',
+		note: 'Punch during break',
+		workLocationId: '10b57795-034e-0000-0000-0000ea040000',
+		correlationId: '41be1a48-6c30-46ad-a27d-59dff4f200c9',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the employee for which you want to update the punches. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  punchId: string,
+  punchRefId?: string | null,
+  punchDateTime: string,
+  punchStatusType?: Auto | In | Out | Transfer | null,
+  isTransfer?: boolean | null,
+  activityTypeId?: string | null,
+  departmentId?: string | null,
+  note?: string | null,
+  laborCodes?: {
+    laborCategoryId?: string,
+    laborCodeId?: string
+  }[] | null,
+  workLocationId?: string | null,
+  correlationId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,137 @@
+---
+title: "Paycor API: Employee Time Card Punches"
+sidebarTitle: "Employee Time Card Punches"
+description: "Paycor API reference for Employee Time Card Punches: 2 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listPunches
+
+`employeeTimeCardPunches.listPunches`
+
+This pulls Punches data from Paycor's Perform Time system for one employee. * Clients *do not* need to run payroll before hours are returned by this endpoint. * Our Public API currently does not include whether the hours have already been Approved or not. * Time Card punches may be delayed by 20 minutes. Date requirements: * Start Date and End Date must not be more than one year ago * Start Date must not be in future * Start date and end date range can be no greater than 90 days * Only dates will be considered, time will be set to 00:00:00 for start date and 23:59:59 for end date Data Access: View Employee Time Card Punches Endpoint can only be used if the Client has the Perform Time Service. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeTimeCardPunches.listPunches({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of employee for which you want to get hours |
+| `startDate` | `string` | No | Date range filter, showing which records to return |
+| `endDate` | `string` | No | Date range filter, showing which records to return |
+| `continuationToken` | `string \| null` | No | Token to get next set of Employee Time Cards. ContinuationToken would be valid only for 24 hours. If a call is made after 24 hours with old continuationToken, no data will be retrieved. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    employeeId?: string | null,
+    badgeNumber?: number | null | null,
+    displayDate?: string | null,
+    punchIn?: string | null | null,
+    punchOut?: string | null | null,
+    hourAmount?: number | null,
+    departmentCode?: number | null,
+    departmentName?: string | null | null,
+    earningCode?: string | null | null,
+    estimatedGrossPay?: number | null | null,
+    laborCodes?: {
+      laborCategoryLevel?: number | null,
+      laborCode?: string | null | null,
+      laborCodeName?: string | null | null
+    }[] | null | null,
+    effectOnEmpEarnings?: string | null | null,
+    employeeNumber?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPunchesForLegalEntity
+
+`employeeTimeCardPunches.listPunchesForLegalEntity`
+
+This pulls Punches data from Paycor's Perform Time system, for one legal entity. * Clients *do not* need to run payroll before hours are returned by this endpoint. * Our Public API currently does not include whether the hours have already been Approved or not. * Time Card hours may be delayed by 20 minutes. Date requirements: * Start Date and End Date must not be more than one year ago * Start Date must not be in future * Start date and end date range can be no greater than 90 days * Only dates will be considered, time will be set to 00:00:00 for start date and 23:59:59 for end date Data Access: View Employee Time Card Punches By Legal Entity Id Endpoint can only be used if the Client has the Perform Time Service. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeTimeCardPunches.listPunchesForLegalEntity({ legalEntityId: 501123, startDate: '2024-01-01T00:00:00Z', endDate: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of legal entity for which you want to get hours |
+| `startDate` | `string` | Yes | Date range filter, showing which records to return |
+| `endDate` | `string` | Yes | Date range filter, showing which records to return |
+| `continuationToken` | `string \| null` | No | Token to get next set of Employee Time Cards. ContinuationToken would be valid only for 24 hours. If a call is made after 24 hours with old continuationToken, no data will be retrieved. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    employeeId?: string | null,
+    badgeNumber?: number | null | null,
+    displayDate?: string | null,
+    punchIn?: string | null | null,
+    punchOut?: string | null | null,
+    hourAmount?: number | null,
+    departmentCode?: number | null,
+    departmentName?: string | null | null,
+    earningCode?: string | null | null,
+    estimatedGrossPay?: number | null | null,
+    laborCodes?: {
+      laborCategoryLevel?: number | null,
+      laborCode?: string | null | null,
+      laborCodeName?: string | null | null
+    }[] | null | null,
+    effectOnEmpEarnings?: string | null | null,
+    employeeNumber?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

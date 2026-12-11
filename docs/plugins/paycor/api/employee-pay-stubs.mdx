@@ -1,0 +1,436 @@
+---
+title: "Paycor API: Employee Pay Stubs"
+sidebarTitle: "Employee Pay Stubs"
+description: "Paycor API reference for Employee Pay Stubs: 4 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`employeePayStubs.get`
+
+* To Check Date is required parameter. * To get a list of check dates, you can use the GET Legal Entity Pay data endpoint. Data Access: View Paystub Information YTD.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeePayStubs.get({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300', toCheckDate: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of an Employee for whom you want to get the Pay Stubs |
+| `toCheckDate` | `string` | Yes | Check Date of latest Pay Stub for YTD data. |
+| `include` | `(All \| Earnings \| Taxes \| Deductions)[] \| null` | No | Options to include more data: All, Earnings, Taxes, Deductions Data Access required Earnings = View Paystub Earning Information YTD Taxes = View Paystub Tax Information YTD Deductions = View Paystub Deduction Information YTD |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  legalEntityId?: number | null,
+  employeeId?: string | null,
+  earnings?: {
+    totalEarningsAmount?: number | null | null,
+    earningHistoryItems?: {
+      id?: string | null,
+      name?: string | null | null,
+      totalEarningAmount?: number | null | null,
+      totalEarningHours?: number | null | null,
+      deductionAmount?: number | null | null,
+      earningsTaxableAmount?: number | null | null,
+      earningsTaxableWages?: number | null | null,
+      earningsExemptWages?: number | null | null,
+      earningsExcessWages?: number | null | null,
+      totalWages?: number | null | null,
+      earningTotalNonMemoAmount?: number | null | null,
+      earningTotalNonMemoHours?: number | null | null,
+      earningCode?: string | null | null,
+      earningDescription?: string | null | null
+    }[] | null | null
+  } | null | null,
+  deductions?: {
+    totalDeductionsAmount?: number | null | null,
+    deductionHistoryItems?: {
+      id?: string | null,
+      name?: string | null | null,
+      totalDeductionAmount?: number | null | null,
+      deductionTotalNonMemoHours?: number | null | null,
+      deductionTaxableAmount?: number | null | null,
+      deductionTaxableWages?: number | null | null,
+      deductionExemptWages?: number | null | null,
+      deductionExcessWages?: number | null | null,
+      deductionTotalWages?: number | null | null,
+      deductionTotalNonMemoAmount?: number | null | null,
+      deductionCode?: string | null | null,
+      deductionDescription?: string | null | null,
+      employeeDeduction?: boolean | null,
+      employerDeduction?: boolean | null,
+      deductionType?: string | null | null
+    }[] | null | null
+  } | null | null,
+  taxes?: {
+    totalEmployeeAmount?: number | null | null,
+    totalEmployerAmount?: number | null | null,
+    taxHistoryItems?: {
+      id?: string | null,
+      name?: string | null | null,
+      employerTaxAmount?: number | null | null,
+      employeeTaxAmount?: number | null | null,
+      taxableWages?: number | null | null,
+      taxableExemptWages?: number | null | null,
+      taxableExcessWages?: number | null | null,
+      totalWages?: number | null | null,
+      taxCode?: string | null | null,
+      taxDescription?: string | null | null,
+      taxAmount?: number | null | null,
+      employeeTax?: boolean | null,
+      employerTax?: boolean | null
+    }[] | null | null
+  } | null | null,
+  employee?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  legalEntity?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPaystubs
+
+`employeePayStubs.listPaystubs`
+
+Note: Either CheckDate, ProcessDate, PlannerId, or a Check Date Range (startCheckDate / endCheckDate) is required as a parameter. You can find a list of valid dates by calling 'GET Legal Entity Pay Data by Legal Entity ID'. Data Access: View Paystub Information. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeePayStubs.listPaystubs({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of an Employee for whom you want to get the Pay Stubs |
+| `checkDate` | `string \| null` | No | Check Date of Pay Stubs - required (unless processDate, plannerId, or date range supplied) |
+| `processDate` | `string \| null` | No | Process Date of Pay Stubs - required (unless checkDate, plannerId, or date range supplied) |
+| `plannerId` | `string \| null` | No | ID of the Planner for which you want to get the Pay Stubs. |
+| `startCheckDate` | `string \| null` | No | Start of the Check Date range (inclusive). Optional; if supplied without endCheckDate returns paystubs on or after this date. |
+| `endCheckDate` | `string \| null` | No | End of the Check Date range (inclusive). Optional; if supplied without startCheckDate returns paystubs on or before this date. |
+| `include` | `(All \| GrossAmount \| NetAmount \| Earnings \| Taxes \| Deductions)[] \| null` | No | Options to include more data: All, GrossAmount, NetAmount, Earnings, Taxes, Deductions Data Access required GrossAmount = View Paystub Gross Pay Information NetAmount = View Paystub Net Pay Information Earnings = View Paystub Earning Information Taxes = View Paystub Tax Information Deductions = View Paystub Deduction Information |
+| `continuationToken` | `string \| null` | No | Token to get the next set of Employee Pay Stubs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    employeeId?: string | null,
+    clientId?: number | null,
+    checkNumber?: number | null,
+    plannerId?: string | null,
+    checkType?: string | null,
+    periodStartDate?: string | null | null,
+    periodEndDate?: string | null | null,
+    grossAmount?: number | null | null,
+    netAmount?: number | null | null,
+    earnings?: {
+      totalEarningsAmount?: number | null | null,
+      totalEarningsHours?: number | null | null,
+      earnings?: {
+        earningCode?: string | null | null,
+        earningDescription?: string | null | null,
+        globalEarningCode?: string | null | null,
+        earningAmount?: number | null | null,
+        earningHours?: number | null | null,
+        earningRate?: number | null | null
+      }[] | null | null
+    } | null | null,
+    taxes?: {
+      totalTaxesAmount?: number | null | null,
+      taxes?: {
+        taxCode?: string | null | null,
+        globalTaxCode?: string | null | null,
+        taxDescription?: string | null | null,
+        taxAmount?: number | null | null
+      }[] | null | null
+    } | null | null,
+    deductions?: {
+      totalDeductionsAmount?: number | null | null,
+      deductions?: {
+        deductionCode?: string | null | null,
+        globalDeductionCode?: string | null | null,
+        deductionDescription?: string | null | null,
+        deductionAmount?: number | null | null
+      }[] | null | null
+    } | null | null,
+    employee?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null,
+    legalEntity?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPaystubsForLegalEntity
+
+`employeePayStubs.listPaystubsForLegalEntity`
+
+Note: Either CheckDate, ProcessDate or PlannerId is required as a parameter. Data Access: View Paystub Information by Legal Entity Id. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeePayStubs.listPaystubsForLegalEntity({ legalEntityId: 501123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of a Legal entity for which you want to get the Pay Stubs |
+| `checkDate` | `string \| null` | No | Check Date of Pay Stubs - required (unless processDate supplied) |
+| `processDate` | `string \| null` | No | Process Date of Pay Stubs - required (unless checkDate supplied) |
+| `plannerId` | `string \| null` | No | ID of the Planner for which you want to get the Pay Stubs. |
+| `include` | `(All \| GrossAmount \| NetAmount \| Earnings \| Taxes \| Deductions)[] \| null` | No | Options to include more data: All, GrossAmount, NetAmount, Earnings, Taxes, Deductions Data Access required GrossAmount = View Paystub Gross Pay Information NetAmount = View Paystub Net Pay Information Earnings = View Paystub Earning Information Taxes = View Paystub Tax Information Deductions = View Paystub Deduction Information |
+| `continuationToken` | `string \| null` | No | Token to get the next set of Employee Pay Stubs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    employeeId?: string | null,
+    clientId?: number | null,
+    checkNumber?: number | null,
+    plannerId?: string | null,
+    checkType?: string | null,
+    periodStartDate?: string | null | null,
+    periodEndDate?: string | null | null,
+    grossAmount?: number | null | null,
+    netAmount?: number | null | null,
+    earnings?: {
+      totalEarningsAmount?: number | null | null,
+      totalEarningsHours?: number | null | null,
+      earnings?: {
+        earningCode?: string | null | null,
+        earningDescription?: string | null | null,
+        globalEarningCode?: string | null | null,
+        earningAmount?: number | null | null,
+        earningHours?: number | null | null,
+        earningRate?: number | null | null,
+        departmentCode?: number | null
+      }[] | null | null
+    } | null | null,
+    taxes?: {
+      totalTaxesAmount?: number | null | null,
+      totalEmployeeTaxAmount?: number | null | null,
+      totalEmployerTaxAmount?: number | null | null,
+      taxes?: {
+        taxCode?: string | null | null,
+        globalTaxCode?: string | null | null,
+        taxDescription?: string | null | null,
+        taxAmount?: number | null | null,
+        employeeTax?: boolean | null,
+        employerTax?: boolean | null
+      }[] | null | null
+    } | null | null,
+    deductions?: {
+      totalDeductionsAmount?: number | null | null,
+      totalEmployerDeductionsAmount?: number | null | null,
+      totalEmployeeDeductionsAmount?: number | null | null,
+      deductions?: {
+        deductionCode?: string | null | null,
+        globalDeductionCode?: string | null | null,
+        deductionDescription?: string | null | null,
+        deductionAmount?: number | null | null,
+        employeeDeduction?: boolean | null,
+        employerDeduction?: boolean | null
+      }[] | null | null
+    } | null | null,
+    employee?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null,
+    legalEntity?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPaystubsytd
+
+`employeePayStubs.listPaystubsytd`
+
+* To Check Date is required parameter. * To get a list of check dates, you can use the GET Legal Entity Pay data endpoint. Data Access: View Paystub Information YTD By Legal Entity. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeePayStubs.listPaystubsytd({ legalEntityId: 501123, toCheckDate: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of a Legal entity for which you want to get the Pay Stubs |
+| `toCheckDate` | `string` | Yes | Check Date of latest Pay Stub for YTD data. |
+| `include` | `(All \| Earnings \| Taxes \| Deductions)[] \| null` | No | Options to include more data: All, Earnings, Taxes, Deductions Data Access required Earnings = View Paystub Earning Information YTD By Legal Entity Taxes = View Paystub Tax Information YTD By Legal Entity Deductions = View Paystub Deduction Information YTD By Legal Entity |
+| `continuationToken` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    legalEntityId?: number | null,
+    employeeId?: string | null,
+    earnings?: {
+      totalEarningsAmount?: number | null | null,
+      earningHistoryItems?: {
+        id?: string | null,
+        name?: string | null | null,
+        totalEarningAmount?: number | null | null,
+        totalEarningHours?: number | null | null,
+        deductionAmount?: number | null | null,
+        earningsTaxableAmount?: number | null | null,
+        earningsTaxableWages?: number | null | null,
+        earningsExemptWages?: number | null | null,
+        earningsExcessWages?: number | null | null,
+        totalWages?: number | null | null,
+        earningTotalNonMemoAmount?: number | null | null,
+        earningTotalNonMemoHours?: number | null | null,
+        earningCode?: string | null | null,
+        earningDescription?: string | null | null
+      }[] | null | null
+    } | null | null,
+    deductions?: {
+      totalDeductionsAmount?: number | null | null,
+      deductionHistoryItems?: {
+        id?: string | null,
+        name?: string | null | null,
+        totalDeductionAmount?: number | null | null,
+        deductionTotalNonMemoHours?: number | null | null,
+        deductionTaxableAmount?: number | null | null,
+        deductionTaxableWages?: number | null | null,
+        deductionExemptWages?: number | null | null,
+        deductionExcessWages?: number | null | null,
+        deductionTotalWages?: number | null | null,
+        deductionTotalNonMemoAmount?: number | null | null,
+        deductionCode?: string | null | null,
+        deductionDescription?: string | null | null,
+        employeeDeduction?: boolean | null,
+        employerDeduction?: boolean | null,
+        deductionType?: string | null | null
+      }[] | null | null
+    } | null | null,
+    taxes?: {
+      totalEmployeeAmount?: number | null | null,
+      totalEmployerAmount?: number | null | null,
+      taxHistoryItems?: {
+        id?: string | null,
+        name?: string | null | null,
+        employerTaxAmount?: number | null | null,
+        employeeTaxAmount?: number | null | null,
+        taxableWages?: number | null | null,
+        taxableExemptWages?: number | null | null,
+        taxableExcessWages?: number | null | null,
+        totalWages?: number | null | null,
+        taxCode?: string | null | null,
+        taxDescription?: string | null | null,
+        taxAmount?: number | null | null,
+        employeeTax?: boolean | null,
+        employerTax?: boolean | null
+      }[] | null | null
+    } | null | null,
+    employee?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null,
+    legalEntity?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,124 @@
+---
+title: "Paycor API: Tenants"
+sidebarTitle: "Tenants"
+description: "Paycor API reference for Tenants: 2 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tenants.get`
+
+View Tenant Information.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.tenants.get({ tenantId: 2080 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenantId` | `number` | Yes | ID of the Tenant you want to get |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  name?: string | null | null,
+  legalEntities?: {
+    id?: string | null | null,
+    url?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tenants.list`
+
+Work Locations are configured at a Tenant level, unlike most other objects which are configured at a Legal Entity level. Data Access: View Tenant Work Locations. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.tenants.list({ tenantId: 2080 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenantId` | `number` | Yes | ID of the Tenant you want to get work locations. |
+| `continuationToken` | `string \| null` | No | Token to get the next set of work locations |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    id?: string | null,
+    name?: string | null | null,
+    addresses?: {
+      streetLine1?: string | null | null,
+      streetLine2?: string | null | null,
+      suite?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      county?: string | null | null,
+      zipCode?: string | null | null,
+      type?: string | null
+    }[] | null | null,
+    phones?: {
+      countryCode?: string | null | null,
+      areaCode?: string | null | null,
+      phoneNumber?: string | null | null,
+      type?: string | null,
+      subscriberNumber?: string | null | null,
+      extension?: string | null | null
+    }[] | null | null,
+    tenant?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

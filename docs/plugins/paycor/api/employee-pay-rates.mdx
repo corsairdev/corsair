@@ -1,0 +1,289 @@
+---
+title: "Paycor API: Employee Pay Rates"
+sidebarTitle: "Employee Pay Rates"
+description: "Paycor API reference for Employee Pay Rates: 5 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employeePayRates.create`
+
+This immediately creates a new payrate related to an Employee in Paycor's system. There is no way to undo or reverse this operation. Data Access: Create Employee PayRates Sequence numbers must be consecutive and unique.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeePayRates.create({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	effectiveStartDate: '2019-11-22T00:00:00Z',
+	effectiveEndDate: '2020-12-01T12:15:00Z',
+	sequenceNumber: 1,
+	payRate: 25.52,
+	annualPayRate: 53081.6,
+	description: 'Rate 1',
+	type: 'Hourly',
+	reason: 'Merit Increase.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the Employee you wish to create the payrate for |
+| `effectiveStartDate` | `string` | Yes | Represents the date that the payrate goes into effect. You can pass in future dates to take effect in future, or today's date to take effect immediately. Format: YYYY-MM-DDTHH:MM:SSZ (ISO-8601 standard) |
+| `effectiveEndDate` | `string \| null` | No | Date when the employee pay rate is no longer in effect. Default to null. Only pass in a date if the payrate is no longer active. Format: YYYY-MM-DDTHH:MM:SSZ (ISO-8601 standard) |
+| `sequenceNumber` | `number` | Yes | Orders how multiple earnings are calculated. Needed so earnings dependent on other earnings are calculated in the proper sequence. Must be unique and be ascending without gaps (ie 1, 2, 3…). Use GET Payrates to identify existing sequences. |
+| `payRate` | `number \| null` | No | Employee's rate of pay (in dollars). If Pay Type is Hourly, then Pay Rate is a Per-Hour dollar amount and is required. If Pay Type is Salary, then Pay Rate is a Per-Pay dollar amount, and either Pay Rate or Annual Rate is required. Payrate can't have more than 6 decimal places and can't be negative. |
+| `annualPayRate` | `number \| null` | No | Employee's annual pay amount (in dollars). Only used if Type=Salary. * For Salary Type, AnnualPayRate overrides payRate if passed into API call. The value not provided will be calculated based on Employee's Annual Hours setup on Employee's Profile. * For Hourly Type, this parameter is ignored - Paycor calculates based on Employee's Annual Hours setup on Employee's Profile. |
+| `description` | `string` | Yes | Required. Brief description of the employee's pay rate. Defaults to "Rate &#123;SequenceNumber&#125;" Must be 20 characters or less |
+| `type` | `Salary \| Hourly \| Unpaid` | No | Enumeration of valid Pay Type values. |
+| `reason` | `string \| null` | No | Reason associated with the employee's pay rate. Optional. |
+| `notes` | `string \| null` | No | Notes associated with the employee's pay rate, which will be displayed on Pay Rate History page. Must be 512 characters or less. Optional. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`employeePayRates.delete`
+
+Delete Employee PayRates.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paycor.api.employeePayRates.delete({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300', payrateId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of an Employee that has the Payrate you wish to delete |
+| `payrateId` | `string` | Yes | ID of the Payrate you wish to delete |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPayrates
+
+`employeePayRates.listPayrates`
+
+View Employee Payrates. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeePayRates.listPayrates({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of employee for which you want to get payrates |
+| `continuationToken` | `string \| null` | No | Token to get next set of payrates |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    id?: string | null,
+    effectiveStartDate?: string | null | null,
+    effectiveEndDate?: string | null | null,
+    sequenceNumber?: number | null | null,
+    payRate?: number | null | null,
+    annualPayRate?: number | null | null,
+    description?: string | null | null,
+    annualHours?: number | null,
+    type?: string | null,
+    reason?: string | null | null,
+    notes?: string | null | null,
+    employees?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUnpaidPayrates
+
+`employeePayRates.listUnpaidPayrates`
+
+Get Unpaid Employee Payrates By Employee Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeePayRates.listUnpaidPayrates({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of unpaid employee for which you want to get payrates |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    employeeId?: string | null,
+    payRateId?: string | null,
+    assignmentId?: string | null,
+    sequence?: number | null,
+    currencyCode?: string | null | null,
+    rate?: number | null | null,
+    annualRate?: number | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    payFrequency?: string | null | null,
+    effectiveStartDate?: string | null,
+    effectiveEndDate?: string | null | null,
+    notes?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`employeePayRates.update`
+
+Update Employee PayRates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeePayRates.update({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	payrateId: '89610735-e570-0000-0000-000066000000',
+	effectiveStartDate: '2019-11-22T00:00:00Z',
+	sequenceNumber: 1,
+	payRate: 25.52,
+	annualPayRate: 53081.6,
+	description: 'Rate 1',
+	type: 'Hourly',
+	reason: 'Merit Increase.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of an Employee that has the Payrate you wish to update |
+| `payrateId` | `string` | Yes | ID of the Payrate you wish to update |
+| `effectiveStartDate` | `string` | Yes | Represents the date that the payrate goes into effect. PUT requires EffectiveStartDate value to be unique for this PayRateId. |
+| `sequenceNumber` | `number` | No | Orders how multiple earnings are calculated. Needed so earnings dependent on other earnings are calculated in the proper sequence. For PUT, this should match an existing SequenceNumber (retrieved via GET Employee PayRates). |
+| `payRate` | `number` | Yes | Employee's rate of pay (in dollars). If Pay Type is Hourly, then Pay Rate is a Per-Hour dollar amount and is required. If Pay Type is Salary, then Pay Rate is a Per-Pay dollar amount, and either Pay Rate or Annual Rate is required. Payrate can't have more than 6 decimal places and can't be negative. |
+| `annualPayRate` | `number \| null` | No | Employee's annual pay amount (in dollars). Only used if Type=Salary. * For Salary Type, AnnualPayRate overrides payRate if passed into API call. The value not provided will be calculated based on Employee's Annual Hours setup on Employee's Profile. * For Hourly Type, this parameter is ignored - Paycor calculates based on Employee's Annual Hours setup on Employee's Profile. |
+| `description` | `string` | Yes | Required. Brief description of the employee's pay rate. Defaults to "Rate &#123;SequenceNumber&#125;" Must be 20 characters or less |
+| `type` | `Salary \| Hourly \| Unpaid` | No | Enumeration of valid Pay Type values. |
+| `reason` | `string \| null` | No | Reason associated with the employee's pay rate. Optional. |
+| `notes` | `string \| null` | No | Notes associated with the employee's pay rate, which will be displayed on Pay Rate History page. Must be 512 characters or less. Optional. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

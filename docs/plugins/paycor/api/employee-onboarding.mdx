@@ -1,0 +1,268 @@
+---
+title: "Paycor API: Employee Onboarding"
+sidebarTitle: "Employee Onboarding"
+description: "Paycor API reference for Employee Onboarding: 4 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employeeOnboarding.create`
+
+This will allow partners to add a new employee entry for pending hire Data Access: Create Employee Onboarding.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeeOnboarding.create({
+	legalEntityId: 122900,
+	exportedByEmailAddress: 'email@domain.com',
+	firstName: 'Edwin',
+	lastName: 'Hubble',
+	preferredName: 'Carroll',
+	countryCode: 'USA',
+	zip: '45212',
+	state: 'OH',
+	city: 'Cincinnati',
+	address1: '4811 Montgomery Road',
+	address2: 'Building A',
+	mobilePhone: '(123) 456–7890',
+	homePhone: '(123) 456–7890',
+	homeEmailAddress: 'homeEmail@domain.com',
+	gender: 'Female',
+	ethnicity: 'AmerIndorAKNative',
+	veteranStatus: 'Yes',
+	startDate: '2019-11-01T00:00:00Z',
+	jobTitle: 'Software Engineer',
+	departmentCode: '80',
+	disability: 'Yes',
+	baseSalary: 10000,
+	salaryFrequency: 'Bi-Weekly',
+	workLocationId: 'dc069074-24b2-0000-0000-000014e00100',
+	onboardingGroupName: 'GroupOne',
+	inviteType: 'Invite',
+	i9DelegateUserId: 'dc069074-24b2-0000-0000-000014e00100',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | Legal Entity Id |
+| `exportedByEmailAddress` | `string \| null` | No | Email of the user exporting records |
+| `firstName` | `string` | Yes | First name of the person. |
+| `lastName` | `string` | Yes | Last name of the person. |
+| `preferredName` | `string \| null` | No | Preferred Name of the Person |
+| `countryCode` | `string \| null` | No | Country in the address. |
+| `zip` | `string \| null` | No | Zip code in the address. |
+| `state` | `string \| null` | No | State in the address. |
+| `city` | `string \| null` | No | City in the address. |
+| `address1` | `string \| null` | No | First line of street address information. |
+| `address2` | `string \| null` | No | Additional line of street address information. |
+| `mobilePhone` | `string \| null` | No | Mobile phone number. |
+| `homePhone` | `string \| null` | No | Home phone number. |
+| `homeEmailAddress` | `string` | Yes | Email Information of the person. |
+| `gender` | `Male \| Female \| null` | No | Enumeration of valid Gender values. |
+| `ethnicity` | `Unknown \| AmerIndorAKNative \| Asian \| BlackorAfricanAmerican \| MidEasternorNorthAfrican \| HispanicorLatino \| White \| NatHIorOthPacIsland \| TwoormoreRaces \| DeclinedToIdentify \| null` | No | Enumeration of valid Ethnicity Type values. |
+| `veteranStatus` | `Yes \| No \| DeclinedToIdentify \| null` | No | Enumeration of valid Veteran Status values. |
+| `startDate` | `string` | No | Date the employement start. Format: YYYY-MM-DDTHH:MM:SSZ (ISO-8601 standard) |
+| `jobTitle` | `string \| null` | No | Name of the Job Title to associate with new hire. |
+| `departmentCode` | `string \| null` | No | Code of the department in Paycor's system. Can be retrieved by calling 'Get Legal Entity Departments by Legal Entity ID' |
+| `disability` | `Yes \| No \| DeclinedToIdentify \| null` | No | Enumeration of valid Disability Status values. |
+| `baseSalary` | `number \| null` | No | Base Salary of new hire employee |
+| `salaryFrequency` | `string \| null` | No | Salary Frequency of new hire employee |
+| `workLocationId` | `string \| null` | No | Worklocation Id of new hire employee |
+| `onboardingGroupName` | `string \| null` | No | This is the name of Onboarding group that is created at client level (this must be acquired via the UI of Paycor at this time). If OnboardingType is “Invite”, then this field is required or else the Onboarding Employee will be set to awaiting invite, if not passed, then the Onboarding Employee will be set to "AwaitingInvite" and need to be updated via the UI prior to the invite being sent. |
+| `inviteType` | `AwaitingInvite \| Manual \| Invite` | No | Onboarding Invite Type Enum |
+| `i9DelegateUserId` | `string \| null` | No | This is the ID acquired from GET I9 Delegate Users. For this field to be accepted, then InviteType needs to be “Invite” and OnboardingGroupName needs to be passed with a valid Group or else the Onboarding Employee will default to "AwaitingInvite". |
+| `workerType` | `Paid \| Unpaid \| null` | No | — |
+| `isFullTime` | `boolean \| null` | No | Determines if an employee is Full Time or Part Time. Values: True: Employee is Full Time. False: Employee is Part Time. Null: Selection can be made later during onboarding. |
+| `onboardingNotificationUserId` | `string \| null` | No | The User Id of the person to be notified after a new hire is imported successfully. Must be a valid, active Paycor User Id. User must have a Hiring Role, Limited Hiring Role, or relevant hiring privileges. User must have a valid email and/or phone number if notifications are sent via email or SMS, depending on client settings. Invalid Guid, inactive UserId, or missing privileges will result in the user not being notified. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listI9dElegateUsers
+
+`employeeOnboarding.listI9dElegateUsers`
+
+This endpoint allows partners to see the I9 delegate users. Data Access: View I9 Delegate Users. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeOnboarding.listI9dElegateUsers({ legalEntityId: 501123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the legal entity for which you want to get the I9 delegate users |
+| `continuationToken` | `string \| null` | No | Token to get next set of I9 delegate users records |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    i9DelegateUserId?: string | null,
+    fullName?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOnboardingemployees
+
+`employeeOnboarding.listOnboardingemployees`
+
+This endpoint allows partners to see the employees in the onboarding state. Data Access: View Legal Entity Onboarding Employees. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeOnboarding.listOnboardingemployees({ legalEntityId: 501123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the legal entity for which you want to get the employees in the onboarding state |
+| `continuationToken` | `string \| null` | No | Token to get next set of Onboarding Employee records |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    onboardingEmployeeId?: string | null,
+    legalEntityId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    fullName?: string | null | null,
+    emailAddress?: string | null | null,
+    invitedDate?: string | null | null,
+    hasOnboardingAccess?: boolean | null,
+    hireDate?: string | null | null,
+    stepsTotal?: number | null | null,
+    stepsCompleted?: number | null | null,
+    lastEmployeeStepCompleted?: number | null,
+    lastEmployeeStepCompletedDate?: string | null | null,
+    lastAdminStepCompleted?: number | null | null,
+    lastAdminStepCompletedDate?: string | null | null,
+    workLocation?: string | null | null,
+    workLocationId?: string | null | null,
+    manager?: string | null | null,
+    managerId?: string | null | null,
+    employeeNumber?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOnboardingNotificationUsers
+
+`employeeOnboarding.listOnboardingNotificationUsers`
+
+This endpoint allows partners to retrieve Onboarding Notification Users. Data Access: View Legal Entity Onboarding Notification Users. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeOnboarding.listOnboardingNotificationUsers({ legalEntityId: 501123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the legal entity for which you want to get Onboarding Notification Users |
+| `continuationToken` | `string \| null` | No | Token to get next set of Onboarding Notification Users |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    onboardingNotificationUserId?: string | null,
+    fullName?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
