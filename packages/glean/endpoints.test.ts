@@ -323,10 +323,30 @@ it('uses the configured backend when a stored bearer has no stored URL', async (
 	);
 	const { glean } = await import('./index');
 	const testDb = createTestDatabase();
+	let overrideKey = false;
 	try {
 		await createIntegrationAndAccount(testDb.db, 'glean', 'default');
 		const client = createCorsair({
-			plugins: [glean({ key: 'mock-options-token', serverUrl: SERVER_URL })],
+			plugins: [
+				glean({
+					key: 'mock-options-token',
+					serverUrl: SERVER_URL,
+					hooks: {
+						searchFilters: {
+							list: {
+								before: (ctx, args) => ({
+									ctx: {
+										...ctx,
+										key: overrideKey ? 'mock-hook-credential' : ctx.key,
+									},
+									args,
+									continue: true,
+								}),
+							},
+						},
+					},
+				}),
+			],
 			database: testDb.db,
 			kek: '0123456789abcdef0123456789abcdef',
 		});
@@ -342,6 +362,9 @@ it('uses the configured backend when a stored bearer has no stored URL', async (
 		await keys.set_server_url('https://other-be.glean.com');
 		reply(200, {});
 		await client.glean.api.searchFilters.list({});
+		overrideKey = true;
+		reply(200, {});
+		await client.glean.api.searchFilters.list({});
 		expect(
 			calls.map((call) => [
 				new URL(call.url).origin,
@@ -351,11 +374,14 @@ it('uses the configured backend when a stored bearer has no stored URL', async (
 			[SERVER_URL, 'Bearer mock-options-token'],
 			[SERVER_URL, 'Bearer mock-stored-token'],
 			['https://other-be.glean.com', 'Bearer mock-stored-token'],
+			['https://other-be.glean.com', 'Bearer mock-hook-credential'],
 		]);
 		expect(calls[0]?.headers['x-glean-actas']).toBeUndefined();
 		expect(calls[0]?.headers['x-glean-auth-type']).toBeUndefined();
 		expect(calls[1]?.headers['x-glean-actas']).toBe('mock-stored-actor');
 		expect(calls[1]?.headers['x-glean-auth-type']).toBe('OAUTH');
+		expect(calls[3]?.headers['x-glean-actas']).toBeUndefined();
+		expect(calls[3]?.headers['x-glean-auth-type']).toBeUndefined();
 	} finally {
 		testDb.cleanup();
 	}

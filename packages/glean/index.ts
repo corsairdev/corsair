@@ -11,7 +11,8 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { tryGetStoredKey } from './client';
+import type { GleanBoundKeySnapshot } from './client';
+import { gleanBoundKeyMatches, tryGetStoredKey } from './client';
 import {
 	gleanEndpointMeta as generatedEndpointMeta,
 	gleanEndpointSchemas,
@@ -55,7 +56,8 @@ export type GleanContext = CorsairPluginContext<
 	GleanPluginOptions,
 	undefined,
 	typeof gleanAuthConfig
->;
+> &
+	GleanBoundKeySnapshot;
 
 export type GleanKeyBuilderContext = KeyBuilderContext<
 	GleanPluginOptions,
@@ -147,10 +149,15 @@ export function glean<const T extends GleanPluginOptions>(
 			}
 			if (source !== 'endpoint') return '';
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
-			if (storedKey) return storedKey;
-			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
-				return options.key;
-			throw new AuthMissingError('glean', 'api_key');
+			const selectedKey =
+				storedKey ||
+				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+			if (!selectedKey) throw new AuthMissingError('glean', 'api_key');
+			Object.assign(ctx, {
+				[gleanBoundKeyMatches]: (current: string | undefined) =>
+					current === selectedKey,
+			});
+			return selectedKey;
 		},
 	} satisfies InternalGleanPlugin;
 }

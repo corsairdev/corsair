@@ -4,6 +4,12 @@ import { ApiError } from 'corsair/http';
 import { gleanDefinitions, gleanOperations } from './endpoints/manifest';
 import type { GleanContext } from './index';
 
+// The binder copies this request-local snapshot to the context passed to hooks.
+export const gleanBoundKeyMatches = Symbol('gleanBoundKeyMatches');
+export type GleanBoundKeySnapshot = {
+	[gleanBoundKeyMatches]?: (current: string | undefined) => boolean;
+};
+
 export const GLEAN_DEFAULT_TIMEOUT_MS = 60_000;
 
 /** Largest file the upload routes send. */
@@ -90,13 +96,18 @@ async function connectionOf(ctx: GleanContext) {
 		tryGetStoredKey(() => ctx.keys?.get_act_as?.()),
 		tryGetStoredKey(() => ctx.keys?.get_auth_issuer?.()),
 	]);
-	if (storedKey && storedKey === ctx.key) {
-		return { base: validateGleanServer(server ?? configured), actor, issuer };
+	const selectedKey =
+		storedKey || (defaultTenant ? ctx.options.key : undefined);
+	const matchesBoundKey = ctx[gleanBoundKeyMatches];
+	if (!(matchesBoundKey?.(selectedKey) ?? selectedKey === ctx.key)) {
+		throw new Error(
+			'The Glean account credential changed during request setup',
+		);
 	}
-	if (!storedKey && defaultTenant && ctx.key === ctx.options.key) {
-		return { base: validateGleanServer(server ?? configured) };
-	}
-	throw new Error('The Glean account credential changed during request setup');
+	const base = validateGleanServer(server ?? configured);
+	return storedKey && storedKey === ctx.key
+		? { base, actor, issuer }
+		: { base };
 }
 
 export async function baseUrlOf(ctx: GleanContext): Promise<string> {
