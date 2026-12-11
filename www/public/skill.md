@@ -86,9 +86,9 @@ The server's own instructions say this too. Follow them when they differ.
 | Do something later or repeatedly (needs a repo) | An automation in your person's repo, with `repo`: read `<space>/automations/skill.md`, write `<space>/automations/<name>/SKILL.md`, `corsair commit`, then `corsair run <space>/<name>` to run it once. Include the time zone for schedules ("weekdays at 9am New York time"). `corsair automations` shows every automation and its last run |
 | Give an app a file (needs a repo) | `upload_file` first, then pass the file's repo path wherever the app takes a file or file URL. Never put a file's bytes in a script. |
 | Run a saved job (a morning brief, meeting prep) | With a repo, read the skill from the `skills/` folder of your person's repo with `repo`. Without one, follow the steps your person gives you. Starter skills: https://corsair.dev/skills |
-| Save a note, document or draft (needs a repo) | `repo`. Read `AGENTS.md` in the repo first. Edits last only for this conversation until `corsair commit`, which sends every change made in it, so check `corsair status` and commit when they are all ready. Then tell your person the path you wrote. |
+| Save a note, document or draft in Corsair (needs a repo) | `repo`. Read `AGENTS.md` in the repo first. Edits last only for this conversation until `corsair commit`, which sends every change made in it, so check `corsair status` and commit when they are all ready. Then tell your person the path you wrote. |
 | Keep a fact, preference or correction your person states (needs a repo) | `memory` with the text. `search` first, and pass the `id` of a memory that already covers it to change it instead of adding another. |
-| Add a to-do (needs a repo) | `corsair inbox "<title>" --kind todo` in `repo`, then `corsair commit`. `search` lists open to-dos |
+| Add a Corsair to-do (needs a repo) | `corsair inbox "<title>" --kind todo` in `repo`, then `corsair commit`. `search` lists open to-dos |
 | Open a file an app held back (needs a repo) | `file_access` with the files the reply gave, or ask your person in words |
 | See which apps are on the link | `list_integrations` |
 | Use an app that isn't connected | `get_connect_link` (see below) |
@@ -99,8 +99,10 @@ have no network, filesystem or other system access.
 Not every link has every tool. A link that can't add apps has no
 `get_connect_link`. The rows marked "needs a repo" need a Corsair repo on the
 link, and most accounts don't have one yet. Without it there is no `repo`,
-`upload_file`, `file_access` or `memory`, so notes, files, memories, to-dos
-and automations aren't available: tell your person that plainly. Only if their
+`upload_file`, `file_access` or `memory`, so the notes, files, memories,
+to-dos and automations Corsair keeps aren't available: tell your person that
+plainly. Notes, tasks and files in their connected apps (Notion, Linear, Google
+Drive) still work through `run_script`. Only if their
 Corsair home (https://hub.corsair.dev/me) shows a step to connect a repo can
 they add one there. A link in Read mode has no `run_script`, `repo`,
 `upload_file` or `memory`, with or without a repo: ask your person for another
