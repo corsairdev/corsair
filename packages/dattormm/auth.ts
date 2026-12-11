@@ -132,14 +132,15 @@ export function createDattoRmmConnectionResolver() {
 	>();
 	return {
 		async resolve(tenant: string, options: DattoRmmCredentials, keys?: Keys) {
-			const direct = tenant === 'default' && !keys;
-			const [platform, apiAccessKey, apiSecretKey] = direct
-				? [options.platform, options.apiAccessKey, options.apiSecretKey]
-				: await Promise.all([
-						stored(keys?.get_platform),
-						stored(keys?.get_api_access_key),
-						stored(keys?.get_api_secret_key),
-					]);
+			const [platform, storedId, storedSecret] = await Promise.all([
+				stored(keys?.get_platform),
+				stored(keys?.get_api_access_key),
+				stored(keys?.get_api_secret_key),
+			]);
+			const [apiAccessKey, apiSecretKey] =
+				tenant === 'default' && !storedId && !storedSecret
+					? [options.apiAccessKey, options.apiSecretKey]
+					: [storedId, storedSecret];
 			const parsedPlatform = platformSchema.safeParse(
 				platform ?? (tenant === 'default' ? options.platform : undefined),
 			);

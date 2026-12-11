@@ -263,3 +263,34 @@ it('waits the documented request window when 429 has no retry header', async () 
 		jest.useRealTimers();
 	}
 });
+
+it('uses factory credentials for an empty default key manager only', async () => {
+	const plugin = dattormm({
+		platform: 'merlot',
+		apiAccessKey: 'option-id',
+		apiSecretKey: 'option-secret',
+	});
+	const scoped = {
+		authType: 'api_key',
+		tenantId: 'default',
+		options: plugin.options,
+		keys: {
+			get_api_access_key: jest.fn().mockResolvedValue(null),
+			get_api_secret_key: jest.fn().mockResolvedValue(null),
+		},
+	};
+	const send = jest.spyOn(globalThis, 'fetch');
+	send.mockResolvedValueOnce(
+		Response.json({ access_token: key, expires_in: 3600 }),
+	);
+	await plugin.keyBuilder?.(scoped as never, 'endpoint');
+	const form = new URLSearchParams(String(send.mock.calls[0]?.[1]?.body));
+	expect(form.get('username')).toBe('option-id');
+	expect(form.get('password')).toBe('option-secret');
+	await expect(
+		plugin.keyBuilder?.(
+			{ ...scoped, tenantId: 'another-tenant' } as never,
+			'endpoint',
+		),
+	).rejects.toThrow();
+});
