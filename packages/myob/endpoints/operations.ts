@@ -183,7 +183,7 @@ export function createMyobOperation<Id extends MyobOperationId>(
 			};
 		}
 		if (!parsed.success || response === undefined) {
-			if (response === undefined || operation.method !== 'GET') {
+			if (operation.method !== 'GET') {
 				return {
 					success: true,
 					status: result.status,

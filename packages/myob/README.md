@@ -17,8 +17,7 @@ pnpm add @corsair-dev/myob
 | `accounts.get` | `myob.api.accounts.get` | `read` | Retrieve one of the accounts from an online company file by its record UID. |
 | `accounts.list` | `myob.api.accounts.list` | `read` | List the accounts in an online company file. Follow NextPageLink or advance $skip when the page is full. |
 | `accounts.update` | `myob.api.accounts.update` | `destructive` | Replace an existing record in accounts using its current RowVersion. |
-| `companyFiles.get` | `myob.api.companyFiles.get` | `read` | Retrieve the details for the selected online company file. Its UI access flags identify the file product. |
-| `companyFiles.list` | `myob.api.companyFiles.list` | `read` | List the online company files available to the authorized MYOB user. Use a returned company file ID for accounting calls. |
+| `companyFiles.get` | `myob.api.companyFiles.get` | `read` | Get the authorized company file name and editing status using the business ID returned by MYOB. |
 | `customers.create` | `myob.api.customers.create` | `write` | Create a record in customers for an online company file. |
 | `customers.delete` | `myob.api.customers.delete` | `destructive` | Delete a record from customers by its UID. |
 | `customers.get` | `myob.api.customers.get` | `read` | Retrieve one of the customers from an online company file by its record UID. |

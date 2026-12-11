@@ -7,21 +7,21 @@ category: finance
 description: "Manage MYOB Business and AccountRight online company files, contacts, invoices, bills, accounts, items and tax codes."
 recommendedAuth: oauth_2
 overviewNote: |
-  Register a MYOB developer application and authorize with OAuth 2.0. Pass the company file GUID from the OAuth callback's `businessId` or from `companyFiles.list` in accounting calls.
+  Register a MYOB developer application and authorize with OAuth 2.0. Set clientId to the registered MYOB app ID or store it as the account’s myob_client_id. Pass the company file GUID from the OAuth callback’s businessId in accounting calls.
   The plugin uses the online MYOB Business and AccountRight endpoint. For a file that requires a separate login, store the base64 username and password pair as the account's `company_file_token` credential.
   List operations accept `top` and `skip`. Read the record to obtain its current `RowVersion` before an update.
 examples:
   read:
-    path: companyFiles.list
-    title: List available company files
-    args: {}
+    path: companyFiles.get
+    title: Get the authorized company file
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984"}
   write:
     path: customers.create
     title: Create a customer
     args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "LastName": "Postman", "FirstName": "Test", "IsIndividual": true, "DisplayID": "PMN001", "SellingDetails": {"TaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}, "FreightTaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}}}
 apiExamples:
   accounts.create:
-    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "Name": "Postman Example Account", "DisplayID": "9-9901", "Classification": "OtherExpense", "Type": "OtherLiability", "Number": 9901, "Description": "An example account", "IsActive": true, "TaxCode": {"UID": "d44e4059-0cb1-43ad-8424-7afc0ed2417f", "Code": "N-T"}}
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "Name": "Postman Example Account", "DisplayID": "9-9901", "Classification": "Liability", "Type": "OtherLiability", "Number": 9901, "Description": "An example account", "IsActive": true, "TaxCode": {"UID": "d44e4059-0cb1-43ad-8424-7afc0ed2417f", "Code": "N-T"}}
   accounts.delete:
     args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "dc7c6467-d1db-4026-a9bd-126996cef479"}
   accounts.get:
@@ -32,8 +32,6 @@ apiExamples:
     args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "dc7c6467-d1db-4026-a9bd-126996cef479", "Name": "Clearing Accounts - Master", "DisplayID": "1-1200", "Classification": "Asset", "Type": "OtherAsset", "Number": 1200, "Description": "", "ParentAccount": {"UID": "285f93c9-14ba-458c-a7f5-7819ddf2e12a", "Name": "Current Assets", "DisplayID": "1-1000"}, "IsActive": true, "OpeningBalance": 0, "IsHeader": true, "LastReconciledDate": null, "RowVersion": "-5543080119293181952"}
   companyFiles.get:
     args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984"}
-  companyFiles.list:
-    args: {}
   customers.create:
     args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "LastName": "Postman", "FirstName": "Test", "IsIndividual": true, "DisplayID": "PMN001", "SellingDetails": {"TaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}, "FreightTaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}}}
   customers.delete:

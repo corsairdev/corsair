@@ -18,7 +18,6 @@ export const myobEndpointsNested = {
 	},
 	companyFiles: {
 		get: op('companyFiles.get'),
-		list: op('companyFiles.list'),
 	},
 	customers: {
 		create: op('customers.create'),
@@ -85,7 +84,6 @@ export const myobEndpointSchemas = {
 	'accounts.list': myobSchemaEntry('accounts.list'),
 	'accounts.update': myobSchemaEntry('accounts.update'),
 	'companyFiles.get': myobSchemaEntry('companyFiles.get'),
-	'companyFiles.list': myobSchemaEntry('companyFiles.list'),
 	'customers.create': myobSchemaEntry('customers.create'),
 	'customers.delete': myobSchemaEntry('customers.delete'),
 	'customers.get': myobSchemaEntry('customers.get'),
@@ -155,12 +153,7 @@ export const myobEndpointMeta = {
 	'companyFiles.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the details for the selected online company file. Its UI access flags identify the file product.',
-	},
-	'companyFiles.list': {
-		riskLevel: 'read',
-		description:
-			'List the online company files available to the authorized MYOB user. Use a returned company file ID for accounting calls.',
+			'Get the authorized company file name and editing status using the business ID returned by MYOB.',
 	},
 	'customers.create': {
 		riskLevel: 'write',

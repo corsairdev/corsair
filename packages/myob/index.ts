@@ -36,7 +36,7 @@ export type MyobPluginOptions = {
 
 /** One API key per connected account, sent in the `Authorization` header. */
 export const myobAuthConfig = {
-	oauth_2: { account: ['company_file_token'] },
+	oauth_2: { account: ['company_file_token', 'myob_client_id'] },
 } as const satisfies PluginAuthConfig;
 
 export type MyobContext = CorsairPluginContext<
@@ -106,6 +106,7 @@ export function myob<const T extends MyobPluginOptions>(
 			authUrl: 'https://secure.myob.com/oauth2/account/authorize',
 			tokenUrl: 'https://secure.myob.com/oauth2/v1/authorize',
 			tokenAuthMethod: 'body',
+			authParams: { prompt: 'consent' },
 			requiresRegisteredRedirect: true,
 			scopes: [
 				[

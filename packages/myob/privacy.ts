@@ -1,5 +1,5 @@
 const privateKey =
-	/bankingdetails|bankaccount|accountnumber|bsb|taxfilenumber|creditcard|cardnumber|routingnumber|password|cftoken|token|secret/i;
+	/bankingdetails|bankaccount|accountnumber|bsb|taxfilenumber|abnortfn|serialnumber|payeenumber|creditcard|cardnumber|routingnumber|password|cftoken|token|secret/i;
 
 export function protectMyobOutput(value: unknown): unknown {
 	if (typeof value === 'string' && value.startsWith('https://')) {

@@ -12,7 +12,7 @@ import {
 import { MYOB_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = myobOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 47;
+const OPERATION_COUNT = 46;
 
 describe('myob-manifest.json', () => {
 	it('matches the manifest schema', () => {

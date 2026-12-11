@@ -19,7 +19,7 @@ export const MYOB_OPERATION_IDS = [
 	'accounts.list',
 	'accounts.update',
 	'companyFiles.get',
-	'companyFiles.list',
+
 	'customers.create',
 	'customers.delete',
 	'customers.get',
@@ -190,7 +190,6 @@ export type MyobOperationInputs = {
 	'companyFiles.get': {
 		companyId: string;
 	};
-	'companyFiles.list': Record<string, never>;
 	'customers.create': {
 		companyId: string;
 		Created?: string | null;
@@ -2081,21 +2080,10 @@ export type MyobOperationOutputs = {
 		success: true;
 	};
 	'companyFiles.get': {
-		Id?: string | null;
-		Name?: string | null;
-		URI?: string | null;
-		ProductVersion?: string | null;
-		ProductLevel?: string | null;
-		UIAccessFlags?: number | null;
+		CompanyName?: string;
+		ReadOnly?: boolean;
+		RowVersion?: string;
 	};
-	'companyFiles.list': Array<{
-		Id?: string | null;
-		Name?: string | null;
-		URI?: string | null;
-		ProductVersion?: string | null;
-		ProductLevel?: string | null;
-		UIAccessFlags?: number | null;
-	}>;
 	'customers.create': {
 		/** Myob accepted the call; it answered with no body. */
 		success: true;

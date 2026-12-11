@@ -40,6 +40,7 @@ export type MyobCallContext = {
 	options: { clientId?: string };
 	keys?: {
 		get_integration_credentials?: () => Promise<{ client_id: string | null }>;
+		get_myob_client_id?: () => Promise<string | null>;
 		get_company_file_token?: () => Promise<string | null>;
 	};
 };
@@ -115,7 +116,10 @@ export async function makeMyobRequest(
 	) {
 		throw new Error('MYOB clientId differs from the connected application');
 	}
-	const clientId = credentials ?? ctx.options.clientId;
+	const accountClientId = await tryGetStoredKey(async () =>
+		ctx.keys?.get_myob_client_id?.(),
+	);
+	const clientId = accountClientId ?? credentials ?? ctx.options.clientId;
 	if (!clientId) throw new AuthMissingError('myob', 'oauth_2');
 	const fileToken = await tryGetStoredKey(() =>
 		Promise.resolve(ctx.keys?.get_company_file_token?.()),
@@ -150,8 +154,8 @@ export async function makeMyobRequest(
 					if (!response.ok) content = plain;
 				}
 			}
-		} catch (error) {
-			if (!response.ok) throw error;
+		} catch {
+			// Preserve the response status and rate-limit headers.
 		}
 		if (response.ok) {
 			const location = safeLocation(response.headers.get('Location'));
