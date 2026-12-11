@@ -316,7 +316,7 @@ describe('errors', () => {
 	});
 });
 
-it('keeps the code-configured bearer and backend together until a stored connection is configured', async () => {
+it('uses the configured backend when a stored bearer has no stored URL', async () => {
 	const { createCorsair } = await import('corsair/core');
 	const { createIntegrationAndAccount, createTestDatabase } = await import(
 		'corsair/tests'
@@ -336,8 +336,10 @@ it('keeps the code-configured bearer and backend together until a stored connect
 		await keys.set_auth_issuer('external');
 		reply(200, {});
 		await client.glean.api.searchFilters.list({});
-		await keys.set_server_url('https://other-be.glean.com');
 		await keys.set_api_key('mock-stored-token');
+		reply(200, {});
+		await client.glean.api.searchFilters.list({});
+		await keys.set_server_url('https://other-be.glean.com');
 		reply(200, {});
 		await client.glean.api.searchFilters.list({});
 		expect(
@@ -347,6 +349,7 @@ it('keeps the code-configured bearer and backend together until a stored connect
 			]),
 		).toEqual([
 			[SERVER_URL, 'Bearer mock-options-token'],
+			[SERVER_URL, 'Bearer mock-stored-token'],
 			['https://other-be.glean.com', 'Bearer mock-stored-token'],
 		]);
 		expect(calls[0]?.headers['x-glean-actas']).toBeUndefined();

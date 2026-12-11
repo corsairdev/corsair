@@ -91,10 +91,10 @@ async function connectionOf(ctx: GleanContext) {
 		tryGetStoredKey(() => ctx.keys?.get_auth_issuer?.()),
 	]);
 	if (storedKey && storedKey === ctx.key) {
-		return { base: validateGleanServer(server), actor, issuer };
+		return { base: validateGleanServer(server ?? configured), actor, issuer };
 	}
 	if (!storedKey && defaultTenant && ctx.key === ctx.options.key) {
-		return { base: validateGleanServer(configured) };
+		return { base: validateGleanServer(server ?? configured) };
 	}
 	throw new Error('The Glean account credential changed during request setup');
 }
