@@ -245,6 +245,26 @@ it('refreshes a named tenant with Basic auth and replays an unauthorized read wi
 	}
 });
 
+it('does not replay source creation after an interrupted connection', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	fetch.mockRejectedValueOnce(new Error('Connection lost'));
+	const body = { sources: [{ name: 'Sample', channel: 'Podcast' as const }] };
+	await expect(client().sources.createMany({ body })).rejects.toThrow(
+		'Fairing connection failed.',
+	);
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('does not replay source creation after a server error', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	fetch.mockResolvedValueOnce(Response.json({}, { status: 503 }));
+	const body = { sources: [{ name: 'Sample', channel: 'Podcast' as const }] };
+	await expect(client().sources.createMany({ body })).rejects.toMatchObject({
+		status: 503,
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
 it('requires a usable partial-success body before confirming the outcome', async () => {
 	const fetch = jest.mocked(globalThis.fetch);
 	const body = { sources: [{ name: 'Sample', channel: 'Podcast' as const }] };

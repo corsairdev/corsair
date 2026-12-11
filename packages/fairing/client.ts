@@ -39,6 +39,7 @@ export async function requestFairing(
 	const token = key.startsWith('Bearer ') ? key.slice(7) : key;
 	const url = new URL(base + path);
 	url.search = query.toString();
+	const replayable = method === 'GET';
 	let waited = 0;
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
@@ -55,7 +56,8 @@ export async function requestFairing(
 				signal: AbortSignal.timeout(30_000),
 			});
 		} catch {
-			if (attempt >= 3) throw new Error('Fairing connection failed.');
+			if (!replayable || attempt >= 3)
+				throw new Error('Fairing connection failed.');
 			const wait = 1000 * 2 ** attempt;
 			if (waited + wait > 60_000) throw new Error('Fairing connection failed.');
 			await delay(wait);
@@ -82,7 +84,7 @@ export async function requestFairing(
 				: undefined;
 		const wait =
 			retryAfter === undefined
-				? response.status >= 500
+				? response.status >= 500 && replayable
 					? 1000 * 2 ** attempt
 					: undefined
 				: retryAfter * 1000;
