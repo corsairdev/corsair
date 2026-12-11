@@ -211,8 +211,12 @@ export async function makeCheckrRequest(
 		Authorization: `Basic ${btoa(`${ctx.key}:`)}`,
 		...(options.headers ?? {}),
 	};
-	let payload: string | undefined;
-	if (options.body !== undefined) {
+	let payload: string | FormData | undefined;
+	if (typeof FormData !== 'undefined' && options.body instanceof FormData) {
+		// A multipart upload goes as the form itself: fetch writes the
+		// Content-Type with its boundary.
+		payload = options.body;
+	} else if (options.body !== undefined) {
 		headers['Content-Type'] = options.mediaType ?? 'application/json';
 		payload = JSON.stringify(options.body);
 	}
