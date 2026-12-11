@@ -193,15 +193,27 @@ export function factorial<const T extends FactorialPluginOptions>(
 				]);
 			const keys = ctx.keys;
 			if (options.authType === 'oauth_2') {
-				if (local?.key) {
-					const stored =
-						keys && 'get_access_token' in keys
-							? await storedKey(() => keys.get_access_token())
-							: undefined;
-					return pack(stored || local.key);
-				}
-				if (!keys || !('get_integration_credentials' in keys))
+				if (!keys || !('get_integration_credentials' in keys)) {
+					if (local?.key?.trim()) return pack(local.key);
 					throw new AuthMissingError('factorial', 'oauth_2');
+				}
+				if (local?.key?.trim()) {
+					const [stored, refreshToken] = await Promise.all([
+						storedKey(() => keys.get_access_token()),
+						storedKey(() => keys.get_refresh_token()),
+					]);
+					const canRefresh =
+						stored &&
+						refreshToken &&
+						(ctx.hub ||
+							(await storedKey(
+								async () =>
+									(
+										await keys.get_integration_credentials()
+									).client_secret,
+							)));
+					if (!canRefresh) return pack(stored || local.key);
+				}
 				const settings = ctx as typeof ctx & {
 					_refreshAuth?: () => Promise<string>;
 				};

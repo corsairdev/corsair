@@ -271,15 +271,58 @@ it('uses configured credentials with an empty database and prefers saved credent
 		await account.keys.issue_new_dek();
 		await expect(account.keys.get_api_key()).resolves.toBeNull();
 		await account.api.employees.get({ id: '2' });
+		await account.keys.set_api_key('   ');
+		await account.api.employees.get({ id: '2' });
 		await account.keys.set_api_key('mock-stored-credential');
 		await account.api.employees.get({ id: '2' });
-		expect(fetch).toHaveBeenCalledTimes(3);
-		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+		expect(fetch).toHaveBeenCalledTimes(4);
+		const [uninitialized, fallback, blank, saved] = fetch.mock.calls.map(
 			([, init]) => new Headers(init?.headers),
 		);
 		expect(uninitialized?.get('x-api-key')).toBe(KEY);
 		expect(fallback?.get('x-api-key')).toBe(KEY);
+		expect(blank?.get('x-api-key')).toBe(KEY);
 		expect(saved?.get('x-api-key')).toBe('mock-stored-credential');
+	} finally {
+		db.cleanup();
+	}
+});
+
+it('refreshes the stored OAuth connection when a configured bearer fallback is present', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'factorial');
+		const corsair = createCorsair({
+			plugins: [
+				factorial({ authType: 'oauth_2', key: 'mock-option-fallback' }),
+			],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		await corsair.keys.factorial.issue_new_dek();
+		await corsair.keys.factorial.set_client_id('mock-factorial-client');
+		await corsair.keys.factorial.set_client_secret('mock-factorial-secret');
+		const account = corsair.factorial;
+		await account.keys.issue_new_dek();
+		await account.keys.set_access_token('mock-expired-factorial-token');
+		await account.keys.set_expires_at('1');
+		await account.keys.set_refresh_token('mock-factorial-refresh');
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({
+					access_token: 'mock-renewed-factorial-token',
+					expires_in: 3600,
+				}),
+			)
+			.mockResolvedValueOnce(Response.json({ id: '2' }));
+		await expect(account.api.employees.get({ id: '2' })).resolves.toMatchObject(
+			{ id: '2' },
+		);
+		expect(String(fetch.mock.calls[0]?.[0])).toMatch(/\/api\/oauth\/token$/);
+		expect(
+			new Headers(fetch.mock.calls[1]?.[1]?.headers).get('Authorization'),
+		).toBe('Bearer mock-renewed-factorial-token');
 	} finally {
 		db.cleanup();
 	}
