@@ -19,6 +19,13 @@ type ExactOutput =
 	| { text: string; contentType: string | null }
 	| { success: true };
 
+type AbsentResponseFields<Output> = Partial<
+	Record<
+		string extends keyof Output ? never : Exclude<keyof Output, 'success'>,
+		never
+	>
+>;
+
 export type ChiliPiperEndpointOutputs = {
 	[Id in keyof ChiliPiperOperationOutputs]: ChiliPiperOperationOutputs[Id] extends ExactOutput
 		? ChiliPiperOperationOutputs[Id]
@@ -28,12 +35,7 @@ export type ChiliPiperEndpointOutputs = {
 						success: true;
 						unconfirmedResponse?: true;
 						rawResponse?: ChiliPiperJsonValue;
-				  } & Partial<
-						Record<
-							Exclude<keyof ChiliPiperOperationOutputs[Id], 'success'>,
-							never
-						>
-				  >);
+				  } & AbsentResponseFields<ChiliPiperOperationOutputs[Id]>);
 };
 
 export type {

@@ -382,6 +382,7 @@ export function chilipiperErrorMessage(
 	let reason =
 		textOf(fields.errorMessage) ??
 		textOf(fields.message) ??
+		textOf(fields.reason) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
 		textOf(fields.errors) ??

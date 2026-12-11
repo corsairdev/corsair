@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import type { ChiliPiperEndpointOutputs } from './endpoints/types';
 import { chilipiper } from './index';
 
 const base = 'https://fire.chilipiper.com/api/fire-edge';
@@ -194,6 +195,44 @@ it.each(['', ' '])(
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
+
+it('reports the documented provider reason for a late booking conflict', async () => {
+	const { api: operations } = api().chilipiper;
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ reason: 'The slot was taken during booking' },
+				{ status: 412 },
+			),
+		);
+	await expect(
+		operations.meetings.create({
+			hostUserId: 'demo-host',
+			meetingTypeId: 'demo-type',
+			startTime,
+			guestEmail: 'lead@example.com',
+		}),
+	).rejects.toMatchObject({
+		status: 412,
+		message: 'ChiliPiper 412: The slot was taken during booking',
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('represents the empty acknowledgment for a map-valued response', async () => {
+	const { api: operations } = api().chilipiper;
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const expected: ChiliPiperEndpointOutputs['integrations.replaceGongUserMappings'] =
+		{
+			success: true,
+		};
+	await expect(
+		operations.integrations.replaceGongUserMappings({}),
+	).resolves.toEqual(expected);
+});
 
 it('uses default options with an empty key store and prefers stored API and webhook credentials', async () => {
 	const testDb = createTestDatabase();
