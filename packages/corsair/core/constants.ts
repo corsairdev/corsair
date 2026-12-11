@@ -716,6 +716,7 @@ export const BaseProviders = [
 	'moco',
 	'modal',
 	'modelry',
+	'modmed',
 	'mollie',
 	'monday',
 	'mondaymcp',
@@ -1949,6 +1950,7 @@ export const ProviderDisplayNames = {
 	moco: 'Moco',
 	modal: 'Modal',
 	modelry: 'Modelry',
+	modmed: 'ModMed',
 	mollie: 'Mollie',
 	monday: 'Monday',
 	mondaymcp: 'Monday MCP',
@@ -3189,6 +3191,7 @@ export type AllProviders =
 	| 'moco'
 	| 'modal'
 	| 'modelry'
+	| 'modmed'
 	| 'mollie'
 	| 'monday'
 	| 'mondaymcp'

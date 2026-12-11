@@ -1,0 +1,164 @@
+---
+title: "ModMed API: Organizations"
+sidebarTitle: "Organizations"
+description: "ModMed API reference for Organizations: 3 `modmed.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ModMed API reference](/plugins/modmed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`organizations.create`
+
+Create a referring institution in the firm.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modmed.api.organizations.create({
+	resource: { resourceType: 'Organization', name: 'Example Referral Practice', active: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  resourceType: Organization,
+  id?: string,
+  name?: string,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`organizations.get`
+
+Get one organization resource by its ModMed ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.modmed.api.organizations.get({ id: 'fixture-101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The resource ID append id with pay\| or prov\| |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`organizations.search`
+
+Search organization resources for the connected firm with the documented filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.modmed.api.organizations.search({ type: 'pay' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | Number of records to use as the page size for paginated search. The maximum page size for this Resource is 100 |
+| `lastUpdated` | `string` | No | This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd |
+| `active` | `string` | No | Is the Organization record active |
+| `identifier` | `string` | No | Any identifier for the organization (not the accreditation issuer's identifier) |
+| `name` | `string` | No | A portion of the organization's name or alias |
+| `page` | `number` | No | Page to be used for paginated search |
+| `type` | `pay \| prov` | Yes | A code for the type of organization use pay or prov |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null,
+  type?: string | null,
+  total?: number | null,
+  link?: {
+    relation?: string | null,
+    url?: string | null
+  }[] | null,
+  entry?: {
+    resource?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
