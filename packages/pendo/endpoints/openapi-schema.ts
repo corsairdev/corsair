@@ -535,13 +535,13 @@ export function getPendoInputSchema(
 
 function buildOutputSchema(operation: PendoOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return PendoEmptyResponseSchema;
-	const schema =
-		operation.response === 'file'
-			? FileOutputSchema
-			: operation.response === 'text'
-				? z.string()
-				: schemaFromOpenApi(operation.output, 'response', definitionCache);
-	return z.union([schema, PendoEmptyResponseSchema]);
+	if (operation.response === 'file') return FileOutputSchema;
+	if (operation.response === 'text')
+		return z.object({ text: z.string(), contentType: z.string().nullable() });
+	return z.union([
+		schemaFromOpenApi(operation.output, 'response', definitionCache),
+		PendoEmptyResponseSchema,
+	]);
 }
 
 export function getPendoOutputSchema(id: string): z.ZodType {

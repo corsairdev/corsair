@@ -11,7 +11,8 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { tryGetStoredKey } from './client';
+import type { PendoBoundKeySnapshot } from './client';
+import { pendoBoundKeyMatches, tryGetStoredKey } from './client';
 import {
 	pendoEndpointMeta as generatedEndpointMeta,
 	pendoEndpointSchemas,
@@ -57,7 +58,8 @@ export type PendoContext = CorsairPluginContext<
 	PendoPluginOptions,
 	undefined,
 	typeof pendoAuthConfig
->;
+> &
+	PendoBoundKeySnapshot;
 
 export type PendoKeyBuilderContext = KeyBuilderContext<
 	PendoPluginOptions,
@@ -149,10 +151,15 @@ export function pendo<const T extends PendoPluginOptions>(
 					: '';
 			}
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
-			if (storedKey) return storedKey;
-			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
-				return options.key;
-			throw new AuthMissingError('pendo', 'api_key');
+			const selectedKey =
+				storedKey ||
+				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+			if (!selectedKey) throw new AuthMissingError('pendo', 'api_key');
+			Object.assign(ctx, {
+				[pendoBoundKeyMatches]: (current: string | undefined) =>
+					current === selectedKey,
+			});
+			return selectedKey;
 		},
 	} satisfies InternalPendoPlugin;
 }

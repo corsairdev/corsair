@@ -298,6 +298,7 @@ it('resolves the stored credential and regional origin independently', async () 
 	);
 	const { pendo } = await import('./index');
 	const testDb = createTestDatabase();
+	let overrideKey = false;
 	try {
 		await createIntegrationAndAccount(testDb.db, 'pendo', 'default');
 		const corsair = createCorsair({
@@ -305,6 +306,20 @@ it('resolves the stored credential and regional origin independently', async () 
 				pendo({
 					apiOrigin: 'https://app.eu.pendo.io',
 					key: 'mock-options-credential',
+					hooks: {
+						integrationKeys: {
+							verify: {
+								before: (ctx, args) => ({
+									ctx: {
+										...ctx,
+										key: overrideKey ? 'mock-hook-credential' : ctx.key,
+									},
+									args,
+									continue: true,
+								}),
+							},
+						},
+					},
 				}),
 			],
 			database: testDb.db,
@@ -318,6 +333,7 @@ it('resolves the stored credential and regional origin independently', async () 
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(response())
 			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response())
 			.mockResolvedValueOnce(response());
 		await corsair.pendo.api.integrationKeys.verify({});
 		const keys = corsair.pendo.keys;
@@ -326,18 +342,26 @@ it('resolves the stored credential and regional origin independently', async () 
 		await corsair.pendo.api.integrationKeys.verify({});
 		await keys.set_api_origin('https://app.jpn.pendo.io');
 		await corsair.pendo.api.integrationKeys.verify({});
-		const expected = (kind: 'options' | 'stored') =>
+		overrideKey = true;
+		await corsair.pendo.api.integrationKeys.verify({});
+		const expected = (kind: 'options' | 'stored' | 'hook') =>
 			'mock-' + kind + '-credential';
 		expect(
 			outgoing.mock.calls.map(([, init]) =>
 				new Headers(init?.headers).get('x-pendo-integration-key'),
 			),
-		).toEqual([expected('options'), expected('stored'), expected('stored')]);
+		).toEqual([
+			expected('options'),
+			expected('stored'),
+			expected('stored'),
+			expected('hook'),
+		]);
 		expect(
 			outgoing.mock.calls.map(([target]) => new URL(String(target)).origin),
 		).toEqual([
 			'https://app.eu.pendo.io',
 			'https://app.eu.pendo.io',
+			'https://app.jpn.pendo.io',
 			'https://app.jpn.pendo.io',
 		]);
 	} finally {
@@ -388,4 +412,46 @@ it('falls back to the configured ingestion secret with a database and empty vaul
 	} finally {
 		testDb.cleanup();
 	}
+});
+
+it('sends an object when setting a Pendo metadata value', async () => {
+	const sent = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json({}));
+	const value = { plan: 'trial', nested: { quantity: 3 } };
+	await api.metadata.setValue({
+		kind: 'visitor',
+		group: 'custom',
+		id: 'visitor-1',
+		fieldName: 'details',
+		value,
+	});
+	expect(JSON.parse(String(sent.mock.calls[0]?.[1]?.body))).toEqual(value);
+});
+
+it('returns the export status text and content type', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('Complete', {
+			headers: { 'Content-Type': 'text/plain' },
+		}),
+	);
+	await expect(
+		api.segmentExports.getStatus({ segmentId: 'segment-1', jobId: 'job-1' }),
+	).resolves.toEqual({ text: 'Complete', contentType: 'text/plain' });
+});
+
+it('uses the documented CSV type when the report omits a header, and requires a file body', async () => {
+	const encoded = new TextEncoder().encode('id,name\n1,Sample');
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(encoded))
+		.mockResolvedValueOnce(new Response(null))
+		.mockResolvedValueOnce(json({ message: 'unexpected' }));
+	await expect(
+		api.reports.downloadCsv({ reportId: 'report-1' }),
+	).resolves.toMatchObject({ contentType: 'text/csv' });
+	await expect(
+		api.reports.downloadCsv({ reportId: 'report-1' }),
+	).rejects.toThrow(/without a file/);
+	await expect(
+		api.reports.downloadCsv({ reportId: 'report-1' }),
+	).rejects.toThrow(/unexpected document content type/);
 });

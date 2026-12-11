@@ -238,11 +238,22 @@ export function createPendoOperation<Id extends PendoOperationId>(
 			request.xml = true;
 			request.body = rawBody;
 		}
-		if (operation.response === 'file') request.responseType = 'binary';
+		if (operation.response === 'file') {
+			request.responseType = 'binary';
+			if (operation.fileTypes?.length === 1)
+				request.defaultFileType = operation.fileTypes[0];
+		}
 		if (operation.response === 'text') request.responseType = 'text';
 		const { body: result, status } = await makePendoRequest(ctx, request);
 		let response: unknown;
-		if (operation.response === 'empty' || result === undefined) {
+		if (operation.response === 'file') {
+			if (!isBinaryResponse(result) || !result.bytes.length) {
+				throw new Error(`Pendo ${id} answered without a file`);
+			}
+			response = toFileOutput(result.bytes, result.contentType, {
+				filename: fileNameFor(id, result.contentType),
+			});
+		} else if (operation.response === 'empty' || result === undefined) {
 			response = {
 				success: true,
 				status,
@@ -250,13 +261,6 @@ export function createPendoOperation<Id extends PendoOperationId>(
 					? {}
 					: { body: maskPendoOutput(result, ctx.key) }),
 			};
-		} else if (operation.response === 'file') {
-			if (!isBinaryResponse(result) || !result.bytes.length) {
-				throw new Error(`Pendo ${id} answered without a file`);
-			}
-			response = toFileOutput(result.bytes, result.contentType, {
-				filename: fileNameFor(id, result.contentType),
-			});
 		} else {
 			const safe = maskPendoOutput(result, ctx.key);
 			response =

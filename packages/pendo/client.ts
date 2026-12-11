@@ -3,6 +3,13 @@ import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
 import { ApiError } from 'corsair/http';
 import { pendoDefinitions, pendoOperations } from './endpoints/manifest';
 import type { PendoContext } from './index';
+
+// The binder copies this request-local snapshot to the context passed to hooks.
+export const pendoBoundKeyMatches = Symbol('pendoBoundKeyMatches');
+export type PendoBoundKeySnapshot = {
+	[pendoBoundKeyMatches]?: (current: string | undefined) => boolean;
+};
+
 import { maskPendoOutput } from './privacy';
 
 export const PENDO_DEFAULT_TIMEOUT_MS = 60_000;
@@ -56,6 +63,8 @@ export type PendoRequest = {
 	body?: unknown;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary' | 'text';
+	/** Documented fallback when a binary response has no Content-Type header. */
+	defaultFileType?: string;
 	/** Pendo's XLIFF import accepts unwrapped XML. */
 	xml?: boolean;
 	timeoutMs?: number;
@@ -110,7 +119,12 @@ async function requestCredentials(ctx: PendoContext, ingestion: boolean) {
 		: [undefined, undefined];
 	const selectedKey =
 		storedKey || (isDefault(ctx) ? ctx.options.key : undefined);
-	if (ctx.database && !ingestion && selectedKey !== ctx.key) {
+	const matchesBoundKey = ctx[pendoBoundKeyMatches];
+	if (
+		ctx.database &&
+		!ingestion &&
+		!(matchesBoundKey?.(selectedKey) ?? selectedKey === ctx.key)
+	) {
 		throw new Error(
 			'The Pendo account credential changed during request setup',
 		);
@@ -212,7 +226,10 @@ export async function makePendoRequest(
 		});
 		let body: unknown;
 		if (answer.ok && options.responseType === 'text') {
-			body = (await answer.text()) || undefined;
+			body = {
+				text: await answer.text(),
+				contentType: answer.headers.get('Content-Type'),
+			};
 		} else if (
 			answer.ok &&
 			options.responseType === 'binary' &&
@@ -220,17 +237,15 @@ export async function makePendoRequest(
 		) {
 			const bytes = new Uint8Array(await answer.arrayBuffer());
 			if (!bytes.length) return { status: answer.status, body: undefined };
-			const type = answer.headers
-				.get('Content-Type')
-				?.split(';')[0]
-				?.trim()
-				.toLowerCase();
+			const contentType =
+				answer.headers.get('Content-Type') ?? options.defaultFileType;
+			const type = contentType?.split(';')[0]?.trim().toLowerCase();
 			if (!type || type.includes('json') || type.includes('html')) {
 				throw new Error('Pendo returned an unexpected document content type');
 			}
 			body = {
 				bytes,
-				contentType: answer.headers.get('Content-Type'),
+				contentType,
 			};
 		} else {
 			try {
@@ -338,6 +353,7 @@ function replacementKey(
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
+const MAX_ERROR_ECHOES = 256;
 
 /**
  * Email addresses, found as core's pattern (async-core/redact.ts) finds them
@@ -430,16 +446,23 @@ export function withoutRequestData(
 	key?: string,
 	base = '',
 ): ApiError {
-	const sent = [
-		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sentStrings(error.request),
-	].sort((a, b) => b.text.length - a.text.length);
-	const body = maskPendoOutput(
-		scrubContacts(scrubSent(withoutEchoedValues(error.body), sent)),
-		key,
-	);
-	// A proxy can send its own reason phrase: it is scrubbed like the body.
-	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
+	const requestEchoes = sentStrings(error.request);
+	const identifiers = new Set<string>();
+	const diagnostic =
+		requestEchoes && withoutEchoedValues(error.body, identifiers);
+	// Dropping diagnostics keeps work bounded without publishing an unchecked echo.
+	const sent =
+		requestEchoes && requestEchoes.length + identifiers.size <= MAX_ERROR_ECHOES
+			? [
+					...(key ? [{ text: key, wholeWord: false }] : []),
+					...requestEchoes,
+					...Array.from(identifiers, (text) => ({ text, wholeWord: true })),
+				].sort((a, b) => b.text.length - a.text.length)
+			: undefined;
+	const body =
+		sent && maskPendoOutput(scrubContacts(scrubSent(diagnostic, sent)), key);
+	const scrubbedStatus =
+		sent && scrubContacts(scrubSent(error.statusText, sent));
 	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
 	const message = pendoErrorMessage(error.status, statusText, body);
 	return new ApiError(
@@ -595,7 +618,7 @@ function schemaVariants(schema: unknown, depth = 0): WireSchema[] {
 	];
 }
 
-function sentStrings(request: ApiError['request']): SentString[] {
+function sentStrings(request: ApiError['request']): SentString[] | undefined {
 	const found = new Map<string, boolean>();
 	const operation = pendoOperations.find(
 		(item) => item.method === request.method && item.path === request.url,
@@ -662,7 +685,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		secret: boolean,
 		callerMap = false,
 	) => {
-		if (depth > 64 || value === undefined || value === null) return;
+		if (
+			depth > 64 ||
+			found.size > MAX_ERROR_ECHOES ||
+			value === undefined ||
+			value === null
+		)
+			return;
 		if (
 			nodes.some(
 				(node) =>
@@ -682,8 +711,10 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (Array.isArray(value)) {
 			const items = nodes.flatMap((node) => schemaVariants(node.items));
-			for (const item of value)
+			for (const item of value) {
 				visit(item, items, depth + 1, secret, callerMap);
+				if (found.size > MAX_ERROR_ECHOES) break;
+			}
 			return;
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
@@ -770,7 +801,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 
 	visit(request.query, root, 0, false);
 	visit(request.path, root, 0, true);
-	return [...found].map(([text, wholeWord]) => ({ text, wholeWord }));
+	return found.size > MAX_ERROR_ECHOES
+		? undefined
+		: [...found].map(([text, wholeWord]) => ({ text, wholeWord }));
 }
 
 function escapeRegExp(text: string): string {
@@ -805,7 +838,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
 				field,
-				field === 'loc' ? child : scrubSent(child, sent, depth + 1),
+				scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}
@@ -853,17 +886,32 @@ const ECHO_KEYS = new Set([
 
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
-function withoutEchoedValues(body: unknown, depth = 0): unknown {
+function withoutEchoedValues(
+	body: unknown,
+	identifiers: Set<string>,
+	depth = 0,
+): unknown {
 	if (typeof body !== 'object' || body === null) return body;
-	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (depth > MAX_ERROR_DEPTH || identifiers.size > MAX_ERROR_ECHOES)
+		return REDACTED;
 	if (Array.isArray(body)) {
-		return body.map((item) => withoutEchoedValues(item, depth + 1));
+		return body.map((item) =>
+			withoutEchoedValues(item, identifiers, depth + 1),
+		);
 	}
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
 	for (const [key, value] of Object.entries(body)) {
 		if (ECHO_KEYS.has(key)) continue;
-		result[key] = withoutEchoedValues(value, depth + 1);
+		if (/^(?:visitor|account|user)[_-]?ids?$/i.test(key)) {
+			for (const identifier of Array.isArray(value) ? value : [value]) {
+				if (typeof identifier === 'string' || typeof identifier === 'number')
+					identifiers.add(String(identifier));
+				if (identifiers.size > MAX_ERROR_ECHOES) break;
+			}
+			continue;
+		}
+		result[key] = withoutEchoedValues(value, identifiers, depth + 1);
 	}
 	return result;
 }

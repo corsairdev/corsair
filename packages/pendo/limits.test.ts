@@ -93,3 +93,45 @@ describe('contact details in errors', () => {
 		expect(JSON.stringify(clean.body)).toContain('x@y');
 	});
 });
+
+it('drops provider visitor identifiers from diagnostic fields and messages', () => {
+	const error = withoutRequestData(
+		failed(400, undefined, {
+			visitorId: 'visitor-secret-42',
+			message: 'Visitor visitor-secret-42 does not exist',
+			detail: [{ loc: ['body', 'visitor-secret-42'], msg: 'not found' }],
+		}),
+	);
+	expect(error.message).toContain('not found');
+	expect(JSON.stringify(error.body)).toContain('does not exist');
+	expect(`${error.message} ${JSON.stringify(error.body)}`).not.toContain(
+		'visitor-secret-42',
+	);
+});
+
+it('omits diagnostics for bulk input beyond the echo scrub budget', () => {
+	const raw = new ApiError(
+		{
+			method: 'POST',
+			url: '/api/v1/segment/account/upload',
+			body: {
+				accountIds: Array.from(
+					{ length: 1_000 },
+					(_, i) => `account-private-${i}`,
+				),
+			},
+		},
+		{
+			url: 'https://app.eu.pendo.io/api/v1/segment/account/upload',
+			ok: false,
+			status: 400,
+			statusText: 'Invalid account-private-999',
+			body: { message: 'account-private-999 could not be added' },
+		},
+		'Account segment failed',
+	);
+	const error = withoutRequestData(raw);
+	expect(error.status).toBe(400);
+	expect(error.body).toBeUndefined();
+	expect(error.message).not.toContain('account-private-999');
+});
