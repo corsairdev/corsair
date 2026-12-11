@@ -164,3 +164,21 @@ it('falls back to option credentials with a database and prefers stored credenti
 		db.cleanup();
 	}
 });
+
+it('rejects an expired stored OAuth token without a refresh token', async () => {
+	const plugin = pennylane({ authType: 'oauth_2', key: 'mock-default-option' });
+	await expect(
+		keyBuilderOf(plugin)(
+			{
+				authType: 'oauth_2',
+				tenantId: 'default',
+				keys: {
+					get_access_token: async () => 'mock-expired-token',
+					get_refresh_token: async () => null,
+					get_expires_at: async () => '1',
+				},
+			},
+			'endpoint',
+		),
+	).rejects.toBeInstanceOf(AuthMissingError);
+});
