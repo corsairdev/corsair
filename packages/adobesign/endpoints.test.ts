@@ -300,6 +300,7 @@ it('resolves the stored credential and regional origin independently', async () 
 	);
 	const { adobesign } = await import('./index');
 	const testDb = createTestDatabase();
+	let overrideKey = false;
 	try {
 		await createIntegrationAndAccount(testDb.db, 'adobesign', 'default');
 		const corsair = createCorsair({
@@ -307,6 +308,20 @@ it('resolves the stored credential and regional origin independently', async () 
 				adobesign({
 					apiOrigin: 'https://api.na1.adobesign.com',
 					key: 'mock-options-credential',
+					hooks: {
+						agreements: {
+							list: {
+								before: (ctx, args) => ({
+									ctx: {
+										...ctx,
+										key: overrideKey ? 'mock-hook-credential' : ctx.key,
+									},
+									args,
+									continue: true,
+								}),
+							},
+						},
+					},
 				}),
 			],
 			database: testDb.db,
@@ -320,6 +335,7 @@ it('resolves the stored credential and regional origin independently', async () 
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(response())
 			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response())
 			.mockResolvedValueOnce(response());
 		await corsair.adobesign.api.agreements.list({});
 		const keys = corsair.adobesign.keys;
@@ -328,18 +344,26 @@ it('resolves the stored credential and regional origin independently', async () 
 		await corsair.adobesign.api.agreements.list({});
 		await keys.set_api_origin('https://api.eu1.adobesign.com');
 		await corsair.adobesign.api.agreements.list({});
-		const expected = (kind: 'options' | 'stored') =>
+		overrideKey = true;
+		await corsair.adobesign.api.agreements.list({});
+		const expected = (kind: 'options' | 'stored' | 'hook') =>
 			'Bearer mock-' + kind + '-credential';
 		expect(
 			outgoing.mock.calls.map(([, init]) =>
 				new Headers(init?.headers).get('authorization'),
 			),
-		).toEqual([expected('options'), expected('stored'), expected('stored')]);
+		).toEqual([
+			expected('options'),
+			expected('stored'),
+			expected('stored'),
+			expected('hook'),
+		]);
 		expect(
 			outgoing.mock.calls.map(([target]) => new URL(String(target)).origin),
 		).toEqual([
 			'https://api.na1.adobesign.com',
 			'https://api.na1.adobesign.com',
+			'https://api.eu1.adobesign.com',
 			'https://api.eu1.adobesign.com',
 		]);
 	} finally {

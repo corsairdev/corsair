@@ -6,6 +6,13 @@ import {
 	adobesignOperations,
 } from './endpoints/manifest';
 import type { AdobeSignContext } from './index';
+
+// The binder copies this request-local snapshot to the context passed to hooks.
+export const adobesignBoundKeyMatches = Symbol('adobesignBoundKeyMatches');
+export type AdobeSignBoundKeySnapshot = {
+	[adobesignBoundKeyMatches]?: (current: string | undefined) => boolean;
+};
+
 import { maskAdobeSignOutput } from './privacy';
 
 export const ADOBESIGN_DEFAULT_TIMEOUT_MS = 60_000;
@@ -107,7 +114,11 @@ async function accountOrigin(
 	const selectedKey =
 		storedKey ||
 		((ctx.tenantId ?? 'default') === 'default' ? ctx.options.key : undefined);
-	if (ctx.database && selectedKey !== ctx.key) {
+	const matchesBoundKey = ctx[adobesignBoundKeyMatches];
+	if (
+		ctx.database &&
+		!(matchesBoundKey?.(selectedKey) ?? selectedKey === ctx.key)
+	) {
 		throw new Error(
 			'The AdobeSign account credential changed during request setup',
 		);

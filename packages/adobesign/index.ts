@@ -11,7 +11,8 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { tryGetStoredKey } from './client';
+import type { AdobeSignBoundKeySnapshot } from './client';
+import { adobesignBoundKeyMatches, tryGetStoredKey } from './client';
 import {
 	adobesignEndpointSchemas,
 	adobesignEndpointsNested,
@@ -53,7 +54,8 @@ export type AdobeSignContext = CorsairPluginContext<
 	AdobeSignPluginOptions,
 	undefined,
 	typeof adobesignAuthConfig
->;
+> &
+	AdobeSignBoundKeySnapshot;
 
 export type AdobeSignKeyBuilderContext = KeyBuilderContext<
 	AdobeSignPluginOptions,
@@ -149,10 +151,15 @@ export function adobesign<const T extends AdobeSignPluginOptions>(
 				return clientId ? JSON.stringify({ webhookId, clientId, token }) : '';
 			}
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
-			if (storedKey) return storedKey;
-			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
-				return options.key;
-			throw new AuthMissingError('adobesign', 'api_key');
+			const selectedKey =
+				storedKey ||
+				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+			if (!selectedKey) throw new AuthMissingError('adobesign', 'api_key');
+			Object.assign(ctx, {
+				[adobesignBoundKeyMatches]: (current: string | undefined) =>
+					current === selectedKey,
+			});
+			return selectedKey;
 		},
 	} satisfies InternalAdobeSignPlugin;
 }
