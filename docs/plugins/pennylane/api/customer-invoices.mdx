@@ -1,0 +1,2041 @@
+---
+title: "Pennylane API: Customer Invoices"
+sidebarTitle: "Customer Invoices"
+description: "Pennylane API reference for Customer Invoices: 18 `pennylane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pennylane API reference](/plugins/pennylane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customerInvoices.create`
+
+This endpoint allows you to create a draft or finalized customer invoice or credit note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.customerInvoices.create({
+	data: {
+		date: '2023-08-30',
+		deadline: '2023-08-30',
+		customer_id: 42,
+		draft: true,
+		invoice_lines: [{ product_id: 42, quantity: 12 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date: string,
+  deadline: string,
+  customer_id: number,
+  customer_invoice_template_id?: number,
+  sale_type?: goods | services | goods_and_services | never | null,
+  pdf_invoice_free_text?: string | null,
+  pdf_invoice_subject?: string | null,
+  pdf_description?: string | null,
+  currency?: EUR | USD | GBP | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHE | CHF | CLF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | FJD | FKP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | UYU | UZS | VEF | VES | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL,
+  special_mention?: string | null,
+  language?: fr_FR | en_GB | de_DE | es_ES,
+  discount?: {
+    type: absolute | relative,
+    value: string
+  },
+  invoice_line_sections?: {
+    title?: string,
+    description?: string,
+    rank: number
+  }[],
+  label?: string | null,
+  custom_fields?: {
+    name: string,
+    value: string | null | string[]
+  }[],
+  external_reference?: string,
+  purchase_order_reference?: string | null,
+  contract_reference?: string | null,
+  sales_order_reference?: string | null,
+  draft: true,
+  invoice_lines: (
+    {
+      product_id: number,
+      label?: string,
+      ledger_account_id?: number,
+      substance?: (goods | services)& any,
+      raw_currency_unit_price?: string,
+      unit?: string,
+      vat_rate?: FR_1_05 | FR_1_75 | FR_09 | FR_21 | FR_40 | FR_50 | FR_55 | FR_60 | FR_65 | FR_85 | FR_92 | FR_100 | FR_130 | FR_15_385 | FR_160 | FR_196 | FR_200 | AD_10 | AD_45 | AD_95 | AT_100 | AT_130 | AT_190 | AT_200 | BE_60 | BE_120 | BE_210 | BG_90 | BG_200 | CH_25 | CH_37 | CH_77 | CH_26 | CH_38 | CH_81 | CY_30 | CY_50 | CY_80 | CY_90 | CY_190 | CZ_100 | CZ_120 | CZ_150 | CZ_210 | DE_70 | DE_190 | DK_250 | EE_90 | EE_200 | EE_220 | EE_240 | ES_40 | ES_70 | ES_100 | ES_210 | FI_100 | FI_135 | FI_140 | FI_240 | FI_255 | GB_50 | GB_200 | GR_60 | GR_130 | GR_170 | GR_240 | GR_40 | HR_50 | HR_130 | HR_250 | HU_50 | HU_180 | HU_270 | IE_48 | IE_90 | IE_135 | IE_210 | IE_230 | IT_40 | IT_50 | IT_100 | IT_220 | LT_50 | LT_90 | LT_120 | LT_210 | LU_30 | LU_70 | LU_80 | LU_120 | LU_130 | LU_140 | LU_160 | LU_170 | LV_50 | LV_120 | LV_210 | MC_09 | MC_21 | MC_55 | MC_85 | MC_100 | MC_200 | MT_50 | MT_70 | MT_120 | MT_180 | MU_150 | NL_90 | NL_210 | PL_50 | PL_80 | PL_230 | PT_60 | PT_130 | PT_160 | PT_180 | PT_220 | PT_230 | RO_50 | RO_90 | RO_110 | RO_190 | RO_210 | SE_60 | SE_120 | SE_250 | SI_50 | SI_95 | SI_220 | SK_50 | SK_100 | SK_190 | SK_200 | SK_230 | NO_120 | NO_150 | NO_250 | DE_70_BU0002 | DE_190_BU0003 | DE_70_BU0008 | DE_190_BU0009 | DE_intracom_70_BU0012 | DE_intracom_190_BU0013 | DE_190_electronic_BU0226 | exempt | DE_intracom_exempt_BU0011 | DE_intracom_exempt_BU0047 | DE_intracom_exempt_BU0233 | DE_exempt_BU0001 | DE_exempt_BU0181 | DE_exempt_BU0490 | intracom_21 | intracom_55 | intracom_85 | intracom_100 | crossborder | ES_intracom_sales_goods | ES_intracom_sales_services | DE_intracom_70_BU0018 | DE_intracom_190_BU0019 | DE_intracom_190_BU0506 | extracom | DE_extracom_BU0173 | DE_extracom_BU0191 | DE_extracom_190_BU0511 | ES_isp_sales | ES_suplido | FR_21_construction | FR_85_construction | FR_100_construction | FR_200_construction | DE_exempt_construction_BU0046 | DE_70_construction_BU0091 | DE_190_construction_BU0094 | DE_190_construction_BU0526 | DE_190_construction_BU0546 | ES_isp_purchases_210 | ES_isp_purchases_100 | mixed,
+      quantity: number,
+      section_rank?: number,
+      discount?: {
+        type: absolute | relative,
+        value: string & any
+      },
+      description?: string | null,
+      custom_fields?: {
+        name: string,
+        value: string | null | string[]
+      }[],
+      ean_code?: string | null,
+      performance_period?: {
+        start_date?: string | null,
+        end_date: string,
+        date_type: delivery_date | service_date | delivery_period | service_period
+      } | never | null
+    } | {
+      label: string,
+      ledger_account_id?: number,
+      substance?: (goods | services)& any,
+      raw_currency_unit_price: string,
+      unit: string,
+      vat_rate: FR_1_05 | FR_1_75 | FR_09 | FR_21 | FR_40 | FR_50 | FR_55 | FR_60 | FR_65 | FR_85 | FR_92 | FR_100 | FR_130 | FR_15_385 | FR_160 | FR_196 | FR_200 | AD_10 | AD_45 | AD_95 | AT_100 | AT_130 | AT_190 | AT_200 | BE_60 | BE_120 | BE_210 | BG_90 | BG_200 | CH_25 | CH_37 | CH_77 | CH_26 | CH_38 | CH_81 | CY_30 | CY_50 | CY_80 | CY_90 | CY_190 | CZ_100 | CZ_120 | CZ_150 | CZ_210 | DE_70 | DE_190 | DK_250 | EE_90 | EE_200 | EE_220 | EE_240 | ES_40 | ES_70 | ES_100 | ES_210 | FI_100 | FI_135 | FI_140 | FI_240 | FI_255 | GB_50 | GB_200 | GR_60 | GR_130 | GR_170 | GR_240 | GR_40 | HR_50 | HR_130 | HR_250 | HU_50 | HU_180 | HU_270 | IE_48 | IE_90 | IE_135 | IE_210 | IE_230 | IT_40 | IT_50 | IT_100 | IT_220 | LT_50 | LT_90 | LT_120 | LT_210 | LU_30 | LU_70 | LU_80 | LU_120 | LU_130 | LU_140 | LU_160 | LU_170 | LV_50 | LV_120 | LV_210 | MC_09 | MC_21 | MC_55 | MC_85 | MC_100 | MC_200 | MT_50 | MT_70 | MT_120 | MT_180 | MU_150 | NL_90 | NL_210 | PL_50 | PL_80 | PL_230 | PT_60 | PT_130 | PT_160 | PT_180 | PT_220 | PT_230 | RO_50 | RO_90 | RO_110 | RO_190 | RO_210 | SE_60 | SE_120 | SE_250 | SI_50 | SI_95 | SI_220 | SK_50 | SK_100 | SK_190 | SK_200 | SK_230 | NO_120 | NO_150 | NO_250 | DE_70_BU0002 | DE_190_BU0003 | DE_70_BU0008 | DE_190_BU0009 | DE_intracom_70_BU0012 | DE_intracom_190_BU0013 | DE_190_electronic_BU0226 | exempt | DE_intracom_exempt_BU0011 | DE_intracom_exempt_BU0047 | DE_intracom_exempt_BU0233 | DE_exempt_BU0001 | DE_exempt_BU0181 | DE_exempt_BU0490 | intracom_21 | intracom_55 | intracom_85 | intracom_100 | crossborder | ES_intracom_sales_goods | ES_intracom_sales_services | DE_intracom_70_BU0018 | DE_intracom_190_BU0019 | DE_intracom_190_BU0506 | extracom | DE_extracom_BU0173 | DE_extracom_BU0191 | DE_extracom_190_BU0511 | ES_isp_sales | ES_suplido | FR_21_construction | FR_85_construction | FR_100_construction | FR_200_construction | DE_exempt_construction_BU0046 | DE_70_construction_BU0091 | DE_190_construction_BU0094 | DE_190_construction_BU0526 | DE_190_construction_BU0546 | ES_isp_purchases_210 | ES_isp_purchases_100 | mixed,
+      quantity: number,
+      section_rank?: number,
+      discount?: {
+        type: absolute | relative,
+        value: string & any
+      },
+      description?: string | null,
+      custom_fields?: {
+        name: string,
+        value: string | null | string[]
+      }[],
+      ean_code?: string | null,
+      performance_period?: {
+        start_date?: string | null,
+        end_date: string,
+        date_type: delivery_date | service_date | delivery_period | service_period
+      } | never | null
+    }
+  )[],
+  installments?: {
+    deadline: string,
+    amount: string & any,
+    payment_methods?: (transfer | e_transfer | credit_card | sepa | cheque | cash | lcr | pro_account_pos)[]
+  }[]
+} | {
+  date: string,
+  deadline: string,
+  customer_id: number,
+  customer_invoice_template_id?: number,
+  sale_type?: goods | services | goods_and_services | never | null,
+  pdf_invoice_free_text?: string | null,
+  pdf_invoice_subject?: string | null,
+  pdf_description?: string | null,
+  currency?: EUR | USD | GBP | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHE | CHF | CLF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | FJD | FKP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | UYU | UZS | VEF | VES | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMK | ZMW | ZWL,
+  special_mention?: string | null,
+  language?: fr_FR | en_GB | de_DE | es_ES,
+  label?: string | null,
+  discount?: {
+    type: absolute | relative,
+    value: string
+  },
+  invoice_line_sections?: {
+    title?: string,
+    description?: string,
+    rank: number
+  }[],
+  custom_fields?: {
+    name: string,
+    value: string | null | string[]
+  }[],
+  external_reference?: string,
+  purchase_order_reference?: string | null,
+  contract_reference?: string | null,
+  sales_order_reference?: string | null,
+  draft?: false,
+  transaction_reference?: {
+    banking_provider: stripe | gocardless | bank | budgetinsight | helloasso,
+    provider_field_name: payment_id | charge_id | report_id | webid | label | order_id,
+    provider_field_value: string
+  },
+  invoice_lines: (
+    {
+      product_id: number,
+      label?: string,
+      ledger_account_id?: number,
+      substance?: (goods | services)& any,
+      raw_currency_unit_price?: string,
+      unit?: string,
+      vat_rate?: FR_1_05 | FR_1_75 | FR_09 | FR_21 | FR_40 | FR_50 | FR_55 | FR_60 | FR_65 | FR_85 | FR_92 | FR_100 | FR_130 | FR_15_385 | FR_160 | FR_196 | FR_200 | AD_10 | AD_45 | AD_95 | AT_100 | AT_130 | AT_190 | AT_200 | BE_60 | BE_120 | BE_210 | BG_90 | BG_200 | CH_25 | CH_37 | CH_77 | CH_26 | CH_38 | CH_81 | CY_30 | CY_50 | CY_80 | CY_90 | CY_190 | CZ_100 | CZ_120 | CZ_150 | CZ_210 | DE_70 | DE_190 | DK_250 | EE_90 | EE_200 | EE_220 | EE_240 | ES_40 | ES_70 | ES_100 | ES_210 | FI_100 | FI_135 | FI_140 | FI_240 | FI_255 | GB_50 | GB_200 | GR_60 | GR_130 | GR_170 | GR_240 | GR_40 | HR_50 | HR_130 | HR_250 | HU_50 | HU_180 | HU_270 | IE_48 | IE_90 | IE_135 | IE_210 | IE_230 | IT_40 | IT_50 | IT_100 | IT_220 | LT_50 | LT_90 | LT_120 | LT_210 | LU_30 | LU_70 | LU_80 | LU_120 | LU_130 | LU_140 | LU_160 | LU_170 | LV_50 | LV_120 | LV_210 | MC_09 | MC_21 | MC_55 | MC_85 | MC_100 | MC_200 | MT_50 | MT_70 | MT_120 | MT_180 | MU_150 | NL_90 | NL_210 | PL_50 | PL_80 | PL_230 | PT_60 | PT_130 | PT_160 | PT_180 | PT_220 | PT_230 | RO_50 | RO_90 | RO_110 | RO_190 | RO_210 | SE_60 | SE_120 | SE_250 | SI_50 | SI_95 | SI_220 | SK_50 | SK_100 | SK_190 | SK_200 | SK_230 | NO_120 | NO_150 | NO_250 | DE_70_BU0002 | DE_190_BU0003 | DE_70_BU0008 | DE_190_BU0009 | DE_intracom_70_BU0012 | DE_intracom_190_BU0013 | DE_190_electronic_BU0226 | exempt | DE_intracom_exempt_BU0011 | DE_intracom_exempt_BU0047 | DE_intracom_exempt_BU0233 | DE_exempt_BU0001 | DE_exempt_BU0181 | DE_exempt_BU0490 | intracom_21 | intracom_55 | intracom_85 | intracom_100 | crossborder | ES_intracom_sales_goods | ES_intracom_sales_services | DE_intracom_70_BU0018 | DE_intracom_190_BU0019 | DE_intracom_190_BU0506 | extracom | DE_extracom_BU0173 | DE_extracom_BU0191 | DE_extracom_190_BU0511 | ES_isp_sales | ES_suplido | FR_21_construction | FR_85_construction | FR_100_construction | FR_200_construction | DE_exempt_construction_BU0046 | DE_70_construction_BU0091 | DE_190_construction_BU0094 | DE_190_construction_BU0526 | DE_190_construction_BU0546 | ES_isp_purchases_210 | ES_isp_purchases_100 | mixed,
+      quantity: number,
+      section_rank?: number,
+      discount?: {
+        type: absolute | relative,
+        value: string & any
+      },
+      description?: string | null,
+      imputation_dates?: {
+        start_date: string,
+        end_date: string
+      } | null,
+      ean_code?: string | null,
+      performance_period?: {
+        start_date?: string | null,
+        end_date: string,
+        date_type: delivery_date | service_date | delivery_period | service_period
+      } | never | null
+    } | {
+      label: string,
+      ledger_account_id?: number,
+      substance?: (goods | services)& any,
+      raw_currency_unit_price: string,
+      unit: string,
+      vat_rate: FR_1_05 | FR_1_75 | FR_09 | FR_21 | FR_40 | FR_50 | FR_55 | FR_60 | FR_65 | FR_85 | FR_92 | FR_100 | FR_130 | FR_15_385 | FR_160 | FR_196 | FR_200 | AD_10 | AD_45 | AD_95 | AT_100 | AT_130 | AT_190 | AT_200 | BE_60 | BE_120 | BE_210 | BG_90 | BG_200 | CH_25 | CH_37 | CH_77 | CH_26 | CH_38 | CH_81 | CY_30 | CY_50 | CY_80 | CY_90 | CY_190 | CZ_100 | CZ_120 | CZ_150 | CZ_210 | DE_70 | DE_190 | DK_250 | EE_90 | EE_200 | EE_220 | EE_240 | ES_40 | ES_70 | ES_100 | ES_210 | FI_100 | FI_135 | FI_140 | FI_240 | FI_255 | GB_50 | GB_200 | GR_60 | GR_130 | GR_170 | GR_240 | GR_40 | HR_50 | HR_130 | HR_250 | HU_50 | HU_180 | HU_270 | IE_48 | IE_90 | IE_135 | IE_210 | IE_230 | IT_40 | IT_50 | IT_100 | IT_220 | LT_50 | LT_90 | LT_120 | LT_210 | LU_30 | LU_70 | LU_80 | LU_120 | LU_130 | LU_140 | LU_160 | LU_170 | LV_50 | LV_120 | LV_210 | MC_09 | MC_21 | MC_55 | MC_85 | MC_100 | MC_200 | MT_50 | MT_70 | MT_120 | MT_180 | MU_150 | NL_90 | NL_210 | PL_50 | PL_80 | PL_230 | PT_60 | PT_130 | PT_160 | PT_180 | PT_220 | PT_230 | RO_50 | RO_90 | RO_110 | RO_190 | RO_210 | SE_60 | SE_120 | SE_250 | SI_50 | SI_95 | SI_220 | SK_50 | SK_100 | SK_190 | SK_200 | SK_230 | NO_120 | NO_150 | NO_250 | DE_70_BU0002 | DE_190_BU0003 | DE_70_BU0008 | DE_190_BU0009 | DE_intracom_70_BU0012 | DE_intracom_190_BU0013 | DE_190_electronic_BU0226 | exempt | DE_intracom_exempt_BU0011 | DE_intracom_exempt_BU0047 | DE_intracom_exempt_BU0233 | DE_exempt_BU0001 | DE_exempt_BU0181 | DE_exempt_BU0490 | intracom_21 | intracom_55 | intracom_85 | intracom_100 | crossborder | ES_intracom_sales_goods | ES_intracom_sales_services | DE_intracom_70_BU0018 | DE_intracom_190_BU0019 | DE_intracom_190_BU0506 | extracom | DE_extracom_BU0173 | DE_extracom_BU0191 | DE_extracom_190_BU0511 | ES_isp_sales | ES_suplido | FR_21_construction | FR_85_construction | FR_100_construction | FR_200_construction | DE_exempt_construction_BU0046 | DE_70_construction_BU0091 | DE_190_construction_BU0094 | DE_190_construction_BU0526 | DE_190_construction_BU0546 | ES_isp_purchases_210 | ES_isp_purchases_100 | mixed,
+      quantity: number,
+      section_rank?: number,
+      discount?: {
+        type: absolute | relative,
+        value: string & any
+      },
+      description?: string | null,
+      imputation_dates?: {
+        start_date: string,
+        end_date: string
+      } | null,
+      ean_code?: string | null,
+      performance_period?: {
+        start_date?: string | null,
+        end_date: string,
+        date_type: delivery_date | service_date | delivery_period | service_period
+      } | never | null
+    }
+  )[],
+  installments?: {
+    deadline: string,
+    amount: string & any,
+    payment_methods?: (transfer | e_transfer | credit_card | sepa | cheque | cash | lcr | pro_account_pos)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Invoice identifier |
+| `label` | `string \| null \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `string \| null` | No | Invoice amount (total value of the invoice in euros. If the currency is euro, `currency_amount` and `amount` are identical) |
+| `currency_amount` | `string \| null` | No | Invoice currency amount (total value of the invoice in the currency of the invoice) |
+| `currency_amount_before_tax` | `string \| null` | No | Invoice currency amount before tax (total value before tax of the invoice in the currency of the invoice) |
+| `exchange_rate` | `string \| null` | No | Invoice exchange rate (used to convert the invoice to euros. If the invoice currency is euro it will be 1.0) |
+| `date` | `string \| null \| null` | No | Invoice issue date (ISO 8601) |
+| `deadline` | `string \| null \| null` | No | Invoice payment deadline (ISO 8601) |
+| `performance_date` | `string \| null \| null` | No | End date of the performance period of the first invoice line that has one (ISO 8601). Used for German VAT accounting (Leistungsdatum). Null if the company does not use German accounting, or if no invoice line has a performance period. |
+| `currency_tax` | `string \| null` | No | Invoice taxable amount (in invoice currency) |
+| `tax` | `string \| null` | No | Invoice taxable amount (in euros). If the currency is euro, `currency_tax` and `tax` are identical. |
+| `language` | `string \| null` | No | The local default is based on the thirdparty (customer / supplier ) billing_language . In case the customer is not present, we will default to the company locale. |
+| `paid` | `boolean \| null` | No | Invoice paid status (set to True if the invoice is paid) |
+| `status` | `string \| null` | No | — |
+| `email_status` | `string \| null` | No | Whether the invoice was sent to the customer by email, from the app or with `send_by_email`. It is the same sending status as in the app. - `not_sent`: no email was sent and the invoice was not marked as sent. - `sent`: an email was sent, or the invoice was marked as sent in the app. - `opened`: the customer opened the latest email. - `error`: the latest email could not be delivered (for example a bounce or a spam report). The status follows the latest email. It changes after a `204` response from `send_by_email`, usually within about one minute, once the email provider confirms the sending. The delay depends on the provider. Until then, it stays `not_sent`. An email the provider refuses before sending also leaves it at `not_sent`. Sending an invoice again is not blocked: read this field before you call `send_by_email` to avoid sending the same invoice twice. Invoices sent through e-invoicing are not covered: see `e_invoicing.status`. |
+| `discount` | `object \| null` | No | — |
+| `ledger_entry` | `object \| null` | No | — |
+| `public_file_url` | `string \| null \| null` | No | Public URL of the invoice file. The URL will expire after 30 minutes. May be null if the PDF has not been generated yet (for example right after creation or finalization); fetch the invoice again to get the URL once it is available. |
+| `filename` | `string \| null \| null` | No | Name of the file attached to the invoice. May be null immediately after creation if the PDF has not been generated yet; fetch the invoice again to get the filename once it is available. |
+| `remaining_amount_with_tax` | `string \| null \| null` | No | The remaining amount with VAT to pay for the invoice to be considered paid |
+| `remaining_amount_without_tax` | `string \| null \| null` | No | The remaining amount without VAT to pay for the invoice to be considered paid |
+| `draft` | `boolean \| null` | No | Indicates if the invoice is in draft (has not been finalized) |
+| `special_mention` | `string \| null \| null` | No | Additional details |
+| `sale_type` | `string \| string \| null \| null` | No | Type of sale printed on the invoice (Type de vente). `goods` is a supply of goods, `services` is a supply of services, and `goods_and_services` is both. `null` means the type has not been chosen. This is not invoice line `substance`. |
+| `customer` | `object \| null` | No | — |
+| `payment_method_ledger_account` | `object \| null` | No | Ledger account used for reconciliation by payment method. When present, the receivable was transferred to this account. |
+| `invoice_line_sections` | `object \| null` | No | — |
+| `invoice_lines` | `object \| null` | No | — |
+| `custom_header_fields` | `object \| null` | No | — |
+| `categories` | `object \| null` | No | — |
+| `pdf_invoice_free_text` | `string \| null` | No | — |
+| `pdf_invoice_subject` | `string \| null` | No | — |
+| `pdf_description` | `string \| null \| null` | No | — |
+| `billing_subscription` | `object \| null` | No | — |
+| `credited_invoice` | `object \| null` | No | The credited invoice if the invoice is a credit note. |
+| `customer_invoice_template` | `object \| null` | No | — |
+| `transaction_reference` | `object \| null` | No | This reconciles the invoice with a transaction. See documentation about [automatic payment matching](https://pennylane.readme.io/v2.0/docs/automating-payment-matching). |
+| `payments` | `object \| null` | No | — |
+| `matched_transactions` | `object \| null` | No | — |
+| `appendices` | `object \| null` | No | — |
+| `installments` | `object \| null` | No | Link to the installments of the invoice. |
+| `quote` | `object \| null` | No | The quote at the origin of the invoice |
+| `external_reference` | `string \| null` | No | The unique external reference that was assigned during creation either by you or Pennylane. (Same attribute as `external_id` in the API v1) |
+| `purchase_order_reference` | `string \| null \| null` | No | Buyer's purchase order reference (e-invoice field BT-13). Maximum 50 characters. |
+| `contract_reference` | `string \| null \| null` | No | Contract reference (e-invoice field BT-12). Maximum 50 characters. |
+| `sales_order_reference` | `string \| null \| null` | No | Seller's sales order reference (e-invoice field BT-14). Maximum 50 characters. |
+| `seller_identifiers` | `object[] \| null` | No | Seller identifiers sent in the e-invoice (e-invoice field BT-29). Empty when the invoice has none. |
+| `electronic_billing_address` | `string \| null \| null` | No | The electronic billing address used for the e-invoicing routing of this invoice. The address comes from the e-invoicing directory, for example `123456789` or `123456789_00012`. It is null when: - the invoice is imported without a conversion to an e-invoice. - the company could not send e-invoices when the invoice was finalized. - the customer has no electronic billing address and no SIREN, such as an individual. - the invoice is a draft. - the imported e-invoice file is still being processed. It is set later when: - the draft invoice is finalized. - the imported e-invoice file is processed. |
+| `e_invoicing` | `object \| null` | No | E-invoicing lifecycle information managed by the PA. Contains the current status and associated reason when applicable. This field is only present for invoices sent through e-invoicing. |
+| `custom_fields` | `object[] \| null` | No | Values of the header and footer custom fields set up in the company settings, one item per custom field, where `name` is its `api_name`. These are not the free-text lines of `custom_header_fields` on invoices. Only custom fields shown on this document type are returned. |
+| `factur_x` | `boolean \| null` | No | Whether the attached invoice file is a Factur-X document (a PDF/A-3 with an embedded structured XML). |
+| `schematron_validation_status` | `string \| null \| null` | No | Result of Schematron structural validation for Factur-X invoices. Only relevant when `factur_x` is true, null otherwise. |
+| `archived_at` | `string \| null \| null` | No | The time the invoice has been archived |
+| `created_at` | `string \| null` | No | The time the invoice has been created |
+| `updated_at` | `string \| null` | No | The last time the invoice has been updated |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  type?: string | null,
+  value?: string & any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ledger_entry full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_ledger_account full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="invoice_line_sections full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoice_lines full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_header_fields full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_subscription full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="credited_invoice full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customer_invoice_template full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transaction_reference full type">
+
+```text
+{
+  banking_provider?: string | null,
+  provider_field_name?: string | null,
+  provider_field_value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="matched_transactions full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appendices full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="installments full type">
+
+```text
+{
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="quote full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="seller_identifiers full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | null,
+  reason?: string | null | null,
+  flow?: {
+    id?: string | null
+  } | null | null,
+  lifecycle_events?: {
+    type?: string | null,
+    timestamp?: string | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null | string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createComments
+
+`customerInvoices.createComments`
+
+Add a comment to a customer invoice. The comment appears in the Comments section of the invoice in Pennylane, authored by the user who granted the access token. Access tokens that are not issued to a user are rejected with a 403. The content is stored as plain text. Mentions and rich text are not supported. A content made only of Unicode whitespace, such as no-break spaces, is rejected with a 422. This request is not idempotent: each call adds a new comment, so retrying after a timeout can create a duplicate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.customerInvoices.createComments({ customer_invoice_id: 123, content: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_invoice_id` | `number` | Yes | The unique identifier of the customer invoice. |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `content` | `string & string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Comment identifier |
+| `content` | `string \| null` | No | Plain text of the comment. |
+| `user` | `object \| null` | No | Author of the comment. `null` when the comment was not written by a user. |
+| `created_at` | `string \| null` | No | The time the comment was added |
+| `updated_at` | `string \| null` | No | The last time the comment has been updated, for example when its author edits it in Pennylane. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMatchedTransactions
+
+`customerInvoices.createMatchedTransactions`
+
+This endpoint allows you to match a transaction to a customer invoice. It is not applicable for draft invoices. You can match one transaction with one customer invoice at a time. To match multiple transactions to a customer invoice, you need to call this endpoint multiple times. It's possible to match a transaction to multiple customer invoices too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.customerInvoices.createMatchedTransactions({ customer_invoice_id: 123, transaction_id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_invoice_id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `transaction_id` | `number` | Yes | ID of the transaction |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pennylane accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`customerInvoices.delete`
+
+Delete a draft customer invoice or draft credit note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.customerInvoices.delete({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the customer invoice |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pennylane accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMatchedTransactions
+
+`customerInvoices.deleteMatchedTransactions`
+
+This endpoint allows you to unmatch a transaction to a customer invoice. It is not applicable for draft invoices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.customerInvoices.deleteMatchedTransactions({ customer_invoice_id: 123, id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_invoice_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pennylane accepted the call; it answered with no body. |
+
+
+
+---
+
+## finalize
+
+`customerInvoices.finalize`
+
+Convert the draft customer invoice or credit note into a finalized one. Once finalized, the resource can no longer be edited. Finalizing requires an `invoice` numbering. `GET /api/external/v2/numberings` lists whether it is configured.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.customerInvoices.finalize({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the customer invoice |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Invoice identifier |
+| `label` | `string \| null \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `string \| null` | No | Invoice amount (total value of the invoice in euros. If the currency is euro, `currency_amount` and `amount` are identical) |
+| `currency_amount` | `string \| null` | No | Invoice currency amount (total value of the invoice in the currency of the invoice) |
+| `currency_amount_before_tax` | `string \| null` | No | Invoice currency amount before tax (total value before tax of the invoice in the currency of the invoice) |
+| `exchange_rate` | `string \| null` | No | Invoice exchange rate (used to convert the invoice to euros. If the invoice currency is euro it will be 1.0) |
+| `date` | `string \| null \| null` | No | Invoice issue date (ISO 8601) |
+| `deadline` | `string \| null \| null` | No | Invoice payment deadline (ISO 8601) |
+| `performance_date` | `string \| null \| null` | No | End date of the performance period of the first invoice line that has one (ISO 8601). Used for German VAT accounting (Leistungsdatum). Null if the company does not use German accounting, or if no invoice line has a performance period. |
+| `currency_tax` | `string \| null` | No | Invoice taxable amount (in invoice currency) |
+| `tax` | `string \| null` | No | Invoice taxable amount (in euros). If the currency is euro, `currency_tax` and `tax` are identical. |
+| `language` | `string \| null` | No | The local default is based on the thirdparty (customer / supplier ) billing_language . In case the customer is not present, we will default to the company locale. |
+| `paid` | `boolean \| null` | No | Invoice paid status (set to True if the invoice is paid) |
+| `status` | `string \| null` | No | — |
+| `email_status` | `string \| null` | No | Whether the invoice was sent to the customer by email, from the app or with `send_by_email`. It is the same sending status as in the app. - `not_sent`: no email was sent and the invoice was not marked as sent. - `sent`: an email was sent, or the invoice was marked as sent in the app. - `opened`: the customer opened the latest email. - `error`: the latest email could not be delivered (for example a bounce or a spam report). The status follows the latest email. It changes after a `204` response from `send_by_email`, usually within about one minute, once the email provider confirms the sending. The delay depends on the provider. Until then, it stays `not_sent`. An email the provider refuses before sending also leaves it at `not_sent`. Sending an invoice again is not blocked: read this field before you call `send_by_email` to avoid sending the same invoice twice. Invoices sent through e-invoicing are not covered: see `e_invoicing.status`. |
+| `discount` | `object \| null` | No | — |
+| `ledger_entry` | `object \| null` | No | — |
+| `public_file_url` | `string \| null \| null` | No | Public URL of the invoice file. The URL will expire after 30 minutes. May be null if the PDF has not been generated yet (for example right after creation or finalization); fetch the invoice again to get the URL once it is available. |
+| `filename` | `string \| null \| null` | No | Name of the file attached to the invoice. May be null immediately after creation if the PDF has not been generated yet; fetch the invoice again to get the filename once it is available. |
+| `remaining_amount_with_tax` | `string \| null \| null` | No | The remaining amount with VAT to pay for the invoice to be considered paid |
+| `remaining_amount_without_tax` | `string \| null \| null` | No | The remaining amount without VAT to pay for the invoice to be considered paid |
+| `draft` | `boolean \| null` | No | Indicates if the invoice is in draft (has not been finalized) |
+| `special_mention` | `string \| null \| null` | No | Additional details |
+| `sale_type` | `string \| string \| null \| null` | No | Type of sale printed on the invoice (Type de vente). `goods` is a supply of goods, `services` is a supply of services, and `goods_and_services` is both. `null` means the type has not been chosen. This is not invoice line `substance`. |
+| `customer` | `object \| null` | No | — |
+| `payment_method_ledger_account` | `object \| null` | No | Ledger account used for reconciliation by payment method. When present, the receivable was transferred to this account. |
+| `invoice_line_sections` | `object \| null` | No | — |
+| `invoice_lines` | `object \| null` | No | — |
+| `custom_header_fields` | `object \| null` | No | — |
+| `categories` | `object \| null` | No | — |
+| `pdf_invoice_free_text` | `string \| null` | No | — |
+| `pdf_invoice_subject` | `string \| null` | No | — |
+| `pdf_description` | `string \| null \| null` | No | — |
+| `billing_subscription` | `object \| null` | No | — |
+| `credited_invoice` | `object \| null` | No | The credited invoice if the invoice is a credit note. |
+| `customer_invoice_template` | `object \| null` | No | — |
+| `transaction_reference` | `object \| null` | No | This reconciles the invoice with a transaction. See documentation about [automatic payment matching](https://pennylane.readme.io/v2.0/docs/automating-payment-matching). |
+| `payments` | `object \| null` | No | — |
+| `matched_transactions` | `object \| null` | No | — |
+| `appendices` | `object \| null` | No | — |
+| `installments` | `object \| null` | No | Link to the installments of the invoice. |
+| `quote` | `object \| null` | No | The quote at the origin of the invoice |
+| `external_reference` | `string \| null` | No | The unique external reference that was assigned during creation either by you or Pennylane. (Same attribute as `external_id` in the API v1) |
+| `purchase_order_reference` | `string \| null \| null` | No | Buyer's purchase order reference (e-invoice field BT-13). Maximum 50 characters. |
+| `contract_reference` | `string \| null \| null` | No | Contract reference (e-invoice field BT-12). Maximum 50 characters. |
+| `sales_order_reference` | `string \| null \| null` | No | Seller's sales order reference (e-invoice field BT-14). Maximum 50 characters. |
+| `seller_identifiers` | `object[] \| null` | No | Seller identifiers sent in the e-invoice (e-invoice field BT-29). Empty when the invoice has none. |
+| `electronic_billing_address` | `string \| null \| null` | No | The electronic billing address used for the e-invoicing routing of this invoice. The address comes from the e-invoicing directory, for example `123456789` or `123456789_00012`. It is null when: - the invoice is imported without a conversion to an e-invoice. - the company could not send e-invoices when the invoice was finalized. - the customer has no electronic billing address and no SIREN, such as an individual. - the invoice is a draft. - the imported e-invoice file is still being processed. It is set later when: - the draft invoice is finalized. - the imported e-invoice file is processed. |
+| `e_invoicing` | `object \| null` | No | E-invoicing lifecycle information managed by the PA. Contains the current status and associated reason when applicable. This field is only present for invoices sent through e-invoicing. |
+| `custom_fields` | `object[] \| null` | No | Values of the header and footer custom fields set up in the company settings, one item per custom field, where `name` is its `api_name`. These are not the free-text lines of `custom_header_fields` on invoices. Only custom fields shown on this document type are returned. |
+| `factur_x` | `boolean \| null` | No | Whether the attached invoice file is a Factur-X document (a PDF/A-3 with an embedded structured XML). |
+| `schematron_validation_status` | `string \| null \| null` | No | Result of Schematron structural validation for Factur-X invoices. Only relevant when `factur_x` is true, null otherwise. |
+| `archived_at` | `string \| null \| null` | No | The time the invoice has been archived |
+| `created_at` | `string \| null` | No | The time the invoice has been created |
+| `updated_at` | `string \| null` | No | The last time the invoice has been updated |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  type?: string | null,
+  value?: string & any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ledger_entry full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_ledger_account full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="invoice_line_sections full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoice_lines full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_header_fields full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_subscription full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="credited_invoice full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customer_invoice_template full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transaction_reference full type">
+
+```text
+{
+  banking_provider?: string | null,
+  provider_field_name?: string | null,
+  provider_field_value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="matched_transactions full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appendices full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="installments full type">
+
+```text
+{
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="quote full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="seller_identifiers full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | null,
+  reason?: string | null | null,
+  flow?: {
+    id?: string | null
+  } | null | null,
+  lifecycle_events?: {
+    type?: string | null,
+    timestamp?: string | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null | string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customerInvoices.get`
+
+Retrieve a customer invoice or a credit note.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customerInvoices.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the customer invoice |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Invoice identifier |
+| `label` | `string \| null \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `string \| null` | No | Invoice amount (total value of the invoice in euros. If the currency is euro, `currency_amount` and `amount` are identical) |
+| `currency_amount` | `string \| null` | No | Invoice currency amount (total value of the invoice in the currency of the invoice) |
+| `currency_amount_before_tax` | `string \| null` | No | Invoice currency amount before tax (total value before tax of the invoice in the currency of the invoice) |
+| `exchange_rate` | `string \| null` | No | Invoice exchange rate (used to convert the invoice to euros. If the invoice currency is euro it will be 1.0) |
+| `date` | `string \| null \| null` | No | Invoice issue date (ISO 8601) |
+| `deadline` | `string \| null \| null` | No | Invoice payment deadline (ISO 8601) |
+| `performance_date` | `string \| null \| null` | No | End date of the performance period of the first invoice line that has one (ISO 8601). Used for German VAT accounting (Leistungsdatum). Null if the company does not use German accounting, or if no invoice line has a performance period. |
+| `currency_tax` | `string \| null` | No | Invoice taxable amount (in invoice currency) |
+| `tax` | `string \| null` | No | Invoice taxable amount (in euros). If the currency is euro, `currency_tax` and `tax` are identical. |
+| `language` | `string \| null` | No | The local default is based on the thirdparty (customer / supplier ) billing_language . In case the customer is not present, we will default to the company locale. |
+| `paid` | `boolean \| null` | No | Invoice paid status (set to True if the invoice is paid) |
+| `status` | `string \| null` | No | — |
+| `email_status` | `string \| null` | No | Whether the invoice was sent to the customer by email, from the app or with `send_by_email`. It is the same sending status as in the app. - `not_sent`: no email was sent and the invoice was not marked as sent. - `sent`: an email was sent, or the invoice was marked as sent in the app. - `opened`: the customer opened the latest email. - `error`: the latest email could not be delivered (for example a bounce or a spam report). The status follows the latest email. It changes after a `204` response from `send_by_email`, usually within about one minute, once the email provider confirms the sending. The delay depends on the provider. Until then, it stays `not_sent`. An email the provider refuses before sending also leaves it at `not_sent`. Sending an invoice again is not blocked: read this field before you call `send_by_email` to avoid sending the same invoice twice. Invoices sent through e-invoicing are not covered: see `e_invoicing.status`. |
+| `discount` | `object \| null` | No | — |
+| `ledger_entry` | `object \| null` | No | — |
+| `public_file_url` | `string \| null \| null` | No | Public URL of the invoice file. The URL will expire after 30 minutes. May be null if the PDF has not been generated yet (for example right after creation or finalization); fetch the invoice again to get the URL once it is available. |
+| `filename` | `string \| null \| null` | No | Name of the file attached to the invoice. May be null immediately after creation if the PDF has not been generated yet; fetch the invoice again to get the filename once it is available. |
+| `remaining_amount_with_tax` | `string \| null \| null` | No | The remaining amount with VAT to pay for the invoice to be considered paid |
+| `remaining_amount_without_tax` | `string \| null \| null` | No | The remaining amount without VAT to pay for the invoice to be considered paid |
+| `draft` | `boolean \| null` | No | Indicates if the invoice is in draft (has not been finalized) |
+| `special_mention` | `string \| null \| null` | No | Additional details |
+| `sale_type` | `string \| string \| null \| null` | No | Type of sale printed on the invoice (Type de vente). `goods` is a supply of goods, `services` is a supply of services, and `goods_and_services` is both. `null` means the type has not been chosen. This is not invoice line `substance`. |
+| `customer` | `object \| null` | No | — |
+| `payment_method_ledger_account` | `object \| null` | No | Ledger account used for reconciliation by payment method. When present, the receivable was transferred to this account. |
+| `invoice_line_sections` | `object \| null` | No | — |
+| `invoice_lines` | `object \| null` | No | — |
+| `custom_header_fields` | `object \| null` | No | — |
+| `categories` | `object \| null` | No | — |
+| `pdf_invoice_free_text` | `string \| null` | No | — |
+| `pdf_invoice_subject` | `string \| null` | No | — |
+| `pdf_description` | `string \| null \| null` | No | — |
+| `billing_subscription` | `object \| null` | No | — |
+| `credited_invoice` | `object \| null` | No | The credited invoice if the invoice is a credit note. |
+| `customer_invoice_template` | `object \| null` | No | — |
+| `transaction_reference` | `object \| null` | No | This reconciles the invoice with a transaction. See documentation about [automatic payment matching](https://pennylane.readme.io/v2.0/docs/automating-payment-matching). |
+| `payments` | `object \| null` | No | — |
+| `matched_transactions` | `object \| null` | No | — |
+| `appendices` | `object \| null` | No | — |
+| `installments` | `object \| null` | No | Link to the installments of the invoice. |
+| `quote` | `object \| null` | No | The quote at the origin of the invoice |
+| `external_reference` | `string \| null` | No | The unique external reference that was assigned during creation either by you or Pennylane. (Same attribute as `external_id` in the API v1) |
+| `purchase_order_reference` | `string \| null \| null` | No | Buyer's purchase order reference (e-invoice field BT-13). Maximum 50 characters. |
+| `contract_reference` | `string \| null \| null` | No | Contract reference (e-invoice field BT-12). Maximum 50 characters. |
+| `sales_order_reference` | `string \| null \| null` | No | Seller's sales order reference (e-invoice field BT-14). Maximum 50 characters. |
+| `seller_identifiers` | `object[] \| null` | No | Seller identifiers sent in the e-invoice (e-invoice field BT-29). Empty when the invoice has none. |
+| `electronic_billing_address` | `string \| null \| null` | No | The electronic billing address used for the e-invoicing routing of this invoice. The address comes from the e-invoicing directory, for example `123456789` or `123456789_00012`. It is null when: - the invoice is imported without a conversion to an e-invoice. - the company could not send e-invoices when the invoice was finalized. - the customer has no electronic billing address and no SIREN, such as an individual. - the invoice is a draft. - the imported e-invoice file is still being processed. It is set later when: - the draft invoice is finalized. - the imported e-invoice file is processed. |
+| `e_invoicing` | `object \| null` | No | E-invoicing lifecycle information managed by the PA. Contains the current status and associated reason when applicable. This field is only present for invoices sent through e-invoicing. |
+| `custom_fields` | `object[] \| null` | No | Values of the header and footer custom fields set up in the company settings, one item per custom field, where `name` is its `api_name`. These are not the free-text lines of `custom_header_fields` on invoices. Only custom fields shown on this document type are returned. |
+| `factur_x` | `boolean \| null` | No | Whether the attached invoice file is a Factur-X document (a PDF/A-3 with an embedded structured XML). |
+| `schematron_validation_status` | `string \| null \| null` | No | Result of Schematron structural validation for Factur-X invoices. Only relevant when `factur_x` is true, null otherwise. |
+| `archived_at` | `string \| null \| null` | No | The time the invoice has been archived |
+| `created_at` | `string \| null` | No | The time the invoice has been created |
+| `updated_at` | `string \| null` | No | The last time the invoice has been updated |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  type?: string | null,
+  value?: string & any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ledger_entry full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_ledger_account full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="invoice_line_sections full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoice_lines full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_header_fields full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_subscription full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="credited_invoice full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customer_invoice_template full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transaction_reference full type">
+
+```text
+{
+  banking_provider?: string | null,
+  provider_field_name?: string | null,
+  provider_field_value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="matched_transactions full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appendices full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="installments full type">
+
+```text
+{
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="quote full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="seller_identifiers full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  status?: string | null,
+  reason?: string | null | null,
+  flow?: {
+    id?: string | null
+  } | null | null,
+  lifecycle_events?: {
+    type?: string | null,
+    timestamp?: string | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null | string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customerInvoices.list`
+
+List customer invoices and credit notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customerInvoices.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `filter` | `string` | No | You can choose to filter items on specific fields. Available fields and values: - `id`, `date`, `customer_id`, `billing_subscription_id`, `quote_id`: `lt`, `lteq`, `gt`, `gteq`, `eq`, `not_eq`, `in`, `not_in` - `invoice_number`: `eq`, `not_eq`, `in`, `not_in` - `draft`: `eq` (boolean) - `credit_note`: `eq` (boolean) - `external_reference`: `eq` - `flow_id`: `eq`, `not_eq`, `in`, `not_in` - `category_id`: `in` |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id`, `date` |
+| `include` | `string` | No | You can choose to include additional related resources in the response. When specified, related resources will be returned in a separate `included` section. Available includes: `invoice_lines` ⚠️ **Warning**: This feature is currently experimental and may change or be removed in future releases. We recommend using it with caution in production environments. |
+| `include_invoices_created_from_ledger_entries` | `boolean` | No | Set to `true` to also return customer invoices created from imported accounting entries (FEC, journal entry imports or accounting software migrations). By default, only customer invoices created in Pennylane (in the app, through the API or from a quote) are returned. |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Array of customer invoices |
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `included` | `object \| null` | No | Container for all included resources |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null | null,
+  invoice_number?: string | null,
+  currency?: string | null,
+  amount?: string | null,
+  currency_amount?: string | null,
+  currency_amount_before_tax?: string | null,
+  exchange_rate?: string | null,
+  date?: string | null | null,
+  deadline?: string | null | null,
+  performance_date?: string | null | null,
+  currency_tax?: string | null,
+  tax?: string | null,
+  language?: string | null,
+  paid?: boolean | null,
+  status?: string | null,
+  email_status?: string | null,
+  discount?: {
+    type?: string | null,
+    value?: string & any | null
+  } | null,
+  ledger_entry?: {
+    id?: number | null
+  } | null,
+  public_file_url?: string | null | null,
+  filename?: string | null | null,
+  remaining_amount_with_tax?: string | null | null,
+  remaining_amount_without_tax?: string | null | null,
+  draft?: boolean | null,
+  special_mention?: string | null | null,
+  sale_type?: string | string | null | null,
+  customer?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null,
+  payment_method_ledger_account?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null,
+  invoice_line_sections?: {
+    url?: string | null
+  } | null,
+  invoice_lines?: {
+    url?: string | null
+  } | null,
+  custom_header_fields?: {
+    url?: string | null
+  } | null,
+  categories?: {
+    url?: string | null
+  } | null,
+  pdf_invoice_free_text?: string | null,
+  pdf_invoice_subject?: string | null,
+  pdf_description?: string | null | null,
+  billing_subscription?: {
+    id?: number | null
+  } | null | null,
+  credited_invoice?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null,
+  customer_invoice_template?: {
+    id?: number | null
+  } | null | null,
+  transaction_reference?: {
+    banking_provider?: string | null,
+    provider_field_name?: string | null,
+    provider_field_value?: string | null
+  } | null | null,
+  payments?: {
+    url?: string | null
+  } | null,
+  matched_transactions?: {
+    url?: string | null
+  } | null,
+  appendices?: {
+    url?: string | null
+  } | null,
+  installments?: {
+    url?: string | null
+  } | null | null,
+  quote?: {
+    id?: number | null
+  } | null | null,
+  external_reference?: string | null,
+  purchase_order_reference?: string | null | null,
+  contract_reference?: string | null | null,
+  sales_order_reference?: string | null | null,
+  seller_identifiers?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  electronic_billing_address?: string | null | null,
+  e_invoicing?: {
+    status?: string | null,
+    reason?: string | null | null,
+    flow?: {
+      id?: string | null
+    } | null | null,
+    lifecycle_events?: {
+      type?: string | null,
+      timestamp?: string | null
+    }[] | null | null
+  } | null | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | null | string[] | null
+  }[] | null,
+  factur_x?: boolean | null,
+  schematron_validation_status?: string | null | null,
+  archived_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  invoice_lines?: Record<string, {
+    items?: {
+      id?: number | null,
+      label?: string | null,
+      unit?: string | null | null,
+      quantity?: string | null,
+      amount?: string | null,
+      currency_amount?: string | null,
+      description?: string | null,
+      product?: {
+        id?: number | null,
+        url?: string | null
+      } | null | null,
+      ean_code?: string | null | null,
+      ledger_account?: {
+        id?: number | null,
+        number?: string | null,
+        url?: string | null
+      } | null,
+      vat_rate?: string | null,
+      currency_amount_before_tax?: string | null,
+      currency_tax?: string | null,
+      tax?: string | null,
+      raw_currency_unit_price?: string | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null
+      } | null,
+      section_rank?: number | null | null,
+      imputation_dates?: {
+        start_date?: string | null,
+        end_date?: string | null
+      } | null | null,
+      performance_period?: {
+        start_date?: string | null | null,
+        end_date?: string | null,
+        date_type?: string | string | null | null
+      } | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      substance?: string | string | null | null,
+      custom_fields?: {
+        name?: string | null,
+        value?: string | null | string[] | null
+      }[] | null
+    }[] | null,
+    has_more?: boolean | null,
+    next_url?: string | null | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAppendices
+
+`customerInvoices.listAppendices`
+
+List appendices of a customer invoice &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `customer_invoices:all`, `customer_invoices:readonly`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customerInvoices.listAppendices({ customer_invoice_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_invoice_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`customerInvoices.listCategories`
+
+List categories of a customer invoice &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `customer_invoices:all`, `customer_invoices:readonly`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customerInvoices.listCategories({ customer_invoice_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_invoice_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`customerInvoices.listComments`
+
+List the comments of a customer invoice, newest first. These are the comments shown in the Comments section of the invoice in Pennylane. Mentions of users are rendered as `@First name Last name`. Listing comments does not mark them as read.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customerInvoices.listComments({ customer_invoice_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_invoice_id` | `number` | Yes | The unique identifier of the customer invoice. |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. By default uses created_at in descending order. Example : `created_at` will sort by ascending order, `-created_at` will sort by descending order. Keep the same value when you request the next pages with the cursor. Available fields : - `created_at` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  user?: {
+    first_name?: string | null,
+    last_name?: string | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomHeaderFields
+
+`customerInvoices.listCustomHeaderFields`
+
+List custom header fields for a customer invoice &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `customer_invoices:all`, `customer_invoices:readonly`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customerInvoices.listCustomHeaderFields({ customer_invoice_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_invoice_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  value?: string | null | null,
+  rank?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstallments
+
+`customerInvoices.listInstallments`
+
+List installments for a customer invoice &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `customer_invoices:all`, `customer_invoices:readonly`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customerInvoices.listInstallments({ customer_invoice_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_invoice_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. By default uses deadline in ascending order. Example : `deadline` will sort by ascending order, `-deadline` will sort by descending order. Available fields : - `deadline` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  deadline?: string | null | null,
+  amount?: string | null | null,
+  currency_amount?: string | null | null,
+  currency?: string | null,
+  remaining_amount_with_tax?: string | null | null,
+  status?: string | null,
+  payment_methods?: string[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoiceLines
+
+`customerInvoices.listInvoiceLines`
+
+List invoice lines for a customer invoice &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `customer_invoices:all`, `customer_invoices:readonly`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customerInvoices.listInvoiceLines({ customer_invoice_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_invoice_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id`, `rank` `rank` is a position inside a section. To get the order of the PDF, sort the lines by `section_rank`, then by `rank`. |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  unit?: string | null | null,
+  quantity?: string | null,
+  amount?: string | null,
+  currency_amount?: string | null,
+  description?: string | null,
+  product?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null,
+  ean_code?: string | null | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null,
+  vat_rate?: string | null,
+  currency_amount_before_tax?: string | null,
+  currency_tax?: string | null,
+  tax?: string | null,
+  raw_currency_unit_price?: string | null,
+  discount?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  section_rank?: number | null | null,
+  rank?: number | null | null,
+  imputation_dates?: {
+    start_date?: string | null,
+    end_date?: string | null
+  } | null | null,
+  performance_period?: {
+    start_date?: string | null | null,
+    end_date?: string | null,
+    date_type?: string | string | null | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  substance?: string | string | null | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | null | string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoiceLineSections
+
+`customerInvoices.listInvoiceLineSections`
+
+List invoice line sections for a customer invoice &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `customer_invoices:all`, `customer_invoices:readonly`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customerInvoices.listInvoiceLineSections({ customer_invoice_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_invoice_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  rank?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMatchedTransactions
+
+`customerInvoices.listMatchedTransactions`
+
+List matched transactions for a customer invoice &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `customer_invoices:all`, `customer_invoices:readonly`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customerInvoices.listMatchedTransactions({ customer_invoice_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_invoice_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null | null,
+  attachment_required?: boolean | null,
+  date?: string | null,
+  outstanding_balance?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  currency?: string | string | null | null,
+  currency_amount?: string | null,
+  amount?: string | null,
+  currency_fee?: string | null | null,
+  fee?: string | null | null,
+  journal?: {
+    id?: number | null
+  } | null,
+  bank_account?: {
+    id?: number | null,
+    url?: string | null
+  } | null,
+  pro_account_expense?: {
+    employee?: {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null | null,
+    card_masked_number?: string | null
+  } | null | null,
+  customer?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null,
+  categories?: {
+    id?: number | null,
+    label?: string | null,
+    weight?: string | null,
+    category_group?: {
+      id?: number | null
+    } | null,
+    analytical_code?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayments
+
+`customerInvoices.listPayments`
+
+List payments for a customer invoice &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `customer_invoices:all`, `customer_invoices:readonly`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customerInvoices.listPayments({ customer_invoice_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_invoice_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  currency?: string | string | null | null,
+  currency_amount?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategories
+
+`customerInvoices.updateCategories`
+
+This endpoint is not applicable for draft invoices. Update the categories of a customer invoice. You can pass categories that don't belong to the same category group. The sum of categories of a same group must equal `1`. In the following example, the two first categories belong to the same category group A, the sum of the weights is `1`. The third category belongs to a category group B, its weight is `1`. ``` [ { "id": 59, "weight": "0.5" }, // category group A { "id": 33, "weight": "0.5" }, // category group A { "id": 65, "weight": "1" } // category group B ] ```.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.customerInvoices.updateCategories({
+	customer_invoice_id: 123,
+	data: [{ id: 426, weight: '0.6575' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_invoice_id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  weight: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
