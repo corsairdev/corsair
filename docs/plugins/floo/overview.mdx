@@ -1,0 +1,138 @@
+---
+title: "Floo plugin"
+sidebarTitle: "Overview"
+description: "Build and run production web apps with your agent on Floo, covering orgs, apps, deploys, environment variables and logs through the Floo MCP server."
+---
+
+Use **Floo** through Corsair: one client, typed API calls.
+
+Floo is a platform that runs agents' web apps in production: hosting, Postgres, sign-in for people and agents, scheduled jobs, file storage, secrets and logs. This plugin calls Floo's remote MCP server (`https://api.getfloo.com/mcp`, Streamable HTTP) with a Floo API key sent as `Authorization: Bearer $FLOO_KEY`; the same key works with OAuth where a client supports it. Docs: https://getfloo.com/docs/guides/mcp
+
+- **API key.** Create a Floo API key and store it as the connection's API key (the `FLOO_KEY` env var in Floo's own docs), or pass it as `key`.
+- **Tools, not REST paths.** Each operation maps to one verified Floo MCP tool: `list_orgs`, `list_apps`, `create_app`, `plan_deploy`, `list_deploys`, `get_logs` and `set_env_var`.
+- **Secrets.** `envs.set` writes a value (or a secret, with `isSecret`) to an app; values are kept out of the event log and the local store.
+- **Can't be undone.** Creating an app and setting an environment variable change production state; check the org and app before calling them.
+
+**What you get:**
+
+- 7 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/floo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/floo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/floo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/floo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { floo } from '@corsair-dev/floo';
+
+export const corsair = createCorsair({
+	plugins: [
+		floo({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Floo API key before the first call: `pnpm corsair setup --plugin=floo --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+floo({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'floo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List apps**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.floo.api.apps.list({});
+```
+
+
+**Create an app**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.floo.api.apps.create({ name: 'my-app' });
+```
+
+
+See the full list on the [API](/plugins/floo/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/floo/api">
+    Every `floo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
