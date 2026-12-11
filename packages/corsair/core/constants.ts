@@ -525,6 +525,7 @@ export const BaseProviders = [
 	'hydradb',
 	'hypeauditor',
 	'hyperbrowser',
+	'hystruct',
 	'icypeas',
 	'idealpostcodes',
 	'identitycheck',
@@ -1687,6 +1688,7 @@ export const ProviderDisplayNames = {
 	hydradb: 'HydraDB',
 	hypeauditor: 'HypeAuditor',
 	hyperbrowser: 'Hyperbrowser',
+	hystruct: 'Hystruct',
 	icypeas: 'Icypeas',
 	idealpostcodes: 'Ideal Postcodes',
 	identitycheck: 'IdentityCheck',
@@ -2856,6 +2858,7 @@ export type AllProviders =
 	| 'hydradb'
 	| 'hypeauditor'
 	| 'hyperbrowser'
+	| 'hystruct'
 	| 'icypeas'
 	| 'idealpostcodes'
 	| 'identitycheck'
