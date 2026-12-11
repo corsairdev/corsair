@@ -1,0 +1,573 @@
+---
+title: "Holded API: Leads"
+sidebarTitle: "Leads"
+description: "Holded API reference for Leads: 12 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leads.create`
+
+Required permission: `crm:deals.write` Creates a new lead. The response returns the new lead `id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.leads.create({ funnel_id: '507f1f77bcf86cd799439011', contact_id: '507f1f77bcf86cd799439011', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funnel_id` | `string` | Yes | Funnel ID |
+| `contact_id` | `string` | Yes | Contact ID |
+| `name` | `string` | Yes | Lead name |
+| `stage_id` | `string \| null` | No | Stage ID |
+| `value` | `number \| null` | No | Deal value |
+| `potential` | `number \| null` | No | Deal potential |
+| `due_date` | `string \| null` | No | Due date (YYYY-MM-DD) |
+| `assigned_to` | `string \| null` | No | Assigned user ID |
+| `custom_fields` | `object[] \| null` | No | Custom fields |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createLeadNote
+
+`leads.createLeadNote`
+
+Required permission: `crm:deals.write` Creates a new note for a lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.leads.createLeadNote({ leadId: '507f1f77bcf86cd799439011', title: 'example', description: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | Lead ID |
+| `title` | `string` | Yes | Note title |
+| `description` | `string` | Yes | Note body (required — the legacy note store rejects an empty description) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createLeadTask
+
+`leads.createLeadTask`
+
+Required permission: `crm:deals.write` Creates a new task for a lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.leads.createLeadTask({ leadId: '507f1f77bcf86cd799439011', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | Lead ID |
+| `name` | `string` | Yes | Task name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`leads.delete`
+
+Required permission: `crm:deals.write` Deletes an existing lead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.leads.delete({ leadId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | Lead ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## deleteLeadTask
+
+`leads.deleteLeadTask`
+
+Required permission: `crm:deals.write` Deletes an existing task from a lead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.leads.deleteLeadTask({ leadId: '507f1f77bcf86cd799439011', task_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | Lead ID |
+| `task_id` | `string` | Yes | Task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`leads.get`
+
+Required permission: `crm:deals.read` Returns a single lead by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.leads.get({ leadId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | Lead ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  user_id?: string | null,
+  created_by?: string | null,
+  assigned_to?: string | null | null,
+  funnel_id?: string | null,
+  funnel_archived?: boolean | null,
+  contact_id?: string | null,
+  contact_name?: string | null,
+  name?: string | null,
+  person_id?: string | null | null,
+  person_name?: string | null | null,
+  value?: string | null,
+  potential?: string | null,
+  due_date?: string | null | null,
+  stage_id?: string | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  custom_fields?: {
+  }[] | null,
+  status?: string | null,
+  events?: {
+  }[] | null,
+  tasks?: {
+  }[] | null,
+  files?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`leads.list`
+
+Required permission: `crm:deals.read` Returns a paginated list of leads. Use `contact_id`, `funnel_id` and `stage_id` for the leads of one contact, funnel or stage; they filter server-side across every page. Results are paginated with `limit` and `cursor` parameters. Default page size is 50, configurable up to 200.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.leads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `limit` | `number` | No | Maximum number of items to return |
+| `contact_id` | `string` | No | Only the leads of this contact, whether it is the lead's company or its person. Filters server-side across every page. |
+| `funnel_id` | `string` | No | Only the leads of this funnel. Filters server-side across every page. |
+| `stage_id` | `string` | No | Only the leads in this stage: the `id` of one of the funnel's `stages`, as listed by the funnels list. Filters server-side across every page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    user_id?: string | null,
+    created_by?: string | null,
+    assigned_to?: string | null | null,
+    funnel_id?: string | null,
+    funnel_archived?: boolean | null,
+    contact_id?: string | null,
+    contact_name?: string | null,
+    name?: string | null,
+    person_id?: string | null | null,
+    person_name?: string | null | null,
+    value?: string | null,
+    potential?: string | null,
+    due_date?: string | null | null,
+    stage_id?: string | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    custom_fields?: {
+    }[] | null,
+    status?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`leads.update`
+
+Required permission: `crm:deals.write` Updates an existing lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.leads.update({ leadId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | Lead ID |
+| `funnel_id` | `string` | No | Funnel ID |
+| `contact_id` | `string` | No | Contact ID |
+| `name` | `string` | No | Lead name |
+| `stage_id` | `string \| null` | No | Stage ID |
+| `value` | `number \| null` | No | Deal value |
+| `potential` | `number \| null` | No | Deal potential |
+| `due_date` | `string \| null` | No | Due date (YYYY-MM-DD) |
+| `assigned_to` | `string \| null` | No | Assigned user ID |
+| `custom_fields` | `object[] \| null` | No | Custom fields |
+| `status` | `open \| won \| lost` | No | Lead status |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateLeadDates
+
+`leads.updateLeadDates`
+
+Required permission: `crm:deals.write` Updates the due date of an existing lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.leads.updateLeadDates({ leadId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | Lead ID |
+| `due_date` | `string` | No | Required. Expected close date of the opportunity. Accepts a bare date (YYYY-MM-DD) or an ISO 8601 datetime; the time component is normalised to 00:00:00 in the account timezone. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateLeadNote
+
+`leads.updateLeadNote`
+
+Required permission: `crm:deals.write` Updates an existing note for a lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.leads.updateLeadNote({ leadId: '507f1f77bcf86cd799439011', note_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | Lead ID |
+| `note_id` | `string` | Yes | Note ID |
+| `title` | `string \| null` | No | Note title |
+| `description` | `string \| null` | No | Note description |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateLeadStage
+
+`leads.updateLeadStage`
+
+Required permission: `crm:deals.write` Updates the stage of an existing lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.leads.updateLeadStage({ leadId: '507f1f77bcf86cd799439011', stage_id: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | Lead ID |
+| `stage_id` | `string` | Yes | New stage ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateLeadTask
+
+`leads.updateLeadTask`
+
+Required permission: `crm:deals.write` Updates an existing task for a lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.leads.updateLeadTask({ leadId: '507f1f77bcf86cd799439011', task_id: 'example', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | Lead ID |
+| `task_id` | `string` | Yes | Task ID |
+| `name` | `string` | Yes | Task name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

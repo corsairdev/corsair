@@ -1,0 +1,151 @@
+---
+title: "HitPay API: Balances"
+sidebarTitle: "Balances"
+description: "HitPay API reference for Balances: 3 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## emailTransactionsExport
+
+`balances.emailTransactionsExport`
+
+Export Balance Breakdown and the exported file will be included in attachment of sending email to the business's admin email. Currenly, we only support `Adyen` provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.balances.emailTransactionsExport({ balance_provider: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance_provider` | `string` | Yes | The balance provider. It only supports Adyen now. |
+| `created_at_from` | `string` | No | The start day of Adyen transaction in range. |
+| `created_at_to` | `string` | No | The end day of Adyen transaction in range. Note: `created_at_to >= created_at_from` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`balances.list`
+
+Get Balances. The operation is scoped to the business authenticated by the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.balances.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  currency?: string | null,
+  wallets?: {
+    available?: number | null,
+    deposit?: number | null,
+    pending?: number | null,
+    reserve?: number | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTransactions
+
+`balances.listTransactions`
+
+Get Balance Transactions and it's only applicable for Singapore merchants with Cards (by Adyen) Balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.balances.listTransactions({ balance_provider: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance_provider` | `string` | Yes | The balance provider |
+| `created_at_from` | `string` | No | The start day of Adyen transaction in range. |
+| `created_at_to` | `string` | No | The end day of Adyen transaction in range. Note: `created_at_to >= created_at_from` |
+| `cursor` | `string` | No | It is used to fetch the next (or previous) set of results. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    datetime?: string | null,
+    description?: string | null,
+    charge_id?: string | null | null,
+    order_id?: string | null | null,
+    payout_id?: string | null | null,
+    transfer_id?: string | null,
+    debit?: number | null,
+    credit?: number | null | null,
+    currency?: string | null
+  }[] | null,
+  meta?: {
+    per_page?: string | null,
+    next_cursor?: string | null,
+    prev_cursor?: any | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

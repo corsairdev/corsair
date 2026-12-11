@@ -1,0 +1,937 @@
+---
+title: "Chili Piper API: Personal Meeting Types"
+sidebarTitle: "Personal Meeting Types"
+description: "Chili Piper API reference for Personal Meeting Types: 5 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`personalMeetingTypes.create`
+
+[operation: personal-meeting-type-create] MUTATING Create a personal meeting type in a user's personal workspace. Creates a personal meeting type (a booking page) in ownerUserId's personal workspace; the backend fills in product defaults and generates the booking slug. Only name, duration ("30 minutes"), the default location and syncToCrm are set by the create call itself — description, inviteTitle, inviteDescription and location alternatives are applied by a FURTHER call immediately after. `description` is internal; the guest-facing invite is inviteTitle/inviteDescription (&#123;!CP.Object.Field&#125; merge tags, e.g. &#123;!CP.DataField.FirstName&#125;). Note: if the follow-up call fails, the new meeting type is deleted (rolled back) and the original error is returned, so you can retry safely. If the rollback also fails, or the meeting type came from an earlier call with the same idempotencyKey (never deleted), the error is edge.meeting-type-create-incomplete: it names the meeting type id and the failed step — delete it with personal-meeting-type-delete, fix it with personal-meeting-type-update, or retry with the same idempotencyKey. - ownerUserId (req): the user in whose personal workspace the meeting type is created; must be an existing user of this tenant (unknown id → 404, nothing is created). - location (opt): &#123;default: , others: [ ]&#125;. Each is one of: &#123;type: "ZoomOneTimeLink"|"TeamsMeetingLink"|"GongLink"|"GoToMeetingLink"|"RingCentralLink"|"WebexLink"|"HostsDefaultConferenceDetails"|"HostsDefaultPhysicalLocation", index, host: "Host"|"AssigneeIfExists"|"BookerIfExists"&#125; &#123;type: "CalendarPlatformConference", index&#125; &#123;type: "AskTheGuest", index&#125; &#123;type: "DefinedInMeetingType", index, value?&#125; - idempotencyKey (opt): a UUID (a MeetingTypeId) the caller generates per logical create — a retry with the same value returns the already-created meeting type; reusing it with a DIFFERENT name, duration or default location fails with 409; the other fields are re-applied to the existing meeting type. → &#123;id, workspaceId, name, slug, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, syncToCrm, reminders: [&#123;id, workspaceId, channel, trigger: &#123;kind, offset&#125;, name, title?, body, sendTo?, sendFrom?, smsSendFrom?&#125;]&#125; see: personal-meeting-type-update (edit afterwards).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.personalMeetingTypes.create({ ownerUserId: '123e4567-e89b-12d3-a456-426614174000', name: 'Inbound routing', duration: '7 days' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerUserId` | `string` | Yes | — |
+| `name` | `string` | Yes | Internal meeting-type name. |
+| `duration` | `string` | Yes | Meeting length. |
+| `description` | `string` | No | Internal description; left empty when omitted. |
+| `inviteTitle` | `string` | No | Calendar-invite subject; defaults to the product template 'Meeting with &lt;first name&gt;' (not the name) when omitted. |
+| `inviteDescription` | `string` | No | Calendar-invite body; supports &#123;!CP.Object.Field&#125; merge tags. |
+| `location` | `object` | No | — |
+| `syncToCrm` | `boolean` | No | Whether bookings are synced to the CRM; defaults ON when omitted — send false to disable. |
+| `idempotencyKey` | `string` | No | Caller-generated UUID that makes create idempotent: a retry with the same key returns the already-created meeting type instead of duplicating it; reusing it with a different payload fails with 409. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  default: {
+    index: number,
+    type: AskTheGuest
+  } | {
+    index: number,
+    type: CalendarPlatformConference
+  } | {
+    index: number,
+    value?: string,
+    type: DefinedInMeetingType
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: GoToMeetingLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: GongLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: HostsDefaultConferenceDetails
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: HostsDefaultPhysicalLocation
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: RingCentralLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: TeamsMeetingLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: WebexLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: ZoomOneTimeLink
+  },
+  others?: (
+    {
+      index: number,
+      type: AskTheGuest
+    } | {
+      index: number,
+      type: CalendarPlatformConference
+    } | {
+      index: number,
+      value?: string,
+      type: DefinedInMeetingType
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: GoToMeetingLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: GongLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: HostsDefaultConferenceDetails
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: HostsDefaultPhysicalLocation
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: RingCentralLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: TeamsMeetingLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: WebexLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: ZoomOneTimeLink
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  inviteDescription?: string | null,
+  status?: string | null,
+  isActive?: boolean | null,
+  duration?: string | null,
+  location?: {
+    default?: {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      value?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | null,
+    others?: (
+      {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null,
+  buffers?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  meetingLimit?: {
+    limitBy?: string | null,
+    timeframe?: string | null,
+    count?: number | null
+  } | null,
+  syncToCrm?: boolean | null,
+  reminders?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    channel?: string | null,
+    trigger?: {
+      kind?: string | null,
+      offset?: string | null
+    } | null,
+    name?: string | null,
+    title?: string | null,
+    body?: string | null,
+    sendTo?: string | null,
+    sendFrom?: string | null,
+    smsSendFrom?: string | null
+  }[] | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`personalMeetingTypes.delete`
+
+[operation: personal-meeting-type-delete] MUTATING — DESTRUCTIVE Delete a personal meeting type by id. Deletes a personal meeting type by id. ⚠ irreversible via API; the owner's booking page for this meeting type stops working see: personal-meeting-type-list or personal-meeting-type-get (confirm the id before deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.personalMeetingTypes.delete({ meetingTypeId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingTypeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`personalMeetingTypes.get`
+
+[operation: personal-meeting-type-get] READ-ONLY Fetch one personal meeting type by id, including its attached reminders. Fetches one personal meeting type by id, including its attached reminders (unlike personal-meeting-type-list, which leaves reminders null). Use it before editing to read current state. → &#123;id, workspaceId, name, slug, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, syncToCrm, reminders: [&#123;id, workspaceId, channel, trigger: &#123;kind, offset&#125;, name, title?, body, sendTo?, sendFrom?, smsSendFrom?&#125;]&#125; ⚠ team meeting types are not manageable here and return an error — use meeting-type-get for those see: personal-meeting-type-list (browse to find an id), personal-meeting-type-update (edit), personal-meeting-type-delete (remove).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.personalMeetingTypes.get({ meetingTypeId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingTypeId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  inviteDescription?: string | null,
+  status?: string | null,
+  isActive?: boolean | null,
+  duration?: string | null,
+  location?: {
+    default?: {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      value?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | null,
+    others?: (
+      {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null,
+  buffers?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  meetingLimit?: {
+    limitBy?: string | null,
+    timeframe?: string | null,
+    count?: number | null
+  } | null,
+  syncToCrm?: boolean | null,
+  reminders?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    channel?: string | null,
+    trigger?: {
+      kind?: string | null,
+      offset?: string | null
+    } | null,
+    name?: string | null,
+    title?: string | null,
+    body?: string | null,
+    sendTo?: string | null,
+    sendFrom?: string | null,
+    smsSendFrom?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`personalMeetingTypes.list`
+
+[operation: personal-meeting-type-list] READ-ONLY Browse ALL personal meeting types across the tenant (every user's booking pages). Browses PERSONAL meeting types in the tenant — the booking pages individual users created for themselves, across all users' personal workspaces. This is the counterpart of meeting-type-list (which covers team meeting types only). Org-wide by default; optionally scope to a single personal workspace with workspaceId (each personal booking page lives in its owner's personal workspace — see the workspaceId field on every result). Paginated: page through with page/pageSize. Use it to audit or bulk-edit personal booking pages (e.g. force everyone's location to Gong via personal-meeting-type-update). - workspaceId (opt): return only this personal workspace's meeting types. → &#123;results: [&#123;id, workspaceId, name, slug, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, syncToCrm, reminders?&#125;], total, page, pageSize&#125; Note: reminders are not fetched on list (the field is null) — use personal-meeting-type-get to read them; null means "not fetched", never "no reminders". Note: workspaceId is the owner's personal workspace. see: personal-meeting-type-get (fetch one), personal-meeting-type-update (edit one, e.g. change location).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.personalMeetingTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Optional: scope the list to a single personal workspace. |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    inviteTitle?: string | null,
+    inviteDescription?: string | null,
+    status?: string | null,
+    isActive?: boolean | null,
+    duration?: string | null,
+    location?: {
+      default?: {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | null,
+      others?: (
+        {
+          index?: number | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          value?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        }
+      )[] | null
+    } | null,
+    buffers?: {
+      before?: string | null,
+      after?: string | null
+    } | null,
+    meetingLimit?: {
+      limitBy?: string | null,
+      timeframe?: string | null,
+      count?: number | null
+    } | null,
+    syncToCrm?: boolean | null,
+    reminders?: {
+      id?: string | null,
+      workspaceId?: string | null,
+      channel?: string | null,
+      trigger?: {
+        kind?: string | null,
+        offset?: string | null
+      } | null,
+      name?: string | null,
+      title?: string | null,
+      body?: string | null,
+      sendTo?: string | null,
+      sendFrom?: string | null,
+      smsSendFrom?: string | null
+    }[] | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`personalMeetingTypes.update`
+
+[operation: personal-meeting-type-update] MUTATING — DESTRUCTIVE, IDEMPOTENT Edit a personal meeting type (e.g. change its location). Edits a personal meeting type. Every field is optional — send only what you want to change; omitted fields keep their current value. Personal-only config (slug, guest form, password, host meeting limit, force-guest-timezone) is preserved unchanged. `location` is a full replacement of the conferencing config, not a merge. Common use: force the location to Gong across many users' personal booking pages. - status (opt): "Active" or "Inactive" - location (opt): replaces the full config — &#123;default: , others: [ ]&#125;. Each is one of: &#123;type: "ZoomOneTimeLink"|"TeamsMeetingLink"|"GongLink"|"GoToMeetingLink"|"RingCentralLink"|"WebexLink"|"HostsDefaultConferenceDetails"|"HostsDefaultPhysicalLocation", index, host: "Host"|"AssigneeIfExists"|"BookerIfExists"&#125; &#123;type: "CalendarPlatformConference", index&#125; &#123;type: "AskTheGuest", index&#125; &#123;type: "DefinedInMeetingType", index, value?&#125; - meetingLimit (opt): &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125; - syncToCrm (opt): enable/disable CRM sync. → &#123;id, workspaceId, name, slug, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, syncToCrm, reminders: [&#123;id, workspaceId, channel, trigger: &#123;kind, offset&#125;, name, title?, body, sendTo?, sendFrom?, smsSendFrom?&#125;]&#125; ⚠ takes effect immediately ⚠ this publishes directly — it does not edit a draft; any unpublished draft edits for this meeting type in the web app are discarded (the live state becomes exactly what you set here) see: personal-meeting-type-get (fetch current state before editing).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.personalMeetingTypes.update({ meetingTypeId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingTypeId` | `string` | Yes | — |
+| `name` | `string` | No | New internal name; omit to keep the current value. |
+| `description` | `string` | No | New internal description; omit to keep the current value. |
+| `inviteTitle` | `string` | No | New calendar-invite subject; omit to keep the current value. |
+| `inviteDescription` | `string` | No | New calendar-invite body; omit to keep the current value. |
+| `duration` | `string` | No | New meeting length; omit to keep the current value. |
+| `status` | `Active \| Inactive` | No | — |
+| `location` | `object` | No | — |
+| `buffers` | `object` | No | — |
+| `meetingLimit` | `object` | No | — |
+| `syncToCrm` | `boolean` | No | Enable/disable CRM sync; omit to keep the current value. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  default: {
+    index: number,
+    type: AskTheGuest
+  } | {
+    index: number,
+    type: CalendarPlatformConference
+  } | {
+    index: number,
+    value?: string,
+    type: DefinedInMeetingType
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: GoToMeetingLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: GongLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: HostsDefaultConferenceDetails
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: HostsDefaultPhysicalLocation
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: RingCentralLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: TeamsMeetingLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: WebexLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: ZoomOneTimeLink
+  },
+  others?: (
+    {
+      index: number,
+      type: AskTheGuest
+    } | {
+      index: number,
+      type: CalendarPlatformConference
+    } | {
+      index: number,
+      value?: string,
+      type: DefinedInMeetingType
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: GoToMeetingLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: GongLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: HostsDefaultConferenceDetails
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: HostsDefaultPhysicalLocation
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: RingCentralLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: TeamsMeetingLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: WebexLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: ZoomOneTimeLink
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="buffers full type">
+
+```text
+{
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+
+<Accordion title="meetingLimit full type">
+
+```text
+{
+  limitBy: Email | Domain,
+  timeframe: Hourly | Daily | Weekly | Monthly | Yearly,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  inviteDescription?: string | null,
+  status?: string | null,
+  isActive?: boolean | null,
+  duration?: string | null,
+  location?: {
+    default?: {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      value?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | null,
+    others?: (
+      {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null,
+  buffers?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  meetingLimit?: {
+    limitBy?: string | null,
+    timeframe?: string | null,
+    count?: number | null
+  } | null,
+  syncToCrm?: boolean | null,
+  reminders?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    channel?: string | null,
+    trigger?: {
+      kind?: string | null,
+      offset?: string | null
+    } | null,
+    name?: string | null,
+    title?: string | null,
+    body?: string | null,
+    sendTo?: string | null,
+    sendFrom?: string | null,
+    smsSendFrom?: string | null
+  }[] | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

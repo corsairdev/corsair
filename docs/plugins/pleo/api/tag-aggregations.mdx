@@ -1,0 +1,213 @@
+---
+title: "Pleo API: Tag Aggregations"
+sidebarTitle: "Tag Aggregations"
+description: "Pleo API reference for Tag Aggregations: 3 `pleo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getGroup
+
+`tagAggregations.getGroup`
+
+Retrieve an active or archived tag group and its dimensions by tag group ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.tagAggregations.getGroup({ groupId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique identifier of the tag group to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    dimensions?: {
+      code?: string | null,
+      createdAt?: string | null,
+      displayOrder?: number | null,
+      id?: string | null,
+      name?: string | null,
+      updatedAt?: string | null,
+      visible?: boolean | null
+    }[] | null,
+    id?: string | null,
+    name?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGroups
+
+`tagAggregations.listGroups`
+
+either the `company_id` or the `organization_id` query parameter MUST be provided. If you supply both, the `company_id` will be used. If you supply neither, the request will fail. If you supply the `company_id`, the response will contain only the tag groups for that company. If you supply the `organization_id`, the response will contain the tag groups for all companies in the organization. If you supply the `company_id` and the `organization_id`, the response will contain only the tag groups for the company. If you supply the `tag_group_ids` query parameter, the response will contain only the tag groups with the given IDs, including archived ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.tagAggregations.listGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | No | Enter the company ID whose tag groups you are searching for. Required if organization_id is not provided. If you enter both company_id and organization_id, the company_id is used to filter the tag groups. |
+| `organization_id` | `string` | No | Enter the organization ID whose tag groups you are searching for. Required if company_id is not provided. If you enter both company_id and organization_id, the company_id is used to filter the tag groups. |
+| `tag_group_ids` | `string[]` | No | Enter the list of tag groups IDs that you are searching for. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    dimensions?: {
+      code?: string | null,
+      createdAt?: string | null,
+      displayOrder?: number | null,
+      id?: string | null,
+      name?: string | null,
+      updatedAt?: string | null,
+      visible?: boolean | null
+    }[] | null,
+    id?: string | null,
+    name?: string | null,
+    updatedAt?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchTags
+
+`tagAggregations.searchTags`
+
+Retrieve tags for a company in aggregated format.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.tagAggregations.searchTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | No | Unique identifier of the company whose tags you are searching for. |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+| `archived` | `boolean` | No | True if only archived tags should be returned, False if only non-archived tags should be returned. if provided, includeArchived flag will be ignored. If not provided or null, archived and non-archived tags will be returned depending on the includeArchived flag. |
+| `includeArchived` | `boolean` | No | Boolean flag to determine whether archived tags should be included. If not provided, only non-archived tags will be returned. |
+| `tagGroupIds` | `string[]` | No | List of tag group IDs that you are searching for. |
+| `tagIds` | `string[]` | No | List of tag IDs that you are searching for. |
+| `textSearch` | `string` | No | Free text search for tags by name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    dimensions?: {
+      code?: string | null,
+      displayOrder?: number | null,
+      id?: string | null,
+      name?: string | null,
+      value?: string | null,
+      visible?: boolean | null
+    }[] | null,
+    group?: {
+      code?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

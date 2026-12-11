@@ -1,0 +1,250 @@
+---
+title: "Holded API: Services"
+sidebarTitle: "Services"
+description: "Holded API reference for Services: 5 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`services.create`
+
+Required permission: `sales:services.write` Creates a new service in your catalog. Services represent non-physical items you sell or purchase, such as consulting hours, subscriptions, or support contracts. The response returns the new service `id`. You can then use this ID when adding line items to invoices and other documents.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.services.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Service name |
+| `description` | `string \| null` | No | Service description |
+| `price` | `number` | No | Unit sale price |
+| `cost` | `number \| null` | No | Unit cost price |
+| `tax` | `number \| null` | No | Tax percentage |
+| `taxes` | `string[] \| null` | No | List of tax identifiers to apply |
+| `tags` | `string[] \| null` | No | List of tag names |
+| `sales_channel_id` | `string \| null` | No | Id of an active sales accounting account of this account, as GET /api/v2/sales-channels lists them. Its account number, sent as a string, is also accepted and stored as the id. An invalid value returns 400; an unknown, archived or non-sales account returns 422. |
+| `code` | `string \| null` | No | Internal reference code |
+| `color` | `string \| null` | No | Display color |
+| `duration` | `number \| null` | No | Duration in minutes |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`services.delete`
+
+Required permission: `sales:services.write` Permanently deletes a service from your catalog. This action cannot be undone. Services referenced in existing documents will retain the service name in line items but lose the live association.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.services.delete({ serviceId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceId` | `string` | Yes | Service ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`services.get`
+
+Required permission: `sales:services.read` Retrieves the full details of a single service by its unique identifier. The response includes pricing, tax configuration, sales channel assignment, and duration.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.services.get({ serviceId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceId` | `string` | Yes | Service ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  description?: string | null,
+  price?: string | null,
+  cost?: string | null,
+  tags?: string[] | null,
+  taxes?: string[] | null,
+  sales_channel_id?: string | null | null,
+  color?: string | null | null,
+  duration?: string | null | null,
+  archived?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`services.list`
+
+Required permission: `sales:services.read` Returns a paginated list of services in your catalog. Results are cursor-paginated. Default page size is 50, configurable up to 200 with `limit`.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.services.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of services to return per page. Defaults to 50, maximum 200. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `include_archived` | `boolean` | No | Whether to include archived services in the results |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    price?: string | null,
+    cost?: string | null,
+    tags?: string[] | null,
+    taxes?: string[] | null,
+    sales_channel_id?: string | null | null,
+    color?: string | null | null,
+    duration?: string | null | null,
+    archived?: boolean | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`services.update`
+
+Required permission: `sales:services.write` Updates an existing service. Only the fields included in the request body will be modified — omitted fields will keep their current value.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.services.update({ serviceId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceId` | `string` | Yes | Service ID (24-char hex ObjectId) |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `price` | `number` | No | — |
+| `cost` | `number \| null` | No | — |
+| `tax` | `number \| null` | No | — |
+| `taxes` | `string[] \| null` | No | Array of tax keys to apply. Retrieve valid keys from GET /api/v2/taxes before setting this field. |
+| `tags` | `string[] \| null` | No | — |
+| `sales_channel_id` | `string \| null` | No | Id of an active sales accounting account of this account, as GET /api/v2/sales-channels lists them. Its account number, sent as a string, is also accepted and stored as the id. An invalid value returns 400; an unknown, archived or non-sales account returns 422. |
+| `code` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,226 @@
+---
+title: "Tremendous API: Fraud Rules"
+sidebarTitle: "Fraud Rules"
+description: "Tremendous API reference for Fraud Rules: 4 `tremendous.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tremendous API reference](/plugins/tremendous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## configure
+
+`fraudRules.configure`
+
+Configure a fraud rule of the type passed in the URL. If a rule of the same type already exists, it will be overwritten.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.fraudRules.configure({ rule_type: 'review_country' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_type` | `review_country \| review_ip \| review_email \| review_redeemed_rewards_count \| review_redeemed_rewards_amount \| review_multiple_emails \| review_vpn \| review_tremendous_flag_list \| review_previously_blocked_recipients \| allow_ip \| allow_email` | Yes | The rule type to create or update. |
+| `config` | `object` | No | The configuration associated with the rule. The properties allowed depend on the type of rule. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  type: whitelist | blacklist,
+  countries: string[]
+} | {
+  ips: string[]
+} | {
+  emails?: string[],
+  domains?: string[]
+} | {
+  amount: number,
+  period: 7 | 30 | 90 | 120 | 365 | all_time
+} | {
+  amount: number,
+  period: 7 | 30 | 90 | 120 | 365 | all_time
+} | {
+  skip_apple_private_relay?: boolean
+} | {
+  ips: string[]
+} | {
+  emails: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`fraudRules.delete`
+
+Deletes the rule of the type passed in the URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.fraudRules.delete({ rule_type: 'review_country' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_type` | `review_country \| review_ip \| review_email \| review_redeemed_rewards_count \| review_redeemed_rewards_amount \| review_multiple_emails \| review_vpn \| review_tremendous_flag_list \| review_previously_blocked_recipients \| allow_ip \| allow_email` | Yes | The rule type to create or update. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`fraudRules.list`
+
+List active fraud rules associated with the organization tied to your API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.fraudRules.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fraud_rules?: {
+    rule_type?: string | null,
+    config?: {
+    } | null | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateList
+
+`fraudRules.updateList`
+
+Use this endpoint to modify a list associated with an already-configured rule. Add and remove operations supported. For example, to append new IPs to the `review_ip` rule, a valid JSON body would be: ```json { "operation": "add", "config": { "ips": ["123.123.123.123"] } } ```.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.fraudRules.updateList({
+	rule_type: 'review_country',
+	operation: 'add',
+	config: {
+		countries: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_type` | `review_country \| review_ip \| review_email \| allow_ip \| allow_email` | Yes | The rule type to create or update. |
+| `operation` | `add \| remove` | Yes | * `add` - append the list to the same key of the current configuration * `remove` - remove the entries in the list from the same key of the current configuration |
+| `config` | `object` | Yes | The configuration associated with the rule. The properties allowed depend on the type of rule. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  countries: string[]
+} | {
+  ips: string[]
+} | {
+  emails?: string[],
+  domains?: string[]
+} | {
+  ips: string[]
+} | {
+  emails: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

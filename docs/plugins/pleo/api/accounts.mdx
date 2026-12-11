@@ -1,0 +1,394 @@
+---
+title: "Pleo API: Accounts"
+sidebarTitle: "Accounts"
+description: "Pleo API reference for Accounts: 6 `pleo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accounts.create`
+
+The integration sends a request to this endpoint to create a corresponding account in Pleo for any new record created in the external ERP/accounting system. The request will fail if an account with the same `externalId` and `companyId` already exists in Pleo.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.accounts.create({
+	archived: false,
+	name: 'Bank Charges',
+	code: '2001',
+	companyId: '123e4567-e89b-12d3-a456-426614174006',
+	externalId: 'External Id',
+	taxCodeExternalId: 'IVA 20',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | Yes | Boolean flag used to determine if the account is archived. |
+| `code` | `string \| null` | No | Account code or number used in the accounting system's chart of accounts. Maximum length: 255 characters. |
+| `companyId` | `string` | Yes | Pleo's internal identifier for the company the account is associated with. |
+| `externalId` | `string` | Yes | Non empty unique external identifier of the account, assigned in the external ERP/accounting system. Can be the same as code if no other identifier is available. Maximum length: 255 characters. |
+| `metadata` | `object \| null` | No | Place for API users to store flexible data. |
+| `name` | `string` | Yes | Name of the account. Maximum length: 255 characters. |
+| `taxCodeExternalId` | `string \| null` | No | The identifier in **the target system** for the tax code the account is associated with. - This is NOT the tax percentage (e.g. 20%) - This is NOT the Pleo UUID of the tax code |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+Record<string, {
+} | null> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null | null,
+    companyId?: string | null,
+    externalId?: string | null,
+    id?: string | null,
+    metadata?: Record<string, {
+    } | null> | null | null,
+    name?: string | null,
+    taxCodeExternalId?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMany
+
+`accounts.createMany`
+
+Creates multiple bookkeeping accounts in a single batch operation. This endpoint validates each account in the batch and returns both successfully created accounts and failed items with their failure reasons. Accounts that pass validation will be created, while invalid accounts will be returned in the failed list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.accounts.createMany({
+	companyId: '123e4567-e89b-12d3-a456-426614174006',
+	items: [{ archived: true, externalId: '123e4567-e89b-12d3-a456-426614174000', name: 'Bank Charges' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Pleo's internal identifier for the company the accounts are associated with. |
+| `items` | `object[]` | Yes | List of bookkeeping accounts to be created. The number of accounts in the batch must be between 1 and 1000. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  archived: boolean,
+  code?: string | null,
+  externalId: string,
+  metadata?: Record<string, {
+  } | null> | null,
+  name: string,
+  taxCodeExternalId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    created?: {
+      archived?: boolean | null,
+      code?: string | null | null,
+      companyId?: string | null,
+      externalId?: string | null,
+      id?: string | null,
+      metadata?: Record<string, {
+      } | null> | null | null,
+      name?: string | null,
+      taxCodeExternalId?: string | null | null
+    }[] | null,
+    failed?: {
+      reasons?: string[] | null,
+      request?: {
+        archived?: boolean | null,
+        code?: string | null | null,
+        externalId?: string | null,
+        metadata?: Record<string, {
+        } | null> | null | null,
+        name?: string | null,
+        taxCodeExternalId?: string | null | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`accounts.delete`
+
+Deletes an existing account in Pleo. Only accounts not linked to any accounting entries can be deleted. Trying to delete an account linked to accounting entries will result in an error. If an account is linked, it can only be archived. Use UPDATE endpoint to archive an account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.accounts.delete({ accountId: '123e4567-e89b-12d3-a456-426614174005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | ID of the account to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pleo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`accounts.get`
+
+Search for a specific account by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.accounts.get({ accountId: '123e4567-e89b-12d3-a456-426614174005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | ID of the account to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null | null,
+    companyId?: string | null,
+    externalId?: string | null,
+    id?: string | null,
+    metadata?: Record<string, {
+    } | null> | null | null,
+    name?: string | null,
+    taxCodeExternalId?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`accounts.search`
+
+Retrieves a list of accounts with companyId and other optional filters. Results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.accounts.search({ companyId: '123e4567-e89b-12d3-a456-426614174006', excludeIfAssignedToCategory: true, excludeIfAssignedToContraAccount: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+| `archived` | `boolean \| null` | No | Filter by archived status. |
+| `code` | `string \| null` | No | Search by code. |
+| `codes` | `(string \| null)[] \| null` | No | Search by a list of codes. |
+| `companyId` | `string` | Yes | Filter by company ID. |
+| `excludeIfAssignedToCategory` | `boolean` | Yes | Exclude bookkeeping accounts assigned to a bookkeeping category. |
+| `excludeIfAssignedToContraAccount` | `boolean` | Yes | Exclude bookkeeping accounts assigned to a contra account. |
+| `externalId` | `string \| null` | No | Search by external id. |
+| `ids` | `(string \| null)[] \| null` | No | Filter by a list of account IDs. |
+| `name` | `string \| null` | No | Search by name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null | null,
+    companyId?: string | null,
+    externalId?: string | null,
+    id?: string | null,
+    metadata?: Record<string, {
+    } | null> | null | null,
+    name?: string | null,
+    taxCodeExternalId?: string | null | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`accounts.update`
+
+Update details of an existing account in Pleo. The integration must send a request to this endpoint when it is trying to archive an account linked to accounting entries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.accounts.update({ accountId: '123e4567-e89b-12d3-a456-426614174005', archived: true, name: 'Bank Charges' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | ID of the account to update. |
+| `archived` | `boolean` | Yes | Boolean flag used to determine if the account is archived. |
+| `code` | `string \| null` | No | Account code or number used in the accounting system's chart of accounts. Maximum length: 255 characters. |
+| `metadata` | `object \| null` | No | Place for API users to store flexible data. |
+| `name` | `string` | Yes | Name of the account. Maximum length: 255 characters. |
+| `taxCodeExternalId` | `string \| null` | No | The identifier in **the target system** for the tax code the account is associated with. - This is NOT the tax percentage (e.g. 20%) - This is NOT the Pleo UUID of the tax code |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+Record<string, {
+} | null> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null | null,
+    companyId?: string | null,
+    externalId?: string | null,
+    id?: string | null,
+    metadata?: Record<string, {
+    } | null> | null | null,
+    name?: string | null,
+    taxCodeExternalId?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
