@@ -142,8 +142,7 @@ export function createSophosCentralConnectionResolver() {
 			options: SophosCentralCredentials,
 			keys?: Keys,
 		) {
-			const direct =
-				tenant === 'default' && (options.clientId || options.clientSecret);
+			const direct = tenant === 'default' && !keys;
 			const [clientId, clientSecret] = direct
 				? [options.clientId, options.clientSecret]
 				: await Promise.all([

@@ -119,6 +119,8 @@ function compile(node: SophosCentralOpenApiSchema, input: boolean): z.ZodType {
 					: number.refine(Number.isInteger, 'Expected an integer');
 			if (input && typeof node.minimum === 'number')
 				number = number.min(node.minimum);
+			if (input && typeof node.maximum === 'number')
+				number = number.max(node.maximum);
 			schema = number;
 			break;
 		}

@@ -31,7 +31,7 @@ function requestValues(input: SophosCentralRequest): string[] {
 			if (
 				!/^(type|sort|order|action)$/.test(field) &&
 				typeof value === 'string' &&
-				value.length >= 3
+				/[\p{L}\p{N}]/u.test(value)
 			)
 				values.push(value);
 		}
@@ -54,7 +54,7 @@ function scrub(value: string, sensitive: readonly string[]): string {
 	for (const item of new Set(sensitive)) {
 		// Empty or punctuation-only input can never enter the matching loop.
 		if (!/[\p{L}\p{N}]/u.test(item)) continue;
-		const encoded = encodeURIComponent(item);
+		const encoded = encodeURIComponent(item.toWellFormed());
 		for (const spelling of new Set([
 			item,
 			encoded,

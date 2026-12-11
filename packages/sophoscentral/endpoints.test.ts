@@ -214,3 +214,46 @@ it('acknowledges an empty successful endpoint read', async () => {
 		{ ok: true, status: 200 },
 	);
 });
+
+it('uses the selected account credentials inside the default tenant', async () => {
+	const configured = sophoscentral({ clientId, clientSecret });
+	const scopedKeys = {
+		get_client_id: jest.fn().mockResolvedValue('selected-client'),
+		get_client_secret: jest.fn().mockResolvedValue('selected-secret'),
+	};
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	mockExchange(fetcher);
+	await configured.keyBuilder?.(
+		{
+			authType: 'api_key',
+			tenantId: 'default',
+			options: configured.options,
+			keys: scopedKeys,
+		} as never,
+		'endpoint',
+	);
+	const form = new URLSearchParams(String(fetcher.mock.calls[0]?.[1]?.body));
+	expect(form.get('client_id')).toBe('selected-client');
+	expect(form.get('client_secret')).toBe('selected-secret');
+});
+
+it('keeps short group names out of provider errors and checks page size locally', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: 'badRequest', message: 'Name Li already exists.' },
+				{ status: 400 },
+			),
+		);
+	await expect(
+		createSophosCentralOperation('endpointGroups.create')(ctx, {
+			name: 'Li',
+			type: 'server',
+		}),
+	).rejects.toThrow('Name [REDACTED] already exists.');
+	await expect(
+		createSophosCentralOperation('endpointGroups.list')(ctx, { pageSize: 501 }),
+	).rejects.toThrow('Invalid input');
+	expect(fetcher).toHaveBeenCalledTimes(1);
+});
