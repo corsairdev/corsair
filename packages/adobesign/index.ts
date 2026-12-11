@@ -142,19 +142,17 @@ export function adobesign<const T extends AdobeSignPluginOptions>(
 		keyBuilder: async (ctx: AdobeSignKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				const [webhookId, clientId, token] = await Promise.all([
-					tryGetStoredKey(() => ctx.keys.get_webhook_id()),
-					tryGetStoredKey(() => ctx.keys.get_app_client_id()),
-					tryGetStoredKey(() => ctx.keys.get_webhook_signature()),
+					tryGetStoredKey(() => ctx.keys?.get_webhook_id?.()),
+					tryGetStoredKey(() => ctx.keys?.get_app_client_id?.()),
+					tryGetStoredKey(() => ctx.keys?.get_webhook_signature?.()),
 				]);
 				return clientId ? JSON.stringify({ webhookId, clientId, token }) : '';
 			}
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
+			if (storedKey) return storedKey;
 			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
 				return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('adobesign', 'api_key');
-			return storedKey;
+			throw new AuthMissingError('adobesign', 'api_key');
 		},
 	} satisfies InternalAdobeSignPlugin;
 }

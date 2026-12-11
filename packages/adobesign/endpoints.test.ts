@@ -292,3 +292,54 @@ it('reports an unexpected successful write after removing credentials from its b
 		body: { transientDocumentId: true, queued: true },
 	});
 });
+
+it('uses a configured credential with an empty vault and the stored credential after connection', async () => {
+	const { createCorsair } = await import('corsair/core');
+	const { createIntegrationAndAccount, createTestDatabase } = await import(
+		'corsair/tests'
+	);
+	const { adobesign } = await import('./index');
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'adobesign', 'default');
+		const corsair = createCorsair({
+			plugins: [
+				adobesign({
+					apiOrigin: 'https://api.na1.adobesign.com',
+					key: 'mock-options-credential',
+				}),
+			],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const response = () =>
+			new Response(JSON.stringify({ page: {}, userAgreementList: [] }), {
+				headers: { 'content-type': 'application/json' },
+			});
+		const outgoing = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response());
+		await corsair.adobesign.api.agreements.list({});
+		const keys = corsair.adobesign.keys;
+		await keys.issue_new_dek();
+		await keys.set_api_origin('https://api.eu1.adobesign.com');
+		await keys.set_api_key('mock-stored-credential');
+		await corsair.adobesign.api.agreements.list({});
+		const expected = (kind: 'options' | 'stored') =>
+			'Bearer mock-' + kind + '-credential';
+		expect(
+			outgoing.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual([expected('options'), expected('stored')]);
+		expect(
+			outgoing.mock.calls.map(([target]) => new URL(String(target)).origin),
+		).toEqual([
+			'https://api.na1.adobesign.com',
+			'https://api.eu1.adobesign.com',
+		]);
+	} finally {
+		testDb.cleanup();
+	}
+});

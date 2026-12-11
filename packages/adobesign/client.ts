@@ -98,14 +98,28 @@ const baseUrisPath = '/api/rest/v6/baseUris';
 async function accountOrigin(
 	ctx: AdobeSignContext,
 ): Promise<string | undefined> {
-	const stored = ctx.database
-		? await tryGetStoredKey(() => ctx.keys.get_api_origin())
-		: undefined;
+	const [storedKey, storedValue] = ctx.database
+		? await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
+				tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
+			])
+		: [undefined, undefined];
+	if (storedKey && storedKey !== ctx.key) {
+		throw new Error(
+			'The AdobeSign account credential changed during request setup',
+		);
+	}
 	const supplied =
 		(ctx.tenantId ?? 'default') === 'default'
 			? ctx.options.apiOrigin
 			: undefined;
-	return stored ?? supplied;
+	const value = storedKey
+		? storedValue
+		: !ctx.database
+			? ((await tryGetStoredKey(() => ctx.keys?.get_api_origin?.())) ??
+				supplied)
+			: supplied;
+	return value;
 }
 
 /**
