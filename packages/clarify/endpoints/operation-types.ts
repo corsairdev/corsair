@@ -1642,6 +1642,7 @@ export type ClarifyResourceResponse = {
 };
 
 export type ClarifyResourcesResponse = {
+	links?: { next?: string | null; prev?: string | null } | null;
 	/** The page of resources. */
 	data?: Array<{
 		/** The resource type, e.g. `person` or `deal`. */
@@ -2461,7 +2462,7 @@ export type ClarifyOperationInputs = {
 				fields?: Array<string>;
 				/** When true, only empty values are filled and existing values are kept. When false, AI and enrichment fields replace existing values, including values a person entered. Formula fields always recompute. Defaults to false. */
 				only_empty?: boolean;
-				/** The most credits the run may spend. AI fields, then enrichment, skip the records that would exceed it. Defaults to no limit. */
+				/** The most credits the run may spend. AI fields, then enrichment, skip the records that would exceed it. This plugin requires a cap. */
 				max_credits: number;
 			};
 		};

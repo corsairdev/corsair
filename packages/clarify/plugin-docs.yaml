@@ -8,7 +8,7 @@ docsUrl: https://developer.clarify.ai/docs
 description: "Manage Clarify CRM records, lists, relationships, schemas, and workspace data."
 recommendedAuth: api_key
 factory:
-  note: Set workspace to the Clarify slug with an inline key, or save workspace_slug on the connected account.
+  note: The default tenant can use inline workspace and key options. Named tenants save workspace_slug and credentials on the account.
 overviewNote: |
   Save a Clarify API key and workspace slug on each connection. Partner applications can set authType to oauth_2 and register a private OAuth client. The transport uses the 2026-10 API contract. Use an API key pinned to 2026-10 or earlier.
 
@@ -46,9 +46,9 @@ apiExamples:
   layouts.reset:
     args: {"id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab"}
   layouts.update:
-    args: {"id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "data": {"type": "layout", "id": "list__deal", "attributes": {"tree": {"version": 1, "children": [{"id": "views", "type": "NavGroup", "props": {"name": "Views"}, "children": [{"id": "all-deals", "type": "NavLink", "props": {"entity": "deal", "listId": "9d2c4e6f-8a1b-4c3d-9e5f-7a9b1c3d5e7f"}}]}]}}}}
+    args: {"id": "list__deal", "data": {"type": "layout", "id": "list__deal", "attributes": {"tree": {"version": 1, "children": [{"id": "views", "type": "NavGroup", "props": {"name": "Views"}, "children": [{"id": "all-deals", "type": "NavLink", "props": {"entity": "deal", "listId": "9d2c4e6f-8a1b-4c3d-9e5f-7a9b1c3d5e7f"}}]}]}}}}
   lists.create:
-    args: {"object": "person", "title": "Enterprise deals", "emoji": "🏢", "description": "Open deals with enterprise accounts.", "layout": "table", "type": "dynamic", "query": {"sql": "SELECT * FROM deal WHERE amount >= 50000"}}
+    args: {"object": "deal", "title": "Enterprise deals", "emoji": "🏢", "description": "Open deals with enterprise accounts.", "layout": "table", "type": "dynamic", "query": {"sql": "SELECT * FROM deal WHERE amount >= 50000"}}
   lists.delete:
     args: {"object": "person", "list": "priority-accounts"}
   lists.exportRows:
@@ -66,7 +66,7 @@ apiExamples:
   lists.versions.apply:
     args: {"object": "person", "list": "priority-accounts", "version": "42", "publish": true}
   lists.versions.create:
-    args: {"object": "person", "list": "priority-accounts", "query": {"sql": "SELECT * FROM deal WHERE amount >= 50000"}, "layout": "table", "options": {}}
+    args: {"object": "deal", "list": "priority-accounts", "query": {"sql": "SELECT * FROM deal WHERE amount >= 50000"}, "layout": "table", "options": {}}
   lists.versions.get:
     args: {"object": "person", "list": "priority-accounts", "version": "42"}
   lists.versions.update:
@@ -86,13 +86,13 @@ apiExamples:
   records.get:
     args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab"}
   records.merge:
-    args: {"object": "person", "record": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "data": {"type": "company", "attributes": {"sources": ["c0a80121-7ac0-4b1c-8b6d-3e5f9a2d4c88"]}}}
+    args: {"object": "company", "record": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "data": {"type": "company", "attributes": {"sources": ["c0a80121-7ac0-4b1c-8b6d-3e5f9a2d4c88"]}}}
   records.relationships.delete:
-    args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "relationship": "company", "data": [{"type": "deal", "id": "e7c9a1f4-2b8d-4c6e-9f0a-5d3b7e1c8a42"}]}
+    args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "relationship": "company", "data": [{"type": "company", "id": "e7c9a1f4-2b8d-4c6e-9f0a-5d3b7e1c8a42"}]}
   records.relationships.get:
     args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "relationship": "company"}
   records.relationships.update:
-    args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "relationship": "company", "data": [{"type": "deal", "id": "e7c9a1f4-2b8d-4c6e-9f0a-5d3b7e1c8a42"}]}
+    args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "relationship": "company", "data": [{"type": "company", "id": "e7c9a1f4-2b8d-4c6e-9f0a-5d3b7e1c8a42"}]}
   records.update:
     args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "data": {"type": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "attributes": {"job_title": "CMO"}}, "meta": {"autofill": false, "triggers": false}}
   records.updateMany:
@@ -112,7 +112,7 @@ apiExamples:
   schemas.createObject:
     args: {"name": "Project", "plural": "Projects", "description": "A customer project tracked alongside deals and companies.", "icon": "Briefcase", "backgroundColor": "blue"}
   schemas.deleteObject:
-    args: {"object": "person"}
+    args: {"object": "c_project"}
   schemas.getObject:
     args: {"object": "person"}
   schemas.getObjectRules:

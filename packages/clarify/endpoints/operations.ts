@@ -9,8 +9,8 @@ import type { ClarifyOperationDefinition } from './manifest';
 import {
 	clarifyInputFields,
 	clarifyOperationFor,
+	getClarifyDocumentOutputSchema,
 	getClarifyInputSchema,
-	getClarifyOutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
 } from './openapi-schema';
@@ -142,6 +142,28 @@ export function queryValue(value: unknown, join?: string): unknown {
 	return value;
 }
 
+const commaSeparatedFilters: Readonly<Record<string, string[]>> = {
+	'campaigns.listRecipients': ['event', 'exit_reason'],
+	'lists.list': ['id'],
+	'lists.listWorkspace': ['entity'],
+};
+
+function filterQuery(value: unknown, fields: string[] | undefined): unknown {
+	if (
+		!fields ||
+		typeof value !== 'object' ||
+		value === null ||
+		Array.isArray(value)
+	)
+		return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([field, item]) => [
+			field,
+			fields.includes(field) && Array.isArray(item) ? item.join(',') : item,
+		]),
+	);
+}
+
 const recordWrites = new Set([
 	'records.create',
 	'records.createMany',
@@ -157,7 +179,7 @@ function hideSecrets(value: unknown): unknown {
 		Object.entries(value)
 			.filter(
 				([name]) =>
-					!/(?:^|_)(?:api[_-]?key|authorization|password|secret|(?:access|refresh)[_-]?token)(?:_|$)/i.test(
+					!/^(?:api[_-]?key|authorization|password|secret|(?:access|refresh)[_-]?token|(?:client|workflow)[_-]secret)$/i.test(
 						name,
 					),
 			)
@@ -234,7 +256,10 @@ export function createClarifyOperation<Id extends ClarifyOperationId>(
 					headers[field.header ?? field.wire] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					query[field.wire] =
+						field.wire === 'filter'
+							? filterQuery(value, commaSeparatedFilters[id])
+							: queryValue(value, field.join);
 					break;
 			}
 		}
@@ -264,7 +289,11 @@ export function createClarifyOperation<Id extends ClarifyOperationId>(
 				...(typeof meta === 'object' && meta !== null ? meta : {}),
 			};
 		}
-		if (recordWrites.has(id) || id === 'resources.create') {
+		if (
+			recordWrites.has(id) ||
+			id === 'resources.create' ||
+			id === 'records.merge'
+		) {
 			matchRecordTarget(
 				body.data,
 				pathParameters.object,
@@ -306,7 +335,8 @@ export function createClarifyOperation<Id extends ClarifyOperationId>(
 				}
 				if (response === undefined) {
 					const sanitized = hideSecrets(payload);
-					const parsed = getClarifyOutputSchema(id).safeParse(sanitized);
+					const parsed =
+						getClarifyDocumentOutputSchema(id).safeParse(sanitized);
 					if (
 						parsed.success &&
 						typeof sanitized === 'object' &&

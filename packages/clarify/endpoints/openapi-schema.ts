@@ -279,7 +279,10 @@ function schemaFromOpenApi(
 	} else if (Array.isArray(value.enum)) {
 		if (value.enum.includes(null)) nullable = true;
 		const members = value.enum.filter((member) => member !== null);
-		schema = strict ? enumSchema(members) : openScalarSchema(type, members);
+		schema =
+			strict || value['x-clarify-discriminator'] === true
+				? enumSchema(members)
+				: openScalarSchema(type, members);
 	} else if (type === 'string') {
 		let stringSchema = z.string();
 		// JSON Schema counts characters (code points), not UTF-16 units: an emoji is
@@ -382,7 +385,10 @@ function schemaFromOpenApi(
 					continue;
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
 				shape[name] =
-					strict && required.includes(name)
+					(strict ||
+						(isRecord(property) &&
+							property['x-clarify-discriminator'] === true)) &&
+					required.includes(name)
 						? propertySchema
 						: strict
 							? propertySchema.optional()
@@ -481,15 +487,26 @@ export function getClarifyInputSchema(
 	return schema;
 }
 
+const documentSchemas = new Map<string, z.ZodType>();
+
+/** The provider's wire shape excludes SDK-generated acknowledgments. */
+export function getClarifyDocumentOutputSchema(id: string): z.ZodType {
+	const existing = documentSchemas.get(id);
+	if (existing) return existing;
+	const schema = schemaFromOpenApi(
+		clarifyOperationFor(id).output,
+		'response',
+		definitionCache,
+	);
+	documentSchemas.set(id, schema);
+	return schema;
+}
+
 function buildOutputSchema(operation: ClarifyOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return ClarifyEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
 	// The top-level response stays non-null: a null or empty body is malformed.
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
+	const schema = getClarifyDocumentOutputSchema(operation.id);
 	return z.union([
 		schema,
 		z.object({ success: z.literal(true), rawResponse: z.unknown().optional() }),

@@ -337,3 +337,69 @@ it('does not leak an error body when empty user values are echoed', async () => 
 	});
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+
+it('sends comma-separated engagement filters and preserves custom record attributes', async () => {
+	const client = api();
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: [] }))
+		.mockResolvedValueOnce(
+			Response.json({
+				data: {
+					type: 'person',
+					id: 'fixture-person',
+					attributes: { secret_santa_recipient: 'Casey' },
+				},
+			}),
+		);
+	await client.campaigns.listRecipients({
+		campaignId: 'fixture-campaign',
+		filter: { event: ['clicked', 'replied'] },
+	});
+	expect(
+		new URL(String(mock.mock.calls[0]?.[0])).searchParams.getAll(
+			'filter[event]',
+		),
+	).toEqual(['clicked,replied']);
+	await expect(
+		client.records.get({ object: 'person', id: 'fixture-person' }),
+	).resolves.toMatchObject({
+		data: { attributes: { secret_santa_recipient: 'Casey' } },
+	});
+});
+
+it('validates the version and node type rather than accepting another layout variant', async () => {
+	const client = api();
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			_id: 'app-navigation',
+			tree: {
+				version: 2,
+				children: [
+					{
+						id: 'fixture-node',
+						type: 'NavGroup',
+						children: [],
+						props: { name: 42 },
+					},
+				],
+			},
+		}),
+	);
+	await expect(client.layouts.get({ id: 'app-navigation' })).rejects.toThrow(
+		/documented schema/,
+	);
+});
+
+it('does not treat a provider success property as an acknowledgment', async () => {
+	const client = api();
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			success: true,
+			data: 42,
+		}),
+	);
+	await expect(client.resources.list({ object: 'person' })).rejects.toThrow(
+		/documented schema/,
+	);
+});
