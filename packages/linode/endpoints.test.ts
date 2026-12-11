@@ -1,0 +1,213 @@
+import { createCorsair } from 'corsair/core';
+import { linodeApiError } from './client';
+import { createLinodeOperation, LINODE_OPERATION_IDS } from './endpoints';
+import type { LinodeOperationId } from './endpoints/operation-types';
+import type { LinodeContext } from './index';
+import { linode } from './index';
+import contracts from './reference-fixtures.json';
+
+const key = 'mock-linode-token';
+const ctx = { key, options: {}, db: {} } as LinodeContext;
+const host = 'https://api.linode.com';
+
+it('covers every registered operation in the reference cases', () => {
+	expect(contracts.map(({ id }) => id).sort()).toEqual(
+		[...LINODE_OPERATION_IDS].sort(),
+	);
+});
+
+it.each(contracts)(
+	'sends the documented wire request for $id and parses each example',
+	async (contract) => {
+		const execute = createLinodeOperation(contract.id as LinodeOperationId) as (
+			ctx: LinodeContext,
+			args: object,
+		) => Promise<unknown>;
+		for (const example of contract.examples) {
+			const fetcher = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(Response.json(example));
+			expect(await execute(ctx, contract.args)).toEqual(example);
+			const query = new URLSearchParams();
+			for (const [name, value] of Object.entries(contract.query))
+				query.set(name, String(value));
+			const [url, request] = fetcher.mock.calls[0] ?? [];
+			expect(String(url)).toBe(
+				host + contract.path + (query.size ? `?${query}` : ''),
+			);
+			expect(request?.method).toBe(contract.method);
+			expect(new Headers(request?.headers).get('authorization')).toBe(
+				`Bearer ${key}`,
+			);
+			expect(
+				request?.body === undefined ? null : JSON.parse(String(request.body)),
+			).toEqual(contract.body);
+			fetcher.mockRestore();
+		}
+	},
+);
+
+it('uses a bearer token to read the first and second instance pages', async () => {
+	const first = {
+		data: [
+			{ id: 123, label: 'linode123', status: 'running', region: 'us-east' },
+		],
+		page: 1,
+		pages: 2,
+		results: 26,
+	};
+	const second = {
+		data: [
+			{ id: 124, label: 'linode124', status: 'offline', region: 'us-east' },
+		],
+		page: 2,
+		pages: 2,
+		results: 26,
+	};
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(first))
+		.mockResolvedValueOnce(Response.json(second));
+	const corsair = createCorsair({ plugins: [linode({ key })] });
+	expect(
+		await corsair.linode.api.instances.list({ page: 1, page_size: 25 }),
+	).toEqual(first);
+	expect(
+		await corsair.linode.api.instances.list({ page: 2, page_size: 25 }),
+	).toEqual(second);
+	expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([
+		'https://api.linode.com/v4/linode/instances?page=1&page_size=25',
+		'https://api.linode.com/v4/linode/instances?page=2&page_size=25',
+	]);
+	expect(
+		new Headers(fetcher.mock.calls[1]?.[1]?.headers).get('authorization'),
+	).toBe(`Bearer ${key}`);
+});
+
+it('renames a volume with the documented JSON body and deletes it with an empty request', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ id: 12345, label: 'my-volume' }))
+		.mockResolvedValueOnce(Response.json({}));
+	expect(
+		await createLinodeOperation('volumes.rename')(ctx, {
+			volumeId: 12345,
+			label: 'my-volume',
+		}),
+	).toEqual({ id: 12345, label: 'my-volume' });
+	expect(
+		await createLinodeOperation('volumes.delete')(ctx, { volumeId: 12345 }),
+	).toEqual({});
+	expect(
+		fetcher.mock.calls.map(([url, request]) => [
+			String(url),
+			request?.method,
+			request?.body,
+		]),
+	).toEqual([
+		['https://api.linode.com/v4/volumes/12345', 'PUT', '{"label":"my-volume"}'],
+		['https://api.linode.com/v4/volumes/12345', 'DELETE', undefined],
+	]);
+});
+
+it.each(['', ' '])(
+	'retains the response reason with a %p caller value',
+	async (value) => {
+		const response = { errors: [{ reason: 'Not found' }] };
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(response, { status: 404 }));
+		await expect(
+			createLinodeOperation('volumes.get')(ctx, { volumeId: 12345 }),
+		).rejects.toMatchObject({
+			status: 404,
+			message: 'Linode 404: Not found',
+		});
+		expect(
+			linodeApiError(
+				{ method: 'GET', url: '/v4/volumes/{volumeId}' },
+				new Response(null, { status: 404 }),
+				response,
+				[value],
+			).message,
+		).toBe('Linode 404: Not found');
+	},
+);
+
+it('preserves validation field names and masks caller labels and contact details', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				errors: [
+					{
+						field: 'label',
+						reason:
+							'private-label is already in use. Contact owner@private.invalid.',
+					},
+				],
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		createLinodeOperation('volumes.rename')(ctx, {
+			volumeId: 12345,
+			label: 'private-label',
+		}),
+	).rejects.toThrow('label: [REDACTED] is already in use. Contact [REDACTED].');
+});
+
+it('rejects unknown fields on volume rename and excludes unexpected credentials from inventory', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createLinodeOperation('volumes.rename')(ctx, {
+			volumeId: 12345,
+			label: 'my-volume',
+			bypass: true,
+		} as never),
+	).rejects.toThrow('Accepted fields');
+	expect(fetcher).not.toHaveBeenCalled();
+	fetcher.mockResolvedValueOnce(
+		Response.json({
+			id: 12345,
+			label: 'my-volume',
+			access_token: 'private',
+			metadata: { secret: 'private' },
+		}),
+	);
+	expect(
+		await createLinodeOperation('volumes.get')(ctx, { volumeId: 12345 }),
+	).toEqual({ id: 12345, label: 'my-volume' });
+});
+
+it('reports an empty successful read and acknowledges a successful write with unexpected JSON', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 200 }))
+		.mockResolvedValueOnce(Response.json({ id: [], token: 'private' }));
+	expect(
+		await createLinodeOperation('volumes.get')(ctx, { volumeId: 12345 }),
+	).toEqual({ ok: true, status: 200 });
+	expect(
+		await createLinodeOperation('volumes.rename')(ctx, {
+			volumeId: 12345,
+			label: 'my-volume',
+		}),
+	).toEqual({ ok: true, status: 200 });
+});
+
+it('returns a 429 immediately when Retry-After exceeds the total budget', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{ errors: [{ reason: 'Rate limit exceeded' }] },
+			{
+				status: 429,
+				headers: { 'Retry-After': '61' },
+			},
+		),
+	);
+	await expect(
+		createLinodeOperation('instances.list')(ctx, {}),
+	).rejects.toMatchObject({ status: 429, retryAfter: 61000 });
+	expect(fetcher).toHaveBeenCalledTimes(1);
+});
