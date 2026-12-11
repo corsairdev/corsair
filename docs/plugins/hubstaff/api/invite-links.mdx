@@ -1,0 +1,193 @@
+---
+title: "Hubstaff API: Invite Links"
+sidebarTitle: "Invite Links"
+description: "Hubstaff API reference for Invite Links: 3 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`inviteLinks.create`
+
+Creates a new invite link. Anyone with the returned url can join the organization. At least one project or team must be assigned to the link. Only available to organization owners and managers with the invite members permission. Available roles: - project_user - Invited as a project user - project_viewer - Invited as a project viewer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.inviteLinks.create({ organization_id: 13, name: 'Operations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `name` | `string` | Yes | The invite link name (unique per organization) |
+| `role` | `project_user \| project_viewer` | No | The role users joining via the link will be added as |
+| `expires_on` | `string` | No | Expiration date (link never expires when omitted) |
+| `use_cap` | `number` | No | Maximum number of joins allowed (unlimited when omitted) |
+| `project_ids` | `number[]` | No | List of project IDs users are added to when joining via the link |
+| `team_ids` | `number[]` | No | List of team IDs users are added to when joining via the link |
+| `pay_rate` | `number` | No | A pay rate to set for users joining via the link |
+| `enabled` | `boolean` | No | Whether the link is enabled |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  invite_link?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    role?: string | null,
+    status?: string | null,
+    enabled?: boolean | null,
+    deletable?: boolean | null,
+    expires_on?: string | null,
+    use_cap?: number | null,
+    used_count?: number | null,
+    project_ids?: number[] | null,
+    team_ids?: number[] | null,
+    pay_rate?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`inviteLinks.delete`
+
+Deletes an invite link. The link stops working immediately; members who already joined stay in the organization. Note: The organization's default invite link cannot be deleted. Only available to organization owners and managers with the invite members permission.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hubstaff.api.inviteLinks.delete({ invite_link_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_link_id` | `number` | Yes | Invite link ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  invite_link?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    role?: string | null,
+    status?: string | null,
+    enabled?: boolean | null,
+    deletable?: boolean | null,
+    expires_on?: string | null,
+    use_cap?: number | null,
+    used_count?: number | null,
+    project_ids?: number[] | null,
+    team_ids?: number[] | null,
+    pay_rate?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`inviteLinks.update`
+
+Updates an invite link. Only pass in the fields you want to change. Pass `enabled: false` to disable the link and `enabled: true` to enable it back. A link can only be enabled while it is assigned to at least one active project or a team. Pass `pay_rate: null` to remove the pay rate (requires the manage financials permission). Only available to organization owners and managers with the invite members permission. Available roles: - project_user - Invited as a project user - project_viewer - Invited as a project viewer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.inviteLinks.update({ invite_link_id: 1, name: 'Operations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_link_id` | `number` | Yes | Invite link ID |
+| `name` | `string` | No | The invite link name (unique per organization) |
+| `role` | `project_user \| project_viewer` | No | The role users joining via the link will be added as |
+| `expires_on` | `string` | No | Expiration date |
+| `use_cap` | `number` | No | Maximum number of joins allowed |
+| `project_ids` | `number[]` | No | List of project IDs users are added to when joining via the link |
+| `team_ids` | `number[]` | No | List of team IDs users are added to when joining via the link |
+| `pay_rate` | `number` | No | A pay rate to set for users joining via the link |
+| `enabled` | `boolean` | No | Whether the link is enabled |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  invite_link?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    role?: string | null,
+    status?: string | null,
+    enabled?: boolean | null,
+    deletable?: boolean | null,
+    expires_on?: string | null,
+    use_cap?: number | null,
+    used_count?: number | null,
+    project_ids?: number[] | null,
+    team_ids?: number[] | null,
+    pay_rate?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

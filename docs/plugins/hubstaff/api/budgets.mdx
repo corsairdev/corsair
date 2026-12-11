@@ -1,0 +1,289 @@
+---
+title: "Hubstaff API: Budgets"
+sidebarTitle: "Budgets"
+description: "Hubstaff API reference for Budgets: 4 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`budgets.get`
+
+Returns the budget history with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.budgets.get({ budget_history_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_history_id` | `number` | Yes | Budget History ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  budget_history?: {
+    id?: number | null,
+    project_id?: number | null,
+    client_id?: number | null,
+    budget?: {
+      type?: string | null,
+      rate?: string | null,
+      cost?: number | null,
+      hours?: number | null,
+      start_date?: string | null,
+      alerts?: {
+        near_limit?: number | null,
+        notify_enabled?: boolean | null,
+        notify_all_members?: boolean | null,
+        notify_group?: string | null
+      } | null,
+      recurrence?: string | null,
+      recurrence_start?: number | null,
+      include_non_billable?: boolean | null,
+      stop_timer_when_budget_reached?: boolean | null,
+      stop_at?: number | null
+    } | null,
+    start_date?: string | null,
+    stop_date?: string | null,
+    spent?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBudgetHistories
+
+`budgets.listBudgetHistories`
+
+Returns budget configuration history (changes to budget settings over time) for the given client . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.budgets.listBudgetHistories({ client_id: 22 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  budget_histories?: {
+    id?: number | null,
+    project_id?: number | null,
+    client_id?: number | null,
+    budget?: {
+      type?: string | null,
+      rate?: string | null,
+      cost?: number | null,
+      hours?: number | null,
+      start_date?: string | null,
+      alerts?: {
+        near_limit?: number | null,
+        notify_enabled?: boolean | null,
+        notify_all_members?: boolean | null,
+        notify_group?: string | null
+      } | null,
+      recurrence?: string | null,
+      recurrence_start?: number | null,
+      include_non_billable?: boolean | null,
+      stop_timer_when_budget_reached?: boolean | null,
+      stop_at?: number | null
+    } | null,
+    start_date?: string | null,
+    stop_date?: string | null,
+    spent?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBudgetHistoriesForOrganization
+
+`budgets.listBudgetHistoriesForOrganization`
+
+Returns budget configuration history (changes to budget settings over time) for the given organization. The project_ids and client_ids filters are processed as a complete set. - If project_ids 1,2,3 and client_ids 4,5,6 are provided then all budget histories for those project and clients will be returned. - If only project_ids 1,2,3 (no client_ids filter) are provided then only budget histories for those projects will be returned (no client budgets at all). - If only client_ids 1,2,3 (no project_ids filter) are provided then only budget histories for those clients will be returned (no project budgets at all). Further resource may be specified to restrict only returning budget histories for either projects or clients. The resource filter is combined with the project_ids/client_ids filters thus - If only project_ids is provided and resource = 'client' then no records will be returned The start_date filters only apply to the starting date of the start_date of the budget history records. Thus to fetch only budget histories for this month for all projects specify this filter - resource=project and start_date[start]=2026-12-01 . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.budgets.listBudgetHistoriesForOrganization({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `project_ids` | `number[]` | No | List of project IDs |
+| `client_ids` | `number[]` | No | List of client IDs |
+| `resource` | `project \| client` | No | Only return budgets for this resource type |
+| `start_date[start]` | `string` | No | Include budget histories with a start date on or after this date (ISO 8601) |
+| `start_date[stop]` | `string` | No | Include budget histories with a start date on or before this date (ISO 8601) |
+| `include` | `(clients \| projects)[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  budget_histories?: {
+    id?: number | null,
+    project_id?: number | null,
+    client_id?: number | null,
+    budget?: {
+      type?: string | null,
+      rate?: string | null,
+      cost?: number | null,
+      hours?: number | null,
+      start_date?: string | null,
+      alerts?: {
+        near_limit?: number | null,
+        notify_enabled?: boolean | null,
+        notify_all_members?: boolean | null,
+        notify_group?: string | null
+      } | null,
+      recurrence?: string | null,
+      recurrence_start?: number | null,
+      include_non_billable?: boolean | null,
+      stop_timer_when_budget_reached?: boolean | null,
+      stop_at?: number | null
+    } | null,
+    start_date?: string | null,
+    stop_date?: string | null,
+    spent?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBudgetHistoriesForProject
+
+`budgets.listBudgetHistoriesForProject`
+
+Returns budget configuration history (changes to budget settings over time) for the given project . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.budgets.listBudgetHistoriesForProject({ project_id: 841201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  budget_histories?: {
+    id?: number | null,
+    project_id?: number | null,
+    client_id?: number | null,
+    budget?: {
+      type?: string | null,
+      rate?: string | null,
+      cost?: number | null,
+      hours?: number | null,
+      start_date?: string | null,
+      alerts?: {
+        near_limit?: number | null,
+        notify_enabled?: boolean | null,
+        notify_all_members?: boolean | null,
+        notify_group?: string | null
+      } | null,
+      recurrence?: string | null,
+      recurrence_start?: number | null,
+      include_non_billable?: boolean | null,
+      stop_timer_when_budget_reached?: boolean | null,
+      stop_at?: number | null
+    } | null,
+    start_date?: string | null,
+    stop_date?: string | null,
+    spent?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

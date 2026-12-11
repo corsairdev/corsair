@@ -1,0 +1,625 @@
+---
+title: "Hubstaff API: Teams"
+sidebarTitle: "Teams"
+description: "Hubstaff API reference for Teams: 8 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Creates a new team. Returns the created team. Only name is required. Members can optionally be added with roles: viewer, user, or manager. Note: When a member lead is set to true, the role is forced to manager.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.teams.create({ organization_id: 13, name: 'Operations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `name` | `string` | Yes | Team name |
+| `metadata` | `object[]` | No | Team metadata. See the update_metadata endpoint |
+| `members` | `object[]` | No | — |
+| `projects` | `object[]` | No | — |
+| `lead_options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  user_id: number,
+  role: viewer | user | manager,
+  lead?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="projects full type">
+
+```text
+{
+  project_id: number
+}[]
+```
+</Accordion>
+
+<Accordion title="lead_options full type">
+
+```text
+{
+  approve_timesheets?: boolean,
+  notifications_for_timesheets_only_leads?: boolean,
+  approve_time_off?: boolean,
+  approve_manual_time?: boolean,
+  receive_manual_time_notification?: boolean,
+  notifications_for_time_off_only_leads?: boolean,
+  schedule_shifts?: boolean,
+  notifications_for_schedules_only_leads?: boolean,
+  notifications_for_limits?: boolean,
+  notifications_for_limits_only_leads?: boolean,
+  notifications_work_breaks?: boolean,
+  notifications_work_breaks_only_leads?: boolean,
+  manage_team_projects?: boolean,
+  manage_team_members?: boolean,
+  invite_members_to_organization?: boolean,
+  notifications_for_job_sites?: boolean,
+  notifications_for_job_sites_only_leads?: boolean,
+  others_screenshots?: boolean,
+  manage_billing?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team?: {
+    id?: number | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    metadata?: {
+    } | null,
+    lead_options?: {
+      approve_timesheets?: boolean | null,
+      notifications_for_timesheets_only_leads?: boolean | null,
+      approve_time_off?: boolean | null,
+      approve_manual_time?: boolean | null,
+      receive_manual_time_notification?: boolean | null,
+      notifications_for_time_off_only_leads?: boolean | null,
+      schedule_shifts?: boolean | null,
+      notifications_for_schedules_only_leads?: boolean | null,
+      notifications_for_limits?: boolean | null,
+      notifications_for_limits_only_leads?: boolean | null,
+      notifications_work_breaks?: boolean | null,
+      notifications_work_breaks_only_leads?: boolean | null,
+      manage_team_projects?: boolean | null,
+      manage_team_members?: boolean | null,
+      invite_members_to_organization?: boolean | null,
+      notifications_for_job_sites?: boolean | null,
+      notifications_for_job_sites_only_leads?: boolean | null,
+      others_screenshots?: boolean | null,
+      manage_billing?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Deletes a team. Note: SCIM-managed teams cannot be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hubstaff.api.teams.delete({ team_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number` | Yes | Team ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team?: {
+    id?: number | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    metadata?: {
+    } | null,
+    lead_options?: {
+      approve_timesheets?: boolean | null,
+      notifications_for_timesheets_only_leads?: boolean | null,
+      approve_time_off?: boolean | null,
+      approve_manual_time?: boolean | null,
+      receive_manual_time_notification?: boolean | null,
+      notifications_for_time_off_only_leads?: boolean | null,
+      schedule_shifts?: boolean | null,
+      notifications_for_schedules_only_leads?: boolean | null,
+      notifications_for_limits?: boolean | null,
+      notifications_for_limits_only_leads?: boolean | null,
+      notifications_work_breaks?: boolean | null,
+      notifications_work_breaks_only_leads?: boolean | null,
+      manage_team_projects?: boolean | null,
+      manage_team_members?: boolean | null,
+      invite_members_to_organization?: boolean | null,
+      notifications_for_job_sites?: boolean | null,
+      notifications_for_job_sites_only_leads?: boolean | null,
+      others_screenshots?: boolean | null,
+      manage_billing?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`teams.get`
+
+Returns the team with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.teams.get({ team_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number` | Yes | Team ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team?: {
+    id?: number | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    metadata?: {
+    } | null,
+    lead_options?: {
+      approve_timesheets?: boolean | null,
+      notifications_for_timesheets_only_leads?: boolean | null,
+      approve_time_off?: boolean | null,
+      approve_manual_time?: boolean | null,
+      receive_manual_time_notification?: boolean | null,
+      notifications_for_time_off_only_leads?: boolean | null,
+      schedule_shifts?: boolean | null,
+      notifications_for_schedules_only_leads?: boolean | null,
+      notifications_for_limits?: boolean | null,
+      notifications_for_limits_only_leads?: boolean | null,
+      notifications_work_breaks?: boolean | null,
+      notifications_work_breaks_only_leads?: boolean | null,
+      manage_team_projects?: boolean | null,
+      manage_team_members?: boolean | null,
+      invite_members_to_organization?: boolean | null,
+      notifications_for_job_sites?: boolean | null,
+      notifications_for_job_sites_only_leads?: boolean | null,
+      others_screenshots?: boolean | null,
+      manage_billing?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`teams.list`
+
+Returns a collection of teams for the given organization . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.teams.list({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  teams?: {
+    id?: number | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    metadata?: {
+    } | null,
+    lead_options?: {
+      approve_timesheets?: boolean | null,
+      notifications_for_timesheets_only_leads?: boolean | null,
+      approve_time_off?: boolean | null,
+      approve_manual_time?: boolean | null,
+      receive_manual_time_notification?: boolean | null,
+      notifications_for_time_off_only_leads?: boolean | null,
+      schedule_shifts?: boolean | null,
+      notifications_for_schedules_only_leads?: boolean | null,
+      notifications_for_limits?: boolean | null,
+      notifications_for_limits_only_leads?: boolean | null,
+      notifications_work_breaks?: boolean | null,
+      notifications_work_breaks_only_leads?: boolean | null,
+      manage_team_projects?: boolean | null,
+      manage_team_members?: boolean | null,
+      invite_members_to_organization?: boolean | null,
+      notifications_for_job_sites?: boolean | null,
+      notifications_for_job_sites_only_leads?: boolean | null,
+      others_screenshots?: boolean | null,
+      manage_billing?: boolean | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProjects
+
+`teams.listProjects`
+
+Returns a collection of projects for the given team . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.teams.listProjects({ team_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number` | Yes | Team ID |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `include` | `projects[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_projects?: {
+    project_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`teams.update`
+
+Updates a team. Returns the updated team. Only pass in the fields you want to change. Only organization owners or managers can update team details.
+
+**Risk:** `write`
+
+```ts
+await corsair.hubstaff.api.teams.update({ team_id: 12, name: 'Operations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number` | Yes | Team ID |
+| `name` | `string` | No | The new name of the team |
+| `lead_options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="lead_options full type">
+
+```text
+{
+  approve_timesheets?: boolean,
+  notifications_for_timesheets_only_leads?: boolean,
+  approve_time_off?: boolean,
+  approve_manual_time?: boolean,
+  receive_manual_time_notification?: boolean,
+  notifications_for_time_off_only_leads?: boolean,
+  schedule_shifts?: boolean,
+  notifications_for_schedules_only_leads?: boolean,
+  notifications_for_limits?: boolean,
+  notifications_for_limits_only_leads?: boolean,
+  notifications_work_breaks?: boolean,
+  notifications_work_breaks_only_leads?: boolean,
+  manage_team_projects?: boolean,
+  manage_team_members?: boolean,
+  invite_members_to_organization?: boolean,
+  notifications_for_job_sites?: boolean,
+  notifications_for_job_sites_only_leads?: boolean,
+  others_screenshots?: boolean,
+  manage_billing?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team?: {
+    id?: number | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    metadata?: {
+    } | null,
+    lead_options?: {
+      approve_timesheets?: boolean | null,
+      notifications_for_timesheets_only_leads?: boolean | null,
+      approve_time_off?: boolean | null,
+      approve_manual_time?: boolean | null,
+      receive_manual_time_notification?: boolean | null,
+      notifications_for_time_off_only_leads?: boolean | null,
+      schedule_shifts?: boolean | null,
+      notifications_for_schedules_only_leads?: boolean | null,
+      notifications_for_limits?: boolean | null,
+      notifications_for_limits_only_leads?: boolean | null,
+      notifications_work_breaks?: boolean | null,
+      notifications_work_breaks_only_leads?: boolean | null,
+      manage_team_projects?: boolean | null,
+      manage_team_members?: boolean | null,
+      invite_members_to_organization?: boolean | null,
+      notifications_for_job_sites?: boolean | null,
+      notifications_for_job_sites_only_leads?: boolean | null,
+      others_screenshots?: boolean | null,
+      manage_billing?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMetadata
+
+`teams.updateMetadata`
+
+Updates metadata on the team. Returns the updated team. Only specify the metadata keys you want to change. If the metadata key does not exist, it will be created. To remove a key, specify null as the value. Key requirements: - 2-30 characters - Lowercase letters, numbers, and underscores only Value requirements: - Valid UTF-8 string - Maximum 200 characters.
+
+**Risk:** `write`
+
+```ts
+await corsair.hubstaff.api.teams.updateMetadata({
+	team_id: 12,
+	metadata: [{ key: 'REG', value: 'REG' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number` | Yes | Team ID |
+| `metadata` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team?: {
+    id?: number | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    metadata?: {
+    } | null,
+    lead_options?: {
+      approve_timesheets?: boolean | null,
+      notifications_for_timesheets_only_leads?: boolean | null,
+      approve_time_off?: boolean | null,
+      approve_manual_time?: boolean | null,
+      receive_manual_time_notification?: boolean | null,
+      notifications_for_time_off_only_leads?: boolean | null,
+      schedule_shifts?: boolean | null,
+      notifications_for_schedules_only_leads?: boolean | null,
+      notifications_for_limits?: boolean | null,
+      notifications_for_limits_only_leads?: boolean | null,
+      notifications_work_breaks?: boolean | null,
+      notifications_work_breaks_only_leads?: boolean | null,
+      manage_team_projects?: boolean | null,
+      manage_team_members?: boolean | null,
+      invite_members_to_organization?: boolean | null,
+      notifications_for_job_sites?: boolean | null,
+      notifications_for_job_sites_only_leads?: boolean | null,
+      others_screenshots?: boolean | null,
+      manage_billing?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateProjects
+
+`teams.updateProjects`
+
+Updates team projects. Returns &#123;success: true&#125; on success. After adding or removing projects, member roles in those projects are updated based on team membership.
+
+**Risk:** `write`
+
+```ts
+await corsair.hubstaff.api.teams.updateProjects({
+	team_id: 12,
+	projects: [{ project_id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number` | Yes | Team ID |
+| `projects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  project_id: number,
+  remove?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

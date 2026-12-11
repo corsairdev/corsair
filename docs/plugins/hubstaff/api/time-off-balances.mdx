@@ -1,0 +1,132 @@
+---
+title: "Hubstaff API: Time Off Balances"
+sidebarTitle: "Time Off Balances"
+description: "Hubstaff API reference for Time Off Balances: 2 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeOffBalances.create`
+
+Applies manual balance adjustments for the given organization. Each entry in balance_adjustments specifies a policy, a list of users, an amount (in seconds), and whether to add to or replace the current balance. If a user is not yet assigned to the specified policy, they are auto-assigned before the adjustment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.timeOffBalances.create({
+	organization_id: 13,
+	reason: 'REG',
+	balance_adjustments: [{
+		time_off_policy_id: 1,
+		user_ids: [1],
+		amount: 1,
+		modify_balance: 'add',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `reason` | `string` | Yes | Reason for adjustment |
+| `apply_accruals` | `boolean` | No | Apply annual accrual to newly assigned users |
+| `balance_adjustments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="balance_adjustments full type">
+
+```text
+{
+  time_off_policy_id: number,
+  user_ids: number[],
+  amount: number,
+  modify_balance: add | replace
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  time_off_balance?: {
+    user_id?: number | null,
+    time_off_policy_id?: number | null,
+    policy_name?: string | null,
+    amount?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`timeOffBalances.list`
+
+Returns time off balances for the given organization. Each entry represents one user's balance for one time off policy in the requested year. Use `year` to query balances for a specific year (defaults to current year in the organization's timezone). Use `include[]` to sideload related users and time_off_policies . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.timeOffBalances.list({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `search` | `string` | No | User name search |
+| `user_ids` | `number[]` | No | Filter by user IDs |
+| `time_off_policy_ids` | `number[]` | No | Filter by time off policy IDs |
+| `year` | `number` | No | Balance year (default: current year in organization timezone) |
+| `include` | `(users \| time_off_policies)[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  time_off_balances?: {
+    user_id?: number | null,
+    time_off_policy_id?: number | null,
+    policy_name?: string | null,
+    amount?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

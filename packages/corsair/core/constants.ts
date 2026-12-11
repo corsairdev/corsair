@@ -524,6 +524,7 @@ export const BaseProviders = [
 	'htmltoimage',
 	'hubplanner',
 	'hubspot',
+	'hubstaff',
 	'huggingface',
 	'humanitix',
 	'hunterio',
@@ -1698,6 +1699,7 @@ export const ProviderDisplayNames = {
 	htmltoimage: 'HtmlToImage',
 	hubplanner: 'Hub Planner',
 	hubspot: 'HubSpot',
+	hubstaff: 'Hubstaff',
 	huggingface: 'Hugging Face',
 	humanitix: 'Humanitix',
 	hunterio: 'Hunter.io',
@@ -2879,6 +2881,7 @@ export type AllProviders =
 	| 'htmltoimage'
 	| 'hubplanner'
 	| 'hubspot'
+	| 'hubstaff'
 	| 'huggingface'
 	| 'humanitix'
 	| 'hunterio'

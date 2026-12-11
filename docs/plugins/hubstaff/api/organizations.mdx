@@ -1,0 +1,353 @@
+---
+title: "Hubstaff API: Organizations"
+sidebarTitle: "Organizations"
+description: "Hubstaff API reference for Organizations: 6 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`organizations.create`
+
+Creates a new organization. Returns the created organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.organizations.create({ name: 'Operations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The organization name |
+| `addons` | `(timesheet_approvals \| monitor_user_activity \| team_payments \| invoices \| projects \| work_orders \| location_tracking \| job_sites \| attendance_schedules \| time_off \| achievements \| teams \| track_profitability \| expenses \| work_breaks \| insights \| embedded_tasks \| retention \| corporate_app \| more_screenshots)[]` | No | A set of addons to enable on the organization |
+| `industry` | `string` | No | The industry to associate with the organization |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  organization?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    member_profile_fields?: {
+      key?: string | null,
+      type?: string | null,
+      title?: string | null,
+      created_on?: string | null,
+      created_by_id?: number | null
+    }[] | null,
+    metadata?: {
+    } | null,
+    invite_url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`organizations.get`
+
+Returns the organization with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.organizations.get({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | Organization ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  organization?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    member_profile_fields?: {
+      key?: string | null,
+      type?: string | null,
+      title?: string | null,
+      created_on?: string | null,
+      created_by_id?: number | null
+    }[] | null,
+    metadata?: {
+    } | null,
+    invite_url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`organizations.list`
+
+Returns a collection of organizations the authenticated user is an active member of . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.organizations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  organizations?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    member_profile_fields?: {
+      key?: string | null,
+      type?: string | null,
+      title?: string | null,
+      created_on?: string | null,
+      created_by_id?: number | null
+    }[] | null,
+    metadata?: {
+    } | null,
+    invite_url?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSeats
+
+`organizations.listSeats`
+
+Returns billing seat counters for the specified organization. - Paid seats are the total number of seats you are currently paying for. - Occupied is the total number of seats that are currently filled. - Open seats will be filled automatically when new members are added. Any open seats will be removed automatically when a new billing cycle starts, bringing down the number of paid seats to match the number of seats occupied.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.organizations.listSeats({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  organization_seat?: {
+    paid?: number | null,
+    occupied?: number | null,
+    open?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWorkBreakProjects
+
+`organizations.listWorkBreakProjects`
+
+Returns a collection of work break projects and their policies for the organization. Results can be filtered by project_ids[] . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.organizations.listWorkBreakProjects({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `project_ids` | `number[]` | No | List of project IDs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  work_break_project?: {
+    id?: number | null,
+    billable?: boolean | null,
+    description?: string | null,
+    name?: string | null,
+    trackable?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    policy?: {
+      id?: number | null,
+      policy_duration?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMetadata
+
+`organizations.updateMetadata`
+
+Updates metadata on the organization. Returns the updated organization. Only specify the metadata keys you want to change. If the metadata key does not exist, it will be created. To remove a key, specify null as the value. Key requirements: - 2-30 characters - Lowercase letters, numbers, and underscores only Value requirements: - Valid UTF-8 string - Maximum 200 characters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.organizations.updateMetadata({
+	organization_id: 13,
+	metadata: [{ key: 'REG', value: 'REG' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | Organization ID |
+| `metadata` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  organization?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    member_profile_fields?: {
+      key?: string | null,
+      type?: string | null,
+      title?: string | null,
+      created_on?: string | null,
+      created_by_id?: number | null
+    }[] | null,
+    metadata?: {
+    } | null,
+    invite_url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

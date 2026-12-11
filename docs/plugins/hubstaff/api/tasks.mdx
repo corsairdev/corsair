@@ -1,0 +1,575 @@
+---
+title: "Hubstaff API: Tasks"
+sidebarTitle: "Tasks"
+description: "Hubstaff API reference for Tasks: 8 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Creates a new task for this project. Returns the created task. Note: If this project is integrated with a 3rd party tool, you must create the task in that tool instead. Projects linked to Hubstaff Tasks count as integrated: the request fails with a 400 and error_code 12004, and the error_description names the integration. For Hubstaff Tasks it also gives the Hubstaff Tasks API endpoint to use: POST /v1/lists/&#123;list_id&#125;/tasks.
+
+**Risk:** `write`
+
+```ts
+await corsair.hubstaff.api.tasks.create({ project_id: 841201, summary: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | — |
+| `assignee_id` | `number` | No | Assignee Id |
+| `assignee_ids` | `number[]` | No | Assignee Ids |
+| `summary` | `string` | Yes | To-do summary |
+| `pay_rate` | `number \| null` | No | Pay rate. Set to null to remove |
+| `bill_rate` | `number \| null` | No | Bill rate. Set to null to remove |
+| `metadata` | `object[]` | No | Task metadata. See the update_metadata endpoint |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  task?: {
+    id?: number | null,
+    integration_id?: number | null,
+    status?: string | null,
+    project_id?: number | null,
+    project_type?: string | null,
+    summary?: string | null,
+    details?: string | null,
+    remote_id?: string | null,
+    remote_alternate_id?: string | null,
+    lock_version?: number | null,
+    assignee_ids?: number[] | null,
+    pay_rate?: number | null,
+    bill_rate?: number | null,
+    metadata?: {
+    } | null,
+    completed_at?: string | null,
+    due_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    global_todo_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Deletes a task. Note: Only simple todos can be deleted. 3rd party tasks must be deleted in their system.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hubstaff.api.tasks.delete({ task_id: 33 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | Task ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  task?: {
+    id?: number | null,
+    integration_id?: number | null,
+    status?: string | null,
+    project_id?: number | null,
+    project_type?: string | null,
+    summary?: string | null,
+    details?: string | null,
+    remote_id?: string | null,
+    remote_alternate_id?: string | null,
+    lock_version?: number | null,
+    assignee_ids?: number[] | null,
+    pay_rate?: number | null,
+    bill_rate?: number | null,
+    metadata?: {
+    } | null,
+    completed_at?: string | null,
+    due_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    global_todo_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`tasks.get`
+
+Returns the task with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.tasks.get({ task_id: 33 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | Task ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  task?: {
+    id?: number | null,
+    integration_id?: number | null,
+    status?: string | null,
+    project_id?: number | null,
+    project_type?: string | null,
+    summary?: string | null,
+    details?: string | null,
+    remote_id?: string | null,
+    remote_alternate_id?: string | null,
+    lock_version?: number | null,
+    assignee_ids?: number[] | null,
+    pay_rate?: number | null,
+    bill_rate?: number | null,
+    metadata?: {
+    } | null,
+    completed_at?: string | null,
+    due_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    global_todo_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tasks.list`
+
+Returns a collection of tasks (to-dos) for the given integration. Results can be filtered by status[] (active/completed/deleted), user_ids[], project_ids[], and global_todo_ids[] . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.tasks.list({ integration_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `status` | `(active \| completed \| deleted \| archived \| archived_native_active \| archived_native_completed \| archived_native_deleted)[]` | No | A status or list of statuses to filter |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `project_ids` | `number[]` | No | List of project IDs |
+| `include` | `(users \| projects)[]` | No | Specify related data to side load. |
+| `remote_ids` | `string[]` | No | List of remote_ids to search against remote_id or alternate_remote_id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  tasks?: {
+    id?: number | null,
+    integration_id?: number | null,
+    status?: string | null,
+    project_id?: number | null,
+    project_type?: string | null,
+    summary?: string | null,
+    details?: string | null,
+    remote_id?: string | null,
+    remote_alternate_id?: string | null,
+    lock_version?: number | null,
+    assignee_ids?: number[] | null,
+    pay_rate?: number | null,
+    bill_rate?: number | null,
+    metadata?: {
+    } | null,
+    completed_at?: string | null,
+    due_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    global_todo_id?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForOrganization
+
+`tasks.listForOrganization`
+
+Returns a collection of tasks (to-dos) for the given organization. Results can be filtered by status[] (active/completed/deleted), user_ids[], project_ids[], and global_todo_ids[] . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.tasks.listForOrganization({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `status` | `(active \| completed \| deleted \| archived \| archived_native_active \| archived_native_completed \| archived_native_deleted)[]` | No | A status or list of statuses to filter |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `project_ids` | `number[]` | No | List of project IDs |
+| `global_todo_ids` | `number[]` | No | List of Global To-Do IDs |
+| `only_global_todos` | `boolean` | No | Return only global to-dos |
+| `include` | `(users \| projects)[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  tasks?: {
+    id?: number | null,
+    integration_id?: number | null,
+    status?: string | null,
+    project_id?: number | null,
+    project_type?: string | null,
+    summary?: string | null,
+    details?: string | null,
+    remote_id?: string | null,
+    remote_alternate_id?: string | null,
+    lock_version?: number | null,
+    assignee_ids?: number[] | null,
+    pay_rate?: number | null,
+    bill_rate?: number | null,
+    metadata?: {
+    } | null,
+    completed_at?: string | null,
+    due_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    global_todo_id?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForProject
+
+`tasks.listForProject`
+
+Returns a collection of tasks (to-dos) for the given project. Results can be filtered by status[] (active/completed/deleted), user_ids[], project_ids[], and global_todo_ids[] . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.tasks.listForProject({ project_id: 841201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `status` | `(active \| completed \| deleted \| archived \| archived_native_active \| archived_native_completed \| archived_native_deleted)[]` | No | A status or list of statuses to filter |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `global_todo_ids` | `number[]` | No | List of Global To-Do IDs |
+| `only_global_todos` | `boolean` | No | Return only global to-dos |
+| `include` | `users[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  tasks?: {
+    id?: number | null,
+    integration_id?: number | null,
+    status?: string | null,
+    project_id?: number | null,
+    project_type?: string | null,
+    summary?: string | null,
+    details?: string | null,
+    remote_id?: string | null,
+    remote_alternate_id?: string | null,
+    lock_version?: number | null,
+    assignee_ids?: number[] | null,
+    pay_rate?: number | null,
+    bill_rate?: number | null,
+    metadata?: {
+    } | null,
+    completed_at?: string | null,
+    due_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    global_todo_id?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tasks.update`
+
+Updates a task. Returns the updated task. Only pass in the fields you want to change. Requires passing lock_version from the task fetch. Note: Only simple todos can be updated. 3rd party tasks must be updated in their system.
+
+**Risk:** `write`
+
+```ts
+await corsair.hubstaff.api.tasks.update({ task_id: 33, lock_version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | Task ID |
+| `assignee_id` | `number` | No | User Id |
+| `assignee_ids` | `number[]` | No | User Ids |
+| `lock_version` | `number` | Yes | Lock version |
+| `summary` | `string` | No | To-do summary |
+| `status` | `active \| completed` | No | The task status. |
+| `pay_rate` | `number \| null` | No | Pay rate. Set to null to remove |
+| `bill_rate` | `number \| null` | No | Bill rate. Set to null to remove |
+| `metadata` | `object[]` | No | Task metadata. See the update_metadata endpoint |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  task?: {
+    id?: number | null,
+    integration_id?: number | null,
+    status?: string | null,
+    project_id?: number | null,
+    project_type?: string | null,
+    summary?: string | null,
+    details?: string | null,
+    remote_id?: string | null,
+    remote_alternate_id?: string | null,
+    lock_version?: number | null,
+    assignee_ids?: number[] | null,
+    pay_rate?: number | null,
+    bill_rate?: number | null,
+    metadata?: {
+    } | null,
+    completed_at?: string | null,
+    due_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    global_todo_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMetadata
+
+`tasks.updateMetadata`
+
+Updates metadata on the task. Returns the updated task. Only specify the metadata keys you want to change. If the metadata key does not exist, it will be created. To remove a key, specify null as the value. Requires passing lock_version from the task fetch. Key requirements: - 2-30 characters - Lowercase letters, numbers, and underscores only Value requirements: - Valid UTF-8 string - Maximum 200 characters.
+
+**Risk:** `write`
+
+```ts
+await corsair.hubstaff.api.tasks.updateMetadata({
+	task_id: 33,
+	lock_version: 1,
+	metadata: [{ key: 'REG', value: 'REG' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | Task ID |
+| `lock_version` | `number` | Yes | Lock version |
+| `metadata` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  task?: {
+    id?: number | null,
+    integration_id?: number | null,
+    status?: string | null,
+    project_id?: number | null,
+    project_type?: string | null,
+    summary?: string | null,
+    details?: string | null,
+    remote_id?: string | null,
+    remote_alternate_id?: string | null,
+    lock_version?: number | null,
+    assignee_ids?: number[] | null,
+    pay_rate?: number | null,
+    bill_rate?: number | null,
+    metadata?: {
+    } | null,
+    completed_at?: string | null,
+    due_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    global_todo_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

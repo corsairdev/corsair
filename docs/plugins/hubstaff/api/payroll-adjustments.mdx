@@ -1,0 +1,304 @@
+---
+title: "Hubstaff API: Payroll Adjustments"
+sidebarTitle: "Payroll Adjustments"
+description: "Hubstaff API reference for Payroll Adjustments: 5 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payrollAdjustments.create`
+
+Creates a payroll adjustment and assigns it to the given members. A fixed adjustment needs `amount`; a percent adjustment needs `percentage`. Percent adjustments are only available to organizations with the percentage-based adjustments feature, and a member can only be on one active percent adjustment at a time. A percent deduction cannot exceed 100. `user_ids` must be active members of the organization. `end_date` must be after the current date in the organization's time zone, and cannot be set on a one-time adjustment. Members without a pay period do not receive adjustments; `missing_pay_period_count` in the response shows how many members of the adjustment are missing one. Send an `Idempotency-Key` header to make retries safe: a repeated request with the same key returns the adjustment created by the first one. Available adjustment types: - addition - Adds the amount to the payment - deduction - Subtracts the amount from the payment Available frequencies: - once - On the member's next payroll run - each_payroll - Every pay period (automatic payments only) - monthly_payroll - First payroll of the month (automatic payments only) Adjustments are applied by automatic payroll and by timesheets payments; a timesheets payment created by hand applies `once` adjustments only. Team payments of type `hours` or `one_time` do not apply adjustments. Only available to organization owners and managers with the manage financials permission, on plans that include team payments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.payrollAdjustments.create({
+	organization_id: 13,
+	name: 'Operations',
+	user_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Optional. Retrying a request with the same key returns the adjustment created by the first request instead of creating another one. At most 255 characters |
+| `organization_id` | `number` | Yes | — |
+| `name` | `string` | Yes | The payroll adjustment name |
+| `adjustment_type` | `addition \| deduction` | No | Whether the adjustment adds to or deducts from the payment |
+| `frequency` | `once \| each_payroll \| monthly_payroll` | No | How often the adjustment is applied |
+| `amount_type` | `fixed \| percent` | No | Whether the value is a fixed amount or a percentage |
+| `amount` | `number` | No | The fixed amount (required when amount_type is fixed) |
+| `percentage` | `number` | No | The percentage (required when amount_type is percent) |
+| `end_date` | `string` | No | Last day the adjustment applies (no end when omitted) |
+| `user_ids` | `number[]` | Yes | IDs of the active members the adjustment is assigned to |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  payroll_adjustment?: {
+    id?: number | null,
+    organization_id?: number | null,
+    name?: string | null,
+    adjustment_type?: string | null,
+    frequency?: string | null,
+    amount_type?: string | null,
+    amount?: string | null,
+    percentage?: string | null,
+    end_date?: string | null,
+    user_ids?: number[] | null,
+    missing_pay_period_count?: number | null,
+    locked?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`payrollAdjustments.delete`
+
+Permanently deletes a payroll adjustment and its member assignments. This cannot be undone. Payments already made keep their adjustment history, but it no longer links back to the deleted adjustment. Returns 409 `update_in_progress` while another change of the same adjustment is running. Only available to organization owners and managers with the manage financials permission, on plans that include team payments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hubstaff.api.payrollAdjustments.delete({ payroll_adjustment_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_adjustment_id` | `number` | Yes | Payroll adjustment ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  payroll_adjustment?: {
+    id?: number | null,
+    organization_id?: number | null,
+    name?: string | null,
+    adjustment_type?: string | null,
+    frequency?: string | null,
+    amount_type?: string | null,
+    amount?: string | null,
+    percentage?: string | null,
+    end_date?: string | null,
+    user_ids?: number[] | null,
+    missing_pay_period_count?: number | null,
+    locked?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`payrollAdjustments.get`
+
+Returns the payroll adjustment with the given ID. Only available to organization owners and managers with the manage financials permission, on plans that include team payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.payrollAdjustments.get({ payroll_adjustment_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_adjustment_id` | `number` | Yes | Payroll adjustment ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  payroll_adjustment?: {
+    id?: number | null,
+    organization_id?: number | null,
+    name?: string | null,
+    adjustment_type?: string | null,
+    frequency?: string | null,
+    amount_type?: string | null,
+    amount?: string | null,
+    percentage?: string | null,
+    end_date?: string | null,
+    user_ids?: number[] | null,
+    missing_pay_period_count?: number | null,
+    locked?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`payrollAdjustments.list`
+
+Returns a collection of payroll adjustments for the given organization, including ones that are locked. Pass `user_ids` to only return the adjustments assigned to at least one of those users. Only available to organization owners and managers with the manage financials permission, on plans that include team payments . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.payrollAdjustments.list({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `user_ids` | `number[]` | No | List of user IDs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  payroll_adjustments?: {
+    id?: number | null,
+    organization_id?: number | null,
+    name?: string | null,
+    adjustment_type?: string | null,
+    frequency?: string | null,
+    amount_type?: string | null,
+    amount?: string | null,
+    percentage?: string | null,
+    end_date?: string | null,
+    user_ids?: number[] | null,
+    missing_pay_period_count?: number | null,
+    locked?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`payrollAdjustments.update`
+
+Updates a payroll adjustment. Only pass in the fields you want to change. **Warning:** `user_ids` replaces the whole member list. Members missing from it are removed from the adjustment, so always send every member you want to keep. `adjustment_type`, `amount_type`, `frequency` and `percentage` cannot be changed after creation; sending any of them returns 400. `amount` can only be changed on fixed adjustments. `end_date` must be after the current date in the organization's time zone, and cannot be set on a one-time adjustment. A finished adjustment (`locked: true`) cannot be updated; the request returns 422. Only available to organization owners and managers with the manage financials permission, on plans that include team payments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.payrollAdjustments.update({ payroll_adjustment_id: 1, name: 'Operations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_adjustment_id` | `number` | Yes | Payroll adjustment ID |
+| `name` | `string` | No | The payroll adjustment name |
+| `amount` | `number` | No | The fixed amount (fixed adjustments only) |
+| `end_date` | `string` | No | Last day the adjustment applies |
+| `user_ids` | `number[]` | No | IDs of the active members the adjustment is assigned to. Replaces the whole member list |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  payroll_adjustment?: {
+    id?: number | null,
+    organization_id?: number | null,
+    name?: string | null,
+    adjustment_type?: string | null,
+    frequency?: string | null,
+    amount_type?: string | null,
+    amount?: string | null,
+    percentage?: string | null,
+    end_date?: string | null,
+    user_ids?: number[] | null,
+    missing_pay_period_count?: number | null,
+    locked?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

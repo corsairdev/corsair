@@ -1,0 +1,209 @@
+---
+title: "Hubstaff API: Attendance Schedules"
+sidebarTitle: "Attendance Schedules"
+description: "Hubstaff API reference for Attendance Schedules: 3 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attendanceSchedules.create`
+
+Creates an expected work shift for a user. Returns the created attendance schedule. For repeating schedules, specify repeat_schedule (weekly/bi_weekly) and weekdays. Use repeat_until to set an end date. Use excluded_dates to skip specific dates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.attendanceSchedules.create({
+	organization_id: 13,
+	user_id: 1,
+	start_date: '2024-01-01',
+	start_time: 'REG',
+	duration: 1800,
+	minimum_time: 1,
+	use_time_zone: 'organization',
+	repeat_schedule: 'never',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | User ID |
+| `start_date` | `string` | Yes | Attendance Schedule Start Date |
+| `start_time` | `string` | Yes | Attendance Schedule Start Time, 24 hour time in 30 minutes intervals (h:mm) |
+| `duration` | `number` | Yes | Shift duration in seconds |
+| `minimum_time` | `number` | Yes | Minimum shift time in seconds |
+| `use_time_zone` | `organization \| user` | Yes | What time zone to use |
+| `repeat_schedule` | `never \| weekly \| bi_weekly` | Yes | Shift repetition schedule |
+| `weekdays` | `(sun \| mon \| tue \| wed \| thu \| fri \| sat)[]` | No | Shift repetition week days |
+| `repeat_until` | `string` | No | Shift end date |
+| `excluded_dates` | `string[]` | No | Excluded dates from the repetition schedule |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  attendance_schedule?: {
+    id?: number | null,
+    user_id?: number | null,
+    organization_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    start_date?: string | null,
+    use_time_zone?: string | null,
+    start_time?: string | null,
+    duration?: number | null,
+    minimum_time?: number | null,
+    repeat_schedule?: string | null,
+    repeat_until?: string | null,
+    weekdays?: string[] | null,
+    excluded_dates?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`attendanceSchedules.list`
+
+Returns a collection of attendance schedules (expected work shifts) for the given organization. Use date[start] and date[stop] to filter schedules that cover the specified date range. Repeating schedules are included if any occurrence falls within the range . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.attendanceSchedules.list({ organization_id: 13, 'date[start]': '2024-01-01', 'date[stop]': '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `date[start]` | `string` | Yes | Start date (ISO 8601) |
+| `date[stop]` | `string` | Yes | Stop date (ISO 8601, Inclusive) |
+| `include` | `users[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  attendance_schedules?: {
+    id?: number | null,
+    user_id?: number | null,
+    organization_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    start_date?: string | null,
+    use_time_zone?: string | null,
+    start_time?: string | null,
+    duration?: number | null,
+    minimum_time?: number | null,
+    repeat_schedule?: string | null,
+    repeat_until?: string | null,
+    weekdays?: string[] | null,
+    excluded_dates?: string[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`attendanceSchedules.update`
+
+Updates an attendance schedule. Returns the updated attendance schedule. Only pass in the fields you want to change. Use add_excluded_dates/remove_excluded_dates to modify exclusions incrementally, or excluded_dates to replace them entirely.
+
+**Risk:** `write`
+
+```ts
+await corsair.hubstaff.api.attendanceSchedules.update({ attendance_schedule_id: 1, start_date: '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendance_schedule_id` | `number` | Yes | Attendance schedule ID |
+| `start_date` | `string` | No | Attendance Schedule Start Date |
+| `start_time` | `string` | No | Attendance Schedule Start Time, 24 hour time in 30 minutes intervals (h:mm) |
+| `use_time_zone` | `organization \| user` | No | What time zone to use |
+| `duration` | `number` | No | Shift duration in seconds |
+| `minimum_time` | `number` | No | Minimum shift time in seconds |
+| `repeat_schedule` | `never \| weekly \| bi_weekly` | No | Shift repetition schedule |
+| `repeat_until` | `string` | No | Shift end date |
+| `weekdays` | `(sun \| mon \| tue \| wed \| thu \| fri \| sat)[]` | No | Shift repetition week days |
+| `excluded_dates` | `string[]` | No | Excluded dates from the repetition schedule |
+| `add_excluded_dates` | `string[]` | No | Excluded dates to add |
+| `remove_excluded_dates` | `string[]` | No | Excluded dates to remove |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  attendance_schedule?: {
+    id?: number | null,
+    user_id?: number | null,
+    organization_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    start_date?: string | null,
+    use_time_zone?: string | null,
+    start_time?: string | null,
+    duration?: number | null,
+    minimum_time?: number | null,
+    repeat_schedule?: string | null,
+    repeat_until?: string | null,
+    weekdays?: string[] | null,
+    excluded_dates?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

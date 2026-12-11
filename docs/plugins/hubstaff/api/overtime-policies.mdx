@@ -1,0 +1,398 @@
+---
+title: "Hubstaff API: Overtime Policies"
+sidebarTitle: "Overtime Policies"
+description: "Hubstaff API reference for Overtime Policies: 6 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`overtimePolicies.archive`
+
+Archives the overtime policy by closing it. A policy that is in use is closed at the start of the organization's next week; an unused policy is closed immediately. Overtime policies are never deleted, only archived. Only organization Owners and Managers may use this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.overtimePolicies.archive({ overtime_policy_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overtime_policy_id` | `number` | Yes | Overtime policy ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  overtime_policy?: {
+    id?: number | null,
+    organization_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    policy_type?: string | null,
+    status?: string | null,
+    threshold?: number | null,
+    pay_rate_multiplier?: string | null,
+    bill_rate_multiplier?: string | null,
+    since?: string | null,
+    until?: string | null,
+    auto_add_new_users?: boolean | null,
+    notification_enabled?: boolean | null,
+    notification_role_ids?: any[] | null,
+    superseded_by_id?: number | null,
+    editable?: boolean | null,
+    locked?: boolean | null,
+    user_ids?: any[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`overtimePolicies.create`
+
+Creates a new overtime policy for the given organization and assigns the given members. `threshold` is the number of hours worked per period (week for `weekly`, day for `daily`) before tracked time is considered overtime. `pay_rate_multiplier` is applied to the member's pay rate after the threshold is reached. At least one member (`user_ids`) is required, and every assigned member must have a pay rate set. `daily` policies require the flexible overtime feature. A member can only belong to one policy of a given type at a time. If any member in `user_ids` is already assigned to another active policy of the same type, the request fails unless `override` is `true`, in which case those members are moved into this policy. Notifications are enabled by default but go to no one unless `notification_role_ids` is provided. The policy becomes effective at the start of the organization's next week (for `weekly` policies) or the next day (for `daily` policies). Pass `starts_on` to schedule a later start aligned to that boundary. Only organization Owners and Managers may use this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.overtimePolicies.create({
+	organization_id: 13,
+	name: 'Operations',
+	threshold: 1,
+	pay_rate_multiplier: 1,
+	user_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `name` | `string` | Yes | Policy name (2-50 characters) |
+| `policy_type` | `daily \| weekly` | No | How the threshold is evaluated |
+| `threshold` | `number` | Yes | Hours worked per period before overtime applies |
+| `pay_rate_multiplier` | `number` | Yes | Pay rate multiplier after the threshold |
+| `user_ids` | `number[]` | Yes | User IDs to assign to the policy |
+| `auto_add_new_users` | `boolean` | No | Automatically add new members to this policy |
+| `notification_enabled` | `boolean` | No | Whether overtime notifications are sent |
+| `notification_role_ids` | `(owner \| manager \| team_lead)[]` | No | Roles notified about overtime |
+| `starts_on` | `string` | No | Scheduled start date (period-aligned) |
+| `override` | `boolean` | No | Move members already on another active policy of the same type into this one. Without it, the request fails if any assigned member is already on such a policy. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  overtime_policy?: {
+    id?: number | null,
+    organization_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    policy_type?: string | null,
+    status?: string | null,
+    threshold?: number | null,
+    pay_rate_multiplier?: string | null,
+    bill_rate_multiplier?: string | null,
+    since?: string | null,
+    until?: string | null,
+    auto_add_new_users?: boolean | null,
+    notification_enabled?: boolean | null,
+    notification_role_ids?: any[] | null,
+    superseded_by_id?: number | null,
+    editable?: boolean | null,
+    locked?: boolean | null,
+    user_ids?: any[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`overtimePolicies.get`
+
+Returns the overtime policy with the given ID. Only organization Owners and Managers may use this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.overtimePolicies.get({ overtime_policy_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overtime_policy_id` | `number` | Yes | Overtime policy ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  overtime_policy?: {
+    id?: number | null,
+    organization_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    policy_type?: string | null,
+    status?: string | null,
+    threshold?: number | null,
+    pay_rate_multiplier?: string | null,
+    bill_rate_multiplier?: string | null,
+    since?: string | null,
+    until?: string | null,
+    auto_add_new_users?: boolean | null,
+    notification_enabled?: boolean | null,
+    notification_role_ids?: any[] | null,
+    superseded_by_id?: number | null,
+    editable?: boolean | null,
+    locked?: boolean | null,
+    user_ids?: any[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`overtimePolicies.list`
+
+Returns a collection of overtime policies for the given organization. Only organization Owners and Managers may use this endpoint . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.overtimePolicies.list({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `status` | `active \| archived \| all` | No | Filter by lifecycle group: active (not past), archived (past), or all. Note the returned per-policy status may also be pending or expiring. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  overtime_policies?: {
+    id?: number | null,
+    organization_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    policy_type?: string | null,
+    status?: string | null,
+    threshold?: number | null,
+    pay_rate_multiplier?: string | null,
+    bill_rate_multiplier?: string | null,
+    since?: string | null,
+    until?: string | null,
+    auto_add_new_users?: boolean | null,
+    notification_enabled?: boolean | null,
+    notification_role_ids?: any[] | null,
+    superseded_by_id?: number | null,
+    editable?: boolean | null,
+    locked?: boolean | null,
+    user_ids?: any[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`overtimePolicies.restore`
+
+Restores an archived overtime policy. A policy that was used is restored as a new copy effective at the start of the organization's next week (the original stays archived); an unused policy is reopened in place. Restoring fails if any of its members are already assigned to another active policy of the same type. Only organization Owners and Managers may use this endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.hubstaff.api.overtimePolicies.restore({ overtime_policy_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overtime_policy_id` | `number` | Yes | Overtime policy ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  overtime_policy?: {
+    id?: number | null,
+    organization_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    policy_type?: string | null,
+    status?: string | null,
+    threshold?: number | null,
+    pay_rate_multiplier?: string | null,
+    bill_rate_multiplier?: string | null,
+    since?: string | null,
+    until?: string | null,
+    auto_add_new_users?: boolean | null,
+    notification_enabled?: boolean | null,
+    notification_role_ids?: any[] | null,
+    superseded_by_id?: number | null,
+    editable?: boolean | null,
+    locked?: boolean | null,
+    user_ids?: any[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`overtimePolicies.update`
+
+Updates an overtime policy. Only pass in the fields you want to change. **Updatable fields:** `name`, `threshold`, `pay_rate_multiplier`, `auto_add_new_users`, `notification_enabled`, `notification_role_ids`, and `user_ids` (member assignments). **Immutable after creation:** `policy_type`. Editing an archived policy is not allowed. Changes apply at the start of the organization's next week (for `weekly` policies) or the next day (for `daily` policies). A policy that is already in use is not edited in place — a new version is created and the current one is archived. A member can only belong to one policy of a given type at a time. If any member in `user_ids` is already assigned to another active policy of the same type, the request fails unless `override` is `true`, in which case those members are moved into this policy. Only organization Owners and Managers may use this endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.hubstaff.api.overtimePolicies.update({ overtime_policy_id: 1, name: 'Operations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overtime_policy_id` | `number` | Yes | Overtime policy ID |
+| `name` | `string` | No | Policy name (2-50 characters) |
+| `policy_type` | `daily \| weekly` | No | Cannot be changed once the policy is created |
+| `threshold` | `number` | No | Hours worked per period before overtime applies |
+| `pay_rate_multiplier` | `number` | No | Pay rate multiplier after the threshold |
+| `user_ids` | `number[]` | No | User IDs to set as the policy members |
+| `auto_add_new_users` | `boolean` | No | Automatically add new members to this policy |
+| `notification_enabled` | `boolean` | No | Whether overtime notifications are sent |
+| `notification_role_ids` | `(owner \| manager \| team_lead)[]` | No | Roles notified about overtime |
+| `starts_on` | `string` | No | Scheduled start date (period-aligned) |
+| `override` | `boolean` | No | When assigning members, move any who are already on another active policy of the same type into this one. Without it, the request fails if any assigned member is already on such a policy. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  overtime_policy?: {
+    id?: number | null,
+    organization_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    policy_type?: string | null,
+    status?: string | null,
+    threshold?: number | null,
+    pay_rate_multiplier?: string | null,
+    bill_rate_multiplier?: string | null,
+    since?: string | null,
+    until?: string | null,
+    auto_add_new_users?: boolean | null,
+    notification_enabled?: boolean | null,
+    notification_role_ids?: any[] | null,
+    superseded_by_id?: number | null,
+    editable?: boolean | null,
+    locked?: boolean | null,
+    user_ids?: any[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
