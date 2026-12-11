@@ -1,0 +1,1252 @@
+---
+title: "Sendspark API reference"
+sidebarTitle: "API"
+description: "API reference for the Sendspark plugin in Corsair: every `sendspark.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Campaigns
+
+### create
+
+`campaigns.create`
+
+Create a dynamic video campaign in the workspace, optionally selecting its folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.sendspark.api.campaigns.create({ workspaceId: 'workspace-demo', name: 'Customer follow-ups' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `videoProperties` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `combinedVideo` | `boolean \| null` | No | — |
+| `dynamicBackground` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `folder` | `string \| null` | No | — |
+| `workspace` | `string \| null` | No | — |
+| `videosAssets` | `string[] \| null` | No | — |
+| `_id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="videoProperties full type">
+
+```text
+{
+  sharePage?: {
+    title?: string | null,
+    message?: string | null,
+    buttons?: string[] | null,
+    calendar?: {
+      provider?: string | null,
+      link?: string | null
+    } | null,
+    layout?: string | null,
+    transcriptionsViewEnabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  version?: number | null,
+  migrated?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`campaigns.get`
+
+Fetch the settings and details for one workspace dynamic video campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendspark.api.campaigns.get({ workspaceId: 'example', dynamicId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `dynamicId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### getSettings
+
+`campaigns.getSettings`
+
+Read the workspace defaults used for dynamic video campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendspark.api.campaigns.getSettings({ workspaceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languages` | `object \| null` | No | — |
+| `multivariableLanguages` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+{
+  en?: {
+    name?: string | null,
+    placeholders?: {
+      word?: string | null,
+      replace?: string | null
+    }[] | null,
+    fallbacks?: string[] | null
+  } | null,
+  es?: {
+    name?: string | null,
+    placeholders?: {
+      word?: string | null,
+      replace?: string | null
+    }[] | null,
+    fallbacks?: string[] | null
+  } | null,
+  de?: {
+    name?: string | null,
+    placeholders?: {
+      word?: string | null,
+      replace?: string | null
+    }[] | null,
+    fallbacks?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="multivariableLanguages full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`campaigns.list`
+
+List dynamic video campaigns in a workspace. Use offset and limit to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendspark.api.campaigns.list({ workspaceId: 'workspace-demo', offset: 0, limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `filters` | `string` | No | — |
+| `search` | `string` | No | — |
+| `dropdownRendering` | `boolean` | No | — |
+| `projectionType` | `DEFAULT \| DETAILED \| MINIMAL` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `prospectOnly` | `boolean` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateSettings
+
+`campaigns.updateSettings`
+
+Change the settings for an existing dynamic video campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.sendspark.api.campaigns.updateSettings({ workspaceId: 'example', dynamicId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `dynamicId` | `string` | Yes | — |
+| `useFallbackData` | `boolean` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Health
+
+### get
+
+`health.get`
+
+Check the availability of the Sendspark API gateway.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendspark.api.health.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## Prospects
+
+### add
+
+`prospects.add`
+
+Add a prospect and generate a personalized video. Explicitly authorize charges above the plan limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendspark.api.prospects.add({
+	workspaceId: 'workspace-demo',
+	dynamicId: 'campaign-demo',
+	processAndAuthorizeCharge: true,
+	prospect: {
+		contactName: 'Jamie Parker',
+		contactEmail: 'jamie@example.com',
+		company: 'Example',
+		backgroundUrl: 'https://example.com/',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `dynamicId` | `string` | Yes | — |
+| `prospect` | `object` | Yes | — |
+| `prospectDepurationConfig` | `object` | No | — |
+| `processAndAuthorizeCharge` | `true` | Yes | Required confirmation for any additional video-generation charges. |
+| `fallbackToEmailDomainForBackground` | `boolean` | No | — |
+| `callbackId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="prospect full type">
+
+```text
+{
+  _id?: string,
+  contactName?: string,
+  contactEmail?: string,
+  company?: string,
+  jobTitle?: string,
+  customField?: string,
+  backgroundUrl?: string,
+  originalBackgroundUrl?: string,
+  screenshotUrl?: string,
+  webhookUrl?: string,
+  webhookEvents?: string[],
+  audioUrl?: string,
+  valid?: boolean,
+  fallbackDataUsed?: boolean,
+  fields?: {
+  },
+  hash?: string
+}
+```
+</Accordion>
+
+<Accordion title="prospectDepurationConfig full type">
+
+```text
+{
+  forceCreation?: boolean,
+  payloadDepurationStrategy?: keep-first-valid | keep-last-valid
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `videoProperties` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `combinedVideo` | `boolean \| null` | No | — |
+| `dynamicBackground` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `folder` | `string \| null` | No | — |
+| `workspace` | `string \| null` | No | — |
+| `videosAssets` | `string[] \| null` | No | — |
+| `_id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | For managing soft deletes |
+| `prospectList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="videoProperties full type">
+
+```text
+{
+  sharePage?: {
+    title?: string | null,
+    message?: string | null,
+    buttons?: {
+      position?: number | null,
+      label?: string | null,
+      link?: string | null
+    }[] | null,
+    calendar?: {
+      provider?: string | null,
+      link?: string | null
+    } | null,
+    layout?: string | null,
+    transcriptionsViewEnabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  version?: number | null,
+  migrated?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prospectList full type">
+
+```text
+{
+  _id?: string | null,
+  campaign?: string | null,
+  contactName?: string | null,
+  contactEmail?: string | null,
+  company?: string | null,
+  jobTitle?: string | null,
+  backgroundUrl?: string | null,
+  originalBackgroundUrl?: string | null,
+  screenshotUrl?: string | null,
+  webhookUrl?: string | null,
+  trimMuxId?: string | null,
+  webhookEvents?: string[] | null,
+  webhookPaused?: boolean | null,
+  audioUrl?: string | null,
+  videoLipSyncUrl?: string | null,
+  valid?: boolean | null,
+  bulkId?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  deletedAt?: string | null,
+  validationDetails?: string | null,
+  resourcesStatus?: {
+  } | null,
+  isNotified?: boolean | null,
+  fallback?: boolean | null,
+  regenerationCount?: number | null,
+  fallbackDataUsed?: boolean | null,
+  fields?: {
+  } | null,
+  hash?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### addBulk
+
+`prospects.addBulk`
+
+Add a prospect list and generate videos. Explicitly authorize charges above the plan limit. This endpoint allows one request per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendspark.api.prospects.addBulk({
+	workspaceId: 'workspace-demo',
+	dynamicId: 'campaign-demo',
+	processAndAuthorizeCharge: true,
+	prospectList: [{
+		contactName: 'Jamie Parker',
+		contactEmail: 'jamie@example.com',
+		company: 'Example',
+		backgroundUrl: 'https://example.com/',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `dynamicId` | `string` | Yes | — |
+| `prospectList` | `object[]` | Yes | — |
+| `prospectDepurationConfig` | `object` | No | — |
+| `processAndAuthorizeCharge` | `true` | Yes | Required confirmation for any additional video-generation charges. |
+| `callbackId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="prospectList full type">
+
+```text
+{
+  _id?: string,
+  contactName?: string,
+  contactEmail?: string,
+  company?: string,
+  jobTitle?: string,
+  customField?: string,
+  backgroundUrl?: string,
+  originalBackgroundUrl?: string,
+  screenshotUrl?: string,
+  webhookUrl?: string,
+  webhookEvents?: string[],
+  audioUrl?: string,
+  valid?: boolean,
+  fallbackDataUsed?: boolean,
+  fields?: {
+  },
+  hash?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="prospectDepurationConfig full type">
+
+```text
+{
+  forceCreation?: boolean,
+  payloadDepurationStrategy?: keep-first-valid | keep-last-valid
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `videoProperties` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `combinedVideo` | `boolean \| null` | No | — |
+| `dynamicBackground` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `folder` | `string \| null` | No | — |
+| `workspace` | `string \| null` | No | — |
+| `videosAssets` | `string[] \| null` | No | — |
+| `_id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | For managing soft deletes |
+| `prospectList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="videoProperties full type">
+
+```text
+{
+  sharePage?: {
+    title?: string | null,
+    message?: string | null,
+    buttons?: {
+      position?: number | null,
+      label?: string | null,
+      link?: string | null
+    }[] | null,
+    calendar?: {
+      provider?: string | null,
+      link?: string | null
+    } | null,
+    layout?: string | null,
+    transcriptionsViewEnabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  version?: number | null,
+  migrated?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prospectList full type">
+
+```text
+{
+  _id?: string | null,
+  campaign?: string | null,
+  contactName?: string | null,
+  contactEmail?: string | null,
+  company?: string | null,
+  jobTitle?: string | null,
+  backgroundUrl?: string | null,
+  originalBackgroundUrl?: string | null,
+  screenshotUrl?: string | null,
+  webhookUrl?: string | null,
+  trimMuxId?: string | null,
+  webhookEvents?: string[] | null,
+  webhookPaused?: boolean | null,
+  audioUrl?: string | null,
+  videoLipSyncUrl?: string | null,
+  valid?: boolean | null,
+  bulkId?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  deletedAt?: string | null,
+  validationDetails?: string | null,
+  resourcesStatus?: {
+  } | null,
+  isNotified?: boolean | null,
+  fallback?: boolean | null,
+  regenerationCount?: number | null,
+  fallbackDataUsed?: boolean | null,
+  fields?: {
+  } | null,
+  hash?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### generate
+
+`prospects.generate`
+
+Start generation for the existing dynamic campaign prospect list. Generation can consume paid minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendspark.api.prospects.generate({ workspaceId: 'example', dynamicId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `dynamicId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### generateByCampaign
+
+`prospects.generateByCampaign`
+
+Start generation for the existing prospect list on the dynamic video engine route. Generation can consume paid minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendspark.api.prospects.generateByCampaign({ workspaceId: 'example', dynamicId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `dynamicId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### getByEmail
+
+`prospects.getByEmail`
+
+Find a prospect and their generated video URLs by email within a dynamic campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendspark.api.prospects.getByEmail({ workspaceId: 'workspace-demo', dynamicId: 'campaign-demo', contactEmail: 'jamie@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `dynamicId` | `string` | Yes | — |
+| `contactEmail` | `string` | Yes | — |
+| `include` | `string` | No | Comma-separated list of additional fields to include in the response (emailEmbedHTML, fields) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactEmail` | `string \| null` | No | — |
+| `backgroundUrl` | `string \| null` | No | — |
+| `originalBackgroundUrl` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `valid` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `validationDetails` | `object[] \| null` | No | — |
+| `contactName` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `jobTitle` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `shareUrl` | `string \| null` | No | — |
+| `emailEmbedHTML` | `string \| null` | No | HTML code for email embedding |
+| `fields` | `object \| null` | No | Additional fields associated with the prospect |
+
+<AccordionGroup>
+<Accordion title="validationDetails full type">
+
+```text
+{
+  validationField?: string | null,
+  validationMessage?: string | null,
+  validationCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateBackgroundUrls
+
+`prospects.updateBackgroundUrls`
+
+Replace prospect background URLs in bulk using their email domains.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendspark.api.prospects.updateBackgroundUrls({ workspaceId: 'example', dynamicId: 'example', extractUrlFromEmail: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `dynamicId` | `string` | Yes | — |
+| `extractUrlFromEmail` | `boolean` | Yes | If true, sets backgroundUrl based on email domain. If false, removes backgroundUrls matching email domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updatedCount` | `number \| null` | No | Number of prospects updated |
+| `totalCount` | `number \| null` | No | Total number of prospects |
+
+
+
+---
+
+## Transcripts
+
+### get
+
+`transcripts.get`
+
+Read an existing transcript. Request JSON, WebVTT or SubRip with the format query parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendspark.api.transcripts.get({ workspaceId: 'workspace-demo', campaignId: 'campaign-demo', format: 'json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace the campaign belongs to. Retrieve it from `GET /v1/workspaces/identifier`. |
+| `campaignId` | `string` | Yes | The campaign whose video transcript you want. |
+| `format` | `json \| vtt \| srt` | No | The representation to return. `json` is the default. `vtt` returns a WebVTT file and `srt` a SubRip file, both sent as a download with a `Content-Disposition` header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  campaignId?: string | null,
+  language?: string | null,
+  source?: string | null,
+  generatedAt?: string | null | null,
+  text?: string | null,
+  segments?: {
+    speaker?: string | null | null,
+    start?: number | null,
+    end?: number | null,
+    text?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getStatus
+
+`transcripts.getStatus`
+
+Check whether a campaign video transcript is ready. This does not start transcription.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendspark.api.transcripts.getStatus({ workspaceId: 'example', campaignId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace the campaign belongs to. Retrieve it from `GET /v1/workspaces/identifier`. |
+| `campaignId` | `string` | Yes | The campaign whose video transcript you want. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `none` — no transcript was ever requested. `processing` — one is being produced. `ready` — it can be read. `failed` — generation did not succeed. |
+| `language` | `string \| null \| null` | No | — |
+| `source` | `string \| null \| null` | No | — |
+| `generatedAt` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## Video Minutes
+
+### addMinutes
+
+`videoMinutes.addMinutes`
+
+Increase the size of an active video minute bundle. The workspace can incur an additional charge.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendspark.api.videoMinutes.addMinutes({ workspaceId: 'example', bundleId: 'example', addMinutes: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `bundleId` | `string` | Yes | — |
+| `addMinutes` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundle` | `object \| null` | No | — |
+| `addedMinutes` | `number \| null` | No | — |
+| `previousTotalMinutes` | `number \| null` | No | — |
+| `newTotalMinutes` | `number \| null` | No | — |
+| `additionalChargeCents` | `number \| null` | No | — |
+| `balance` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bundle full type">
+
+```text
+{
+  bundleId?: string | null,
+  subscriptionItemId?: string | null,
+  minutesPerBundle?: number | null,
+  label?: string | null,
+  unitPriceCents?: number | null,
+  totalPriceCents?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### cancelBundle
+
+`videoMinutes.cancelBundle`
+
+Schedule an active video minute bundle to stop renewing at the end of the current billing period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendspark.api.videoMinutes.cancelBundle({ workspaceId: 'example', subscriptionItemId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `subscriptionItemId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `endsAt` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### listBundles
+
+`videoMinutes.listBundles`
+
+Read the workspace minute balance and supported minute bundle packages.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendspark.api.videoMinutes.listBundles({ workspaceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundles` | `object[] \| null` | No | — |
+| `customBundleConfig` | `object \| null` | No | — |
+| `activeBundles` | `object[] \| null` | No | — |
+| `balance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bundles full type">
+
+```text
+{
+  id?: string | null,
+  priceId?: string | null,
+  minutes?: number | null,
+  label?: string | null,
+  unitPriceCents?: number | null,
+  totalPriceCents?: number | null,
+  badge?: string | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customBundleConfig full type">
+
+```text
+{
+  id?: string | null,
+  priceId?: string | null,
+  tiersMode?: string | null,
+  tiers?: {
+    upTo?: number | null,
+    unitAmountCents?: number | null
+  }[] | null,
+  minMinutes?: number | null,
+  maxMinutes?: number | null,
+  stepMinutes?: number | null,
+  quickPicks?: number[] | null,
+  mostPopular?: number | null,
+  label?: string | null,
+  recurring?: boolean | null,
+  interval?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activeBundles full type">
+
+```text
+{
+  bundleId?: string | null,
+  module?: string | null,
+  minutesPerBundle?: number | null,
+  bundleCount?: number | null,
+  unit?: string | null,
+  priceId?: string | null,
+  subscriptionItemId?: string | null,
+  label?: string | null,
+  productName?: string | null,
+  unitAmountCents?: number | null,
+  totalPriceCents?: number | null,
+  status?: string | null,
+  endsAt?: string | null,
+  purchasedAt?: string | null,
+  purchasedBy?: string | null,
+  interval?: string | null,
+  cancelingCount?: number | null,
+  type?: string | null,
+  isCustom?: boolean | null,
+  isCanceling?: boolean | null,
+  quantity?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Register an endpoint for Sendspark events and optionally limit it to campaigns and event types.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendspark.api.webhooks.create({
+	workspaceId: 'workspace-demo',
+	name: 'Video created',
+	url: 'https://example.com/sendspark/webhook',
+	module: 'dynamics',
+	events: ['video_generated_dv'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `extraHeaders` | `string[]` | No | — |
+| `url` | `string` | Yes | — |
+| `module` | `global \| dynamics` | Yes | — |
+| `identifiers` | `string[]` | No | — |
+| `events` | `(video_watched \| video_played \| video_cta_clicked \| video_viewed \| video_liked \| video_request_received \| video_generated_dv \| video_mp4_ready \| video_generated_error)[]` | No | — |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  automation: {
+    workflowId?: number,
+    provider: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Remove a webhook subscription from the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendspark.api.webhooks.delete({ workspaceId: 'example', webhookId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sendspark accepted the call; it answered with no body. |
+
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Change a subscription destination, campaign scope or set of subscribed events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendspark.api.webhooks.update({ workspaceId: 'workspace-demo', webhookId: 'webhook-demo', description: 'Notify the team when a video is ready' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `extraHeaders` | `string[]` | No | — |
+| `url` | `string` | No | — |
+| `module` | `global \| dynamics` | No | — |
+| `identifiers` | `string[]` | No | — |
+| `events` | `(video_watched \| video_played \| video_cta_clicked \| video_viewed \| video_liked \| video_request_received \| video_generated_dv \| video_mp4_ready \| video_generated_error)[]` | No | — |
+| `enabled` | `boolean` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Workspaces
+
+### getIdentifier
+
+`workspaces.getIdentifier`
+
+Find the workspace associated with the API key used for the connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendspark.api.workspaces.getIdentifier({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`workspaces.list`
+
+List the workspaces available to the current Sendspark user.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendspark.api.workspaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dropdownRendering` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
