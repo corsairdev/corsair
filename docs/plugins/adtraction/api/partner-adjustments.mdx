@@ -1,0 +1,96 @@
+---
+title: "Adtraction API: Partner Adjustments"
+sidebarTitle: "Partner Adjustments"
+description: "Adtraction API reference for Partner Adjustments: 1 `adtraction.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Adtraction API reference](/plugins/adtraction/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`partnerAdjustments.list`
+
+Adjustments are amounts added to or removed from your commission outside of tracked transactions: bonuses, corrections, fixed price deals and Adtraction fees. Adjustments are not included in the transactions or statistics endpoints. This endpoint is also available at POST /v2/affiliate/transactions/adjustments .
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.partnerAdjustments.list({
+	body: {
+		fromDate: '2026-09-01T00:00:00+0200',
+		toDate: '2026-09-30T00:00:00+0200',
+		lastUpdated: '2026-10-01T00:00:00+0200',
+		programId: 1035156879,
+		paymentStatus: 4,
+		currency: 'SEK',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromDate: string,
+  toDate: string,
+  lastUpdated?: string,
+  programId?: number,
+  paymentStatus?: 1 | 2 | 3 | 4,
+  currency?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  adjustmentId?: number | null,
+  counterpartType?: string | null,
+  counterpart?: {
+    programId?: number | null,
+    programName?: string | null
+  } | null,
+  adjustmentType?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  dealName?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  accountingDate?: string | null,
+  paymentStatus?: number | null,
+  paymentId?: number | null,
+  description?: string | null,
+  lastUpdated?: string | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -21,6 +21,7 @@ export const BaseProviders = [
 	'accuweather',
 	'activecampaign',
 	'adobesign',
+	'adtraction',
 	'activetrail',
 	'acuityscheduling',
 	'addressfinder',
@@ -1254,6 +1255,7 @@ export const ProviderDisplayNames = {
 	accuweather: 'AccuWeather',
 	activecampaign: 'ActiveCampaign',
 	adobesign: 'Adobe Acrobat Sign',
+	adtraction: 'Adtraction',
 	activetrail: 'Active Trail',
 	acuityscheduling: 'Acuity Scheduling',
 	addressfinder: 'Addressfinder',
@@ -2494,6 +2496,7 @@ export type AllProviders =
 	| 'accuweather'
 	| 'activecampaign'
 	| 'adobesign'
+	| 'adtraction'
 	| 'activetrail'
 	| 'acuityscheduling'
 	| 'addressfinder'

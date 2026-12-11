@@ -1,0 +1,95 @@
+---
+title: "Adtraction API: Advertiser Adjustments"
+sidebarTitle: "Advertiser Adjustments"
+description: "Adtraction API reference for Advertiser Adjustments: 1 `adtraction.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Adtraction API reference](/plugins/adtraction/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`advertiserAdjustments.list`
+
+Adjustments are amounts added to or removed from your costs outside of tracked transactions: commission added to or removed from a partner, and Adtraction platform costs such as the Monthly fee and the Minimum monthly spend fee. Adjustments are not included in the transactions or statistics endpoints. Lists the booked adjustments on your account during a specified accounting period, both partner adjustments and platform adjustments.
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.advertiserAdjustments.list({
+	body: {
+		fromDate: '2026-09-01T00:00:00+0200',
+		toDate: '2026-09-30T00:00:00+0200',
+		lastUpdated: '2026-10-01T00:00:00+0200',
+		partnerId: 1122334455,
+		paymentStatus: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromDate: string,
+  toDate: string,
+  lastUpdated?: string,
+  partnerId?: number,
+  paymentStatus?: 1 | 2 | 3 | 4
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  adjustmentId?: number | null,
+  counterpartType?: string | null,
+  counterpart?: {
+    partnerId?: number | null,
+    partnerName?: string | null
+  } | null,
+  adjustmentType?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  dealName?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  cost?: number | null,
+  commission?: number | null,
+  networkFee?: number | null,
+  currency?: string | null,
+  accountingDate?: string | null,
+  paymentStatus?: number | null,
+  description?: string | null,
+  lastUpdated?: string | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

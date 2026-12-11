@@ -1,0 +1,109 @@
+---
+title: "Adtraction API: Products"
+sidebarTitle: "Products"
+description: "Adtraction API reference for Products: 1 `adtraction.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Adtraction API reference](/plugins/adtraction/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`products.search`
+
+The Adtraction product database holds data such as price, images and links for products sold by advertisers on the Adtraction platform. Searches the Adtraction product database. Meta data is available in the response header, where count is the total number of products found for the specified search query, maxprice is the highest price found, and minprice is the lowest price found.
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.products.search({
+	body: {
+		keyword: 'macadamia',
+		page: 0,
+		pageSize: 10,
+		programId: '1117786218,462891022',
+		market: 'SE',
+		currency: 'SEK',
+		inStock: true,
+		minPrice: 50,
+		maxPrice: 250,
+		sort: 'programId,productPrice:desc',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  keyword: string,
+  page: number,
+  pageSize: number,
+  programId?: string,
+  market?: string,
+  currency?: string,
+  inStock?: boolean,
+  minPrice?: number,
+  maxPrice?: number,
+  sort?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    productName?: string | null,
+    productPrice?: string | null,
+    productUrl?: string | null,
+    currency?: string | null,
+    programId?: number | null,
+    ean?: string | null,
+    sku?: string | null,
+    extraInfo?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    imageUrl?: string | null,
+    inStock?: boolean | null,
+    manufacturer?: string | null,
+    manufacturerArticleNumber?: string | null,
+    market?: string | null,
+    oldPrice?: number | null,
+    productCategory?: string | null,
+    productDescription?: string | null,
+    shipping?: number | null
+  }[],
+  count?: number,
+  minprice?: number,
+  maxprice?: number
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
