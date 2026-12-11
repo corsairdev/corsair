@@ -157,7 +157,11 @@ export async function makeHitPayRequest(
 		} catch {
 			throw new Error('HitPay request could not reach the API');
 		}
-		const body = await readResponse(response).catch(() => undefined);
+		const body = await readResponse(response).catch(() => {
+			if (response.ok && options.method === 'GET')
+				throw new Error('Could not read the HitPay API response');
+			return undefined;
+		});
 		if (response.ok) return { status: response.status, body };
 		const value = response.headers.get('Retry-After');
 		const seconds = value?.trim() ? Number(value) : NaN;

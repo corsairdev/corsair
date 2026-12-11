@@ -5,7 +5,11 @@ import type { HitPayRequest } from '../client';
 import { HITPAY_UPLOAD_MAX_BYTES, makeHitPayRequest } from '../client';
 import type { HitPayContext } from '../index';
 import { protectHitPayOutput } from '../privacy';
-import type { HitPayOperationDefinition } from './manifest';
+import type {
+	HitPayOpenApiSchema,
+	HitPayOperationDefinition,
+} from './manifest';
+import { hitpayDefinitions } from './manifest';
 import {
 	getHitPayInputSchema,
 	getHitPayOutputSchema,
@@ -73,81 +77,103 @@ export function describeIssues(
 		.join('; ');
 }
 
-// `unknown` because a form value is a validated scalar, file, list or object.
-function isFileValue(value: unknown): value is FileInput | Blob {
-	if (typeof Blob !== 'undefined' && value instanceof Blob) return true;
-	if (typeof value === 'string') return false;
+// Multipart objects that contain files use HitPay's bracket notation.
+function schemaRecord(value: unknown): HitPayOpenApiSchema {
+	return value !== null && typeof value === 'object' && !Array.isArray(value)
+		? (value as HitPayOpenApiSchema)
+		: {};
+}
+
+function fields(schema: HitPayOpenApiSchema): HitPayOpenApiSchema {
+	return schemaRecord(schema.properties);
+}
+
+function resolvedSchema(schema: HitPayOpenApiSchema): HitPayOpenApiSchema {
+	return typeof schema.$ref === 'string' &&
+		Object.hasOwn(hitpayDefinitions, schema.$ref)
+		? (hitpayDefinitions[schema.$ref] ?? {})
+		: schema;
+}
+
+function hasFile(schema: HitPayOpenApiSchema): boolean {
+	const value = resolvedSchema(schema);
 	return (
-		typeof value === 'object' &&
-		value !== null &&
-		!Array.isArray(value) &&
-		('base64' in value || 'url' in value)
+		value.format === 'binary' ||
+		(value.items !== undefined && hasFile(schemaRecord(value.items))) ||
+		Object.values(fields(value)).some((field) => hasFile(schemaRecord(field)))
 	);
 }
 
-/** Top-level input fields that hold a file. */
-export function fileFields(operation: HitPayOperationDefinition): Set<string> {
-	const names = new Set<string>();
-	const properties = operation.input.properties;
-	if (typeof properties !== 'object' || properties === null) return names;
-	for (const [name, schema] of Object.entries(properties)) {
-		if (typeof schema !== 'object' || schema === null) continue;
-		// `unknown` because a property schema is raw provider JSON Schema.
-		const record = schema as Record<string, unknown>;
-		const items = record.items as Record<string, unknown> | undefined;
-		if (record.format === 'binary' || items?.format === 'binary') {
-			names.add(name);
-		}
+async function appendPart(
+	form: FormData,
+	name: string,
+	value: unknown,
+	schema: HitPayOpenApiSchema,
+	maxBytes: number,
+	nested = false,
+): Promise<void> {
+	if (value === undefined || value === null) return;
+	const contract = resolvedSchema(schema);
+	if (contract.format === 'binary') {
+		const { file, filename } = await resolveFileInput(value as FileInput, {
+			maxBytes,
+			fallbackName: 'file',
+		});
+		form.append(name, file, filename);
+		return;
 	}
-	return names;
+	if (Array.isArray(value)) {
+		const itemSchema = schemaRecord(contract.items);
+		const indexed =
+			nested || (itemSchema.format !== 'binary' && hasFile(itemSchema));
+		for (const [index, item] of value.entries()) {
+			await appendPart(
+				form,
+				indexed ? `${name}[${index}]` : name,
+				item,
+				itemSchema,
+				maxBytes,
+				indexed,
+			);
+		}
+		return;
+	}
+	if (typeof value === 'object' && (nested || hasFile(contract))) {
+		const properties = fields(contract);
+		for (const [key, item] of Object.entries(value)) {
+			await appendPart(
+				form,
+				`${name}[${key}]`,
+				item,
+				schemaRecord(properties[key]),
+				maxBytes,
+				true,
+			);
+		}
+		return;
+	}
+	form.append(
+		name,
+		typeof value === 'object' ? JSON.stringify(value) : String(value),
+	);
 }
 
-// `unknown` because the value is a validated file input of any accepted form.
-async function bytesOf(value: unknown, maxBytes = HITPAY_UPLOAD_MAX_BYTES) {
-	return resolveFileInput(value as FileInput, {
-		maxBytes,
-		fallbackName: 'file',
-	});
-}
-
-/**
- * The multipart form for an upload route. Each file field is turned into bytes
- * with core's `resolveFileInput` (a public URL is downloaded, base64 is
- * decoded) before the form is built; a bare string in a file field is a URL.
- * Other values go as text (objects and lists as JSON).
- */
 async function buildForm(
 	operation: HitPayOperationDefinition,
-	// `unknown` because the body fields are validated per operation.
 	body: Record<string, unknown>,
 	wire: (name: string) => string,
 ): Promise<FormData> {
-	const files = fileFields(operation);
 	const form = new FormData();
+	const properties = fields(operation.input);
+	const maxBytes = operation.maxUploadBytes ?? HITPAY_UPLOAD_MAX_BYTES;
 	for (const [name, value] of Object.entries(body)) {
-		if (value === undefined || value === null) continue;
-		const key = wire(name);
-		if (files.has(name)) {
-			const list = Array.isArray(value) ? value : [value];
-			for (const item of list) {
-				if (isFileValue(item) || typeof item === 'string') {
-					const resolved = await bytesOf(item, operation.maxUploadBytes);
-					form.append(key, resolved.file, resolved.filename);
-				}
-			}
-		} else if (Array.isArray(value)) {
-			for (const item of value) {
-				form.append(
-					key,
-					typeof item === 'object' ? JSON.stringify(item) : String(item),
-				);
-			}
-		} else {
-			form.append(
-				key,
-				typeof value === 'object' ? JSON.stringify(value) : String(value),
-			);
-		}
+		await appendPart(
+			form,
+			wire(name),
+			value,
+			schemaRecord(properties[name]),
+			maxBytes,
+		);
 	}
 	return form;
 }

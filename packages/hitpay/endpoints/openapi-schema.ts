@@ -463,7 +463,10 @@ function buildInputSchema(operation: HitPayOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
-	return schema instanceof z.ZodObject ? schema.strict() : schema;
+	return schema instanceof z.ZodObject &&
+		operation.input.additionalProperties !== true
+		? schema.strict()
+		: schema;
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

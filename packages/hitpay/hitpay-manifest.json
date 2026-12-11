@@ -936,7 +936,8 @@
       },
       "output": {
         "$ref": "PublicBillFile"
-      }
+      },
+      "maxUploadBytes": 10000000
     },
     {
       "id": "bills.cancel",
@@ -5308,10 +5309,9 @@
           },
           "metadata": {
             "type": "object",
-            "properties": {
-              "key": {
-                "type": "string"
-              }
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 500
             },
             "description": "Support the key-value. The value must be string type, and the max length of the value is 500 characters, up to 50 key-value. Example: {\"car_model\": \"toyota\", \"car_color\": \"red\"}"
           }
@@ -10630,6 +10630,86 @@
                 "required": true,
                 "description": "The Holder Name",
                 "maxLength": 255
+              },
+              "bank_swift_code": {
+                "type": "string",
+                "required": true,
+                "description": "It's bank swift code. To obtain a list of supported SWIFT codes, call `Get the API schema` API with the following parameters: `country: sg`, currency: `sgd`,transfer_method: `bank_transfer`, transfer_type: `local` and holder_type: `individual`.",
+                "maxLength": 255
+              },
+              "account_number": {
+                "type": "string",
+                "required": true,
+                "description": "The account number",
+                "maxLength": 255
+              },
+              "nickname": {
+                "type": "string",
+                "description": "Nickname",
+                "maxLength": 255
+              },
+              "remark": {
+                "type": "string",
+                "description": "Remark",
+                "maxLength": 255
+              },
+              "is_favourite": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "boolean",
+                    "description": "Remark"
+                  }
+                ]
+              },
+              "email": {
+                "type": "string",
+                "description": "Email address"
+              },
+              "bank_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "required": true,
+                    "description": "It's bank id. To obtain a list of supported values for `bank_id`, call `Get the API schema` API with the following parameters: `country: bd`, currency: `bdt`,transfer_method: `bank_transfer`, transfer_type: `local` and holder_type: `individual` to get the the correct supported bank id.",
+                    "maxLength": 255
+                  },
+                  {
+                    "type": "string",
+                    "required": true,
+                    "description": "It's bank id. To obtain a list of supported values for `bank_id`, call `Get the API schema` API with the following parameters: `country: ph`, currency: `php`,transfer_method: `bank_transfer`, transfer_type: `local` and holder_type: `individual` to get the the correct supported bank id.",
+                    "maxLength": 255
+                  }
+                ]
+              },
+              "bank_routing_number": {
+                "type": "string",
+                "required": true,
+                "description": "Bank Rounting Number",
+                "maxLength": 255
+              },
+              "district": {
+                "type": "string",
+                "required": true,
+                "description": "District",
+                "maxLength": 255
+              },
+              "address": {
+                "type": "object",
+                "required": ["street", "postcode", "city"],
+                "properties": {
+                  "street": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  }
+                }
               }
             }
           },
@@ -11428,7 +11508,8 @@
           "transfer_method",
           "holder_name",
           "holder_type"
-        ]
+        ],
+        "additionalProperties": true
       },
       "output": {
         "$ref": "PublicVendorPaymentMethod"

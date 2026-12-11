@@ -207,3 +207,32 @@ it('matches and verifies the raw webhook body using its own endpoint salt', asyn
 		processWebhook(c, headers, JSON.stringify(data)),
 	).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
 });
+
+it('uploads binary parts inside multipart product variations', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply({ id }));
+	const { hitpay: c } = createCorsair({ plugins: [hitpay({ key })] });
+	await c.api.products.create({
+		name: 'Example product',
+		price: 10,
+		variations: [
+			{
+				image: {
+					base64: 'aW1hZ2U=',
+					filename: 'variation.png',
+					contentType: 'image/png',
+				},
+				price: 12,
+				quantity: 10,
+				quantity_alert_level: 1,
+			},
+		],
+	});
+	const form = fetch.mock.calls[0]?.[1]?.body as FormData;
+	expect(form.get('variations[0][image]')).toMatchObject({
+		name: 'variation.png',
+		size: 5,
+	});
+	expect(form.get('variations[0][price]')).toBe('12');
+});

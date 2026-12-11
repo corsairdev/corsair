@@ -1111,9 +1111,7 @@ export type HitPayOperationInputs = {
 		/** Only valid for paynow_online, qrph_netbank and shopee_pay if generate_qr was true */
 		generate_qr?: boolean;
 		/** Support the key-value. The value must be string type, and the max length of the value is 500 characters, up to 50 key-value. Example: {"car_model": "toyota", "car_color": "red"} */
-		metadata?: {
-			key?: string;
-		};
+		metadata?: Record<string, string>;
 	};
 	'paymentRequests.delete': {
 		/** It's payment request id */
@@ -1605,6 +1603,27 @@ export type HitPayOperationInputs = {
 			holder_type?: 'individual';
 			/** The Holder Name */
 			holder_name?: string;
+			/** It's bank swift code. To obtain a list of supported SWIFT codes, call `Get the API schema` API with the following parameters: `country: sg`, currency: `sgd`,transfer_method: `bank_transfer`, transfer_type: `local` and holder_type: `individual`. */
+			bank_swift_code?: string;
+			/** The account number */
+			account_number?: string;
+			/** Nickname */
+			nickname?: string;
+			/** Remark */
+			remark?: string;
+			is_favourite?: boolean;
+			/** Email address */
+			email?: string;
+			bank_id?: string;
+			/** Bank Rounting Number */
+			bank_routing_number?: string;
+			/** District */
+			district?: string;
+			address?: {
+				street: string;
+				postcode: string;
+				city: string;
+			};
 		};
 		/** The Beneficiary id. Only required if 'beneficiary' is not set. */
 		beneficiary_id?: string;
@@ -1680,7 +1699,7 @@ export type HitPayOperationInputs = {
 		holder_name: string;
 		account_number?: string;
 		bank_swift_code?: string;
-	};
+	} & { [key: string]: HitPayJsonValue | undefined };
 	'vendors.create': {
 		/** Unique key, up to 255 bytes, that makes a retry safe. A repeat of the same request with the same key within 24 hours returns the first response instead of creating another one. */
 		idempotencyKey?: string;

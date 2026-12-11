@@ -3,7 +3,7 @@ import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
 import { tryGetStoredKey } from '../client';
 import type { HitPayContext } from '../index';
-import { protectHitPayOutput } from '../privacy';
+import { protectHitPayWebhookOutput } from '../privacy';
 
 const payload = z.looseObject({
 	id: z.string().min(1),
@@ -54,7 +54,9 @@ function register(event: string, description: string) {
 	const handler: CorsairWebhook<HitPayContext, HitPayEvent, HitPayEvent> = {
 		match: ({ headers }) => topic(headers) === event,
 		handler: async (ctx, request) => {
-			const parsed = payload.safeParse(protectHitPayOutput(request.payload));
+			const parsed = payload.safeParse(
+				protectHitPayWebhookOutput(request.payload),
+			);
 			if (!parsed.success)
 				return {
 					success: false,
