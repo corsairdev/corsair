@@ -3183,9 +3183,9 @@ export const holdedEndpointMeta = {
 			'Required permission: `team:shifts.read` Returns the shift calendars configured in your account. The list is not paginated: a calendar maps roughly one-to-one with a workplace, so the cardinality per account is small.',
 	},
 	'shiftCalendars.publish': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Required permission: `team:shifts.write` Publishes a shift calendar: all its pending assignments (new, edited or deleted) become visible to the affected employees. Publishing a calendar that has no pending changes is a safe, idempotent operation — it returns the same result without side effects.',
+			'Required permission: `team:shifts.write` Publishes pending shift assignments and emails affected employees. Publishing a calendar with no pending changes has no side effects.',
 	},
 	'shiftCalendars.update': {
 		riskLevel: 'write',

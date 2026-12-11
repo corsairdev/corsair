@@ -162,6 +162,12 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
+	it('requires approval before publishing shifts and emailing employees', () => {
+		expect(holdedEndpointMeta['shiftCalendars.publish'].riskLevel).toBe(
+			'destructive',
+		);
+	});
+
 	it('gives every operation a description', () => {
 		const missing = ids.filter(
 			(id) =>
