@@ -948,7 +948,6 @@ export type MyobOperationInputs = {
 			Label?: string;
 			Value?: string;
 		};
-		BaseSellingPrice?: number;
 		IsBought?: boolean;
 		IsSold?: boolean;
 		IsInventoried?: boolean;
@@ -973,12 +972,27 @@ export type MyobOperationInputs = {
 			DisplayID?: string;
 		};
 		BuyingDetails?: {
+			StandardCost?: number;
+			BuyingUnitOfMeasure?: string;
 			ItemsPerBuyingUnit?: number | null;
 			TaxCode?: {
 				UID?: string;
 			};
 		};
 		SellingDetails?: {
+			BaseSellingPrice?: number;
+			SellingUnitOfMeasure?: string;
+			IsTaxInclusive?: boolean;
+			CalculateSalesTaxOn?:
+				| 'ActualSellingPrice'
+				| 'BaseSellingPrice'
+				| 'LevelA'
+				| 'LevelB'
+				| 'LevelC'
+				| 'LevelD'
+				| 'LevelE'
+				| 'LevelF'
+				| null;
 			ItemsPerSellingUnit?: number | null;
 			TaxCode?: {
 				UID?: string;
@@ -1001,10 +1015,6 @@ export type MyobOperationInputs = {
 			Identifier?: string;
 			Name?: string;
 		};
-		LastPurchasePrice?: number;
-		StandardCost?: number;
-		StandardCostTaxInclusive?: boolean | null;
-		BuyingUnitOfMeasure?: string;
 		TaxCode?: {
 			UID: string;
 			Code?: string;
@@ -1018,19 +1028,6 @@ export type MyobOperationInputs = {
 		};
 		SupplierItemNumber?: string;
 		DefaultOrderQuantity?: number;
-		SellingUnitOfMeasure?: string;
-		IsTaxInclusive?: boolean;
-		CalculateSalesTaxOn?:
-			| 'ActualSellingPrice'
-			| 'BaseSellingPrice'
-			| 'LevelA'
-			| 'LevelB'
-			| 'LevelC'
-			| 'LevelD'
-			| 'LevelE'
-			| 'LevelF'
-			| null;
-		PriceMatrixURI?: string;
 		Quantity?: number;
 		Item?: {
 			UID: string;
@@ -1087,7 +1084,6 @@ export type MyobOperationInputs = {
 			Label?: string;
 			Value?: string;
 		};
-		BaseSellingPrice?: number;
 		IsBought?: boolean;
 		IsSold?: boolean;
 		IsInventoried?: boolean;
@@ -1112,10 +1108,25 @@ export type MyobOperationInputs = {
 			DisplayID?: string;
 		};
 		BuyingDetails?: {
+			StandardCost?: number;
+			BuyingUnitOfMeasure?: string;
 			ItemsPerBuyingUnit?: number | null;
 			[key: string]: MyobJsonValue | undefined;
 		} | null;
 		SellingDetails?: {
+			BaseSellingPrice?: number;
+			SellingUnitOfMeasure?: string;
+			IsTaxInclusive?: boolean;
+			CalculateSalesTaxOn?:
+				| 'ActualSellingPrice'
+				| 'BaseSellingPrice'
+				| 'LevelA'
+				| 'LevelB'
+				| 'LevelC'
+				| 'LevelD'
+				| 'LevelE'
+				| 'LevelF'
+				| null;
 			ItemsPerSellingUnit?: number | null;
 			[key: string]: MyobJsonValue | undefined;
 		} | null;
@@ -1136,10 +1147,6 @@ export type MyobOperationInputs = {
 			Identifier?: string;
 			Name?: string;
 		};
-		LastPurchasePrice?: number;
-		StandardCost?: number;
-		StandardCostTaxInclusive?: boolean | null;
-		BuyingUnitOfMeasure?: string;
 		TaxCode?: {
 			UID: string;
 			Code?: string;
@@ -1153,19 +1160,6 @@ export type MyobOperationInputs = {
 		};
 		SupplierItemNumber?: string;
 		DefaultOrderQuantity?: number;
-		SellingUnitOfMeasure?: string;
-		IsTaxInclusive?: boolean;
-		CalculateSalesTaxOn?:
-			| 'ActualSellingPrice'
-			| 'BaseSellingPrice'
-			| 'LevelA'
-			| 'LevelB'
-			| 'LevelC'
-			| 'LevelD'
-			| 'LevelE'
-			| 'LevelF'
-			| null;
-		PriceMatrixURI?: string;
 		Quantity?: number;
 		Item?: {
 			UID: string;

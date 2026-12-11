@@ -279,3 +279,43 @@ it('sends tracked-item counts inside buying and selling details', async () => {
 		SellingDetails: { ItemsPerSellingUnit: 1 },
 	});
 });
+
+it('sends supported item prices and units in the nested MYOB details', async () => {
+	reply(201, undefined);
+	const companyId = 'f440dfc5-8bf7-4f18-8c82-895c2eed46a3';
+	await endpointFor('items.create')(ctx(), {
+		companyId,
+		Number: 'MUG',
+		Name: 'Coffee Mug',
+		IsBought: true,
+		IsSold: true,
+		BuyingDetails: {
+			ItemsPerBuyingUnit: 6,
+			BuyingUnitOfMeasure: 'box',
+			StandardCost: 18,
+		},
+		SellingDetails: {
+			ItemsPerSellingUnit: 1,
+			SellingUnitOfMeasure: 'each',
+			BaseSellingPrice: 5,
+			IsTaxInclusive: true,
+		},
+	});
+	expect(JSON.parse(String(calls.at(-1)?.body))).toEqual({
+		Number: 'MUG',
+		Name: 'Coffee Mug',
+		IsBought: true,
+		IsSold: true,
+		BuyingDetails: {
+			ItemsPerBuyingUnit: 6,
+			BuyingUnitOfMeasure: 'box',
+			StandardCost: 18,
+		},
+		SellingDetails: {
+			ItemsPerSellingUnit: 1,
+			SellingUnitOfMeasure: 'each',
+			BaseSellingPrice: 5,
+			IsTaxInclusive: true,
+		},
+	});
+});
