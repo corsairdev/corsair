@@ -636,7 +636,21 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			);
 		});
 		for (const [key, inner] of Object.entries(fields)) {
-			if (callerMap) add(key, false, true);
+			const declared = matching.some((node) =>
+				Object.hasOwn(recordOf(node.properties) ?? {}, key),
+			);
+			const customKey =
+				!declared &&
+				(callerMap ||
+					matching.some(
+						(node) =>
+							node.additionalProperties === true ||
+							recordOf(node.additionalProperties) !== undefined ||
+							(node.type === 'object' &&
+								!node.properties &&
+								node.additionalProperties !== false),
+					));
+			if (customKey) add(key, true, true);
 			if (
 				[
 					'schema',
@@ -658,7 +672,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
 				),
 			);
-			visit(inner, child, depth + 1, secret || SECRET_KEY.test(key), false);
+			visit(inner, child, depth + 1, secret || SECRET_KEY.test(key), customKey);
 		}
 	};
 
@@ -709,9 +723,16 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
+		// Error field names can echo a caller-defined key as well.
+		const result: Record<string, unknown> = Object.create(null);
+		let renamed = 0;
+		for (const [field, child] of Object.entries(value)) {
+			const fieldName = scrubSent(field, sent, depth + 1);
+			const key =
+				fieldName === field
+					? field
+					: replacementKey(result, value, () => renamed++);
+			result[key] =
 				field === 'loc' || field === 'path'
 					? (Array.isArray(child) ? child : [child]).map((part) =>
 							(typeof part === 'number' && Number.isSafeInteger(part)) ||
@@ -730,9 +751,9 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 								? part
 								: REDACTED,
 						)
-					: scrubSent(child, sent, depth + 1),
-			]),
-		);
+					: scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }

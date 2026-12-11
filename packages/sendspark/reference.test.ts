@@ -126,6 +126,53 @@ it.each(['', ' '])(
 	},
 );
 
+it('redacts free-form prospect field names and values from provider errors', async () => {
+	const client = api();
+	const field = 'Customer renewal forecast';
+	const contents = 'Entire private lookup value';
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				message: `Unknown field "${field}"`,
+				errors: {
+					[field]: `Invalid: ${contents}`,
+					'[REDACTED]#0': 'Provider detail',
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	try {
+		await client.prospects.add({
+			workspaceId,
+			dynamicId,
+			processAndAuthorizeCharge: true,
+			prospect: {
+				contactName: 'Jamie Parker',
+				contactEmail: 'jamie@example.com',
+				backgroundUrl: 'https://example.com/',
+				fields: { [field]: contents },
+			},
+		});
+		throw new Error('Expected Sendspark to reject the request');
+	} catch (error) {
+		expect(error).toMatchObject({
+			status: 400,
+			message: 'Sendspark 400: Unknown field "[REDACTED]"',
+			body: {
+				errors: {
+					'[REDACTED]#0': 'Provider detail',
+					'[REDACTED]#1': 'Invalid: [REDACTED]',
+				},
+			},
+		});
+		const serialized = JSON.stringify(error);
+		expect(serialized).not.toContain(field);
+		expect(serialized).not.toContain(contents);
+	}
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
 it('downloads WebVTT and rejects a redirected subtitle fetch', async () => {
 	const client = api();
 	const subtitle =
