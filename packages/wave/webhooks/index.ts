@@ -100,7 +100,11 @@ function event(group: keyof typeof types, action: string) {
 						? businessId !== parsed.data.business_id
 						: (ctx.tenantId ?? 'default') !== 'default'
 				)
-					return { success: true };
+					return {
+						success: false,
+						statusCode: 403,
+						error: 'Webhook does not match this account',
+					};
 			}
 			return { success: true, data: parsed.data };
 		},

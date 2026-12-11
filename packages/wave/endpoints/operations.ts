@@ -81,10 +81,8 @@ export function createWaveOperation<Id extends WaveOperationId>(
 		const received = await makeWaveRequest(ctx.key, id, parsed.data);
 		const result = getWaveOutputSchema(id).safeParse(received.body);
 		if (result.success) return result.data as WaveOperationOutputs[Id];
-		if (!received.body || documents[id].mutation) {
-			return received.body === undefined
-				? { ok: true, status: received.status }
-				: { ok: true, status: received.status, body: received.body };
+		if (documents[id].mutation && received.body !== undefined) {
+			return { ok: true, status: received.status, body: received.body };
 		}
 		throw new Error(
 			`Invalid Wave response for ${id}: ${describeIssues(id, result.error.issues, 'output', 4)}`,

@@ -48,3 +48,16 @@ it.each(waveOperations)(
 		});
 	},
 );
+
+it.each(['', '{}', '<html>Proxy error</html>'])(
+	'rejects a missing GraphQL result (%j)',
+	async (body) => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(body));
+		await expect(
+			waveEndpointsNested.businesses.list(
+				{ key: 'wave-mock-token' } as WaveContext,
+				{ page: 1, pageSize: 2 },
+			),
+		).rejects.toThrow('Invalid Wave response for businesses.list');
+	},
+);

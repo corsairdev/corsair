@@ -152,7 +152,7 @@ it.each([
 	},
 );
 
-it('leaves out event data when a stored webhook link differs', async () => {
+it('refuses a signed event when a stored webhook link differs', async () => {
 	const db = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db.db, 'wave');
@@ -171,7 +171,7 @@ it('leaves out event data when a stored webhook link differs', async () => {
 				rawBody: body,
 				headers: signed(body, secret),
 			}),
-		).resolves.toEqual({ success: true });
+		).resolves.toMatchObject({ success: false, statusCode: 403 });
 	} finally {
 		db.cleanup();
 	}
