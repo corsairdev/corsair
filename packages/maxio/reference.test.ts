@@ -182,17 +182,15 @@ it('refuses unknown keys inside a customer before making a request', async () =>
 });
 
 it('scrubs personal identifiers from customer responses', async () => {
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			response({
-				customer: {
-					...customer.customer,
-					vat_number: 'DE123456789',
-					entity_identifier_value: 'DE123456789',
-				},
-			}),
-		);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response({
+			customer: {
+				...customer.customer,
+				vat_number: 'DE123456789',
+				entity_identifier_value: 'DE123456789',
+			},
+		}),
+	);
 	await expect(endpoints.customers.get(ctx(), { id: 29 })).resolves.toEqual(
 		customer,
 	);
