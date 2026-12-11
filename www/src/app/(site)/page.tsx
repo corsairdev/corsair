@@ -195,7 +195,8 @@ export default async function Home() {
 							<p>
 								A skill is a job your agent does with your apps, once or every
 								morning. Pick one, connect the apps it needs, and paste one
-								prompt. Every agent on your URL can run it after that.
+								prompt. With a Corsair repo, every agent on your URL can run it
+								after that.
 							</p>
 						</div>
 						<ul className="igrid home-skills">
