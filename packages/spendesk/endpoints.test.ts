@@ -106,6 +106,53 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
+describe('journal downloads', () => {
+	const args = {
+		journalType: 'purchase',
+		key: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	} as const;
+
+	it('returns the authenticated CSV response as a file', async () => {
+		const csv = 'amount,currency\n10.00,EUR\n';
+		reply(200, csv, 'text/csv');
+
+		await expect(
+			spendeskEndpointsNested.journals.download(ctx(), args),
+		).resolves.toMatchObject({
+			contentType: 'text/csv',
+			byteLength: Buffer.byteLength(csv),
+			text: csv,
+		});
+	});
+
+	it('cancels a journal stream when it grows beyond the download limit', async () => {
+		const chunk = new Uint8Array(1024 * 1024);
+		const cancel = jest.fn();
+		let remaining = 27;
+		const stream = new ReadableStream<Uint8Array>({
+			pull(controller) {
+				if (remaining === 0) {
+					controller.close();
+					return;
+				}
+				remaining--;
+				controller.enqueue(chunk);
+			},
+			cancel,
+		});
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(stream, { headers: { 'content-type': 'text/csv' } }),
+			);
+
+		await expect(
+			spendeskEndpointsNested.journals.download(ctx(), args),
+		).rejects.toThrow('Spendesk journal download exceeds 25 MiB');
+		expect(cancel).toHaveBeenCalledTimes(1);
+	});
+});
+
 describe('every operation', () => {
 	it.each(spendeskOperations.map((o) => [o.id, o] as const))(
 		'%s sends its documented method, route and auth',

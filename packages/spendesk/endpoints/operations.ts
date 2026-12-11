@@ -203,7 +203,7 @@ export function createSpendeskOperation<Id extends SpendeskOperationId>(
 		}
 		const { status, body: received } = await makeSpendeskRequest(ctx, request);
 		const sanitized =
-			typeof received === 'string'
+			id === 'journals.download' || typeof received === 'string'
 				? undefined
 				: protectSpendeskOutput(received);
 		const completed = {

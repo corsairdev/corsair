@@ -99,6 +99,39 @@ function retryAfterMs(value: string | null): number | undefined {
 	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
 
+// Match the public file download cap while keeping the authenticated request here.
+const MAX_JOURNAL_BYTES = 25 * 1024 * 1024;
+
+async function readJournalBytes(response: Response): Promise<Uint8Array> {
+	const reader = response.body?.getReader();
+	if (!reader) return new Uint8Array();
+
+	const chunks: Uint8Array[] = [];
+	let totalBytes = 0;
+	try {
+		while (true) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			totalBytes += value.byteLength;
+			if (totalBytes > MAX_JOURNAL_BYTES) {
+				await reader.cancel().catch(() => undefined);
+				throw new Error('Spendesk journal download exceeds 25 MiB');
+			}
+			chunks.push(value);
+		}
+	} finally {
+		reader.releaseLock();
+	}
+
+	const bytes = new Uint8Array(totalBytes);
+	let offset = 0;
+	for (const chunk of chunks) {
+		bytes.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return bytes;
+}
+
 export async function makeSpendeskRequest(
 	ctx: SpendeskContext,
 	options: SpendeskRequest,
@@ -156,7 +189,7 @@ export async function makeSpendeskRequest(
 			return {
 				status: response.status,
 				body: {
-					bytes: new Uint8Array(await response.arrayBuffer()),
+					bytes: await readJournalBytes(response),
 					contentType: response.headers.get('Content-Type'),
 				},
 			};

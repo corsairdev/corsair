@@ -618,7 +618,7 @@ export const spendeskEndpointMeta = {
 	'journals.download': {
 		riskLevel: 'read',
 		description:
-			'Allowed Scopes: `experimental:accounting-export:read` Returns the requested journal CSV content. Journal content data is cached for up to 24 hours. Changes, including those made through the API, can take up to 24 hours to appear.',
+			'Allowed Scopes: `experimental:accounting-export:read` Returns the requested journal CSV content. Downloads are limited to 25 MiB. Journal content data is cached for up to 24 hours. Changes, including those made through the API, can take up to 24 hours to appear.',
 	},
 	'journals.listTemplates': {
 		riskLevel: 'read',
