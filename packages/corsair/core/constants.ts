@@ -724,6 +724,7 @@ export const BaseProviders = [
 	'newrelic',
 	'ngrok',
 	'niftyimages',
+	'ninjaone',
 	'ninox',
 	'neverbounce',
 	'newsapi',
@@ -1905,6 +1906,7 @@ export const ProviderDisplayNames = {
 	newrelic: 'New Relic',
 	ngrok: 'ngrok',
 	niftyimages: 'NiftyImages',
+	ninjaone: 'NinjaOne',
 	ninox: 'Ninox',
 	neverbounce: 'NeverBounce',
 	newsapi: 'NewsAPI',
@@ -3093,6 +3095,7 @@ export type AllProviders =
 	| 'newrelic'
 	| 'ngrok'
 	| 'niftyimages'
+	| 'ninjaone'
 	| 'ninox'
 	| 'neverbounce'
 	| 'newsapi'
