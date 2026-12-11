@@ -431,15 +431,9 @@ export async function callAdaptivePlanning(
 			);
 		}
 		if (success !== 'true' && success !== '1') {
-			if (method.startsWith('export'))
-				throw new Error(
-					'Workday Adaptive Planning returned an unrecognized XML response',
-				);
-			return {
-				success: true,
-				status: response.status,
-				...(raw ? { output: masks(raw) } : {}),
-			};
+			throw new Error(
+				'Workday Adaptive Planning returned an unrecognized XML response',
+			);
 		}
 		const rowCount = streamStatus?.['@rowCountSent'];
 		return {

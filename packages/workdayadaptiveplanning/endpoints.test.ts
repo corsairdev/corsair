@@ -178,7 +178,7 @@ describe('Workday Adaptive Planning XML requests', () => {
 		);
 	});
 
-	it('returns confirmed write success on an unfamiliar response and masks secrets', async () => {
+	it('rejects an unrecognized write response without echoing credentials', async () => {
 		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			new Response(`<out token="${mockToken}" secret="opaque-secret"/>`, {
 				status: 202,
@@ -189,10 +189,8 @@ describe('Workday Adaptive Planning XML requests', () => {
 		});
 		await expect(
 			c.workdayadaptiveplanning.api.dimensions.create({ name: 'Region' }),
-		).resolves.toEqual({
-			success: true,
-			status: 202,
-			output: '<out token="[REDACTED]" secret="[REDACTED]"/>',
-		});
+		).rejects.toThrow(
+			/^Workday Adaptive Planning returned an unrecognized XML response$/,
+		);
 	});
 });
