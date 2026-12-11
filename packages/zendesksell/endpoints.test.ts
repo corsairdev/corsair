@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError, downloadPublicFile } from 'corsair/http';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { zendesksellErrorMessage } from './client';
 import { zendesksellEndpointsNested } from './endpoints/catalog';
 import { getZendeskSellOutputSchema } from './endpoints/openapi-schema';
@@ -431,4 +432,34 @@ it('preserves the status and retry delay when an error response body fails', asy
 		status: 429,
 		retryAfter: 9000,
 	});
+});
+
+it('uses the inline key for an empty default account and prefers its stored key', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'zendesksell', 'default');
+		const corsair = createCorsair({
+			plugins: [zendesksell({ key: 'mock-inline' })],
+			database: db.db,
+			kek: Buffer.alloc(32, 51).toString('base64'),
+		});
+		await corsair.keys.zendesksell.issue_new_dek();
+		const account = corsair.zendesksell;
+		await account.keys.issue_new_dek();
+
+		expect(await account.keys.get_api_key()).toBeNull();
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json({ items: [] }));
+		await account.api.leads.list({});
+		await account.keys.set_api_key('mock-stored');
+		await account.api.leads.list({});
+		expect(
+			mock.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual(['Bearer mock-inline', 'Bearer mock-stored']);
+	} finally {
+		db.cleanup();
+	}
 });

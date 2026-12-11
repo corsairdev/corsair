@@ -148,12 +148,12 @@ export function zendesksell<const T extends ZendeskSellPluginOptions>(
 					tokenAuthMethod: 'basic',
 				});
 			}
-			if (ctx.tenantId === 'default' && options.key) return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('zendesksell', 'api_key');
-			return storedKey;
+			const token =
+				storedKey ||
+				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+			if (!token) throw new AuthMissingError('zendesksell', 'api_key');
+			return token;
 		},
 	} satisfies InternalZendeskSellPlugin;
 }
