@@ -1,0 +1,199 @@
+---
+title: "Quire API: Storage"
+sidebarTitle: "Storage"
+description: "Quire API reference for Storage: 5 `quire.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quire API reference](/plugins/quire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`storage.delete`
+
+Deletes the value stored under `name`. &gt; Note: Returns `204 No Content` regardless of whether the value exists. Stored data belongs to the authorization — the user's grant to the app, behind its refresh token — not to the access token: a refreshed or new access token of the same authorization sees the same data. It is deleted when the authorization is revoked or expires, or when the user is deleted. Limits: - Keys per authorization, by the user's best plan (a trial doesn't count): Free 15, Professional 100, Premium 250, Enterprise 1,000. A `PUT` adding a key beyond that returns `402` (`code` `469`); delete keys or upgrade. - A value is at most 4 KiB as JSON; a larger one returns `413`. - Each call costs 1 rate-limit unit, counted against the organization of that best plan; a user in no organization has a bucket of their own, at the Free plan's limits. Over the limit, `429` with `Retry-After`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.storage.delete({ name: 'latest' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The key. Any string except `id` and `list`, and one starting with `:}>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`storage.get`
+
+Returns the value stored under `name`, exactly as it was stored: any JSON value, such as an object, array, string or number. `404` if there is none. Example: after `PUT /storage/latest` with the body `{"project": "my_project"}`, `GET /storage/latest` returns `{"project": "my_project"}`. Stored data belongs to the authorization — the user's grant to the app, behind its refresh token — not to the access token: a refreshed or new access token of the same authorization sees the same data. It is deleted when the authorization is revoked or expires, or when the user is deleted. Limits: - Keys per authorization, by the user's best plan (a trial doesn't count): Free 15, Professional 100, Premium 250, Enterprise 1,000. A `PUT` adding a key beyond that returns `402` (`code` `469`); delete keys or upgrade. - A value is at most 4 KiB as JSON; a larger one returns `413`. - Each call costs 1 rate-limit unit, counted against the organization of that best plan; a user in no organization has a bucket of their own, at the Free plan's limits. Over the limit, `429` with `Retry-After`.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.storage.get({ name: 'latest' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The key. Any string except `id` and `list`, and one starting with `:}>`. |
+
+
+
+**Output:** `boolean \| number \| string \| any[] \| object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+boolean | number | string | any[] | {
+} | null | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`storage.list`
+
+Returns the stored entries of the current authorization. The response is one JSON object mapping each key to its value, as it was stored — at most 20 entries, by key ascending, and `{}` if none. There is no paging: with more than 20 keys, narrow the listing with `GET /storage/list/{prefix}`. Example: `{"latest": {"project": "my_project"}, "theme": "dark"}`. Stored data belongs to the authorization — the user's grant to the app, behind its refresh token — not to the access token: a refreshed or new access token of the same authorization sees the same data. It is deleted when the authorization is revoked or expires, or when the user is deleted. Limits: - Keys per authorization, by the user's best plan (a trial doesn't count): Free 15, Professional 100, Premium 250, Enterprise 1,000. A `PUT` adding a key beyond that returns `402` (`code` `469`); delete keys or upgrade. - A value is at most 4 KiB as JSON; a larger one returns `413`. - Each call costs 1 rate-limit unit, counted against the organization of that best plan; a user in no organization has a bucket of their own, at the Free plan's limits. Over the limit, `429` with `Retry-After`.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.storage.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByPrefix
+
+`storage.listByPrefix`
+
+Returns the stored entries whose keys start with `prefix`. The prefix is matched literally: `%` and `_` are not wildcards. Use it to group values under a common key prefix. The response is one JSON object mapping each key to its value, as it was stored — at most 20 entries, by key ascending, and `{}` if none. There is no paging: with more than 20 keys, narrow the listing with `GET /storage/list/{prefix}`. Example: `{"latest": {"project": "my_project"}, "theme": "dark"}`. Stored data belongs to the authorization — the user's grant to the app, behind its refresh token — not to the access token: a refreshed or new access token of the same authorization sees the same data. It is deleted when the authorization is revoked or expires, or when the user is deleted. Limits: - Keys per authorization, by the user's best plan (a trial doesn't count): Free 15, Professional 100, Premium 250, Enterprise 1,000. A `PUT` adding a key beyond that returns `402` (`code` `469`); delete keys or upgrade. - A value is at most 4 KiB as JSON; a larger one returns `413`. - Each call costs 1 rate-limit unit, counted against the organization of that best plan; a user in no organization has a bucket of their own, at the Free plan's limits. Over the limit, `429` with `Retry-After`.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.storage.listByPrefix({ prefix: 'sync.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string` | Yes | Key prefix to match. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`storage.update`
+
+Stores the request body under `name`, replacing any value already there. The body is the value itself: any JSON value, such as an object, array, string or number. A body of `null`, or an empty one, deletes the key instead. Returns `204 No Content`. Example: after `PUT /storage/latest` with the body `{"project": "my_project"}`, `GET /storage/latest` returns `{"project": "my_project"}`. Stored data belongs to the authorization — the user's grant to the app, behind its refresh token — not to the access token: a refreshed or new access token of the same authorization sees the same data. It is deleted when the authorization is revoked or expires, or when the user is deleted. Limits: - Keys per authorization, by the user's best plan (a trial doesn't count): Free 15, Professional 100, Premium 250, Enterprise 1,000. A `PUT` adding a key beyond that returns `402` (`code` `469`); delete keys or upgrade. - A value is at most 4 KiB as JSON; a larger one returns `413`. - Each call costs 1 rate-limit unit, counted against the organization of that best plan; a user in no organization has a bucket of their own, at the Free plan's limits. Over the limit, `429` with `Retry-After`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.storage.update({
+	name: 'latest',
+	value: { project: 'my_project' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The key. Any string except `id` and `list`, and one starting with `:}>`. |
+| `value` | `boolean \| number \| string \| any[] \| object \| null` | No | A stored value: any JSON value, such as an object, array, string or number, at most 4 KiB as JSON. `GET /storage/{name}` returns it exactly as `PUT /storage/{name}` stored it. Example: after `PUT /storage/latest` with the body `{"project": "my_project"}`, `GET /storage/latest` returns `{"project": "my_project"}`. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+boolean | number | string | any[] | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

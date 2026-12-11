@@ -1,0 +1,2550 @@
+---
+title: "Quire API: Insights"
+sidebarTitle: "Insights"
+description: "Quire API reference for Insights: 24 `quire.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quire API reference](/plugins/quire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addField
+
+`insights.addField`
+
+Adds a custom-field definition to the insight view. Only `formula` and `lookup` types are allowed on insight views; any other `type` returns `400`, as do an invalid body and a missing `name`. Requires admin rights on the insight's owner (its project, organization, folder or smart folder) and an app with the *Manage profiles* permission; otherwise `403`. External-team members always get `403`. Returns the field's definition (the shape of an entry in the insight's `fields`) plus its `name`; with `?return=compact`, only `{"name": "…"}`. A name already in use returns `409`; reaching the plan's custom-field limit returns `402`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.insights.addField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'Priority', type: 'number' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Insight OID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the field's definition plus its `name`; `compact` returns only `{"name": "…"}` (for rename, the new name). Any other value returns `400 Bad Request`. |
+| `percent` | `boolean` | No | (Optional, `number` only) Format the value as a percentage. |
+| `currency` | `string` | No | (Optional, `money`/`formula` only) Currency symbol. When omitted on a money field, defaults to `$`. |
+| `private` | `boolean` | No | (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`. |
+| `options` | `object[]` | No | (Optional, `select` only) Options, each an object with `name` and an optional `color` — not a plain string. Example: `[{"name": "High", "color": "13"}, {"name": "Low"}]`. |
+| `lookup` | `object` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. |
+| `multiple` | `boolean` | No | (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`). |
+| `hidden` | `boolean` | No | (Optional) Hide this field from the task detail panel. |
+| `clearOnDup` | `boolean` | No | (Optional) Clear this field when duplicating a task. |
+| `viewMembers` | `string[]` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
+| `editMembers` | `string[]` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
+| `locked` | `boolean` | No | (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. |
+| `withTime` | `boolean` | No | (Optional, `date` only) Include time-of-day in addition to the date. |
+| `ndecimal` | `-1 \| 0 \| 1 \| 2 \| 3` | No | (Optional, `number`/`money` only) Number of decimal digits. `-1` means no rounding. |
+| `durationFormat` | `hh:mm:ss \| hh:mm \| 1h1m \| 1h \| 1d1h \| dd:hh:mm:ss \| dd:hh:mm \| dd:hh` | No | (Optional, `duration`/`formula` only) Duration display format. |
+| `formula` | `string` | No | (Optional, `formula` only) Formula expression, at most 5,120 characters. |
+| `resultType` | `text \| number \| money \| date \| duration \| checkbox` | No | (Optional, `formula` only) Expected result type. |
+| `lookupType` | `User \| Task \| Project \| Organization` | No | (Optional, `lookup` only) Source type for lookup keys. Default: `User`. |
+| `conditionFormat` | `object \| object[]` | No | (Optional) Conditional-format rules. Applicable to `date`, `number`, `money`, `duration`, `lookup`, and `formula` fields whose `resultType` resolves to one of those. |
+| `name` | `string` | Yes | Unique name for this field. Must be a non-empty string of at most 1,280 characters, and must not contain `}`, `"`, or `\\`. |
+| `type` | `text \| number \| money \| date \| duration \| select \| checkbox \| user \| task \| hyperlink \| email \| formula \| file \| lookup` | Yes | Field type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  color?: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="lookup full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="conditionFormat full type">
+
+```text
+(
+  {
+    second?: {
+    },
+    color: string,
+    when?: past | yesterday | today | tomorrow | upcoming | last7d | next7d | lastWeek | thisWeek | nextWeek,
+    op?:
+  >= |
+> | <= | < | = | != | between | notBetween, first?: {
+}})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, {
+  }> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: {
+    } | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: {
+    } | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addFieldById
+
+`insights.addFieldById`
+
+Adds a custom-field definition to the insight view. Only `formula` and `lookup` types are allowed on insight views; any other `type` returns `400`, as do an invalid body and a missing `name`. Requires admin rights on the insight's owner (its project, organization, folder or smart folder) and an app with the *Manage profiles* permission; otherwise `403`. External-team members always get `403`. Returns the field's definition (the shape of an entry in the insight's `fields`) plus its `name`; with `?return=compact`, only `{"name": "…"}`. A name already in use returns `409`; reaching the plan's custom-field limit returns `402`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.insights.addFieldById({
+	ownerType: 'project',
+	ownerId: 'my_project',
+	insightId: 'insight1',
+	name: 'Priority',
+	type: 'number',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `project \| organization \| folder \| smart-folder` | Yes | Owner type of the insight. Required here: it is not assumed to be `project`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `insightId` | `string` | Yes | Insight ID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the field's definition plus its `name`; `compact` returns only `{"name": "…"}` (for rename, the new name). Any other value returns `400 Bad Request`. |
+| `percent` | `boolean` | No | (Optional, `number` only) Format the value as a percentage. |
+| `currency` | `string` | No | (Optional, `money`/`formula` only) Currency symbol. When omitted on a money field, defaults to `$`. |
+| `private` | `boolean` | No | (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`. |
+| `options` | `object[]` | No | (Optional, `select` only) Options, each an object with `name` and an optional `color` — not a plain string. Example: `[{"name": "High", "color": "13"}, {"name": "Low"}]`. |
+| `lookup` | `object` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. |
+| `multiple` | `boolean` | No | (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`). |
+| `hidden` | `boolean` | No | (Optional) Hide this field from the task detail panel. |
+| `clearOnDup` | `boolean` | No | (Optional) Clear this field when duplicating a task. |
+| `viewMembers` | `string[]` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
+| `editMembers` | `string[]` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
+| `locked` | `boolean` | No | (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. |
+| `withTime` | `boolean` | No | (Optional, `date` only) Include time-of-day in addition to the date. |
+| `ndecimal` | `-1 \| 0 \| 1 \| 2 \| 3` | No | (Optional, `number`/`money` only) Number of decimal digits. `-1` means no rounding. |
+| `durationFormat` | `hh:mm:ss \| hh:mm \| 1h1m \| 1h \| 1d1h \| dd:hh:mm:ss \| dd:hh:mm \| dd:hh` | No | (Optional, `duration`/`formula` only) Duration display format. |
+| `formula` | `string` | No | (Optional, `formula` only) Formula expression, at most 5,120 characters. |
+| `resultType` | `text \| number \| money \| date \| duration \| checkbox` | No | (Optional, `formula` only) Expected result type. |
+| `lookupType` | `User \| Task \| Project \| Organization` | No | (Optional, `lookup` only) Source type for lookup keys. Default: `User`. |
+| `conditionFormat` | `object \| object[]` | No | (Optional) Conditional-format rules. Applicable to `date`, `number`, `money`, `duration`, `lookup`, and `formula` fields whose `resultType` resolves to one of those. |
+| `name` | `string` | Yes | Unique name for this field. Must be a non-empty string of at most 1,280 characters, and must not contain `}`, `"`, or `\\`. |
+| `type` | `text \| number \| money \| date \| duration \| select \| checkbox \| user \| task \| hyperlink \| email \| formula \| file \| lookup` | Yes | Field type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  color?: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="lookup full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="conditionFormat full type">
+
+```text
+(
+  {
+    second?: {
+    },
+    color: string,
+    when?: past | yesterday | today | tomorrow | upcoming | last7d | next7d | lastWeek | thisWeek | nextWeek,
+    op?:
+  >= |
+> | <= | < | = | != | between | notBetween, first?: {
+}})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, {
+  }> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: {
+    } | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: {
+    } | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`insights.create`
+
+Adds a new insight view to the specified owner (`project`, `organization`, `folder`, or `smart-folder`) and returns it. Example — `POST /insight/id/project/my_project`: To add formula or lookup columns, call `POST /insight/add-field/id/{ownerType}/{ownerId}/{insightId}` afterwards. Returns `402` if the plan's insight limit is reached.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.insights.create({
+	ownerType: 'project',
+	ownerOid: 'YxjapXXRCOYxoaiCT4tT3OQm',
+	name: 'Workload',
+	image: 'icon-view-insight',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/abc123` is equivalent to `/project/abc123`. |
+| `ownerOid` | `string` | Yes | Owner OID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full insight record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+| `description` | `string` | No | (Optional) Description of the record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `image` | `icon-view-list \| icon-view-kanban \| icon-grid \| icon-view-timeline \| icon-calendar \| icon-timer \| icon-briefcase-o \| icon-rocket-o \| icon-bug-o \| icon-user-o \| icon-colleagues-o \| icon-lightbulb-o \| icon-leaf-o \| icon-clapperboard \| icon-sitemap-o \| icon-list \| icon-flash-on-o \| icon-piggy-bank-o \| icon-graduation-cap-o \| icon-paper-plane-o \| icon-globe-o \| icon-music-o \| icon-detail \| icon-beach-o \| icon-paper \| icon-home-o \| icon-building \| icon-database-o \| icon-microscope-o \| icon-hamburger-o \| icon-trophy-o \| icon-thumbs-o-up \| icon-thumbs-o-down \| icon-smile-o \| icon-frown-o \| icon-meh-o \| icon-bullseye \| icon-incomplete \| icon-filter-o \| icon-comment \| icon-view-insight \| icon-view-dashboard \| icon-square-dotted-o` | No | (Optional) Icon image identifier, one of the listed values. |
+| `iconColor` | `string` | No | (Optional) Icon color index from Quire's predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color. |
+| `name` | `string` | Yes | Display name of the record (Markdown supported). |
+| `id` | `string` | No | (Optional) ID for this record, unique among the owner's records of the same kind (e.g. a project's sublists). If omitted or invalid, Quire derives one from `name`; if already taken, Quire changes it by appending characters. Neither is an error, so read the `id` back from the response. |
+| `partner` | `string` | No | (Optional) OID of the external team to share this record with; it is then shared with the members of the project and of that team, and is always `private`. Only a project's record can carry one — an organization, a folder or a smart folder has no external team — and it must be one of the project's external teams; any other value is `400`. It cannot be combined with `members` either (`400`). An external team member shares a record with every member only through their own team: with `members` omitted or null, they must set `partner` to one of their teams. Otherwise `400` names their teams, as it does for a team of the project that isn't theirs. Settable only when creating the record. |
+| `private` | `boolean` | No | (Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field's `private`. A choice only when `members` is null and `partner` is null; defaults to false (everyone). Otherwise it is always true: a record shared with an external team, with selected members or with the admins only is hidden from them, so `false` is rejected with `400`. |
+| `members` | `string[]` | No | (Optional) Users who can see this record, and the only ones it is shown to. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user. - Omit the field, or pass null — every member of the owner can see it, and so can guests and the visitors of a public project or of a share link unless `private`. This is the default. (A reminder differs: omitting its `members` means only the authenticated user.) An external team member must also set `partner` to one of their teams. - Pass `[]` — only the owner's admins can see it. - Pass a list — only those users can see it. Rejected with `400` when: - a listed user is not a member of the owner. Unlike a task's `assignees`, which silently drops a non-member, this is an error: dropping the last one would leave `[]`, which means something else entirely. - the list is non-empty and does not include the authenticated user — you would not be able to see what you just created. - `partner` is also set, since an external-team record is already shared with all members of the project and of the team. Settable only when creating the record. It cannot be changed afterwards, so recreate the record to change who can see it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, {
+    }> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: {
+      } | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: {
+      } | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createById
+
+`insights.createById`
+
+Adds a new insight view to the specified owner (`project`, `organization`, `folder`, or `smart-folder`) and returns it. Example — `POST /insight/id/project/my_project`: To add formula or lookup columns, call `POST /insight/add-field/id/{ownerType}/{ownerId}/{insightId}` afterwards. Returns `402` if the plan's insight limit is reached.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.insights.createById({
+	ownerType: 'project',
+	ownerId: 'my_project',
+	name: 'Workload',
+	image: 'icon-view-insight',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/id/foo` is equivalent to `/id/project/foo`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full insight record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+| `description` | `string` | No | (Optional) Description of the record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `image` | `icon-view-list \| icon-view-kanban \| icon-grid \| icon-view-timeline \| icon-calendar \| icon-timer \| icon-briefcase-o \| icon-rocket-o \| icon-bug-o \| icon-user-o \| icon-colleagues-o \| icon-lightbulb-o \| icon-leaf-o \| icon-clapperboard \| icon-sitemap-o \| icon-list \| icon-flash-on-o \| icon-piggy-bank-o \| icon-graduation-cap-o \| icon-paper-plane-o \| icon-globe-o \| icon-music-o \| icon-detail \| icon-beach-o \| icon-paper \| icon-home-o \| icon-building \| icon-database-o \| icon-microscope-o \| icon-hamburger-o \| icon-trophy-o \| icon-thumbs-o-up \| icon-thumbs-o-down \| icon-smile-o \| icon-frown-o \| icon-meh-o \| icon-bullseye \| icon-incomplete \| icon-filter-o \| icon-comment \| icon-view-insight \| icon-view-dashboard \| icon-square-dotted-o` | No | (Optional) Icon image identifier, one of the listed values. |
+| `iconColor` | `string` | No | (Optional) Icon color index from Quire's predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color. |
+| `name` | `string` | Yes | Display name of the record (Markdown supported). |
+| `id` | `string` | No | (Optional) ID for this record, unique among the owner's records of the same kind (e.g. a project's sublists). If omitted or invalid, Quire derives one from `name`; if already taken, Quire changes it by appending characters. Neither is an error, so read the `id` back from the response. |
+| `partner` | `string` | No | (Optional) OID of the external team to share this record with; it is then shared with the members of the project and of that team, and is always `private`. Only a project's record can carry one — an organization, a folder or a smart folder has no external team — and it must be one of the project's external teams; any other value is `400`. It cannot be combined with `members` either (`400`). An external team member shares a record with every member only through their own team: with `members` omitted or null, they must set `partner` to one of their teams. Otherwise `400` names their teams, as it does for a team of the project that isn't theirs. Settable only when creating the record. |
+| `private` | `boolean` | No | (Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field's `private`. A choice only when `members` is null and `partner` is null; defaults to false (everyone). Otherwise it is always true: a record shared with an external team, with selected members or with the admins only is hidden from them, so `false` is rejected with `400`. |
+| `members` | `string[]` | No | (Optional) Users who can see this record, and the only ones it is shown to. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user. - Omit the field, or pass null — every member of the owner can see it, and so can guests and the visitors of a public project or of a share link unless `private`. This is the default. (A reminder differs: omitting its `members` means only the authenticated user.) An external team member must also set `partner` to one of their teams. - Pass `[]` — only the owner's admins can see it. - Pass a list — only those users can see it. Rejected with `400` when: - a listed user is not a member of the owner. Unlike a task's `assignees`, which silently drops a non-member, this is an error: dropping the last one would leave `[]`, which means something else entirely. - the list is non-empty and does not include the authenticated user — you would not be able to see what you just created. - `partner` is also set, since an external-team record is already shared with all members of the project and of the team. Settable only when creating the record. It cannot be changed afterwards, so recreate the record to change who can see it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, {
+    }> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: {
+      } | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: {
+      } | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`insights.delete`
+
+Removes the insight view. Restore it with `PUT /insight/undo-remove/id/{ownerType}/{ownerId}/{insightId}` (or `/insight/undo-remove/{oid}`). Returns `204 No Content`, also when the insight does not exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.insights.delete({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Insight OID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## deleteById
+
+`insights.deleteById`
+
+Removes the insight view. Restore it with `PUT /insight/undo-remove/id/{ownerType}/{ownerId}/{insightId}` (or `/insight/undo-remove/{oid}`). Returns `204 No Content`, also when the insight does not exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.insights.deleteById({ ownerType: 'project', ownerId: 'my_project', insightId: 'insight1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/id/my_project/insight1` is equivalent to `/id/project/my_project/insight1`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `insightId` | `string` | Yes | Insight ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`insights.get`
+
+Returns the full insight record.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.insights.get({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Insight OID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, {
+    }> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: {
+      } | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: {
+      } | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getById
+
+`insights.getById`
+
+Returns the full insight record for the given owner and insight ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.insights.getById({ ownerType: 'project', ownerId: 'my_project', insightId: 'insight1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/id/my_project/insight1` is equivalent to `/id/project/my_project/insight1`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `insightId` | `string` | Yes | Insight ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, {
+    }> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: {
+      } | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: {
+      } | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`insights.list`
+
+Returns the owner's insight views that the caller can see; one shown to selected members only is left out for the others. Archived ones are included (they carry `archivedAt`); removed ones are not.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.insights.list({ ownerType: 'project', ownerOid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/list/abc123` is equivalent to `/list/project/abc123`. |
+| `ownerOid` | `string` | Yes | Owner OID. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, {
+    }> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: {
+      } | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: {
+      } | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listById
+
+`insights.listById`
+
+Returns the owner's insight views that the caller can see; one shown to selected members only is left out for the others. Archived ones are included (they carry `archivedAt`); removed ones are not.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.insights.listById({ ownerType: 'project', ownerId: 'my_project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/list/id/foo` is equivalent to `/list/id/project/foo`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, {
+    }> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: {
+      } | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: {
+      } | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveField
+
+`insights.moveField`
+
+Moves the named field to a new position. By default the field is moved to the end; pass `&before={otherName}` to place it immediately before another field. Requires admin rights on the insight's owner (its project, organization, folder or smart folder) and an app with the *Manage profiles* permission; otherwise `403`. External-team members always get `403`. Returns the field's definition (the shape of an entry in the insight's `fields`) plus its `name`; with `?return=compact`, only `{"name": "…"}`. A missing field, or a missing `&before={otherName}` field, returns `404`; a missing `name` query parameter, `400`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.insights.moveField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'Priority' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Insight OID. |
+| `name` | `string` | Yes | Name of the field to move. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `before` | `string` | No | (Optional) Name of the field to insert before. If omitted, the field is moved to the end. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the field's definition plus its `name`; `compact` returns only `{"name": "…"}` (for rename, the new name). Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, {
+  }> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: {
+    } | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: {
+    } | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveFieldById
+
+`insights.moveFieldById`
+
+Moves the named field to a new position. By default the field is moved to the end; pass `&before={otherName}` to place it immediately before another field. Requires admin rights on the insight's owner (its project, organization, folder or smart folder) and an app with the *Manage profiles* permission; otherwise `403`. External-team members always get `403`. Returns the field's definition (the shape of an entry in the insight's `fields`) plus its `name`; with `?return=compact`, only `{"name": "…"}`. A missing field, or a missing `&before={otherName}` field, returns `404`; a missing `name` query parameter, `400`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.insights.moveFieldById({
+	ownerType: 'project',
+	ownerId: 'my_project',
+	insightId: 'insight1',
+	name: 'Priority',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `project \| organization \| folder \| smart-folder` | Yes | Owner type of the insight. Required here: it is not assumed to be `project`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `insightId` | `string` | Yes | Insight ID. |
+| `name` | `string` | Yes | Name of the field to move. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `before` | `string` | No | (Optional) Name of the field to insert before. If omitted, the field is moved to the end. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the field's definition plus its `name`; `compact` returns only `{"name": "…"}` (for rename, the new name). Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, {
+  }> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: {
+    } | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: {
+    } | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeField
+
+`insights.removeField`
+
+Removes the named custom field from the insight view. Requires admin rights on the insight's owner (its project, organization, folder or smart folder) and an app with the *Manage profiles* permission; otherwise `403`. External-team members always get `403`. Returns `204 No Content`, also when the field does not exist. A missing `name` query parameter returns `400`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.insights.removeField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'Priority' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Insight OID. |
+| `name` | `string` | Yes | Name of the field to remove. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## removeFieldById
+
+`insights.removeFieldById`
+
+Removes the named custom field from the insight view. Requires admin rights on the insight's owner (its project, organization, folder or smart folder) and an app with the *Manage profiles* permission; otherwise `403`. External-team members always get `403`. Returns `204 No Content`, also when the field does not exist. A missing `name` query parameter returns `400`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.insights.removeFieldById({
+	ownerType: 'project',
+	ownerId: 'my_project',
+	insightId: 'insight1',
+	name: 'Priority',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `project \| organization \| folder \| smart-folder` | Yes | Owner type of the insight. Required here: it is not assumed to be `project`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `insightId` | `string` | Yes | Insight ID. |
+| `name` | `string` | Yes | Name of the field to remove. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## renameField
+
+`insights.renameField`
+
+Renames the field in place and returns the renamed field. The field's content is preserved. Requires admin rights on the insight's owner (its project, organization, folder or smart folder) and an app with the *Manage profiles* permission; otherwise `403`. External-team members always get `403`. Returns the field's definition plus its new `name`; with `?return=compact`, only `{"name": ""}`. A missing field returns `404`; a `new-name` already in use, `409`; a missing `name` or `new-name`, or an invalid `new-name`, `400` — `new-name` must be non-empty, without `}`, `"` or `\`, and at most 1,280 characters.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.insights.renameField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'Priority', 'new-name': 'Importance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Insight OID. |
+| `name` | `string` | Yes | Current field name. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `new-name` | `string` | Yes | New field name. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the field's definition plus its `name`; `compact` returns only `{"name": "…"}` (for rename, the new name). Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, {
+  }> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: {
+    } | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: {
+    } | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## renameFieldById
+
+`insights.renameFieldById`
+
+Renames the field in place and returns the renamed field. The field's content is preserved. Requires admin rights on the insight's owner (its project, organization, folder or smart folder) and an app with the *Manage profiles* permission; otherwise `403`. External-team members always get `403`. Returns the field's definition plus its new `name`; with `?return=compact`, only `{"name": ""}`. A missing field returns `404`; a `new-name` already in use, `409`; a missing `name` or `new-name`, or an invalid `new-name`, `400` — `new-name` must be non-empty, without `}`, `"` or `\`, and at most 1,280 characters.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.insights.renameFieldById({
+	ownerType: 'project',
+	ownerId: 'my_project',
+	insightId: 'insight1',
+	name: 'Priority',
+	'new-name': 'Importance',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `project \| organization \| folder \| smart-folder` | Yes | Owner type of the insight. Required here: it is not assumed to be `project`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `insightId` | `string` | Yes | Insight ID. |
+| `name` | `string` | Yes | Current field name. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `new-name` | `string` | Yes | New field name. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the field's definition plus its `name`; `compact` returns only `{"name": "…"}` (for rename, the new name). Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, {
+  }> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: {
+    } | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: {
+    } | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`insights.restore`
+
+Restores a previously-removed insight view. Idempotent: if the insight is not currently removed, this is a no-op and returns the current insight record. Subject to the insight-per-owner quota: may return `402 Payment Required` if the plan's insight limit is already reached.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.insights.restore({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | OID of the insight to restore. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full insight record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, {
+    }> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: {
+      } | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: {
+      } | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restoreById
+
+`insights.restoreById`
+
+Restores a previously-removed insight view. Idempotent: if the insight is not currently removed, this is a no-op and returns the current insight record. Subject to the insight-per-owner quota: may return `402 Payment Required` if the plan's insight limit is already reached.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.insights.restoreById({ ownerType: 'project', ownerId: 'my_project', insightId: 'insight1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/undo-remove/id/foo/bar` is equivalent to `/undo-remove/id/project/foo/bar`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `insightId` | `string` | Yes | Insight ID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full insight record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, {
+    }> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: {
+      } | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: {
+      } | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## run
+
+`insights.run`
+
+Runs the Insight and returns its computed result — one aggregated row per group, as a JSON 2D array. The Insight's formulas and its column layout (set in Quire; the layout is not exposed through the API) drive what's evaluated. Response shape: `[[], [], ...]`. Row 0 is the column-label header row; the first column is the synthesized group-by column (`assignee` for `?group-by=member`, `section` for `?group-by=section`); remaining columns are the Insight's columns as laid out in Quire, without the custom fields the caller can't view. Header labels are raw field-name strings (locale-independent), matching `/task/list`, `/search/*`, and `export-json`. Example (group-by=section, two sections plus one sectionless task; `score` is a project `number` field, `f1` an Insight `formula` field): Row order: alphabetical by the group entity's name (case-insensitive, simple-markdown stripped); `null` group (unassigned / sectionless tasks) sorts last. Aggregation per column is driven by the field's calc type (the field's default, or the calculation chosen for the column in Quire): - `name` → `null` (no aggregation; not applicable) - `status` → avg, `priority` → max - `start` → min, `due` / `completedAt` → max - a `number`, `money`, `duration` or `lookup` field → sum - a `date` field → max - a `formula` field → sum (default) Cell value types (how to parse each cell): - text / number / boolean → as-is JSON. - date (`start`, `due` or a `date` field) → `yyyy-MM-dd` when it has no time, otherwise an ISO-8601 UTC datetime (`2026-06-20T09:00:00Z`). - money (a `money` field) → the numeric amount only (currency symbol and decimal count are dropped). - duration (a `duration` field) and time-log totals → an integer number of seconds. - entity (member / section / task ref) → `{oid, id, name}`; a user's `id` is a string, a task's / section's `id` is an integer; `name` is plain text (markdown stripped). Deleted-user assignees become a censored placeholder so their group stays distinct from the unassigned (`null`) group. - `null` → empty / not applicable (e.g. the `name` column on an aggregated row, or a column with no value for the group). Project-scoped Insights only. Other owner types return `400`. Formula-token limitation: the project's task collections — `project.tasks`, `project.activetasks`, `project.completedtasks` (and `project.subtasks`, which means `project.tasks`) — are not supported through this endpoint, in an Insight's `formula` field and in a project's `formula` field alike. Evaluating any of them would scan every task in the project, which is deliberately not exposed on the public API. Cells that reference them render as JSON `null`; the rest of the row is unaffected. Workarounds: - Reference the row's own task fields (e.g. `priority`, `due`, or a project's `number` field). - Use the row task's `subtasks` (or `activesubtasks` / `completedsubtasks`) to walk its children; these are supported. Rate-limit cost: `max(1, ceil(tasks / 250))` units, where `tasks` is the number of tasks loaded after the `?status=` filter — 1 for up to 250 tasks, 4 for 1,000. A narrower `?status=` costs less. See also Rate Limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.insights.run({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Insight OID. |
+| `group-by` | `member \| section` | No | (Optional) Row grouping. `member` produces one row per assignee (multi-assignee tasks contribute to every group their assignees are in; unassigned tasks fall into a `null` group). `section` produces one row per section ancestor (tasks not under any section fall into a `null` group). Case-insensitive. |
+| `status` | `active \| completed \| all` | No | (Optional) Task-state filter, applied at the SQL load layer (narrower queries cost less — see rate-limit note). `active` = not-yet-completed tasks (state &lt; completed). `completed` = completed tasks. `all` = no filter. Case-insensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## runById
+
+`insights.runById`
+
+Runs the Insight and returns its computed result — one aggregated row per group, as a JSON 2D array. The Insight's formulas and its column layout (set in Quire; the layout is not exposed through the API) drive what's evaluated. Response shape: `[[], [], ...]`. Row 0 is the column-label header row; the first column is the synthesized group-by column (`assignee` for `?group-by=member`, `section` for `?group-by=section`); remaining columns are the Insight's columns as laid out in Quire, without the custom fields the caller can't view. Header labels are raw field-name strings (locale-independent), matching `/task/list`, `/search/*`, and `export-json`. Example (group-by=section, two sections plus one sectionless task; `score` is a project `number` field, `f1` an Insight `formula` field): Row order: alphabetical by the group entity's name (case-insensitive, simple-markdown stripped); `null` group (unassigned / sectionless tasks) sorts last. Aggregation per column is driven by the field's calc type (the field's default, or the calculation chosen for the column in Quire): - `name` → `null` (no aggregation; not applicable) - `status` → avg, `priority` → max - `start` → min, `due` / `completedAt` → max - a `number`, `money`, `duration` or `lookup` field → sum - a `date` field → max - a `formula` field → sum (default) Cell value types (how to parse each cell): - text / number / boolean → as-is JSON. - date (`start`, `due` or a `date` field) → `yyyy-MM-dd` when it has no time, otherwise an ISO-8601 UTC datetime (`2026-06-20T09:00:00Z`). - money (a `money` field) → the numeric amount only (currency symbol and decimal count are dropped). - duration (a `duration` field) and time-log totals → an integer number of seconds. - entity (member / section / task ref) → `{oid, id, name}`; a user's `id` is a string, a task's / section's `id` is an integer; `name` is plain text (markdown stripped). Deleted-user assignees become a censored placeholder so their group stays distinct from the unassigned (`null`) group. - `null` → empty / not applicable (e.g. the `name` column on an aggregated row, or a column with no value for the group). Project-scoped Insights only. Other owner types return `400`. Formula-token limitation: the project's task collections — `project.tasks`, `project.activetasks`, `project.completedtasks` (and `project.subtasks`, which means `project.tasks`) — are not supported through this endpoint, in an Insight's `formula` field and in a project's `formula` field alike. Evaluating any of them would scan every task in the project, which is deliberately not exposed on the public API. Cells that reference them render as JSON `null`; the rest of the row is unaffected. Workarounds: - Reference the row's own task fields (e.g. `priority`, `due`, or a project's `number` field). - Use the row task's `subtasks` (or `activesubtasks` / `completedsubtasks`) to walk its children; these are supported. Rate-limit cost: `max(1, ceil(tasks / 250))` units, where `tasks` is the number of tasks loaded after the `?status=` filter — 1 for up to 250 tasks, 4 for 1,000. A narrower `?status=` costs less. See also Rate Limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.insights.runById({ ownerType: 'project', ownerId: 'my_project', insightId: 'insight1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `project` | Yes | Owner type. Only `project` is supported on this endpoint; other types return `400`. |
+| `ownerId` | `string` | Yes | Project ID (the owner ID). |
+| `insightId` | `string` | Yes | Insight ID. |
+| `group-by` | `member \| section` | No | (Optional) Row grouping. `member` produces one row per assignee (multi-assignee tasks contribute to every group their assignees are in; unassigned tasks fall into a `null` group). `section` produces one row per section ancestor (tasks not under any section fall into a `null` group). Case-insensitive. |
+| `status` | `active \| completed \| all` | No | (Optional) Task-state filter, applied at the SQL load layer (narrower queries cost less — see rate-limit note). `active` = not-yet-completed tasks (state &lt; completed). `completed` = completed tasks. `all` = no filter. Case-insensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`insights.update`
+
+Updates an existing insight view and returns the updated record. To archive or unarchive, set `archived: true` or `archived: false` in the body.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.insights.update({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', private: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Insight OID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full insight record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+| `private` | `boolean` | No | (Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field's `private`. A choice only when `members` is null and `partner` is null; otherwise it is always true, and `false` is rejected with `400`. |
+| `description` | `string` | No | (Optional) New description for this record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `image` | `icon-view-list \| icon-view-kanban \| icon-grid \| icon-view-timeline \| icon-calendar \| icon-timer \| icon-briefcase-o \| icon-rocket-o \| icon-bug-o \| icon-user-o \| icon-colleagues-o \| icon-lightbulb-o \| icon-leaf-o \| icon-clapperboard \| icon-sitemap-o \| icon-list \| icon-flash-on-o \| icon-piggy-bank-o \| icon-graduation-cap-o \| icon-paper-plane-o \| icon-globe-o \| icon-music-o \| icon-detail \| icon-beach-o \| icon-paper \| icon-home-o \| icon-building \| icon-database-o \| icon-microscope-o \| icon-hamburger-o \| icon-trophy-o \| icon-thumbs-o-up \| icon-thumbs-o-down \| icon-smile-o \| icon-frown-o \| icon-meh-o \| icon-bullseye \| icon-incomplete \| icon-filter-o \| icon-comment \| icon-view-insight \| icon-view-dashboard \| icon-square-dotted-o` | No | (Optional) Icon image for this record, one of the listed values. |
+| `iconColor` | `string` | No | (Optional) Icon color index from Quire's predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color. |
+| `archived` | `boolean` | No | (Optional) Archive toggle. Specify true to archive this record; specify false to unarchive. |
+| `name` | `string` | No | (Optional) New display name for this record. |
+| `id` | `string` | No | (Optional) New ID for this record, unique among the owner's records of the same kind. If invalid, Quire derives one from the name; if already taken, Quire changes it by appending characters. Neither is an error, so read the `id` back from the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, {
+    }> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: {
+      } | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: {
+      } | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateById
+
+`insights.updateById`
+
+Updates an existing insight view and returns the updated record. To archive or unarchive, set `archived: true` or `archived: false` in the body.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.insights.updateById({
+	ownerType: 'project',
+	ownerId: 'my_project',
+	insightId: 'insight1',
+	private: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/id/my_project/insight1` is equivalent to `/id/project/my_project/insight1`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `insightId` | `string` | Yes | Insight ID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full insight record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+| `private` | `boolean` | No | (Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field's `private`. A choice only when `members` is null and `partner` is null; otherwise it is always true, and `false` is rejected with `400`. |
+| `description` | `string` | No | (Optional) New description for this record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `image` | `icon-view-list \| icon-view-kanban \| icon-grid \| icon-view-timeline \| icon-calendar \| icon-timer \| icon-briefcase-o \| icon-rocket-o \| icon-bug-o \| icon-user-o \| icon-colleagues-o \| icon-lightbulb-o \| icon-leaf-o \| icon-clapperboard \| icon-sitemap-o \| icon-list \| icon-flash-on-o \| icon-piggy-bank-o \| icon-graduation-cap-o \| icon-paper-plane-o \| icon-globe-o \| icon-music-o \| icon-detail \| icon-beach-o \| icon-paper \| icon-home-o \| icon-building \| icon-database-o \| icon-microscope-o \| icon-hamburger-o \| icon-trophy-o \| icon-thumbs-o-up \| icon-thumbs-o-down \| icon-smile-o \| icon-frown-o \| icon-meh-o \| icon-bullseye \| icon-incomplete \| icon-filter-o \| icon-comment \| icon-view-insight \| icon-view-dashboard \| icon-square-dotted-o` | No | (Optional) Icon image for this record, one of the listed values. |
+| `iconColor` | `string` | No | (Optional) Icon color index from Quire's predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color. |
+| `archived` | `boolean` | No | (Optional) Archive toggle. Specify true to archive this record; specify false to unarchive. |
+| `name` | `string` | No | (Optional) New display name for this record. |
+| `id` | `string` | No | (Optional) New ID for this record, unique among the owner's records of the same kind. If invalid, Quire derives one from the name; if already taken, Quire changes it by appending characters. Neither is an error, so read the `id` back from the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, {
+    }> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: {
+      } | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: {
+      } | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateField
+
+`insights.updateField`
+
+Updates the content of an existing custom field of the insight view. `type` is immutable — if supplied, it must match the existing type, or `400`. Keys that are omitted leave their current values intact, and so does each boolean option you omit or send as `null` (`hidden`, `locked`, `private`, …): they are merged one by one, not replaced as a set. An invalid body or a missing `name` query parameter returns `400`; a missing field, `404`. Requires admin rights on the insight's owner (its project, organization, folder or smart folder) and an app with the *Manage profiles* permission; otherwise `403`. External-team members always get `403`. Returns the field's definition (the shape of an entry in the insight's `fields`) plus its `name`; with `?return=compact`, only `{"name": "…"}`. To rename a field, use `/insight/rename-field/id/{ownerType}/{ownerId}/{insightId}?name={fieldName}&new-name={newName}`; to reorder, use `/insight/move-field/id/{ownerType}/{ownerId}/{insightId}?name={fieldName}`. (The `/{oid}` URL form, e.g. `/insight/rename-field/{oid}?…`, is also accepted.).
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.insights.updateField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'Priority', percent: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Insight OID. |
+| `name` | `string` | Yes | Name of the field to update. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the field's definition plus its `name`; `compact` returns only `{"name": "…"}` (for rename, the new name). Any other value returns `400 Bad Request`. |
+| `percent` | `boolean` | No | (Optional, `number` only) Format the value as a percentage. |
+| `currency` | `string` | No | (Optional, `money`/`formula` only) Currency symbol. Pass `$` to reset a money field to its default. |
+| `private` | `boolean` | No | (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`. |
+| `options` | `object[]` | No | (Optional, `select` only) Replacement option list, each an object with `name`, an optional `color`, and an optional `from`. It replaces the entire set; `[]` removes every option. To rename an option, give its current name in `from`, e.g. `{"name": "Critical", "from": "High"}`; tasks set to it get the new name. Without `from`, nothing is treated as a rename: a current option that no entry names, in `name` or `from`, is removed, and tasks set to it lose that value. An entry without `color` keeps the current color of the option it matches (by `from`, else by `name`). |
+| `lookup` | `object` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity. Replaces the entire map. |
+| `multiple` | `boolean` | No | (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`). |
+| `hidden` | `boolean` | No | (Optional) Hide this field from the task detail panel. |
+| `clearOnDup` | `boolean` | No | (Optional) Clear this field when duplicating a task. |
+| `viewMembers` | `string[]` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
+| `editMembers` | `string[]` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
+| `locked` | `boolean` | No | (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. |
+| `withTime` | `boolean` | No | (Optional, `date` only) Include time-of-day in addition to the date. |
+| `ndecimal` | `-1 \| 0 \| 1 \| 2 \| 3` | No | (Optional, `number`/`money` only) Number of decimal digits. `-1` means no rounding. |
+| `durationFormat` | `hh:mm:ss \| hh:mm \| 1h1m \| 1h \| 1d1h \| dd:hh:mm:ss \| dd:hh:mm \| dd:hh` | No | (Optional, `duration`/`formula` only) Duration display format. |
+| `formula` | `string` | No | (Optional, `formula` only) Formula expression, at most 5,120 characters. |
+| `resultType` | `text \| number \| money \| date \| duration \| checkbox` | No | (Optional, `formula` only) Expected result type. |
+| `lookupType` | `User \| Task \| Project \| Organization` | No | (Optional, `lookup` only) Source type for lookup keys. |
+| `conditionFormat` | `object \| object[]` | No | (Optional) Replacement conditional-format rules. It replaces the entire list; `[]` removes every rule. |
+| `type` | `text \| number \| money \| date \| duration \| select \| checkbox \| user \| task \| hyperlink \| email \| formula \| file \| lookup` | No | (Optional) Field type. Immutable on update — if supplied, must match the existing field's type. Usually omitted; include only to verify the stored type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  from?: string,
+  color?: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="lookup full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="conditionFormat full type">
+
+```text
+(
+  {
+    second?: {
+    },
+    color: string,
+    when?: past | yesterday | today | tomorrow | upcoming | last7d | next7d | lastWeek | thisWeek | nextWeek,
+    op?:
+  >= |
+> | <= | < | = | != | between | notBetween, first?: {
+}})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, {
+  }> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: {
+    } | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: {
+    } | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateFieldById
+
+`insights.updateFieldById`
+
+Updates the content of an existing custom field of the insight view. `type` is immutable — if supplied, it must match the existing type, or `400`. Keys that are omitted leave their current values intact, and so does each boolean option you omit or send as `null` (`hidden`, `locked`, `private`, …): they are merged one by one, not replaced as a set. An invalid body or a missing `name` query parameter returns `400`; a missing field, `404`. Requires admin rights on the insight's owner (its project, organization, folder or smart folder) and an app with the *Manage profiles* permission; otherwise `403`. External-team members always get `403`. Returns the field's definition (the shape of an entry in the insight's `fields`) plus its `name`; with `?return=compact`, only `{"name": "…"}`. To rename a field, use `/insight/rename-field/id/{ownerType}/{ownerId}/{insightId}?name={fieldName}&new-name={newName}`; to reorder, use `/insight/move-field/id/{ownerType}/{ownerId}/{insightId}?name={fieldName}`. (The `/{oid}` URL form, e.g. `/insight/rename-field/{oid}?…`, is also accepted.).
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.insights.updateFieldById({
+	ownerType: 'project',
+	ownerId: 'my_project',
+	insightId: 'insight1',
+	name: 'Priority',
+	percent: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `project \| organization \| folder \| smart-folder` | Yes | Owner type of the insight. Required here: it is not assumed to be `project`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `insightId` | `string` | Yes | Insight ID. |
+| `name` | `string` | Yes | Name of the field to update. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the field's definition plus its `name`; `compact` returns only `{"name": "…"}` (for rename, the new name). Any other value returns `400 Bad Request`. |
+| `percent` | `boolean` | No | (Optional, `number` only) Format the value as a percentage. |
+| `currency` | `string` | No | (Optional, `money`/`formula` only) Currency symbol. Pass `$` to reset a money field to its default. |
+| `private` | `boolean` | No | (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`. |
+| `options` | `object[]` | No | (Optional, `select` only) Replacement option list, each an object with `name`, an optional `color`, and an optional `from`. It replaces the entire set; `[]` removes every option. To rename an option, give its current name in `from`, e.g. `{"name": "Critical", "from": "High"}`; tasks set to it get the new name. Without `from`, nothing is treated as a rename: a current option that no entry names, in `name` or `from`, is removed, and tasks set to it lose that value. An entry without `color` keeps the current color of the option it matches (by `from`, else by `name`). |
+| `lookup` | `object` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity. Replaces the entire map. |
+| `multiple` | `boolean` | No | (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`). |
+| `hidden` | `boolean` | No | (Optional) Hide this field from the task detail panel. |
+| `clearOnDup` | `boolean` | No | (Optional) Clear this field when duplicating a task. |
+| `viewMembers` | `string[]` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
+| `editMembers` | `string[]` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
+| `locked` | `boolean` | No | (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. |
+| `withTime` | `boolean` | No | (Optional, `date` only) Include time-of-day in addition to the date. |
+| `ndecimal` | `-1 \| 0 \| 1 \| 2 \| 3` | No | (Optional, `number`/`money` only) Number of decimal digits. `-1` means no rounding. |
+| `durationFormat` | `hh:mm:ss \| hh:mm \| 1h1m \| 1h \| 1d1h \| dd:hh:mm:ss \| dd:hh:mm \| dd:hh` | No | (Optional, `duration`/`formula` only) Duration display format. |
+| `formula` | `string` | No | (Optional, `formula` only) Formula expression, at most 5,120 characters. |
+| `resultType` | `text \| number \| money \| date \| duration \| checkbox` | No | (Optional, `formula` only) Expected result type. |
+| `lookupType` | `User \| Task \| Project \| Organization` | No | (Optional, `lookup` only) Source type for lookup keys. |
+| `conditionFormat` | `object \| object[]` | No | (Optional) Replacement conditional-format rules. It replaces the entire list; `[]` removes every rule. |
+| `type` | `text \| number \| money \| date \| duration \| select \| checkbox \| user \| task \| hyperlink \| email \| formula \| file \| lookup` | No | (Optional) Field type. Immutable on update — if supplied, must match the existing field's type. Usually omitted; include only to verify the stored type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  from?: string,
+  color?: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="lookup full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="conditionFormat full type">
+
+```text
+(
+  {
+    second?: {
+    },
+    color: string,
+    when?: past | yesterday | today | tomorrow | upcoming | last7d | next7d | lastWeek | thisWeek | nextWeek,
+    op?:
+  >= |
+> | <= | < | = | != | between | notBetween, first?: {
+}})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, {
+  }> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: {
+    } | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: {
+    } | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

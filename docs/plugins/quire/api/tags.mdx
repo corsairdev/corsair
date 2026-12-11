@@ -1,0 +1,414 @@
+---
+title: "Quire API: Tags"
+sidebarTitle: "Tags"
+description: "Quire API reference for Tags: 7 `quire.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quire API reference](/plugins/quire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Creates a new tag in the specified project and returns it. With `global: true`, the tag belongs to the project's organization and is available in all its projects; My Tasks (`-`) can't have one (`403`). Requires a user who can manage the project's tags, and an app with the *Manage tags* permission; otherwise `403`. Creating a global tag, or making a tag global, also takes the right to manage the organization's tags; updating or deleting a global tag takes only that right.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.tags.create({ projectOid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'Later' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectOid` | `string` | Yes | OID of the project to add the new tag to. Specify "-" to add it to personal tasks (My Tasks, not in a specific project). |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the full record, or `compact` for just `{"oid": …}`. Any other value returns `400 Bad Request`. |
+| `global` | `boolean` | No | (Optional) Whether this tag is global (available in all projects of the project's organization). If omitted, the tag is not global. `true` requires the right to manage the organization's tags; otherwise `403`. |
+| `color` | `string` | No | (Optional) Tag color index from Quire’s predefined palette. If omitted, a color will be generated automatically. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `35`). |
+| `name` | `string` | Yes | Display name of the tag. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  global?: boolean | null,
+  color?: string | null,
+  name?: string | null,
+  oid?: string | null,
+  project?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createById
+
+`tags.createById`
+
+Creates a new tag in the specified project and returns it. With `global: true`, the tag belongs to the project's organization and is available in all its projects; My Tasks (`-`) can't have one (`403`). Requires a user who can manage the project's tags, and an app with the *Manage tags* permission; otherwise `403`. Creating a global tag, or making a tag global, also takes the right to manage the organization's tags; updating or deleting a global tag takes only that right.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.tags.createById({ projectId: 'my_project', name: 'Later' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | ID of the project to add the new tag to. Specify "-" to add it to personal tasks (My Tasks, not in a specific project). |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the full record, or `compact` for just `{"oid": …}`. Any other value returns `400 Bad Request`. |
+| `global` | `boolean` | No | (Optional) Whether this tag is global (available in all projects of the project's organization). If omitted, the tag is not global. `true` requires the right to manage the organization's tags; otherwise `403`. |
+| `color` | `string` | No | (Optional) Tag color index from Quire’s predefined palette. If omitted, a color will be generated automatically. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `35`). |
+| `name` | `string` | Yes | Display name of the tag. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  global?: boolean | null,
+  color?: string | null,
+  name?: string | null,
+  oid?: string | null,
+  project?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Deletes the tag with the given OID. Requires a user who can manage the project's tags, and an app with the *Manage tags* permission; otherwise `403`. Creating a global tag, or making a tag global, also takes the right to manage the organization's tags; updating or deleting a global tag takes only that right. Returns `204 No Content`, also when the tag doesn't exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.tags.delete({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | OID of the tag to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Returns the complete tag record for the given OID.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.tags.get({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | OID of the tag to fetch. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  global?: boolean | null,
+  color?: string | null,
+  name?: string | null,
+  oid?: string | null,
+  project?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tags.list`
+
+Returns the tags of the specified project, and the global tags of its organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.tags.list({ projectOid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectOid` | `string` | Yes | OID of the project. Specify "-" to list tags used in personal tasks (My Tasks, not in a specific project). |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  global?: boolean | null,
+  color?: string | null,
+  name?: string | null,
+  oid?: string | null,
+  project?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listById
+
+`tags.listById`
+
+Returns the tags of the specified project, and the global tags of its organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.tags.listById({ projectId: 'my_project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | ID of the project. Specify "-" to list tags used in personal tasks (My Tasks, not in a specific project). |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  global?: boolean | null,
+  color?: string | null,
+  name?: string | null,
+  oid?: string | null,
+  project?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tags.update`
+
+Updates an existing tag and returns the complete updated record. Omitted body fields are left unchanged. Requires a user who can manage the project's tags, and an app with the *Manage tags* permission; otherwise `403`. Creating a global tag, or making a tag global, also takes the right to manage the organization's tags; updating or deleting a global tag takes only that right.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.tags.update({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', global: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | OID of the tag to update. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the full record, or `compact` for just `{"oid": …}`. Any other value returns `400 Bad Request`. |
+| `global` | `boolean` | No | (Optional) Whether the tag is global (available across projects). If set to false, you must also provide `project`. |
+| `project` | `string` | No | (Optional) Project OID that this tag is limited to. Required when `global` is false, and ignored when it is true. Without `global`, specifying `project` returns `400`. |
+| `color` | `string` | No | (Optional) Tag color index from Quire's predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `35`, `57`). NOT a CSS hex color. |
+| `name` | `string` | No | (Optional) New display name for the tag. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  global?: boolean | null,
+  color?: string | null,
+  name?: string | null,
+  oid?: string | null,
+  project?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

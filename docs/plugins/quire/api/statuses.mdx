@@ -1,0 +1,431 @@
+---
+title: "Quire API: Statuses"
+sidebarTitle: "Statuses"
+description: "Quire API reference for Statuses: 10 `quire.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quire API reference](/plugins/quire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`statuses.create`
+
+Creates a new task status in the specified project and returns it. A `value` already in use in the project returns `409`. A `name` already in use, ignoring case, gets a numbered suffix, e.g. `Doing (1)`. Requires a user who can manage the project's statuses, and an app with the *Manage statuses* permission; otherwise `403`. An external team's members can't. Example: `{"name": "Review", "value": 70, "color": "35"}`. A status over the plan's status limit returns `402`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.statuses.create({ projectOid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'Doing', value: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectOid` | `string` | Yes | Project OID to add the status to. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the full record, or `compact` for just `{"value": …}`. Any other value returns `400 Bad Request`. |
+| `color` | `string` | No | (Optional) Status color index from Quire’s predefined palette. If omitted, a color will be generated automatically. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `35`). |
+| `name` | `string` | Yes | Display name of the status. |
+| `value` | `number` | Yes | Non-negative integer indicating progress. Must be unique within its context (e.g., project); a value already in use returns `409`. Values ≥ 100 are treated as completed. When listing or searching tasks, `?status=100` (or `completed`) matches every completed status; values above 100 can't be filtered individually. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  color?: string | null,
+  name?: string | null,
+  value?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createById
+
+`statuses.createById`
+
+Creates a new task status in the specified project and returns it. A `value` already in use in the project returns `409`. A `name` already in use, ignoring case, gets a numbered suffix, e.g. `Doing (1)`. Requires a user who can manage the project's statuses, and an app with the *Manage statuses* permission; otherwise `403`. An external team's members can't. Example: `{"name": "Review", "value": 70, "color": "35"}`. A status over the plan's status limit returns `402`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.statuses.createById({ projectId: 'my_project', name: 'Doing', value: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID to add the status to. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the full record, or `compact` for just `{"value": …}`. Any other value returns `400 Bad Request`. |
+| `color` | `string` | No | (Optional) Status color index from Quire’s predefined palette. If omitted, a color will be generated automatically. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `35`). |
+| `name` | `string` | Yes | Display name of the status. |
+| `value` | `number` | Yes | Non-negative integer indicating progress. Must be unique within its context (e.g., project); a value already in use returns `409`. Values ≥ 100 are treated as completed. When listing or searching tasks, `?status=100` (or `completed`) matches every completed status; values above 100 can't be filtered individually. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  color?: string | null,
+  name?: string | null,
+  value?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`statuses.delete`
+
+Deletes the specified status; its tasks move to the next lower status. `0` (the initial status) and `100` (completed) can't be deleted (`403`). Requires a user who can manage the project's statuses, and an app with the *Manage statuses* permission; otherwise `403`. An external team's members can't. Returns `204 No Content`, also when the status doesn't exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.statuses.delete({ projectOid: 'YxjapXXRCOYxoaiCT4tT3OQm', value: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectOid` | `string` | Yes | Project OID. |
+| `value` | `number` | Yes | Status value to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## deleteById
+
+`statuses.deleteById`
+
+Deletes the specified status; its tasks move to the next lower status. `0` (the initial status) and `100` (completed) can't be deleted (`403`). Requires a user who can manage the project's statuses, and an app with the *Manage statuses* permission; otherwise `403`. An external team's members can't. Returns `204 No Content`, also when the status doesn't exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.statuses.deleteById({ projectId: 'my_project', value: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID. |
+| `value` | `number` | Yes | Status value to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`statuses.get`
+
+Returns the status record matching the given value in the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.statuses.get({ projectOid: 'YxjapXXRCOYxoaiCT4tT3OQm', value: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectOid` | `string` | Yes | Project OID. |
+| `value` | `number` | Yes | Status value to fetch. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  color?: string | null,
+  name?: string | null,
+  value?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getById
+
+`statuses.getById`
+
+Returns the status record matching the given value in the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.statuses.getById({ projectId: 'my_project', value: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID. |
+| `value` | `number` | Yes | Status value to fetch. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  color?: string | null,
+  name?: string | null,
+  value?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`statuses.list`
+
+Returns all status records in the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.statuses.list({ projectOid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectOid` | `string` | Yes | Project OID. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  color?: string | null,
+  name?: string | null,
+  value?: number | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listById
+
+`statuses.listById`
+
+Returns all status records in the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.statuses.listById({ projectId: 'my_project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  color?: string | null,
+  name?: string | null,
+  value?: number | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`statuses.update`
+
+Updates an existing status and returns the complete updated record. Omitted body fields are left unchanged. A `name` already in use, ignoring case, gets a numbered suffix, e.g. `Doing (1)`. The value of `0` (the initial status) and `100` (completed) can't change (`403`); changing `value` to one already in use returns `409`. With `?return=compact`, the response holds the value after the update. Requires a user who can manage the project's statuses, and an app with the *Manage statuses* permission; otherwise `403`. An external team's members can't.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.statuses.update({ projectOid: 'YxjapXXRCOYxoaiCT4tT3OQm', value: 100, color: '35' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectOid` | `string` | Yes | Project OID. |
+| `value` | `number` | Yes | Status value to update. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the full record, or `compact` for just `{"value": …}`. Any other value returns `400 Bad Request`. |
+| `color` | `string` | No | (Optional) Status color index from Quire’s predefined palette (two digits: first 0–5, second 0–7; e.g., `35`). |
+| `name` | `string` | No | (Optional) New display name for the status. |
+| `newValue` | `number` | No | (Optional) New numeric status value. Non-negative integer indicating progress. Must be unique within the project; a value already in use returns `409`. Values ≥ 100 are treated as completed. When listing or searching tasks, `?status=100` (or `completed`) matches every completed status; values above 100 can't be filtered individually. The value of `0` (the initial status) and `100` (completed) can't change. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  color?: string | null,
+  name?: string | null,
+  value?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateById
+
+`statuses.updateById`
+
+Updates an existing status and returns the complete updated record. Omitted body fields are left unchanged. A `name` already in use, ignoring case, gets a numbered suffix, e.g. `Doing (1)`. The value of `0` (the initial status) and `100` (completed) can't change (`403`); changing `value` to one already in use returns `409`. With `?return=compact`, the response holds the value after the update. Requires a user who can manage the project's statuses, and an app with the *Manage statuses* permission; otherwise `403`. An external team's members can't.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.statuses.updateById({ projectId: 'my_project', value: 100, color: '35' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID. |
+| `value` | `number` | Yes | Status value to update. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the full record, or `compact` for just `{"value": …}`. Any other value returns `400 Bad Request`. |
+| `color` | `string` | No | (Optional) Status color index from Quire’s predefined palette (two digits: first 0–5, second 0–7; e.g., `35`). |
+| `name` | `string` | No | (Optional) New display name for the status. |
+| `newValue` | `number` | No | (Optional) New numeric status value. Non-negative integer indicating progress. Must be unique within the project; a value already in use returns `409`. Values ≥ 100 are treated as completed. When listing or searching tasks, `?status=100` (or `completed`) matches every completed status; values above 100 can't be filtered individually. The value of `0` (the initial status) and `100` (completed) can't change. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  color?: string | null,
+  name?: string | null,
+  value?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

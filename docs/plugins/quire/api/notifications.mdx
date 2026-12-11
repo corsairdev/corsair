@@ -1,0 +1,43 @@
+---
+title: "Quire API: Notifications"
+sidebarTitle: "Notifications"
+description: "Quire API reference for Notifications: 1 `quire.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Quire API reference](/plugins/quire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`notifications.send`
+
+Sends a notification to the authorizing user (default) or to a list of recipients — the authorizing user and/or their colleagues — specified via `recipients`. Eligible recipients are the authorizing user plus the colleagues this app can see — the same set returned by `GET /user/list`: when the user granted the app access to contacts, all colleagues are visible; otherwise only colleagues who also authorized this app. An entry that does not exist or is not visible is rejected with `404 Not Found`. The response is identical for every such case so the endpoint cannot be used to probe user existence or colleague relationships. The app needs the *Manage notifications* permission, granted when the user authorized it; otherwise `403`. Rate-limit cost: one unit per 10 recipients, rounded up (at least 1), counted from the resolved list — so `["*"]` costs one unit per 10 users visible to the app. It is charged only once the recipients resolve, so a call rejected with `404` costs nothing. It is counted against the organization of the user's best plan (a trial doesn't count); a user in no organization has a bucket of their own, at the Free plan's limits. Returns `204 No Content`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.notifications.send({ message: 'Unable to synchronize' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | (Optional) URL associated with the message. When provided, the client may render the message as a hyperlink. A `javascript:` URL is rejected with `400`. Without a scheme, such as `example.com/sync`, `https://` is assumed; a path starting with `/` points into Quire. |
+| `recipients` | `string[]` | No | (Optional) Recipients of the notification (OID, ID, or email of a user). Omit or send an empty list to notify only the authorizing user (default). Each entry must be the authorizing user or a colleague visible to this app — exactly the set returned by `GET /user/list`. Entries that do not exist or are not visible are rejected with `404 Not Found`; the response is identical regardless of the reason, so this endpoint cannot be used to probe whether a user exists. Special value: - `["*"]` — broadcast to every user visible to this app (same set as `GET /user/list`, including the authorizing user). `*` must be the sole entry; mixing it with other entries returns `400 Bad Request`. Rate-limit cost: one unit per 10 recipients, rounded up (at least 1), counted after `*` is expanded. A call made once the caller's per-minute or per-hour API budget is used up is rejected with `429 Too Many Requests` and no notification is sent. |
+| `message` | `string` | Yes | Notification message. Required; an empty one is rejected with `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

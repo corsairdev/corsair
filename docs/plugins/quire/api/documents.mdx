@@ -1,0 +1,1139 @@
+---
+title: "Quire API: Documents"
+sidebarTitle: "Documents"
+description: "Quire API reference for Documents: 12 `quire.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quire API reference](/plugins/quire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`documents.create`
+
+Adds a new document to the specified owner (`project`, `organization`, `folder`, or `smart-folder`) and returns it. Example — `POST /doc/id/project/my_project`: `followers` is allowed only when the owner is a project. Returns `402` if the plan's document limit is reached.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.documents.create({
+	ownerType: 'project',
+	ownerOid: 'YxjapXXRCOYxoaiCT4tT3OQm',
+	name: 'Release notes',
+	description: 'What changed in **v2.0**.',
+	followers: ['me'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/abc123` is equivalent to `/project/abc123`. |
+| `ownerOid` | `string` | Yes | Owner OID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full document record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+| `followers` | `string[]` | No | (Optional) Users (OID, ID, or email) who follow this document. Only those listed, and anyone @mentioned in the description, follow it, so include `"me"` for the current user to follow. Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents. - `"me"` — the current user. - `"app"` — the application follows (receives notifications). For app followers, additional syntaxes are supported: - `app\|team` or `app\|team\|channel` - `app\|/path` → appended to the hook URL. |
+| `description` | `string` | No | (Optional) Description of the record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `image` | `icon-view-list \| icon-view-kanban \| icon-grid \| icon-view-timeline \| icon-calendar \| icon-timer \| icon-briefcase-o \| icon-rocket-o \| icon-bug-o \| icon-user-o \| icon-colleagues-o \| icon-lightbulb-o \| icon-leaf-o \| icon-clapperboard \| icon-sitemap-o \| icon-list \| icon-flash-on-o \| icon-piggy-bank-o \| icon-graduation-cap-o \| icon-paper-plane-o \| icon-globe-o \| icon-music-o \| icon-detail \| icon-beach-o \| icon-paper \| icon-home-o \| icon-building \| icon-database-o \| icon-microscope-o \| icon-hamburger-o \| icon-trophy-o \| icon-thumbs-o-up \| icon-thumbs-o-down \| icon-smile-o \| icon-frown-o \| icon-meh-o \| icon-bullseye \| icon-incomplete \| icon-filter-o \| icon-comment \| icon-view-insight \| icon-view-dashboard \| icon-square-dotted-o` | No | (Optional) Icon image identifier, one of the listed values. |
+| `iconColor` | `string` | No | (Optional) Icon color index from Quire's predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color. |
+| `name` | `string` | Yes | Display name of the record (Markdown supported). |
+| `id` | `string` | No | (Optional) ID for this record, unique among the owner's records of the same kind (e.g. a project's sublists). If omitted or invalid, Quire derives one from `name`; if already taken, Quire changes it by appending characters. Neither is an error, so read the `id` back from the response. |
+| `partner` | `string` | No | (Optional) OID of the external team to share this record with; it is then shared with the members of the project and of that team, and is always `private`. Only a project's record can carry one — an organization, a folder or a smart folder has no external team — and it must be one of the project's external teams; any other value is `400`. It cannot be combined with `members` either (`400`). An external team member shares a record with every member only through their own team: with `members` omitted or null, they must set `partner` to one of their teams. Otherwise `400` names their teams, as it does for a team of the project that isn't theirs. Settable only when creating the record. |
+| `private` | `boolean` | No | (Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field's `private`. A choice only when `members` is null and `partner` is null; defaults to false (everyone). Otherwise it is always true: a record shared with an external team, with selected members or with the admins only is hidden from them, so `false` is rejected with `400`. |
+| `members` | `string[]` | No | (Optional) Users who can see this record, and the only ones it is shown to. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user. - Omit the field, or pass null — every member of the owner can see it, and so can guests and the visitors of a public project or of a share link unless `private`. This is the default. (A reminder differs: omitting its `members` means only the authenticated user.) An external team member must also set `partner` to one of their teams. - Pass `[]` — only the owner's admins can see it. - Pass a list — only those users can see it. Rejected with `400` when: - a listed user is not a member of the owner. Unlike a task's `assignees`, which silently drops a non-member, this is an error: dropping the last one would leave `[]`, which means something else entirely. - the list is non-empty and does not include the authenticated user — you would not be able to see what you just created. - `partner` is also set, since an external-team record is already shared with all members of the project and of the team. Settable only when creating the record. It cannot be changed afterwards, so recreate the record to change who can see it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  mutes?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createById
+
+`documents.createById`
+
+Adds a new document to the specified owner (`project`, `organization`, `folder`, or `smart-folder`) and returns it. Example — `POST /doc/id/project/my_project`: `followers` is allowed only when the owner is a project. Returns `402` if the plan's document limit is reached.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.documents.createById({
+	ownerType: 'project',
+	ownerId: 'my_project',
+	name: 'Release notes',
+	description: 'What changed in **v2.0**.',
+	followers: ['me'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/id/foo` is equivalent to `/id/project/foo`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full document record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+| `followers` | `string[]` | No | (Optional) Users (OID, ID, or email) who follow this document. Only those listed, and anyone @mentioned in the description, follow it, so include `"me"` for the current user to follow. Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents. - `"me"` — the current user. - `"app"` — the application follows (receives notifications). For app followers, additional syntaxes are supported: - `app\|team` or `app\|team\|channel` - `app\|/path` → appended to the hook URL. |
+| `description` | `string` | No | (Optional) Description of the record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `image` | `icon-view-list \| icon-view-kanban \| icon-grid \| icon-view-timeline \| icon-calendar \| icon-timer \| icon-briefcase-o \| icon-rocket-o \| icon-bug-o \| icon-user-o \| icon-colleagues-o \| icon-lightbulb-o \| icon-leaf-o \| icon-clapperboard \| icon-sitemap-o \| icon-list \| icon-flash-on-o \| icon-piggy-bank-o \| icon-graduation-cap-o \| icon-paper-plane-o \| icon-globe-o \| icon-music-o \| icon-detail \| icon-beach-o \| icon-paper \| icon-home-o \| icon-building \| icon-database-o \| icon-microscope-o \| icon-hamburger-o \| icon-trophy-o \| icon-thumbs-o-up \| icon-thumbs-o-down \| icon-smile-o \| icon-frown-o \| icon-meh-o \| icon-bullseye \| icon-incomplete \| icon-filter-o \| icon-comment \| icon-view-insight \| icon-view-dashboard \| icon-square-dotted-o` | No | (Optional) Icon image identifier, one of the listed values. |
+| `iconColor` | `string` | No | (Optional) Icon color index from Quire's predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color. |
+| `name` | `string` | Yes | Display name of the record (Markdown supported). |
+| `id` | `string` | No | (Optional) ID for this record, unique among the owner's records of the same kind (e.g. a project's sublists). If omitted or invalid, Quire derives one from `name`; if already taken, Quire changes it by appending characters. Neither is an error, so read the `id` back from the response. |
+| `partner` | `string` | No | (Optional) OID of the external team to share this record with; it is then shared with the members of the project and of that team, and is always `private`. Only a project's record can carry one — an organization, a folder or a smart folder has no external team — and it must be one of the project's external teams; any other value is `400`. It cannot be combined with `members` either (`400`). An external team member shares a record with every member only through their own team: with `members` omitted or null, they must set `partner` to one of their teams. Otherwise `400` names their teams, as it does for a team of the project that isn't theirs. Settable only when creating the record. |
+| `private` | `boolean` | No | (Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field's `private`. A choice only when `members` is null and `partner` is null; defaults to false (everyone). Otherwise it is always true: a record shared with an external team, with selected members or with the admins only is hidden from them, so `false` is rejected with `400`. |
+| `members` | `string[]` | No | (Optional) Users who can see this record, and the only ones it is shown to. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user. - Omit the field, or pass null — every member of the owner can see it, and so can guests and the visitors of a public project or of a share link unless `private`. This is the default. (A reminder differs: omitting its `members` means only the authenticated user.) An external team member must also set `partner` to one of their teams. - Pass `[]` — only the owner's admins can see it. - Pass a list — only those users can see it. Rejected with `400` when: - a listed user is not a member of the owner. Unlike a task's `assignees`, which silently drops a non-member, this is an error: dropping the last one would leave `[]`, which means something else entirely. - the list is non-empty and does not include the authenticated user — you would not be able to see what you just created. - `partner` is also set, since an external-team record is already shared with all members of the project and of the team. Settable only when creating the record. It cannot be changed afterwards, so recreate the record to change who can see it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  mutes?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Removes the document. Restore it with `PUT /doc/undo-remove/id/{ownerType}/{ownerId}/{docId}` (or `/doc/undo-remove/{oid}`). Returns `204 No Content`, also when the document does not exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.documents.delete({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Document OID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## deleteById
+
+`documents.deleteById`
+
+Removes the document. Restore it with `PUT /doc/undo-remove/id/{ownerType}/{ownerId}/{docId}` (or `/doc/undo-remove/{oid}`). Returns `204 No Content`, also when the document does not exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.documents.deleteById({ ownerType: 'project', ownerId: 'my_project', docId: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/id/my_project/1234` is equivalent to `/id/project/my_project/1234`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `docId` | `string` | Yes | Document ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Returns the full document record.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.documents.get({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Document OID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  mutes?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getById
+
+`documents.getById`
+
+Returns the full document record for the given owner and document ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.documents.getById({ ownerType: 'project', ownerId: 'my_project', docId: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/id/my_project/1234` is equivalent to `/id/project/my_project/1234`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `docId` | `string` | Yes | Document ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  mutes?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`documents.list`
+
+Returns the owner's documents that the caller can see; one shown to selected members only is left out for the others. Archived documents are included (they carry `archivedAt`); removed ones are not.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.documents.list({ ownerType: 'project', ownerOid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/list/abc123` is equivalent to `/list/project/abc123`. |
+| `ownerOid` | `string` | Yes | Owner OID. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  mutes?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listById
+
+`documents.listById`
+
+Returns the owner's documents that the caller can see; one shown to selected members only is left out for the others. Archived documents are included (they carry `archivedAt`); removed ones are not.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.documents.listById({ ownerType: 'project', ownerId: 'my_project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/list/id/foo` is equivalent to `/list/id/project/foo`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  mutes?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`documents.restore`
+
+Restores a previously-removed document. Idempotent: if the document is not currently removed, this is a no-op and returns the current document record. Subject to the document-per-owner quota: may return `402 Payment Required` if the plan's document limit is already reached.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.documents.restore({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | OID of the document to restore. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full document record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  mutes?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restoreById
+
+`documents.restoreById`
+
+Restores a previously-removed document. Idempotent: if the document is not currently removed, this is a no-op and returns the current document record. Subject to the document-per-owner quota: may return `402 Payment Required` if the plan's document limit is already reached.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.documents.restoreById({ ownerType: 'project', ownerId: 'my_project', docId: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/undo-remove/id/foo/bar` is equivalent to `/undo-remove/id/project/foo/bar`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `docId` | `string` | Yes | Document ID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full document record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  mutes?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`documents.update`
+
+Updates an existing document and returns the updated record. To archive or unarchive, set `archived: true` or `archived: false` in the body.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.documents.update({
+	oid: 'YxjapXXRCOYxoaiCT4tT3OQm',
+	followers: ['me'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Document OID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full document record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+| `followers` | `string[]` | No | (Optional) Followers (OID, ID, or email) to replace the current followers. Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents. - `"me"` — the current user. - `"app"` — the application follows (receives notifications). App follower syntax: `app\|team`, `app\|team\|channel`, or `app\|/path`. With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`. |
+| `addFollowers` | `string[]` | No | (Optional) Followers (OID, ID, or email) to add. Adding a user also takes them off `mutes`. Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents. - `"me"` — the current user. - `"app"` — the application follows. App follower syntax: `app\|team`, `app\|team\|channel`, or `app\|/path`. With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`. |
+| `removeFollowers` | `string[]` | No | (Optional) Followers (OID, ID, or email) to remove. A removed user who follows the project is also muted (added to `mutes`), so they stop getting notifications about it. Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents. - `"me"` — the current user. - `"app"` — the application. App follower syntax: `app\|team`, `app\|team\|channel`, or `app\|/path`. With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`. |
+| `private` | `boolean` | No | (Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field's `private`. A choice only when `members` is null and `partner` is null; otherwise it is always true, and `false` is rejected with `400`. |
+| `description` | `string` | No | (Optional) New description for this record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `image` | `icon-view-list \| icon-view-kanban \| icon-grid \| icon-view-timeline \| icon-calendar \| icon-timer \| icon-briefcase-o \| icon-rocket-o \| icon-bug-o \| icon-user-o \| icon-colleagues-o \| icon-lightbulb-o \| icon-leaf-o \| icon-clapperboard \| icon-sitemap-o \| icon-list \| icon-flash-on-o \| icon-piggy-bank-o \| icon-graduation-cap-o \| icon-paper-plane-o \| icon-globe-o \| icon-music-o \| icon-detail \| icon-beach-o \| icon-paper \| icon-home-o \| icon-building \| icon-database-o \| icon-microscope-o \| icon-hamburger-o \| icon-trophy-o \| icon-thumbs-o-up \| icon-thumbs-o-down \| icon-smile-o \| icon-frown-o \| icon-meh-o \| icon-bullseye \| icon-incomplete \| icon-filter-o \| icon-comment \| icon-view-insight \| icon-view-dashboard \| icon-square-dotted-o` | No | (Optional) Icon image for this record, one of the listed values. |
+| `iconColor` | `string` | No | (Optional) Icon color index from Quire's predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color. |
+| `archived` | `boolean` | No | (Optional) Archive toggle. Specify true to archive this record; specify false to unarchive. |
+| `name` | `string` | No | (Optional) New display name for this record. |
+| `id` | `string` | No | (Optional) New ID for this record, unique among the owner's records of the same kind. If invalid, Quire derives one from the name; if already taken, Quire changes it by appending characters. Neither is an error, so read the `id` back from the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  mutes?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateById
+
+`documents.updateById`
+
+Updates an existing document and returns the updated record. To archive or unarchive, set `archived: true` or `archived: false` in the body.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.documents.updateById({
+	ownerType: 'project',
+	ownerId: 'my_project',
+	docId: '1234',
+	followers: ['me'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/id/my_project/1234` is equivalent to `/id/project/my_project/1234`. |
+| `ownerId` | `string` | Yes | Owner ID. |
+| `docId` | `string` | Yes | Document ID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full document record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+| `followers` | `string[]` | No | (Optional) Followers (OID, ID, or email) to replace the current followers. Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents. - `"me"` — the current user. - `"app"` — the application follows (receives notifications). App follower syntax: `app\|team`, `app\|team\|channel`, or `app\|/path`. With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`. |
+| `addFollowers` | `string[]` | No | (Optional) Followers (OID, ID, or email) to add. Adding a user also takes them off `mutes`. Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents. - `"me"` — the current user. - `"app"` — the application follows. App follower syntax: `app\|team`, `app\|team\|channel`, or `app\|/path`. With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`. |
+| `removeFollowers` | `string[]` | No | (Optional) Followers (OID, ID, or email) to remove. A removed user who follows the project is also muted (added to `mutes`), so they stop getting notifications about it. Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents. - `"me"` — the current user. - `"app"` — the application. App follower syntax: `app\|team`, `app\|team\|channel`, or `app\|/path`. With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`. |
+| `private` | `boolean` | No | (Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field's `private`. A choice only when `members` is null and `partner` is null; otherwise it is always true, and `false` is rejected with `400`. |
+| `description` | `string` | No | (Optional) New description for this record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `image` | `icon-view-list \| icon-view-kanban \| icon-grid \| icon-view-timeline \| icon-calendar \| icon-timer \| icon-briefcase-o \| icon-rocket-o \| icon-bug-o \| icon-user-o \| icon-colleagues-o \| icon-lightbulb-o \| icon-leaf-o \| icon-clapperboard \| icon-sitemap-o \| icon-list \| icon-flash-on-o \| icon-piggy-bank-o \| icon-graduation-cap-o \| icon-paper-plane-o \| icon-globe-o \| icon-music-o \| icon-detail \| icon-beach-o \| icon-paper \| icon-home-o \| icon-building \| icon-database-o \| icon-microscope-o \| icon-hamburger-o \| icon-trophy-o \| icon-thumbs-o-up \| icon-thumbs-o-down \| icon-smile-o \| icon-frown-o \| icon-meh-o \| icon-bullseye \| icon-incomplete \| icon-filter-o \| icon-comment \| icon-view-insight \| icon-view-dashboard \| icon-square-dotted-o` | No | (Optional) Icon image for this record, one of the listed values. |
+| `iconColor` | `string` | No | (Optional) Icon color index from Quire's predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color. |
+| `archived` | `boolean` | No | (Optional) Archive toggle. Specify true to archive this record; specify false to unarchive. |
+| `name` | `string` | No | (Optional) New display name for this record. |
+| `id` | `string` | No | (Optional) New ID for this record, unique among the owner's records of the same kind. If invalid, Quire derives one from the name; if already taken, Quire changes it by appending characters. Neither is an error, so read the `id` back from the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  archivedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  mutes?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
