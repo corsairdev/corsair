@@ -303,3 +303,74 @@ it('does not expose a rejected direct event to caller hooks', async () => {
 	});
 	expect(after).toHaveBeenCalledTimes(1);
 });
+
+it('uses the inline token for an empty default account and prefers stored OAuth', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'podium', 'default');
+		const corsair = createCorsair({
+			plugins: [podium({ key: 'mock-inline' })],
+			database: db.db,
+			kek: Buffer.alloc(32, 51).toString('base64'),
+		});
+		const app = corsair.keys.podium;
+		await app.issue_new_dek();
+		await app.set_client_id('mock-app');
+		await app.set_client_secret('mock-secret');
+		const account = corsair.podium;
+		await account.keys.issue_new_dek();
+		expect(await account.keys.get_access_token()).toBeNull();
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json({ data: [] }));
+
+		await expect(account.api.locations.list({})).resolves.toEqual({ data: [] });
+		await account.keys.set_access_token('mock-stored');
+		await account.keys.set_expires_at(
+			String(Math.floor(Date.now() / 1000) + 3600),
+		);
+		await expect(account.api.locations.list({})).resolves.toEqual({ data: [] });
+		expect(
+			mock.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual(['Bearer mock-inline', 'Bearer mock-stored']);
+	} finally {
+		db.cleanup();
+	}
+});
+
+it('uses the inline webhook secret for a stored default scope until a secret is stored', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'podium', 'default');
+		const corsair = createCorsair({
+			plugins: [
+				podium({ webhookScopeUid: scopeA, webhookSecret: 'mock-inline' }),
+			],
+			database: db.db,
+			kek: Buffer.alloc(32, 52).toString('base64'),
+		});
+		await corsair.keys.podium.issue_new_dek();
+		const keys = corsair.podium.keys;
+		await keys.issue_new_dek();
+		await keys.set_webhook_scope_uid(scopeA);
+		expect(await keys.get_webhook_secret()).toBeNull();
+		const raw = event(scopeA);
+		const deliver = (secret: string) =>
+			processWebhook(corsair, signed(raw, secret), raw);
+		await expect(deliver('mock-inline')).resolves.toMatchObject({
+			plugin: 'podium',
+			response: { success: true },
+		});
+		await keys.set_webhook_secret('mock-stored');
+		await expect(deliver('mock-inline')).resolves.toMatchObject({
+			response: { success: false, statusCode: 401 },
+		});
+		await expect(deliver('mock-stored')).resolves.toMatchObject({
+			response: { success: true },
+		});
+	} finally {
+		db.cleanup();
+	}
+});

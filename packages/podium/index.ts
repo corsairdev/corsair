@@ -171,15 +171,23 @@ export function podium<const T extends PodiumPluginOptions>(
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_secret(),
 				);
-				if (scope || secret) return JSON.stringify({ scope, secret });
-				return isDefault
-					? JSON.stringify({
-							scope: options.webhookScopeUid,
-							secret: options.webhookSecret,
-						})
-					: '{}';
+				const defaultScope = isDefault ? options.webhookScopeUid : undefined;
+				const defaultSecret =
+					isDefault && (!scope || !defaultScope || scope === defaultScope)
+						? options.webhookSecret
+						: undefined;
+				return JSON.stringify({
+					scope: scope || defaultScope,
+					secret: secret || defaultSecret,
+				});
 			}
-			if (isDefault && !ctx.keys && options.key) return options.key;
+			if (isDefault && options.key) {
+				const [access, refresh] = await Promise.all([
+					tryGetStoredKey(() => ctx.keys?.get_access_token()),
+					tryGetStoredKey(() => ctx.keys?.get_refresh_token()),
+				]);
+				if (!access && !refresh) return options.key;
+			}
 			if (!ctx.keys) throw new AuthMissingError('podium', 'oauth_2');
 			return getOAuthAccessToken(ctx, {
 				plugin: 'podium',
